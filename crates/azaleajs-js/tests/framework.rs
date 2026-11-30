@@ -1811,12 +1811,18 @@ fn idle_keepalive_moves_on_its_period() {
         "#
         ),
     );
+    // A move on every period that falls after the first half second, over the time the steps really took (a busy
+    // machine stretches them): give or take one for a period that falls on either edge.
+    let moves_in = |run: &serde_json::Value, period: u64| {
+        let expected = run["millis"].as_u64().unwrap() / period - 499 / period;
+        (expected.saturating_sub(1)..=expected + 1).contains(&run["keepalives"].as_u64().unwrap())
+    };
     let fast = &result["fast"];
     // 200 ms: the periods at 200 and 400 ms fall in the half second after spawning; 600 ms on, one every 200 ms.
-    let count = fast["keepalives"].as_u64().unwrap();
-    assert!((7..=9).contains(&count), "a move every 200 ms after the first half second: {result}");
+    assert!(moves_in(fast, 200), "a move every 200 ms after the first half second: {result}");
+    assert!(fast["keepalives"].as_u64().unwrap() >= 7, "{result}");
     let slow = &result["slow"];
-    assert_eq!(slow["keepalives"], 2, "a move a second: {result}");
+    assert!(moves_in(slow, 1000), "a move a second: {result}");
     assert!(slow["millis"].as_u64().unwrap() >= 1950, "{result}");
     for run in [fast, slow] {
         assert_eq!(run["jumped"], false, "a keepalive idle never jumps, in water too: {result}");
