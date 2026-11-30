@@ -821,7 +821,14 @@ fn list_files(root: &Path, folder: &Path, out: &mut Vec<Value>) {
         if path.is_dir() {
             list_files(root, &path, out);
         } else {
-            let relative = path.strip_prefix(root).unwrap_or(&path).to_string_lossy().to_string();
+            // Names are the same on every platform: the components joined with `/`, as scripts import them.
+            let relative = path
+                .strip_prefix(root)
+                .unwrap_or(&path)
+                .components()
+                .map(|component| component.as_os_str().to_string_lossy())
+                .collect::<Vec<_>>()
+                .join("/");
             let size = entry.metadata().map(|metadata| metadata.len()).unwrap_or(0);
             out.push(json!({ "name": relative, "bytes": size }));
         }

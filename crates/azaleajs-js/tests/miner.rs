@@ -121,8 +121,13 @@ fn miner_picks_open_blocks_and_a_stop_ends_a_hopeless_walk() {
         r#"
         const { BlockPosGoal } = await import('azaleajs:client');
         const started = Date.now();
-        setTimeout(() => client.stopPathfinding(true), 1000);
-        const result = await client.goto(new BlockPosGoal({ x: 0, y: 90, z: 0 }));
+        const walking = client.goto(new BlockPosGoal({ x: 0, y: 90, z: 0 }));
+        // Stop once the path finder has the goal: a stop handled in the same frame as the goto it follows leaves that
+        // goto running (patches/azalea/0009), which a starved test machine can make happen with any fixed delay.
+        while (!client.pathfinderState().hasGoal && Date.now() - started < 4000) await client.waitTicks(1);
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        client.stopPathfinding(true);
+        const result = await walking;
         await client.waitTicks(2);
         const state = client.pathfinderState();
         return { millis: Date.now() - started, reached: result.reached, stalled: result.stalled ?? false,

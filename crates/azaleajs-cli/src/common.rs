@@ -339,7 +339,7 @@ pub fn report_path(args: &RunArgs, name: &str) -> PathBuf {
     let stamp: String = azaleajs_js::report::iso_time(millis).chars().take(19).collect::<String>().replace(':', "-");
     let safe: String =
         name.chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '-' }).collect();
-    PathBuf::from(".azaleajs/reports").join(format!("{safe}-{stamp}.json"))
+    PathBuf::from(".azaleajs").join("reports").join(format!("{safe}-{stamp}.json"))
 }
 
 /// `azaleajs run`.

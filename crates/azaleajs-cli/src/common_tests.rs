@@ -118,9 +118,9 @@ fn usage_checks() {
 #[test]
 fn the_default_report_goes_under_dot_azaleajs() {
     let path = report_path(&run_args(&["smoke"]), "wanderer:3");
-    let text = path.to_string_lossy();
-    assert!(text.starts_with(".azaleajs/reports/wanderer-3-"), "{text}");
-    assert!(text.ends_with(".json") && !text.contains(':'), "{text}");
+    assert_eq!(path.parent(), Some(PathBuf::from(".azaleajs").join("reports").as_path()), "{}", path.display());
+    let file = path.file_name().unwrap().to_string_lossy();
+    assert!(file.starts_with("wanderer-3-") && file.ends_with(".json") && !file.contains(':'), "{file}");
     let given = run_args(&["smoke", "--report", "out/r.json"]);
     assert_eq!(report_path(&given, "smoke"), PathBuf::from("out/r.json"));
 }
