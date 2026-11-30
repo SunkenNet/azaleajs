@@ -1,0 +1,187 @@
+# Why: with a goal it cannot reach (no path closer), azalea's recalculate_if_has_goal_but_no_path writes a GotoEvent
+# for that goal on every game tick, handled in the next frame. A stop that arrived in between was handled first (stops
+# go before gotos, 0009) and the recalculation then set the stopped goal again: the bot walked on to azaleajs's 15 s
+# stall, now and then on a slow machine (crates/azaleajs-js/tests/miner.rs on CI). The pathfinder's own
+# recalculations are now marked, and one whose goal was stopped or replaced by the time it is handled is dropped; a
+# goto the user sends after a stop still runs. Tests: azalea/src/pathfinder/tests.rs
+# a_stop_is_not_undone_by_a_pending_recalculation (fails without this) and
+# a_goto_after_a_stop_in_the_same_frame_still_runs.
+# Applied inside vendor/azalea by scripts/patch-azalea.sh.
+diff --git a/azalea/src/pathfinder/execute/mod.rs b/azalea/src/pathfinder/execute/mod.rs
+index c4b7cee3..6967c938 100644
+--- a/azalea/src/pathfinder/execute/mod.rs
++++ b/azalea/src/pathfinder/execute/mod.rs
+@@ -453,7 +453,12 @@ pub fn recalculate_near_end_of_path(
+                         PathfinderTimeout::Time(Duration::from_secs(1))
+                     };
+ 
+-                    goto_events.write(GotoEvent { entity, goal, opts });
++                    goto_events.write(GotoEvent {
++                        entity,
++                        goal,
++                        opts,
++                        recalculation: true,
++                    });
+                     pathfinder.is_calculating = true;
+ 
+                     if executing_path.path.is_empty() {
+@@ -504,7 +509,12 @@ pub fn recalculate_if_has_goal_but_no_path(
+             && let Some(opts) = pathfinder.opts.clone()
+         {
+             debug!("Recalculating path because it has a goal but no ExecutingPath");
+-            goto_events.write(GotoEvent { entity, goal, opts });
++            goto_events.write(GotoEvent {
++                entity,
++                goal,
++                opts,
++                recalculation: true,
++            });
+             pathfinder.is_calculating = true;
+         }
+     }
+diff --git a/azalea/src/pathfinder/goto_event.rs b/azalea/src/pathfinder/goto_event.rs
+index 7d112f28..ff32e627 100644
+--- a/azalea/src/pathfinder/goto_event.rs
++++ b/azalea/src/pathfinder/goto_event.rs
+@@ -23,6 +23,10 @@ pub struct GotoEvent {
+     pub entity: Entity,
+     pub goal: Arc<dyn Goal>,
+     pub opts: PathfinderOpts,
++    /// Written by the pathfinder itself to recalculate the path to its
++    /// current goal, not asked for by the user. A recalculation is dropped if
++    /// that goal has been stopped or replaced by the time it is handled.
++    pub(crate) recalculation: bool,
+ }
+ 
+ impl GotoEvent {
+@@ -31,6 +35,7 @@ impl GotoEvent {
+             entity,
+             goal: Arc::new(goal),
+             opts,
++            recalculation: false,
+         }
+     }
+ }
+diff --git a/azalea/src/pathfinder/mod.rs b/azalea/src/pathfinder/mod.rs
+index 21e69ba7..6165f1ef 100644
+--- a/azalea/src/pathfinder/mod.rs
++++ b/azalea/src/pathfinder/mod.rs
+@@ -336,6 +336,20 @@ pub fn goto_listener(
+             continue;
+         };
+ 
++        // a recalculation is written on one game tick and handled in the next
++        // frame, and a stop (or a new goal) can come in between. handled after
++        // the stop, it would set the stopped goal again and the bot would walk
++        // on.
++        if event.recalculation
++            && !pathfinder
++                .goal
++                .as_ref()
++                .is_some_and(|goal| Arc::ptr_eq(goal, &event.goal))
++        {
++            debug!("dropping the recalculation of a goal that was stopped or replaced");
++            continue;
++        }
++
+         // this env variable is set from the build.rs
+         if env!("OPT_LEVEL") == "0" {
+             static WARNED: AtomicBool = AtomicBool::new(false);
+diff --git a/azalea/src/pathfinder/tests.rs b/azalea/src/pathfinder/tests.rs
+index e3d07408..55ed5997 100644
+--- a/azalea/src/pathfinder/tests.rs
++++ b/azalea/src/pathfinder/tests.rs
+@@ -44,6 +44,7 @@ fn setup_blockposgoal_simulation(
+             min_timeout: PathfinderTimeout::Nodes(1_000_000),
+             max_timeout: PathfinderTimeout::Nodes(5_000_000),
+         },
++        recalculation: false,
+     });
+     simulation
+ }
+@@ -295,7 +296,85 @@ fn test_mine_through_non_colliding_block() {
+         opts: PathfinderOpts::new()
+             .min_timeout(PathfinderTimeout::Nodes(1_000_000))
+             .max_timeout(PathfinderTimeout::Nodes(5_000_000)),
++        recalculation: false,
+     });
+ 
+     assert_simulation_reaches(&mut simulation, 200, BlockPos::new(0, 70, 0));
+ }
++
++/// An unreachable goal (in the air over a floor) leaves no path, so every game
++/// tick the pathfinder writes a recalculation of it. Ticks until one is waiting
++/// to be handled: the pathfinder says it's calculating, but no search is
++/// running yet.
++fn simulation_with_a_recalculation_pending() -> Simulation {
++    let mut partial_chunks = PartialChunkStorage::default();
++    let mut simulation = setup_blockposgoal_simulation(
++        &mut partial_chunks,
++        BlockPos::new(0, 71, 0),
++        BlockPos::new(0, 90, 0),
++        &[BlockPos::new(0, 70, 0), BlockPos::new(1, 70, 0)],
++    );
++    let start = Instant::now();
++    loop {
++        simulation.tick();
++        let world = simulation.app.world();
++        let pathfinder = world.get::<super::Pathfinder>(simulation.entity).unwrap();
++        let searching = world.get::<super::ComputePath>(simulation.entity).is_some();
++        if pathfinder.goal.is_some() && pathfinder.is_calculating && !searching {
++            return simulation;
++        }
++        assert!(
++            start.elapsed() < Duration::from_secs(10),
++            "no recalculation was written"
++        );
++        thread::sleep(Duration::from_millis(1));
++    }
++}
++
++#[test]
++fn a_stop_is_not_undone_by_a_pending_recalculation() {
++    let mut simulation = simulation_with_a_recalculation_pending();
++    simulation
++        .app
++        .world_mut()
++        .write_message(super::StopPathfindingEvent {
++            entity: simulation.entity,
++            force: true,
++        });
++    simulation.tick();
++    let world = simulation.app.world();
++    let pathfinder = world.get::<super::Pathfinder>(simulation.entity).unwrap();
++    assert!(
++        pathfinder.goal.is_none(),
++        "the recalculation handled after the stop set the goal again"
++    );
++    assert!(!pathfinder.is_calculating);
++    assert!(world.get::<super::ComputePath>(simulation.entity).is_none());
++}
++
++#[test]
++fn a_goto_after_a_stop_in_the_same_frame_still_runs() {
++    let mut simulation = simulation_with_a_recalculation_pending();
++    let entity = simulation.entity;
++    let world = simulation.app.world_mut();
++    world.write_message(super::StopPathfindingEvent {
++        entity,
++        force: true,
++    });
++    world.write_message(GotoEvent::new(
++        entity,
++        BlockPosGoal(BlockPos::new(1, 71, 0)),
++        PathfinderOpts::new(),
++    ));
++    simulation.tick();
++    let pathfinder = simulation
++        .app
++        .world()
++        .get::<super::Pathfinder>(entity)
++        .unwrap();
++    let goal = pathfinder
++        .goal
++        .as_ref()
++        .expect("the goto after the stop set its goal");
++    assert!(goal.success(BlockPos::new(1, 71, 0)));
++}
