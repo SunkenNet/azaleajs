@@ -40,21 +40,28 @@ fn tps_is_game_ticks_over_wall_time_between_set_times() {
     let stats = Arc::new(Stats::new());
     let mut converter = converter(stats.clone());
     // The first SetTime only starts the clock.
+    let start = Instant::now();
     converter.convert(&set_time(1000));
     assert_eq!(stats.game_ticks.load(Ordering::Relaxed), 0);
     assert_eq!(tps(&stats), 0.0);
-    // 6 game ticks in 300 ms: a server at 20 TPS.
+    // 6 game ticks in about 300 ms: a server at 20 TPS. The bounds come from the time that really passed, which a
+    // busy machine stretches.
     std::thread::sleep(Duration::from_millis(300));
     converter.convert(&set_time(1006));
+    let after = start.elapsed();
     assert_eq!(stats.game_ticks.load(Ordering::Relaxed), 6);
-    let wall = stats.game_wall_ns.load(Ordering::Relaxed);
-    assert!((300_000_000..400_000_000).contains(&wall), "{wall} ns");
-    assert!((15.0..=20.5).contains(&tps(&stats)), "tps {}", tps(&stats));
+    let wall = stats.game_wall_ns.load(Ordering::Relaxed) as u128;
+    assert!((300_000_000..=after.as_nanos()).contains(&wall), "{wall} ns, at most {after:?}");
+    let expected = 6.0 / (wall as f64 / 1e9);
+    assert!((tps(&stats) - expected).abs() < 0.5, "tps {} for 6 ticks in {wall} ns", tps(&stats));
     // A lagging server: 2 ticks in the next 300 ms brings the average down (8 ticks over ~600 ms).
     std::thread::sleep(Duration::from_millis(300));
     converter.convert(&set_time(1008));
     assert_eq!(stats.game_ticks.load(Ordering::Relaxed), 8);
-    assert!((10.0..=14.0).contains(&tps(&stats)), "tps {}", tps(&stats));
+    let wall = stats.game_wall_ns.load(Ordering::Relaxed);
+    let expected = 8.0 / (wall as f64 / 1e9);
+    assert!((tps(&stats) - expected).abs() < 0.5, "tps {} for 8 ticks in {wall} ns", tps(&stats));
+    assert!(tps(&stats) < 14.0, "lagging: tps {}", tps(&stats));
     // A game time that goes back (a restart, another world) counts nothing and restarts the clock.
     let before = (stats.game_ticks.load(Ordering::Relaxed), stats.game_wall_ns.load(Ordering::Relaxed));
     converter.convert(&set_time(10));
@@ -67,6 +74,7 @@ fn tps_is_game_ticks_over_wall_time_between_set_times() {
 fn rtt_is_now_minus_the_echoed_ping_time() {
     let stats = Arc::new(Stats::new());
     let mut converter = converter(stats.clone());
+    let start = Instant::now();
     let sent = azaleajs_engine::measure::ping_time(&stats);
     std::thread::sleep(Duration::from_millis(40));
     converter
@@ -74,7 +82,9 @@ fn rtt_is_now_minus_the_echoed_ping_time() {
     let rtt = stats.rtt.snapshot();
     assert_eq!(rtt.iter().sum::<u64>(), 1);
     let p50 = Histogram::quantile_ms(&rtt, 0.5);
-    assert!((40.0..=70.0).contains(&p50), "rtt p50 {p50} ms");
+    // The histogram reports a bucket bound, so allow its width over the time that really passed.
+    let elapsed = start.elapsed().as_secs_f64() * 1000.0;
+    assert!(p50 >= 40.0 && p50 <= elapsed * 1.5 + 10.0, "rtt p50 {p50} ms after {elapsed:.1} ms");
     // A pong from the future (another clock) is not a round trip.
     converter.convert(&Event::Packet(Arc::new(ClientboundGamePacket::PongResponse(ClientboundPongResponse {
         time: u64::MAX,
