@@ -1,6 +1,7 @@
 //! `--rcvbuf`: every bot socket gets SO_RCVBUF set before it connects,
-//! through azalea's connect (patches/azalea/0011-receive-buffer.diff).
-#![cfg(unix)]
+//! through azalea's connect (patches/azalea/0011-receive-buffer.diff). Linux only: what getsockopt reads back is
+//! Linux's (twice what was set); macOS grows the buffer on its own once connected.
+#![cfg(target_os = "linux")]
 
 use std::os::fd::AsRawFd;
 
