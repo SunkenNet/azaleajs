@@ -1,0 +1,52 @@
+# Armor stands sort damage by tag: always_kills types (arrow) and explosions break them at once, ignites types set them alight then chip 0.15, burns types take 4, can_break types need two hits within 5 ticks (one from a creative player), bypasses_invulnerability kills, anything else does nothing; mobs need mob_griefing, players need build rights.
+size 16
+ticks 8
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:armor_stand ~1.5 ~1 ~1.5 {Tags:["as_gen"]}
+0 summon minecraft:armor_stand ~4.5 ~1 ~1.5 {Tags:["as_arrow"]}
+0 summon minecraft:armor_stand ~7.5 ~1 ~1.5 {Tags:["as_expl"]}
+0 summon minecraft:armor_stand ~10.5 ~1 ~1.5 {Tags:["as_infire"]}
+0 summon minecraft:armor_stand ~13.5 ~1 ~1.5 {Tags:["as_onfire"]}
+0 summon minecraft:armor_stand ~1.5 ~1 ~5.5 {Tags:["as_player"]}
+0 summon minecraft:armor_stand ~4.5 ~1 ~5.5 {Tags:["as_void"]}
+0 summon minecraft:armor_stand ~7.5 ~1 ~5.5 {Tags:["as_mob"]}
+0 summon minecraft:armor_stand ~10.5 ~1 ~5.5 {Tags:["as_adv"]}
+0 summon minecraft:armor_stand ~13.5 ~1 ~5.5 {Tags:["as_cre"]}
+0 summon minecraft:armor_stand ~1.5 ~1 ~9.5 {Tags:["as_magic"]}
+0 summon minecraft:pig ~7.5 ~1 ~12.5 {NoAI:1b,Tags:["as_pig"]}
+0 player as_a join 3.5 1 12.5
+0 player as_s join 5.5 1 12.5
+0 player as_c join 10.5 1 12.5
+1 gamemode adventure as_a
+1 gamemode survival as_s
+1 gamemode creative as_c
+2 damage @e[tag=as_gen,limit=1] 5 minecraft:generic
+2 damage @e[tag=as_magic,limit=1] 5 minecraft:magic
+2 damage @e[tag=as_arrow,limit=1] 1 minecraft:arrow
+2 damage @e[tag=as_expl,limit=1] 1 minecraft:explosion
+2 damage @e[tag=as_infire,limit=1] 1 minecraft:in_fire
+2 damage @e[tag=as_onfire,limit=1] 1 minecraft:on_fire
+2 damage @e[tag=as_player,limit=1] 1 minecraft:player_attack by as_s
+2 damage @e[tag=as_void,limit=1] 1 minecraft:out_of_world
+2 gamerule mob_griefing false
+2 damage @e[tag=as_mob,limit=1] 1 minecraft:arrow by @e[tag=as_pig,limit=1]
+2 damage @e[tag=as_adv,limit=1] 1 minecraft:player_attack by as_a
+2 damage @e[tag=as_cre,limit=1] 1 minecraft:player_attack by as_c
+2 assert execute if entity @e[tag=as_gen,nbt={Health:20.0f}]
+2 assert execute if entity @e[tag=as_magic,nbt={Health:20.0f}]
+2 assert execute unless entity @e[tag=as_arrow]
+2 assert execute unless entity @e[tag=as_expl]
+2 assert execute if entity @e[tag=as_infire,nbt={Health:20.0f,Fire:100s}]
+2 damage @e[tag=as_infire,limit=1] 1 minecraft:campfire
+2 assert execute if entity @e[tag=as_infire,nbt={Health:19.85f,Fire:100s}]
+2 assert execute if entity @e[tag=as_onfire,nbt={Health:16.0f}]
+2 assert execute if entity @e[tag=as_player]
+2 assert execute unless entity @e[tag=as_void]
+2 assert execute if entity @e[tag=as_mob]
+2 assert execute if entity @e[tag=as_adv]
+2 assert execute unless entity @e[tag=as_cre]
+3 gamerule mob_griefing true
+3 damage @e[tag=as_mob,limit=1] 1 minecraft:arrow by @e[tag=as_pig,limit=1]
+3 assert execute unless entity @e[tag=as_mob]
+4 damage @e[tag=as_player,limit=1] 1 minecraft:player_attack by as_s
+4 assert execute unless entity @e[tag=as_player]

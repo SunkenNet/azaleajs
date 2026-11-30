@@ -1,0 +1,16 @@
+# Four hoppers in a ring around a region corner, one in each region, carry a chest's items into a barrel; a fifth item falls onto the third hopper from above.
+size 16
+ticks 100
+dump-every 4
+place corner
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~7 ~2 ~7 minecraft:chest[facing=north]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:5}]}
+0 setblock ~7 ~1 ~7 minecraft:hopper[facing=east]
+0 setblock ~8 ~1 ~7 minecraft:hopper[facing=south]
+0 setblock ~8 ~1 ~8 minecraft:hopper[facing=west]
+0 setblock ~7 ~1 ~8 minecraft:hopper[facing=down]
+0 setblock ~7 ~ ~8 minecraft:barrel
+0 summon minecraft:item ~8.5 ~4 ~8.5 {Item:{id:"minecraft:diamond",count:1}}
+60 assert execute if data block ~7 ~ ~8 Items[{id:"minecraft:diamond",count:1}]
+100 assert execute if data block ~7 ~ ~8 Items[{id:"minecraft:cobblestone",count:5}]
+100 assert execute unless data block ~7 ~2 ~7 Items[0]

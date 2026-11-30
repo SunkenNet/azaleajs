@@ -1,0 +1,18 @@
+# lightning_strike goes to players near a finished bolt with the mobs that saw it: a bolt that sets the floor alight beside a villager earns nothing, a bolt on a lightning rod in easy difficulty sets no fire and is Surge Protector.
+size 16
+ticks 80
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~12 ~1 ~5 minecraft:lightning_rod
+0 summon minecraft:villager ~9.5 ~1 ~9.5 {NoAI:1b,Tags:["adv_v"]}
+0 player gt join 2.5 1 2.5
+1 summon minecraft:lightning_bolt ~5.5 ~1 ~12.5
+30 assert execute if entity @a[name=gt,advancements={minecraft:adventure/lightning_rod_with_villager_no_fire=false}]
+30 assert execute if entity @e[tag=adv_v,type=minecraft:villager]
+30 assert execute unless entity @e[type=minecraft:lightning_bolt,distance=..32]
+31 difficulty easy
+31 summon minecraft:lightning_bolt ~12.5 ~2 ~5.5
+60 assert execute unless entity @e[type=minecraft:lightning_bolt,distance=..32]
+60 assert execute if entity @e[tag=adv_v,type=minecraft:villager]
+60 assert execute if entity @a[name=gt,advancements={minecraft:adventure/lightning_rod_with_villager_no_fire=true}]
+61 difficulty normal
+61 dump

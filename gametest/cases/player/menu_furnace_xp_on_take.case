@@ -1,0 +1,20 @@
+# Taking furnace output pays the stored recipe experience once (10 iron at 0.7 is exactly 7 points, one level), unlocks the recipe and clears RecipesUsed; a second take pays nothing.
+size 8
+ticks 14
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:furnace{Items:[{Slot:2b,id:"minecraft:iron_ingot",count:10}],RecipesUsed:{"minecraft:iron_ingot_from_smelting_iron_ore":10}}
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+2 player gt use 3 1 2 up
+3 player gt click 2 1 pickup
+3 assert execute if items entity gt player.cursor minecraft:iron_ingot[count=5]
+3 assert execute if data block ~3 ~1 ~2 Items[{Slot:2b,count:5}]
+3 assert execute unless data block ~3 ~1 ~2 RecipesUsed."minecraft:iron_ingot_from_smelting_iron_ore"
+3 assert execute if entity @e[type=experience_orb,distance=..16,nbt={Value:7s}]
+3 assert execute if data entity gt {recipeBook:{recipes:["minecraft:iron_ingot_from_smelting_iron_ore"]}}
+8 assert execute if data entity gt {XpLevel:1,XpTotal:7}
+9 player gt click 2 0 quick_move
+9 assert execute if items entity gt hotbar.8 minecraft:iron_ingot[count=5]
+9 assert execute unless entity @e[type=experience_orb,distance=..16]
+12 assert execute if data entity gt {XpLevel:1,XpTotal:7}
+12 data get entity gt Inventory

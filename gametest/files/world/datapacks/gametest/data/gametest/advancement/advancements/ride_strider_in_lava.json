@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "three_blocks": {
+      "trigger": "minecraft:ride_entity_in_lava",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_tags": {
+              "any_of": ["adv_lava"]
+            },
+            "minecraft:vehicle": {
+              "minecraft:entity_type": "minecraft:strider"
+            }
+          }
+        },
+        "distance": {
+          "horizontal": {
+            "min": 3.0
+          }
+        }
+      }
+    }
+  }
+}

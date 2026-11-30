@@ -1,0 +1,38 @@
+# Generated: flower_pale_garden, pale_forest_flower, pale_moss_vegetation placed on pale moss blocks (one per 8 cell); every block they leave is compared.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:dirt
+0 fill ~ ~1 ~ ~31 ~1 ~31 minecraft:pale_moss_block
+0 assert place feature minecraft:flower_pale_garden ~1 ~2 ~1
+0 place feature minecraft:flower_pale_garden ~3 ~2 ~1
+0 place feature minecraft:flower_pale_garden ~5 ~2 ~1
+0 place feature minecraft:flower_pale_garden ~1 ~2 ~3
+0 place feature minecraft:flower_pale_garden ~3 ~2 ~3
+0 place feature minecraft:flower_pale_garden ~5 ~2 ~3
+0 place feature minecraft:flower_pale_garden ~1 ~2 ~5
+0 place feature minecraft:flower_pale_garden ~3 ~2 ~5
+0 place feature minecraft:flower_pale_garden ~5 ~2 ~5
+0 setblock ~7 ~1 ~7 minecraft:stone
+0 place feature minecraft:flower_pale_garden ~7 ~2 ~7
+0 assert place feature minecraft:pale_forest_flower ~9 ~2 ~1
+0 place feature minecraft:pale_forest_flower ~11 ~2 ~1
+0 place feature minecraft:pale_forest_flower ~13 ~2 ~1
+0 place feature minecraft:pale_forest_flower ~9 ~2 ~3
+0 place feature minecraft:pale_forest_flower ~11 ~2 ~3
+0 place feature minecraft:pale_forest_flower ~13 ~2 ~3
+0 place feature minecraft:pale_forest_flower ~9 ~2 ~5
+0 place feature minecraft:pale_forest_flower ~11 ~2 ~5
+0 place feature minecraft:pale_forest_flower ~13 ~2 ~5
+0 setblock ~15 ~1 ~7 minecraft:stone
+0 place feature minecraft:pale_forest_flower ~15 ~2 ~7
+0 assert place feature minecraft:pale_moss_vegetation ~17 ~2 ~1
+0 place feature minecraft:pale_moss_vegetation ~19 ~2 ~1
+0 place feature minecraft:pale_moss_vegetation ~21 ~2 ~1
+0 place feature minecraft:pale_moss_vegetation ~17 ~2 ~3
+0 place feature minecraft:pale_moss_vegetation ~19 ~2 ~3
+0 place feature minecraft:pale_moss_vegetation ~21 ~2 ~3
+0 place feature minecraft:pale_moss_vegetation ~17 ~2 ~5
+0 place feature minecraft:pale_moss_vegetation ~19 ~2 ~5
+0 place feature minecraft:pale_moss_vegetation ~21 ~2 ~5
+0 setblock ~23 ~1 ~7 minecraft:stone
+0 place feature minecraft:pale_moss_vegetation ~23 ~2 ~7

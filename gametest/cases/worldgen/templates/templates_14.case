@@ -1,0 +1,7 @@
+# Generated: place template of bastion/bridge/walls/wall_base_0, bastion/hoglin_stable/connectors/end_post_connector, bastion/hoglin_stable/large_stables/inner_0, bastion/hoglin_stable/posts/end_post, each turned and mirrored in its own way with its own seed, every third at integrity 0.75; blocks, block entities and entities.
+size 32
+ticks 1
+0 assert place template minecraft:bastion/bridge/walls/wall_base_0 ~ ~ ~ none none 1 337
+0 assert place template minecraft:bastion/hoglin_stable/connectors/end_post_connector ~21 ~ ~17 clockwise_90 none 1 344
+0 assert place template minecraft:bastion/hoglin_stable/large_stables/inner_0 ~13 ~ ~27 180 none 0.75 351
+0 assert place template minecraft:bastion/hoglin_stable/posts/end_post ~15 ~ ~21 counterclockwise_90 none 1 358

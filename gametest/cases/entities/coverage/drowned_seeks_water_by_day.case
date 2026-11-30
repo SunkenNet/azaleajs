@@ -1,0 +1,12 @@
+# By day a drowned on dry land under a roof makes for the nearest water and stays in it.
+size 16
+ticks 330
+0 gamerule random_tick_speed 0
+0 time set 1000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~4 ~ ~15 ~4 ~15 minecraft:stone
+0 fill ~10 ~ ~ ~15 ~ ~15 minecraft:water
+0 summon minecraft:drowned ~3.5 ~1 ~8.5 {Tags:["d"],PersistenceRequired:1b}
+290 assert execute positioned ~10 ~-1 ~ if entity @e[tag=d,dx=6,dy=3,dz=16]
+291 gamerule mob_drops false
+291 kill @e[tag=d]

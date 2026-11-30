@@ -1,0 +1,21 @@
+# The recipe book only places recipes the player knows: an unknown one does nothing, once given it places and, under limited_crafting, crafts.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 gamerule limited_crafting true
+1 gamemode survival gt
+1 give gt minecraft:oak_log 1
+2 recipe take gt minecraft:oak_planks
+3 assert execute unless data entity gt {recipeBook:{recipes:["minecraft:oak_planks"]}}
+3 player gt recipe minecraft:oak_planks
+3 assert execute unless items entity gt player.crafting.* *
+3 assert execute if items entity gt hotbar.0 minecraft:oak_log[count=1]
+4 recipe give gt minecraft:oak_planks
+4 player gt recipe minecraft:oak_planks
+4 assert execute if items entity gt player.crafting.0 minecraft:oak_log[count=1]
+4 player gt click 0 0 pickup
+4 assert execute if items entity gt player.cursor minecraft:oak_planks[count=4]
+5 player gt close
+6 data get entity gt Inventory
+7 gamerule limited_crafting false

@@ -1,0 +1,9 @@
+# A pillager loads and fires its crossbow at an iron golem.
+size 32
+ticks 200
+dump-every 20
+0 time set 14000
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 summon minecraft:pillager ~16 ~1 ~6 {PersistenceRequired:1b,equipment:{mainhand:{id:"minecraft:crossbow",count:1}}}
+0 summon minecraft:iron_golem ~16 ~1 ~22 {NoAI:1b}
+190 assert execute unless entity @e[type=iron_golem,nbt={Health:100.0f}]

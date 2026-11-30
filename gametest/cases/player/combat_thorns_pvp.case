@@ -1,0 +1,20 @@
+# Thorns X always fires: the attacker takes 1 to 5 thorns damage, the chestplate wears 1 for the hit and 2 for thorns; the iron plate cuts the 6 to 5.28.
+size 8
+ticks 30
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 gamerule natural_health_regeneration false
+0 scoreboard objectives add cmb_th dummy
+0 player atk join 2.5 1 2.5 -90 0
+0 player vic join 4.5 1 2.5 90 0
+1 gamemode survival @a[distance=..16]
+1 give atk minecraft:iron_sword
+1 item replace entity vic armor.chest with minecraft:iron_chestplate[minecraft:enchantments={thorns:10}]
+15 player atk attack vic
+16 execute store result score #vic cmb_th run data get entity vic Health 1000
+16 assert execute if score #vic cmb_th matches 14719..14721
+16 execute store result score #atk cmb_th run data get entity atk Health 1000
+16 assert execute if score #atk cmb_th matches 15000..19000
+16 assert execute if data entity vic {equipment:{chest:{components:{"minecraft:damage":3}}}}
+16 data get entity atk Health
+16 data get entity vic equipment
+30 scoreboard objectives remove cmb_th

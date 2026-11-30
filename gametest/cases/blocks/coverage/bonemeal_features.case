@@ -1,0 +1,124 @@
+# Bone meal from dispensers that places a feature: an azalea grows into a tree, a crimson fungus on nylium into a huge fungus, warped nylium and moss spread vegetation, a mangrove propagule on mud into a mangrove.
+size 32
+ticks 46
+seed 5
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 fill ~4 ~ ~4 ~10 ~ ~10 minecraft:grass_block
+0 setblock ~7 ~1 ~7 minecraft:azalea
+0 fill ~20 ~ ~4 ~26 ~ ~10 minecraft:crimson_nylium
+0 setblock ~23 ~1 ~7 minecraft:crimson_fungus
+0 fill ~4 ~ ~20 ~10 ~ ~26 minecraft:warped_nylium
+0 setblock ~23 ~ ~23 minecraft:moss_block
+0 fill ~13 ~ ~13 ~18 ~ ~18 minecraft:mud
+0 setblock ~15 ~1 ~15 minecraft:mangrove_propagule[age=4]
+0 player gt join 28.5 1 16.5 0 0
+0 setblock ~6 ~1 ~7 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:bone_meal",count:16}]}
+0 setblock ~22 ~1 ~7 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:bone_meal",count:16}]}
+0 setblock ~6 ~ ~23 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:bone_meal",count:16}]}
+0 setblock ~22 ~ ~23 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:bone_meal",count:16}]}
+0 setblock ~14 ~1 ~15 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:bone_meal",count:16}]}
+1 setblock ~6 ~2 ~7 minecraft:redstone_block
+1 setblock ~22 ~2 ~7 minecraft:redstone_block
+1 setblock ~6 ~1 ~23 minecraft:redstone_block
+1 setblock ~22 ~1 ~23 minecraft:redstone_block
+1 setblock ~14 ~2 ~15 minecraft:redstone_block
+3 setblock ~6 ~2 ~7 minecraft:air
+3 setblock ~22 ~2 ~7 minecraft:air
+3 setblock ~6 ~1 ~23 minecraft:air
+3 setblock ~22 ~1 ~23 minecraft:air
+3 setblock ~14 ~2 ~15 minecraft:air
+5 setblock ~6 ~2 ~7 minecraft:redstone_block
+5 setblock ~22 ~2 ~7 minecraft:redstone_block
+5 setblock ~6 ~1 ~23 minecraft:redstone_block
+5 setblock ~22 ~1 ~23 minecraft:redstone_block
+5 setblock ~14 ~2 ~15 minecraft:redstone_block
+7 setblock ~6 ~2 ~7 minecraft:air
+7 setblock ~22 ~2 ~7 minecraft:air
+7 setblock ~6 ~1 ~23 minecraft:air
+7 setblock ~22 ~1 ~23 minecraft:air
+7 setblock ~14 ~2 ~15 minecraft:air
+9 setblock ~6 ~2 ~7 minecraft:redstone_block
+9 setblock ~22 ~2 ~7 minecraft:redstone_block
+9 setblock ~6 ~1 ~23 minecraft:redstone_block
+9 setblock ~22 ~1 ~23 minecraft:redstone_block
+9 setblock ~14 ~2 ~15 minecraft:redstone_block
+11 setblock ~6 ~2 ~7 minecraft:air
+11 setblock ~22 ~2 ~7 minecraft:air
+11 setblock ~6 ~1 ~23 minecraft:air
+11 setblock ~22 ~1 ~23 minecraft:air
+11 setblock ~14 ~2 ~15 minecraft:air
+13 setblock ~6 ~2 ~7 minecraft:redstone_block
+13 setblock ~22 ~2 ~7 minecraft:redstone_block
+13 setblock ~6 ~1 ~23 minecraft:redstone_block
+13 setblock ~22 ~1 ~23 minecraft:redstone_block
+13 setblock ~14 ~2 ~15 minecraft:redstone_block
+15 setblock ~6 ~2 ~7 minecraft:air
+15 setblock ~22 ~2 ~7 minecraft:air
+15 setblock ~6 ~1 ~23 minecraft:air
+15 setblock ~22 ~1 ~23 minecraft:air
+15 setblock ~14 ~2 ~15 minecraft:air
+17 setblock ~6 ~2 ~7 minecraft:redstone_block
+17 setblock ~22 ~2 ~7 minecraft:redstone_block
+17 setblock ~6 ~1 ~23 minecraft:redstone_block
+17 setblock ~22 ~1 ~23 minecraft:redstone_block
+17 setblock ~14 ~2 ~15 minecraft:redstone_block
+19 setblock ~6 ~2 ~7 minecraft:air
+19 setblock ~22 ~2 ~7 minecraft:air
+19 setblock ~6 ~1 ~23 minecraft:air
+19 setblock ~22 ~1 ~23 minecraft:air
+19 setblock ~14 ~2 ~15 minecraft:air
+21 setblock ~6 ~2 ~7 minecraft:redstone_block
+21 setblock ~22 ~2 ~7 minecraft:redstone_block
+21 setblock ~6 ~1 ~23 minecraft:redstone_block
+21 setblock ~22 ~1 ~23 minecraft:redstone_block
+21 setblock ~14 ~2 ~15 minecraft:redstone_block
+23 setblock ~6 ~2 ~7 minecraft:air
+23 setblock ~22 ~2 ~7 minecraft:air
+23 setblock ~6 ~1 ~23 minecraft:air
+23 setblock ~22 ~1 ~23 minecraft:air
+23 setblock ~14 ~2 ~15 minecraft:air
+25 setblock ~6 ~2 ~7 minecraft:redstone_block
+25 setblock ~22 ~2 ~7 minecraft:redstone_block
+25 setblock ~6 ~1 ~23 minecraft:redstone_block
+25 setblock ~22 ~1 ~23 minecraft:redstone_block
+25 setblock ~14 ~2 ~15 minecraft:redstone_block
+27 setblock ~6 ~2 ~7 minecraft:air
+27 setblock ~22 ~2 ~7 minecraft:air
+27 setblock ~6 ~1 ~23 minecraft:air
+27 setblock ~22 ~1 ~23 minecraft:air
+27 setblock ~14 ~2 ~15 minecraft:air
+29 setblock ~6 ~2 ~7 minecraft:redstone_block
+29 setblock ~22 ~2 ~7 minecraft:redstone_block
+29 setblock ~6 ~1 ~23 minecraft:redstone_block
+29 setblock ~22 ~1 ~23 minecraft:redstone_block
+29 setblock ~14 ~2 ~15 minecraft:redstone_block
+31 setblock ~6 ~2 ~7 minecraft:air
+31 setblock ~22 ~2 ~7 minecraft:air
+31 setblock ~6 ~1 ~23 minecraft:air
+31 setblock ~22 ~1 ~23 minecraft:air
+31 setblock ~14 ~2 ~15 minecraft:air
+33 setblock ~6 ~2 ~7 minecraft:redstone_block
+33 setblock ~22 ~2 ~7 minecraft:redstone_block
+33 setblock ~6 ~1 ~23 minecraft:redstone_block
+33 setblock ~22 ~1 ~23 minecraft:redstone_block
+33 setblock ~14 ~2 ~15 minecraft:redstone_block
+35 setblock ~6 ~2 ~7 minecraft:air
+35 setblock ~22 ~2 ~7 minecraft:air
+35 setblock ~6 ~1 ~23 minecraft:air
+35 setblock ~22 ~1 ~23 minecraft:air
+35 setblock ~14 ~2 ~15 minecraft:air
+37 setblock ~6 ~2 ~7 minecraft:redstone_block
+37 setblock ~22 ~2 ~7 minecraft:redstone_block
+37 setblock ~6 ~1 ~23 minecraft:redstone_block
+37 setblock ~22 ~1 ~23 minecraft:redstone_block
+37 setblock ~14 ~2 ~15 minecraft:redstone_block
+39 setblock ~6 ~2 ~7 minecraft:air
+39 setblock ~22 ~2 ~7 minecraft:air
+39 setblock ~6 ~1 ~23 minecraft:air
+39 setblock ~22 ~1 ~23 minecraft:air
+39 setblock ~14 ~2 ~15 minecraft:air
+44 assert execute unless block ~7 ~1 ~7 minecraft:azalea
+44 assert execute unless block ~23 ~1 ~7 minecraft:crimson_fungus
+44 assert execute unless block ~15 ~1 ~15 minecraft:mangrove_propagule
+44 dump

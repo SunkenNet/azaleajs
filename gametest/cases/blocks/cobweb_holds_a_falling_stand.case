@@ -1,0 +1,10 @@
+# An armor stand caught in cobweb hardly falls while one beside it drops straight to the floor.
+size 8
+ticks 40
+dump-every 4
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~3 ~2 ~3 ~3 ~5 ~3 minecraft:cobweb
+1 summon minecraft:armor_stand ~3.5 ~5.5 ~3.5
+1 summon minecraft:armor_stand ~5.5 ~5.5 ~5.5
+40 assert execute positioned ~3.5 ~5.5 ~3.5 if entity @e[type=armor_stand,distance=..1]
+40 assert execute positioned ~5.5 ~1 ~5.5 if entity @e[type=armor_stand,distance=..0.1]

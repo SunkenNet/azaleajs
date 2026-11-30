@@ -1,0 +1,29 @@
+# Age at its boundary: a calf 20 ticks from adult grows up on time; a golden dandelion resets a lamb, locks it, stops wheat aging it, and a second one frees it.
+size 8
+ticks 110
+dump-every 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 3.5 1 3.5
+0 scoreboard objectives add age_lock dummy
+0 summon minecraft:cow ~1.5 ~1 ~1.5 {Age:-20,NoAI:1b}
+0 summon minecraft:sheep ~4.5 ~1 ~3.5 {Age:-100,NoAI:1b,Tags:["a"]}
+1 gamemode survival gt
+1 give gt minecraft:golden_dandelion 2
+1 give gt minecraft:wheat 2
+2 assert execute if entity @e[type=sheep,predicate=gametest:entities/baby]
+2 assert execute if entity @e[type=cow,predicate=gametest:entities/baby]
+3 player gt interact @e[tag=a,limit=1]
+4 assert execute if entity @e[tag=a,nbt={Age:-24000,AgeLocked:1b,PersistenceRequired:1b}]
+25 assert execute unless entity @e[type=cow,predicate=gametest:entities/baby]
+30 assert execute if entity @e[tag=a,nbt={Age:-24000}]
+31 player gt select 1
+32 player gt interact @e[tag=a,limit=1]
+33 assert execute if entity @e[tag=a,nbt={Age:-24000}]
+34 player gt select 0
+35 player gt interact @e[tag=a,limit=1]
+36 assert execute if entity @e[tag=a,nbt={Age:-24000,AgeLocked:1b}]
+60 player gt interact @e[tag=a,limit=1]
+61 assert execute if entity @e[tag=a,nbt={AgeLocked:0b}]
+80 execute store result score age age_lock run data get entity @e[tag=a,limit=1] Age
+80 assert execute if score age age_lock matches -23985..-23970
+110 scoreboard objectives remove age_lock

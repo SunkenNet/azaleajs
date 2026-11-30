@@ -1,0 +1,25 @@
+# Teleporting across dimensions with execute in: a mock player to the nether and back, an armor stand into a force loaded nether chunk once it has loaded, and back again found by a selector not limited to one world.
+size 8
+ticks 41
+0 execute in minecraft:the_nether run forceload add 0 0
+0 summon minecraft:armor_stand ~1 ~1 ~1 {NoGravity:1b,Tags:["gt_td"],CustomName:"Traveller"}
+0 player gt_tda join 3 1 3
+# The player goes at tick 1, once its first chunk batch went out (the mock's connection ticks before a tick's lines) in
+# the overworld, where its chunks were settled at join. Sent at tick 0, the batch went out in the Nether instead, with
+# as many of the chunks around 0 0 as were ready on the wall clock, and their light and fire and lava changes after.
+1 assert execute in minecraft:the_nether run tp gt_tda 4.5 100 4.5 90 0
+2 data get entity gt_tda Dimension
+2 execute as gt_tda if dimension minecraft:the_nether
+2 execute as gt_tda at @s if dimension minecraft:the_nether
+40 assert execute in minecraft:the_nether if loaded 8 100 8
+40 assert execute in minecraft:the_nether run tp @e[tag=gt_td] 8.5 100 8.5
+40 execute if entity @e[tag=gt_td,distance=..10]
+40 assert execute in minecraft:the_nether if entity @e[tag=gt_td,x=8.5,y=100,z=8.5,distance=..1]
+41 execute as @e[tag=gt_td] at @s run tp @s ~ ~1 ~
+41 data get entity @e[tag=gt_td,limit=1] Pos
+41 assert execute in minecraft:overworld run tp @e[tag=gt_td] ~1 ~1 ~1
+41 execute in minecraft:overworld run tp gt_tda ~3 ~1 ~3
+41 execute if entity @e[tag=gt_td,distance=..10]
+41 data get entity gt_tda Dimension
+41 kill @e[tag=gt_td]
+41 execute in minecraft:the_nether run forceload remove 0 0

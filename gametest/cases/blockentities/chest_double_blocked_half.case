@@ -1,0 +1,24 @@
+# Stone over one half of a double chest stops it opening from either half, while a hopper still draws from the blocked half.
+size 8
+ticks 20
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~2 ~3 minecraft:chest[facing=north]{Items:[{Slot:0b,id:"minecraft:emerald",count:1}]}
+0 setblock ~3 ~2 ~3 minecraft:chest[facing=north,type=right]{Items:[{Slot:0b,id:"minecraft:diamond",count:1}]}
+0 setblock ~3 ~3 ~3 minecraft:stone
+0 player gt join 2.5 2 0.5 0 0
+2 player gt use 2 2 3 north
+3 player gt click 0 0 quick_move
+4 player gt close
+5 assert execute unless items entity gt container.* minecraft:diamond
+6 player gt use 3 2 3 north
+7 player gt click 0 0 quick_move
+8 player gt close
+9 assert execute unless items entity gt container.* minecraft:diamond
+10 setblock ~3 ~1 ~3 minecraft:hopper[facing=down]
+12 assert execute if data block ~3 ~1 ~3 Items[{id:"minecraft:diamond"}]
+13 setblock ~3 ~1 ~3 minecraft:air
+14 setblock ~3 ~3 ~3 minecraft:air
+15 player gt use 2 2 3 north
+16 player gt click 27 0 quick_move
+17 player gt close
+18 assert execute if items entity gt container.* minecraft:emerald

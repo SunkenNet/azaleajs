@@ -1,0 +1,93 @@
+# Effect attribute modifiers scale with amplifier+1 and an upgrade replaces rather than stacks: speed/slowness x(1+-0.2/0.15n), haste/fatigue on attack speed, strength/weakness +-3/4n (clamped at 0), health boost, absorption, luck, jump boost on safe fall distance, invisibility zeroing the waypoint range.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 scoreboard objectives add ea_v dummy
+0 player ea join 3.5 1 3.5
+1 gamemode survival ea
+1 effect give ea minecraft:speed 60 0
+1 effect give ea minecraft:haste 60 0
+1 effect give ea minecraft:strength 60 0
+1 effect give ea minecraft:health_boost 60 0
+1 effect give ea minecraft:absorption 60 0
+1 effect give ea minecraft:luck 60 0
+1 effect give ea minecraft:jump_boost 60 0
+1 effect give ea minecraft:invisibility 60 0
+1 execute store result score #ms ea_v run attribute ea minecraft:movement_speed get 1000
+1 assert execute if score #ms ea_v matches 119..120
+1 execute store result score #as ea_v run attribute ea minecraft:attack_speed get 100
+1 assert execute if score #as ea_v matches 439..440
+1 execute store result score #ad ea_v run attribute ea minecraft:attack_damage get 100
+1 assert execute if score #ad ea_v matches 400
+1 execute store result score #mh ea_v run attribute ea minecraft:max_health get
+1 assert execute if score #mh ea_v matches 24
+1 assert execute if data entity ea {Health:20.0f,AbsorptionAmount:4.0f}
+1 execute store result score #ma ea_v run attribute ea minecraft:max_absorption get
+1 assert execute if score #ma ea_v matches 4
+1 execute store result score #lk ea_v run attribute ea minecraft:luck get
+1 assert execute if score #lk ea_v matches 1
+1 execute store result score #sf ea_v run attribute ea minecraft:safe_fall_distance get
+1 assert execute if score #sf ea_v matches 4
+1 execute store result score #wt ea_v run attribute ea minecraft:waypoint_transmit_range get
+1 assert execute if score #wt ea_v matches 0
+2 effect give ea minecraft:speed 60 1
+2 effect give ea minecraft:haste 60 1
+2 effect give ea minecraft:strength 60 1
+2 effect give ea minecraft:health_boost 60 1
+2 effect give ea minecraft:absorption 60 1
+2 effect give ea minecraft:luck 60 1
+2 effect give ea minecraft:jump_boost 60 1
+2 execute store result score #ms ea_v run attribute ea minecraft:movement_speed get 1000
+2 assert execute if score #ms ea_v matches 139..140
+2 execute store result score #as ea_v run attribute ea minecraft:attack_speed get 100
+2 assert execute if score #as ea_v matches 479..480
+2 execute store result score #ad ea_v run attribute ea minecraft:attack_damage get 100
+2 assert execute if score #ad ea_v matches 700
+2 execute store result score #mh ea_v run attribute ea minecraft:max_health get
+2 assert execute if score #mh ea_v matches 28
+2 assert execute if data entity ea {Health:20.0f,AbsorptionAmount:8.0f}
+2 execute store result score #lk ea_v run attribute ea minecraft:luck get
+2 assert execute if score #lk ea_v matches 2
+2 execute store result score #sf ea_v run attribute ea minecraft:safe_fall_distance get
+2 assert execute if score #sf ea_v matches 5
+2 data get entity ea attributes
+3 effect clear ea
+3 execute store result score #wt ea_v run attribute ea minecraft:waypoint_transmit_range get
+3 assert execute if score #wt ea_v matches 60000000
+3 execute store result score #mh ea_v run attribute ea minecraft:max_health get
+3 assert execute if score #mh ea_v matches 20
+3 assert execute if data entity ea {AbsorptionAmount:0.0f}
+3 effect give ea minecraft:slowness 60 0
+3 effect give ea minecraft:mining_fatigue 60 0
+3 effect give ea minecraft:weakness 60 0
+3 effect give ea minecraft:unluck 60 0
+3 execute store result score #ms ea_v run attribute ea minecraft:movement_speed get 1000
+3 assert execute if score #ms ea_v matches 84..85
+3 execute store result score #as ea_v run attribute ea minecraft:attack_speed get 100
+3 assert execute if score #as ea_v matches 359..360
+3 execute store result score #ad ea_v run attribute ea minecraft:attack_damage get 100
+3 assert execute if score #ad ea_v matches 0
+3 execute store result score #lk ea_v run attribute ea minecraft:luck get
+3 assert execute if score #lk ea_v matches -1
+4 effect give ea minecraft:slowness 60 1
+4 effect give ea minecraft:mining_fatigue 60 1
+4 effect give ea minecraft:unluck 60 1
+4 execute store result score #ms ea_v run attribute ea minecraft:movement_speed get 1000
+4 assert execute if score #ms ea_v matches 69..70
+4 execute store result score #as ea_v run attribute ea minecraft:attack_speed get 100
+4 assert execute if score #as ea_v matches 319..320
+4 execute store result score #lk ea_v run attribute ea minecraft:luck get
+4 assert execute if score #lk ea_v matches -2
+# Slowness VII asks for x(1-1.05) and mining fatigue X for x0: both clamp to 0. Speed and slowness multiply, not add.
+5 effect give ea minecraft:slowness 60 6
+5 effect give ea minecraft:mining_fatigue 60 9
+5 execute store result score #ms ea_v run attribute ea minecraft:movement_speed get 1000
+5 assert execute if score #ms ea_v matches 0
+5 execute store result score #as ea_v run attribute ea minecraft:attack_speed get 100
+5 assert execute if score #as ea_v matches 0
+6 effect clear ea minecraft:slowness
+6 effect give ea minecraft:slowness 60 0
+6 effect give ea minecraft:speed 60 0
+6 execute store result score #ms ea_v run attribute ea minecraft:movement_speed get 10000
+6 assert execute if score #ms ea_v matches 1019..1020
+8 scoreboard objectives remove ea_v

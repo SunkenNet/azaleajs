@@ -1,0 +1,27 @@
+# A raised shield blocks only from its 5th tick and only from the front; a blocked sword hit costs the shield floor(1+6) durability and counts 60 in damage_blocked_by_shield, a hit from behind is not blocked.
+size 8
+ticks 75
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5 0 0
+0 player a join 2.5 1 4.5 180 0
+0 player b join 2.5 1 0.5 0 0
+1 gamemode survival @a[name=gt]
+1 gamemode survival @a[name=a]
+1 gamemode survival @a[name=b]
+1 gamerule natural_health_regeneration false
+1 scoreboard objectives add shield_blk minecraft.custom:minecraft.damage_blocked_by_shield
+1 item replace entity gt weapon.offhand with minecraft:shield
+1 give a minecraft:iron_sword
+1 give b minecraft:iron_sword
+20 player gt useitem off
+24 player a attack gt
+25 assert execute if data entity gt {Health:14.0f}
+25 assert execute if items entity gt weapon.offhand minecraft:shield[damage=0]
+45 player a attack gt
+46 assert execute if data entity gt {Health:14.0f}
+46 assert execute if items entity gt weapon.offhand minecraft:shield[damage=7]
+46 assert execute if score gt shield_blk matches 60
+70 player b attack gt
+71 assert execute if data entity gt {Health:8.0f}
+71 assert execute if items entity gt weapon.offhand minecraft:shield[damage=7]
+75 scoreboard objectives remove shield_blk

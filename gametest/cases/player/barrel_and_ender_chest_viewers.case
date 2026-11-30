@@ -1,0 +1,33 @@
+# A barrel stays open until its last viewer closes it; ender chests show each player their own inventory, the same from any ender chest.
+size 8
+ticks 14
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:barrel[facing=up]
+0 setblock ~1 ~1 ~3 minecraft:ender_chest
+0 setblock ~5 ~1 ~3 minecraft:ender_chest
+0 player ga join 2.5 1 5.5
+0 player gb join 4.5 1 5.5
+1 gamemode survival ga
+1 gamemode survival gb
+1 give ga minecraft:diamond 1
+2 player ga use 3 1 3 up
+3 assert execute if block ~3 ~1 ~3 minecraft:barrel[open=true]
+3 player gb use 3 1 3 up
+4 player ga close
+5 assert execute if block ~3 ~1 ~3 minecraft:barrel[open=true]
+5 player gb close
+6 assert execute if block ~3 ~1 ~3 minecraft:barrel[open=false]
+6 player ga use 1 1 3 up
+7 player ga click 54 0 quick_move
+7 player ga close
+8 assert execute if data entity ga EnderItems[{Slot:0b,id:"minecraft:diamond"}]
+8 player gb use 5 1 3 up
+9 player gb click 0 0 quick_move
+9 player gb close
+9 assert execute unless data entity gb EnderItems[0]
+9 assert execute unless data entity gb Inventory[0]
+10 player ga use 5 1 3 up
+11 player ga click 0 0 quick_move
+11 player ga close
+12 assert execute if data entity ga Inventory[{Slot:8b,id:"minecraft:diamond"}]
+12 assert execute unless data entity ga EnderItems[0]

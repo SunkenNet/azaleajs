@@ -1,0 +1,34 @@
+# Poison hurts 1 when its remaining duration is a multiple of 25>>amplifier, but the 10-tick hurt cooldown swallows the in-between hits: amplifiers 1 and 2 both land every 12 ticks, 4 every 10; it never takes the last health.
+size 8
+ticks 100
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:pig ~1.5 ~1 ~1.5 {NoAI:1b,Tags:["ep_p0"]}
+0 summon minecraft:pig ~5.5 ~1 ~1.5 {NoAI:1b,Tags:["ep_p1"]}
+0 summon minecraft:pig ~1.5 ~1 ~5.5 {NoAI:1b,Tags:["ep_p2"]}
+0 summon minecraft:pig ~5.5 ~1 ~5.5 {NoAI:1b,Tags:["ep_p4"]}
+0 effect give @e[tag=ep_p0] minecraft:poison 30 0
+0 effect give @e[tag=ep_p1] minecraft:poison 30 1
+0 effect give @e[tag=ep_p2] minecraft:poison 30 2
+0 effect give @e[tag=ep_p4] minecraft:poison 30 4
+# Duration 600 is a multiple of every interval, so all four hurt at the first tick.
+1 assert execute if entity @e[tag=ep_p0,nbt={Health:9.0f}]
+1 assert execute if entity @e[tag=ep_p1,nbt={Health:9.0f}]
+1 assert execute if entity @e[tag=ep_p2,nbt={Health:9.0f}]
+1 assert execute if entity @e[tag=ep_p4,nbt={Health:9.0f}]
+# Amplifier 2 tries again at tick 7 (cooldown 14 > 10, same amount): nothing.
+7 assert execute if entity @e[tag=ep_p2,nbt={Health:9.0f}]
+10 assert execute if entity @e[tag=ep_p4,nbt={Health:9.0f}]
+11 assert execute if entity @e[tag=ep_p4,nbt={Health:8.0f}]
+12 assert execute if entity @e[tag=ep_p1,nbt={Health:9.0f}]
+12 assert execute if entity @e[tag=ep_p2,nbt={Health:9.0f}]
+13 assert execute if entity @e[tag=ep_p1,nbt={Health:8.0f}]
+13 assert execute if entity @e[tag=ep_p2,nbt={Health:8.0f}]
+25 assert execute if entity @e[tag=ep_p0,nbt={Health:9.0f}]
+26 assert execute if entity @e[tag=ep_p0,nbt={Health:8.0f}]
+81 assert execute if entity @e[tag=ep_p4,nbt={Health:1.0f}]
+96 assert execute if entity @e[tag=ep_p1,nbt={Health:2.0f}]
+97 assert execute if entity @e[tag=ep_p1,nbt={Health:1.0f}]
+100 assert execute if entity @e[tag=ep_p0,nbt={Health:6.0f}]
+100 assert execute if entity @e[tag=ep_p2,nbt={Health:1.0f}]
+100 assert execute if entity @e[tag=ep_p4,nbt={Health:1.0f}]
+100 data get entity @e[tag=ep_p4,limit=1] active_effects

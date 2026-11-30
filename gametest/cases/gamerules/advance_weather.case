@@ -1,0 +1,11 @@
+# advance_weather: off, a 20 tick rain never runs out and rains on at full strength; on, its 20 ticks count down, it stops, and the rain fades out at 0.01 a tick until the weather check reads clear again.
+size 8
+ticks 212
+0 gamerule advance_weather false
+0 weather rain 20t
+25 assert execute if predicate {type:"minecraft:weather_check",raining:true}
+100 assert execute if predicate {type:"minecraft:weather_check",raining:true}
+100 gamerule advance_weather true
+115 assert execute if predicate {type:"minecraft:weather_check",raining:true}
+130 assert execute if predicate {type:"minecraft:weather_check",raining:true}
+210 assert execute unless predicate {type:"minecraft:weather_check",raining:true}

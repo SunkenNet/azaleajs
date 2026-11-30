@@ -1,0 +1,31 @@
+# 9 campfire recipes, each block entity two ticks from done with the recipe's own input, and its campfire drops it.
+size 16
+ticks 6
+# minecraft:baked_potato_from_campfire_cooking
+0 setblock ~0 ~0 ~0 minecraft:campfire{Items:[{Slot:0b,id:"minecraft:potato",count:1}],CookingTimes:[I;598,0,0,0],CookingTotalTimes:[I;600,0,0,0]}
+# minecraft:cooked_beef_from_campfire_cooking
+0 setblock ~3 ~0 ~0 minecraft:campfire{Items:[{Slot:0b,id:"minecraft:beef",count:1}],CookingTimes:[I;598,0,0,0],CookingTotalTimes:[I;600,0,0,0]}
+# minecraft:cooked_chicken_from_campfire_cooking
+0 setblock ~6 ~0 ~0 minecraft:campfire{Items:[{Slot:0b,id:"minecraft:chicken",count:1}],CookingTimes:[I;598,0,0,0],CookingTotalTimes:[I;600,0,0,0]}
+# minecraft:cooked_cod_from_campfire_cooking
+0 setblock ~9 ~0 ~0 minecraft:campfire{Items:[{Slot:0b,id:"minecraft:cod",count:1}],CookingTimes:[I;598,0,0,0],CookingTotalTimes:[I;600,0,0,0]}
+# minecraft:cooked_mutton_from_campfire_cooking
+0 setblock ~12 ~0 ~0 minecraft:campfire{Items:[{Slot:0b,id:"minecraft:mutton",count:1}],CookingTimes:[I;598,0,0,0],CookingTotalTimes:[I;600,0,0,0]}
+# minecraft:cooked_porkchop_from_campfire_cooking
+0 setblock ~15 ~0 ~0 minecraft:campfire{Items:[{Slot:0b,id:"minecraft:porkchop",count:1}],CookingTimes:[I;598,0,0,0],CookingTotalTimes:[I;600,0,0,0]}
+# minecraft:cooked_rabbit_from_campfire_cooking
+0 setblock ~0 ~0 ~3 minecraft:campfire{Items:[{Slot:0b,id:"minecraft:rabbit",count:1}],CookingTimes:[I;598,0,0,0],CookingTotalTimes:[I;600,0,0,0]}
+# minecraft:cooked_salmon_from_campfire_cooking
+0 setblock ~3 ~0 ~3 minecraft:campfire{Items:[{Slot:0b,id:"minecraft:salmon",count:1}],CookingTimes:[I;598,0,0,0],CookingTotalTimes:[I;600,0,0,0]}
+# minecraft:dried_kelp_from_campfire_cooking
+0 setblock ~6 ~0 ~3 minecraft:campfire{Items:[{Slot:0b,id:"minecraft:kelp",count:1}],CookingTimes:[I;598,0,0,0],CookingTotalTimes:[I;600,0,0,0]}
+4 assert execute if entity @e[type=minecraft:item,dx=15,dy=15,dz=15,nbt={Item:{id:"minecraft:baked_potato",count:1}}]
+4 assert execute if entity @e[type=minecraft:item,dx=15,dy=15,dz=15,nbt={Item:{id:"minecraft:cooked_beef",count:1}}]
+4 assert execute if entity @e[type=minecraft:item,dx=15,dy=15,dz=15,nbt={Item:{id:"minecraft:cooked_chicken",count:1}}]
+4 assert execute if entity @e[type=minecraft:item,dx=15,dy=15,dz=15,nbt={Item:{id:"minecraft:cooked_cod",count:1}}]
+4 assert execute if entity @e[type=minecraft:item,dx=15,dy=15,dz=15,nbt={Item:{id:"minecraft:cooked_mutton",count:1}}]
+4 assert execute if entity @e[type=minecraft:item,dx=15,dy=15,dz=15,nbt={Item:{id:"minecraft:cooked_porkchop",count:1}}]
+4 assert execute if entity @e[type=minecraft:item,dx=15,dy=15,dz=15,nbt={Item:{id:"minecraft:cooked_rabbit",count:1}}]
+4 assert execute if entity @e[type=minecraft:item,dx=15,dy=15,dz=15,nbt={Item:{id:"minecraft:cooked_salmon",count:1}}]
+4 assert execute if entity @e[type=minecraft:item,dx=15,dy=15,dz=15,nbt={Item:{id:"minecraft:dried_kelp",count:1}}]
+4 assert execute unless entity @e[type=minecraft:item,dx=15,dy=15,dz=15,nbt={Item:{components:{}}}]

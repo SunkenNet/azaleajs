@@ -1,0 +1,252 @@
+# Sweep of block items (2/12): each one given to a player and put in a barrel; the barrels show the maximum stack size (count 99, capped) and half the durability (damage 0.5), and `execute if items` which default components each has.
+size 32
+ticks 3
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 player gt_sweep join 16 1 16
+0 setblock ~1 ~1 ~1 minecraft:barrel
+0 setblock ~3 ~1 ~1 minecraft:barrel
+0 setblock ~5 ~1 ~1 minecraft:barrel
+0 setblock ~7 ~1 ~1 minecraft:barrel
+0 assert item replace block ~1 ~1 ~1 container.0 with minecraft:blue_candle
+0 assert item replace block ~1 ~1 ~1 container.1 with minecraft:blue_carpet
+0 assert item replace block ~1 ~1 ~1 container.2 with minecraft:blue_concrete
+0 assert item replace block ~1 ~1 ~1 container.3 with minecraft:blue_concrete_powder
+0 assert item replace block ~1 ~1 ~1 container.4 with minecraft:blue_concrete_slab
+0 assert item replace block ~1 ~1 ~1 container.5 with minecraft:blue_concrete_stairs
+0 assert item replace block ~1 ~1 ~1 container.6 with minecraft:blue_glazed_terracotta
+0 assert item replace block ~1 ~1 ~1 container.7 with minecraft:blue_ice
+0 assert item replace block ~1 ~1 ~1 container.8 with minecraft:blue_orchid
+0 assert item replace block ~1 ~1 ~1 container.9 with minecraft:blue_shulker_box
+0 assert item replace block ~1 ~1 ~1 container.10 with minecraft:blue_stained_glass
+0 assert item replace block ~1 ~1 ~1 container.11 with minecraft:blue_stained_glass_pane
+0 assert item replace block ~1 ~1 ~1 container.12 with minecraft:blue_terracotta
+0 assert item replace block ~1 ~1 ~1 container.13 with minecraft:blue_wool
+0 assert item replace block ~1 ~1 ~1 container.14 with minecraft:blue_wool_slab
+0 assert item replace block ~1 ~1 ~1 container.15 with minecraft:blue_wool_stairs
+0 assert item replace block ~1 ~1 ~1 container.16 with minecraft:bone_block
+0 assert item replace block ~1 ~1 ~1 container.17 with minecraft:bookshelf
+0 assert item replace block ~1 ~1 ~1 container.18 with minecraft:brain_coral
+0 assert item replace block ~1 ~1 ~1 container.19 with minecraft:brain_coral_block
+0 assert item replace block ~1 ~1 ~1 container.20 with minecraft:brain_coral_fan
+0 assert item replace block ~1 ~1 ~1 container.21 with minecraft:brewing_stand
+0 assert item replace block ~1 ~1 ~1 container.22 with minecraft:brick_slab
+0 assert item replace block ~1 ~1 ~1 container.23 with minecraft:brick_stairs
+0 assert item replace block ~1 ~1 ~1 container.24 with minecraft:brick_wall
+0 assert item replace block ~1 ~1 ~1 container.25 with minecraft:bricks
+0 assert item replace block ~1 ~1 ~1 container.26 with minecraft:brown_banner
+0 assert item replace block ~3 ~1 ~1 container.0 with minecraft:brown_bed
+0 assert item replace block ~3 ~1 ~1 container.1 with minecraft:brown_candle
+0 assert item replace block ~3 ~1 ~1 container.2 with minecraft:brown_carpet
+0 assert item replace block ~3 ~1 ~1 container.3 with minecraft:brown_concrete
+0 assert item replace block ~3 ~1 ~1 container.4 with minecraft:brown_concrete_powder
+0 assert item replace block ~3 ~1 ~1 container.5 with minecraft:brown_concrete_slab
+0 assert item replace block ~3 ~1 ~1 container.6 with minecraft:brown_concrete_stairs
+0 assert item replace block ~3 ~1 ~1 container.7 with minecraft:brown_glazed_terracotta
+0 assert item replace block ~3 ~1 ~1 container.8 with minecraft:brown_mushroom
+0 assert item replace block ~3 ~1 ~1 container.9 with minecraft:brown_mushroom_block
+0 assert item replace block ~3 ~1 ~1 container.10 with minecraft:brown_shulker_box
+0 assert item replace block ~3 ~1 ~1 container.11 with minecraft:brown_stained_glass
+0 assert item replace block ~3 ~1 ~1 container.12 with minecraft:brown_stained_glass_pane
+0 assert item replace block ~3 ~1 ~1 container.13 with minecraft:brown_terracotta
+0 assert item replace block ~3 ~1 ~1 container.14 with minecraft:brown_wool
+0 assert item replace block ~3 ~1 ~1 container.15 with minecraft:brown_wool_slab
+0 assert item replace block ~3 ~1 ~1 container.16 with minecraft:brown_wool_stairs
+0 assert item replace block ~3 ~1 ~1 container.17 with minecraft:bubble_coral
+0 assert item replace block ~3 ~1 ~1 container.18 with minecraft:bubble_coral_block
+0 assert item replace block ~3 ~1 ~1 container.19 with minecraft:bubble_coral_fan
+0 assert item replace block ~3 ~1 ~1 container.20 with minecraft:budding_amethyst
+0 assert item replace block ~3 ~1 ~1 container.21 with minecraft:bush
+0 assert item replace block ~3 ~1 ~1 container.22 with minecraft:cactus
+0 assert item replace block ~3 ~1 ~1 container.23 with minecraft:cactus_flower
+0 assert item replace block ~3 ~1 ~1 container.24 with minecraft:cake
+0 assert item replace block ~3 ~1 ~1 container.25 with minecraft:calcite
+0 assert item replace block ~3 ~1 ~1 container.26 with minecraft:calibrated_sculk_sensor
+0 assert item replace block ~5 ~1 ~1 container.0 with minecraft:campfire
+0 assert item replace block ~5 ~1 ~1 container.1 with minecraft:candle
+0 assert item replace block ~5 ~1 ~1 container.2 with minecraft:cartography_table
+0 assert item replace block ~5 ~1 ~1 container.3 with minecraft:carved_pumpkin
+0 assert item replace block ~5 ~1 ~1 container.4 with minecraft:cauldron
+0 assert item replace block ~5 ~1 ~1 container.5 with minecraft:chain_command_block
+0 assert item replace block ~5 ~1 ~1 container.6 with minecraft:cherry_button
+0 assert item replace block ~5 ~1 ~1 container.7 with minecraft:cherry_door
+0 assert item replace block ~5 ~1 ~1 container.8 with minecraft:cherry_fence
+0 assert item replace block ~5 ~1 ~1 container.9 with minecraft:cherry_fence_gate
+0 assert item replace block ~5 ~1 ~1 container.10 with minecraft:cherry_hanging_sign
+0 assert item replace block ~5 ~1 ~1 container.11 with minecraft:cherry_leaves
+0 assert item replace block ~5 ~1 ~1 container.12 with minecraft:cherry_log
+0 assert item replace block ~5 ~1 ~1 container.13 with minecraft:cherry_planks
+0 assert item replace block ~5 ~1 ~1 container.14 with minecraft:cherry_pressure_plate
+0 assert item replace block ~5 ~1 ~1 container.15 with minecraft:cherry_sapling
+0 assert item replace block ~5 ~1 ~1 container.16 with minecraft:cherry_shelf
+0 assert item replace block ~5 ~1 ~1 container.17 with minecraft:cherry_sign
+0 assert item replace block ~5 ~1 ~1 container.18 with minecraft:cherry_slab
+0 assert item replace block ~5 ~1 ~1 container.19 with minecraft:cherry_stairs
+0 assert item replace block ~5 ~1 ~1 container.20 with minecraft:cherry_trapdoor
+0 assert item replace block ~5 ~1 ~1 container.21 with minecraft:cherry_wood
+0 assert item replace block ~5 ~1 ~1 container.22 with minecraft:chest
+0 assert item replace block ~5 ~1 ~1 container.23 with minecraft:chipped_anvil
+0 assert item replace block ~5 ~1 ~1 container.24 with minecraft:chiseled_bookshelf
+0 assert item replace block ~5 ~1 ~1 container.25 with minecraft:chiseled_cinnabar
+0 assert item replace block ~5 ~1 ~1 container.26 with minecraft:chiseled_copper
+0 assert item replace block ~7 ~1 ~1 container.0 with minecraft:chiseled_deepslate
+0 assert item replace block ~7 ~1 ~1 container.1 with minecraft:chiseled_nether_bricks
+0 assert item replace block ~7 ~1 ~1 container.2 with minecraft:chiseled_polished_blackstone
+0 assert item replace block ~7 ~1 ~1 container.3 with minecraft:chiseled_quartz_block
+0 assert item replace block ~7 ~1 ~1 container.4 with minecraft:chiseled_red_sandstone
+0 assert item replace block ~7 ~1 ~1 container.5 with minecraft:chiseled_resin_bricks
+0 assert item replace block ~7 ~1 ~1 container.6 with minecraft:chiseled_sandstone
+0 assert item replace block ~7 ~1 ~1 container.7 with minecraft:chiseled_stone_bricks
+0 assert item replace block ~7 ~1 ~1 container.8 with minecraft:chiseled_sulfur
+0 assert item replace block ~7 ~1 ~1 container.9 with minecraft:chiseled_tuff
+0 assert item replace block ~7 ~1 ~1 container.10 with minecraft:chiseled_tuff_bricks
+0 assert item replace block ~7 ~1 ~1 container.11 with minecraft:chorus_flower
+0 assert item replace block ~7 ~1 ~1 container.12 with minecraft:chorus_plant
+1 give gt_sweep minecraft:blue_candle
+1 give gt_sweep minecraft:blue_carpet
+1 give gt_sweep minecraft:blue_concrete
+1 give gt_sweep minecraft:blue_concrete_powder
+1 give gt_sweep minecraft:blue_concrete_slab
+1 give gt_sweep minecraft:blue_concrete_stairs
+1 give gt_sweep minecraft:blue_glazed_terracotta
+1 give gt_sweep minecraft:blue_ice
+1 give gt_sweep minecraft:blue_orchid
+1 give gt_sweep minecraft:blue_shulker_box
+1 give gt_sweep minecraft:blue_stained_glass
+1 give gt_sweep minecraft:blue_stained_glass_pane
+1 give gt_sweep minecraft:blue_terracotta
+1 give gt_sweep minecraft:blue_wool
+1 give gt_sweep minecraft:blue_wool_slab
+1 give gt_sweep minecraft:blue_wool_stairs
+1 give gt_sweep minecraft:bone_block
+1 give gt_sweep minecraft:bookshelf
+1 give gt_sweep minecraft:brain_coral
+1 give gt_sweep minecraft:brain_coral_block
+1 give gt_sweep minecraft:brain_coral_fan
+1 give gt_sweep minecraft:brewing_stand
+1 give gt_sweep minecraft:brick_slab
+1 give gt_sweep minecraft:brick_stairs
+1 give gt_sweep minecraft:brick_wall
+1 give gt_sweep minecraft:bricks
+1 give gt_sweep minecraft:brown_banner
+1 give gt_sweep minecraft:brown_bed
+1 give gt_sweep minecraft:brown_candle
+1 give gt_sweep minecraft:brown_carpet
+1 give gt_sweep minecraft:brown_concrete
+1 give gt_sweep minecraft:brown_concrete_powder
+1 give gt_sweep minecraft:brown_concrete_slab
+1 give gt_sweep minecraft:brown_concrete_stairs
+1 give gt_sweep minecraft:brown_glazed_terracotta
+1 give gt_sweep minecraft:brown_mushroom
+1 data get entity gt_sweep Inventory
+1 clear gt_sweep
+1 give gt_sweep minecraft:brown_mushroom_block
+1 give gt_sweep minecraft:brown_shulker_box
+1 give gt_sweep minecraft:brown_stained_glass
+1 give gt_sweep minecraft:brown_stained_glass_pane
+1 give gt_sweep minecraft:brown_terracotta
+1 give gt_sweep minecraft:brown_wool
+1 give gt_sweep minecraft:brown_wool_slab
+1 give gt_sweep minecraft:brown_wool_stairs
+1 give gt_sweep minecraft:bubble_coral
+1 give gt_sweep minecraft:bubble_coral_block
+1 give gt_sweep minecraft:bubble_coral_fan
+1 give gt_sweep minecraft:budding_amethyst
+1 give gt_sweep minecraft:bush
+1 give gt_sweep minecraft:cactus
+1 give gt_sweep minecraft:cactus_flower
+1 give gt_sweep minecraft:cake
+1 give gt_sweep minecraft:calcite
+1 give gt_sweep minecraft:calibrated_sculk_sensor
+1 give gt_sweep minecraft:campfire
+1 give gt_sweep minecraft:candle
+1 give gt_sweep minecraft:cartography_table
+1 give gt_sweep minecraft:carved_pumpkin
+1 give gt_sweep minecraft:cauldron
+1 give gt_sweep minecraft:chain_command_block
+1 give gt_sweep minecraft:cherry_button
+1 give gt_sweep minecraft:cherry_door
+1 give gt_sweep minecraft:cherry_fence
+1 give gt_sweep minecraft:cherry_fence_gate
+1 give gt_sweep minecraft:cherry_hanging_sign
+1 give gt_sweep minecraft:cherry_leaves
+1 give gt_sweep minecraft:cherry_log
+1 give gt_sweep minecraft:cherry_planks
+1 give gt_sweep minecraft:cherry_pressure_plate
+1 give gt_sweep minecraft:cherry_sapling
+1 give gt_sweep minecraft:cherry_shelf
+1 give gt_sweep minecraft:cherry_sign
+1 data get entity gt_sweep Inventory
+1 clear gt_sweep
+1 give gt_sweep minecraft:cherry_slab
+1 give gt_sweep minecraft:cherry_stairs
+1 give gt_sweep minecraft:cherry_trapdoor
+1 give gt_sweep minecraft:cherry_wood
+1 give gt_sweep minecraft:chest
+1 give gt_sweep minecraft:chipped_anvil
+1 give gt_sweep minecraft:chiseled_bookshelf
+1 give gt_sweep minecraft:chiseled_cinnabar
+1 give gt_sweep minecraft:chiseled_copper
+1 give gt_sweep minecraft:chiseled_deepslate
+1 give gt_sweep minecraft:chiseled_nether_bricks
+1 give gt_sweep minecraft:chiseled_polished_blackstone
+1 give gt_sweep minecraft:chiseled_quartz_block
+1 give gt_sweep minecraft:chiseled_red_sandstone
+1 give gt_sweep minecraft:chiseled_resin_bricks
+1 give gt_sweep minecraft:chiseled_sandstone
+1 give gt_sweep minecraft:chiseled_stone_bricks
+1 give gt_sweep minecraft:chiseled_sulfur
+1 give gt_sweep minecraft:chiseled_tuff
+1 give gt_sweep minecraft:chiseled_tuff_bricks
+1 give gt_sweep minecraft:chorus_flower
+1 give gt_sweep minecraft:chorus_plant
+1 data get entity gt_sweep Inventory
+1 clear gt_sweep
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:food]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:consumable]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:tool]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:weapon]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:equippable]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:enchantable]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:repairable]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:attribute_modifiers]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:use_cooldown]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:use_remainder]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:food]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:consumable]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:tool]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:weapon]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:equippable]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:enchantable]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:repairable]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:attribute_modifiers]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:use_cooldown]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:use_remainder]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:food]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:consumable]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:tool]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:weapon]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:equippable]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:enchantable]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:repairable]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:attribute_modifiers]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:use_cooldown]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:use_remainder]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:food]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:consumable]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:tool]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:weapon]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:equippable]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:enchantable]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:repairable]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:attribute_modifiers]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:use_cooldown]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:use_remainder]
+2 item modify block ~1 ~1 ~1 container.* {type:"minecraft:set_count",count:99}
+2 item modify block ~1 ~1 ~1 container.* {type:"minecraft:set_damage",damage:0.5}
+2 item modify block ~3 ~1 ~1 container.* {type:"minecraft:set_count",count:99}
+2 item modify block ~3 ~1 ~1 container.* {type:"minecraft:set_damage",damage:0.5}
+2 item modify block ~5 ~1 ~1 container.* {type:"minecraft:set_count",count:99}
+2 item modify block ~5 ~1 ~1 container.* {type:"minecraft:set_damage",damage:0.5}
+2 item modify block ~7 ~1 ~1 container.* {type:"minecraft:set_count",count:99}
+2 item modify block ~7 ~1 ~1 container.* {type:"minecraft:set_damage",damage:0.5}
+3 dump

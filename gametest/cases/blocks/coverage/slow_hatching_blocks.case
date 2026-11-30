@@ -1,0 +1,33 @@
+# Blocks that hatch on long scheduled ticks: a fully hydrated waterlogged dried ghast gives two ghastlings, a less hydrated one soaks up a level, a dry one with water loses one, a dispenser waterlogs a dried ghast; a sniffer egg on moss at its last stage hatches; frogspawn hatches tadpoles.
+size 16
+ticks 12100
+random-ticks 1
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~1 ~1 ~2 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:stone
+0 setblock ~2 ~1 ~1 minecraft:stone
+0 setblock ~2 ~1 ~3 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:dried_ghast[hydration=3,waterlogged=true,facing=south]
+0 setblock ~5 ~1 ~2 minecraft:dried_ghast[hydration=1,waterlogged=true]
+0 setblock ~8 ~1 ~2 minecraft:dried_ghast[hydration=2,waterlogged=false]
+0 setblock ~11 ~1 ~2 minecraft:dried_ghast[hydration=0,waterlogged=false]
+0 setblock ~11 ~1 ~3 minecraft:dispenser[facing=north]{Items:[{Slot:0b,id:"minecraft:water_bucket",count:1}]}
+0 setblock ~3 ~ ~8 minecraft:moss_block
+0 setblock ~3 ~1 ~8 minecraft:sniffer_egg[hatch=2]
+0 fill ~8 ~ ~7 ~12 ~1 ~11 minecraft:stone
+0 fill ~9 ~1 ~8 ~11 ~1 ~10 minecraft:water
+0 setblock ~10 ~2 ~9 minecraft:frogspawn
+2 setblock ~11 ~2 ~3 minecraft:redstone_block
+8 assert execute if block ~11 ~1 ~2 minecraft:dried_ghast[waterlogged=true]
+8 dump
+5099 assert execute if block ~2 ~1 ~2 minecraft:water
+5099 assert execute if block ~5 ~1 ~2 minecraft:dried_ghast[hydration=2]
+5099 assert execute if block ~8 ~1 ~2 minecraft:dried_ghast[hydration=1]
+5099 assert execute if entity @e[type=minecraft:happy_ghast,distance=..30]
+5099 assert execute if entity @e[type=minecraft:sniffer,distance=..30]
+5099 gamerule mob_drops false
+5099 kill @e[type=!minecraft:player,distance=..60]
+5099 dump
+12099 assert execute if entity @e[type=minecraft:tadpole,distance=..30]
+12099 kill @e[type=!minecraft:player,distance=..60]
+12099 dump

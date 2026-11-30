@@ -1,0 +1,22 @@
+# Shift taking a crafting result into a nearly full inventory: what fits merges, the rest of that one craft is dropped, the craft still consumes its log, and the next craft stops; closing drops the grid when nothing fits.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:crafting_table
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:oak_log 5
+2 player gt use 3 1 2 up
+3 player gt click 37 0 pickup
+3 player gt click 5 0 pickup
+4 give gt minecraft:dirt 2240
+4 item replace entity gt hotbar.8 with minecraft:oak_planks 62
+4 item replace entity gt inventory.26 with minecraft:dirt 64
+5 player gt click 0 0 quick_move
+5 assert execute if items entity gt hotbar.8 minecraft:oak_planks[count=64]
+5 assert execute if entity @e[type=item,distance=..16,nbt={Item:{id:"minecraft:oak_planks",count:2}}]
+5 assert execute unless entity @e[type=item,distance=..16,nbt={Item:{id:"minecraft:oak_planks",count:4}}]
+6 player gt close
+6 assert execute if entity @e[type=item,distance=..16,nbt={Item:{id:"minecraft:oak_log",count:4}}]
+6 assert execute unless items entity gt player.cursor *
+7 data get entity gt Inventory

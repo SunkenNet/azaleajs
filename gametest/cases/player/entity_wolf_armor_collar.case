@@ -1,0 +1,42 @@
+# Only the owner puts armor on a tamed wolf; the armor takes the damage instead of the wolf, a scute repairs an eighth of it while the wolf sits, the owner's dye changes the collar, and only the owner's shears take the armor off.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:wolf ~4.5 ~1 ~2.5 {NoAI:1b,Sitting:1b,CustomName:"W"}
+0 player gt join 2.5 1 2.5
+0 player gt2 join 2.5 1 4.5
+0 gamemode survival gt
+0 gamemode survival gt2
+0 data modify entity @e[type=minecraft:wolf,distance=..16,name=W,limit=1] Owner set from entity gt UUID
+0 give gt minecraft:wolf_armor[damage=20]
+0 give gt minecraft:armadillo_scute
+0 give gt minecraft:blue_dye
+0 give gt minecraft:shears
+0 give gt2 minecraft:wolf_armor
+0 give gt2 minecraft:shears
+2 player gt2 interact @e[type=minecraft:wolf,distance=..16,limit=1]
+3 assert execute unless items entity @e[type=minecraft:wolf,distance=..16] armor.body *
+3 assert execute if data entity gt2 Inventory[{Slot:0b,id:"minecraft:wolf_armor"}]
+3 player gt interact @e[type=minecraft:wolf,distance=..16,limit=1]
+4 assert execute if items entity @e[type=minecraft:wolf,distance=..16] armor.body minecraft:wolf_armor[damage=20]
+4 assert execute unless data entity gt Inventory[{Slot:0b}]
+4 player gt select 1
+4 player gt interact @e[type=minecraft:wolf,distance=..16,limit=1]
+5 assert execute if items entity @e[type=minecraft:wolf,distance=..16] armor.body minecraft:wolf_armor[damage=12]
+5 assert execute unless data entity gt Inventory[{Slot:1b}]
+5 damage @e[type=minecraft:wolf,distance=..16,limit=1] 4 minecraft:generic
+6 assert execute if items entity @e[type=minecraft:wolf,distance=..16] armor.body minecraft:wolf_armor[damage=16]
+6 assert execute if entity @e[type=minecraft:wolf,distance=..16,nbt={Health:8.0f}]
+6 player gt select 2
+6 player gt interact @e[type=minecraft:wolf,distance=..16,limit=1]
+7 assert execute if entity @e[type=minecraft:wolf,distance=..16,nbt={CollarColor:11b}]
+7 assert execute unless data entity gt Inventory[{Slot:2b}]
+7 player gt2 select 1
+7 player gt2 interact @e[type=minecraft:wolf,distance=..16,limit=1]
+8 assert execute if items entity @e[type=minecraft:wolf,distance=..16] armor.body minecraft:wolf_armor
+8 player gt select 3
+8 player gt interact @e[type=minecraft:wolf,distance=..16,limit=1]
+9 assert execute unless items entity @e[type=minecraft:wolf,distance=..16] armor.body *
+9 assert execute if items entity gt weapon.mainhand minecraft:shears[damage=1]
+9 assert execute if entity @e[type=minecraft:item,distance=..16,nbt={Item:{id:"minecraft:wolf_armor",components:{"minecraft:damage":16}}}]
+9 dump

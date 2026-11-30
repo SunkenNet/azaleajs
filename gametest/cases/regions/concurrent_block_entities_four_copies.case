@@ -1,0 +1,16 @@
+# Four copies, which a server that ticks regions in parallel may tick at once on different threads: hoppers carry raw iron around a region corner into a furnace, whose output a hopper passes into a barrel in a fourth region.
+size 16
+ticks 480
+dump-every 20
+place corner
+copies 4
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~7 ~4 ~7 minecraft:chest[facing=north]{Items:[{Slot:0b,id:"minecraft:raw_iron",count:2}]}
+0 setblock ~7 ~3 ~7 minecraft:hopper[facing=east]
+0 setblock ~8 ~3 ~7 minecraft:hopper[facing=south]
+0 setblock ~8 ~3 ~8 minecraft:hopper[facing=down]
+0 setblock ~8 ~2 ~8 minecraft:furnace[facing=north]{Items:[{Slot:1b,id:"minecraft:coal",count:1}]}
+0 setblock ~8 ~1 ~8 minecraft:hopper[facing=west]
+0 setblock ~7 ~1 ~8 minecraft:barrel[facing=up]
+480 assert execute if data block ~7 ~1 ~8 Items[{id:"minecraft:iron_ingot",count:2}]
+480 assert execute unless data block ~7 ~4 ~7 Items[0]

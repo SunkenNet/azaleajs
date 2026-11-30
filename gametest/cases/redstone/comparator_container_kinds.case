@@ -1,0 +1,29 @@
+# One stack of 64 reads differently by container size: hopper 3, dispenser 2, dropper 2, chest 1, furnace 5, brewing stand 3, shulker box 1, decorated pot 15.
+size 16
+ticks 6
+0 fill ~ ~ ~ ~7 ~ ~15 minecraft:stone
+0 setblock ~3 ~1 ~1 minecraft:comparator[facing=west]
+0 setblock ~3 ~1 ~3 minecraft:comparator[facing=west]
+0 setblock ~3 ~1 ~5 minecraft:comparator[facing=west]
+0 setblock ~3 ~1 ~7 minecraft:comparator[facing=west]
+0 setblock ~3 ~1 ~9 minecraft:comparator[facing=west]
+0 setblock ~3 ~1 ~11 minecraft:comparator[facing=west]
+0 setblock ~3 ~1 ~13 minecraft:comparator[facing=west]
+0 setblock ~3 ~1 ~15 minecraft:comparator[facing=west]
+1 setblock ~2 ~1 ~1 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:64}]}
+1 setblock ~2 ~1 ~3 minecraft:dispenser[facing=north]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:64}]}
+1 setblock ~2 ~1 ~5 minecraft:dropper[facing=north]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:64}]}
+1 setblock ~2 ~1 ~7 minecraft:chest[facing=north]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:64}]}
+1 setblock ~2 ~1 ~9 minecraft:furnace[facing=north]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:64}]}
+1 setblock ~2 ~1 ~11 minecraft:brewing_stand{Items:[{Slot:3b,id:"minecraft:nether_wart",count:64}]}
+1 setblock ~2 ~1 ~13 minecraft:shulker_box[facing=up]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:64}]}
+1 setblock ~2 ~1 ~15 minecraft:decorated_pot{item:{id:"minecraft:cobblestone",count:64}}
+4 assert execute if data block ~3 ~1 ~1 {OutputSignal:3}
+4 assert execute if data block ~3 ~1 ~3 {OutputSignal:2}
+4 assert execute if data block ~3 ~1 ~5 {OutputSignal:2}
+4 assert execute if data block ~3 ~1 ~7 {OutputSignal:1}
+4 assert execute if data block ~3 ~1 ~9 {OutputSignal:5}
+4 assert execute if data block ~3 ~1 ~11 {OutputSignal:3}
+4 assert execute if data block ~3 ~1 ~13 {OutputSignal:1}
+4 assert execute if data block ~3 ~1 ~15 {OutputSignal:15}
+

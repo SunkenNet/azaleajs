@@ -1,0 +1,38 @@
+# Copying a written book in the 2x2 grid uses one writable book per copy, makes copies one generation later with the original left in the grid, and a copy of a copy is not copied.
+size 8
+ticks 14
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 give gt minecraft:written_book[written_book_content={title:"T",author:"A",pages:["p"]}]
+0 give gt minecraft:writable_book
+0 give gt minecraft:writable_book
+0 give gt minecraft:written_book[written_book_content={title:"T",author:"A",generation:2,pages:["p"]}]
+0 give gt minecraft:writable_book
+2 player gt click 36 0 pickup
+2 player gt click 1 0 pickup
+2 player gt click 37 0 pickup
+2 player gt click 2 0 pickup
+2 player gt click 38 0 pickup
+2 player gt click 3 0 pickup
+3 player gt click 0 0 pickup
+4 assert execute if items entity gt player.cursor minecraft:written_book[count=2]
+4 assert execute if items entity gt player.crafting.0 minecraft:written_book
+4 assert execute unless items entity gt player.crafting.1 *
+4 assert execute unless items entity gt player.crafting.2 *
+4 player gt click 36 0 pickup
+5 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:written_book",count:2,components:{"minecraft:written_book_content":{generation:1}}}]
+5 player gt click 1 0 pickup
+5 player gt click 37 0 pickup
+6 assert execute if data entity gt Inventory[{Slot:1b,id:"minecraft:written_book"}]
+6 assert execute unless data entity gt Inventory[{Slot:1b}].components."minecraft:written_book_content".generation
+6 player gt click 39 0 pickup
+6 player gt click 1 0 pickup
+6 player gt click 40 0 pickup
+6 player gt click 2 0 pickup
+7 player gt click 0 0 pickup
+8 assert execute unless items entity gt player.cursor *
+8 player gt close
+9 assert execute if data entity gt Inventory[{id:"minecraft:written_book",components:{"minecraft:written_book_content":{generation:2}}}]
+9 assert execute if data entity gt Inventory[{id:"minecraft:writable_book"}]
+9 data get entity gt Inventory

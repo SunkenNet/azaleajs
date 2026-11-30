@@ -1,0 +1,25 @@
+# An axe hit on a raised shield is blocked but disables it for exactly 100 ticks: raising it at tick 99 of the cooldown fails, at tick 100 it works and blocks again after its 5 tick delay.
+size 8
+ticks 160
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5 0 0
+0 player a join 2.5 1 4.5 180 0
+1 gamemode survival @a[name=gt]
+1 gamemode survival @a[name=a]
+1 gamerule natural_health_regeneration false
+1 item replace entity gt weapon.offhand with minecraft:shield
+1 give a minecraft:diamond_axe
+20 player gt useitem off
+30 player a attack gt
+31 assert execute if data entity gt {Health:20.0f}
+31 assert execute if items entity gt weapon.offhand minecraft:shield[damage=10]
+32 player gt useitem off
+55 player a attack gt
+56 assert execute if data entity gt {Health:11.0f}
+129 player gt useitem off
+130 player gt useitem off
+134 player a attack gt
+135 assert execute if data entity gt {Health:2.0f}
+155 player a attack gt
+156 assert execute if data entity gt {Health:2.0f}
+156 assert execute if items entity gt weapon.offhand minecraft:shield[damage=20]

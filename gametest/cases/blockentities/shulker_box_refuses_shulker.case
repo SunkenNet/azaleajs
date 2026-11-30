@@ -1,0 +1,22 @@
+# A shulker box item cannot go in a shulker box: a hopper skips past it to the next stack, and a click or a quick move leaves it out while a diamond goes in.
+size 8
+ticks 30
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:shulker_box
+0 setblock ~2 ~1 ~5 minecraft:shulker_box
+0 setblock ~2 ~2 ~5 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:blue_shulker_box",count:1},{Slot:1b,id:"minecraft:cobblestone",count:1}]}
+0 player gt join 2.5 1 1.5 0 0
+1 item replace entity gt hotbar.0 with minecraft:blue_shulker_box
+1 item replace entity gt hotbar.1 with minecraft:diamond
+2 player gt use 3 1 3 north
+3 player gt click 54 0 quick_move
+4 assert execute unless data block ~3 ~1 ~3 Items[0]
+5 player gt click 54 0 pickup
+6 player gt click 0 0 pickup
+7 assert execute unless data block ~3 ~1 ~3 Items[0]
+8 player gt click 54 0 pickup
+9 player gt click 55 0 quick_move
+10 assert execute if data block ~3 ~1 ~3 Items[{Slot:0b,id:"minecraft:diamond",count:1}]
+10 assert execute if items entity gt hotbar.0 minecraft:blue_shulker_box
+20 assert execute if data block ~2 ~1 ~5 Items[{Slot:0b,id:"minecraft:cobblestone",count:1}]
+20 assert execute if data block ~2 ~2 ~5 Items[{Slot:0b,id:"minecraft:blue_shulker_box",count:1}]

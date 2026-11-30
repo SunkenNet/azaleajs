@@ -1,0 +1,35 @@
+# advance_time: on, the clock moves one tick a tick; off, it stands still while game time runs on, time add still moves it, and a player who sleeps through to the deep-sleep mark is woken with no morning; on again, the clock moves on from where it stood.
+size 8
+ticks 150
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:red_bed[part=foot,facing=east]
+0 setblock ~4 ~1 ~2 minecraft:red_bed[part=head,facing=east]
+0 time set 18000
+0 scoreboard objectives add gr_at dummy
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+10 execute store result score #t gr_at run time query time
+10 assert execute if score #t gr_at matches 18009..18011
+10 gamerule advance_time false
+10 execute store result score #a gr_at run time query time
+10 execute store result score #ga gr_at run time query gametime
+12 player gt use 3 1 2 up
+13 assert execute if data entity gt sleeping_pos
+50 execute store result score #b gr_at run time query time
+50 assert execute if score #b gr_at = #a gr_at
+50 execute store result score #gb gr_at run time query gametime
+50 scoreboard players operation #gb gr_at -= #ga gr_at
+50 assert execute if score #gb gr_at matches 40
+50 time add 100
+50 scoreboard players add #a gr_at 100
+51 execute store result score #b gr_at run time query time
+51 assert execute if score #b gr_at = #a gr_at
+108 assert execute if data entity gt sleeping_pos
+120 assert execute unless data entity gt sleeping_pos
+120 execute store result score #b gr_at run time query time
+120 assert execute if score #b gr_at = #a gr_at
+120 gamerule advance_time true
+140 execute store result score #b gr_at run time query time
+140 scoreboard players operation #b gr_at -= #a gr_at
+140 assert execute if score #b gr_at matches 19..21
+150 scoreboard objectives remove gr_at

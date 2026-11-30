@@ -1,0 +1,17 @@
+# Hoppers load a brewing stand by face, the top one reagent only, a side one fuel and empty bottle slots, and the bottom one drains potions but leaves the reagent.
+size 8
+ticks 40
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~2 ~3 minecraft:brewing_stand
+0 setblock ~3 ~3 ~3 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:sugar",count:2}]}
+0 setblock ~2 ~2 ~3 minecraft:hopper[facing=east]{Items:[{Slot:0b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:awkward"}}},{Slot:1b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:awkward"}}},{Slot:2b,id:"minecraft:blaze_powder",count:1}]}
+12 assert execute if data block ~3 ~2 ~3 Items[{Slot:0b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:awkward"}}}]
+12 assert execute if data block ~3 ~2 ~3 Items[{Slot:1b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:awkward"}}}]
+12 assert execute if data block ~3 ~2 ~3 Items[{Slot:3b,id:"minecraft:sugar",count:2}]
+20 assert execute if data block ~3 ~2 ~3 {Fuel:19}
+20 data merge block ~3 ~2 ~3 {BrewTime:1}
+21 assert execute if data block ~3 ~2 ~3 Items[{Slot:1b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:swiftness"}}}]
+22 setblock ~3 ~1 ~3 minecraft:hopper[facing=down]
+38 assert execute if data block ~3 ~1 ~3 Items[{Slot:0b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:swiftness"}}}]
+38 assert execute if data block ~3 ~1 ~3 Items[{Slot:1b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:swiftness"}}}]
+38 assert execute if data block ~3 ~2 ~3 Items[{Slot:3b,id:"minecraft:sugar",count:1}]

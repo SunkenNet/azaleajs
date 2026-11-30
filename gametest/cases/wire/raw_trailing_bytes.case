@@ -1,0 +1,13 @@
+# A frame with bytes after the packet's last field: vanilla's decoder refuses it ("was larger than I expected"); one byte short of a field is the reader running out. Both kick; a whole packet beside them is taken.
+size 8
+ticks 6
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player extra join 1.5 1 1.5
+0 player short join 3.5 1 1.5
+0 player good join 5.5 1 1.5
+2 player extra raw 0d 00
+2 player short raw 36 00
+2 player good raw 36 00 03
+3 assert execute unless entity @a[name=extra]
+3 assert execute unless entity @a[name=short]
+3 assert execute if data entity good {SelectedItemSlot:3}

@@ -1,0 +1,25 @@
+# An iron sword deals 6 * (0.2 + 0.8 * charge^2): 2.13 at 5 ticks of 12.5, 5.26 at 11, 6 when full, 1.21 right after a swing; each hit wears the sword by 1.
+size 8
+ticks 40
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:iron_golem ~5 ~1 ~1.5 {NoAI:1b,Tags:["cd_a"]}
+0 summon minecraft:iron_golem ~5 ~1 ~4.5 {NoAI:1b,Tags:["cd_b"]}
+0 summon minecraft:iron_golem ~5 ~1 ~6.8 {NoAI:1b,Tags:["cd_c"]}
+0 scoreboard objectives add cmb_cd dummy
+0 player gt join 2.5 1 4
+1 gamemode survival gt
+1 give gt minecraft:iron_sword
+7 player gt attack @e[tag=cd_a,limit=1]
+8 execute store result score #a cmb_cd run data get entity @e[tag=cd_a,limit=1] Health 1000
+8 assert execute if score #a cmb_cd matches 97869..97872
+18 player gt attack @e[tag=cd_b,limit=1]
+19 execute store result score #b cmb_cd run data get entity @e[tag=cd_b,limit=1] Health 1000
+19 assert execute if score #b cmb_cd matches 94736..94738
+31 player gt attack @e[tag=cd_c,limit=1]
+31 player gt attack @e[tag=cd_a,limit=1]
+32 assert execute if data entity @e[tag=cd_c,limit=1] {Health:94.0f}
+32 execute store result score #a cmb_cd run data get entity @e[tag=cd_a,limit=1] Health 1000
+32 assert execute if score #a cmb_cd matches 96662..96665
+33 assert execute if items entity gt weapon.mainhand minecraft:iron_sword[minecraft:damage=4]
+33 data get entity gt SelectedItem
+40 scoreboard objectives remove cmb_cd

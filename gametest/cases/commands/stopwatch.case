@@ -1,0 +1,21 @@
+# stopwatch create, query, restart and remove, execute if stopwatch, and every missing or duplicate error; the query runs at scale 0 so the wall clock never shows.
+size 8
+ticks 1
+0 assert stopwatch create gametest:gt_stopwatch
+0 stopwatch create gametest:gt_stopwatch
+0 stopwatch query gametest:gt_sw_none
+0 stopwatch query gametest:gt_sw_none 2
+0 stopwatch restart gametest:gt_sw_none
+0 stopwatch remove gametest:gt_sw_none
+0 function gametest:commands/stopwatch_query
+0 assert execute if stopwatch gametest:gt_stopwatch 0..
+0 execute if stopwatch gametest:gt_stopwatch 100000..
+0 execute unless stopwatch gametest:gt_stopwatch ..-1
+0 execute if stopwatch gametest:gt_sw_none 0..
+0 execute if stopwatch gametest:gt_stopwatch 0.. run seed
+0 assert stopwatch restart gametest:gt_stopwatch
+0 stopwatch create gt_plain
+0 stopwatch remove minecraft:gt_plain
+0 assert stopwatch remove gametest:gt_stopwatch
+0 stopwatch remove gametest:gt_stopwatch
+0 function gametest:commands/stopwatch_query

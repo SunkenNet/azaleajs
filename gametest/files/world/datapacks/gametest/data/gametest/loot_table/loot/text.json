@@ -1,0 +1,326 @@
+{
+  "type": "minecraft:generic",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:paper",
+          "modifier": {
+            "type": "minecraft:set_name",
+            "name": "Named",
+            "target": "custom_name"
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:map",
+          "modifier": {
+            "type": "minecraft:set_name",
+            "name": "Item named",
+            "target": "item_name"
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:name_tag",
+          "modifier": {
+            "type": "minecraft:set_name",
+            "name": {
+              "selector": "@s"
+            },
+            "entity": "this"
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "modifier": [
+            {
+              "type": "minecraft:set_lore",
+              "lore": [
+                "A",
+                "B"
+              ],
+              "mode": "append"
+            },
+            {
+              "type": "minecraft:set_lore",
+              "lore": [
+                "X"
+              ],
+              "mode": "insert",
+              "offset": 1
+            },
+            {
+              "type": "minecraft:set_lore",
+              "lore": [
+                "Z"
+              ],
+              "mode": "replace_section",
+              "offset": 0,
+              "size": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:feather",
+          "modifier": [
+            {
+              "type": "minecraft:set_lore",
+              "lore": [
+                "Gone"
+              ],
+              "mode": "append"
+            },
+            {
+              "type": "minecraft:set_lore",
+              "lore": [
+                "Only"
+              ],
+              "mode": "replace_all"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:string",
+          "modifier": [
+            {
+              "type": "minecraft:set_lore",
+              "lore": [
+                "a",
+                "b"
+              ],
+              "mode": "append"
+            },
+            {
+              "type": "minecraft:set_lore",
+              "lore": [
+                "x"
+              ],
+              "mode": "insert",
+              "offset": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bone",
+          "modifier": {
+            "type": "minecraft:copy_name",
+            "source": "this"
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:flint",
+          "modifier": {
+            "type": "minecraft:copy_name",
+            "source": "block_entity"
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_ingot",
+          "modifier": {
+            "type": "minecraft:toggle_tooltips",
+            "toggles": {
+              "minecraft:enchantments": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "modifier": [
+            {
+              "type": "minecraft:set_custom_data",
+              "tag": "{a:1b}"
+            },
+            {
+              "type": "minecraft:copy_custom_data",
+              "source": {
+                "type": "minecraft:storage",
+                "source": "gametest:loot"
+              },
+              "ops": [
+                {
+                  "source": "v",
+                  "target": "from_storage",
+                  "op": "replace"
+                }
+              ]
+            },
+            {
+              "type": "minecraft:copy_custom_data",
+              "source": "this",
+              "ops": [
+                {
+                  "source": "Tags",
+                  "target": "tags",
+                  "op": "replace"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:rarity": "epic",
+              "minecraft:max_stack_size": 7
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:apple",
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "!minecraft:food": {}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "modifier": [
+            {
+              "type": "minecraft:set_book_cover",
+              "title": "T",
+              "author": "A",
+              "generation": 2
+            },
+            {
+              "type": "minecraft:set_written_book_pages",
+              "pages": [
+                "one",
+                "two"
+              ],
+              "mode": "append"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:writable_book",
+          "modifier": {
+            "type": "minecraft:set_writable_book_pages",
+            "pages": [
+              "p1"
+            ],
+            "mode": "append"
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:stick",
+          "modifier": {
+            "type": "minecraft:set_custom_model_data",
+            "floats": {
+              "values": [
+                1.5
+              ],
+              "mode": "append"
+            },
+            "flags": {
+              "values": [
+                true
+              ],
+              "mode": "append"
+            },
+            "strings": {
+              "values": [
+                "s"
+              ],
+              "mode": "append"
+            },
+            "colors": {
+              "values": [
+                16711680
+              ],
+              "mode": "append"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# msg with its tell and w aliases, me and say: who sees what, selectors in the text, permissions, and a message over the length limit.
+size 8
+ticks 1
+0 player gt_msa join 2 1 2
+0 player gt_msb join 4 1 4
+0 assert msg gt_msa Hello there
+0 tell gt_msb second
+0 w @a to everyone
+0 msg @a[tag=gt_none] nobody
+0 msg gt_msa @e[tag=gt_none] and @a in a message
+0 msg gt_msa
+0 msg
+0 msg @e hi
+0 execute as gt_msa run msg gt_msb from a
+0 player gt_msa command msg gt_msb typed by a
+0 player gt_msa command msg @a selectors need permission
+0 player gt_msa command tell gt_msb short
+0 player gt_msa command w gt_nobody short
+0 me waves
+0 me
+0 player gt_msa command me waves too
+0 say hello @a
+0 say
+0 player gt_msa command say not allowed
+0 say xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+0 msg gt_msa xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx

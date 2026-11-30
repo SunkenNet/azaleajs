@@ -1,0 +1,34 @@
+# A spectator's teleport-to-entity request moves it to the entity with its rotation and drops any camera; others' requests are ignored; a camera (set by /spectate) carries the spectator along until it sneaks
+size 16
+ticks 23
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:pig ~2.5 ~1 ~12.5 {NoAI:1b,Tags:["gt_spa"],Rotation:[90f,0f]}
+0 summon minecraft:pig ~12.5 ~1 ~2.5 {NoAI:1b,Tags:["gt_spb"]}
+0 player sp join 1.5 1 1.5
+0 player sv join 1.5 1 3.5
+0 player cr join 1.5 1 5.5
+1 gamemode spectator sp
+1 gamemode survival sv
+2 player sp spectate @e[tag=gt_spa,limit=1]
+2 player sv spectate @e[tag=gt_spa,limit=1]
+2 player cr spectate @e[tag=gt_spa,limit=1]
+4 assert execute positioned ~2.5 ~1 ~12.5 if entity @a[name=sp,distance=..0.01,y_rotation=89..91]
+4 assert execute positioned ~1.5 ~1 ~3.5 if entity @a[name=sv,distance=..0.01]
+4 assert execute positioned ~1.5 ~1 ~5.5 if entity @a[name=cr,distance=..0.01]
+5 spectate @e[tag=gt_spb,limit=1] sp
+7 assert execute positioned ~12.5 ~1 ~2.5 if entity @a[name=sp,distance=..0.01]
+8 tp @e[tag=gt_spb] ~10.5 ~1 ~10.5
+10 assert execute positioned ~10.5 ~1 ~10.5 if entity @a[name=sp,distance=..0.01]
+# The request drops the camera: the pig moves on without the spectator.
+10 player sp spectate @e[tag=gt_spa,limit=1]
+12 assert execute positioned ~2.5 ~1 ~12.5 if entity @a[name=sp,distance=..0.01]
+12 tp @e[tag=gt_spb] ~13.5 ~1 ~13.5
+14 assert execute positioned ~2.5 ~1 ~12.5 if entity @a[name=sp,distance=..0.01]
+14 spectate @e[tag=gt_spb,limit=1] sp
+16 assert execute positioned ~13.5 ~1 ~13.5 if entity @a[name=sp,distance=..0.01]
+16 player sp input sneak
+18 tp @e[tag=gt_spb] ~6.5 ~1 ~6.5
+20 assert execute positioned ~13.5 ~1 ~13.5 if entity @a[name=sp,distance=..0.01]
+20 player sp input
+20 player sp spectate sv
+22 assert execute positioned ~1.5 ~1 ~3.5 if entity @a[name=sp,distance=..0.01]

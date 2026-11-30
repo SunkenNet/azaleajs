@@ -1,0 +1,23 @@
+# A hopper fed by another hopper passes each item on 7 ticks after receiving it whichever hopper ticks first: two chains placed in opposite orders deliver on the same ticks, every 8.
+size 8
+ticks 36
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~2 ~2 minecraft:chest[facing=north]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:5}]}
+0 setblock ~1 ~1 ~2 minecraft:hopper[facing=east]
+0 setblock ~2 ~1 ~2 minecraft:hopper[facing=east]
+0 setblock ~3 ~1 ~2 minecraft:barrel
+0 setblock ~1 ~2 ~5 minecraft:chest[facing=north]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:5}]}
+0 setblock ~2 ~1 ~5 minecraft:hopper[facing=east]
+0 setblock ~1 ~1 ~5 minecraft:hopper[facing=east]
+0 setblock ~3 ~1 ~5 minecraft:barrel
+9 assert execute if data block ~2 ~1 ~2 Items[{count:1}]
+9 assert execute if data block ~2 ~1 ~5 Items[{count:1}]
+15 assert execute unless data block ~3 ~1 ~2 Items[0]
+15 assert execute unless data block ~3 ~1 ~5 Items[0]
+16 assert execute if data block ~3 ~1 ~2 Items[{count:1}]
+16 assert execute if data block ~3 ~1 ~5 Items[{count:1}]
+23 assert execute if data block ~3 ~1 ~2 Items[{count:1}]
+24 assert execute if data block ~3 ~1 ~2 Items[{count:2}]
+24 assert execute if data block ~3 ~1 ~5 Items[{count:2}]
+32 assert execute if data block ~3 ~1 ~2 Items[{count:3}]
+32 assert execute if data block ~3 ~1 ~5 Items[{count:3}]

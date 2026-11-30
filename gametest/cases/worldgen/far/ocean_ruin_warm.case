@@ -1,0 +1,17 @@
+# Generated: ocean_ruin_warm at x 2080, z -2048, away from every slot: a large ruin with its cluster of small ones around it, on the flat ground, with its drowned. A 32 cube window of it is cloned into the box and dumped, then the area is put back.
+size 32
+ticks 61
+0 tick rate 20
+0 gamerule random_tick_speed 0
+0 gamerule max_block_modifications 2000000
+0 gamerule entity_drops false
+0 gamerule mob_drops false
+0 execute in minecraft:overworld run forceload add 2048 -2080 2127 -2001
+60 assert execute in minecraft:overworld run place structure minecraft:ocean_ruin_warm 2080 64 -2048
+60 execute in minecraft:overworld run kill @e[type=!player,x=2048,y=-68,z=-2080,dx=80,dy=46,dz=80]
+60 clone 2072 -62 -2056 2103 -31 -2025 ~ ~ ~ strict
+60 execute in minecraft:overworld run fill 2048 -60 -2080 2127 -30 -2001 minecraft:air strict
+60 execute in minecraft:overworld run fill 2048 -64 -2080 2127 -64 -2001 minecraft:bedrock strict
+60 execute in minecraft:overworld run fill 2048 -63 -2080 2127 -62 -2001 minecraft:dirt strict
+60 execute in minecraft:overworld run fill 2048 -61 -2080 2127 -61 -2001 minecraft:grass_block strict
+60 execute in minecraft:overworld run forceload remove 2048 -2080 2127 -2001

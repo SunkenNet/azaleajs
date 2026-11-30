@@ -1,0 +1,25 @@
+# An unpowered shelf swaps the held item with the slot clicked; a powered shelf on its own swaps its three slots with the last three hotbar slots.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~3 minecraft:oak_shelf[facing=south]
+0 setblock ~5 ~ ~3 minecraft:redstone_block
+0 setblock ~5 ~1 ~3 minecraft:oak_shelf[facing=south,powered=true]{Items:[{Slot:0b,id:"minecraft:apple",count:1}]}
+0 player gt join 3.5 1 5.5 180 0
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:diamond
+1 item replace entity gt hotbar.1 with minecraft:emerald
+1 item replace entity gt hotbar.6 with minecraft:stick
+1 item replace entity gt hotbar.8 with minecraft:bone
+2 player gt use 2 1 3 south
+3 assert execute if data block ~2 ~1 ~3 Items[{Slot:1b,id:"minecraft:diamond"}]
+3 assert execute unless items entity gt hotbar.0 *
+4 player gt select 1
+5 player gt use 2 1 3 south
+6 assert execute if data block ~2 ~1 ~3 Items[{Slot:1b,id:"minecraft:emerald"}]
+6 assert execute if items entity gt hotbar.1 minecraft:diamond
+7 player gt use 5 1 3 south
+8 assert execute if data block ~5 ~1 ~3 Items[{Slot:0b,id:"minecraft:stick"}]
+8 assert execute if data block ~5 ~1 ~3 Items[{Slot:2b,id:"minecraft:bone"}]
+8 assert execute if items entity gt hotbar.6 minecraft:apple
+8 assert execute if items entity gt hotbar.1 minecraft:diamond

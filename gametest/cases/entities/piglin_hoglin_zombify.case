@@ -1,0 +1,22 @@
+# The overworld clock: past 300 ticks a piglin and a brute become zombified piglins and a hoglin a zoglin, all with nausea; immunity or NoAI stops the clock.
+size 16
+ticks 40
+dump-every 5
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 scoreboard objectives add zombify dummy
+0 fill ~ ~1 ~5 ~15 ~3 ~5 minecraft:barrier
+0 fill ~ ~1 ~10 ~15 ~3 ~10 minecraft:barrier
+0 summon minecraft:piglin ~3 ~1 ~2 {TimeInOverworld:290,equipment:{mainhand:{id:"minecraft:golden_sword",count:1}}}
+0 summon minecraft:piglin ~8 ~1 ~2 {TimeInOverworld:290,IsImmuneToZombification:1b,Tags:["immune"]}
+0 summon minecraft:piglin ~13 ~1 ~2 {TimeInOverworld:290,NoAI:1b,Tags:["noai"]}
+0 summon minecraft:piglin_brute ~3 ~1 ~7 {TimeInOverworld:290}
+0 summon minecraft:hoglin ~3 ~1 ~13 {TimeInOverworld:290}
+0 summon minecraft:hoglin ~11 ~1 ~13 {TimeInOverworld:290,IsImmuneToZombification:1b,Tags:["immune"]}
+30 execute store result score zp zombify if entity @e[type=zombified_piglin,nbt={active_effects:[{id:"minecraft:nausea"}]}]
+30 assert execute if score zp zombify matches 2
+30 assert execute if items entity @e[type=zombified_piglin,limit=1,sort=nearest] weapon.mainhand *
+30 assert execute if entity @e[type=zoglin,nbt={active_effects:[{id:"minecraft:nausea"}]}]
+30 assert execute if entity @e[type=piglin,tag=immune]
+30 assert execute if entity @e[type=piglin,tag=noai]
+30 assert execute if entity @e[type=hoglin,tag=immune]
+40 scoreboard objectives remove zombify

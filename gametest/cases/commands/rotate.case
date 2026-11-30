@@ -1,0 +1,30 @@
+# rotate: absolute and relative rotation, facing a point and an entity's eyes or feet, a mock player, and wrapping past 180.
+size 8
+ticks 1
+0 summon minecraft:armor_stand ~1 ~1 ~1 {NoGravity:1b,Tags:["gt_ro"]}
+0 summon minecraft:armor_stand ~5 ~1 ~5 {NoGravity:1b,Tags:["gt_ro_t"]}
+0 assert rotate @e[tag=gt_ro,limit=1] 90 45
+0 data get entity @e[tag=gt_ro,limit=1] Rotation
+0 rotate @e[tag=gt_ro,limit=1] ~100 ~10
+0 data get entity @e[tag=gt_ro,limit=1] Rotation
+0 rotate @e[tag=gt_ro,limit=1] ~ ~100
+0 data get entity @e[tag=gt_ro,limit=1] Rotation
+0 rotate @e[tag=gt_ro,limit=1] 370 -100
+0 data get entity @e[tag=gt_ro,limit=1] Rotation
+0 rotate @e[tag=gt_ro,limit=1] facing ~5 ~1 ~1
+0 data get entity @e[tag=gt_ro,limit=1] Rotation
+0 rotate @e[tag=gt_ro,limit=1] facing entity @e[tag=gt_ro_t,limit=1]
+0 data get entity @e[tag=gt_ro,limit=1] Rotation
+0 rotate @e[tag=gt_ro,limit=1] facing entity @e[tag=gt_ro_t,limit=1] eyes
+0 data get entity @e[tag=gt_ro,limit=1] Rotation
+0 rotate @e[tag=gt_ro,limit=1] facing entity @e[tag=gt_ro_t,limit=1] feet
+0 rotate @e[tag=gt_ro,limit=1] facing entity @e[tag=gt_none,limit=1]
+0 rotate @e[tag=gt_ro,limit=1] ^ ^
+0 rotate @e[tag=gt_ro,limit=1] 1
+0 player gt_roa join 3 1 3
+0 rotate gt_roa -90 30
+0 data get entity gt_roa Rotation
+0 rotate gt_roa facing ~5 ~1 ~5
+0 data get entity gt_roa Rotation
+0 kill @e[tag=gt_ro]
+0 kill @e[tag=gt_ro_t]

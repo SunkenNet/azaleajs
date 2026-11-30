@@ -1,0 +1,32 @@
+# What a mock player without op may run: the commands anyone may use work, every other one is unknown to it, and selectors in its messages stay text.
+size 8
+ticks 1
+0 player gt_pma join 2 1 2
+0 player gt_pma command list
+0 player gt_pma command help list
+0 player gt_pma command me waves at @e
+0 player gt_pma command msg gt_pma to myself
+0 player gt_pma command msg @a hi
+0 player gt_pma command random value 1..2
+0 player gt_pma command trigger gt_none
+0 player gt_pma command teammsg hi
+0 player gt_pma command seed
+0 player gt_pma command version
+0 player gt_pma command gamerule keep_inventory
+0 player gt_pma command kill @s
+0 player gt_pma command op gt_pma
+0 player gt_pma command stop
+0 player gt_pma command save-all
+0 player gt_pma command whitelist list
+0 player gt_pma command banlist
+0 player gt_pma command transfer localhost
+0 player gt_pma command perf start
+0 player gt_pma command jfr start
+0 player gt_pma command debug start
+0 player gt_pma command publish
+0 player gt_pma command test clearall
+0 player gt_pma command nosuchcommand
+0 player gt_pma command /seed
+0 player gt_pma command execute run list
+0 player gt_pma command execute as @s run list
+0 data get entity gt_pma Health

@@ -1,0 +1,43 @@
+# NBT paths with compound filters: set and create through name{...}, list[{...}] and a root {...} filter, matching none, one and several, and the errors when nothing matches.
+size 8
+ticks 1
+0 data modify storage gametest:gt_npf t set value {c:{a:1,k:"x"},l:[{a:1},{a:2},{a:1,z:0}],ll:[[1],[2]]}
+0 assert data modify storage gametest:gt_npf t.c{a:1} set value {a:1,b:2}
+0 data modify storage gametest:gt_npf t.c{a:9} set value {a:9}
+0 data modify storage gametest:gt_npf t.c{a:1} set value {a:1,b:2}
+0 data modify storage gametest:gt_npf t.c{a:1}.d set value 4
+0 data modify storage gametest:gt_npf t.c{a:9}.d set value 4
+0 data modify storage gametest:gt_npf t.n{a:1}.d set value 4
+0 data modify storage gametest:gt_npf t.n{a:1} set value {a:1}
+0 data modify storage gametest:gt_npf t.l[{a:1}] set value {a:1,m:1}
+0 data modify storage gametest:gt_npf t.l[{a:1}] set value {a:1,m:1}
+0 data modify storage gametest:gt_npf t.l[{a:7}] set value {a:7}
+0 data modify storage gametest:gt_npf t.l[{}] set value {a:3}
+0 data modify storage gametest:gt_npf t.l[{a:3}].q set value 1
+0 data modify storage gametest:gt_npf t.nl[{a:1}].q set value 1
+0 data modify storage gametest:gt_npf t.ll[{a:1}] set value {a:1}
+0 data modify storage gametest:gt_npf {t:{c:{a:1}}}.r set value 5
+0 data modify storage gametest:gt_npf {t:{c:{a:2}}}.r set value 6
+0 data modify storage gametest:gt_npf {t:{}}.t.r2 set value 7
+0 data get storage gametest:gt_npf {t:{c:{a:1}}}
+0 data get storage gametest:gt_npf {nosuch:1}
+0 data get storage gametest:gt_npf t.l[{a:3}]
+0 data get storage gametest:gt_npf t.l[{a:3}].q
+0 data get storage gametest:gt_npf t.c{k:"x"}.d
+0 data get storage gametest:gt_npf t.l[{a:3}]
+0 data remove storage gametest:gt_npf t.l[{a:3,q:1}]
+0 data remove storage gametest:gt_npf t.c{k:"y"}
+0 data modify storage gametest:gt_npf t.l[0].a set value 1
+0 data modify storage gametest:gt_npf t.ll[0][0] set value 9
+0 data modify storage gametest:gt_npf t.ll[][] set value 8
+0 data modify storage gametest:gt_npf t.ll[-1][-1] set value 7
+0 data modify storage gametest:gt_npf t."quoted key".x set value 1
+0 data modify storage gametest:gt_npf t.'single'.x set value 1
+0 data modify storage gametest:gt_npf t.c. set value 1
+0 data modify storage gametest:gt_npf t.c[ set value 1
+0 data modify storage gametest:gt_npf t.c[a] set value 1
+0 data modify storage gametest:gt_npf t.c{ set value 1
+0 data get storage gametest:gt_npf t
+1 data remove storage gametest:gt_npf t
+1 data remove storage gametest:gt_npf r
+1 data get storage gametest:gt_npf

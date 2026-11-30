@@ -1,0 +1,15 @@
+# place template: rotations, mirrors, integrity with a seed, strict placement, and an unknown template.
+size 16
+ticks 1
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 assert place template minecraft:igloo/middle ~1 ~1 ~1
+0 place template minecraft:nether_fossils/fossil_3 ~8 ~1 ~4 clockwise_90
+0 place template minecraft:nether_fossils/fossil_3 ~12 ~1 ~4 counterclockwise_90 left_right
+0 place template minecraft:nether_fossils/fossil_3 ~4 ~1 ~12 180 front_back
+0 place template minecraft:nether_fossils/fossil_3 ~8 ~1 ~12 none none 0.5 7
+0 place template minecraft:nether_fossils/fossil_3 ~12 ~1 ~12 none none 0.5 8
+0 place template minecraft:igloo/middle ~1 ~5 ~8 none none 1 0 strict
+0 execute positioned ~5 ~5 ~1 run place template minecraft:igloo/middle
+0 place template minecraft:no_such_template ~1 ~1 ~1
+0 place template minecraft:Bad ~1 ~1 ~1
+0 place template minecraft:igloo/middle ~20000 ~1 ~20000

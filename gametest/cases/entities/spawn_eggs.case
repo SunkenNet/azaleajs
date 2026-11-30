@@ -1,0 +1,18 @@
+# A spawn egg used on the floor spawns its mob, used on an adult of its kind spawns a baby, and used on a spawner sets what it spawns.
+size 8
+ticks 10
+dump-every 2
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~6 ~1 ~6 minecraft:spawner
+0 player gt join 3.5 1 3.5
+0 summon minecraft:cow ~5.5 ~1 ~3.5 {NoAI:1b,Tags:["adult"]}
+1 give gt minecraft:cow_spawn_egg
+2 player gt use 2 0 2 up
+3 execute store result score n spawn_eggs if entity @e[type=cow]
+0 scoreboard objectives add spawn_eggs dummy
+3 assert execute if score n spawn_eggs matches 2
+4 player gt interact @e[tag=adult,limit=1]
+5 assert execute if entity @e[type=cow,predicate=gametest:entities/baby]
+6 player gt use 6 1 6 up
+7 assert execute if data block ~6 ~1 ~6 SpawnData.entity{id:"minecraft:cow"}
+10 scoreboard objectives remove spawn_eggs

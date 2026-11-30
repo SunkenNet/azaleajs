@@ -1,0 +1,36 @@
+# Why: azaleajs' metrics (the path latency of a run's totals and the
+# Prometheus exporter's azaleajs_pathfinder_latency_*) time every route
+# search. azalea's calculate_path times its A* but only logs the duration
+# ("Pathfinder took ..."). Carry it out in PathFoundEvent, which azaleajs-engine's
+# measure.rs reads alongside found/partial/none and the node count.
+# Applied by scripts/sync-azalea.sh with `git apply` from the repo root.
+diff --git a/vendor/azalea/azalea/src/pathfinder/mod.rs b/vendor/azalea/azalea/src/pathfinder/mod.rs
+index 5e33f061..b2a9d14d 100644
+--- a/vendor/azalea/azalea/src/pathfinder/mod.rs
++++ b/vendor/azalea/azalea/src/pathfinder/mod.rs
+@@ -34,7 +34,7 @@ use std::{
+         Arc,
+         atomic::{self, AtomicBool, AtomicUsize},
+     },
+-    time::Instant,
++    time::{Duration, Instant},
+ };
+ 
+ use astar::Edge;
+@@ -150,6 +150,8 @@ pub struct PathFoundEvent {
+     pub allow_mining: bool,
+     /// How many nodes the search expanded to find this path.
+     pub num_nodes: usize,
++    /// How long the search took.
++    pub search_time: Duration,
+ }
+ 
+ #[allow(clippy::type_complexity)]
+@@ -625,6 +627,7 @@ pub fn calculate_path(ctx: CalculatePathCtx) -> Option<PathFoundEvent> {
+         successors_fn: ctx.opts.successors_fn,
+         allow_mining: ctx.opts.allow_mining,
+         num_nodes,
++        search_time: duration,
+     })
+ }
+ 

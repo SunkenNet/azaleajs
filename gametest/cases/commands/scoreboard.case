@@ -1,0 +1,11 @@
+# Objectives and scores: messages, results and the failure when an objective already exists.
+size 8
+ticks 1
+0 scoreboard objectives add gt_points dummy
+0 scoreboard objectives add gt_points dummy
+0 scoreboard players set gt_a gt_points 7
+0 scoreboard players add gt_a gt_points 5
+0 scoreboard players get gt_a gt_points
+0 execute store result score gt_b gt_points run scoreboard players get gt_a gt_points
+0 scoreboard players get gt_b gt_points
+1 scoreboard objectives remove gt_points

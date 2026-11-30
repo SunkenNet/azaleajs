@@ -1,0 +1,49 @@
+# Who may steer a mount with vehicle packets: a pig only while its rider holds a carrot on a stick, a horse only with a saddle, a strider with a warped fungus on a stick; the rest stay put and count no distance.
+size 16
+ticks 12
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:pig ~2.5 ~1 ~2.5 {NoAI:1b,Tags:["pa"],Rotation:[0f,0f],equipment:{saddle:{id:"minecraft:saddle",count:1}}}
+0 summon minecraft:pig ~2.5 ~1 ~5.5 {NoAI:1b,Tags:["pb"],Rotation:[0f,0f],equipment:{saddle:{id:"minecraft:saddle",count:1}}}
+0 summon minecraft:horse ~2.5 ~1 ~8.5 {Tame:1b,NoAI:1b,Tags:["ha"],Rotation:[0f,0f],equipment:{saddle:{id:"minecraft:saddle",count:1}}}
+0 summon minecraft:horse ~2.5 ~1 ~11.5 {Tame:1b,NoAI:1b,Tags:["hb"],Rotation:[0f,0f]}
+0 summon minecraft:strider ~2.5 ~1 ~14.0 {NoAI:1b,Tags:["sa"],Rotation:[0f,0f],equipment:{saddle:{id:"minecraft:saddle",count:1}}}
+0 player pg join 2.5 1 1.0
+0 player pn join 2.5 1 4.0
+0 player hs join 2.5 1 7.0
+0 player hn join 2.5 1 10.0
+0 player sd join 2.5 1 12.5
+0 scoreboard objectives add pvm_pig minecraft.custom:minecraft.pig_one_cm
+0 scoreboard objectives add pvm_horse minecraft.custom:minecraft.horse_one_cm
+0 scoreboard objectives add pvm_strider minecraft.custom:minecraft.strider_one_cm
+1 give pg minecraft:carrot_on_a_stick
+1 give sd minecraft:warped_fungus_on_a_stick
+2 player pg interact @e[type=minecraft:pig,tag=pa,limit=1]
+2 player pn interact @e[type=minecraft:pig,tag=pb,limit=1]
+2 player hs interact @e[type=minecraft:horse,tag=ha,limit=1]
+2 player hn interact @e[type=minecraft:horse,tag=hb,limit=1]
+2 player sd interact @e[type=minecraft:strider,tag=sa,limit=1]
+3 assert execute as pn on vehicle if entity @s[tag=pb]
+3 assert execute as hn on vehicle if entity @s[tag=hb]
+3 assert execute as sd on vehicle if entity @s[tag=sa]
+4 player pg vehicle 4.5 1 2.5
+4 player pn vehicle 4.5 1 5.5
+4 player hs vehicle 4.5 1 8.5
+4 player hn vehicle 4.5 1 11.5
+4 player sd vehicle 4.5 1 14.0
+6 assert execute positioned ~4.5 ~1 ~2.5 if entity @e[type=minecraft:pig,tag=pa,distance=..0.001]
+6 assert execute positioned ~2.5 ~1 ~5.5 if entity @e[type=minecraft:pig,tag=pb,distance=..0.001]
+6 assert execute positioned ~4.5 ~1 ~8.5 if entity @e[type=minecraft:horse,tag=ha,distance=..0.001]
+6 assert execute positioned ~2.5 ~1 ~11.5 if entity @e[type=minecraft:horse,tag=hb,distance=..0.001]
+6 assert execute positioned ~4.5 ~1 ~14.0 if entity @e[type=minecraft:strider,tag=sa,distance=..0.001]
+6 assert execute if score pg pvm_pig matches 200
+6 assert execute unless score pn pvm_pig matches 1..
+6 assert execute if score hs pvm_horse matches 200
+6 assert execute unless score hn pvm_horse matches 1..
+6 assert execute if score sd pvm_strider matches 1..
+6 player pg select 1
+8 player pg vehicle 6.5 1 2.5
+9 assert execute positioned ~4.5 ~1 ~2.5 if entity @e[type=minecraft:pig,tag=pa,distance=..0.001]
+9 assert execute as pg on vehicle if entity @s[tag=pa]
+12 scoreboard objectives remove pvm_pig
+12 scoreboard objectives remove pvm_horse
+12 scoreboard objectives remove pvm_strider

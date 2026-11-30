@@ -1,0 +1,27 @@
+# A dispenser empties a water or lava bucket into the cell ahead and keeps the empty bucket, then scoops the fluid back; a bucket that cannot be emptied is thrown out whole.
+size 8
+ticks 30
+0 fill ~ ~ ~ ~7 ~1 ~7 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:water_bucket",count:1}]}
+0 setblock ~2 ~1 ~1 minecraft:air
+0 setblock ~1 ~1 ~3 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:lava_bucket",count:1}]}
+0 setblock ~2 ~1 ~3 minecraft:air
+0 setblock ~1 ~1 ~5 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:water_bucket",count:1}]}
+2 setblock ~1 ~2 ~1 minecraft:redstone_block
+2 setblock ~1 ~2 ~3 minecraft:redstone_block
+2 setblock ~1 ~2 ~5 minecraft:redstone_block
+6 assert execute if block ~2 ~1 ~1 minecraft:water[level=0]
+6 assert execute if data block ~1 ~1 ~1 Items[{id:"minecraft:bucket",count:1}]
+6 assert execute if block ~2 ~1 ~3 minecraft:lava[level=0]
+6 assert execute if data block ~1 ~1 ~3 Items[{id:"minecraft:bucket"}]
+6 assert execute unless data block ~1 ~1 ~5 Items[0]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:water_bucket"}}]
+8 setblock ~1 ~2 ~1 minecraft:air
+8 setblock ~1 ~2 ~3 minecraft:air
+10 setblock ~1 ~2 ~1 minecraft:redstone_block
+10 setblock ~1 ~2 ~3 minecraft:redstone_block
+14 assert execute if block ~2 ~1 ~1 minecraft:air
+14 assert execute if data block ~1 ~1 ~1 Items[{id:"minecraft:water_bucket"}]
+14 assert execute if block ~2 ~1 ~3 minecraft:air
+14 assert execute if data block ~1 ~1 ~3 Items[{id:"minecraft:lava_bucket"}]
+14 dump

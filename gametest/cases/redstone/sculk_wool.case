@@ -1,0 +1,16 @@
+# Wool between a note block and a sculk sensor blocks the vibration while the same note reaches an unblocked sensor; a wool block being placed makes no vibration at all.
+size 8
+ticks 30
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 7.5 135 30
+1 setblock ~3 ~1 ~3 minecraft:note_block
+1 setblock ~3 ~1 ~5 minecraft:white_wool
+1 setblock ~3 ~1 ~6 minecraft:sculk_sensor
+1 setblock ~6 ~1 ~3 minecraft:sculk_sensor
+1 give gt minecraft:white_wool
+4 setblock ~3 ~1 ~2 minecraft:redstone_block
+8 assert execute if block ~6 ~1 ~3 minecraft:sculk_sensor[sculk_sensor_phase=active]
+8 assert execute if block ~3 ~1 ~6 minecraft:sculk_sensor[sculk_sensor_phase=inactive]
+10 player gt use 1 0 6 up
+10 assert execute if block ~1 ~1 ~6 minecraft:white_wool
+16 assert execute if block ~3 ~1 ~6 minecraft:sculk_sensor[sculk_sensor_phase=inactive]

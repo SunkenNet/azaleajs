@@ -1,0 +1,51 @@
+# Blocks that pop are broken by a piston and drop their item (a cake drops nothing); one standing behind a pushed block is broken by the block moving into it.
+size 16
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~15 minecraft:stone
+0 setblock ~1 ~1 ~0 minecraft:piston[facing=east]
+0 setblock ~2 ~1 ~0 minecraft:pumpkin
+0 setblock ~1 ~1 ~2 minecraft:piston[facing=east]
+0 setblock ~2 ~1 ~2 minecraft:melon
+0 setblock ~1 ~1 ~4 minecraft:piston[facing=east]
+0 setblock ~2 ~1 ~4 minecraft:carved_pumpkin[facing=north]
+0 setblock ~1 ~1 ~6 minecraft:piston[facing=east]
+0 setblock ~2 ~1 ~6 minecraft:cobweb
+0 setblock ~1 ~1 ~8 minecraft:piston[facing=east]
+0 setblock ~2 ~1 ~8 minecraft:torch
+0 setblock ~1 ~1 ~10 minecraft:piston[facing=east]
+0 setblock ~2 ~1 ~10 minecraft:cake
+0 setblock ~1 ~1 ~12 minecraft:piston[facing=east]
+0 setblock ~2 ~1 ~12 minecraft:oak_door[half=lower,facing=north]
+0 setblock ~2 ~2 ~12 minecraft:oak_door[half=upper,facing=north]
+0 setblock ~1 ~1 ~14 minecraft:piston[facing=east]
+0 setblock ~2 ~1 ~14 minecraft:flower_pot
+0 setblock ~1 ~1 ~15 minecraft:piston[facing=east]
+0 setblock ~2 ~1 ~15 minecraft:oak_planks
+0 setblock ~3 ~1 ~15 minecraft:pumpkin
+2 setblock ~ ~1 ~0 minecraft:redstone_block
+2 setblock ~ ~1 ~2 minecraft:redstone_block
+2 setblock ~ ~1 ~4 minecraft:redstone_block
+2 setblock ~ ~1 ~6 minecraft:redstone_block
+2 setblock ~ ~1 ~8 minecraft:redstone_block
+2 setblock ~ ~1 ~10 minecraft:redstone_block
+2 setblock ~ ~1 ~12 minecraft:redstone_block
+2 setblock ~ ~1 ~14 minecraft:redstone_block
+2 setblock ~ ~1 ~15 minecraft:redstone_block
+6 assert execute if block ~1 ~1 ~0 minecraft:piston[extended=true]
+6 assert execute if block ~1 ~1 ~2 minecraft:piston[extended=true]
+6 assert execute if block ~1 ~1 ~4 minecraft:piston[extended=true]
+6 assert execute if block ~1 ~1 ~6 minecraft:piston[extended=true]
+6 assert execute if block ~1 ~1 ~8 minecraft:piston[extended=true]
+6 assert execute if block ~1 ~1 ~10 minecraft:piston[extended=true]
+6 assert execute if block ~1 ~1 ~12 minecraft:piston[extended=true]
+6 assert execute if block ~1 ~1 ~14 minecraft:piston[extended=true]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:pumpkin"}}]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:melon_slice"}}]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:carved_pumpkin"}}]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:string"}}]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:torch"}}]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:oak_door"}}]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:flower_pot"}}]
+6 assert execute unless entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:cake"}}]
+6 assert execute if block ~3 ~1 ~15 minecraft:oak_planks
+6 dump

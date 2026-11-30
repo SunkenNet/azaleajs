@@ -1,0 +1,15 @@
+# Attribute modifiers act at once: halving max health clamps current health, doubling scale doubles the hitbox, and zero gravity leaves a pig hanging.
+size 8
+ticks 30
+dump-every 5
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:pig ~1.5 ~1 ~1.5 {NoAI:1b,Tags:["health"]}
+0 summon minecraft:pig ~4.5 ~1 ~1.5 {NoAI:1b,Tags:["big"]}
+0 summon minecraft:pig ~1.5 ~5 ~5.5 {NoAI:1b,Tags:["float"]}
+1 attribute @e[tag=health,limit=1] minecraft:max_health modifier add gametest:half -0.5 add_multiplied_total
+1 attribute @e[tag=big,limit=1] minecraft:scale modifier add gametest:double 1.0 add_multiplied_base
+1 attribute @e[tag=float,limit=1] minecraft:gravity base set 0
+2 assert execute if entity @e[tag=health,nbt={Health:5.0f}]
+3 assert execute positioned ~4 ~2.5 ~1 if entity @e[tag=big,dx=1,dy=0,dz=1]
+3 assert execute positioned ~1 ~2.5 ~1 unless entity @e[tag=health,dx=1,dy=0,dz=1]
+25 assert execute positioned ~1.5 ~5 ~5.5 if entity @e[tag=float,distance=..0.01]

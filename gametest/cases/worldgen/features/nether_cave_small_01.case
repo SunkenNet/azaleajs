@@ -1,0 +1,6 @@
+# Generated: basalt_pillar placed on a netherrack cave six high (one per 8 cell); every block they leave is compared.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~2 ~31 minecraft:netherrack
+0 fill ~ ~10 ~ ~31 ~12 ~31 minecraft:netherrack
+0 assert place feature minecraft:basalt_pillar ~4 ~9 ~4

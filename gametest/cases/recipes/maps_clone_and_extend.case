@@ -1,0 +1,55 @@
+# Maps from crafters: a filled map and one to eight empty maps clone it under the same id, an explorer map clones as itself, eight paper around a real map extends it into a new map id; an explorer map or a map id with no data does not extend.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 1.5 1 1.5
+0 scoreboard objectives add gt_map dummy
+1 gamemode survival gt
+1 give gt minecraft:map 1
+2 player gt useitem
+3 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:filled_map",count:1}]
+3 execute store result score #src gt_map run data get entity gt Inventory[{Slot:0b}].components."minecraft:map_id"
+# Extend: eight paper around the player's map.
+3 setblock ~3 ~1 ~1 minecraft:barrel
+3 setblock ~3 ~2 ~1 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:paper",count:1},{Slot:1b,id:"minecraft:paper",count:1},{Slot:2b,id:"minecraft:paper",count:1},{Slot:3b,id:"minecraft:paper",count:1},{Slot:5b,id:"minecraft:paper",count:1},{Slot:6b,id:"minecraft:paper",count:1},{Slot:7b,id:"minecraft:paper",count:1},{Slot:8b,id:"minecraft:paper",count:1}]}
+3 item replace block ~3 ~2 ~1 container.4 from entity gt hotbar.0
+# Clone: the player's map and two empty maps.
+3 setblock ~5 ~1 ~1 minecraft:barrel
+3 setblock ~5 ~2 ~1 minecraft:crafter[orientation=down_north]{Items:[{Slot:4b,id:"minecraft:map",count:1},{Slot:8b,id:"minecraft:map",count:1}]}
+3 item replace block ~5 ~2 ~1 container.0 from entity gt hotbar.0
+# Clone at the most: a map and eight empty maps fill the grid.
+3 setblock ~1 ~1 ~4 minecraft:barrel
+3 setblock ~1 ~2 ~4 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:filled_map",count:1,components:{"minecraft:map_id":4000}},{Slot:1b,id:"minecraft:map",count:1},{Slot:2b,id:"minecraft:map",count:1},{Slot:3b,id:"minecraft:map",count:1},{Slot:4b,id:"minecraft:map",count:1},{Slot:5b,id:"minecraft:map",count:1},{Slot:6b,id:"minecraft:map",count:1},{Slot:7b,id:"minecraft:map",count:1},{Slot:8b,id:"minecraft:map",count:1}]}
+# An explorer map clones as itself.
+3 setblock ~3 ~1 ~4 minecraft:barrel
+3 setblock ~3 ~2 ~4 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:ocean_monument_map",count:1},{Slot:1b,id:"minecraft:map",count:1}]}
+# An explorer map is not extendable.
+3 setblock ~5 ~1 ~4 minecraft:barrel
+3 setblock ~5 ~2 ~4 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:paper",count:1},{Slot:1b,id:"minecraft:paper",count:1},{Slot:2b,id:"minecraft:paper",count:1},{Slot:3b,id:"minecraft:paper",count:1},{Slot:4b,id:"minecraft:ocean_monument_map",count:1},{Slot:5b,id:"minecraft:paper",count:1},{Slot:6b,id:"minecraft:paper",count:1},{Slot:7b,id:"minecraft:paper",count:1},{Slot:8b,id:"minecraft:paper",count:1}]}
+# A map id with no map data is not extendable.
+3 setblock ~1 ~1 ~6 minecraft:barrel
+3 setblock ~1 ~2 ~6 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:paper",count:1},{Slot:1b,id:"minecraft:paper",count:1},{Slot:2b,id:"minecraft:paper",count:1},{Slot:3b,id:"minecraft:paper",count:1},{Slot:4b,id:"minecraft:filled_map",count:1,components:{"minecraft:map_id":4000}},{Slot:5b,id:"minecraft:paper",count:1},{Slot:6b,id:"minecraft:paper",count:1},{Slot:7b,id:"minecraft:paper",count:1},{Slot:8b,id:"minecraft:paper",count:1}]}
+4 setblock ~3 ~3 ~1 minecraft:redstone_block
+4 setblock ~5 ~3 ~1 minecraft:redstone_block
+4 setblock ~1 ~3 ~4 minecraft:redstone_block
+4 setblock ~3 ~3 ~4 minecraft:redstone_block
+4 setblock ~5 ~3 ~4 minecraft:redstone_block
+4 setblock ~1 ~3 ~6 minecraft:redstone_block
+10 assert execute if items block ~3 ~1 ~1 container.0 minecraft:filled_map[count=1]
+10 assert execute unless data block ~3 ~2 ~1 Items[0]
+10 execute store result score #ext gt_map run data get block ~3 ~1 ~1 Items[{Slot:0b}].components."minecraft:map_id"
+10 assert execute unless score #ext gt_map = #src gt_map
+10 scoreboard players operation #next gt_map = #src gt_map
+10 scoreboard players add #next gt_map 1
+10 assert execute if score #ext gt_map = #next gt_map
+10 assert execute if items block ~5 ~1 ~1 container.0 minecraft:filled_map[count=3]
+10 execute store result score #cl gt_map run data get block ~5 ~1 ~1 Items[{Slot:0b}].components."minecraft:map_id"
+10 assert execute if score #cl gt_map = #src gt_map
+10 assert execute unless data block ~5 ~2 ~1 Items[0]
+10 assert execute if items block ~1 ~1 ~4 container.0 minecraft:filled_map[count=9,map_id=4000]
+10 assert execute if items block ~3 ~1 ~4 container.0 minecraft:ocean_monument_map[count=2]
+10 assert execute unless items block ~5 ~1 ~4 container.* *
+10 assert execute if data block ~5 ~2 ~4 Items[{Slot:4b,id:"minecraft:ocean_monument_map"}]
+10 assert execute unless items block ~1 ~1 ~6 container.* *
+10 assert execute if data block ~1 ~2 ~6 Items[{Slot:4b,id:"minecraft:filled_map"}]
+11 scoreboard objectives remove gt_map

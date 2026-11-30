@@ -1,0 +1,10 @@
+# Generated: place template of bastion/treasure/connectors/center_to_wall_middle, bastion/treasure/corners/bottom/corner_0, bastion/treasure/corners/edges/bottom, bastion/treasure/corners/middle/corner_0, bastion/treasure/corners/top/corner_0, bastion/treasure/entrances/entrance_0, bastion/treasure/extensions/empty, each turned and mirrored in its own way with its own seed, every third at integrity 0.75; blocks, block entities and entities.
+size 32
+ticks 1
+0 assert place template minecraft:bastion/treasure/connectors/center_to_wall_middle ~ ~ ~ clockwise_90 none 1 428
+0 assert place template minecraft:bastion/treasure/corners/bottom/corner_0 ~6 ~ ~4 180 none 0.75 435
+0 assert place template minecraft:bastion/treasure/corners/edges/bottom ~8 ~ ~1 counterclockwise_90 none 1 442
+0 assert place template minecraft:bastion/treasure/corners/middle/corner_0 ~11 ~ ~4 none left_right 1 449
+0 assert place template minecraft:bastion/treasure/corners/top/corner_0 ~17 ~ ~ clockwise_90 left_right 0.75 456
+0 assert place template minecraft:bastion/treasure/entrances/entrance_0 ~18 ~ ~12 180 left_right 1 463
+0 assert place template minecraft:bastion/treasure/extensions/empty ~20 ~ ~12 counterclockwise_90 left_right 1 470

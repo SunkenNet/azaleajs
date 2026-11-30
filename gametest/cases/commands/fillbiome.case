@@ -1,0 +1,16 @@
+# fillbiome: quantised to four block cells, the count of changed cells, replace with a biome and a tag, no change, the size limit, and the biome put back.
+size 8
+ticks 1
+0 assert fillbiome ~ ~ ~ ~7 ~7 ~7 minecraft:desert
+0 execute if biome ~1 ~1 ~1 minecraft:desert
+0 fillbiome ~ ~ ~ ~7 ~7 ~7 minecraft:desert
+0 fillbiome ~ ~ ~ ~3 ~3 ~3 minecraft:badlands replace minecraft:plains
+0 fillbiome ~ ~ ~ ~3 ~3 ~3 minecraft:badlands replace minecraft:desert
+0 execute if biome ~ ~ ~ minecraft:badlands
+0 execute if biome ~7 ~7 ~7 minecraft:desert
+0 fillbiome ~ ~ ~ ~7 ~7 ~7 minecraft:snowy_plains replace #minecraft:is_badlands
+0 fillbiome ~1 ~1 ~1 ~2 ~2 ~2 minecraft:jungle
+0 fillbiome ~ -64 ~ ~15 319 ~14 minecraft:plains
+0 fillbiome ~ ~ ~ ~ ~ ~ minecraft:the_void replace minecraft:no_such
+0 fillbiome ~ ~ ~ ~7 ~7 ~7 minecraft:plains
+0 execute if biome ~3 ~3 ~3 minecraft:plains

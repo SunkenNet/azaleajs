@@ -1,0 +1,19 @@
+# Turtles in love on the beach breed and the mother carries an egg home; a turtle already carrying one digs into the sand at home (homes set from a marker, since a summoned turtle's home is where it was loaded) and lays a clutch, and turtles in the sea travel and go home.
+size 32
+ticks 2400
+dump-every 100
+0 gamerule random_tick_speed 0
+0 time set 1000
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:sand
+0 fill ~ ~1 ~16 ~31 ~3 ~31 minecraft:water
+0 summon minecraft:turtle ~8.5 ~1 ~8.5 {has_egg:1b,Tags:["egg"]}
+0 summon minecraft:turtle ~20.5 ~1 ~12.5 {InLove:600,Tags:["love"]}
+0 summon minecraft:turtle ~22.5 ~1 ~12.5 {InLove:600,Tags:["love"]}
+0 summon minecraft:turtle ~16.5 ~1 ~26.5 {Tags:["sea"]}
+0 summon minecraft:marker ~8 ~1 ~8 {Tags:["home"]}
+1 execute as @e[type=turtle] run data merge entity @s {home_pos:[I;0,0,0]}
+1 execute as @e[type=turtle] store result entity @s home_pos[0] int 1 run data get entity @e[tag=home,limit=1] Pos[0]
+1 execute as @e[type=turtle] store result entity @s home_pos[1] int 1 run data get entity @e[tag=home,limit=1] Pos[1]
+1 execute as @e[type=turtle] store result entity @s home_pos[2] int 1 run data get entity @e[tag=home,limit=1] Pos[2]
+2390 assert execute if entity @e[tag=egg,nbt={has_egg:0b}]
+600 assert execute unless entity @e[tag=love,nbt={InLove:600}]

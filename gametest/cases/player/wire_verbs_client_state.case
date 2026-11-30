@@ -1,0 +1,31 @@
+# The client-state packets on their accepting path: chat (a time stamp going back is still broadcast), the arm swing, client settings, chunk batch acks, ping and pong, a custom payload, a resource pack answer, a command suggestion request, the recipe book's settings and seen recipe, an advancement tab opened and the screen closed, and a cookie nobody asked for (a kick).
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player c join 1.5 1 1.5
+0 player other join 5.5 1 1.5
+0 player cookie join 3.5 1 5.5
+0 player order join 5.5 1 5.5
+2 player c chat hello over the wire
+3 player other chat time=5 a second one
+3 player other chat time=6 a third one
+3 player order chat time=9 first
+3 player order chat time=8 earlier than the first
+3 player c swing
+3 player c settings 8 lang=de_de chat=system colors=off skin=3 hand=left filter=on listing=on particles=minimal
+3 player c batchreceived 7.5
+3 player c ping 42
+3 player c pong 7
+3 player c payload minecraft:brand 05 68 65 6c 6c 6f
+3 player c payload gametest:anything 00 01 02 03
+3 player c resourcepack 00000000-0000-0000-0000-000000000001 accepted
+3 player c suggest 3 /give @s minecraft:sto
+3 player c recipebook crafting on off
+3 player c recipeseen minecraft:oak_planks
+3 player c advancementtab minecraft:story/root
+3 player c advancementtab close
+3 player cookie cookie minecraft:a 0102
+4 assert execute unless entity @a[name=cookie]
+4 assert execute if entity @a[name=order]
+4 assert execute if entity @a[name=other]
+4 data get entity c main_hand

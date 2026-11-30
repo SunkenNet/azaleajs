@@ -1,0 +1,26 @@
+# The forward key of a player in a minecart pushes it along the rail on the server, in the direction the player faces, and the ride counts minecart_one_cm; a rider without input stays put.
+size 8
+ticks 50
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~1 ~2 ~7 ~1 ~2 minecraft:rail[shape=east_west]
+0 fill ~ ~1 ~5 ~7 ~1 ~5 minecraft:rail[shape=east_west]
+0 player m join 2.5 1 1.2
+0 player n join 2.5 1 4.2
+0 scoreboard objectives add pmc_cm minecraft.custom:minecraft.minecart_one_cm
+1 summon minecraft:minecart ~2.5 ~1 ~2.5 {Tags:["c1"]}
+1 summon minecraft:minecart ~2.5 ~1 ~5.5 {Tags:["c2"]}
+3 player m interact @e[type=minecraft:minecart,tag=c1,limit=1]
+3 player n interact @e[type=minecraft:minecart,tag=c2,limit=1]
+4 assert execute as m on vehicle if entity @s[tag=c1]
+4 assert execute as n on vehicle if entity @s[tag=c2]
+5 player m look -90 0
+5 player n look -90 0
+6 player m input forward
+46 assert execute positioned ~2.5 ~1.0625 ~5.5 if entity @e[type=minecraft:minecart,tag=c2,distance=..0.001]
+46 assert execute positioned ~2.5 ~1.0625 ~2.5 unless entity @e[type=minecraft:minecart,tag=c1,distance=..0.1]
+46 assert execute positioned ~3 ~1 ~2.5 if entity @e[type=minecraft:minecart,tag=c1,dx=5,dy=1,dz=0]
+46 assert execute if score m pmc_cm matches 1..
+46 assert execute unless score n pmc_cm matches 1..
+46 data get entity @e[type=minecraft:minecart,tag=c1,limit=1] Pos
+46 data get entity m Pos
+50 scoreboard objectives remove pmc_cm

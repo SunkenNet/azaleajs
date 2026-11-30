@@ -1,0 +1,20 @@
+# A brew runs on when one bottle leaves but stops when the reagent changes or goes or the last bottle goes, and the spent fuel is not given back.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:brewing_stand{Fuel:10,Items:[{Slot:0b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:water"}}},{Slot:1b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:water"}}},{Slot:2b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:water"}}},{Slot:3b,id:"minecraft:sugar",count:4}]}
+1 assert execute if data block ~3 ~1 ~3 {BrewTime:400,Fuel:9}
+2 item replace block ~3 ~1 ~3 container.0 with minecraft:air
+3 assert execute if data block ~3 ~1 ~3 {BrewTime:398}
+3 assert execute if block ~3 ~1 ~3 minecraft:brewing_stand[has_bottle_0=false,has_bottle_1=true]
+3 item replace block ~3 ~1 ~3 container.3 with minecraft:glowstone_dust
+4 assert execute if data block ~3 ~1 ~3 {BrewTime:0,Fuel:9}
+5 assert execute if data block ~3 ~1 ~3 {BrewTime:400,Fuel:8}
+6 item replace block ~3 ~1 ~3 container.3 with minecraft:air
+7 assert execute if data block ~3 ~1 ~3 {BrewTime:0,Fuel:8}
+8 item replace block ~3 ~1 ~3 container.3 with minecraft:sugar
+9 assert execute if data block ~3 ~1 ~3 {BrewTime:400,Fuel:7}
+9 item replace block ~3 ~1 ~3 container.1 with minecraft:air
+9 item replace block ~3 ~1 ~3 container.2 with minecraft:air
+10 assert execute if data block ~3 ~1 ~3 {BrewTime:0,Fuel:7}
+11 assert execute if block ~3 ~1 ~3 minecraft:brewing_stand[has_bottle_0=false,has_bottle_1=false,has_bottle_2=false]

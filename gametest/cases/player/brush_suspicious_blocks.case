@@ -1,0 +1,27 @@
+# A brush dusts a suspicious block once every ten ticks of brushing; looking away stops it and the dust then wears off two brushes every four ticks after forty; ten brushes drop the item on the brushed side, leave plain sand and cost one durability.
+size 8
+ticks 134
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~ ~2 minecraft:suspicious_sand{item:{id:"minecraft:diamond",count:1}}
+0 setblock ~2 ~ ~4 minecraft:suspicious_gravel{item:{id:"minecraft:emerald",count:1}}
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 give gt minecraft:brush
+2 player gt look 0 39
+2 player gt use 2 0 4 up
+8 assert execute if block ~2 ~ ~4 minecraft:suspicious_gravel[dusted=1]
+28 assert execute if block ~2 ~ ~4 minecraft:suspicious_gravel[dusted=2]
+30 player gt look 0 0
+32 player gt look 0 90
+33 player gt use 2 0 2 up
+60 assert execute if block ~2 ~ ~4 minecraft:suspicious_gravel[dusted=2]
+80 assert execute if block ~2 ~ ~4 minecraft:suspicious_gravel[dusted=0]
+80 assert execute if data block ~2 ~ ~4 {item:{id:"minecraft:emerald"}}
+89 assert execute if block ~2 ~ ~2 minecraft:suspicious_sand[dusted=3]
+89 assert execute if items entity gt weapon.mainhand minecraft:brush
+89 assert execute unless items entity gt weapon.mainhand minecraft:brush[damage=1]
+130 assert execute if block ~2 ~ ~2 minecraft:sand
+130 assert execute if items entity gt container.* minecraft:diamond
+130 assert execute if items entity gt weapon.mainhand minecraft:brush[damage=1]
+130 player gt look 0 0
+133 dump

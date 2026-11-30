@@ -1,0 +1,14 @@
+# A moving minecart picks up a mob it brushes past beside the track; a mob standing on the track stops the minecart instead and is not picked up.
+size 16
+ticks 30
+0 fill ~ ~ ~ ~15 ~ ~8 minecraft:stone
+0 fill ~1 ~1 ~2 ~12 ~1 ~2 minecraft:rail[shape=east_west]
+0 fill ~1 ~1 ~5 ~12 ~1 ~5 minecraft:rail[shape=east_west]
+1 summon minecraft:pig ~6.5 ~1 ~2.5 {NoAI:1b,Tags:["blocker"]}
+1 summon minecraft:pig ~6.5 ~1 ~6.5 {NoAI:1b,Tags:["beside"]}
+2 summon minecraft:minecart ~2.5 ~1.0625 ~2.5 {Motion:[0.4d,0.0d,0.0d],Tags:["blocked"]}
+2 summon minecraft:minecart ~2.5 ~1.0625 ~5.5 {Motion:[0.4d,0.0d,0.0d],Tags:["picker"]}
+25 assert execute unless data entity @e[type=minecraft:minecart,tag=blocked,limit=1] Passengers[0]
+25 assert execute positioned ~5 ~1 ~2 if entity @e[type=minecraft:minecart,tag=blocked,dx=0,dy=1,dz=0]
+25 assert execute if data entity @e[type=minecraft:minecart,tag=picker,limit=1] Passengers[0]
+25 dump

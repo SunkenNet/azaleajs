@@ -1,0 +1,32 @@
+# Selector nbt and predicate options: matching, negated, repeated, and a predicate the pack does not have.
+size 8
+ticks 1
+0 summon minecraft:armor_stand ~1 ~1 ~1 {NoGravity:1b,Tags:["gt_snp"],Small:1b,CustomName:"small"}
+0 summon minecraft:armor_stand ~2 ~1 ~1 {NoGravity:1b,Tags:["gt_snp","gt_snp_b"],CustomName:"big",equipment:{mainhand:{id:"minecraft:stone",count:2}}}
+0 summon minecraft:pig ~3 ~1 ~1 {NoAI:1b,NoGravity:1b,Tags:["gt_snp"],CustomName:"pig"}
+0 execute as @e[tag=gt_snp,nbt={Small:1b}] run data get entity @s CustomName
+0 execute as @e[tag=gt_snp,nbt=!{Small:1b}] run data get entity @s CustomName
+0 execute as @e[tag=gt_snp,nbt={Tags:["gt_snp_b"]}] run data get entity @s CustomName
+0 execute as @e[tag=gt_snp,nbt={Tags:["gt_snp_b","gt_snp"]}] run data get entity @s CustomName
+0 execute as @e[tag=gt_snp,nbt={equipment:{mainhand:{id:"minecraft:stone"}}}] run data get entity @s CustomName
+0 execute as @e[tag=gt_snp,nbt={equipment:{mainhand:{count:3}}}] run data get entity @s CustomName
+0 execute as @e[tag=gt_snp,nbt={NoGravity:1b},nbt=!{Small:1b}] run data get entity @s CustomName
+0 execute as @e[tag=gt_snp,nbt={NoGravity:true}] run data get entity @s CustomName
+0 execute as @e[tag=gt_snp,nbt={}] run data get entity @s CustomName
+0 execute as @e[tag=gt_snp,predicate=gametest:commands/is_armor_stand] run data get entity @s CustomName
+0 execute as @e[tag=gt_snp,predicate=!gametest:commands/is_armor_stand] run data get entity @s CustomName
+0 execute as @e[tag=gt_snp,predicate=gametest:commands/is_armor_stand,predicate=gametest:commands/is_small] run data get entity @s CustomName
+0 execute as @e[tag=gt_snp,predicate=gametest:commands/is_armor_stand,predicate=!gametest:commands/is_small] run data get entity @s CustomName
+0 execute if entity @e[tag=gt_snp,predicate=gametest:commands/no_such]
+0 execute if entity @e[tag=gt_snp,predicate=!gametest:commands/no_such]
+0 assert execute as @e[tag=gt_snp,limit=1,sort=nearest] if predicate gametest:commands/is_small
+0 execute if predicate gametest:commands/is_small
+0 execute if predicate {type:"minecraft:int_value_check",value:3,test:{min:1,max:5}}
+0 execute if predicate [{type:"minecraft:int_value_check",value:3,test:{min:1,max:5}},{type:"minecraft:int_value_check",value:9,test:{max:5}}]
+0 execute unless predicate {type:"minecraft:inverted",term:{type:"minecraft:int_value_check",value:3,test:3}}
+0 execute if predicate {type:"minecraft:weather_check",raining:false}
+0 execute if predicate {type:"minecraft:nosuch"}
+0 execute if entity @e[tag=gt_snp,nbt={Small:1b]
+0 execute if entity @e[tag=gt_snp,nbt=[1]]
+0 kill @e[tag=gt_snp]
+0 kill @e[type=item,distance=..20]

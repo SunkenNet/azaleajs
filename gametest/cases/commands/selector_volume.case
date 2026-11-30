@@ -1,0 +1,35 @@
+# distance, and x y z with dx dy dz: the volume is whole blocks from the corner and a hitbox only has to touch it.
+size 8
+ticks 1
+0 summon minecraft:armor_stand ~1.5 ~1 ~1.5 {NoGravity:1b,Tags:["gt_svol","gt_sv_near"]}
+0 summon minecraft:armor_stand ~5.5 ~1 ~5.5 {NoGravity:1b,Tags:["gt_svol","gt_sv_far"]}
+0 summon minecraft:marker ~3 ~3 ~3 {Tags:["gt_svol","gt_sv_marker"]}
+0 assert execute if entity @e[tag=gt_svol,distance=..3]
+0 execute if entity @e[tag=gt_svol,distance=..2.3]
+0 execute if entity @e[tag=gt_svol,distance=2.3..5.2]
+0 execute if entity @e[tag=gt_svol,distance=5.2..]
+0 execute if entity @e[tag=gt_svol,distance=0]
+0 execute positioned ~3 ~3 ~3 if entity @e[tag=gt_svol,distance=0]
+0 execute positioned ~3 ~3 ~3 if entity @e[tag=gt_svol,distance=..0]
+0 execute positioned ~1 ~1 ~1 if entity @e[tag=gt_svol,dx=0,dy=0,dz=0]
+0 execute positioned ~2 ~1 ~2 if entity @e[tag=gt_svol,dx=0,dy=0,dz=0]
+0 execute positioned ~2 ~1 ~2 if entity @e[tag=gt_svol,dx=-1,dy=0,dz=-1]
+0 execute positioned ~2.9 ~2.9 ~2.9 if entity @e[tag=gt_svol,dx=0,dy=0,dz=0]
+0 execute positioned ~2 ~2 ~2 if entity @e[tag=gt_svol,dx=0,dy=0,dz=0]
+0 execute positioned ~4 ~4 ~4 if entity @e[tag=gt_svol,dx=-1,dy=-1,dz=-1]
+0 assert execute if entity @e[tag=gt_svol,dx=7,dy=7,dz=7]
+0 execute if entity @e[tag=gt_svol,dy=7]
+0 execute if entity @e[tag=gt_svol,dx=7,dz=7,distance=..3]
+0 execute positioned ~5 ~ ~5 if entity @e[tag=gt_svol,dx=1,dy=1,dz=1,distance=..1]
+0 execute store result storage gametest:gt_svol x int 1 run data get entity @e[tag=gt_sv_near,limit=1] Pos[0]
+0 execute store result storage gametest:gt_svol y int 1 run data get entity @e[tag=gt_sv_near,limit=1] Pos[1]
+0 execute store result storage gametest:gt_svol z int 1 run data get entity @e[tag=gt_sv_near,limit=1] Pos[2]
+0 function gametest:commands/sel_volume with storage gametest:gt_svol
+0 data modify storage gametest:gt_svol x set value 0
+0 function gametest:commands/sel_volume with storage gametest:gt_svol
+0 execute if entity @e[tag=gt_svol,x=0.5]
+0 execute as @e[tag=gt_svol,x=0,y=0,z=0,sort=nearest,limit=1] run data get entity @s Tags
+0 kill @e[tag=gt_svol]
+1 data remove storage gametest:gt_svol x
+1 data remove storage gametest:gt_svol y
+1 data remove storage gametest:gt_svol z

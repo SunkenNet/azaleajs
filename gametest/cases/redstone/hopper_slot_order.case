@@ -1,0 +1,14 @@
+# A hopper pushes from its first filled slot, the target fills its first slot that takes the item, and a full target leaves the hopper trying every tick until there is room.
+size 8
+ticks 40
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:barrel
+0 setblock ~2 ~1 ~3 minecraft:hopper[facing=east]{Items:[{Slot:1b,id:"minecraft:cobblestone",count:2},{Slot:3b,id:"minecraft:dirt",count:1}]}
+19 assert execute if data block ~3 ~1 ~3 Items[{Slot:0b,id:"minecraft:cobblestone",count:2}]
+19 assert execute if data block ~3 ~1 ~3 Items[{Slot:1b,id:"minecraft:dirt",count:1}]
+20 setblock ~3 ~1 ~5 minecraft:barrel{Items:[{Slot:0b,id:"minecraft:stone",count:64},{Slot:1b,id:"minecraft:stone",count:64},{Slot:2b,id:"minecraft:stone",count:64},{Slot:3b,id:"minecraft:stone",count:64},{Slot:4b,id:"minecraft:stone",count:64},{Slot:5b,id:"minecraft:stone",count:64},{Slot:6b,id:"minecraft:stone",count:64},{Slot:7b,id:"minecraft:stone",count:64},{Slot:8b,id:"minecraft:stone",count:64},{Slot:9b,id:"minecraft:stone",count:64},{Slot:10b,id:"minecraft:stone",count:64},{Slot:11b,id:"minecraft:stone",count:64},{Slot:12b,id:"minecraft:stone",count:64},{Slot:13b,id:"minecraft:stone",count:64},{Slot:14b,id:"minecraft:stone",count:64},{Slot:15b,id:"minecraft:stone",count:64},{Slot:16b,id:"minecraft:stone",count:64},{Slot:17b,id:"minecraft:stone",count:64},{Slot:18b,id:"minecraft:stone",count:64},{Slot:19b,id:"minecraft:stone",count:64},{Slot:20b,id:"minecraft:stone",count:64},{Slot:21b,id:"minecraft:stone",count:64},{Slot:22b,id:"minecraft:stone",count:64},{Slot:23b,id:"minecraft:stone",count:64},{Slot:24b,id:"minecraft:stone",count:64},{Slot:25b,id:"minecraft:stone",count:64},{Slot:26b,id:"minecraft:stone",count:64}]}
+20 setblock ~2 ~1 ~5 minecraft:hopper[facing=east]{Items:[{Slot:0b,id:"minecraft:dirt",count:1}]}
+30 assert execute if data block ~2 ~1 ~5 Items[{id:"minecraft:dirt"}]
+30 data remove block ~3 ~1 ~5 Items[10]
+31 assert execute unless data block ~2 ~1 ~5 Items[0]
+31 assert execute if data block ~3 ~1 ~5 Items[{Slot:10b,id:"minecraft:dirt",count:1}]

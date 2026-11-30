@@ -1,0 +1,19 @@
+# Effect amplifiers at 255 and at the shift's width: instant damage is 6 << amplifier with the count masked to 5 bits, so 255 hurts nothing, 29 is negative and hurts nothing, 28 kills (a dead mob is no longer selected); instant health 4 << 255 heals nothing; resistance 255 cancels a hit.
+size 8
+ticks 4
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:pig ~1.5 ~1 ~1.5 {NoAI:1b,Tags:["e255"],Health:5.0f}
+0 summon minecraft:pig ~5.5 ~1 ~1.5 {NoAI:1b,Tags:["e29"]}
+0 summon minecraft:pig ~1.5 ~1 ~5.5 {NoAI:1b,Tags:["e28"]}
+0 summon minecraft:pig ~5.5 ~1 ~5.5 {NoAI:1b,Tags:["res"]}
+1 effect give @e[tag=e255] minecraft:instant_damage 1 255
+1 effect give @e[tag=e255] minecraft:instant_health 1 255
+1 effect give @e[tag=e29] minecraft:instant_damage 1 29
+1 effect give @e[tag=e28] minecraft:instant_damage 1 28
+1 effect give @e[tag=res] minecraft:resistance 10 255
+1 damage @e[tag=res,limit=1] 5 minecraft:generic
+2 assert execute if entity @e[tag=e255,nbt={Health:5.0f},dx=7,dy=7,dz=7]
+2 assert execute if entity @e[tag=res,nbt={Health:10.0f},dx=7,dy=7,dz=7]
+2 assert execute unless entity @e[tag=e28,dx=7,dy=7,dz=7]
+2 assert execute if entity @e[tag=e29,nbt={Health:10.0f},dx=7,dy=7,dz=7]

@@ -1,0 +1,21 @@
+# Generated: mineshaft at x 1024, z -2048, away from every slot: cut into stone filled at y 0 to 31 so its supports have a roof, with a cave at y 1 to 12 under its west half, where corridors hang over air on planks and pillars; the stone is taken out of the windows. Two 32 cube windows of it are cloned into the box and dumped, then the area is put back.
+size 32
+ticks 61
+0 tick rate 20
+0 gamerule random_tick_speed 0
+0 gamerule max_block_modifications 2000000
+0 gamerule entity_drops false
+0 gamerule mob_drops false
+0 execute in minecraft:overworld run forceload add 976 -2144 1111 -1953
+60 execute in minecraft:overworld run fill 976 0 -2144 1111 31 -1953 minecraft:stone strict
+60 execute in minecraft:overworld run fill 976 1 -2144 1039 12 -1953 minecraft:air strict
+60 assert execute in minecraft:overworld run place structure minecraft:mineshaft 1024 64 -2048
+60 execute in minecraft:overworld run kill @e[type=!player,x=976,y=-8,z=-2144,dx=136,dy=47,dz=192]
+60 clone 1024 0 -2025 1055 31 -1994 ~ ~ ~ strict
+60 fill ~ ~ ~ ~31 ~31 ~31 minecraft:air replace minecraft:stone strict
+60 dump
+60 fill ~ ~ ~ ~31 ~31 ~31 minecraft:air strict
+60 clone 1040 0 -2057 1071 31 -2026 ~ ~ ~ strict
+60 fill ~ ~ ~ ~31 ~31 ~31 minecraft:air replace minecraft:stone strict
+60 execute in minecraft:overworld run fill 976 0 -2144 1111 31 -1953 minecraft:air strict
+60 execute in minecraft:overworld run forceload remove 976 -2144 1111 -1953

@@ -1,0 +1,64 @@
+# Banner duplication and shield decoration from crafters: a banner with one to six layers copies onto a blank of its colour and comes back, a shield takes any banner while it has no layers of its own; the wrong colour, seven layers, a second source or a decorated shield craft nothing.
+size 8
+ticks 9
+# duplicate: the copy and the original come out together and stack
+0 setblock ~0 ~0 ~0 minecraft:barrel
+0 setblock ~0 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:red_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}]}},{Slot:4b,id:"minecraft:red_banner",count:1}]}
+# duplicate: six layers is the most
+0 setblock ~2 ~0 ~0 minecraft:barrel
+0 setblock ~2 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:red_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"},{pattern:"minecraft:stripe_bottom",color:"blue"},{pattern:"minecraft:stripe_bottom",color:"blue"},{pattern:"minecraft:stripe_bottom",color:"blue"},{pattern:"minecraft:stripe_bottom",color:"blue"},{pattern:"minecraft:stripe_bottom",color:"blue"}]}},{Slot:1b,id:"minecraft:red_banner",count:1}]}
+# duplicate: seven layers
+0 setblock ~4 ~0 ~0 minecraft:barrel
+0 setblock ~4 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:red_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"},{pattern:"minecraft:stripe_bottom",color:"blue"},{pattern:"minecraft:stripe_bottom",color:"blue"},{pattern:"minecraft:stripe_bottom",color:"blue"},{pattern:"minecraft:stripe_bottom",color:"blue"},{pattern:"minecraft:stripe_bottom",color:"blue"},{pattern:"minecraft:stripe_bottom",color:"blue"}]}},{Slot:1b,id:"minecraft:red_banner",count:1}]}
+# duplicate: blank of another colour
+0 setblock ~6 ~0 ~0 minecraft:barrel
+0 setblock ~6 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:red_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}]}},{Slot:1b,id:"minecraft:blue_banner",count:1}]}
+# duplicate: two patterned banners
+0 setblock ~0 ~0 ~2 minecraft:barrel
+0 setblock ~0 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:red_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}]}},{Slot:1b,id:"minecraft:red_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:cross",color:"white"}]}}]}
+# duplicate: two blanks for one source
+0 setblock ~2 ~0 ~2 minecraft:barrel
+0 setblock ~2 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:red_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}]}},{Slot:1b,id:"minecraft:red_banner",count:1},{Slot:2b,id:"minecraft:red_banner",count:1}]}
+# shield: a patterned banner gives its layers and base colour, the banner is used up
+0 setblock ~4 ~0 ~2 minecraft:barrel
+0 setblock ~4 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:shield",count:1},{Slot:1b,id:"minecraft:red_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}]}}]}
+# shield: a plain banner gives only the base colour
+0 setblock ~6 ~0 ~2 minecraft:barrel
+0 setblock ~6 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:shield",count:1},{Slot:1b,id:"minecraft:blue_banner",count:1}]}
+# shield: a shield with only a base colour takes a banner again
+0 setblock ~0 ~0 ~4 minecraft:barrel
+0 setblock ~0 ~1 ~4 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:shield",count:1,components:{"minecraft:base_color":"blue"}},{Slot:1b,id:"minecraft:red_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}]}}]}
+# shield: a shield with layers refuses
+0 setblock ~2 ~0 ~4 minecraft:barrel
+0 setblock ~2 ~1 ~4 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:shield",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}],"minecraft:base_color":"red"}},{Slot:1b,id:"minecraft:blue_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}]}}]}
+# shield: two banners
+0 setblock ~4 ~0 ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:shield",count:1},{Slot:1b,id:"minecraft:red_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}]}},{Slot:2b,id:"minecraft:red_banner",count:1}]}
+1 fill ~0 ~2 ~0 ~7 ~2 ~7 minecraft:redstone_block
+7 assert execute if items block ~0 ~0 ~0 container.0 minecraft:red_banner[count=2,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"}]]
+7 assert execute unless items block ~0 ~0 ~0 container.1 *
+7 assert execute unless data block ~0 ~1 ~0 Items[0]
+7 assert execute if items block ~2 ~0 ~0 container.0 minecraft:red_banner[count=2,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"},{pattern:"minecraft:stripe_bottom",color:"blue"},{pattern:"minecraft:stripe_bottom",color:"blue"},{pattern:"minecraft:stripe_bottom",color:"blue"},{pattern:"minecraft:stripe_bottom",color:"blue"},{pattern:"minecraft:stripe_bottom",color:"blue"}]]
+7 assert execute unless items block ~2 ~0 ~0 container.1 *
+7 assert execute unless data block ~2 ~1 ~0 Items[0]
+7 assert execute unless items block ~4 ~0 ~0 container.* *
+7 assert execute if data block ~4 ~1 ~0 Items[{Slot:0b,count:1}]
+7 assert execute unless items block ~6 ~0 ~0 container.* *
+7 assert execute if data block ~6 ~1 ~0 Items[{Slot:0b,count:1}]
+7 assert execute unless items block ~0 ~0 ~2 container.* *
+7 assert execute if data block ~0 ~1 ~2 Items[{Slot:0b,count:1}]
+7 assert execute unless items block ~2 ~0 ~2 container.* *
+7 assert execute if data block ~2 ~1 ~2 Items[{Slot:0b,count:1}]
+7 assert execute if items block ~4 ~0 ~2 container.0 minecraft:shield[count=1,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"}],base_color="red"]
+7 assert execute unless items block ~4 ~0 ~2 container.1 *
+7 assert execute unless data block ~4 ~1 ~2 Items[0]
+7 assert execute if items block ~6 ~0 ~2 container.0 minecraft:shield[count=1,base_color="blue",banner_patterns=[]]
+7 assert execute unless items block ~6 ~0 ~2 container.1 *
+7 assert execute unless data block ~6 ~1 ~2 Items[0]
+7 assert execute if items block ~0 ~0 ~4 container.0 minecraft:shield[count=1,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"}],base_color="red"]
+7 assert execute unless items block ~0 ~0 ~4 container.1 *
+7 assert execute unless data block ~0 ~1 ~4 Items[0]
+7 assert execute unless items block ~2 ~0 ~4 container.* *
+7 assert execute if data block ~2 ~1 ~4 Items[{Slot:0b,count:1}]
+7 assert execute unless items block ~4 ~0 ~4 container.* *
+7 assert execute if data block ~4 ~1 ~4 Items[{Slot:0b,count:1}]

@@ -1,0 +1,20 @@
+# Enchanting functions: enchant_randomly picks from its options but skips an item the enchantment does not fit unless only_compatible is off, turns a book into an enchanted book, set_enchantments sets, adds and removes at 0, and enchant_with_levels always finds a sharpness level at 30 but leaves an unenchantable stick alone.
+size 8
+ticks 2
+seed 5
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:barrel
+1 assert loot insert ~2 ~1 ~2 loot gametest:loot/enchant
+1 data get block ~2 ~1 ~2 Items
+1 assert execute if items block ~2 ~1 ~2 container.0 minecraft:diamond_sword[enchantments~[{enchantments:"minecraft:sharpness"}]]
+1 assert execute if items block ~2 ~1 ~2 container.1 minecraft:golden_sword[enchantments={}]
+1 assert execute if items block ~2 ~1 ~2 container.2 minecraft:iron_sword[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if items block ~2 ~1 ~2 container.3 minecraft:enchanted_book[stored_enchantments={"minecraft:mending":1}]
+1 assert execute if items block ~2 ~1 ~2 container.4 minecraft:diamond_pickaxe[enchantments={"minecraft:efficiency":3}]
+1 assert execute if items block ~2 ~1 ~2 container.5 minecraft:iron_pickaxe[enchantments={"minecraft:efficiency":5}]
+1 assert execute if items block ~2 ~1 ~2 container.6 minecraft:golden_pickaxe[enchantments={"minecraft:unbreaking":2}]
+1 assert execute if items block ~2 ~1 ~2 container.7 minecraft:enchanted_book[stored_enchantments={"minecraft:sharpness":4}]
+1 assert execute if items block ~2 ~1 ~2 container.8 minecraft:stone_sword[enchantments~[{enchantments:"minecraft:sharpness"}]]
+1 assert execute if items block ~2 ~1 ~2 container.9 minecraft:enchanted_book
+1 assert execute if items block ~2 ~1 ~2 container.10 minecraft:stick
+1 assert execute unless data block ~2 ~1 ~2 Items[{Slot:10b}].components

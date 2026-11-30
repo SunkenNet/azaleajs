@@ -1,0 +1,22 @@
+# Generated: end_city at x 512, z -2048, away from every slot: on the nether roof; the ship with its elytra frame and shulkers, then the banner hall. Two 32 cube windows of it are cloned into the box and dumped, then the area is put back.
+size 32
+ticks 103
+0 tick rate 20
+0 gamerule random_tick_speed 0
+0 gamerule max_block_modifications 2000000
+0 gamerule entity_drops false
+0 gamerule mob_drops false
+0 execute in minecraft:the_nether run forceload add 448 -2064 607 -1969
+100 assert execute in minecraft:the_nether run place structure minecraft:end_city 512 64 -2048
+100 setblock ~ ~ ~ minecraft:command_block{auto:1b,TrackOutput:0b,Command:"execute in minecraft:the_nether run kill @e[type=!player,x=448,y=120,z=-2064,dx=160,dy=128,dz=96]"}
+102 setblock ~ ~ ~ minecraft:air
+102 assert execute in minecraft:the_nether unless entity @e[type=!player,x=448,y=120,z=-2064,dx=160,dy=128,dz=96]
+102 clone from minecraft:the_nether 457 201 -2046 488 232 -2015 to minecraft:overworld ~ ~ ~ strict
+102 fill ~ ~ ~ ~31 ~31 ~31 minecraft:air replace minecraft:chest strict
+102 dump
+102 fill ~ ~ ~ ~31 ~31 ~31 minecraft:air strict
+102 clone from minecraft:the_nether 530 192 -2049 561 223 -2018 to minecraft:overworld ~ ~ ~ strict
+102 fill ~ ~ ~ ~31 ~31 ~31 minecraft:air replace minecraft:chest strict
+102 execute in minecraft:the_nether run fill 448 128 -2064 607 240 -1969 minecraft:air strict
+102 execute in minecraft:the_nether run fill 448 127 -2064 607 127 -1969 minecraft:bedrock strict
+102 execute in minecraft:the_nether run forceload remove 448 -2064 607 -1969

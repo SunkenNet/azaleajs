@@ -1,0 +1,7 @@
+# Generated: place template of bastion/bridge/bridge_pieces/bridge, bastion/bridge/connectors/back_bridge_bottom, bastion/bridge/legs/leg_0, bastion/bridge/rampart_plates/plate_0, each turned and mirrored in its own way with its own seed, every third at integrity 0.75; blocks, block entities and entities.
+size 32
+ticks 1
+0 assert place template minecraft:bastion/bridge/bridge_pieces/bridge ~30 ~ ~ 180 left_right 1 295
+0 assert place template minecraft:bastion/bridge/connectors/back_bridge_bottom ~18 ~ ~24 counterclockwise_90 left_right 1 302
+0 assert place template minecraft:bastion/bridge/legs/leg_0 ~22 ~ ~17 none front_back 0.75 309
+0 assert place template minecraft:bastion/bridge/rampart_plates/plate_0 ~15 ~ ~27 clockwise_90 front_back 1 316

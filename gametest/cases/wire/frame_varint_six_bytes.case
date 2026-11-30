@@ -1,0 +1,10 @@
+# A frame length of six VarInt bytes: Varint21FrameDecoder takes three at most, so the frame decoder itself faults and the player is kicked.
+size 8
+ticks 6
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player wide join 1.5 1 1.5
+0 player good join 5.5 1 1.5
+2 player wide rawframe ff ff ff ff ff 01 36 00 03
+2 player good rawframe 03 36 00 03
+3 assert execute unless entity @a[name=wide]
+3 assert execute if data entity good {SelectedItemSlot:3}

@@ -1,0 +1,21 @@
+# Who breeds: two cows in love do, a pig alone stays in love, a cow on its cooldown has love wiped, and damage ends love.
+size 16
+ticks 160
+dump-every 20
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:cow ~6 ~1 ~6 {InLove:600,Tags:["a"]}
+0 summon minecraft:cow ~8 ~1 ~6 {InLove:600,Tags:["b"]}
+0 summon minecraft:pig ~12 ~1 ~12 {InLove:600,NoAI:1b}
+0 summon minecraft:sheep ~3 ~1 ~12 {InLove:600,Age:6000,NoAI:1b}
+0 summon minecraft:chicken ~12 ~1 ~3 {InLove:600,NoAI:1b}
+5 assert execute if entity @e[type=sheep,nbt={InLove:0}]
+5 assert execute unless entity @e[type=chicken,nbt={InLove:0}]
+6 damage @e[type=chicken,limit=1] 1 minecraft:generic
+7 assert execute if entity @e[type=chicken,nbt={InLove:0}]
+150 assert execute if entity @e[type=cow,tag=!a,tag=!b,predicate=gametest:entities/baby]
+150 assert execute if entity @e[type=cow,tag=a,nbt={InLove:0}]
+150 assert execute unless entity @e[type=cow,tag=a,nbt={Age:0}]
+150 assert execute unless entity @e[type=cow,tag=b,nbt={Age:0}]
+150 assert execute if entity @e[type=experience_orb]
+150 assert execute unless entity @e[type=pig,nbt={InLove:0}]
+150 assert execute unless entity @e[type=pig,predicate=gametest:entities/baby]

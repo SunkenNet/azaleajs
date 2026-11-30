@@ -1,0 +1,19 @@
+# Forced random ticks grow wheat in all four regions around a corner, hydrated by water in another region, and spread grass along a row of dirt over a border.
+size 16
+ticks 200
+dump-every 10
+place corner
+random-ticks 1
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~4 ~ ~4 ~11 ~ ~11 minecraft:farmland[moisture=7]
+0 setblock ~8 ~ ~8 minecraft:water
+0 fill ~4 ~1 ~4 ~11 ~1 ~11 minecraft:wheat
+0 setblock ~8 ~1 ~8 minecraft:air
+0 fill ~2 ~ ~13 ~13 ~ ~13 minecraft:dirt
+0 setblock ~2 ~ ~13 minecraft:grass_block
+100 assert execute if block ~4 ~ ~4 minecraft:farmland[moisture=7]
+200 assert execute if block ~4 ~1 ~4 minecraft:wheat[age=7]
+200 assert execute if block ~11 ~1 ~4 minecraft:wheat[age=7]
+200 assert execute if block ~11 ~1 ~11 minecraft:wheat[age=7]
+200 assert execute if block ~4 ~1 ~11 minecraft:wheat[age=7]
+200 assert execute if block ~13 ~ ~13 minecraft:grass_block

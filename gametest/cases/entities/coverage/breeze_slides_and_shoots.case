@@ -1,0 +1,12 @@
+# A breeze targets a survival player, slides around them, jumps and shoots wind charges, and long-jumps back when cornered.
+size 32
+ticks 615
+dump-every 50
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:tuff
+0 player gt join 16.5 1 16.5
+0 summon minecraft:breeze ~8.5 ~1 ~8.5 {Tags:["b"]}
+1 gamemode survival gt
+1 effect give gt minecraft:resistance 10000 4 true
+590 gamerule mob_drops false
+590 kill @e[tag=b]

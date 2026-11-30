@@ -1,0 +1,63 @@
+# consume_item fires when eating or drinking finishes: a water bottle is the husbandry root but no food; with 38 foods granted dried kelp leaves A Balanced Diet one short and an apple completes it with its 100 XP; a revoke clears every criterion and a grant of one shows as partial progress.
+size 8
+ticks 100
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+1 item replace entity gt hotbar.0 with minecraft:potion[minecraft:potion_contents={potion:"minecraft:water"}]
+1 item replace entity gt hotbar.1 with minecraft:dried_kelp
+1 item replace entity gt hotbar.2 with minecraft:apple
+2 advancement grant gt only minecraft:husbandry/balanced_diet baked_potato
+2 advancement grant gt only minecraft:husbandry/balanced_diet beef
+2 advancement grant gt only minecraft:husbandry/balanced_diet beetroot
+2 advancement grant gt only minecraft:husbandry/balanced_diet beetroot_soup
+2 advancement grant gt only minecraft:husbandry/balanced_diet bread
+2 advancement grant gt only minecraft:husbandry/balanced_diet carrot
+2 advancement grant gt only minecraft:husbandry/balanced_diet chicken
+2 advancement grant gt only minecraft:husbandry/balanced_diet chorus_fruit
+2 advancement grant gt only minecraft:husbandry/balanced_diet cod
+2 advancement grant gt only minecraft:husbandry/balanced_diet cooked_beef
+2 advancement grant gt only minecraft:husbandry/balanced_diet cooked_chicken
+2 advancement grant gt only minecraft:husbandry/balanced_diet cooked_cod
+2 advancement grant gt only minecraft:husbandry/balanced_diet cooked_mutton
+2 advancement grant gt only minecraft:husbandry/balanced_diet cooked_porkchop
+2 advancement grant gt only minecraft:husbandry/balanced_diet cooked_rabbit
+2 advancement grant gt only minecraft:husbandry/balanced_diet cooked_salmon
+2 advancement grant gt only minecraft:husbandry/balanced_diet cookie
+2 advancement grant gt only minecraft:husbandry/balanced_diet enchanted_golden_apple
+2 advancement grant gt only minecraft:husbandry/balanced_diet glow_berries
+2 advancement grant gt only minecraft:husbandry/balanced_diet golden_apple
+2 advancement grant gt only minecraft:husbandry/balanced_diet golden_carrot
+2 advancement grant gt only minecraft:husbandry/balanced_diet honey_bottle
+2 advancement grant gt only minecraft:husbandry/balanced_diet melon_slice
+2 advancement grant gt only minecraft:husbandry/balanced_diet mushroom_stew
+2 advancement grant gt only minecraft:husbandry/balanced_diet mutton
+2 advancement grant gt only minecraft:husbandry/balanced_diet poisonous_potato
+2 advancement grant gt only minecraft:husbandry/balanced_diet porkchop
+2 advancement grant gt only minecraft:husbandry/balanced_diet potato
+2 advancement grant gt only minecraft:husbandry/balanced_diet pufferfish
+2 advancement grant gt only minecraft:husbandry/balanced_diet pumpkin_pie
+2 advancement grant gt only minecraft:husbandry/balanced_diet rabbit
+2 advancement grant gt only minecraft:husbandry/balanced_diet rabbit_stew
+2 advancement grant gt only minecraft:husbandry/balanced_diet rotten_flesh
+2 advancement grant gt only minecraft:husbandry/balanced_diet salmon
+2 advancement grant gt only minecraft:husbandry/balanced_diet spider_eye
+2 advancement grant gt only minecraft:husbandry/balanced_diet suspicious_stew
+2 advancement grant gt only minecraft:husbandry/balanced_diet sweet_berries
+2 advancement grant gt only minecraft:husbandry/balanced_diet tropical_fish
+3 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/root=false,minecraft:husbandry/balanced_diet={bread=true,apple=false,dried_kelp=false}}]
+3 player gt useitem
+20 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/root=false}]
+38 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/root=true,minecraft:husbandry/balanced_diet=false}]
+38 player gt select 1
+39 player gt useitem
+60 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/balanced_diet={dried_kelp=true,apple=false}}]
+60 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/balanced_diet=false}]
+60 player gt select 2
+61 player gt useitem
+96 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/balanced_diet=true}]
+96 assert execute if entity @a[name=gt,level=7]
+96 advancement revoke gt only minecraft:husbandry/balanced_diet
+97 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/balanced_diet={apple=false,bread=false,dried_kelp=false}}]
+97 advancement grant gt only minecraft:husbandry/balanced_diet cookie
+98 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/balanced_diet={cookie=true,apple=false}}]
+98 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/balanced_diet=false}]

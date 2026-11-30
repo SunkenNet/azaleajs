@@ -1,0 +1,679 @@
+# Loot sweep entities/allay .. entities/pillager (55 tables) rolled with /loot kill on a summoned mob: no killer, a Looting III player, burning and variant mobs where the table tests them; each roll in its own barrel from a reset random sequence.
+size 32
+ticks 26
+seed 7445
+0 scoreboard objectives add gtloot dummy
+0 gamerule mob_drops false
+0 player gtloot join 2.5 8 30.5
+0 item replace entity gtloot weapon.mainhand with minecraft:diamond_sword[enchantments={"minecraft:looting":3}]
+1 summon minecraft:allay ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_1"]}
+1 setblock ~ ~ ~ minecraft:barrel
+1 random reset minecraft:entities/allay 7445 true true
+1 loot insert ~ ~ ~ kill @e[tag=gtloot_1,limit=1]
+1 assert execute unless items block ~ ~ ~ container.* *
+1 setblock ~1 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/allay 7445 true true
+1 execute as gtloot run loot insert ~1 ~ ~ kill @e[tag=gtloot_1,limit=1]
+1 assert execute unless items block ~1 ~ ~ container.* *
+1 kill @e[tag=gtloot_1]
+1 summon minecraft:armadillo ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_2"]}
+1 setblock ~2 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/armadillo 7445 true true
+1 loot insert ~2 ~ ~ kill @e[tag=gtloot_2,limit=1]
+1 assert execute unless items block ~2 ~ ~ container.* *
+1 setblock ~3 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/armadillo 7445 true true
+1 execute as gtloot run loot insert ~3 ~ ~ kill @e[tag=gtloot_2,limit=1]
+1 assert execute unless items block ~3 ~ ~ container.* *
+1 kill @e[tag=gtloot_2]
+1 summon minecraft:armor_stand ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_3"]}
+1 setblock ~4 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/armor_stand 7445 true true
+1 loot insert ~4 ~ ~ kill @e[tag=gtloot_3,limit=1]
+1 assert execute unless items block ~4 ~ ~ container.* *
+1 setblock ~5 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/armor_stand 7445 true true
+1 execute as gtloot run loot insert ~5 ~ ~ kill @e[tag=gtloot_3,limit=1]
+1 assert execute unless items block ~5 ~ ~ container.* *
+1 kill @e[tag=gtloot_3]
+1 summon minecraft:axolotl ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_4"]}
+1 setblock ~6 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/axolotl 7445 true true
+1 loot insert ~6 ~ ~ kill @e[tag=gtloot_4,limit=1]
+1 assert execute unless items block ~6 ~ ~ container.* *
+1 setblock ~7 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/axolotl 7445 true true
+1 execute as gtloot run loot insert ~7 ~ ~ kill @e[tag=gtloot_4,limit=1]
+1 assert execute unless items block ~7 ~ ~ container.* *
+1 kill @e[tag=gtloot_4]
+1 summon minecraft:bat ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_5"]}
+1 setblock ~8 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/bat 7445 true true
+1 loot insert ~8 ~ ~ kill @e[tag=gtloot_5,limit=1]
+1 assert execute unless items block ~8 ~ ~ container.* *
+1 setblock ~9 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/bat 7445 true true
+1 execute as gtloot run loot insert ~9 ~ ~ kill @e[tag=gtloot_5,limit=1]
+1 assert execute unless items block ~9 ~ ~ container.* *
+1 kill @e[tag=gtloot_5]
+1 summon minecraft:bee ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_6"]}
+1 setblock ~10 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/bee 7445 true true
+1 loot insert ~10 ~ ~ kill @e[tag=gtloot_6,limit=1]
+1 assert execute unless items block ~10 ~ ~ container.* *
+1 setblock ~11 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/bee 7445 true true
+1 execute as gtloot run loot insert ~11 ~ ~ kill @e[tag=gtloot_6,limit=1]
+1 assert execute unless items block ~11 ~ ~ container.* *
+1 kill @e[tag=gtloot_6]
+1 summon minecraft:blaze ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_7"]}
+1 setblock ~12 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/blaze 7445 true true
+1 loot insert ~12 ~ ~ kill @e[tag=gtloot_7,limit=1]
+1 assert execute unless items block ~12 ~ ~ container.* *
+1 setblock ~13 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/blaze 7445 true true
+1 execute as gtloot run loot insert ~13 ~ ~ kill @e[tag=gtloot_7,limit=1]
+1 kill @e[tag=gtloot_7]
+1 summon minecraft:bogged ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_8"]}
+1 setblock ~14 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/bogged 7445 true true
+1 loot insert ~14 ~ ~ kill @e[tag=gtloot_8,limit=1]
+1 setblock ~15 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/bogged 7445 true true
+1 execute as gtloot run loot insert ~15 ~ ~ kill @e[tag=gtloot_8,limit=1]
+1 kill @e[tag=gtloot_8]
+1 summon minecraft:breeze ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_9"]}
+1 setblock ~16 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/breeze 7445 true true
+1 loot insert ~16 ~ ~ kill @e[tag=gtloot_9,limit=1]
+1 assert execute unless items block ~16 ~ ~ container.* *
+1 setblock ~17 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/breeze 7445 true true
+1 execute as gtloot run loot insert ~17 ~ ~ kill @e[tag=gtloot_9,limit=1]
+1 execute store result score #r18_breeze_rod gtloot if items block ~17 ~ ~ container.* minecraft:breeze_rod
+1 assert execute if score #r18_breeze_rod gtloot matches 4..8
+1 kill @e[tag=gtloot_9]
+1 summon minecraft:camel ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_10"]}
+1 setblock ~18 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/camel 7445 true true
+1 loot insert ~18 ~ ~ kill @e[tag=gtloot_10,limit=1]
+1 assert execute unless items block ~18 ~ ~ container.* *
+1 setblock ~19 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/camel 7445 true true
+1 execute as gtloot run loot insert ~19 ~ ~ kill @e[tag=gtloot_10,limit=1]
+1 assert execute unless items block ~19 ~ ~ container.* *
+1 kill @e[tag=gtloot_10]
+1 summon minecraft:camel_husk ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_11"]}
+1 setblock ~20 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/camel_husk 7445 true true
+1 loot insert ~20 ~ ~ kill @e[tag=gtloot_11,limit=1]
+1 execute store result score #r21_rotten_flesh gtloot if items block ~20 ~ ~ container.* minecraft:rotten_flesh
+1 assert execute if score #r21_rotten_flesh gtloot matches 2..3
+1 setblock ~21 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/camel_husk 7445 true true
+1 execute as gtloot run loot insert ~21 ~ ~ kill @e[tag=gtloot_11,limit=1]
+1 execute store result score #r22_rotten_flesh gtloot if items block ~21 ~ ~ container.* minecraft:rotten_flesh
+1 assert execute if score #r22_rotten_flesh gtloot matches 2..6
+1 kill @e[tag=gtloot_11]
+1 summon minecraft:cat ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_12"]}
+1 setblock ~22 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/cat 7445 true true
+1 loot insert ~22 ~ ~ kill @e[tag=gtloot_12,limit=1]
+1 setblock ~23 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/cat 7445 true true
+1 execute as gtloot run loot insert ~23 ~ ~ kill @e[tag=gtloot_12,limit=1]
+1 kill @e[tag=gtloot_12]
+1 summon minecraft:cave_spider ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_13"]}
+1 setblock ~24 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/cave_spider 7445 true true
+1 loot insert ~24 ~ ~ kill @e[tag=gtloot_13,limit=1]
+1 setblock ~25 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/cave_spider 7445 true true
+1 execute as gtloot run loot insert ~25 ~ ~ kill @e[tag=gtloot_13,limit=1]
+1 kill @e[tag=gtloot_13]
+1 summon minecraft:chicken ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_14"]}
+1 setblock ~26 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/chicken 7445 true true
+1 loot insert ~26 ~ ~ kill @e[tag=gtloot_14,limit=1]
+1 execute store result score #r27_chicken gtloot if items block ~26 ~ ~ container.* minecraft:chicken
+1 assert execute if score #r27_chicken gtloot matches 1
+1 execute store result score #r27_all gtloot if items block ~26 ~ ~ container.* *
+1 assert execute if score #r27_all gtloot matches 1..3
+1 setblock ~27 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/chicken 7445 true true
+1 execute as gtloot run loot insert ~27 ~ ~ kill @e[tag=gtloot_14,limit=1]
+1 execute store result score #r28_chicken gtloot if items block ~27 ~ ~ container.* minecraft:chicken
+1 assert execute if score #r28_chicken gtloot matches 1..4
+1 execute store result score #r28_all gtloot if items block ~27 ~ ~ container.* *
+1 assert execute if score #r28_all gtloot matches 1..9
+1 kill @e[tag=gtloot_14]
+1 summon minecraft:chicken ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Fire:200s,Tags:["gtloot_15"]}
+1 setblock ~28 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/chicken 7445 true true
+1 loot insert ~28 ~ ~ kill @e[tag=gtloot_15,limit=1]
+1 setblock ~29 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/chicken 7445 true true
+1 execute as gtloot run loot insert ~29 ~ ~ kill @e[tag=gtloot_15,limit=1]
+1 kill @e[tag=gtloot_15]
+1 summon minecraft:cod ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_16"]}
+1 setblock ~30 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/cod 7445 true true
+1 loot insert ~30 ~ ~ kill @e[tag=gtloot_16,limit=1]
+1 execute store result score #r31_cod gtloot if items block ~30 ~ ~ container.* minecraft:cod
+1 assert execute if score #r31_cod gtloot matches 1
+1 execute store result score #r31_all gtloot if items block ~30 ~ ~ container.* *
+1 assert execute if score #r31_all gtloot matches 1..2
+1 setblock ~31 ~ ~ minecraft:barrel
+1 random reset minecraft:entities/cod 7445 true true
+1 execute as gtloot run loot insert ~31 ~ ~ kill @e[tag=gtloot_16,limit=1]
+1 execute store result score #r32_cod gtloot if items block ~31 ~ ~ container.* minecraft:cod
+1 assert execute if score #r32_cod gtloot matches 1
+1 execute store result score #r32_all gtloot if items block ~31 ~ ~ container.* *
+1 assert execute if score #r32_all gtloot matches 1..2
+1 kill @e[tag=gtloot_16]
+1 summon minecraft:cod ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Fire:200s,Tags:["gtloot_17"]}
+1 setblock ~ ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/cod 7445 true true
+1 loot insert ~ ~ ~1 kill @e[tag=gtloot_17,limit=1]
+1 setblock ~1 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/cod 7445 true true
+1 execute as gtloot run loot insert ~1 ~ ~1 kill @e[tag=gtloot_17,limit=1]
+1 kill @e[tag=gtloot_17]
+1 summon minecraft:copper_golem ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_18"]}
+1 setblock ~2 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/copper_golem 7445 true true
+1 loot insert ~2 ~ ~1 kill @e[tag=gtloot_18,limit=1]
+1 execute store result score #r35_copper_ingot gtloot if items block ~2 ~ ~1 container.* minecraft:copper_ingot
+1 assert execute if score #r35_copper_ingot gtloot matches 1..3
+1 setblock ~3 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/copper_golem 7445 true true
+1 execute as gtloot run loot insert ~3 ~ ~1 kill @e[tag=gtloot_18,limit=1]
+1 execute store result score #r36_copper_ingot gtloot if items block ~3 ~ ~1 container.* minecraft:copper_ingot
+1 assert execute if score #r36_copper_ingot gtloot matches 1..6
+1 kill @e[tag=gtloot_18]
+1 summon minecraft:cow ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_19"]}
+1 setblock ~4 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/cow 7445 true true
+1 loot insert ~4 ~ ~1 kill @e[tag=gtloot_19,limit=1]
+1 execute store result score #r37_beef gtloot if items block ~4 ~ ~1 container.* minecraft:beef
+1 assert execute if score #r37_beef gtloot matches 1..3
+1 execute store result score #r37_all gtloot if items block ~4 ~ ~1 container.* *
+1 assert execute if score #r37_all gtloot matches 1..5
+1 setblock ~5 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/cow 7445 true true
+1 execute as gtloot run loot insert ~5 ~ ~1 kill @e[tag=gtloot_19,limit=1]
+1 execute store result score #r38_beef gtloot if items block ~5 ~ ~1 container.* minecraft:beef
+1 assert execute if score #r38_beef gtloot matches 1..6
+1 execute store result score #r38_all gtloot if items block ~5 ~ ~1 container.* *
+1 assert execute if score #r38_all gtloot matches 1..11
+1 kill @e[tag=gtloot_19]
+1 summon minecraft:cow ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Fire:200s,Tags:["gtloot_20"]}
+1 setblock ~6 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/cow 7445 true true
+1 loot insert ~6 ~ ~1 kill @e[tag=gtloot_20,limit=1]
+1 setblock ~7 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/cow 7445 true true
+1 execute as gtloot run loot insert ~7 ~ ~1 kill @e[tag=gtloot_20,limit=1]
+1 kill @e[tag=gtloot_20]
+1 summon minecraft:creaking ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_21"]}
+1 setblock ~8 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/creaking 7445 true true
+1 loot insert ~8 ~ ~1 kill @e[tag=gtloot_21,limit=1]
+1 assert execute unless items block ~8 ~ ~1 container.* *
+1 setblock ~9 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/creaking 7445 true true
+1 execute as gtloot run loot insert ~9 ~ ~1 kill @e[tag=gtloot_21,limit=1]
+1 assert execute unless items block ~9 ~ ~1 container.* *
+1 kill @e[tag=gtloot_21]
+1 summon minecraft:creeper ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_22"]}
+1 summon minecraft:skeleton ~8.5 ~12 ~24.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_22_k"]}
+1 setblock ~10 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/creeper 7445 true true
+1 loot insert ~10 ~ ~1 kill @e[tag=gtloot_22,limit=1]
+1 setblock ~11 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/creeper 7445 true true
+1 execute as gtloot run loot insert ~11 ~ ~1 kill @e[tag=gtloot_22,limit=1]
+1 setblock ~12 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/creeper 7445 true true
+1 execute as @e[tag=gtloot_22_k,limit=1] run loot insert ~12 ~ ~1 kill @e[tag=gtloot_22,limit=1]
+1 kill @e[tag=gtloot_22]
+1 kill @e[tag=gtloot_22_k]
+1 summon minecraft:dolphin ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_23"]}
+1 setblock ~13 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/dolphin 7445 true true
+1 loot insert ~13 ~ ~1 kill @e[tag=gtloot_23,limit=1]
+1 setblock ~14 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/dolphin 7445 true true
+1 execute as gtloot run loot insert ~14 ~ ~1 kill @e[tag=gtloot_23,limit=1]
+1 kill @e[tag=gtloot_23]
+1 summon minecraft:dolphin ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Fire:200s,Tags:["gtloot_24"]}
+1 setblock ~15 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/dolphin 7445 true true
+1 loot insert ~15 ~ ~1 kill @e[tag=gtloot_24,limit=1]
+1 setblock ~16 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/dolphin 7445 true true
+1 execute as gtloot run loot insert ~16 ~ ~1 kill @e[tag=gtloot_24,limit=1]
+1 kill @e[tag=gtloot_24]
+1 summon minecraft:donkey ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_25"]}
+1 setblock ~17 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/donkey 7445 true true
+1 loot insert ~17 ~ ~1 kill @e[tag=gtloot_25,limit=1]
+1 setblock ~18 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/donkey 7445 true true
+1 execute as gtloot run loot insert ~18 ~ ~1 kill @e[tag=gtloot_25,limit=1]
+1 kill @e[tag=gtloot_25]
+1 summon minecraft:drowned ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_26"]}
+1 setblock ~19 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/drowned 7445 true true
+1 loot insert ~19 ~ ~1 kill @e[tag=gtloot_26,limit=1]
+1 setblock ~20 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/drowned 7445 true true
+1 execute as gtloot run loot insert ~20 ~ ~1 kill @e[tag=gtloot_26,limit=1]
+1 kill @e[tag=gtloot_26]
+1 summon minecraft:elder_guardian ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_27"]}
+1 setblock ~21 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/elder_guardian 7445 true true
+1 loot insert ~21 ~ ~1 kill @e[tag=gtloot_27,limit=1]
+1 setblock ~22 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/elder_guardian 7445 true true
+1 execute as gtloot run loot insert ~22 ~ ~1 kill @e[tag=gtloot_27,limit=1]
+1 execute store result score #r55_wet_sponge gtloot if items block ~22 ~ ~1 container.* minecraft:wet_sponge
+1 assert execute if score #r55_wet_sponge gtloot matches 1
+1 execute store result score #r55_all gtloot if items block ~22 ~ ~1 container.* *
+1 assert execute if score #r55_all gtloot matches 1..19
+1 kill @e[tag=gtloot_27]
+1 summon minecraft:elder_guardian ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Fire:200s,Tags:["gtloot_28"]}
+1 setblock ~23 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/elder_guardian 7445 true true
+1 loot insert ~23 ~ ~1 kill @e[tag=gtloot_28,limit=1]
+1 setblock ~24 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/elder_guardian 7445 true true
+1 execute as gtloot run loot insert ~24 ~ ~1 kill @e[tag=gtloot_28,limit=1]
+1 execute store result score #r57_wet_sponge gtloot if items block ~24 ~ ~1 container.* minecraft:wet_sponge
+1 assert execute if score #r57_wet_sponge gtloot matches 1
+1 kill @e[tag=gtloot_28]
+1 summon minecraft:pig ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,DeathLootTable:"minecraft:entities/ender_dragon",Tags:["gtloot_29"]}
+1 setblock ~25 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/ender_dragon 7445 true true
+1 loot insert ~25 ~ ~1 kill @e[tag=gtloot_29,limit=1]
+1 assert execute unless items block ~25 ~ ~1 container.* *
+1 setblock ~26 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/ender_dragon 7445 true true
+1 execute as gtloot run loot insert ~26 ~ ~1 kill @e[tag=gtloot_29,limit=1]
+1 assert execute unless items block ~26 ~ ~1 container.* *
+1 kill @e[tag=gtloot_29]
+1 summon minecraft:enderman ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_30"]}
+1 setblock ~27 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/enderman 7445 true true
+1 loot insert ~27 ~ ~1 kill @e[tag=gtloot_30,limit=1]
+1 setblock ~28 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/enderman 7445 true true
+1 execute as gtloot run loot insert ~28 ~ ~1 kill @e[tag=gtloot_30,limit=1]
+1 kill @e[tag=gtloot_30]
+1 summon minecraft:endermite ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_31"]}
+1 setblock ~29 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/endermite 7445 true true
+1 loot insert ~29 ~ ~1 kill @e[tag=gtloot_31,limit=1]
+1 assert execute unless items block ~29 ~ ~1 container.* *
+1 setblock ~30 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/endermite 7445 true true
+1 execute as gtloot run loot insert ~30 ~ ~1 kill @e[tag=gtloot_31,limit=1]
+1 assert execute unless items block ~30 ~ ~1 container.* *
+1 kill @e[tag=gtloot_31]
+1 summon minecraft:evoker ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_32"]}
+1 setblock ~31 ~ ~1 minecraft:barrel
+1 random reset minecraft:entities/evoker 7445 true true
+1 loot insert ~31 ~ ~1 kill @e[tag=gtloot_32,limit=1]
+1 execute store result score #r64_totem_of_undying gtloot if items block ~31 ~ ~1 container.* minecraft:totem_of_undying
+1 assert execute if score #r64_totem_of_undying gtloot matches 1
+1 setblock ~ ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/evoker 7445 true true
+1 execute as gtloot run loot insert ~ ~ ~2 kill @e[tag=gtloot_32,limit=1]
+1 execute store result score #r65_totem_of_undying gtloot if items block ~ ~ ~2 container.* minecraft:totem_of_undying
+1 assert execute if score #r65_totem_of_undying gtloot matches 1
+1 execute store result score #r65_all gtloot if items block ~ ~ ~2 container.* *
+1 assert execute if score #r65_all gtloot matches 1..5
+1 kill @e[tag=gtloot_32]
+1 summon minecraft:fox ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_33"]}
+1 setblock ~1 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/fox 7445 true true
+1 loot insert ~1 ~ ~2 kill @e[tag=gtloot_33,limit=1]
+1 assert execute unless items block ~1 ~ ~2 container.* *
+1 setblock ~2 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/fox 7445 true true
+1 execute as gtloot run loot insert ~2 ~ ~2 kill @e[tag=gtloot_33,limit=1]
+1 assert execute unless items block ~2 ~ ~2 container.* *
+1 kill @e[tag=gtloot_33]
+1 summon minecraft:frog ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_34"]}
+1 setblock ~3 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/frog 7445 true true
+1 loot insert ~3 ~ ~2 kill @e[tag=gtloot_34,limit=1]
+1 assert execute unless items block ~3 ~ ~2 container.* *
+1 setblock ~4 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/frog 7445 true true
+1 execute as gtloot run loot insert ~4 ~ ~2 kill @e[tag=gtloot_34,limit=1]
+1 assert execute unless items block ~4 ~ ~2 container.* *
+1 kill @e[tag=gtloot_34]
+1 summon minecraft:ghast ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_35"]}
+1 setblock ~5 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/ghast 7445 true true
+1 loot insert ~5 ~ ~2 kill @e[tag=gtloot_35,limit=1]
+1 setblock ~6 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/ghast 7445 true true
+1 execute as gtloot run loot insert ~6 ~ ~2 kill @e[tag=gtloot_35,limit=1]
+1 kill @e[tag=gtloot_35]
+1 summon minecraft:giant ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_36"]}
+1 setblock ~7 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/giant 7445 true true
+1 loot insert ~7 ~ ~2 kill @e[tag=gtloot_36,limit=1]
+1 assert execute unless items block ~7 ~ ~2 container.* *
+1 setblock ~8 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/giant 7445 true true
+1 execute as gtloot run loot insert ~8 ~ ~2 kill @e[tag=gtloot_36,limit=1]
+1 assert execute unless items block ~8 ~ ~2 container.* *
+1 kill @e[tag=gtloot_36]
+1 summon minecraft:glow_squid ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_37"]}
+1 setblock ~9 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/glow_squid 7445 true true
+1 loot insert ~9 ~ ~2 kill @e[tag=gtloot_37,limit=1]
+1 execute store result score #r74_glow_ink_sac gtloot if items block ~9 ~ ~2 container.* minecraft:glow_ink_sac
+1 assert execute if score #r74_glow_ink_sac gtloot matches 1..3
+1 setblock ~10 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/glow_squid 7445 true true
+1 execute as gtloot run loot insert ~10 ~ ~2 kill @e[tag=gtloot_37,limit=1]
+1 execute store result score #r75_glow_ink_sac gtloot if items block ~10 ~ ~2 container.* minecraft:glow_ink_sac
+1 assert execute if score #r75_glow_ink_sac gtloot matches 1..6
+1 kill @e[tag=gtloot_37]
+1 summon minecraft:goat ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_38"]}
+1 setblock ~11 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/goat 7445 true true
+1 loot insert ~11 ~ ~2 kill @e[tag=gtloot_38,limit=1]
+1 assert execute unless items block ~11 ~ ~2 container.* *
+1 setblock ~12 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/goat 7445 true true
+1 execute as gtloot run loot insert ~12 ~ ~2 kill @e[tag=gtloot_38,limit=1]
+1 assert execute unless items block ~12 ~ ~2 container.* *
+1 kill @e[tag=gtloot_38]
+1 summon minecraft:guardian ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_39"]}
+1 setblock ~13 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/guardian 7445 true true
+1 loot insert ~13 ~ ~2 kill @e[tag=gtloot_39,limit=1]
+1 setblock ~14 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/guardian 7445 true true
+1 execute as gtloot run loot insert ~14 ~ ~2 kill @e[tag=gtloot_39,limit=1]
+1 kill @e[tag=gtloot_39]
+1 summon minecraft:guardian ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Fire:200s,Tags:["gtloot_40"]}
+1 setblock ~15 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/guardian 7445 true true
+1 loot insert ~15 ~ ~2 kill @e[tag=gtloot_40,limit=1]
+1 setblock ~16 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/guardian 7445 true true
+1 execute as gtloot run loot insert ~16 ~ ~2 kill @e[tag=gtloot_40,limit=1]
+1 kill @e[tag=gtloot_40]
+1 summon minecraft:happy_ghast ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_41"]}
+1 setblock ~17 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/happy_ghast 7445 true true
+1 loot insert ~17 ~ ~2 kill @e[tag=gtloot_41,limit=1]
+1 assert execute unless items block ~17 ~ ~2 container.* *
+1 setblock ~18 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/happy_ghast 7445 true true
+1 execute as gtloot run loot insert ~18 ~ ~2 kill @e[tag=gtloot_41,limit=1]
+1 assert execute unless items block ~18 ~ ~2 container.* *
+1 kill @e[tag=gtloot_41]
+1 summon minecraft:hoglin ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_42"]}
+1 setblock ~19 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/hoglin 7445 true true
+1 loot insert ~19 ~ ~2 kill @e[tag=gtloot_42,limit=1]
+1 execute store result score #r84_porkchop gtloot if items block ~19 ~ ~2 container.* minecraft:porkchop
+1 assert execute if score #r84_porkchop gtloot matches 2..4
+1 execute store result score #r84_all gtloot if items block ~19 ~ ~2 container.* *
+1 assert execute if score #r84_all gtloot matches 2..5
+1 setblock ~20 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/hoglin 7445 true true
+1 execute as gtloot run loot insert ~20 ~ ~2 kill @e[tag=gtloot_42,limit=1]
+1 execute store result score #r85_porkchop gtloot if items block ~20 ~ ~2 container.* minecraft:porkchop
+1 assert execute if score #r85_porkchop gtloot matches 2..7
+1 execute store result score #r85_all gtloot if items block ~20 ~ ~2 container.* *
+1 assert execute if score #r85_all gtloot matches 2..11
+1 kill @e[tag=gtloot_42]
+1 summon minecraft:hoglin ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Fire:200s,Tags:["gtloot_43"]}
+1 setblock ~21 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/hoglin 7445 true true
+1 loot insert ~21 ~ ~2 kill @e[tag=gtloot_43,limit=1]
+1 setblock ~22 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/hoglin 7445 true true
+1 execute as gtloot run loot insert ~22 ~ ~2 kill @e[tag=gtloot_43,limit=1]
+1 kill @e[tag=gtloot_43]
+1 summon minecraft:horse ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_44"]}
+1 setblock ~23 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/horse 7445 true true
+1 loot insert ~23 ~ ~2 kill @e[tag=gtloot_44,limit=1]
+1 setblock ~24 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/horse 7445 true true
+1 execute as gtloot run loot insert ~24 ~ ~2 kill @e[tag=gtloot_44,limit=1]
+1 kill @e[tag=gtloot_44]
+1 summon minecraft:husk ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_45"]}
+1 setblock ~25 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/husk 7445 true true
+1 loot insert ~25 ~ ~2 kill @e[tag=gtloot_45,limit=1]
+1 setblock ~26 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/husk 7445 true true
+1 execute as gtloot run loot insert ~26 ~ ~2 kill @e[tag=gtloot_45,limit=1]
+1 kill @e[tag=gtloot_45]
+1 summon minecraft:husk ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Fire:200s,Tags:["gtloot_46"]}
+1 setblock ~27 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/husk 7445 true true
+1 loot insert ~27 ~ ~2 kill @e[tag=gtloot_46,limit=1]
+1 setblock ~28 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/husk 7445 true true
+1 execute as gtloot run loot insert ~28 ~ ~2 kill @e[tag=gtloot_46,limit=1]
+1 kill @e[tag=gtloot_46]
+1 summon minecraft:illusioner ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_47"]}
+1 setblock ~29 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/illusioner 7445 true true
+1 loot insert ~29 ~ ~2 kill @e[tag=gtloot_47,limit=1]
+1 assert execute unless items block ~29 ~ ~2 container.* *
+1 setblock ~30 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/illusioner 7445 true true
+1 execute as gtloot run loot insert ~30 ~ ~2 kill @e[tag=gtloot_47,limit=1]
+1 assert execute unless items block ~30 ~ ~2 container.* *
+1 kill @e[tag=gtloot_47]
+1 summon minecraft:iron_golem ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_48"]}
+1 setblock ~31 ~ ~2 minecraft:barrel
+1 random reset minecraft:entities/iron_golem 7445 true true
+1 loot insert ~31 ~ ~2 kill @e[tag=gtloot_48,limit=1]
+1 execute store result score #r96_iron_ingot gtloot if items block ~31 ~ ~2 container.* minecraft:iron_ingot
+1 assert execute if score #r96_iron_ingot gtloot matches 3..5
+1 execute store result score #r96_all gtloot if items block ~31 ~ ~2 container.* *
+1 assert execute if score #r96_all gtloot matches 3..7
+1 setblock ~ ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/iron_golem 7445 true true
+1 execute as gtloot run loot insert ~ ~ ~3 kill @e[tag=gtloot_48,limit=1]
+1 execute store result score #r97_iron_ingot gtloot if items block ~ ~ ~3 container.* minecraft:iron_ingot
+1 assert execute if score #r97_iron_ingot gtloot matches 3..5
+1 execute store result score #r97_all gtloot if items block ~ ~ ~3 container.* *
+1 assert execute if score #r97_all gtloot matches 3..7
+1 kill @e[tag=gtloot_48]
+1 summon minecraft:llama ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_49"]}
+1 setblock ~1 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/llama 7445 true true
+1 loot insert ~1 ~ ~3 kill @e[tag=gtloot_49,limit=1]
+1 setblock ~2 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/llama 7445 true true
+1 execute as gtloot run loot insert ~2 ~ ~3 kill @e[tag=gtloot_49,limit=1]
+1 kill @e[tag=gtloot_49]
+1 summon minecraft:magma_cube ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Size:0,Tags:["gtloot_50"]}
+1 setblock ~3 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/magma_cube 7445 true true
+1 loot insert ~3 ~ ~3 kill @e[tag=gtloot_50,limit=1]
+1 assert execute unless items block ~3 ~ ~3 container.* *
+1 setblock ~4 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/magma_cube 7445 true true
+1 execute as gtloot run loot insert ~4 ~ ~3 kill @e[tag=gtloot_50,limit=1]
+1 assert execute unless items block ~4 ~ ~3 container.* *
+1 data merge entity @e[tag=gtloot_50,limit=1] {Size:0}
+1 kill @e[tag=gtloot_50]
+1 summon minecraft:magma_cube ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Size:1,Tags:["gtloot_51"]}
+1 setblock ~5 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/magma_cube 7445 true true
+1 loot insert ~5 ~ ~3 kill @e[tag=gtloot_51,limit=1]
+1 setblock ~6 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/magma_cube 7445 true true
+1 execute as gtloot run loot insert ~6 ~ ~3 kill @e[tag=gtloot_51,limit=1]
+1 data merge entity @e[tag=gtloot_51,limit=1] {Size:0}
+1 kill @e[tag=gtloot_51]
+1 summon minecraft:mannequin ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_52"]}
+1 setblock ~7 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/mannequin 7445 true true
+1 loot insert ~7 ~ ~3 kill @e[tag=gtloot_52,limit=1]
+1 assert execute unless items block ~7 ~ ~3 container.* *
+1 setblock ~8 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/mannequin 7445 true true
+1 execute as gtloot run loot insert ~8 ~ ~3 kill @e[tag=gtloot_52,limit=1]
+1 assert execute unless items block ~8 ~ ~3 container.* *
+1 kill @e[tag=gtloot_52]
+1 summon minecraft:mooshroom ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_53"]}
+1 setblock ~9 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/mooshroom 7445 true true
+1 loot insert ~9 ~ ~3 kill @e[tag=gtloot_53,limit=1]
+1 execute store result score #r106_beef gtloot if items block ~9 ~ ~3 container.* minecraft:beef
+1 assert execute if score #r106_beef gtloot matches 1..3
+1 execute store result score #r106_all gtloot if items block ~9 ~ ~3 container.* *
+1 assert execute if score #r106_all gtloot matches 1..5
+1 setblock ~10 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/mooshroom 7445 true true
+1 execute as gtloot run loot insert ~10 ~ ~3 kill @e[tag=gtloot_53,limit=1]
+1 execute store result score #r107_beef gtloot if items block ~10 ~ ~3 container.* minecraft:beef
+1 assert execute if score #r107_beef gtloot matches 1..6
+1 execute store result score #r107_all gtloot if items block ~10 ~ ~3 container.* *
+1 assert execute if score #r107_all gtloot matches 1..11
+1 kill @e[tag=gtloot_53]
+1 summon minecraft:mooshroom ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Fire:200s,Tags:["gtloot_54"]}
+1 setblock ~11 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/mooshroom 7445 true true
+1 loot insert ~11 ~ ~3 kill @e[tag=gtloot_54,limit=1]
+1 setblock ~12 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/mooshroom 7445 true true
+1 execute as gtloot run loot insert ~12 ~ ~3 kill @e[tag=gtloot_54,limit=1]
+1 kill @e[tag=gtloot_54]
+1 summon minecraft:mule ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_55"]}
+1 setblock ~13 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/mule 7445 true true
+1 loot insert ~13 ~ ~3 kill @e[tag=gtloot_55,limit=1]
+1 setblock ~14 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/mule 7445 true true
+1 execute as gtloot run loot insert ~14 ~ ~3 kill @e[tag=gtloot_55,limit=1]
+1 kill @e[tag=gtloot_55]
+1 summon minecraft:nautilus ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_56"]}
+1 setblock ~15 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/nautilus 7445 true true
+1 loot insert ~15 ~ ~3 kill @e[tag=gtloot_56,limit=1]
+1 assert execute unless items block ~15 ~ ~3 container.* *
+1 setblock ~16 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/nautilus 7445 true true
+1 execute as gtloot run loot insert ~16 ~ ~3 kill @e[tag=gtloot_56,limit=1]
+1 kill @e[tag=gtloot_56]
+1 summon minecraft:ocelot ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_57"]}
+1 setblock ~17 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/ocelot 7445 true true
+1 loot insert ~17 ~ ~3 kill @e[tag=gtloot_57,limit=1]
+1 assert execute unless items block ~17 ~ ~3 container.* *
+1 setblock ~18 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/ocelot 7445 true true
+1 execute as gtloot run loot insert ~18 ~ ~3 kill @e[tag=gtloot_57,limit=1]
+1 assert execute unless items block ~18 ~ ~3 container.* *
+1 kill @e[tag=gtloot_57]
+1 summon minecraft:panda ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_58"]}
+1 setblock ~19 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/panda 7445 true true
+1 loot insert ~19 ~ ~3 kill @e[tag=gtloot_58,limit=1]
+1 execute store result score #r116_bamboo gtloot if items block ~19 ~ ~3 container.* minecraft:bamboo
+1 assert execute if score #r116_bamboo gtloot matches 1
+1 setblock ~20 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/panda 7445 true true
+1 execute as gtloot run loot insert ~20 ~ ~3 kill @e[tag=gtloot_58,limit=1]
+1 execute store result score #r117_bamboo gtloot if items block ~20 ~ ~3 container.* minecraft:bamboo
+1 assert execute if score #r117_bamboo gtloot matches 1
+1 kill @e[tag=gtloot_58]
+1 summon minecraft:parched ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_59"]}
+1 setblock ~21 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/parched 7445 true true
+1 loot insert ~21 ~ ~3 kill @e[tag=gtloot_59,limit=1]
+1 setblock ~22 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/parched 7445 true true
+1 execute as gtloot run loot insert ~22 ~ ~3 kill @e[tag=gtloot_59,limit=1]
+1 kill @e[tag=gtloot_59]
+1 summon minecraft:parrot ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_60"]}
+1 setblock ~23 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/parrot 7445 true true
+1 loot insert ~23 ~ ~3 kill @e[tag=gtloot_60,limit=1]
+1 execute store result score #r120_feather gtloot if items block ~23 ~ ~3 container.* minecraft:feather
+1 assert execute if score #r120_feather gtloot matches 1..2
+1 setblock ~24 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/parrot 7445 true true
+1 execute as gtloot run loot insert ~24 ~ ~3 kill @e[tag=gtloot_60,limit=1]
+1 execute store result score #r121_feather gtloot if items block ~24 ~ ~3 container.* minecraft:feather
+1 assert execute if score #r121_feather gtloot matches 1..5
+1 kill @e[tag=gtloot_60]
+1 summon minecraft:phantom ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_61"]}
+1 setblock ~25 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/phantom 7445 true true
+1 loot insert ~25 ~ ~3 kill @e[tag=gtloot_61,limit=1]
+1 assert execute unless items block ~25 ~ ~3 container.* *
+1 setblock ~26 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/phantom 7445 true true
+1 execute as gtloot run loot insert ~26 ~ ~3 kill @e[tag=gtloot_61,limit=1]
+1 kill @e[tag=gtloot_61]
+1 summon minecraft:pig ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_62"]}
+1 setblock ~27 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/pig 7445 true true
+1 loot insert ~27 ~ ~3 kill @e[tag=gtloot_62,limit=1]
+1 execute store result score #r124_porkchop gtloot if items block ~27 ~ ~3 container.* minecraft:porkchop
+1 assert execute if score #r124_porkchop gtloot matches 1..3
+1 setblock ~28 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/pig 7445 true true
+1 execute as gtloot run loot insert ~28 ~ ~3 kill @e[tag=gtloot_62,limit=1]
+1 execute store result score #r125_porkchop gtloot if items block ~28 ~ ~3 container.* minecraft:porkchop
+1 assert execute if score #r125_porkchop gtloot matches 1..6
+1 kill @e[tag=gtloot_62]
+1 summon minecraft:pig ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Fire:200s,Tags:["gtloot_63"]}
+1 setblock ~29 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/pig 7445 true true
+1 loot insert ~29 ~ ~3 kill @e[tag=gtloot_63,limit=1]
+1 setblock ~30 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/pig 7445 true true
+1 execute as gtloot run loot insert ~30 ~ ~3 kill @e[tag=gtloot_63,limit=1]
+1 kill @e[tag=gtloot_63]
+1 summon minecraft:piglin ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_64"]}
+1 setblock ~31 ~ ~3 minecraft:barrel
+1 random reset minecraft:entities/piglin 7445 true true
+1 loot insert ~31 ~ ~3 kill @e[tag=gtloot_64,limit=1]
+1 assert execute unless items block ~31 ~ ~3 container.* *
+1 setblock ~ ~ ~4 minecraft:barrel
+1 random reset minecraft:entities/piglin 7445 true true
+1 execute as gtloot run loot insert ~ ~ ~4 kill @e[tag=gtloot_64,limit=1]
+1 assert execute unless items block ~ ~ ~4 container.* *
+1 kill @e[tag=gtloot_64]
+1 summon minecraft:piglin_brute ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_65"]}
+1 setblock ~1 ~ ~4 minecraft:barrel
+1 random reset minecraft:entities/piglin_brute 7445 true true
+1 loot insert ~1 ~ ~4 kill @e[tag=gtloot_65,limit=1]
+1 assert execute unless items block ~1 ~ ~4 container.* *
+1 setblock ~2 ~ ~4 minecraft:barrel
+1 random reset minecraft:entities/piglin_brute 7445 true true
+1 execute as gtloot run loot insert ~2 ~ ~4 kill @e[tag=gtloot_65,limit=1]
+1 assert execute unless items block ~2 ~ ~4 container.* *
+1 kill @e[tag=gtloot_65]
+1 summon minecraft:pillager ~16.5 ~12 ~16.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_66"]}
+1 setblock ~3 ~ ~4 minecraft:barrel
+1 random reset minecraft:entities/pillager 7445 true true
+1 loot insert ~3 ~ ~4 kill @e[tag=gtloot_66,limit=1]
+1 assert execute unless items block ~3 ~ ~4 container.* *
+1 setblock ~4 ~ ~4 minecraft:barrel
+1 random reset minecraft:entities/pillager 7445 true true
+1 execute as gtloot run loot insert ~4 ~ ~4 kill @e[tag=gtloot_66,limit=1]
+1 assert execute unless items block ~4 ~ ~4 container.* *
+1 kill @e[tag=gtloot_66]
+25 gamerule mob_drops true
+25 scoreboard objectives remove gtloot

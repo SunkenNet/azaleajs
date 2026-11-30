@@ -1,0 +1,28 @@
+# playsound with every category, volume, pitch and minimum volume, the hearing range, and stopsound by category, by sound and both.
+size 8
+ticks 1
+0 playsound minecraft:ui.button.click
+0 player gt_psa join 2 1 2
+0 assert playsound minecraft:ui.button.click master gt_psa
+0 execute as gt_psa run playsound minecraft:ui.button.click
+0 playsound minecraft:entity.pig.ambient music @a
+0 playsound minecraft:entity.pig.ambient record @a
+0 playsound minecraft:entity.pig.ambient weather @a
+0 playsound minecraft:entity.pig.ambient block @a
+0 playsound minecraft:entity.pig.ambient hostile @a
+0 playsound minecraft:entity.pig.ambient neutral @a ~1 ~1 ~1
+0 playsound minecraft:entity.pig.ambient player @a ~1 ~1 ~1 0.5 1.5
+0 playsound minecraft:entity.pig.ambient ambient @a ~100 ~1 ~1 1 1
+0 playsound minecraft:entity.pig.ambient voice @a ~100 ~1 ~1 1 1 0.5
+0 playsound minecraft:entity.pig.ambient ui @a ~100 ~1 ~1 10 1
+0 playsound gametest:no_such_sound master @a
+0 playsound minecraft:entity.pig.ambient master @a[tag=gt_none]
+0 assert stopsound gt_psa
+0 stopsound gt_psa *
+0 stopsound gt_psa * minecraft:entity.pig.ambient
+0 stopsound gt_psa master
+0 stopsound gt_psa music minecraft:music.game
+0 stopsound @a ui
+0 stopsound @a[tag=gt_none]
+0 stopsound gt_psa nosuch
+0 stopsound @e

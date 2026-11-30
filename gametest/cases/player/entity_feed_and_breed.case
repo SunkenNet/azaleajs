@@ -1,0 +1,24 @@
+# Food puts an adult animal in love for 600 ticks and is used up, a second feed while in love takes nothing, feeding a calf takes a tenth off its time to grow up, and two cows in love make a calf.
+size 8
+ticks 110
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:cow ~3.5 ~1 ~5.5 {CustomName:"A"}
+0 summon minecraft:cow ~5.5 ~1 ~5.5 {CustomName:"B"}
+0 summon minecraft:cow ~5.5 ~1 ~1.5 {NoAI:1b,CustomName:"Calf",Age:-24000}
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 give gt minecraft:wheat 5
+2 player gt interact @e[type=minecraft:cow,distance=..16,name=A,limit=1]
+2 assert execute if entity @e[type=minecraft:cow,distance=..16,name=A,nbt={InLove:600}]
+3 assert execute if data entity gt Inventory[{Slot:0b,count:4}]
+3 player gt interact @e[type=minecraft:cow,distance=..16,name=A,limit=1]
+4 assert execute if data entity gt Inventory[{Slot:0b,count:4}]
+4 data merge entity @e[type=minecraft:cow,distance=..16,name=Calf,limit=1] {Age:-24000}
+4 player gt interact @e[type=minecraft:cow,distance=..16,name=Calf,limit=1]
+4 assert execute if entity @e[type=minecraft:cow,distance=..16,name=Calf,nbt={Age:-21600}]
+5 assert execute if data entity gt Inventory[{Slot:0b,count:3}]
+5 player gt interact @e[type=minecraft:cow,distance=..16,name=B,limit=1]
+6 assert execute if data entity gt Inventory[{Slot:0b,count:2}]
+106 assert execute if entity @e[type=minecraft:cow,distance=..16,name=!A,name=!B,name=!Calf]
+106 assert execute if entity @e[type=minecraft:cow,distance=..16,name=A,nbt={InLove:0}]
+106 dump

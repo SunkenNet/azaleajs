@@ -1,0 +1,18 @@
+# A lead ties a cow to a player, the player ties it to a fence through a knot, and pulled 16 blocks away the lead snaps and drops.
+size 32
+ticks 30
+dump-every 2
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 setblock ~4 ~1 ~4 minecraft:oak_fence
+0 player gt join 5.5 1 5.5
+0 summon minecraft:cow ~6.5 ~1 ~6 {PersistenceRequired:1b}
+1 gamemode survival gt
+1 give gt minecraft:lead
+2 player gt interact @e[type=cow,limit=1]
+3 assert execute as @e[type=cow,limit=1] on leasher if entity @s[name=gt]
+4 player gt use 4 1 4 up
+5 assert execute if entity @e[type=leash_knot]
+5 assert execute as @e[type=cow,limit=1] on leasher if entity @s[type=leash_knot]
+6 tp @e[type=cow,limit=1] ~25 ~1 ~25
+8 assert execute unless data entity @e[type=cow,limit=1] leash
+8 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:lead"}}]

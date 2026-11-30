@@ -1,0 +1,27 @@
+# A tamed nautilus opens its mount menu to a sneaking player: shift-click sends a saddle to the saddle slot and nautilus armor to the body slot, horse armor does not fit, and taking the saddle back by click empties the slot.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~1 ~1 ~1 ~6 ~3 ~6 minecraft:water
+0 summon minecraft:nautilus ~4.5 ~2 ~3.5 {NoAI:1b,Owner:[I;1,2,3,4],Tags:["gt_naut"]}
+0 player gt join 2.5 1 3.5 -90 0
+1 gamemode survival gt
+1 give gt minecraft:saddle
+1 give gt minecraft:iron_nautilus_armor
+1 give gt minecraft:iron_horse_armor
+2 player gt interactsneak @e[tag=gt_naut,limit=1]
+# Nautilus slots: 0 saddle, 1 body; player main 2..28, hotbar 29..37.
+3 player gt click 29 0 quick_move
+3 player gt click 30 0 quick_move
+3 player gt click 31 0 quick_move
+4 assert execute if data entity @e[tag=gt_naut,limit=1] equipment.saddle{id:"minecraft:saddle"}
+4 assert execute if data entity @e[tag=gt_naut,limit=1] equipment.body{id:"minecraft:iron_nautilus_armor"}
+4 assert execute if items entity gt container.* minecraft:iron_horse_armor
+4 player gt click 0 0 pickup
+4 player gt click 29 0 pickup
+5 player gt close
+6 assert execute unless data entity @e[tag=gt_naut,limit=1] equipment.saddle
+6 data get entity gt Inventory
+6 data get entity @e[tag=gt_naut,limit=1] equipment
+9 kill @e[tag=gt_naut]
+9 fill ~1 ~1 ~1 ~6 ~3 ~6 minecraft:air

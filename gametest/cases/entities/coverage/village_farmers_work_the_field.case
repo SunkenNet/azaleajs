@@ -1,0 +1,36 @@
+# Farmers at work, on a walled field beside the box (in chunks only this case forces, so what their brains decide stays out of the trace except the asserts): they harvest ripe wheat (the field no longer matches an untouched copy fenced off beside it), replant seeds, bone-meal young crops, compost spare seeds at their composter, bake bread from wheat and throw food to villagers who lack it; a Hero of the Village is given a gift. At the end a command block outside the box clears every entity the case made, so nothing is left in loaded chunks for the next case (whose pinned UUIDs would clash) and the varying count stays out of the trace.
+size 32
+# At a slot's corner (`place slot`), where this case was checked against vanilla.
+place slot
+ticks 3000
+0 gamerule random_tick_speed 0
+0 time set 2000
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:grass_block
+0 fill ~34 ~ ~2 ~62 ~ ~30 minecraft:grass_block
+0 fill ~33 ~1 ~1 ~63 ~3 ~1 minecraft:barrier
+0 fill ~33 ~1 ~31 ~63 ~3 ~31 minecraft:barrier
+0 fill ~63 ~1 ~1 ~63 ~3 ~31 minecraft:barrier
+0 fill ~33 ~1 ~1 ~33 ~3 ~31 minecraft:barrier
+0 fill ~40 ~ ~4 ~50 ~ ~14 minecraft:farmland[moisture=7]
+0 setblock ~45 ~ ~9 minecraft:water
+0 fill ~40 ~1 ~4 ~50 ~1 ~8 minecraft:wheat[age=7]
+0 fill ~40 ~1 ~10 ~50 ~1 ~14 minecraft:wheat[age=1]
+0 setblock ~45 ~1 ~9 minecraft:air
+0 fill ~40 ~ ~40 ~50 ~ ~44 minecraft:farmland[moisture=7]
+0 fill ~40 ~1 ~40 ~50 ~1 ~44 minecraft:wheat[age=7]
+0 fill ~39 ~1 ~39 ~51 ~2 ~39 minecraft:barrier
+0 setblock ~54 ~1 ~9 minecraft:composter
+0 setblock ~54 ~1 ~14 minecraft:composter
+0 summon minecraft:villager ~52.5 ~1 ~9.5 {Tags:["f"],VillagerData:{profession:"minecraft:farmer",level:2,type:"minecraft:plains"},Xp:20,Inventory:[{id:"minecraft:wheat_seeds",count:40},{id:"minecraft:bone_meal",count:16},{id:"minecraft:wheat",count:20}]}
+0 summon minecraft:villager ~52.5 ~1 ~14.5 {Tags:["f"],VillagerData:{profession:"minecraft:farmer",level:2,type:"minecraft:plains"},Xp:20,Inventory:[{id:"minecraft:bread",count:30},{id:"minecraft:beetroot_seeds",count:40}]}
+0 summon minecraft:villager ~58.5 ~1 ~20.5 {Tags:["n"],VillagerData:{profession:"minecraft:none",level:1,type:"minecraft:plains"}}
+0 summon minecraft:villager ~60.5 ~1 ~22.5 {Tags:["n"],VillagerData:{profession:"minecraft:nitwit",level:1,type:"minecraft:plains"}}
+0 player gt join 56.5 1 24.5
+1 effect give gt minecraft:hero_of_the_village 1000 0
+2990 assert execute unless blocks ~40 ~0 ~4 ~50 ~1 ~8 ~40 ~0 ~40 all
+# The mock leaves before the clean-up: a server that ticks its levels on threads of their own may run a command block's
+# command a tick after vanilla does, which only the clean-up's packets would show.
+2960 player gt leave
+2960 gamerule mob_drops false
+2960 setblock ~48 ~-3 ~16 minecraft:command_block{Command:"kill @e[type=!player,distance=..60]",auto:1b}
+2962 setblock ~48 ~-3 ~16 minecraft:air

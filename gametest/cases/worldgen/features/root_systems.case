@@ -1,0 +1,10 @@
+# Generated: rooted_azalea_tree under a cave roof climbs to the dirt on top and roots down; rooted_sulfur_spring climbs from an air pocket to stone ground level 8 out each way.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~2 ~6 minecraft:stone
+0 fill ~ ~10 ~ ~31 ~11 ~6 minecraft:stone
+0 fill ~ ~12 ~ ~31 ~12 ~6 minecraft:dirt
+0 assert place feature minecraft:rooted_azalea_tree ~16 ~9 ~3
+0 fill ~ ~ ~8 ~31 ~9 ~31 minecraft:stone
+0 setblock ~16 ~3 ~20 minecraft:air
+0 assert place feature minecraft:rooted_sulfur_spring ~16 ~3 ~20

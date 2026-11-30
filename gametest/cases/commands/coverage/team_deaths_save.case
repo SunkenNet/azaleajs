@@ -1,0 +1,65 @@
+# Team death-message visibility decides who hears a player's death, team chat reaches teammates, and save-all writes teams, a bossbar and styled scores while they exist.
+size 8
+ticks 3
+0 player gt_tda join 2 0 2
+0 player gt_tdb join 4 0 2
+0 player gt_tdc join 6 0 2
+# Respawn in the box, whose chunks are settled: at the world spawn the mocks' first chunk batch carried whatever chunks
+# there had finished their light by then, on the wall clock.
+0 spawnpoint gt_tda ~2 ~ ~2
+0 spawnpoint gt_tdb ~4 ~ ~2
+0 spawnpoint gt_tdc ~6 ~ ~2
+0 team add gt_td {text:"Reds",color:"red"}
+0 team modify gt_td color red
+0 team modify gt_td prefix "[R] "
+0 team modify gt_td suffix " *"
+0 team modify gt_td friendlyFire false
+0 team modify gt_td seeFriendlyInvisibles false
+0 team modify gt_td nametagVisibility hideForOwnTeam
+0 team modify gt_td collisionRule pushOtherTeams
+0 team add gt_td2
+0 team join gt_td @a[name=!gt_tdc]
+0 team join gt_td2 gt_tdc
+0 team modify gt_td deathMessageVisibility hideForOtherTeams
+0 assert kill gt_tda
+0 team modify gt_td deathMessageVisibility hideForOwnTeam
+0 kill gt_tdb
+0 team modify gt_td deathMessageVisibility never
+0 kill gt_tdc
+0 player gt_tda respawn
+0 player gt_tdb respawn
+0 player gt_tdc respawn
+1 kill gt_tda
+1 team modify gt_td deathMessageVisibility always
+1 kill gt_tdb
+1 player gt_tda respawn
+1 player gt_tdb respawn
+1 execute as gt_tda run teammsg hello team
+1 execute as gt_tdc run tm hello alone
+1 player gt_tda command teammsg from the client
+1 team leave gt_tdc
+1 execute as gt_tdc run teammsg nobody
+1 bossbar add gametest:gt_tds {text:"Saved",color:"aqua"}
+1 bossbar set gametest:gt_tds players @a
+1 bossbar set gametest:gt_tds value 40
+1 bossbar set gametest:gt_tds style notched_10
+1 scoreboard objectives add gt_tds dummy {text:"Saved",bold:true}
+1 scoreboard objectives modify gt_tds numberformat styled {color:"gold"}
+1 scoreboard objectives modify gt_tds displayautoupdate true
+1 scoreboard players set gt_tda gt_tds 3
+1 scoreboard players display name gt_tda gt_tds "Alpha"
+1 scoreboard players display numberformat gt_tda gt_tds fixed "three"
+1 scoreboard players set #locked gt_tds 1
+1 scoreboard objectives add gt_tdt trigger
+1 scoreboard players enable gt_tdb gt_tdt
+1 scoreboard objectives setdisplay sidebar.team.red gt_tds
+1 save-all
+2 scoreboard objectives setdisplay sidebar.team.red
+2 bossbar remove gametest:gt_tds
+2 scoreboard players reset gt_tda
+2 scoreboard players reset #locked
+2 scoreboard players reset gt_tdb
+2 scoreboard objectives remove gt_tds
+2 scoreboard objectives remove gt_tdt
+2 team remove gt_td
+2 team remove gt_td2

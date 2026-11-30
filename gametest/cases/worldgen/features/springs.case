@@ -1,0 +1,20 @@
+# Generated: spring_lava_frozen, spring_lava_nether, spring_lava_overworld, spring_nether_closed, spring_nether_open, spring_water, each in a 3 cube of a rock it accepts: open on one side, or closed, as the feature asks; the fluid placed and its first flow.
+size 32
+ticks 2
+0 fill ~2 ~1 ~2 ~4 ~3 ~4 minecraft:snow_block
+0 setblock ~4 ~2 ~3 minecraft:air
+0 assert place feature minecraft:spring_lava_frozen ~3 ~2 ~3
+0 fill ~10 ~1 ~2 ~12 ~3 ~4 minecraft:netherrack
+0 setblock ~12 ~2 ~3 minecraft:air
+0 assert place feature minecraft:spring_lava_nether ~11 ~2 ~3
+0 fill ~18 ~1 ~2 ~20 ~3 ~4 minecraft:stone
+0 setblock ~20 ~2 ~3 minecraft:air
+0 assert place feature minecraft:spring_lava_overworld ~19 ~2 ~3
+0 fill ~26 ~1 ~2 ~28 ~3 ~4 minecraft:netherrack
+0 assert place feature minecraft:spring_nether_closed ~27 ~2 ~3
+0 fill ~2 ~1 ~10 ~4 ~3 ~12 minecraft:netherrack
+0 setblock ~4 ~2 ~11 minecraft:air
+0 assert place feature minecraft:spring_nether_open ~3 ~2 ~11
+0 fill ~10 ~1 ~10 ~12 ~3 ~12 minecraft:stone
+0 setblock ~12 ~2 ~11 minecraft:air
+0 assert place feature minecraft:spring_water ~11 ~2 ~11

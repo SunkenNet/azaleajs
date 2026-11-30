@@ -1,0 +1,22 @@
+# Made snowy plains, open water freezes to ice, rain falls as snow that piles up to max_snow_accumulation_height, and a cauldron fills with powder snow.
+size 8
+ticks 300
+dump-every 30
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fillbiome ~ ~ ~ ~7 ~7 ~7 minecraft:snowy_plains
+0 gamerule max_snow_accumulation_height 3
+0 setblock ~2 ~8 ~2 minecraft:air
+0 setblock ~5 ~8 ~5 minecraft:air
+0 setblock ~2 ~8 ~5 minecraft:air
+0 fill ~1 ~1 ~1 ~3 ~1 ~3 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:water
+0 setblock ~2 ~1 ~5 minecraft:cauldron
+1 gamerule random_tick_speed 4096
+100 assert execute if block ~2 ~1 ~2 minecraft:ice
+100 assert execute if block ~5 ~1 ~5 minecraft:air
+101 weather rain
+300 assert execute if block ~5 ~1 ~5 minecraft:snow[layers=3]
+300 assert execute if block ~2 ~1 ~5 minecraft:powder_snow_cauldron
+300 assert execute if block ~4 ~1 ~4 minecraft:air
+300 gamerule max_snow_accumulation_height 1
+300 weather clear

@@ -1,0 +1,18 @@
+# An end gateway with an inexact exit sends an entity onto the tallest full block within five of the exit, scanning from the build limit down and keeping the first of equals: here the barrier ceiling over the box, at the scan's first corner, not the pillar under the exit.
+size 16
+ticks 20
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:marker ~10 ~1 ~10
+0 setblock ~3 ~1 ~3 minecraft:end_gateway{exact_teleport:0b,exit_portal:[I;0,0,0],Age:300L}
+0 execute store result block ~3 ~1 ~3 exit_portal[0] int 1 run data get entity @e[type=minecraft:marker,limit=1,distance=..30] Pos[0]
+0 execute store result block ~3 ~1 ~3 exit_portal[1] int 1 run data get entity @e[type=minecraft:marker,limit=1,distance=..30] Pos[1]
+0 execute store result block ~3 ~1 ~3 exit_portal[2] int 1 run data get entity @e[type=minecraft:marker,limit=1,distance=..30] Pos[2]
+0 gamerule mob_drops false
+0 kill @e[type=minecraft:marker,distance=..30]
+0 fill ~10 ~1 ~10 ~10 ~12 ~10 minecraft:stone
+1 summon minecraft:pig ~3.5 ~1.2 ~3.5 {NoAI:1b,Silent:1b,Tags:["traveller"]}
+6 assert execute positioned ~5.5 ~17 ~5.5 if entity @e[tag=traveller,distance=..0.6]
+6 data get entity @e[tag=traveller,limit=1,distance=..40] Pos
+17 tp @e[tag=traveller,distance=..40] ~8.5 ~1 ~8.5
+18 kill @e[tag=traveller,distance=..40]

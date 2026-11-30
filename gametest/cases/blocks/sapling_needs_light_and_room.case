@@ -1,0 +1,15 @@
+# A sapling under stone never takes stage 1, one under glass or with a low ceiling takes it but cannot fit a tree and stays.
+size 16
+ticks 202
+dump-every 50
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:dirt
+0 setblock ~3 ~1 ~3 minecraft:oak_sapling
+0 setblock ~3 ~3 ~3 minecraft:stone
+0 setblock ~8 ~1 ~8 minecraft:oak_sapling
+0 setblock ~8 ~2 ~8 minecraft:stone
+0 setblock ~12 ~1 ~12 minecraft:oak_sapling
+0 setblock ~12 ~3 ~12 minecraft:glass
+2 gamerule random_tick_speed 4096
+202 assert execute if block ~3 ~1 ~3 minecraft:oak_sapling[stage=1]
+202 assert execute if block ~8 ~1 ~8 minecraft:oak_sapling[stage=0]
+202 assert execute if block ~12 ~1 ~12 minecraft:oak_sapling[stage=1]

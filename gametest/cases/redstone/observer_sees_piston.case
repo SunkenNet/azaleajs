@@ -1,0 +1,16 @@
+# Once its own placement pulse is over, an observer watching the cell a piston extends into fires 2 ticks after the arm starts to move, and the arm settling into a piston head during that pulse adds no second one.
+size 8
+ticks 20
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~4 minecraft:stone
+0 setblock ~1 ~1 ~2 minecraft:piston[facing=east]
+0 setblock ~2 ~1 ~2 minecraft:oak_planks
+0 setblock ~2 ~1 ~3 minecraft:observer[facing=north]
+2 assert execute if block ~2 ~1 ~3 minecraft:observer[powered=true]
+8 setblock ~ ~1 ~2 minecraft:redstone_block
+9 assert execute if block ~2 ~1 ~2 minecraft:moving_piston
+9 assert execute if block ~2 ~1 ~3 minecraft:observer[powered=false]
+11 assert execute if block ~2 ~1 ~3 minecraft:observer[powered=true]
+11 assert execute if block ~3 ~1 ~2 minecraft:oak_planks
+13 assert execute if block ~2 ~1 ~3 minecraft:observer[powered=false]
+17 assert execute if block ~2 ~1 ~3 minecraft:observer[powered=false]

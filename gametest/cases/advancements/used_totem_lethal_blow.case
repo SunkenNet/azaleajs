@@ -1,0 +1,17 @@
+# used_totem fires when a totem cheats death: a lethal blow with a totem in hand is Postmortal, /kill goes past the totem and earns nothing.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player a join 2.5 1 2.5
+0 player b join 5.5 1 2.5
+0 gamemode survival @a
+1 item replace entity @a weapon.offhand with minecraft:totem_of_undying
+2 damage a 100 minecraft:generic
+2 kill b
+3 assert execute unless data entity a {Health:0.0f}
+3 assert execute if data entity a active_effects[{id:"minecraft:absorption"}]
+3 data get entity a Health
+3 assert execute unless items entity a weapon.offhand *
+3 assert execute if entity @a[name=a,advancements={minecraft:adventure/totem_of_undying=true}]
+3 assert execute if entity @a[name=b,advancements={minecraft:adventure/totem_of_undying=false}]
+4 player b respawn

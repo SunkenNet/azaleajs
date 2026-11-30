@@ -1,0 +1,42 @@
+# Summoned without NBT, mobs pick their variant from the biome where they stand: desert, snowy taiga, taiga and savanna quarters. Taiga gives cold farm animals but a temperate frog and a red fox; desert rabbits are gold. Checked as summoned, before wolves and foxes hunt.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~1 ~31 minecraft:grass_block
+0 fillbiome ~ ~ ~ ~15 ~31 ~15 minecraft:desert
+0 fillbiome ~16 ~ ~ ~31 ~31 ~15 minecraft:snowy_taiga
+0 fillbiome ~ ~ ~16 ~15 ~31 ~31 minecraft:taiga
+0 fillbiome ~16 ~ ~16 ~31 ~31 ~31 minecraft:savanna
+0 summon minecraft:pig ~8 ~2 ~8
+0 summon minecraft:cow ~8 ~2 ~8
+0 summon minecraft:chicken ~8 ~2 ~8
+0 summon minecraft:frog ~8 ~2 ~8
+0 summon minecraft:rabbit ~8 ~2 ~8
+0 summon minecraft:pig ~24 ~2 ~8
+0 summon minecraft:cow ~24 ~2 ~8
+0 summon minecraft:chicken ~24 ~2 ~8
+0 summon minecraft:frog ~24 ~2 ~8
+0 summon minecraft:wolf ~24 ~2 ~8
+0 summon minecraft:fox ~24 ~2 ~8
+0 summon minecraft:pig ~8 ~2 ~24
+0 summon minecraft:frog ~8 ~2 ~24
+0 summon minecraft:wolf ~8 ~2 ~24
+0 summon minecraft:fox ~8 ~2 ~24
+0 summon minecraft:pig ~24 ~2 ~24
+0 summon minecraft:frog ~24 ~2 ~24
+0 summon minecraft:wolf ~24 ~2 ~24
+0 assert execute positioned ~ ~ ~ if entity @e[type=pig,dx=15,dy=31,dz=15,nbt={variant:"minecraft:warm"}]
+0 assert execute positioned ~ ~ ~ if entity @e[type=cow,dx=15,dy=31,dz=15,nbt={variant:"minecraft:warm"}]
+0 assert execute positioned ~ ~ ~ if entity @e[type=chicken,dx=15,dy=31,dz=15,nbt={variant:"minecraft:warm"}]
+0 assert execute positioned ~ ~ ~ if entity @e[type=frog,dx=15,dy=31,dz=15,nbt={variant:"minecraft:warm"}]
+0 assert execute positioned ~ ~ ~ if entity @e[type=rabbit,dx=15,dy=31,dz=15,nbt={RabbitType:4}]
+0 assert execute positioned ~16 ~ ~ if entity @e[type=pig,dx=15,dy=31,dz=15,nbt={variant:"minecraft:cold"}]
+0 assert execute positioned ~16 ~ ~ if entity @e[type=frog,dx=15,dy=31,dz=15,nbt={variant:"minecraft:cold"}]
+0 assert execute positioned ~16 ~ ~ if entity @e[type=wolf,dx=15,dy=31,dz=15,nbt={variant:"minecraft:ashen"}]
+0 assert execute positioned ~16 ~ ~ if entity @e[type=fox,dx=15,dy=31,dz=15,nbt={Type:"snow"}]
+0 assert execute positioned ~ ~ ~16 if entity @e[type=pig,dx=15,dy=31,dz=15,nbt={variant:"minecraft:cold"}]
+0 assert execute positioned ~ ~ ~16 if entity @e[type=frog,dx=15,dy=31,dz=15,nbt={variant:"minecraft:temperate"}]
+0 assert execute positioned ~ ~ ~16 if entity @e[type=wolf,dx=15,dy=31,dz=15,nbt={variant:"minecraft:pale"}]
+0 assert execute positioned ~ ~ ~16 if entity @e[type=fox,dx=15,dy=31,dz=15,nbt={Type:"red"}]
+0 assert execute positioned ~16 ~ ~16 if entity @e[type=pig,dx=15,dy=31,dz=15,nbt={variant:"minecraft:warm"}]
+0 assert execute positioned ~16 ~ ~16 if entity @e[type=frog,dx=15,dy=31,dz=15,nbt={variant:"minecraft:warm"}]
+0 assert execute positioned ~16 ~ ~16 if entity @e[type=wolf,dx=15,dy=31,dz=15,nbt={variant:"minecraft:spotted"}]

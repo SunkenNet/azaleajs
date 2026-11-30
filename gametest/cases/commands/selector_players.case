@@ -1,0 +1,71 @@
+# Player selectors: @a @p @r @s with gamemode, level, team, scores and advancements, each negated where it can be.
+size 8
+ticks 1
+0 player gt_spa join 1 1 1
+0 player gt_spb join 3 1 1
+0 player gt_spc join 6 1 6
+0 gamemode survival gt_spa
+0 gamemode adventure gt_spc
+0 xp set gt_spa 5 levels
+0 xp set gt_spb 30 levels
+0 assert execute if entity @a[gamemode=survival]
+0 execute if entity @a[gamemode=!creative]
+0 execute if entity @a[gamemode=!creative,gamemode=!survival]
+0 execute if entity @a[gamemode=creative,gamemode=survival]
+0 execute if entity @a[gamemode=nosuch]
+0 execute if entity @e[gamemode=creative]
+0 execute if entity @a[level=5]
+0 execute if entity @a[level=..5]
+0 execute if entity @a[level=6..]
+0 execute if entity @a[level=-1]
+0 execute if entity @a[level=..-1]
+0 execute if entity @a[level=1,level=2]
+0 execute as @p run data get entity @s XpLevel
+0 execute as @p[sort=furthest] run data get entity @s XpLevel
+0 execute as @p[limit=2] run data get entity @s XpLevel
+0 execute as @p[gamemode=adventure] run data get entity @s XpLevel
+0 execute positioned ~6 ~1 ~6 as @p run data get entity @s XpLevel
+0 execute as @a run data get entity @s XpLevel
+0 execute as @a[sort=furthest] run data get entity @s XpLevel
+0 execute as @a[limit=1] run data get entity @s XpLevel
+0 execute as @e[type=player,sort=nearest,limit=1] run data get entity @s XpLevel
+0 execute as @n run data get entity @s XpLevel
+0 assert execute if entity @r
+0 execute if entity @r[limit=2]
+0 execute if entity @r[limit=5]
+0 execute as @r[gamemode=adventure] run data get entity @s XpLevel
+0 execute if entity @r[type=pig]
+0 execute if entity @s
+0 execute as gt_spb if entity @s[gamemode=creative]
+0 execute as gt_spb if entity @s[name=gt_spa]
+0 execute as gt_spb if entity @s[type=player,level=30]
+0 team add gt_sp
+0 team join gt_sp @a[name=!gt_spb]
+0 execute if entity @a[team=gt_sp]
+0 execute if entity @a[team=!gt_sp]
+0 execute if entity @a[team=]
+0 execute if entity @a[team=!]
+0 execute if entity @a[team=gt_sp,team=gt_other]
+0 execute if entity @a[team=!gt_sp,team=!gt_other]
+0 scoreboard objectives add gt_sp dummy
+0 scoreboard players set gt_spa gt_sp 3
+0 scoreboard players set gt_spb gt_sp 10
+0 execute if entity @a[scores={gt_sp=3}]
+0 execute if entity @a[scores={gt_sp=..5}]
+0 execute if entity @a[scores={gt_sp=0..}]
+0 execute if entity @a[scores={gt_sp=3,gt_none=..9}]
+0 execute if entity @a[scores={}]
+0 execute if entity @a[scores={gt_sp=3},scores={gt_sp=3}]
+0 advancement grant gt_spa only minecraft:story/root
+0 advancement grant gt_spb only minecraft:story/mine_stone get_stone
+0 execute if entity @a[advancements={minecraft:story/root=true}]
+0 execute if entity @a[advancements={story/root=false}]
+0 execute if entity @a[advancements={story/mine_stone={get_stone=true}}]
+0 execute if entity @a[advancements={story/mine_stone={get_stone=false}}]
+0 execute if entity @a[advancements={story/root=true,story/mine_stone=true}]
+0 execute if entity @a[advancements={}]
+0 execute if entity @a[advancements={gametest:no_such=true}]
+0 advancement revoke gt_spa only minecraft:story/root
+0 advancement revoke gt_spb only minecraft:story/mine_stone
+1 team remove gt_sp
+1 scoreboard objectives remove gt_sp

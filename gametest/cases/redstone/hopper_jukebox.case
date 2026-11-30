@@ -1,0 +1,23 @@
+# A hopper puts a disc into a jukebox, and the playing jukebox powers the hoppers touching it, locking them: the one below cannot take the disc out. Taking the disc out by hand unlocks them, and the next disc goes straight in and locks them again.
+size 8
+ticks 20
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~2 ~3 minecraft:jukebox
+0 setblock ~3 ~3 ~3 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:music_disc_13",count:1},{Slot:1b,id:"minecraft:music_disc_cat",count:1}]}
+0 setblock ~3 ~1 ~3 minecraft:hopper[facing=south]
+0 setblock ~3 ~1 ~4 minecraft:barrel
+0 player gt join 5.5 1 3.5 90 20
+2 assert execute if block ~3 ~2 ~3 minecraft:jukebox[has_record=true]
+2 assert execute if data block ~3 ~2 ~3 RecordItem{id:"minecraft:music_disc_13"}
+2 assert execute if block ~3 ~1 ~3 minecraft:hopper[enabled=false]
+2 assert execute if block ~3 ~3 ~3 minecraft:hopper[enabled=false]
+10 assert execute if data block ~3 ~3 ~3 Items[{id:"minecraft:music_disc_cat"}]
+10 assert execute unless data block ~3 ~1 ~3 Items[0]
+12 player gt use 3 2 3 east
+12 assert execute if block ~3 ~2 ~3 minecraft:jukebox[has_record=false]
+12 assert execute if block ~3 ~1 ~3 minecraft:hopper[enabled=true]
+12 assert execute if block ~3 ~3 ~3 minecraft:hopper[enabled=true]
+13 assert execute if data block ~3 ~2 ~3 RecordItem{id:"minecraft:music_disc_cat"}
+13 assert execute if block ~3 ~1 ~3 minecraft:hopper[enabled=false]
+13 assert execute unless data block ~3 ~1 ~3 Items[{id:"minecraft:music_disc_cat"}]
+13 dump

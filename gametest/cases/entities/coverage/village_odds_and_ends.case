@@ -1,0 +1,22 @@
+# Odds and ends of village life: a villager's old gossip decays by a day's worth and the faded entries are dropped; a player drinks milk and loses every effect; a spawner of iron golems checks each golem has room before letting it out; a baby piglin climbs onto a baby hoglin.
+size 32
+ticks 220
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 player gt join 4.5 1 4.5
+0 summon minecraft:villager ~8.5 ~1 ~8.5 {NoAI:1b,Tags:["v"],LastGossipDecay:-100000L,Gossips:[{Type:"minor_negative",Value:3,Target:[I;1,2,3,4]},{Type:"minor_positive",Value:150,Target:[I;1,2,3,4]},{Type:"trading",Value:1,Target:[I;5,6,7,8]},{Type:"major_negative",Value:40,Target:[I;5,6,7,8]}]}
+0 setblock ~24 ~1 ~24 minecraft:spawner{SpawnData:{entity:{id:"minecraft:iron_golem"}},Delay:0s,MinSpawnDelay:10000s,MaxSpawnDelay:10000s,SpawnCount:4s,MaxNearbyEntities:6s,RequiredPlayerRange:40s,SpawnRange:2s}
+0 fill ~22 ~1 ~22 ~26 ~3 ~22 minecraft:stone
+0 summon minecraft:piglin ~16.5 ~1 ~8.5 {IsBaby:1b,IsImmuneToZombification:1b,Tags:["bp"]}
+0 summon minecraft:hoglin ~17.5 ~1 ~8.5 {Age:-24000,IsImmuneToZombification:1b,Tags:["bh"]}
+1 gamemode survival gt
+1 effect give gt minecraft:speed 100 1
+1 effect give gt minecraft:haste 100 1
+1 item replace entity gt weapon.mainhand with minecraft:milk_bucket
+2 player gt useitem
+40 assert execute unless data entity gt active_effects[0]
+40 assert execute unless data entity @e[tag=v,limit=1] Gossips[{Type:"minor_negative"}]
+190 gamerule mob_drops false
+190 kill @e[type=iron_golem]
+190 kill @e[type=piglin]
+190 kill @e[type=hoglin]

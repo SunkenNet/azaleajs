@@ -1,0 +1,16 @@
+# A copper golem takes items out of a copper chest and carries them to the chest that already holds the same item, or to an empty one; a full chest and a locked one are passed over.
+size 16
+ticks 2030
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:copper_chest[facing=south]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:16},{Slot:1b,id:"minecraft:oak_log",count:8}]}
+0 setblock ~12 ~1 ~3 minecraft:chest[facing=south]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:1}]}
+0 setblock ~12 ~1 ~12 minecraft:chest[facing=south]
+0 setblock ~3 ~1 ~12 minecraft:chest[facing=south]{lock:{items:"minecraft:stick"}}
+0 setblock ~8 ~1 ~12 minecraft:barrel[facing=up]
+0 summon minecraft:copper_golem ~7.5 ~1 ~7.5 {Tags:["g"]}
+1990 assert execute if data block ~12 ~1 ~3 Items[{id:"minecraft:cobblestone"}]
+1990 assert execute unless data block ~3 ~1 ~3 Items[{id:"minecraft:cobblestone",count:16}]
+1995 gamerule mob_drops false
+1995 kill @e[type=copper_golem]
+1995 kill @e[type=item]

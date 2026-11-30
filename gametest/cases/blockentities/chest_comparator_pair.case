@@ -1,0 +1,16 @@
+# A comparator reads the whole double chest: the same five stacks give 3 from a single chest, 2 once paired, 3 again when the pair breaks, each read on its next update.
+size 8
+ticks 24
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~4 minecraft:comparator[facing=north]
+0 setblock ~3 ~1 ~3 minecraft:chest[facing=north]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:64},{Slot:1b,id:"minecraft:cobblestone",count:64},{Slot:2b,id:"minecraft:cobblestone",count:64},{Slot:3b,id:"minecraft:cobblestone",count:64},{Slot:4b,id:"minecraft:cobblestone",count:64}]}
+6 assert execute if data block ~3 ~1 ~4 {OutputSignal:3}
+7 setblock ~4 ~1 ~3 minecraft:chest[facing=north,type=right]
+8 assert execute if block ~3 ~1 ~3 minecraft:chest[type=left]
+8 assert execute if data block ~3 ~1 ~4 {OutputSignal:3}
+9 setblock ~2 ~1 ~4 minecraft:stone
+14 assert execute if data block ~3 ~1 ~4 {OutputSignal:2}
+15 setblock ~4 ~1 ~3 minecraft:air
+16 setblock ~2 ~1 ~4 minecraft:air
+22 assert execute if block ~3 ~1 ~3 minecraft:chest[type=single]
+22 assert execute if data block ~3 ~1 ~4 {OutputSignal:3}

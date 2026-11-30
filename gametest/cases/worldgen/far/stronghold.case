@@ -1,0 +1,17 @@
+# Generated: stronghold at x 512, z -2048, away from every slot: in the air, where the flat generator puts it (min y 0, so just above y 0): the portal room, then libraries. Two 32 cube windows of it are cloned into the box and dumped, then the area is put back.
+size 32
+ticks 61
+0 tick rate 20
+0 gamerule random_tick_speed 0
+0 gamerule max_block_modifications 2000000
+0 gamerule entity_drops false
+0 gamerule mob_drops false
+0 execute in minecraft:overworld run forceload add 448 -2112 591 -1985
+60 assert execute in minecraft:overworld run place structure minecraft:stronghold 512 64 -2048
+60 execute in minecraft:overworld run kill @e[type=!player,x=448,y=-8,z=-2112,dx=144,dy=56,dz=128]
+60 clone 485 1 -2046 516 32 -2015 ~ ~ ~ strict
+60 dump
+60 fill ~ ~ ~ ~31 ~31 ~31 minecraft:air strict
+60 clone 503 0 -2066 534 31 -2035 ~ ~ ~ strict
+60 execute in minecraft:overworld run fill 448 0 -2112 591 40 -1985 minecraft:air strict
+60 execute in minecraft:overworld run forceload remove 448 -2112 591 -1985

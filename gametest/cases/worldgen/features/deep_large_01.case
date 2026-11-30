@@ -1,0 +1,5 @@
+# Generated: sulfur_spring placed on ten layers of stone (one each in the box); every block they leave is compared.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~9 ~31 minecraft:stone
+0 assert place feature minecraft:sulfur_spring ~16 ~10 ~16

@@ -1,0 +1,13 @@
+# A guardian and an elder guardian lock their beams on a squid and hurt it once the beam charges; the elder's beam is quicker and harder.
+size 16
+ticks 160
+dump-every 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~1 ~ ~15 ~6 ~15 minecraft:water
+0 fill ~ ~1 ~8 ~15 ~6 ~8 minecraft:stone
+0 summon minecraft:guardian ~3 ~2 ~4 {PersistenceRequired:1b}
+0 summon minecraft:elder_guardian ~3 ~2 ~12 {PersistenceRequired:1b}
+0 summon minecraft:squid ~12 ~2 ~4 {NoAI:1b,Tags:["g"]}
+0 summon minecraft:squid ~12 ~2 ~12 {NoAI:1b,Tags:["e"]}
+150 assert execute unless entity @e[tag=g,nbt={Health:10.0f}]
+150 assert execute unless entity @e[tag=e,nbt={Health:10.0f}]

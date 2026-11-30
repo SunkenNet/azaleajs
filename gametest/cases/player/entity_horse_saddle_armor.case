@@ -1,0 +1,42 @@
+# A wild horse rears instead of taking a saddle, a tamed adult takes a saddle and armor and is ridden with an empty hand, a tamed foal takes a saddle (Horse.canUseSlot allows every slot) but cannot be ridden, sneaking dismounts, and shears take the armor off before the saddle.
+size 8
+ticks 16
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:horse ~4.5 ~1 ~2.5 {NoAI:1b,CustomName:"Wild"}
+0 summon minecraft:horse ~4.5 ~1 ~5.5 {NoAI:1b,Tame:1b,CustomName:"Tame"}
+0 summon minecraft:horse ~1.5 ~1 ~5.5 {NoAI:1b,Tame:1b,Age:-24000,CustomName:"Foal"}
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 give gt minecraft:saddle 2
+0 give gt minecraft:iron_horse_armor
+0 give gt minecraft:shears
+2 player gt interact @e[type=minecraft:horse,distance=..16,name=Wild,limit=1]
+3 assert execute unless items entity @e[type=minecraft:horse,distance=..16,name=Wild] saddle *
+3 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:saddle"}]
+3 player gt interact @e[type=minecraft:horse,distance=..16,name=Tame,limit=1]
+4 assert execute if items entity @e[type=minecraft:horse,distance=..16,name=Tame] saddle minecraft:saddle
+4 assert execute unless data entity gt Inventory[{Slot:0b}]
+4 player gt select 1
+4 player gt interact @e[type=minecraft:horse,distance=..16,name=Foal,limit=1]
+5 assert execute if items entity @e[type=minecraft:horse,distance=..16,name=Foal] saddle minecraft:saddle
+5 assert execute unless data entity gt Inventory[{Slot:1b}]
+5 player gt interact @e[type=minecraft:horse,distance=..16,name=Foal,limit=1]
+5 player gt select 2
+5 player gt interact @e[type=minecraft:horse,distance=..16,name=Tame,limit=1]
+6 assert execute if items entity @e[type=minecraft:horse,distance=..16,name=Tame] armor.body minecraft:iron_horse_armor
+6 assert execute unless data entity gt Inventory[{Slot:2b}]
+6 assert execute unless data entity gt RootVehicle
+6 player gt interact @e[type=minecraft:horse,distance=..16,name=Tame,limit=1]
+7 assert execute as @e[type=minecraft:horse,distance=..16,name=Tame] on passengers if entity @s[type=minecraft:player]
+7 player gt input sneak
+9 assert execute unless data entity gt RootVehicle
+9 player gt input
+11 player gt select 3
+11 player gt interact @e[type=minecraft:horse,distance=..16,name=Tame,limit=1]
+12 assert execute unless items entity @e[type=minecraft:horse,distance=..16,name=Tame] armor.body *
+12 assert execute if items entity @e[type=minecraft:horse,distance=..16,name=Tame] saddle minecraft:saddle
+12 assert execute if items entity gt weapon.mainhand minecraft:shears[damage=1]
+12 player gt interact @e[type=minecraft:horse,distance=..16,name=Tame,limit=1]
+13 assert execute unless items entity @e[type=minecraft:horse,distance=..16,name=Tame] saddle *
+13 assert execute if items entity gt weapon.mainhand minecraft:shears[damage=2]
+13 dump

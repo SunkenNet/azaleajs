@@ -1,0 +1,8 @@
+# Generated: basalt_blobs, blackstone_blobs, delta, small_basalt_columns placed on netherrack (one per 16 cell); every block they leave is compared.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~1 ~31 minecraft:netherrack
+0 assert place feature minecraft:basalt_blobs ~8 ~2 ~8
+0 assert place feature minecraft:blackstone_blobs ~24 ~2 ~8
+0 assert place feature minecraft:delta ~8 ~1 ~24
+0 assert place feature minecraft:small_basalt_columns ~24 ~2 ~24

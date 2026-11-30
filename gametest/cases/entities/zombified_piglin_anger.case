@@ -1,0 +1,15 @@
+# Hitting one zombified piglin angers it and the ones around it at the player; one 13 blocks above, beyond the 10 block vertical reach of the alert, stays calm.
+size 32
+ticks 40
+dump-every 5
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 fill ~12 ~13 ~24 ~20 ~16 ~31 minecraft:glass hollow
+0 player gt join 5.5 1 5.5
+0 summon minecraft:zombified_piglin ~6.5 ~1 ~5.5 {PersistenceRequired:1b,Tags:["hit"]}
+0 summon minecraft:zombified_piglin ~9.5 ~1 ~8.5 {PersistenceRequired:1b,Tags:["near"]}
+0 summon minecraft:zombified_piglin ~16 ~14 ~28 {PersistenceRequired:1b,Tags:["far"]}
+1 gamemode survival gt
+2 player gt attack @e[tag=hit,limit=1]
+10 assert execute if data entity @e[tag=hit,limit=1] angry_at
+10 assert execute if data entity @e[tag=near,limit=1] angry_at
+10 assert execute unless data entity @e[tag=far,limit=1] angry_at

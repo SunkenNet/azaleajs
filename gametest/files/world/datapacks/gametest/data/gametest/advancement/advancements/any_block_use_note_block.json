@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "note_block": {
+      "trigger": "minecraft:any_block_use",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_tags": {
+              "any_of": ["adv_blk"]
+            }
+          }
+        },
+        "location": {
+          "type": "minecraft:location_check",
+          "predicate": {
+            "block": {
+              "blocks": "minecraft:note_block"
+            }
+          }
+        }
+      }
+    }
+  }
+}

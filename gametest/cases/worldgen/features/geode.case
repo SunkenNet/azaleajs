@@ -1,0 +1,6 @@
+# Generated: amethyst_geode grown around a 3 cube of stone, the only solid its distribution points need; shells, budding amethyst and buds.
+size 32
+ticks 1
+0 fill ~14 ~14 ~14 ~16 ~16 ~16 minecraft:stone
+0 assert place feature minecraft:amethyst_geode ~10 ~10 ~10
+0 assert clone ~ ~ ~ ~31 ~31 ~31 ~ ~-40 ~ filtered minecraft:calcite

@@ -1,0 +1,20 @@
+# A player completes the soul sand T with the third skull: the wither appears charging for 220 ticks, and bursts when the charge ends; the floor is obsidian so the burst, whose block rays draw from the level random, leaves it whole. Once charged it is sent below the world: where it turns to aim is not stable between runs.
+size 32
+ticks 240
+dump-every 20
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:obsidian
+0 scoreboard objectives add wither_invul dummy
+0 setblock ~16 ~1 ~16 minecraft:soul_sand
+0 fill ~15 ~2 ~16 ~17 ~2 ~16 minecraft:soul_sand
+0 setblock ~15 ~3 ~16 minecraft:wither_skeleton_skull
+0 setblock ~16 ~3 ~16 minecraft:wither_skeleton_skull
+0 player gt join 18.5 1 14.5
+1 give gt minecraft:wither_skeleton_skull
+2 player gt use 17 2 16 up
+4 assert execute if block ~16 ~2 ~16 minecraft:air
+4 execute store result score i wither_invul run data get entity @e[type=wither,limit=1] Invul
+4 assert execute if score i wither_invul matches 200..220
+230 assert execute if entity @e[type=wither,nbt={Invul:0}]
+230 assert execute if block ~16 ~ ~16 minecraft:obsidian
+231 tp @e[type=minecraft:wither] ~ -300 ~
+240 scoreboard objectives remove wither_invul

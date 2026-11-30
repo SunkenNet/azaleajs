@@ -1,0 +1,21 @@
+# Eyes under water run a zombie's drowning clock: a zombie becomes a drowned and a husk a zombie; one on land loses its clock and a zombie villager never starts one.
+size 16
+ticks 60
+dump-every 5
+0 time set 14000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~1 ~1 ~1 ~14 ~4 ~14 minecraft:stone
+0 fill ~2 ~1 ~2 ~3 ~3 ~3 minecraft:water
+0 fill ~6 ~1 ~2 ~7 ~3 ~3 minecraft:water
+0 fill ~10 ~1 ~2 ~11 ~3 ~3 minecraft:water
+0 fill ~2 ~1 ~10 ~3 ~3 ~11 minecraft:air
+0 summon minecraft:zombie ~3 ~1 ~3 {PersistenceRequired:1b,DrownedConversionTime:20}
+0 summon minecraft:husk ~7 ~1 ~3 {PersistenceRequired:1b,DrownedConversionTime:20}
+0 summon minecraft:zombie_villager ~11 ~1 ~3 {PersistenceRequired:1b,InWaterTime:599}
+0 summon minecraft:zombie ~3 ~1 ~11 {PersistenceRequired:1b,DrownedConversionTime:20,Tags:["land"]}
+5 assert execute if entity @e[tag=land,nbt={DrownedConversionTime:-1}]
+40 assert execute positioned ~3 ~1 ~3 if entity @e[type=drowned,distance=..2]
+40 assert execute positioned ~7 ~1 ~3 if entity @e[type=zombie,distance=..2]
+40 assert execute unless entity @e[type=husk]
+40 assert execute if entity @e[type=zombie_villager,nbt={DrownedConversionTime:-1}]
+40 assert execute if entity @e[tag=land,type=zombie]

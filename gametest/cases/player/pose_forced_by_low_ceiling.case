@@ -1,0 +1,19 @@
+# Without the sneak key a player under a 1.5 block gap is forced to crouch (counted as sneaking, not as sneak_time) and under a 1 block gap to the 0.6 block swimming pose.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~2 ~1 minecraft:smooth_stone_slab[type=top]
+0 setblock ~1 ~2 ~4 minecraft:stone
+0 player a join 1.5 1 1.5
+0 player b join 1.5 1 4.5
+0 player c join 5.5 1 4.5
+0 scoreboard objectives add ppc_time minecraft.custom:minecraft.sneak_time
+2 assert execute as a if predicate {type:"entity_properties",entity:"this",predicate:{flags:{is_sneaking:true}}}
+2 assert execute positioned ~1 ~2.4 ~1 if entity @a[name=a,dx=0,dy=0,dz=0]
+2 assert execute positioned ~1 ~2.6 ~1 unless entity @a[name=a,dx=0,dy=0,dz=0]
+2 assert execute positioned ~1 ~1.5 ~4 if entity @a[name=b,dx=0,dy=0,dz=0]
+2 assert execute positioned ~1 ~1.7 ~4 unless entity @a[name=b,dx=0,dy=0,dz=0]
+2 assert execute as b if predicate {type:"entity_properties",entity:"this",predicate:{flags:{is_sneaking:false,is_swimming:false}}}
+2 assert execute positioned ~5 ~2.7 ~4 if entity @a[name=c,dx=0,dy=0,dz=0]
+4 assert execute unless score a ppc_time matches 1..
+8 scoreboard objectives remove ppc_time

@@ -1,0 +1,57 @@
+# data modify with every operation and source (value, from, string with substrings, compute) and data remove: results, counts and errors.
+size 8
+ticks 1
+0 data merge storage gametest:gt_dm {t:{l:[1,2,3],c:{a:1},s:"abcdef",n:5}}
+0 assert data modify storage gametest:gt_dm t.l append value 4
+0 data modify storage gametest:gt_dm t.l prepend value 0
+0 data modify storage gametest:gt_dm t.l insert 2 value 9
+0 data modify storage gametest:gt_dm t.l insert -1 value 8
+0 data modify storage gametest:gt_dm t.l insert 10 value 7
+0 data modify storage gametest:gt_dm t.l insert -10 value 7
+0 data get storage gametest:gt_dm t.l
+0 data modify storage gametest:gt_dm t.l append value "x"
+0 data modify storage gametest:gt_dm t.l append value [1]
+0 data modify storage gametest:gt_dm t.c append value 1
+0 data modify storage gametest:gt_dm t.nolist append value 1
+0 data get storage gametest:gt_dm t.l
+0 data modify storage gametest:gt_dm t.l set value [5,6]
+0 data modify storage gametest:gt_dm t.l[0] set value 50
+0 data modify storage gametest:gt_dm t.l[5] set value 50
+0 data modify storage gametest:gt_dm t.l[] set value 0
+0 data modify storage gametest:gt_dm t.l[] set value 0
+0 data modify storage gametest:gt_dm t.c merge value {b:2}
+0 data modify storage gametest:gt_dm t.c merge value {b:2}
+0 data modify storage gametest:gt_dm t.l merge value {b:2}
+0 data modify storage gametest:gt_dm t.c merge value 1
+0 data modify storage gametest:gt_dm t.fresh merge value {z:1}
+0 data modify storage gametest:gt_dm t.new.deep set value 1
+0 data modify storage gametest:gt_dm t.n set from storage gametest:gt_dm t.c.a
+0 data modify storage gametest:gt_dm t.copy set from storage gametest:gt_dm t.c
+0 data modify storage gametest:gt_dm t.n set from storage gametest:gt_dm t.nosuch
+0 data modify storage gametest:gt_dm t.l append from storage gametest:gt_dm t.l[]
+0 data modify storage gametest:gt_dm t.c merge from storage gametest:gt_dm t.new
+0 data modify storage gametest:gt_dm t.s2 set string storage gametest:gt_dm t.s
+0 data modify storage gametest:gt_dm t.s3 set string storage gametest:gt_dm t.s 2
+0 data modify storage gametest:gt_dm t.s4 set string storage gametest:gt_dm t.s 1 -1
+0 data modify storage gametest:gt_dm t.s5 set string storage gametest:gt_dm t.s -2
+0 data modify storage gametest:gt_dm t.s6 set string storage gametest:gt_dm t.s 4 2
+0 data modify storage gametest:gt_dm t.s7 set string storage gametest:gt_dm t.s 0 99
+0 data modify storage gametest:gt_dm t.s8 set string storage gametest:gt_dm t.n
+0 data modify storage gametest:gt_dm t.s9 set string storage gametest:gt_dm t.c
+0 data modify storage gametest:gt_dm t.s10 set string storage gametest:gt_dm t.s 6
+0 data modify storage gametest:gt_dm t.cnt set compute default integer {type:"minecraft:constant",value:42}
+0 data modify storage gametest:gt_dm t.cntf set compute default float {type:"minecraft:div",left:1,right:4}
+0 data modify storage gametest:gt_dm t.cnt0 set compute default integer {type:"minecraft:div",left:1,right:0}
+0 data modify storage gametest:gt_dm t.l2 set value [{a:1},{a:2}]
+0 data modify storage gametest:gt_dm t.l2[{a:1}].b set value 2
+0 data modify storage gametest:gt_dm t.l2[{a:9}].b set value 2
+0 data modify storage gametest:gt_dm t.l2[].c set value 3
+0 data get storage gametest:gt_dm t
+0 data remove storage gametest:gt_dm t.l[0]
+0 data remove storage gametest:gt_dm t.l[]
+0 data remove storage gametest:gt_dm t.nosuch
+0 data remove storage gametest:gt_dm t.c{a:2}
+0 data remove storage gametest:gt_dm t.c{a:1}
+0 data remove storage gametest:gt_dm t.l2[{a:2}]
+0 data get storage gametest:gt_dm t
+1 data remove storage gametest:gt_dm t

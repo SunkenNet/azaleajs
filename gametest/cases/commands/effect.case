@@ -1,0 +1,40 @@
+# effect give and clear: durations, amplifiers, instant effects, infinite, a weaker effect refused, immune and non-living targets, and clearing what is not there.
+size 8
+ticks 2
+0 summon minecraft:pig ~1 ~1 ~1 {NoAI:1b,NoGravity:1b,Tags:["gt_ef","gt_ef_pig"]}
+0 summon minecraft:zombie ~3 ~1 ~1 {NoAI:1b,NoGravity:1b,Tags:["gt_ef","gt_ef_zombie"],PersistenceRequired:1b}
+0 summon minecraft:armor_stand ~5 ~1 ~1 {NoGravity:1b,Tags:["gt_ef","gt_ef_stand"]}
+0 summon minecraft:marker ~6 ~1 ~1 {Tags:["gt_ef","gt_ef_marker"]}
+0 assert effect give @e[tag=gt_ef_pig] minecraft:speed
+0 effect give @e[tag=gt_ef_pig] minecraft:speed 10 1
+0 effect give @e[tag=gt_ef_pig] minecraft:speed 5 0
+0 effect give @e[tag=gt_ef_pig] minecraft:slowness 1000000 255 true
+0 effect give @e[tag=gt_ef_pig] minecraft:glowing infinite
+0 effect give @e[tag=gt_ef_pig] minecraft:glowing infinite 2 true
+0 effect give @e[tag=gt_ef_pig] minecraft:instant_damage
+0 effect give @e[tag=gt_ef_zombie] minecraft:instant_damage 1 1
+0 effect give @e[tag=gt_ef_zombie] minecraft:regeneration 5
+0 effect give @e[tag=gt_ef_zombie] minecraft:poison 5
+0 effect give @e[tag=gt_ef_stand] minecraft:speed
+0 effect give @e[tag=gt_ef_marker] minecraft:speed
+0 effect give @e[tag=gt_ef] minecraft:haste 3
+0 effect give @e[tag=gt_none] minecraft:haste 3
+0 data get entity @e[tag=gt_ef_pig,limit=1] active_effects
+0 data get entity @e[tag=gt_ef_pig,limit=1] Health
+0 data get entity @e[tag=gt_ef_zombie,limit=1] Health
+0 effect clear @e[tag=gt_ef_pig] minecraft:speed
+0 effect clear @e[tag=gt_ef_pig] minecraft:speed
+0 effect clear @e[tag=gt_ef_marker] minecraft:speed
+0 effect clear @e[tag=gt_ef_pig]
+0 effect clear @e[tag=gt_ef_pig]
+0 effect clear @e[tag=gt_ef]
+0 effect clear
+0 execute as @e[tag=gt_ef_zombie] run effect clear
+0 player gt_eff join 2 1 4
+0 effect give gt_eff minecraft:night_vision 30
+0 effect give gt_eff minecraft:saturation
+0 data get entity gt_eff active_effects
+0 effect clear gt_eff minecraft:night_vision
+1 data get entity @e[tag=gt_ef_zombie,limit=1] Health
+2 kill @e[tag=gt_ef]
+2 kill @e[type=item,distance=..20]

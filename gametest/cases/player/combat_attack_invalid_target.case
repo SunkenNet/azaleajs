@@ -1,0 +1,10 @@
+# Attacking an item entity is not a client mistake the server forgives: the attacker is disconnected, and the item stays.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:item ~3.5 ~1 ~2.5 {Item:{id:"minecraft:diamond",count:1},PickupDelay:32767s,Tags:["inv_item"]}
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+3 player gt attack @e[tag=inv_item,limit=1]
+5 assert execute unless entity @a[name=gt]
+5 assert execute if entity @e[tag=inv_item]

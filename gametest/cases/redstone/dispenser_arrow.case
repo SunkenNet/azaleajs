@@ -1,0 +1,9 @@
+# A dispenser shoots an arrow: block event, entity spawn with a seeded spread, flight.
+size 16
+ticks 30
+dump-every 3
+0 fill ~ ~ ~ ~15 ~ ~2 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:arrow",count:3}]}
+2 setblock ~1 ~2 ~1 minecraft:redstone_block
+6 assert execute if data block ~1 ~1 ~1 Items[{count:2}]
+6 assert execute if entity @e[type=minecraft:arrow]

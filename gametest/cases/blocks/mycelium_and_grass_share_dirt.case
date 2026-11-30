@@ -1,0 +1,12 @@
+# Mycelium and grass spreading from opposite corners take over a dirt floor between them, each keeping its own corner.
+size 8
+ticks 200
+dump-every 25
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:dirt
+0 setblock ~1 ~ ~1 minecraft:mycelium
+0 setblock ~6 ~ ~6 minecraft:grass_block
+1 gamerule random_tick_speed 4096
+200 assert execute if block ~1 ~ ~1 minecraft:mycelium
+200 assert execute if block ~6 ~ ~6 minecraft:grass_block
+200 assert execute unless block ~3 ~ ~4 minecraft:dirt
+200 assert execute unless block ~0 ~ ~7 minecraft:dirt

@@ -1,0 +1,15 @@
+# A crafter that uses a honey bottle shoots out the sugar and then the empty bottle left over, both as items; a crafter facing a full chest puts what fits in and drops the rest.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:crafter[orientation=east_up]{Items:[{Slot:4b,id:"minecraft:honey_bottle",count:1}]}
+0 setblock ~2 ~1 ~5 minecraft:crafter[orientation=east_up]{Items:[{Slot:0b,id:"minecraft:oak_planks",count:1},{Slot:3b,id:"minecraft:oak_planks",count:1}]}
+0 setblock ~3 ~1 ~5 minecraft:chest[facing=north]{Items:[{Slot:0b,id:"minecraft:dirt",count:64},{Slot:1b,id:"minecraft:dirt",count:64},{Slot:2b,id:"minecraft:dirt",count:64},{Slot:3b,id:"minecraft:dirt",count:64},{Slot:4b,id:"minecraft:dirt",count:64},{Slot:5b,id:"minecraft:dirt",count:64},{Slot:6b,id:"minecraft:dirt",count:64},{Slot:7b,id:"minecraft:dirt",count:64},{Slot:8b,id:"minecraft:dirt",count:64},{Slot:9b,id:"minecraft:dirt",count:64},{Slot:10b,id:"minecraft:dirt",count:64},{Slot:11b,id:"minecraft:dirt",count:64},{Slot:12b,id:"minecraft:dirt",count:64},{Slot:13b,id:"minecraft:dirt",count:64},{Slot:14b,id:"minecraft:dirt",count:64},{Slot:15b,id:"minecraft:dirt",count:64},{Slot:16b,id:"minecraft:dirt",count:64},{Slot:17b,id:"minecraft:dirt",count:64},{Slot:18b,id:"minecraft:dirt",count:64},{Slot:19b,id:"minecraft:dirt",count:64},{Slot:20b,id:"minecraft:dirt",count:64},{Slot:21b,id:"minecraft:dirt",count:64},{Slot:22b,id:"minecraft:dirt",count:64},{Slot:23b,id:"minecraft:dirt",count:64},{Slot:24b,id:"minecraft:dirt",count:64},{Slot:25b,id:"minecraft:dirt",count:64},{Slot:26b,id:"minecraft:stick",count:62}]}
+2 setblock ~2 ~2 ~2 minecraft:redstone_block
+2 setblock ~2 ~2 ~5 minecraft:redstone_block
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:sugar",count:3}}]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:glass_bottle"}}]
+6 assert execute unless data block ~2 ~1 ~2 Items[0]
+6 assert execute if data block ~3 ~1 ~5 Items[{Slot:26b,id:"minecraft:stick",count:64}]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:stick",count:2}}]
+6 dump

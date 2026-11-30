@@ -1,0 +1,15 @@
+# An ominous item spawner drops its item when its time is up and fires an arrow item as a projectile; an eye of ender with no target hangs for 80 ticks and shatters.
+size 8
+ticks 100
+dump-every 5
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:ominous_item_spawner ~1.5 ~4 ~1.5 {item:{id:"minecraft:emerald",count:1},spawn_item_after_ticks:20L}
+0 summon minecraft:ominous_item_spawner ~5.5 ~4 ~1.5 {item:{id:"minecraft:arrow",count:1},spawn_item_after_ticks:20L}
+0 summon minecraft:eye_of_ender ~3.5 ~4 ~5.5 {Item:{id:"minecraft:ender_eye",count:1}}
+10 assert execute unless entity @e[type=item]
+30 assert execute unless entity @e[type=ominous_item_spawner]
+30 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:emerald"}}]
+30 assert execute if entity @e[type=arrow]
+70 assert execute if entity @e[type=eye_of_ender]
+90 assert execute unless entity @e[type=eye_of_ender]
+90 assert execute unless entity @e[type=item,nbt={Item:{id:"minecraft:ender_eye"}}]

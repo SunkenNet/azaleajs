@@ -1,0 +1,18 @@
+# Lightning charges a creeper, flint and steel lights it for one point of durability, and it goes off.
+size 16
+ticks 60
+dump-every 2
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player gt join 6.5 1 8.5
+0 summon minecraft:creeper ~8.5 ~1 ~8.5 {NoAI:1b,Invulnerable:1b}
+1 gamemode survival gt
+1 give gt minecraft:flint_and_steel
+2 summon minecraft:lightning_bolt ~8.5 ~1 ~8.5
+5 assert execute if entity @e[type=creeper,nbt={powered:1b,ignited:0b}]
+6 data merge entity @e[type=creeper,limit=1] {Invulnerable:0b}
+7 fill ~ ~1 ~ ~15 ~1 ~15 minecraft:air replace minecraft:fire
+8 player gt interact @e[type=creeper,limit=1]
+9 assert execute if entity @e[type=creeper,nbt={ignited:1b}]
+9 assert execute if items entity gt weapon.mainhand minecraft:flint_and_steel[minecraft:damage=1]
+10 gamemode creative gt
+50 assert execute unless entity @e[type=creeper]

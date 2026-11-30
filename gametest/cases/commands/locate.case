@@ -1,0 +1,19 @@
+# locate biome, poi and structure where a flat world can answer: found with its distance, a tag, and not found. The composter and bell are not equidistant from the tag query: a tie is broken in an order vanilla does not keep.
+size 8
+ticks 2
+0 locate biome minecraft:plains
+0 locate biome #minecraft:is_overworld
+0 locate biome minecraft:desert
+0 locate biome #minecraft:is_nether
+0 locate structure minecraft:stronghold
+0 locate structure #minecraft:on_treasure_maps
+0 setblock ~2 ~1 ~3 minecraft:bell
+0 setblock ~6 ~1 ~0 minecraft:composter
+1 assert locate poi minecraft:meeting
+1 locate poi minecraft:farmer
+1 locate poi #minecraft:acquirable_job_site
+1 locate poi minecraft:nether_portal
+1 execute positioned ~6 ~1 ~6 run locate poi #minecraft:village
+1 setblock ~2 ~1 ~3 minecraft:air
+1 setblock ~6 ~1 ~0 minecraft:air
+2 locate poi minecraft:meeting

@@ -1,0 +1,39 @@
+# Block tables that read the block: copy_components from a shulker box (name and contents), a named chest and a patterned banner, copy_state of a beehive's honey level under silk touch only, the decorated pot's dynamic sherds when cracked (one item per decorated side, none for an empty side) against the pot itself, and candles counted from the state.
+size 8
+ticks 2
+seed 14
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~1 ~ ~6 ~1 ~ minecraft:barrel
+0 scoreboard objectives add loot_bed dummy
+1 setblock ~4 ~1 ~4 minecraft:shulker_box{CustomName:"Box",Items:[{Slot:0b,id:"minecraft:diamond",count:3}]}
+1 assert loot insert ~ ~1 ~ mine ~4 ~1 ~4
+1 setblock ~4 ~1 ~4 minecraft:chest{CustomName:"Named chest"}
+1 loot insert ~1 ~1 ~ mine ~4 ~1 ~4
+1 setblock ~4 ~1 ~4 minecraft:red_banner{patterns:[{pattern:"minecraft:stripe_top",color:"blue"}]}
+1 loot insert ~2 ~1 ~ mine ~4 ~1 ~4
+1 setblock ~4 ~1 ~4 minecraft:beehive[honey_level=5]
+1 loot insert ~3 ~1 ~ mine ~4 ~1 ~4 minecraft:diamond_axe[enchantments={"minecraft:silk_touch":1}]
+1 loot insert ~4 ~1 ~ mine ~4 ~1 ~4 minecraft:diamond_axe
+1 setblock ~4 ~1 ~4 minecraft:decorated_pot[cracked=true]{sherds:{back:"minecraft:angler_pottery_sherd",left:"minecraft:brick",front:"minecraft:heart_pottery_sherd"}}
+1 loot insert ~5 ~1 ~ mine ~4 ~1 ~4
+1 setblock ~4 ~1 ~4 minecraft:decorated_pot[cracked=false]
+1 loot insert ~6 ~1 ~ mine ~4 ~1 ~4
+1 setblock ~4 ~1 ~4 minecraft:candle[candles=3]
+1 loot insert ~6 ~1 ~ mine ~4 ~1 ~4
+1 setblock ~4 ~1 ~4 minecraft:air
+1 assert execute if items block ~ ~1 ~ container.0 minecraft:shulker_box[custom_name="Box"]
+1 assert execute if data block ~ ~1 ~ Items[0].components."minecraft:container"[{slot:0,item:{id:"minecraft:diamond",count:3}}]
+1 assert execute if items block ~1 ~1 ~ container.0 minecraft:chest[custom_name="Named chest"]
+1 assert execute if items block ~2 ~1 ~ container.0 minecraft:red_banner[banner_patterns=[{pattern:"minecraft:stripe_top",color:"blue"}]]
+1 assert execute if items block ~3 ~1 ~ container.0 minecraft:beehive[block_state={honey_level:"5"}]
+1 assert execute if items block ~4 ~1 ~ container.0 minecraft:beehive
+1 assert execute unless data block ~4 ~1 ~ Items[0].components."minecraft:block_state"
+1 assert execute if items block ~5 ~1 ~ container.* minecraft:angler_pottery_sherd[count=1]
+1 assert execute if items block ~5 ~1 ~ container.* minecraft:brick[count=1]
+1 assert execute if items block ~5 ~1 ~ container.* minecraft:heart_pottery_sherd[count=1]
+1 execute store result score #pot loot_bed if items block ~5 ~1 ~ container.* *
+1 assert execute if score #pot loot_bed matches 3
+1 assert execute unless items block ~5 ~1 ~ container.* minecraft:decorated_pot
+1 assert execute if items block ~6 ~1 ~ container.* minecraft:decorated_pot[count=1]
+1 assert execute if items block ~6 ~1 ~ container.* minecraft:candle[count=3]
+1 scoreboard objectives remove loot_bed

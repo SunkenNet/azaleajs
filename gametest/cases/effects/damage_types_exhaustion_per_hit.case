@@ -1,0 +1,165 @@
+# Each damage type costs the player its exhaustion (0.1 for the hits and burns, 0 for magic, falls, drowning, starving and the like) whenever health is actually lost: all 51 in one tick, each 1 more than the last so the hurt cooldown lets exactly 1 through.
+size 8
+ticks 6
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 scoreboard objectives add dx_v dummy
+0 player dx join 3.5 1 3.5
+1 gamemode survival dx
+1 attribute dx minecraft:max_health base set 100
+1 effect give dx minecraft:instant_health 1 5
+3 assert execute if data entity dx {Health:100.0f,foodExhaustionLevel:0.0f}
+3 damage dx 1 minecraft:arrow
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 99..101
+3 damage dx 2 minecraft:bad_respawn_point
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 199..201
+3 damage dx 3 minecraft:cactus
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 299..301
+3 damage dx 4 minecraft:campfire
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 399..401
+3 damage dx 5 minecraft:cramming
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 399..401
+3 damage dx 6 minecraft:dragon_breath
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 399..401
+3 damage dx 7 minecraft:drown
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 399..401
+3 damage dx 8 minecraft:dry_out
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 499..501
+3 damage dx 9 minecraft:ender_pearl
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 499..501
+3 damage dx 10 minecraft:explosion
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 599..601
+3 damage dx 11 minecraft:fall
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 599..601
+3 damage dx 12 minecraft:falling_anvil
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 699..701
+3 damage dx 13 minecraft:falling_block
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 799..801
+3 damage dx 14 minecraft:falling_stalactite
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 899..901
+3 damage dx 15 minecraft:fireball
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 999..1001
+3 damage dx 16 minecraft:fireworks
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1099..1101
+3 damage dx 17 minecraft:fly_into_wall
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1099..1101
+3 damage dx 18 minecraft:freeze
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1099..1101
+3 damage dx 19 minecraft:generic
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1099..1101
+3 damage dx 20 minecraft:generic_kill
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1099..1101
+3 damage dx 21 minecraft:hot_floor
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1199..1201
+3 damage dx 22 minecraft:in_fire
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1299..1301
+3 damage dx 23 minecraft:in_wall
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1299..1301
+3 damage dx 24 minecraft:indirect_magic
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1299..1301
+3 damage dx 25 minecraft:lava
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1399..1401
+3 damage dx 26 minecraft:lightning_bolt
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1499..1501
+3 damage dx 27 minecraft:mace_smash
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1599..1601
+3 damage dx 28 minecraft:magic
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1599..1601
+3 damage dx 29 minecraft:mob_attack
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1699..1701
+3 damage dx 30 minecraft:mob_attack_no_aggro
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1799..1801
+3 damage dx 31 minecraft:mob_projectile
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1899..1901
+3 damage dx 32 minecraft:on_fire
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1899..1901
+3 damage dx 33 minecraft:out_of_world
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1899..1901
+3 damage dx 34 minecraft:outside_border
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1899..1901
+3 damage dx 35 minecraft:player_attack
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 1999..2001
+3 damage dx 36 minecraft:player_explosion
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 2099..2101
+3 damage dx 37 minecraft:sonic_boom
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 2099..2101
+3 damage dx 38 minecraft:spear
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 2199..2201
+3 damage dx 39 minecraft:spit
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 2299..2301
+3 damage dx 40 minecraft:stalagmite
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 2299..2301
+3 damage dx 41 minecraft:starve
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 2299..2301
+3 damage dx 42 minecraft:sting
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 2399..2401
+3 damage dx 43 minecraft:sulfur_cube_hot
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 2499..2501
+3 damage dx 44 minecraft:sweet_berry_bush
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 2599..2601
+3 damage dx 45 minecraft:thorns
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 2699..2701
+3 damage dx 46 minecraft:thrown
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 2799..2801
+3 damage dx 47 minecraft:trident
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 2899..2901
+3 damage dx 48 minecraft:unattributed_fireball
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 2999..3001
+3 damage dx 49 minecraft:wind_charge
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 3099..3101
+3 damage dx 50 minecraft:wither
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 3099..3101
+3 damage dx 51 minecraft:wither_skull
+3 execute store result score #e dx_v run data get entity dx foodExhaustionLevel 1000
+3 assert execute if score #e dx_v matches 3199..3201
+3 assert execute if data entity dx {Health:49.0f}
+6 scoreboard objectives remove dx_v

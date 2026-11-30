@@ -1,0 +1,22 @@
+# A wooden door opened by hand stays open when power arrives, can be closed by hand while powered, and closes when power leaves only if it is open; both halves move together.
+size 8
+ticks 16
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:oak_door[half=lower,facing=south,hinge=left]
+0 setblock ~3 ~2 ~3 minecraft:oak_door[half=upper,facing=south,hinge=left]
+0 player gt join 3.5 1 5.5 180 0
+2 player gt use 3 1 3 south
+2 assert execute if block ~3 ~1 ~3 minecraft:oak_door[open=true,powered=false]
+2 assert execute if block ~3 ~2 ~3 minecraft:oak_door[open=true]
+4 setblock ~2 ~1 ~3 minecraft:redstone_block
+4 assert execute if block ~3 ~1 ~3 minecraft:oak_door[open=true,powered=true]
+6 player gt use 3 1 3 south
+6 assert execute if block ~3 ~1 ~3 minecraft:oak_door[open=false,powered=true]
+6 assert execute if block ~3 ~2 ~3 minecraft:oak_door[open=false]
+8 setblock ~2 ~1 ~3 minecraft:air
+8 assert execute if block ~3 ~1 ~3 minecraft:oak_door[open=false,powered=false]
+10 setblock ~2 ~2 ~3 minecraft:redstone_block
+10 assert execute if block ~3 ~1 ~3 minecraft:oak_door[open=true,powered=true]
+10 assert execute if block ~3 ~2 ~3 minecraft:oak_door[open=true,powered=true]
+12 setblock ~2 ~2 ~3 minecraft:air
+12 assert execute if block ~3 ~1 ~3 minecraft:oak_door[open=false,powered=false]

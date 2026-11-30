@@ -1,0 +1,25 @@
+# A boat with a player driver stands still on the server whatever the paddles say and takes no mob aboard, an empty boat picks up a touching pig, sneak-using a boat does not board, and sneaking dismounts.
+size 8
+ticks 24
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 1.0
+0 player nb join 5.5 1 1.0
+0 scoreboard objectives add pbt_cm minecraft.custom:minecraft.boat_one_cm
+1 summon minecraft:oak_boat ~2.5 ~1 ~2.5 {Tags:["b1"],Rotation:[0f,0f]}
+1 summon minecraft:oak_boat ~5.5 ~1 ~2.5 {Tags:["b2"],Rotation:[0f,0f]}
+2 player gt interact @e[type=minecraft:oak_boat,tag=b1,limit=1]
+2 player nb interactsneak @e[type=minecraft:oak_boat,tag=b2,limit=1]
+3 assert execute as gt on vehicle if entity @s[tag=b1]
+3 assert execute as nb unless predicate {type:"entity_properties",entity:"this",predicate:{vehicle:{}}}
+3 summon minecraft:pig ~3.6 ~1 ~2.5 {NoAI:1b,Tags:["p1"],Rotation:[0f,0f]}
+3 summon minecraft:pig ~6.6 ~1 ~2.5 {NoAI:1b,Tags:["p2"],Rotation:[0f,0f]}
+5 assert execute if data entity @e[type=minecraft:oak_boat,tag=b2,limit=1] Passengers[{Tags:["p2"]}]
+5 assert execute as @e[type=minecraft:pig,tag=p1] unless predicate {type:"entity_properties",entity:"this",predicate:{vehicle:{}}}
+5 player gt paddle 1 1
+5 player gt input forward
+15 assert execute positioned ~2.5 ~1 ~2.5 if entity @e[type=minecraft:oak_boat,tag=b1,distance=..0.0001]
+15 assert execute unless score gt pbt_cm matches 1..
+15 player gt input sneak
+17 assert execute as gt unless predicate {type:"entity_properties",entity:"this",predicate:{vehicle:{}}}
+17 data get entity gt Pos
+24 scoreboard objectives remove pbt_cm

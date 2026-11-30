@@ -1,0 +1,52 @@
+# gamerule for each kind of rule: booleans and integers, query results, the unchanged error, min and max limits, and the namespaced form.
+size 8
+ticks 1
+0 gamerule keep_inventory
+0 assert gamerule keep_inventory true
+0 gamerule keep_inventory true
+0 gamerule keep_inventory
+0 gamerule keep_inventory false
+0 gamerule minecraft:keep_inventory
+0 gamerule minecraft:keep_inventory true
+0 gamerule minecraft:keep_inventory false
+0 gamerule max_entity_cramming
+0 gamerule max_entity_cramming 0
+0 gamerule max_entity_cramming -1
+0 gamerule max_entity_cramming 24
+0 gamerule max_snow_accumulation_height 8
+0 gamerule max_snow_accumulation_height 9
+0 gamerule max_snow_accumulation_height 1
+0 gamerule fire_spread_radius_around_player
+0 gamerule fire_spread_radius_around_player -1
+0 gamerule fire_spread_radius_around_player -2
+0 gamerule fire_spread_radius_around_player 128
+0 gamerule max_block_modifications 0
+0 gamerule max_block_modifications 4
+0 fill ~ ~1 ~ ~1 ~1 ~2 minecraft:stone
+0 fill ~ ~1 ~ ~1 ~1 ~1 minecraft:stone
+0 gamerule max_block_modifications 32768
+0 gamerule players_sleeping_percentage 101
+0 gamerule players_sleeping_percentage 100
+0 gamerule max_minecart_speed
+0 gamerule respawn_radius
+0 gamerule players_nether_portal_default_delay
+0 gamerule players_nether_portal_creative_delay
+0 gamerule allow_entering_nether_using_portals
+0 gamerule block_explosion_drop_decay
+0 gamerule mob_explosion_drop_decay
+0 gamerule tnt_explosion_drop_decay
+0 gamerule command_block_output
+0 gamerule elytra_movement_check
+0 gamerule ender_pearls_vanish_on_death
+0 gamerule global_sound_events
+0 gamerule locator_bar
+0 gamerule log_admin_commands
+0 gamerule player_movement_check
+0 gamerule reduced_debug_info
+0 gamerule spawn_monsters
+0 gamerule spectators_generate_chunks
+0 gamerule spawn_mobs
+0 gamerule doDaylightCycle
+0 gamerule keepInventory true
+0 gamerule nosuch:keep_inventory
+0 gamerule keep_inventory true extra

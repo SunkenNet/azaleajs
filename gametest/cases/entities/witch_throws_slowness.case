@@ -1,0 +1,10 @@
+# A witch whose target is eight or more blocks off and not yet slowed throws slowness first.
+size 32
+ticks 160
+dump-every 20
+0 time set 14000
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 player gt join 16.5 1 23.5
+0 summon minecraft:witch ~16 ~1 ~10 {PersistenceRequired:1b}
+1 gamemode survival gt
+150 assert execute if data entity gt active_effects[{id:"minecraft:slowness"}]

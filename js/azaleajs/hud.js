@@ -1,0 +1,210 @@
+// What a player's HUD shows, as plain text, for the mc_hud tool: the sidebar, the tab list, the last title, subtitle
+// and action bar, and the boss bars. The engine hands over scoreboards, titles, the action bar, teams and boss bars as
+// events, already as plain text.
+
+import { textOf } from 'azaleajs:text';
+
+const SIDEBAR_SLOT = 'sidebar';
+const SIDEBAR_LINES = 15;
+const HIDDEN_HOLDER_PREFIX = '#';
+
+export class Hud {
+  constructor() {
+    this.objectives = new Map();
+    this.displaySlots = new Map();
+    this.title = null;
+    this.subtitle = null;
+    this.actionBar = null;
+    this.header = '';
+    this.footer = '';
+  }
+
+  // Called as soon as the client exists: a server sends its scoreboard while the player is still joining.
+  attach(client) {
+    client.on('setObjective', (data) => this.onObjective(data));
+    client.on('setDisplayObjective', (data) => this.displaySlots.set(data.slot, data.name));
+    client.on('setScore', (data) => this.onScore(data));
+    client.on('resetScore', (data) => this.onResetScore(data));
+    client.on('setTitleText', (data) => {
+      this.title = seenNow(data.text);
+    });
+    client.on('setSubtitleText', (data) => {
+      this.subtitle = seenNow(data.text);
+    });
+    client.on('setActionBarText', (data) => {
+      this.actionBar = seenNow(data.text);
+    });
+    client.on('chat', (packet) => {
+      if (packet.overlay) {
+        this.actionBar = seenNow(packet.message);
+      }
+    });
+    client.on('tabList', (data) => {
+      this.header = data.header;
+      this.footer = data.footer;
+    });
+  }
+
+  // A chat component (a string, a component object or tagged NBT) as plain text.
+  text(value) {
+    return textOf(value);
+  }
+
+  onObjective(data) {
+    if (data.op === 'remove') {
+      this.objectives.delete(data.name);
+      return;
+    }
+    let objective = this.objectives.get(data.name);
+    if (objective === undefined) {
+      objective = { scores: new Map() };
+      this.objectives.set(data.name, objective);
+    }
+    objective.title = data.title;
+    objective.numberFormat = numberFormat(data.numberFormat);
+  }
+
+  onScore(data) {
+    const objective = this.objectives.get(data.objective);
+    if (objective === undefined) {
+      return;
+    }
+    objective.scores.set(data.owner, {
+      holder: data.owner,
+      value: data.value,
+      display: data.display ?? null,
+      numberFormat: numberFormat(data.numberFormat),
+    });
+  }
+
+  // Without an objective name the holder's scores go from every objective.
+  onResetScore(data) {
+    if (data.objective) {
+      const objective = this.objectives.get(data.objective);
+      if (objective !== undefined) {
+        objective.scores.delete(data.owner);
+      }
+      return;
+    }
+    for (const objective of this.objectives.values()) {
+      objective.scores.delete(data.owner);
+    }
+  }
+
+  view(client) {
+    return {
+      sidebar: this.sidebar(client),
+      tabList: { header: this.header, footer: this.footer, players: tabListPlayers(client) },
+      title: this.title,
+      subtitle: this.subtitle,
+      actionBar: this.actionBar,
+      bossBars: bossBars(client),
+    };
+  }
+
+  // The sidebar as the client draws it: the title, then at most 15 lines from the highest score down (equal scores by
+  // holder name), holders starting with # left out.
+  sidebar(client) {
+    const name = this.displaySlots.get(SIDEBAR_SLOT);
+    const objective = this.objectives.get(name);
+    if (objective === undefined) {
+      return null;
+    }
+    const scores = [];
+    for (const score of objective.scores.values()) {
+      if (!score.holder.startsWith(HIDDEN_HOLDER_PREFIX)) {
+        scores.push(score);
+      }
+    }
+    scores.sort(highestScoreFirst);
+    const lines = [];
+    for (let index = 0; index < Math.min(scores.length, SIDEBAR_LINES); index++) {
+      const score = scores[index];
+      lines.push({ text: lineText(client, score), score: shownNumber(score, objective) });
+    }
+    return { objective: name, title: objective.title, lines };
+  }
+}
+
+function seenNow(text) {
+  return { text, time: new Date().toISOString() };
+}
+
+// What a number format shows instead of the score: null for the score itself, '' for blank, the text for fixed.
+function numberFormat(format) {
+  if (!format) {
+    return null;
+  }
+  if (format.type === 'blank') {
+    return '';
+  }
+  if (format.type === 'fixed') {
+    return format.text;
+  }
+  return null;
+}
+
+function highestScoreFirst(left, right) {
+  if (left.value !== right.value) {
+    return right.value - left.value;
+  }
+  return compareIgnoringCase(left.holder, right.holder);
+}
+
+function lineText(client, score) {
+  if (score.display !== null) {
+    return score.display;
+  }
+  return decoratedName(client, score.holder);
+}
+
+// The name with its team's prefix and suffix, as the client draws it.
+function decoratedName(client, name) {
+  for (const team of client.teams.values()) {
+    if (team.members.has(name)) {
+      return (team.prefix ?? '') + name + (team.suffix ?? '');
+    }
+  }
+  return name;
+}
+
+function shownNumber(score, objective) {
+  if (score.numberFormat !== null) {
+    return score.numberFormat;
+  }
+  if (objective.numberFormat !== null) {
+    return objective.numberFormat;
+  }
+  return String(score.value);
+}
+
+function tabListPlayers(client) {
+  const players = [];
+  for (const [username, info] of client.tabList()) {
+    const shown = info.displayName && info.displayName !== username ? info.displayName : decoratedName(client, username);
+    players.push({ name: username, shown });
+  }
+  players.sort((left, right) => compareIgnoringCase(left.name, right.name));
+  return players;
+}
+
+function compareIgnoringCase(left, right) {
+  const leftLower = left.toLowerCase();
+  const rightLower = right.toLowerCase();
+  if (leftLower < rightLower) {
+    return -1;
+  }
+  if (leftLower > rightLower) {
+    return 1;
+  }
+  return 0;
+}
+
+// progress runs from 0 to 1.
+function bossBars(client) {
+  const bars = [];
+  for (const bar of client.bossBars.values()) {
+    bars.push({ title: String(bar.title ?? ''), progress: bar.progress, colour: bar.color });
+  }
+  return bars;
+}

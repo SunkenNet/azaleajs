@@ -1,0 +1,14 @@
+# A pig in a wither rose gets wither until the world turns peaceful; a pig standing on magma is burned.
+size 8
+ticks 150
+dump-every 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:grass_block
+0 setblock ~2 ~1 ~2 minecraft:wither_rose
+0 setblock ~5 ~ ~5 minecraft:magma_block
+1 summon minecraft:pig ~2.5 ~1 ~2.5 {NoAI:1b}
+1 summon minecraft:pig ~5.5 ~1 ~5.5 {NoAI:1b,OnGround:1b}
+20 assert execute positioned ~2 ~1 ~2 if entity @e[type=pig,dx=0,dy=0,dz=0,nbt={active_effects:[{id:"minecraft:wither"}]}]
+40 assert execute positioned ~5 ~1 ~5 if entity @e[type=pig,dx=0,dy=0,dz=0,nbt=!{Health:10.0f}]
+50 difficulty peaceful
+150 assert execute positioned ~2 ~1 ~2 unless entity @e[type=pig,dx=0,dy=0,dz=0,nbt={active_effects:[{id:"minecraft:wither"}]}]
+150 difficulty normal

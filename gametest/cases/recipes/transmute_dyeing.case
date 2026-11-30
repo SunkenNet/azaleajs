@@ -1,0 +1,42 @@
+# Shulker box and bundle dyeing from a crafter: one dye turns the item into that colour and keeps its contents and name, an undyed one takes any colour; the colour it already has, a second dye or a second box craft nothing.
+size 8
+ticks 9
+# red box with contents to white
+0 setblock ~0 ~0 ~0 minecraft:barrel
+0 setblock ~0 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:red_shulker_box",count:1,components:{"minecraft:container":[{slot:0,item:{id:"minecraft:diamond",count:3}}],"minecraft:custom_name":"Box"}},{Slot:1b,id:"minecraft:white_dye",count:1}]}
+# undyed box to blue
+0 setblock ~2 ~0 ~0 minecraft:barrel
+0 setblock ~2 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:4b,id:"minecraft:shulker_box",count:1},{Slot:8b,id:"minecraft:blue_dye",count:1}]}
+# red box, red dye
+0 setblock ~4 ~0 ~0 minecraft:barrel
+0 setblock ~4 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:red_shulker_box",count:1},{Slot:1b,id:"minecraft:red_dye",count:1}]}
+# red box, two white dyes
+0 setblock ~6 ~0 ~0 minecraft:barrel
+0 setblock ~6 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:red_shulker_box",count:1},{Slot:1b,id:"minecraft:white_dye",count:1},{Slot:2b,id:"minecraft:white_dye",count:1}]}
+# two boxes
+0 setblock ~0 ~0 ~2 minecraft:barrel
+0 setblock ~0 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:red_shulker_box",count:1},{Slot:1b,id:"minecraft:shulker_box",count:1},{Slot:2b,id:"minecraft:white_dye",count:1}]}
+# bundle with contents to red
+0 setblock ~2 ~0 ~2 minecraft:barrel
+0 setblock ~2 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}]}},{Slot:1b,id:"minecraft:red_dye",count:1}]}
+# red bundle to blue
+0 setblock ~4 ~0 ~2 minecraft:barrel
+0 setblock ~4 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:red_bundle",count:1},{Slot:1b,id:"minecraft:blue_dye",count:1}]}
+# red bundle, red dye
+0 setblock ~6 ~0 ~2 minecraft:barrel
+0 setblock ~6 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:red_bundle",count:1},{Slot:1b,id:"minecraft:red_dye",count:1}]}
+1 fill ~0 ~2 ~0 ~7 ~2 ~7 minecraft:redstone_block
+7 assert execute if data block ~0 ~0 ~0 Items[{Slot:0b,id:"minecraft:white_shulker_box",count:1,components:{"minecraft:container":[{slot:0,item:{id:"minecraft:diamond",count:3}}]}}]
+7 assert execute if items block ~0 ~0 ~0 container.0 minecraft:white_shulker_box[custom_name="Box"]
+7 assert execute unless data block ~0 ~1 ~0 Items[0]
+7 assert execute if items block ~2 ~0 ~0 container.0 minecraft:blue_shulker_box[count=1]
+7 assert execute unless items block ~4 ~0 ~0 container.* *
+7 assert execute if data block ~4 ~1 ~0 Items[{Slot:0b,count:1}]
+7 assert execute unless items block ~6 ~0 ~0 container.* *
+7 assert execute if data block ~6 ~1 ~0 Items[{Slot:0b,count:1}]
+7 assert execute unless items block ~0 ~0 ~2 container.* *
+7 assert execute if data block ~0 ~1 ~2 Items[{Slot:0b,count:1}]
+7 assert execute if data block ~2 ~0 ~2 Items[{Slot:0b,id:"minecraft:red_bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}]}}]
+7 assert execute if items block ~4 ~0 ~2 container.0 minecraft:blue_bundle[count=1]
+7 assert execute unless items block ~6 ~0 ~2 container.* *
+7 assert execute if data block ~6 ~1 ~2 Items[{Slot:0b,count:1}]

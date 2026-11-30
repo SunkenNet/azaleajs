@@ -1,0 +1,27 @@
+# Dust climbs a block and steps down the far side, losing one per dust; a conductor over the lower dust cuts the climb, glass does not.
+size 8
+ticks 14
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~2 minecraft:stone
+0 setblock ~3 ~1 ~1 minecraft:stone
+0 fill ~4 ~1 ~1 ~4 ~2 ~1 minecraft:stone
+0 setblock ~5 ~1 ~1 minecraft:stone
+0 setblock ~2 ~1 ~1 minecraft:redstone_wire
+0 setblock ~3 ~2 ~1 minecraft:redstone_wire
+0 setblock ~4 ~3 ~1 minecraft:redstone_wire
+0 setblock ~5 ~2 ~1 minecraft:redstone_wire
+0 setblock ~6 ~1 ~1 minecraft:redstone_wire
+2 setblock ~1 ~1 ~1 minecraft:redstone_block
+3 assert execute if block ~2 ~1 ~1 minecraft:redstone_wire[east=up,power=15]
+3 assert execute if block ~3 ~2 ~1 minecraft:redstone_wire[east=up,power=14]
+3 assert execute if block ~4 ~3 ~1 minecraft:redstone_wire[power=13]
+3 assert execute if block ~5 ~2 ~1 minecraft:redstone_wire[west=up,power=12]
+3 assert execute if block ~6 ~1 ~1 minecraft:redstone_wire[west=up,power=11]
+4 setblock ~2 ~2 ~1 minecraft:glass
+5 assert execute if block ~3 ~2 ~1 minecraft:redstone_wire[power=14]
+6 setblock ~2 ~2 ~1 minecraft:stone
+7 assert execute if block ~3 ~2 ~1 minecraft:redstone_wire[power=0]
+7 assert execute if block ~6 ~1 ~1 minecraft:redstone_wire[power=0]
+7 assert execute unless block ~2 ~1 ~1 minecraft:redstone_wire[east=up]
+9 setblock ~2 ~2 ~1 minecraft:air
+10 assert execute if block ~6 ~1 ~1 minecraft:redstone_wire[power=11]

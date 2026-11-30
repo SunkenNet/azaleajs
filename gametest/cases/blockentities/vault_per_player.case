@@ -1,0 +1,25 @@
+# A vault opens once per player for its key: the key is taken, a repeat by the same player and a wrong key are refused and kept, another player still gets a turn.
+size 8
+ticks 112
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:vault{config:{loot_table:"gametest:blockentities/vault_reward",key_item:{id:"minecraft:trial_key",count:1}}}
+0 player a join 2.5 1 1.5 0 0
+0 player b join 4.5 1 1.5 0 0
+1 gamemode survival a
+1 gamemode survival b
+1 item replace entity a hotbar.0 with minecraft:trial_key 2
+1 item replace entity b hotbar.0 with minecraft:ominous_trial_key
+1 item replace entity b hotbar.1 with minecraft:trial_key
+30 assert execute if block ~3 ~1 ~3 minecraft:vault[vault_state=active]
+31 player a use 3 1 3 north
+32 assert execute if data entity a Inventory[{Slot:0b,id:"minecraft:trial_key",count:1}]
+32 assert execute unless block ~3 ~1 ~3 minecraft:vault[vault_state=active]
+100 assert execute if block ~3 ~1 ~3 minecraft:vault[vault_state=active]
+101 player a use 3 1 3 north
+102 assert execute if data entity a Inventory[{Slot:0b,id:"minecraft:trial_key",count:1}]
+102 player b use 3 1 3 north
+103 assert execute if items entity b hotbar.0 minecraft:ominous_trial_key
+104 player b select 1
+105 player b use 3 1 3 north
+106 assert execute unless items entity b container.* minecraft:trial_key
+106 assert execute if data block ~3 ~1 ~3 server_data.rewarded_players[1]

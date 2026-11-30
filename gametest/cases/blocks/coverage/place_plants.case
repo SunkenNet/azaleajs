@@ -1,0 +1,93 @@
+# Plants placed by a player check their ground and water: bamboo on bamboo, dripstone pointing up, down and merging, a second big dripleaf turning the first into stem, cocoa on jungle wood, propagules, petals stacking, turtle eggs stacking, seagrass and kelp under water.
+size 16
+ticks 44
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~5 ~ ~5 minecraft:dirt
+0 setblock ~5 ~1 ~5 minecraft:bamboo
+0 setblock ~6 ~ ~5 minecraft:clay
+0 setblock ~11 ~1 ~5 minecraft:jungle_log
+0 setblock ~7 ~ ~5 minecraft:grass_block
+0 setblock ~9 ~ ~5 minecraft:grass_block
+0 setblock ~5 ~4 ~7 minecraft:stone
+0 setblock ~11 ~3 ~7 minecraft:netherrack
+0 setblock ~11 ~3 ~9 minecraft:mangrove_leaves
+0 fill ~4 ~ ~11 ~6 ~ ~13 minecraft:sand
+0 fill ~3 ~1 ~10 ~7 ~3 ~14 minecraft:glass
+0 fill ~4 ~1 ~11 ~6 ~3 ~13 minecraft:water
+0 setblock ~10 ~ ~11 minecraft:end_stone
+0 setblock ~11 ~ ~11 minecraft:moss_block
+0 setblock ~12 ~ ~9 minecraft:farmland
+0 setblock ~12 ~1 ~11 minecraft:stone
+0 setblock ~9 ~4 ~7 minecraft:stone
+0 setblock ~6 ~ ~9 minecraft:grass_block
+0 setblock ~9 ~ ~9 minecraft:grass_block
+0 setblock ~7 ~ ~7 minecraft:grass_block
+0 setblock ~6 ~ ~12 minecraft:clay
+0 player gt join 8.5 1 8.5 0 20
+1 item replace entity gt weapon.mainhand with minecraft:bamboo
+1 player gt use 5 1 5 up
+2 player gt use 5 2 5 up
+3 item replace entity gt weapon.mainhand with minecraft:big_dripleaf
+3 player gt use 6 0 5 up
+4 player gt use 6 1 5 up
+5 item replace entity gt weapon.mainhand with minecraft:cocoa_beans
+5 player gt use 11 1 5 west
+6 item replace entity gt weapon.mainhand with minecraft:tall_grass
+6 player gt use 7 0 5 up
+7 item replace entity gt weapon.mainhand with minecraft:sunflower
+7 player gt use 9 0 5 up
+8 item replace entity gt weapon.mainhand with minecraft:pointed_dripstone
+8 player gt use 5 0 7 up
+9 player gt use 5 1 7 up
+10 player gt use 5 4 7 down
+11 item replace entity gt weapon.mainhand with minecraft:weeping_vines
+11 player gt use 11 3 7 down
+12 player gt use 11 2 7 down
+13 item replace entity gt weapon.mainhand with minecraft:weeping_vines
+13 player gt use 11 2 7 down
+14 item replace entity gt weapon.mainhand with minecraft:mangrove_propagule
+14 player gt use 11 3 9 down
+14 player gt use 7 0 7 up
+14 item replace entity gt weapon.mainhand with minecraft:pink_petals
+14 player gt use 6 0 9 up
+15 player gt use 6 1 9 up
+16 player gt use 6 1 9 up
+17 item replace entity gt weapon.mainhand with minecraft:leaf_litter
+17 player gt use 7 0 9 up
+18 player gt use 7 1 9 up
+19 item replace entity gt weapon.mainhand with minecraft:wildflowers
+19 player gt use 9 0 9 up
+20 item replace entity gt weapon.mainhand with minecraft:turtle_egg
+20 player gt use 10 0 9 up
+21 player gt use 10 1 9 up
+22 item replace entity gt weapon.mainhand with minecraft:seagrass
+22 player gt use 5 0 11 up
+23 item replace entity gt weapon.mainhand with minecraft:kelp
+23 player gt use 5 0 12 up
+24 player gt use 5 1 12 up
+25 item replace entity gt weapon.mainhand with minecraft:small_dripleaf
+25 player gt use 6 0 12 up
+26 item replace entity gt weapon.mainhand with minecraft:chorus_plant
+26 player gt use 10 0 11 up
+27 item replace entity gt weapon.mainhand with minecraft:pale_moss_carpet
+27 player gt use 11 0 11 up
+28 player gt use 11 1 11 up
+29 item replace entity gt weapon.mainhand with minecraft:pitcher_pod
+29 player gt use 12 0 9 up
+30 item replace entity gt weapon.mainhand with minecraft:shelf_mushroom
+30 player gt use 12 1 11 north
+31 item replace entity gt weapon.mainhand with minecraft:hanging_roots
+31 player gt use 9 4 7 down
+32 item replace entity gt weapon.mainhand with minecraft:twisting_vines
+32 player gt use 8 0 6 up
+33 item replace entity gt weapon.mainhand with minecraft:mangrove_roots
+33 player gt use 4 1 11 up
+34 item replace entity gt weapon.mainhand with minecraft:sea_pickle
+34 player gt use 6 0 11 up
+36 assert execute if block ~5 ~2 ~5 minecraft:bamboo
+36 assert execute if block ~6 ~1 ~5 minecraft:big_dripleaf_stem
+36 assert execute if block ~10 ~1 ~5 minecraft:cocoa
+36 assert execute if block ~10 ~1 ~9 minecraft:turtle_egg[eggs=2]
+36 assert execute if block ~5 ~2 ~12 minecraft:kelp
+36 dump

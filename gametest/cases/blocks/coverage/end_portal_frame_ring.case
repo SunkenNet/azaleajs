@@ -1,0 +1,27 @@
+# Eyes of ender in end portal frames: a lone frame takes an eye and nothing more, the last eye in a ring of twelve facing inward opens the portal in the middle.
+size 16
+ticks 8
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~6 ~1 ~5 minecraft:end_portal_frame[facing=south,eye=true]
+0 setblock ~6 ~1 ~9 minecraft:end_portal_frame[facing=north,eye=true]
+0 setblock ~7 ~1 ~5 minecraft:end_portal_frame[facing=south,eye=true]
+0 setblock ~7 ~1 ~9 minecraft:end_portal_frame[facing=north,eye=true]
+0 setblock ~8 ~1 ~5 minecraft:end_portal_frame[facing=south,eye=true]
+0 setblock ~8 ~1 ~9 minecraft:end_portal_frame[facing=north,eye=true]
+0 setblock ~5 ~1 ~6 minecraft:end_portal_frame[facing=east,eye=true]
+0 setblock ~9 ~1 ~6 minecraft:end_portal_frame[facing=west,eye=true]
+0 setblock ~5 ~1 ~7 minecraft:end_portal_frame[facing=east,eye=true]
+0 setblock ~9 ~1 ~7 minecraft:end_portal_frame[facing=west,eye=true]
+0 setblock ~5 ~1 ~8 minecraft:end_portal_frame[facing=east,eye=true]
+0 setblock ~9 ~1 ~8 minecraft:end_portal_frame[facing=west,eye=false]
+0 setblock ~11 ~1 ~12 minecraft:end_portal_frame[facing=north,eye=false]
+0 player gt join 11.5 1 9.5 90 30
+1 item replace entity gt weapon.mainhand with minecraft:ender_eye
+1 player gt use 11 1 12 up
+2 assert execute if block ~11 ~1 ~12 minecraft:end_portal_frame[eye=true]
+2 assert execute if block ~7 ~1 ~7 minecraft:air
+3 player gt use 9 1 8 up
+4 assert execute if block ~7 ~1 ~7 minecraft:end_portal
+4 assert execute if block ~6 ~1 ~6 minecraft:end_portal
+5 fill ~6 ~1 ~6 ~8 ~1 ~8 minecraft:air

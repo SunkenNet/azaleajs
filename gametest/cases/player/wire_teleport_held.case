@@ -1,0 +1,40 @@
+# A teleport the client does not confirm: moves are refused while it waits (the player stays where the teleport put it), an old id is ignored, the right id confirms whatever coordinates come with it (the move from the target to them is then checked as a move), a second confirmation of the same id is a kick, and a use on a block while one is pending is refused (with the build height message).
+size 16
+ticks 40
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player held hold teleport
+0 player old hold teleport
+0 player twice hold teleport
+0 player other hold teleport
+0 player held join 1.5 1 1.5
+0 player old join 3.5 1 1.5
+0 player twice join 5.5 1 1.5
+0 player other join 7.5 1 1.5
+1 item replace entity held hotbar.0 with minecraft:oak_planks 4
+2 player held accept
+2 player old accept
+2 player twice accept
+2 player other accept
+3 tp held ~1.5 ~1 ~8.5
+3 tp old ~3.5 ~1 ~8.5
+3 tp twice ~5.5 ~1 ~8.5
+3 tp other ~7.5 ~1 ~8.5
+4 player held move 1.5 1 2.5
+4 player held use 1 0 10 up
+4 player old accept old
+4 player twice accept
+4 player other accept pending 7.5 1 10.5
+5 assert execute if block ~1 ~1 ~10 minecraft:air
+5 player twice accept pending
+6 assert execute unless entity @a[name=twice]
+6 data get entity held Pos
+6 data get entity old Pos
+6 data get entity other Pos
+6 player old move 3.5 1 7.5
+7 data get entity old Pos
+30 data get entity held Pos
+30 player held unhold teleport
+31 player held move 1.5 1 6.5
+31 player held use 1 0 10 up
+32 data get entity held Pos
+32 assert execute if block ~1 ~1 ~10 minecraft:oak_planks

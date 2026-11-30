@@ -1,0 +1,14 @@
+# A Loyalty trident comes back after hitting and lands in the thrower's first free slot with the throw's durability spent.
+size 8
+ticks 90
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 1.5 0 0
+0 summon minecraft:iron_golem ~2.5 ~1 ~5.5 {NoAI:1b,Tags:["target"]}
+1 gamemode survival gt
+1 give gt minecraft:trident[enchantments={"minecraft:loyalty":3}]
+3 player gt useitem
+15 player gt release
+16 assert execute unless data entity gt Inventory[{Slot:0b}]
+30 assert execute if entity @e[tag=target,nbt={Health:92.0f}]
+85 assert execute if items entity gt container.0 minecraft:trident[damage=1]
+85 assert execute unless entity @e[type=trident,dx=7,dy=7,dz=7]

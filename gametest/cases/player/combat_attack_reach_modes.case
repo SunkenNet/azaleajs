@@ -1,0 +1,19 @@
+# The server accepts a hit up to 6 blocks from the eyes in survival (3 reach + 3 slack) and 8 in creative; a spectator's attack is ignored.
+size 16
+ticks 30
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:pig ~8.8 ~1 ~2.5 {NoAI:1b,Tags:["rm_in"]}
+0 summon minecraft:pig ~7.8 ~1 ~6.5 {NoAI:1b,Tags:["rm_out"]}
+0 summon minecraft:pig ~4.5 ~1 ~4.5 {NoAI:1b,Tags:["rm_spec"]}
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+6 player gt attack @e[tag=rm_in,limit=1]
+6 player gt attack @e[tag=rm_out,limit=1]
+7 assert execute if data entity @e[tag=rm_in,limit=1] {Health:9.0f}
+7 assert execute if data entity @e[tag=rm_out,limit=1] {Health:10.0f}
+8 gamemode creative gt
+15 player gt attack @e[tag=rm_out,limit=1]
+16 assert execute if data entity @e[tag=rm_out,limit=1] {Health:9.0f}
+16 gamemode spectator gt
+25 player gt attack @e[tag=rm_spec,limit=1]
+26 assert execute if data entity @e[tag=rm_spec,limit=1] {Health:10.0f}

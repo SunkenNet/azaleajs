@@ -1,0 +1,21 @@
+# Effect edges: poison never takes the last heart, wither does; instant health hurts the undead, a zombie_horse too, and instant damage heals them.
+size 16
+ticks 120
+dump-every 10
+0 time set 14000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:pig ~3.5 ~1 ~3.5 {NoAI:1b,Tags:["poison"]}
+0 summon minecraft:pig ~7.5 ~1 ~3.5 {NoAI:1b,Tags:["wither"]}
+0 summon minecraft:zombie ~3.5 ~1 ~10.5 {NoAI:1b,PersistenceRequired:1b,Tags:["heal"]}
+0 summon minecraft:zombie_horse ~12.5 ~1 ~4.5 {NoAI:1b,Tags:["horse"]}
+0 summon minecraft:zombie ~9.5 ~1 ~10.5 {NoAI:1b,PersistenceRequired:1b,Tags:["harm"],Health:10f}
+1 effect give @e[tag=poison] minecraft:poison 30 4
+1 effect give @e[tag=wither] minecraft:wither 30 4
+1 effect give @e[tag=heal] minecraft:instant_health 1 0
+1 effect give @e[tag=harm] minecraft:instant_damage 1 0
+1 effect give @e[tag=horse] minecraft:instant_health 1 0
+2 assert execute if entity @e[tag=horse,nbt={Health:19.0f}]
+2 assert execute if entity @e[tag=heal,nbt={Health:14.0f}]
+2 assert execute if entity @e[tag=harm,nbt={Health:14.0f}]
+110 assert execute if entity @e[tag=poison,nbt={Health:1.0f}]
+110 assert execute unless entity @e[tag=wither]

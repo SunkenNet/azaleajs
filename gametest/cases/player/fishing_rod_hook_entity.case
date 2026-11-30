@@ -1,0 +1,18 @@
+# A bobber that hooks a mob pulls it toward the player when reeled in, at a cost of 5 durability.
+size 8
+ticks 25
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 1.5 0 0
+0 summon minecraft:iron_golem ~2.5 ~1 ~4.5 {NoAI:1b,Tags:["hooked"]}
+0 scoreboard objectives add fish_mz dummy
+1 gamemode survival gt
+1 give gt minecraft:fishing_rod
+3 player gt useitem
+15 assert execute if entity @e[type=fishing_bobber,dx=7,dy=7,dz=7]
+15 data get entity @e[tag=hooked,limit=1] Motion
+16 player gt useitem
+17 assert execute if items entity gt container.0 minecraft:fishing_rod[damage=5]
+17 execute store result score #z fish_mz run data get entity @e[tag=hooked,limit=1] Motion[2] 1000
+17 assert execute if score #z fish_mz matches ..-1
+17 data get entity @e[tag=hooked,limit=1] Motion
+25 scoreboard objectives remove fish_mz

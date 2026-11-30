@@ -1,0 +1,34 @@
+# loot into every target: give, spawn, insert into a container, replace on blocks and entities with a count, and the slot and container errors.
+size 8
+ticks 1
+0 player gt_lt join 2 1 2
+0 player gt_lu join 2 1 4
+0 setblock ~4 ~1 ~4 minecraft:chest
+0 setblock ~5 ~1 ~5 minecraft:stone
+0 summon minecraft:armor_stand ~6 ~1 ~6 {NoGravity:1b,Tags:["gt_lt"]}
+0 assert loot give @a loot gametest:commands/fixed
+0 loot spawn ~3 ~1 ~1 loot gametest:commands/fixed
+0 execute if entity @e[type=item,distance=..6]
+0 loot insert ~4 ~1 ~4 loot gametest:commands/fixed
+0 loot insert ~4 ~1 ~4 loot gametest:commands/fixed
+0 loot insert ~5 ~1 ~5 loot gametest:commands/fixed
+0 data get block ~4 ~1 ~4 Items
+0 loot replace block ~4 ~1 ~4 container.10 loot gametest:commands/fixed
+0 loot replace block ~4 ~1 ~4 container.20 1 loot gametest:commands/fixed
+0 loot replace block ~4 ~1 ~4 container.0 5 loot gametest:commands/fixed
+0 loot replace block ~4 ~1 ~4 container.26 3 loot gametest:commands/fixed
+0 loot replace block ~4 ~1 ~4 container.27 loot gametest:commands/fixed
+0 loot replace block ~4 ~1 ~4 container.* loot gametest:commands/fixed
+0 loot replace block ~5 ~1 ~5 container.0 loot gametest:commands/fixed
+0 data get block ~4 ~1 ~4 Items
+0 loot replace entity gt_lt hotbar.0 loot gametest:commands/fixed
+0 loot replace entity gt_lt hotbar.3 0 loot gametest:commands/fixed
+0 loot replace entity gt_lt armor.head loot gametest:commands/fixed
+0 loot replace entity @e[tag=gt_lt] weapon.mainhand 2 loot gametest:commands/fixed
+0 loot replace entity @a hotbar.8 loot gametest:commands/empty
+0 data get entity gt_lt Inventory
+0 data get entity @e[tag=gt_lt,limit=1] equipment
+0 loot spawn ~3 ~1 ~1 loot gametest:commands/empty
+0 loot give @a[tag=gt_none] loot gametest:commands/fixed
+0 kill @e[tag=gt_lt]
+0 kill @e[type=item,distance=..16]

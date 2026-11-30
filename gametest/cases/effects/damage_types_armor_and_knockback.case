@@ -1,0 +1,312 @@
+# Every damage type on a pig with 20 armor, hit for 4 from one block west: the #bypasses_armor types take all 4, the rest 1.12 (armor 18 of 25 after the 4/2 toughness cut); the #no_knockback types leave it still, the rest push it 0.4 east. A NoAI pig is never on the ground, so no lift.
+size 16
+ticks 2
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 scoreboard objectives add dk_v dummy
+0 summon minecraft:pig ~1.5 ~1 ~1.5 {NoAI:1b,Tags:["dk_arrow"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~3.5 ~1 ~1.5 {NoAI:1b,Tags:["dk_bad_respawn_point"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~5.5 ~1 ~1.5 {NoAI:1b,Tags:["dk_cactus"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~7.5 ~1 ~1.5 {NoAI:1b,Tags:["dk_campfire"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~9.5 ~1 ~1.5 {NoAI:1b,Tags:["dk_cramming"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~11.5 ~1 ~1.5 {NoAI:1b,Tags:["dk_dragon_breath"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~13.5 ~1 ~1.5 {NoAI:1b,Tags:["dk_drown"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~1.5 ~1 ~3.5 {NoAI:1b,Tags:["dk_dry_out"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~3.5 ~1 ~3.5 {NoAI:1b,Tags:["dk_ender_pearl"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~5.5 ~1 ~3.5 {NoAI:1b,Tags:["dk_explosion"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~7.5 ~1 ~3.5 {NoAI:1b,Tags:["dk_fall"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~9.5 ~1 ~3.5 {NoAI:1b,Tags:["dk_falling_anvil"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~11.5 ~1 ~3.5 {NoAI:1b,Tags:["dk_falling_block"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~13.5 ~1 ~3.5 {NoAI:1b,Tags:["dk_falling_stalactite"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~1.5 ~1 ~5.5 {NoAI:1b,Tags:["dk_fireball"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~3.5 ~1 ~5.5 {NoAI:1b,Tags:["dk_fireworks"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~5.5 ~1 ~5.5 {NoAI:1b,Tags:["dk_fly_into_wall"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~7.5 ~1 ~5.5 {NoAI:1b,Tags:["dk_freeze"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~9.5 ~1 ~5.5 {NoAI:1b,Tags:["dk_generic"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~11.5 ~1 ~5.5 {NoAI:1b,Tags:["dk_generic_kill"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~13.5 ~1 ~5.5 {NoAI:1b,Tags:["dk_hot_floor"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~1.5 ~1 ~7.5 {NoAI:1b,Tags:["dk_in_fire"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~3.5 ~1 ~7.5 {NoAI:1b,Tags:["dk_in_wall"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~5.5 ~1 ~7.5 {NoAI:1b,Tags:["dk_indirect_magic"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~7.5 ~1 ~7.5 {NoAI:1b,Tags:["dk_lava"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~9.5 ~1 ~7.5 {NoAI:1b,Tags:["dk_lightning_bolt"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~11.5 ~1 ~7.5 {NoAI:1b,Tags:["dk_mace_smash"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~13.5 ~1 ~7.5 {NoAI:1b,Tags:["dk_magic"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~1.5 ~1 ~9.5 {NoAI:1b,Tags:["dk_mob_attack"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~3.5 ~1 ~9.5 {NoAI:1b,Tags:["dk_mob_attack_no_aggro"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~5.5 ~1 ~9.5 {NoAI:1b,Tags:["dk_mob_projectile"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~7.5 ~1 ~9.5 {NoAI:1b,Tags:["dk_on_fire"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~9.5 ~1 ~9.5 {NoAI:1b,Tags:["dk_out_of_world"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~11.5 ~1 ~9.5 {NoAI:1b,Tags:["dk_outside_border"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~13.5 ~1 ~9.5 {NoAI:1b,Tags:["dk_player_attack"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~1.5 ~1 ~11.5 {NoAI:1b,Tags:["dk_player_explosion"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~3.5 ~1 ~11.5 {NoAI:1b,Tags:["dk_sonic_boom"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~5.5 ~1 ~11.5 {NoAI:1b,Tags:["dk_spear"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~7.5 ~1 ~11.5 {NoAI:1b,Tags:["dk_spit"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~9.5 ~1 ~11.5 {NoAI:1b,Tags:["dk_stalagmite"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~11.5 ~1 ~11.5 {NoAI:1b,Tags:["dk_starve"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~13.5 ~1 ~11.5 {NoAI:1b,Tags:["dk_sting"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~1.5 ~1 ~13.5 {NoAI:1b,Tags:["dk_sulfur_cube_hot"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~3.5 ~1 ~13.5 {NoAI:1b,Tags:["dk_sweet_berry_bush"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~5.5 ~1 ~13.5 {NoAI:1b,Tags:["dk_thorns"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~7.5 ~1 ~13.5 {NoAI:1b,Tags:["dk_thrown"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~9.5 ~1 ~13.5 {NoAI:1b,Tags:["dk_trident"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~11.5 ~1 ~13.5 {NoAI:1b,Tags:["dk_unattributed_fireball"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~13.5 ~1 ~13.5 {NoAI:1b,Tags:["dk_wind_charge"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~1.5 ~1 ~15.5 {NoAI:1b,Tags:["dk_wither"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:pig ~3.5 ~1 ~15.5 {NoAI:1b,Tags:["dk_wither_skull"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+1 damage @e[tag=dk_arrow,limit=1] 4 minecraft:arrow at ~0.5 ~1 ~1.5
+1 damage @e[tag=dk_bad_respawn_point,limit=1] 4 minecraft:bad_respawn_point at ~2.5 ~1 ~1.5
+1 damage @e[tag=dk_cactus,limit=1] 4 minecraft:cactus at ~4.5 ~1 ~1.5
+1 damage @e[tag=dk_campfire,limit=1] 4 minecraft:campfire at ~6.5 ~1 ~1.5
+1 damage @e[tag=dk_cramming,limit=1] 4 minecraft:cramming at ~8.5 ~1 ~1.5
+1 damage @e[tag=dk_dragon_breath,limit=1] 4 minecraft:dragon_breath at ~10.5 ~1 ~1.5
+1 damage @e[tag=dk_drown,limit=1] 4 minecraft:drown at ~12.5 ~1 ~1.5
+1 damage @e[tag=dk_dry_out,limit=1] 4 minecraft:dry_out at ~0.5 ~1 ~3.5
+1 damage @e[tag=dk_ender_pearl,limit=1] 4 minecraft:ender_pearl at ~2.5 ~1 ~3.5
+1 damage @e[tag=dk_explosion,limit=1] 4 minecraft:explosion at ~4.5 ~1 ~3.5
+1 damage @e[tag=dk_fall,limit=1] 4 minecraft:fall at ~6.5 ~1 ~3.5
+1 damage @e[tag=dk_falling_anvil,limit=1] 4 minecraft:falling_anvil at ~8.5 ~1 ~3.5
+1 damage @e[tag=dk_falling_block,limit=1] 4 minecraft:falling_block at ~10.5 ~1 ~3.5
+1 damage @e[tag=dk_falling_stalactite,limit=1] 4 minecraft:falling_stalactite at ~12.5 ~1 ~3.5
+1 damage @e[tag=dk_fireball,limit=1] 4 minecraft:fireball at ~0.5 ~1 ~5.5
+1 damage @e[tag=dk_fireworks,limit=1] 4 minecraft:fireworks at ~2.5 ~1 ~5.5
+1 damage @e[tag=dk_fly_into_wall,limit=1] 4 minecraft:fly_into_wall at ~4.5 ~1 ~5.5
+1 damage @e[tag=dk_freeze,limit=1] 4 minecraft:freeze at ~6.5 ~1 ~5.5
+1 damage @e[tag=dk_generic,limit=1] 4 minecraft:generic at ~8.5 ~1 ~5.5
+1 damage @e[tag=dk_generic_kill,limit=1] 4 minecraft:generic_kill at ~10.5 ~1 ~5.5
+1 damage @e[tag=dk_hot_floor,limit=1] 4 minecraft:hot_floor at ~12.5 ~1 ~5.5
+1 damage @e[tag=dk_in_fire,limit=1] 4 minecraft:in_fire at ~0.5 ~1 ~7.5
+1 damage @e[tag=dk_in_wall,limit=1] 4 minecraft:in_wall at ~2.5 ~1 ~7.5
+1 damage @e[tag=dk_indirect_magic,limit=1] 4 minecraft:indirect_magic at ~4.5 ~1 ~7.5
+1 damage @e[tag=dk_lava,limit=1] 4 minecraft:lava at ~6.5 ~1 ~7.5
+1 damage @e[tag=dk_lightning_bolt,limit=1] 4 minecraft:lightning_bolt at ~8.5 ~1 ~7.5
+1 damage @e[tag=dk_mace_smash,limit=1] 4 minecraft:mace_smash at ~10.5 ~1 ~7.5
+1 damage @e[tag=dk_magic,limit=1] 4 minecraft:magic at ~12.5 ~1 ~7.5
+1 damage @e[tag=dk_mob_attack,limit=1] 4 minecraft:mob_attack at ~0.5 ~1 ~9.5
+1 damage @e[tag=dk_mob_attack_no_aggro,limit=1] 4 minecraft:mob_attack_no_aggro at ~2.5 ~1 ~9.5
+1 damage @e[tag=dk_mob_projectile,limit=1] 4 minecraft:mob_projectile at ~4.5 ~1 ~9.5
+1 damage @e[tag=dk_on_fire,limit=1] 4 minecraft:on_fire at ~6.5 ~1 ~9.5
+1 damage @e[tag=dk_out_of_world,limit=1] 4 minecraft:out_of_world at ~8.5 ~1 ~9.5
+1 damage @e[tag=dk_outside_border,limit=1] 4 minecraft:outside_border at ~10.5 ~1 ~9.5
+1 damage @e[tag=dk_player_attack,limit=1] 4 minecraft:player_attack at ~12.5 ~1 ~9.5
+1 damage @e[tag=dk_player_explosion,limit=1] 4 minecraft:player_explosion at ~0.5 ~1 ~11.5
+1 damage @e[tag=dk_sonic_boom,limit=1] 4 minecraft:sonic_boom at ~2.5 ~1 ~11.5
+1 damage @e[tag=dk_spear,limit=1] 4 minecraft:spear at ~4.5 ~1 ~11.5
+1 damage @e[tag=dk_spit,limit=1] 4 minecraft:spit at ~6.5 ~1 ~11.5
+1 damage @e[tag=dk_stalagmite,limit=1] 4 minecraft:stalagmite at ~8.5 ~1 ~11.5
+1 damage @e[tag=dk_starve,limit=1] 4 minecraft:starve at ~10.5 ~1 ~11.5
+1 damage @e[tag=dk_sting,limit=1] 4 minecraft:sting at ~12.5 ~1 ~11.5
+1 damage @e[tag=dk_sulfur_cube_hot,limit=1] 4 minecraft:sulfur_cube_hot at ~0.5 ~1 ~13.5
+1 damage @e[tag=dk_sweet_berry_bush,limit=1] 4 minecraft:sweet_berry_bush at ~2.5 ~1 ~13.5
+1 damage @e[tag=dk_thorns,limit=1] 4 minecraft:thorns at ~4.5 ~1 ~13.5
+1 damage @e[tag=dk_thrown,limit=1] 4 minecraft:thrown at ~6.5 ~1 ~13.5
+1 damage @e[tag=dk_trident,limit=1] 4 minecraft:trident at ~8.5 ~1 ~13.5
+1 damage @e[tag=dk_unattributed_fireball,limit=1] 4 minecraft:unattributed_fireball at ~10.5 ~1 ~13.5
+1 damage @e[tag=dk_wind_charge,limit=1] 4 minecraft:wind_charge at ~12.5 ~1 ~13.5
+1 damage @e[tag=dk_wither,limit=1] 4 minecraft:wither at ~0.5 ~1 ~15.5
+1 damage @e[tag=dk_wither_skull,limit=1] 4 minecraft:wither_skull at ~2.5 ~1 ~15.5
+1 execute store result score #h dk_v run data get entity @e[tag=dk_arrow,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_arrow,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_bad_respawn_point,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_bad_respawn_point,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_cactus,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_cactus,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_campfire,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_campfire,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_cramming,limit=1] Health 100
+1 assert execute if score #h dk_v matches 600
+1 execute store result score #m dk_v run data get entity @e[tag=dk_cramming,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_dragon_breath,limit=1] Health 100
+1 assert execute if score #h dk_v matches 600
+1 execute store result score #m dk_v run data get entity @e[tag=dk_dragon_breath,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_drown,limit=1] Health 100
+1 assert execute if score #h dk_v matches 600
+1 execute store result score #m dk_v run data get entity @e[tag=dk_drown,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_dry_out,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_dry_out,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_ender_pearl,limit=1] Health 100
+1 assert execute if score #h dk_v matches 600
+1 execute store result score #m dk_v run data get entity @e[tag=dk_ender_pearl,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_explosion,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_explosion,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_fall,limit=1] Health 100
+1 assert execute if score #h dk_v matches 600
+1 execute store result score #m dk_v run data get entity @e[tag=dk_fall,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_falling_anvil,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_falling_anvil,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_falling_block,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_falling_block,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_falling_stalactite,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_falling_stalactite,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_fireball,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_fireball,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_fireworks,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_fireworks,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_fly_into_wall,limit=1] Health 100
+1 assert execute if score #h dk_v matches 600
+1 execute store result score #m dk_v run data get entity @e[tag=dk_fly_into_wall,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_freeze,limit=1] Health 100
+1 assert execute if score #h dk_v matches 600
+1 execute store result score #m dk_v run data get entity @e[tag=dk_freeze,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_generic,limit=1] Health 100
+1 assert execute if score #h dk_v matches 600
+1 execute store result score #m dk_v run data get entity @e[tag=dk_generic,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_generic_kill,limit=1] Health 100
+1 assert execute if score #h dk_v matches 600
+1 execute store result score #m dk_v run data get entity @e[tag=dk_generic_kill,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_hot_floor,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_hot_floor,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_in_fire,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_in_fire,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_in_wall,limit=1] Health 100
+1 assert execute if score #h dk_v matches 600
+1 execute store result score #m dk_v run data get entity @e[tag=dk_in_wall,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_indirect_magic,limit=1] Health 100
+1 assert execute if score #h dk_v matches 600
+1 execute store result score #m dk_v run data get entity @e[tag=dk_indirect_magic,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_lava,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_lava,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_lightning_bolt,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_lightning_bolt,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_mace_smash,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_mace_smash,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_magic,limit=1] Health 100
+1 assert execute if score #h dk_v matches 600
+1 execute store result score #m dk_v run data get entity @e[tag=dk_magic,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_mob_attack,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_mob_attack,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_mob_attack_no_aggro,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_mob_attack_no_aggro,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_mob_projectile,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_mob_projectile,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_on_fire,limit=1] Health 100
+1 assert execute if score #h dk_v matches 600
+1 execute store result score #m dk_v run data get entity @e[tag=dk_on_fire,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_out_of_world,limit=1] Health 100
+1 assert execute if score #h dk_v matches 600
+1 execute store result score #m dk_v run data get entity @e[tag=dk_out_of_world,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_outside_border,limit=1] Health 100
+1 assert execute if score #h dk_v matches 600
+1 execute store result score #m dk_v run data get entity @e[tag=dk_outside_border,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_player_attack,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_player_attack,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_player_explosion,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_player_explosion,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_sonic_boom,limit=1] Health 100
+1 assert execute if score #h dk_v matches 600
+1 execute store result score #m dk_v run data get entity @e[tag=dk_sonic_boom,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_spear,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_spear,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_spit,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_spit,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_stalagmite,limit=1] Health 100
+1 assert execute if score #h dk_v matches 600
+1 execute store result score #m dk_v run data get entity @e[tag=dk_stalagmite,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_starve,limit=1] Health 100
+1 assert execute if score #h dk_v matches 600
+1 execute store result score #m dk_v run data get entity @e[tag=dk_starve,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_sting,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_sting,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_sulfur_cube_hot,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_sulfur_cube_hot,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_sweet_berry_bush,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_sweet_berry_bush,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_thorns,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_thorns,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_thrown,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_thrown,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_trident,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_trident,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_unattributed_fireball,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_unattributed_fireball,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_wind_charge,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_wind_charge,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+1 execute store result score #h dk_v run data get entity @e[tag=dk_wither,limit=1] Health 100
+1 assert execute if score #h dk_v matches 600
+1 execute store result score #m dk_v run data get entity @e[tag=dk_wither,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 0
+1 execute store result score #h dk_v run data get entity @e[tag=dk_wither_skull,limit=1] Health 100
+1 assert execute if score #h dk_v matches 887..888
+1 execute store result score #m dk_v run data get entity @e[tag=dk_wither_skull,limit=1] Motion[0] 1000
+1 assert execute if score #m dk_v matches 400
+2 scoreboard objectives remove dk_v

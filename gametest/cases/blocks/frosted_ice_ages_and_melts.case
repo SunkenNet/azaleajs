@@ -1,0 +1,20 @@
+# Frosted ice in daylight ages 0 to 3 on its own ticks and melts; in a square each block has two frosted neighbours, removing one by command melts nothing, but when one melts the rest go with it; in the dark it never ages.
+size 8
+ticks 500
+dump-every 25
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~5 ~1 ~1 ~7 ~3 ~3 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:frosted_ice
+0 fill ~1 ~1 ~5 ~2 ~1 ~6 minecraft:frosted_ice
+1 setblock ~6 ~2 ~2 minecraft:frosted_ice
+2 assert execute if block ~1 ~1 ~5 minecraft:frosted_ice
+10 setblock ~1 ~1 ~5 minecraft:air
+12 assert execute if block ~2 ~1 ~5 minecraft:frosted_ice
+12 assert execute if block ~1 ~1 ~6 minecraft:frosted_ice
+55 assert execute if block ~2 ~1 ~2 minecraft:frosted_ice[age=0]
+125 assert execute unless block ~2 ~1 ~2 minecraft:frosted_ice[age=0]
+490 assert execute if block ~2 ~1 ~2 minecraft:water
+490 assert execute if block ~2 ~1 ~5 minecraft:water
+490 assert execute if block ~1 ~1 ~6 minecraft:water
+490 assert execute if block ~2 ~1 ~6 minecraft:water
+490 assert execute if block ~6 ~2 ~2 minecraft:frosted_ice[age=0]

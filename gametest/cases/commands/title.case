@@ -1,0 +1,18 @@
+# title: title, subtitle and actionbar, times in each unit, clear and reset, many players and none.
+size 8
+ticks 1
+0 player gt_tia join 2 1 2
+0 player gt_tib join 4 1 4
+0 assert title gt_tia title {text:"Big"}
+0 title gt_tia subtitle "small"
+0 title gt_tia actionbar {text:"bar",color:"gold"}
+0 title @a title {selector:"@s"}
+0 title gt_tia times 10 70 20
+0 title gt_tia times 1s 2s 0.5s
+0 title @a times 0 0 0
+0 title gt_tia clear
+0 title @a reset
+0 title @a[tag=gt_none] clear
+0 title gt_tia nosuch
+0 title gt_tia title
+0 title @e title "x"

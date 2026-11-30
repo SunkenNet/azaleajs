@@ -1,0 +1,36 @@
+# A crafting table menu gives back cursor and grid on close, when its block is removed (a click in that tick is ignored), and when the player is moved out of reach plus 4: 8.4 blocks keeps it, 8.6 closes it.
+size 16
+ticks 14
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:crafting_table
+0 player gt join 2.5 1 1.5
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:oak_planks 4
+1 item replace entity gt hotbar.1 with minecraft:stick 8
+2 player gt use 1 1 1 up
+3 player gt click 37 0 pickup
+3 player gt click 1 1 pickup
+3 assert execute if items entity gt player.cursor minecraft:oak_planks[count=3]
+4 player gt close
+4 assert execute if items entity gt hotbar.0 minecraft:oak_planks[count=4]
+4 assert execute unless items entity gt player.cursor *
+5 player gt use 1 1 1 up
+6 player gt click 37 0 pickup
+6 player gt click 5 0 pickup
+6 setblock ~1 ~1 ~1 minecraft:air
+6 player gt click 38 0 pickup
+6 assert execute unless items entity gt player.cursor *
+6 assert execute if items entity gt hotbar.1 minecraft:stick[count=8]
+7 assert execute if items entity gt hotbar.0 minecraft:oak_planks[count=4]
+8 setblock ~1 ~1 ~1 minecraft:crafting_table
+9 player gt use 1 1 1 up
+10 player gt click 37 0 pickup
+10 player gt click 1 0 pickup
+10 tp gt ~10.4 ~1 ~1.5
+11 player gt click 1 0 pickup
+11 assert execute if items entity gt player.cursor minecraft:oak_planks[count=4]
+11 player gt click 1 0 pickup
+11 tp gt ~10.6 ~1 ~1.5
+12 assert execute if items entity gt hotbar.0 minecraft:oak_planks[count=4]
+12 assert execute unless items entity gt player.cursor *
+13 data get entity gt Inventory

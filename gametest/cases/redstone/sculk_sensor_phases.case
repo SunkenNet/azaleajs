@@ -1,0 +1,24 @@
+# A sculk sensor 3 blocks from a note block activates 3 ticks after it plays, with power 10, stays active 30 ticks and cools down 10; notes played while it is active or cooling are not heard.
+size 8
+ticks 70
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:note_block
+0 setblock ~5 ~1 ~2 minecraft:sculk_sensor
+0 setblock ~6 ~1 ~2 minecraft:redstone_wire
+2 setblock ~1 ~1 ~2 minecraft:redstone_block
+4 assert execute if block ~5 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=inactive]
+5 assert execute if block ~5 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=active,power=10]
+5 assert execute if block ~6 ~1 ~2 minecraft:redstone_wire[power=10]
+6 setblock ~1 ~1 ~2 minecraft:air
+8 setblock ~1 ~1 ~2 minecraft:redstone_block
+34 assert execute if block ~5 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=active]
+35 assert execute if block ~5 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=cooldown,power=0]
+35 assert execute if block ~6 ~1 ~2 minecraft:redstone_wire[power=0]
+38 setblock ~1 ~1 ~2 minecraft:air
+40 setblock ~1 ~1 ~2 minecraft:redstone_block
+44 assert execute if block ~5 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=cooldown]
+45 assert execute if block ~5 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=inactive]
+50 assert execute if block ~5 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=inactive]
+50 setblock ~1 ~1 ~2 minecraft:air
+52 setblock ~1 ~1 ~2 minecraft:redstone_block
+55 assert execute if block ~5 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=active]

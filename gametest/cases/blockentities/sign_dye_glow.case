@@ -1,0 +1,41 @@
+# Dye, glow ink and ink act on the side the player faces, only on text, only if they change something, and not while someone else holds the editor or after wax.
+size 8
+ticks 26
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:oak_sign{front_text:{messages:["front","","",""]},back_text:{messages:["back","","",""]}}
+0 setblock ~5 ~1 ~3 minecraft:spruce_sign
+0 player f join 3.5 1 1.5 0 0
+0 player g join 3.5 1 5.5 180 0
+1 gamemode survival f
+1 gamemode survival g
+1 item replace entity f hotbar.0 with minecraft:red_dye 2
+1 item replace entity f hotbar.1 with minecraft:glow_ink_sac
+1 item replace entity f hotbar.2 with minecraft:ink_sac
+1 item replace entity f hotbar.3 with minecraft:honeycomb
+1 item replace entity g hotbar.0 with minecraft:blue_dye 2
+2 player f use 3 1 3 north
+3 assert execute if data block ~3 ~1 ~3 {front_text:{color:"red"},back_text:{color:"black"}}
+3 player f use 3 1 3 north
+4 assert execute if data entity f Inventory[{Slot:0b,id:"minecraft:red_dye",count:1}]
+5 player f select 1
+6 player f use 3 1 3 north
+7 assert execute if data block ~3 ~1 ~3 {front_text:{has_glowing_text:1b}}
+8 player f select 2
+9 player f use 3 1 3 north
+10 assert execute if data block ~3 ~1 ~3 {front_text:{has_glowing_text:0b}}
+10 assert execute unless items entity f container.* minecraft:ink_sac
+11 player g use 3 1 3 south
+12 assert execute if data block ~3 ~1 ~3 {back_text:{color:"black"}}
+12 assert execute if data entity g Inventory[{Slot:0b,id:"minecraft:blue_dye",count:2}]
+13 player f sign 3 1 3 front front|||
+15 player g use 3 1 3 south
+16 assert execute if data block ~3 ~1 ~3 {front_text:{color:"red",messages:["front","","",""]},back_text:{color:"blue"}}
+17 player g use 5 1 3 south
+18 assert execute if data entity g Inventory[{Slot:0b,id:"minecraft:blue_dye",count:1}]
+18 assert execute if data block ~5 ~1 ~3 {front_text:{color:"black"},back_text:{color:"black"}}
+19 player f select 3
+20 player f use 3 1 3 north
+21 item replace entity g hotbar.0 with minecraft:green_dye
+22 player g use 3 1 3 south
+23 assert execute if data block ~3 ~1 ~3 {is_waxed:1b,back_text:{color:"blue"}}
+23 assert execute if items entity g hotbar.0 minecraft:green_dye

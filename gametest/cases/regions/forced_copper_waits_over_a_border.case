@@ -1,0 +1,13 @@
+# Two copper blocks either side of a region border, under forced random ticks: each reads the other's age before it oxidizes, and both end oxidized.
+size 16
+ticks 1500
+dump-every 50
+place corner
+random-ticks 1
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~7 ~1 ~5 minecraft:copper_block
+0 setblock ~8 ~1 ~5 minecraft:copper_block
+0 setblock ~7 ~1 ~10 minecraft:waxed_copper_block
+1500 assert execute if block ~7 ~1 ~5 minecraft:oxidized_copper
+1500 assert execute if block ~8 ~1 ~5 minecraft:oxidized_copper
+1500 assert execute if block ~7 ~1 ~10 minecraft:waxed_copper_block

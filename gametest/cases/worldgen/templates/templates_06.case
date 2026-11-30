@@ -1,0 +1,12 @@
+# Generated: place template of abandoned_camp/camp/windswept_forest/campsite_windswept_forest_1, abandoned_camp/camp/wooded_badlands/campsite_wooded_badlands_1, abandoned_camp/tent/bamboo_jungle/tent_bamboo_jungle_1, abandoned_camp/tent/birch_forest/tent_birch_forest_1, abandoned_camp/tent/cherry_grove/tent_cherry_grove_1, abandoned_camp/tent/dappled_forest/tent_dappled_forest_1, abandoned_camp/tent/flower_forest/tent_flower_forest_1, abandoned_camp/tent/forest/tent_forest_1, abandoned_camp/tent/meadow/tent_meadow_1, each turned and mirrored in its own way with its own seed, every third at integrity 0.75; blocks, block entities and entities.
+size 32
+ticks 1
+0 assert place template minecraft:abandoned_camp/camp/windswept_forest/campsite_windswept_forest_1 ~9 ~ ~ 180 left_right 1 127
+0 assert place template minecraft:abandoned_camp/camp/wooded_badlands/campsite_wooded_badlands_1 ~20 ~ ~9 counterclockwise_90 left_right 1 134
+0 assert place template minecraft:abandoned_camp/tent/bamboo_jungle/tent_bamboo_jungle_1 ~29 ~ ~ none front_back 0.75 141
+0 assert place template minecraft:abandoned_camp/tent/birch_forest/tent_birch_forest_1 ~7 ~ ~18 clockwise_90 front_back 1 148
+0 assert place template minecraft:abandoned_camp/tent/cherry_grove/tent_cherry_grove_1 ~9 ~ ~18 180 front_back 1 155
+0 assert place template minecraft:abandoned_camp/tent/dappled_forest/tent_dappled_forest_1 ~18 ~ ~11 counterclockwise_90 front_back 0.75 162
+0 assert place template minecraft:abandoned_camp/tent/flower_forest/tent_flower_forest_1 ~ ~ ~20 none none 1 169
+0 assert place template minecraft:abandoned_camp/tent/forest/tent_forest_1 ~16 ~ ~20 clockwise_90 none 1 176
+0 assert place template minecraft:abandoned_camp/tent/meadow/tent_meadow_1 ~25 ~ ~27 180 none 0.75 183

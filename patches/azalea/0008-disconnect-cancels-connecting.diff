@@ -1,0 +1,36 @@
+# Why: a DisconnectEvent removes RemoveOnDisconnectBundle (RawConnection and
+# the rest), but a client still connecting has none of it yet: its connection
+# is a CreateConnectionTask (TCP connect and the intention packet). The task
+# finished after the disconnect and the client logged in and played on, held by
+# nobody (a join that timed out against a slow server; the 2,100-bot scale run
+# had hundreds). The disconnect now also drops the task, which cancels it.
+# Test: crates/azaleajs-js/tests/early_quit.rs; e2e --only scale.
+# Drop this patch once upstream azalea cancels a pending connection on disconnect.
+# Applied by scripts/sync-azalea.sh with `git apply` from the repo root.
+diff --git a/vendor/azalea/azalea-client/src/plugins/disconnect.rs b/vendor/azalea/azalea-client/src/plugins/disconnect.rs
+index 6dcd1e4f..a3d0e269 100644
+--- a/vendor/azalea/azalea-client/src/plugins/disconnect.rs
++++ b/vendor/azalea/azalea-client/src/plugins/disconnect.rs
+@@ -14,8 +14,8 @@ use super::login::IsAuthenticated;
+ #[cfg(feature = "online-mode")]
+ use crate::chat_signing;
+ use crate::{
+-    client::JoinedClientBundle, connection::RawConnection, local_player::WorldHolder, mining,
+-    tick_counter::TicksConnected,
++    client::JoinedClientBundle, connection::RawConnection, join::CreateConnectionTask,
++    local_player::WorldHolder, mining, tick_counter::TicksConnected,
+ };
+ 
+ pub struct DisconnectPlugin;
+@@ -103,7 +103,10 @@ pub fn remove_components_from_disconnected_players(
+         );
+         commands
+             .entity(*entity)
+-            .remove::<RemoveOnDisconnectBundle>();
++            .remove::<RemoveOnDisconnectBundle>()
++            // a client still connecting has no RawConnection yet: dropping its task cancels the connect, else it
++            // finishes and logs in after the disconnect
++            .remove::<CreateConnectionTask>();
+         // note that we don't remove the client from the ECS, so if they decide
+         // to reconnect they'll keep their state
+ 

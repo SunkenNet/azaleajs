@@ -1,0 +1,15 @@
+# Four delay-1 repeaters in a row pass an edge 2 ticks per repeater, on and off alike.
+size 8
+ticks 24
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~2 minecraft:stone
+0 fill ~2 ~1 ~1 ~5 ~1 ~1 minecraft:repeater[facing=west,delay=1]
+0 setblock ~6 ~1 ~1 minecraft:redstone_wire
+2 setblock ~1 ~1 ~1 minecraft:redstone_block
+9 assert execute if block ~5 ~1 ~1 minecraft:repeater[powered=false]
+9 assert execute if block ~4 ~1 ~1 minecraft:repeater[powered=true]
+10 assert execute if block ~5 ~1 ~1 minecraft:repeater[powered=true]
+10 assert execute if block ~6 ~1 ~1 minecraft:redstone_wire[power=15]
+12 setblock ~1 ~1 ~1 minecraft:air
+19 assert execute if block ~5 ~1 ~1 minecraft:repeater[powered=true]
+20 assert execute if block ~5 ~1 ~1 minecraft:repeater[powered=false]

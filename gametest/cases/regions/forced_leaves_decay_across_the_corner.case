@@ -1,0 +1,20 @@
+# Forced random ticks on a square of leaves over four regions: leaves out of a log's reach decay at once; cutting the log sends the distance updates through every region and the rest decay, persistent leaves stay.
+size 16
+ticks 120
+dump-every 1
+place corner
+random-ticks 1
+0 gamerule block_drops false
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~5 ~1 ~5 ~11 ~1 ~11 minecraft:oak_leaves
+0 setblock ~5 ~1 ~5 minecraft:oak_log
+0 setblock ~10 ~1 ~5 minecraft:oak_leaves[persistent=true]
+0 setblock ~5 ~1 ~10 minecraft:oak_leaves[persistent=true]
+20 assert execute if block ~6 ~1 ~5 minecraft:oak_leaves[distance=1]
+20 assert execute if block ~8 ~1 ~8 minecraft:oak_leaves[distance=6]
+20 assert execute if block ~11 ~1 ~11 minecraft:air
+30 setblock ~5 ~1 ~5 minecraft:air
+120 assert execute if block ~6 ~1 ~5 minecraft:air
+120 assert execute if block ~8 ~1 ~8 minecraft:air
+120 assert execute if block ~10 ~1 ~5 minecraft:oak_leaves[persistent=true]
+120 assert execute if block ~5 ~1 ~10 minecraft:oak_leaves[persistent=true]

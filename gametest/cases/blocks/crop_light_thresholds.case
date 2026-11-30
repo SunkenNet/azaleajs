@@ -1,0 +1,23 @@
+# Wheat in sealed cells lit by light blocks: at 8 it lives but never grows, at 9 it grows, at 7 it stays until a neighbour update pops it.
+size 8
+ticks 225
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~3 ~7 minecraft:stone
+0 setblock ~4 ~1 ~3 minecraft:water
+0 setblock ~1 ~1 ~1 minecraft:farmland[moisture=7]
+0 setblock ~1 ~1 ~3 minecraft:farmland[moisture=7]
+0 setblock ~1 ~1 ~5 minecraft:farmland[moisture=7]
+0 setblock ~2 ~2 ~1 minecraft:light[level=9]
+0 setblock ~2 ~2 ~3 minecraft:light[level=10]
+0 setblock ~2 ~2 ~5 minecraft:light[level=8]
+1 setblock ~1 ~2 ~1 minecraft:wheat
+1 setblock ~1 ~2 ~3 minecraft:wheat
+1 setblock ~1 ~2 ~5 minecraft:wheat
+5 gamerule random_tick_speed 4096
+10 assert execute if block ~1 ~2 ~5 minecraft:wheat
+15 setblock ~2 ~2 ~5 minecraft:light[level=7]
+17 assert execute if block ~1 ~2 ~5 minecraft:air
+17 assert execute positioned ~1 ~2 ~5 if entity @e[type=item,dx=0,dy=0,dz=0]
+225 assert execute if block ~1 ~2 ~1 minecraft:wheat[age=0]
+225 assert execute if block ~1 ~2 ~3 minecraft:wheat[age=7]
+225 dump

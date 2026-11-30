@@ -1,0 +1,13 @@
+# Amethyst next to an activated sculk sensor re-emits the vibration's frequency, carrying it to a second sensor too far from the source to hear it.
+size 16
+ticks 30
+0 fill ~ ~ ~ ~15 ~ ~4 minecraft:stone
+0 setblock ~1 ~1 ~2 minecraft:note_block
+0 setblock ~8 ~1 ~2 minecraft:sculk_sensor
+0 setblock ~9 ~1 ~2 minecraft:amethyst_block
+0 setblock ~15 ~1 ~2 minecraft:sculk_sensor
+2 setblock ~1 ~1 ~1 minecraft:redstone_block
+9 assert execute if block ~8 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=active,power=2]
+14 assert execute if block ~15 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=inactive]
+15 assert execute if block ~15 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=active,power=4]
+15 assert execute if data block ~15 ~1 ~2 {last_vibration_frequency:10}

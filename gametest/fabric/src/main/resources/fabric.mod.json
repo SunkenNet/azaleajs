@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "azaleajs_gametest",
+  "version": "${version}",
+  "name": "azaleajs GameTest",
+  "description": "Runs the GameTest case library on vanilla through Mojang's GameTest framework and writes the traces other servers are compared against. The same jar is a Paper plugin.",
+  "authors": ["azaleajs contributors"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.azaleajs.gametest.fabric.GameTestMod"],
+    "fabric-gametest": ["dev.azaleajs.gametest.fabric.JavaTests"]
+  },
+  "mixins": ["azaleajs_gametest.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-gametest-api-v1": "*",
+    "fabric-lifecycle-events-v1": "*"
+  }
+}

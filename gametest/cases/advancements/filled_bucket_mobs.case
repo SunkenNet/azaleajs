@@ -1,0 +1,30 @@
+# filled_bucket looks at the bucket that comes out: scooping water is no fish, a cod in a water bucket is Tactical Fishing, a tadpole Bukkit Bukkit, an axolotl The Cutest Predator.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~0 ~2 minecraft:water
+0 summon minecraft:cod ~4.5 ~1 ~2.5 {NoAI:1b,Tags:["adv_cod"]}
+0 summon minecraft:tadpole ~2.5 ~1 ~4.5 {NoAI:1b,Tags:["adv_tad"]}
+0 summon minecraft:axolotl ~0.5 ~1 ~2.5 {NoAI:1b,Tags:["adv_axo"]}
+0 player gt join 2.5 1 2.5 0 90
+0 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:bucket
+1 item replace entity gt hotbar.1 with minecraft:water_bucket
+1 item replace entity gt hotbar.2 with minecraft:water_bucket
+1 item replace entity gt hotbar.3 with minecraft:water_bucket
+2 player gt useitem
+3 assert execute if items entity gt hotbar.0 minecraft:water_bucket
+3 assert execute if block ~2 ~0 ~2 minecraft:air
+3 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/tactical_fishing=false,minecraft:husbandry/tadpole_in_a_bucket=false}]
+3 player gt select 1
+3 player gt interact @e[tag=adv_cod,limit=1]
+4 assert execute if items entity gt hotbar.1 minecraft:cod_bucket
+4 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/tactical_fishing={cod_bucket=true,salmon_bucket=false},minecraft:husbandry/tadpole_in_a_bucket=false}]
+4 player gt select 2
+4 player gt interact @e[tag=adv_tad,limit=1]
+5 assert execute if items entity gt hotbar.2 minecraft:tadpole_bucket
+5 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/tadpole_in_a_bucket=true,minecraft:husbandry/axolotl_in_a_bucket=false}]
+5 player gt select 3
+5 player gt interact @e[tag=adv_axo,limit=1]
+6 assert execute if items entity gt hotbar.3 minecraft:axolotl_bucket
+6 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/axolotl_in_a_bucket=true}]

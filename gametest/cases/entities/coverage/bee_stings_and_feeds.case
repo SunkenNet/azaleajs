@@ -1,0 +1,19 @@
+# A bee hurt by a pig gets angry, stings it once (poison on normal), loses its sting; another bee fed a wither rose by a player is withered.
+size 16
+ticks 300
+dump-every 20
+0 gamerule random_tick_speed 0
+0 time set 1000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:grass_block
+0 player gt join 2.5 1 12.5
+0 summon minecraft:bee ~6.5 ~2 ~6.5 {Tags:["a"]}
+0 summon minecraft:pig ~9.5 ~1 ~6.5 {NoAI:1b,Tags:["p"]}
+0 summon minecraft:bee ~3.5 ~1 ~12.5 {NoAI:1b,Tags:["f"]}
+1 give gt minecraft:wither_rose
+1 gamemode survival gt
+5 damage @e[tag=a,limit=1] 1 minecraft:mob_attack by @e[tag=p,limit=1]
+6 player gt interact @e[tag=f,limit=1]
+8 assert execute if data entity @e[tag=f,limit=1] active_effects[{id:"minecraft:wither"}]
+8 assert execute unless items entity gt weapon.mainhand minecraft:wither_rose
+200 assert execute if entity @e[tag=a,nbt={HasStung:1b}]
+200 assert execute unless entity @e[tag=p,nbt={Health:10.0f}]

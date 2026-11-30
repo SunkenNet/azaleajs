@@ -1,0 +1,13 @@
+# A minecart carrying a pig rolls east over a region border onto a detector rail, which lights a lamp across the other border.
+size 16
+ticks 60
+dump-every 2
+place corner
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~2 ~1 ~7 ~13 ~1 ~7 minecraft:rail[shape=east_west]
+0 setblock ~11 ~1 ~7 minecraft:detector_rail[shape=east_west]
+0 setblock ~14 ~1 ~7 minecraft:stone
+0 setblock ~11 ~1 ~8 minecraft:redstone_lamp
+0 summon minecraft:minecart ~2.5 ~1.1 ~7.5 {Motion:[0.4d,0.0d,0.0d],Passengers:[{id:"minecraft:pig",NoAI:1b,Tags:["rider"]}]}
+60 assert execute if entity @e[tag=rider,distance=..32]
+60 assert execute if entity @e[type=minecraft:minecart,distance=..32]

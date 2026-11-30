@@ -1,0 +1,43 @@
+# item_used_on_block for tools that change the block: honeycomb on copper is Wax On, an axe on waxed copper Wax Off, an axe on a lit weathered bulb Lighten Up, glow ink on a sign with text Glow and Behold!; an axe scraping unwaxed copper or an unlit bulb, and glow ink on a blank or a waxed sign, earn nothing.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~4 minecraft:exposed_copper
+0 setblock ~2 ~1 ~4 minecraft:copper_block
+0 setblock ~3 ~1 ~4 minecraft:waxed_cut_copper
+0 setblock ~4 ~1 ~4 minecraft:weathered_copper_bulb[lit=false]
+0 setblock ~5 ~1 ~4 minecraft:weathered_copper_bulb[lit=true]
+0 setblock ~1 ~1 ~6 minecraft:oak_sign[rotation=8]
+0 setblock ~3 ~1 ~6 minecraft:oak_sign[rotation=8]{front_text:{messages:["Hi","","",""]},is_waxed:1b}
+0 setblock ~5 ~1 ~6 minecraft:oak_sign[rotation=8]{front_text:{messages:["Hi","","",""]}}
+0 player gt join 3.5 1 2.5 0 0
+0 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:iron_axe
+1 item replace entity gt hotbar.1 with minecraft:honeycomb
+1 item replace entity gt hotbar.2 with minecraft:glow_ink_sac 3
+2 player gt use 1 1 4 north
+3 assert execute if block ~1 ~1 ~4 minecraft:copper_block
+3 player gt use 4 1 4 north
+4 assert execute if block ~4 ~1 ~4 minecraft:exposed_copper_bulb[lit=false]
+4 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/wax_off=false,minecraft:adventure/lighten_up=false}]
+4 player gt select 1
+4 player gt use 2 1 4 north
+5 assert execute if block ~2 ~1 ~4 minecraft:waxed_copper_block
+5 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/wax_on=true,minecraft:husbandry/wax_off=false}]
+5 player gt select 0
+5 player gt use 3 1 4 north
+6 assert execute if block ~3 ~1 ~4 minecraft:cut_copper
+6 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/wax_off=true,minecraft:adventure/lighten_up=false}]
+6 player gt use 5 1 4 north
+7 assert execute if block ~5 ~1 ~4 minecraft:exposed_copper_bulb[lit=true]
+7 assert execute if entity @a[name=gt,advancements={minecraft:adventure/lighten_up=true}]
+7 player gt select 2
+7 player gt use 1 1 6 north
+8 player gt use 3 1 6 north
+9 assert execute if items entity gt hotbar.2 minecraft:glow_ink_sac[count=3]
+9 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/make_a_sign_glow=false}]
+9 player gt use 5 1 6 north
+10 assert execute if data block ~5 ~1 ~6 {front_text:{has_glowing_text:1b}}
+10 assert execute if items entity gt hotbar.2 minecraft:glow_ink_sac[count=2]
+10 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/make_a_sign_glow=true}]
+10 dump

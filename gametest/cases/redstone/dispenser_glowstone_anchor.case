@@ -1,0 +1,20 @@
+# Glowstone from a dispenser charges a respawn anchor one step per shot up to 4 and is kept once it is full; in front of anything else glowstone is thrown out.
+size 8
+ticks 30
+0 fill ~ ~ ~ ~7 ~ ~5 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:glowstone",count:4}]}
+0 setblock ~2 ~1 ~1 minecraft:respawn_anchor[charges=2]
+0 setblock ~1 ~1 ~4 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:glowstone",count:4}]}
+2 setblock ~1 ~2 ~1 minecraft:redstone_block
+2 setblock ~1 ~2 ~4 minecraft:redstone_block
+6 assert execute if block ~2 ~1 ~1 minecraft:respawn_anchor[charges=3]
+6 assert execute if data block ~1 ~1 ~1 Items[{count:3}]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:glowstone"}}]
+8 setblock ~1 ~2 ~1 minecraft:air
+10 setblock ~1 ~2 ~1 minecraft:redstone_block
+14 assert execute if block ~2 ~1 ~1 minecraft:respawn_anchor[charges=4]
+16 setblock ~1 ~2 ~1 minecraft:air
+18 setblock ~1 ~2 ~1 minecraft:redstone_block
+22 assert execute if block ~2 ~1 ~1 minecraft:respawn_anchor[charges=4]
+22 assert execute if data block ~1 ~1 ~1 Items[{count:2}]
+22 dump

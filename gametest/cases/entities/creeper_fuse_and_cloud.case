@@ -1,0 +1,12 @@
+# An ignited creeper swells for its fuse and explodes with radius 3, leaving its potion effects behind as a cloud.
+size 16
+ticks 50
+dump-every 2
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~4 ~1 ~4 ~12 ~1 ~12 minecraft:dirt
+0 summon minecraft:creeper ~8.5 ~2 ~8.5 {NoAI:1b,ignited:1b,Fuse:30,active_effects:[{id:"minecraft:speed",duration:2000}]}
+20 assert execute if entity @e[type=creeper]
+40 assert execute unless entity @e[type=creeper]
+40 assert execute if block ~8 ~1 ~8 minecraft:air
+40 assert execute if block ~4 ~1 ~4 minecraft:dirt
+40 assert execute if entity @e[type=area_effect_cloud,nbt={potion_contents:{custom_effects:[{id:"minecraft:speed"}]}}]

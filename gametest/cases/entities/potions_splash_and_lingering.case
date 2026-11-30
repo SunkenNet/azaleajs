@@ -1,0 +1,14 @@
+# A splash potion of poison poisons the pig it lands on; a lingering one leaves a poison cloud that poisons a pig that walks in after.
+size 16
+ticks 60
+dump-every 5
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:pig ~4.5 ~1 ~4.5 {NoAI:1b,Tags:["s"]}
+0 summon minecraft:pig ~14.5 ~1 ~14.5 {NoAI:1b,Tags:["l"]}
+1 summon minecraft:splash_potion ~4.5 ~3 ~4.5 {Motion:[0.0d,-0.5d,0.0d],Item:{id:"minecraft:splash_potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:poison"}}}}
+1 summon minecraft:lingering_potion ~10.5 ~3 ~10.5 {Motion:[0.0d,-0.5d,0.0d],Item:{id:"minecraft:lingering_potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:poison"}}}}
+10 assert execute if data entity @e[tag=s,limit=1] active_effects[{id:"minecraft:poison"}]
+10 assert execute if entity @e[type=area_effect_cloud]
+10 assert execute unless data entity @e[tag=l,limit=1] active_effects
+11 tp @e[tag=l,limit=1] ~10.5 ~1 ~10.5
+50 assert execute if data entity @e[tag=l,limit=1] active_effects[{id:"minecraft:poison"}]

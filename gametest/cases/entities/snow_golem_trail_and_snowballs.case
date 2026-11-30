@@ -1,0 +1,9 @@
+# A snow golem lays snow where it walks and pelts a blaze with snowballs; a blaze takes 3 from each.
+size 16
+ticks 120
+dump-every 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:snow_golem ~4 ~1 ~8 {}
+0 summon minecraft:blaze ~11 ~1 ~8 {NoAI:1b,PersistenceRequired:1b}
+3 assert execute if block ~4 ~1 ~8 minecraft:snow
+100 assert execute unless entity @e[type=blaze,nbt={Health:20.0f}]

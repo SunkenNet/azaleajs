@@ -1,0 +1,48 @@
+# Number arguments: below the minimum, above the maximum, not a number, and integers past 32 bits.
+size 8
+ticks 1
+0 effect give @a minecraft:speed 0
+0 effect give @a minecraft:speed 1000001
+0 effect give @a minecraft:speed 1 -1
+0 effect give @a minecraft:speed 1 256
+0 xp set @a -1
+0 setidletimeout -1
+0 setidletimeout 99999999999
+0 setidletimeout abc
+0 setidletimeout 1.5
+0 worldborder damage amount -1
+0 worldborder damage buffer -0.5
+0 worldborder warning distance -1
+0 worldborder add 60000000
+0 worldborder set -60000000
+0 tick rate 0.5
+0 tick rate 10001
+0 tick rate abc
+0 time rate 0
+0 time rate 0.000001
+0 time rate 1001
+0 bossbar set gametest:gt_none max 0
+0 bossbar set gametest:gt_none value -1
+0 damage @e -1
+0 damage @e 1.2.3
+0 enchant @e minecraft:sharpness -1
+0 clear @a * -1
+0 place jigsaw minecraft:empty minecraft:empty 0
+0 place jigsaw minecraft:empty minecraft:empty 21
+0 place template minecraft:igloo/top ~ ~ ~ none none 1.5
+0 place template minecraft:igloo/top ~ ~ ~ none none -0.1
+0 forceload add a b
+0 particle minecraft:flame ~ ~ ~ 0 0 0 -1 1
+0 particle minecraft:flame ~ ~ ~ 0 0 0 1 -1
+0 playsound minecraft:ui.button.click master @a ~ ~ ~ -1
+0 playsound minecraft:ui.button.click master @a ~ ~ ~ 1 3
+0 playsound minecraft:ui.button.click master @a ~ ~ ~ 1 1 2
+0 scoreboard players add gt_a gt_none -1
+0 random value 1..
+0 random value abc
+0 random value 5..1
+0 random value ..
+0 item replace entity @a weapon with minecraft:stone 0
+0 item replace entity @a weapon with minecraft:stone 100
+0 give @a minecraft:stone 0
+0 give @a minecraft:stone 2147483648

@@ -1,0 +1,4 @@
+# A trial chamber end room, one deep: the copper bulb degradation processor, vaults, spawners and what the decor jigsaws hold back at depth one.
+size 32
+ticks 1
+0 assert place jigsaw minecraft:trial_chambers/chamber/end minecraft:empty 1 ~16 ~4 ~16

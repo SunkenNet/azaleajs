@@ -1,0 +1,23 @@
+# Sculk sensor power falls with distance as 15 - floor(15 * d / 8): 14 at 1, 12 at 2, 8 at 4, 2 at 7, 1 at 8, and at 9 the note is not heard; the signal arrives d ticks after the note.
+size 16
+ticks 16
+0 fill ~ ~ ~ ~15 ~ ~4 minecraft:stone
+0 setblock ~1 ~1 ~2 minecraft:note_block
+0 setblock ~2 ~1 ~2 minecraft:sculk_sensor
+0 setblock ~3 ~1 ~2 minecraft:sculk_sensor
+0 setblock ~5 ~1 ~2 minecraft:sculk_sensor
+0 setblock ~8 ~1 ~2 minecraft:sculk_sensor
+0 setblock ~9 ~1 ~2 minecraft:sculk_sensor
+0 setblock ~10 ~1 ~2 minecraft:sculk_sensor
+2 setblock ~1 ~1 ~1 minecraft:redstone_block
+3 assert execute if block ~2 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=active,power=14]
+3 assert execute if block ~3 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=inactive]
+4 assert execute if block ~3 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=active,power=12]
+5 assert execute if block ~5 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=inactive]
+6 assert execute if block ~5 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=active,power=8]
+8 assert execute if block ~8 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=inactive]
+9 assert execute if block ~8 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=active,power=2]
+9 assert execute if block ~9 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=inactive]
+10 assert execute if block ~9 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=active,power=1]
+13 assert execute if block ~10 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=inactive]
+13 dump

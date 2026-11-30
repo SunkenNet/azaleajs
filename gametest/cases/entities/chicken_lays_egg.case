@@ -1,0 +1,18 @@
+# The egg timer: a hen lays on time and rolls a new one, a cold hen lays blue, a chick and a jockey mount never lay.
+size 8
+ticks 30
+dump-every 5
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:chicken ~1.5 ~1 ~1.5 {NoAI:1b,EggLayTime:10,Tags:["a"]}
+0 summon minecraft:chicken ~5.5 ~1 ~1.5 {NoAI:1b,EggLayTime:10,variant:"minecraft:cold"}
+0 summon minecraft:chicken ~1.5 ~1 ~5.5 {NoAI:1b,EggLayTime:10,Age:-20000}
+0 summon minecraft:chicken ~5.5 ~1 ~5.5 {NoAI:1b,EggLayTime:10,IsChickenJockey:1b}
+5 assert execute unless entity @e[type=item]
+15 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:egg"}}]
+15 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:blue_egg"}}]
+15 assert execute positioned ~1.5 ~1 ~5.5 unless entity @e[type=item,distance=..2]
+15 assert execute positioned ~5.5 ~1 ~5.5 unless entity @e[type=item,distance=..2]
+0 scoreboard objectives add chicken_eggs dummy
+29 execute store result score n chicken_eggs if entity @e[type=item]
+29 assert execute if score n chicken_eggs matches 2
+30 scoreboard objectives remove chicken_eggs

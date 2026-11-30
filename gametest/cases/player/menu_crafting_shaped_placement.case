@@ -1,0 +1,53 @@
+# Shaped recipes in the 3x3 table: the stairs shape and its mirror both craft, a 2x2 shape crafts in any corner, a scattered grid crafts nothing, a different cursor item cannot take the result, closing returns the grid.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:crafting_table
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:oak_planks 19
+2 player gt use 3 1 2 up
+3 player gt click 37 0 pickup
+3 player gt click 1 1 pickup
+3 player gt click 4 1 pickup
+3 player gt click 5 1 pickup
+3 player gt click 7 1 pickup
+3 player gt click 8 1 pickup
+3 player gt click 9 1 pickup
+3 player gt click 0 0 pickup
+3 assert execute if items entity gt player.cursor minecraft:oak_planks[count=13]
+4 player gt click 20 0 pickup
+4 player gt click 0 0 pickup
+4 assert execute if items entity gt player.cursor minecraft:oak_stairs[count=4]
+4 player gt click 21 0 pickup
+5 player gt click 20 0 pickup
+5 player gt click 3 1 pickup
+5 player gt click 5 1 pickup
+5 player gt click 6 1 pickup
+5 player gt click 7 1 pickup
+5 player gt click 8 1 pickup
+5 player gt click 9 1 pickup
+5 player gt click 20 0 pickup
+5 player gt click 0 0 pickup
+5 assert execute if items entity gt player.cursor minecraft:oak_stairs[count=4]
+5 player gt click 21 0 pickup
+5 assert execute if items entity gt inventory.11 minecraft:oak_stairs[count=8]
+6 player gt click 20 0 pickup
+6 player gt click 5 1 pickup
+6 player gt click 6 1 pickup
+6 player gt click 8 1 pickup
+6 player gt click 9 1 pickup
+6 player gt click 20 0 pickup
+6 player gt click 0 0 pickup
+6 assert execute if items entity gt player.cursor minecraft:crafting_table[count=1]
+6 player gt click 22 0 pickup
+7 player gt click 20 0 pickup
+7 player gt click 1 1 pickup
+7 player gt click 5 1 pickup
+7 player gt click 9 1 pickup
+7 player gt click 0 0 pickup
+7 assert execute unless items entity gt player.cursor *
+8 player gt close
+8 assert execute if items entity gt hotbar.0 minecraft:oak_planks[count=3]
+8 assert execute if items entity gt inventory.12 minecraft:crafting_table[count=1]
+9 data get entity gt Inventory

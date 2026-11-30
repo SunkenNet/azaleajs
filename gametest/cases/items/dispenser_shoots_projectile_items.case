@@ -1,0 +1,25 @@
+# Dispensers facing up fire what they hold as projectiles: a tipped and a spectral arrow that can be picked up, a fire charge, a wind charge, a snowball and a splash potion, each leaving the dispenser empty.
+size 8
+ticks 50
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:dispenser[facing=up]{Items:[{Slot:0b,id:"minecraft:tipped_arrow",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:slowness"}}}]}
+0 setblock ~3 ~1 ~1 minecraft:dispenser[facing=up]{Items:[{Slot:0b,id:"minecraft:spectral_arrow",count:1}]}
+0 setblock ~5 ~1 ~1 minecraft:dispenser[facing=up]{Items:[{Slot:0b,id:"minecraft:fire_charge",count:1}]}
+0 setblock ~1 ~1 ~5 minecraft:dispenser[facing=up]{Items:[{Slot:0b,id:"minecraft:wind_charge",count:1}]}
+0 setblock ~3 ~1 ~5 minecraft:dispenser[facing=up]{Items:[{Slot:0b,id:"minecraft:snowball",count:1}]}
+0 setblock ~5 ~1 ~5 minecraft:dispenser[facing=up]{Items:[{Slot:0b,id:"minecraft:splash_potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:water"}}}]}
+2 setblock ~1 ~ ~1 minecraft:redstone_block
+2 setblock ~3 ~ ~1 minecraft:redstone_block
+2 setblock ~5 ~ ~1 minecraft:redstone_block
+2 setblock ~1 ~ ~5 minecraft:redstone_block
+2 setblock ~3 ~ ~5 minecraft:redstone_block
+2 setblock ~5 ~ ~5 minecraft:redstone_block
+7 assert execute if entity @e[type=minecraft:arrow,distance=..16]
+7 assert execute if entity @e[type=minecraft:spectral_arrow,distance=..16]
+7 assert execute unless data block ~1 ~1 ~1 Items[0]
+7 assert execute unless data block ~5 ~1 ~5 Items[0]
+7 data get entity @e[type=minecraft:spectral_arrow,distance=..16,limit=1] pickup
+7 dump
+48 dump
+49 kill @e[type=!minecraft:player,distance=..32]
+49 fill ~ ~1 ~ ~7 ~7 ~7 minecraft:air

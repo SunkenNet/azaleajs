@@ -1,0 +1,36 @@
+# clear: counting with 0, a limit, item tags and component predicates, armour and off hand slots, and the failure for one and for many players.
+size 8
+ticks 1
+0 player gt_ca join 2 1 2
+0 player gt_cb join 4 1 4
+0 give gt_ca minecraft:stone 10
+0 give gt_ca minecraft:oak_log 5
+0 give gt_ca minecraft:birch_log 3
+0 give gt_ca minecraft:stone[custom_name="x"] 2
+0 give gt_ca minecraft:diamond_sword[damage=5]
+0 item replace entity gt_ca weapon.offhand with minecraft:stone 4
+0 item replace entity gt_ca armor.head with minecraft:iron_helmet
+0 assert clear gt_ca minecraft:stone 0
+0 clear gt_ca minecraft:stone[custom_name="x"] 0
+0 clear gt_ca #minecraft:logs 0
+0 clear gt_ca *[damage=5] 0
+0 clear gt_ca *[damage~{damage:{min:1}}] 0
+0 clear gt_ca *[!custom_name] 0
+0 clear gt_ca *[count=2] 0
+0 clear gt_ca *[count~{min:5}] 0
+0 clear gt_ca minecraft:stone|minecraft:iron_helmet 0
+0 clear gt_ca *[custom_name="x"|damage=5] 0
+0 clear gt_ca minecraft:stone 3
+0 clear gt_ca minecraft:stone 0
+0 clear gt_ca minecraft:stone 100
+0 clear gt_ca minecraft:stone 0
+0 clear gt_ca #minecraft:logs
+0 clear gt_ca #minecraft:logs
+0 clear @a minecraft:dirt
+0 clear @a minecraft:dirt 0
+0 clear gt_ca
+0 clear gt_ca
+0 clear
+0 give gt_cb minecraft:stone 2
+0 execute as gt_cb run clear
+0 player gt_cb command clear

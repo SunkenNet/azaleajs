@@ -1,0 +1,10 @@
+# A spawner checks its mob's own spawn rules, and a polar bear's read the biome: over ice it spawns in frozen ocean, where ice is its alternate ground, and never in plains, where it needs grass like other animals.
+size 32
+ticks 6
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:ice
+0 fillbiome ~ ~ ~ ~15 ~31 ~31 minecraft:frozen_ocean
+0 setblock ~8 ~1 ~16 minecraft:spawner{SpawnData:{entity:{id:"minecraft:polar_bear"}},Delay:1,MinSpawnDelay:400,MaxSpawnDelay:400}
+0 setblock ~24 ~1 ~16 minecraft:spawner{SpawnData:{entity:{id:"minecraft:polar_bear"}},Delay:1,MinSpawnDelay:400,MaxSpawnDelay:400}
+0 player gt_bears join 16 1 16
+6 assert execute positioned ~ ~ ~ if entity @e[type=polar_bear,dx=15,dy=31,dz=31]
+6 assert execute positioned ~16 ~ ~ unless entity @e[type=polar_bear,dx=15,dy=31,dz=31]

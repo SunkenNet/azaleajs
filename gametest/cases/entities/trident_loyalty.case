@@ -1,0 +1,14 @@
+# A trident with loyalty thrown by a player sticks in the floor, flies back, and lands in the thrower's inventory.
+size 16
+ticks 100
+dump-every 5
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player gt join 2.5 1 2.5 -45 30
+0 gamemode survival gt
+1 give gt minecraft:trident[minecraft:enchantments={"minecraft:loyalty":3}]
+2 player gt useitem
+15 player gt release
+17 assert execute if entity @e[type=trident]
+17 assert execute unless items entity gt container.* minecraft:trident
+95 assert execute unless entity @e[type=trident]
+95 assert execute if items entity gt container.* minecraft:trident

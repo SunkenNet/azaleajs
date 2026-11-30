@@ -1,0 +1,57 @@
+# scoreboard players operation with every operator: floor division and modulo with negative numbers, division by zero, swap, and many targets and sources.
+size 8
+ticks 1
+0 scoreboard objectives add gt_op dummy
+0 scoreboard players set a gt_op 7
+0 scoreboard players set b gt_op -2
+0 scoreboard players set zero gt_op 0
+0 assert scoreboard players operation a gt_op += b gt_op
+0 scoreboard players operation a gt_op -= b gt_op
+0 scoreboard players operation a gt_op *= b gt_op
+0 scoreboard players operation a gt_op /= b gt_op
+0 scoreboard players set a gt_op -7
+0 scoreboard players set b gt_op 2
+0 scoreboard players operation a gt_op /= b gt_op
+0 scoreboard players set a gt_op -7
+0 scoreboard players operation a gt_op %= b gt_op
+0 scoreboard players set a gt_op 7
+0 scoreboard players set b gt_op -2
+0 scoreboard players operation a gt_op %= b gt_op
+0 scoreboard players set a gt_op -7
+0 scoreboard players operation a gt_op %= b gt_op
+0 scoreboard players operation a gt_op /= zero gt_op
+0 scoreboard players operation a gt_op %= zero gt_op
+0 scoreboard players get a gt_op
+0 scoreboard players set a gt_op 3
+0 scoreboard players set b gt_op 9
+0 scoreboard players operation a gt_op < b gt_op
+0 scoreboard players operation a gt_op > b gt_op
+0 scoreboard players set a gt_op 3
+0 scoreboard players operation a gt_op >< b gt_op
+0 scoreboard players get a gt_op
+0 scoreboard players get b gt_op
+0 scoreboard players operation a gt_op = unset gt_op
+0 scoreboard players get unset gt_op
+0 scoreboard players operation a gt_op = a gt_op
+0 scoreboard players operation a gt_op += a gt_op
+0 scoreboard players set a gt_op 2147483647
+0 scoreboard players operation a gt_op *= a gt_op
+0 scoreboard players set a gt_op -2147483648
+0 scoreboard players set b gt_op -1
+0 scoreboard players operation a gt_op /= b gt_op
+0 scoreboard players set x1 gt_op 1
+0 scoreboard players set x2 gt_op 2
+0 scoreboard players set x3 gt_op 3
+0 scoreboard players set acc gt_op 0
+0 scoreboard players operation acc gt_op += x* gt_op
+0 summon minecraft:armor_stand ~1 ~1 ~1 {NoGravity:1b,Tags:["gt_op"]}
+0 summon minecraft:armor_stand ~2 ~1 ~1 {NoGravity:1b,Tags:["gt_op"]}
+0 scoreboard players set @e[tag=gt_op] gt_op 10
+0 scoreboard players operation @e[tag=gt_op] gt_op += x3 gt_op
+0 scoreboard players operation acc gt_op += @e[tag=gt_op] gt_op
+0 scoreboard players get acc gt_op
+0 scoreboard players operation * gt_op *= zero gt_op
+0 scoreboard players operation a gt_op += @e[tag=gt_none] gt_op
+0 scoreboard players operation a gt_op ? b gt_op
+0 kill @e[tag=gt_op]
+1 scoreboard objectives remove gt_op

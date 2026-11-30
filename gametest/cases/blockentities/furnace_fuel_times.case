@@ -1,0 +1,25 @@
+# Burn time by fuel and by block: blast furnaces and smokers burn fuel in half the time at twice the speed, and a lava bucket leaves its bucket.
+size 8
+ticks 3
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:furnace{cooking_total_time:200,Items:[{Slot:0b,id:"minecraft:iron_ore",count:1},{Slot:1b,id:"minecraft:coal",count:1}]}
+0 setblock ~3 ~1 ~1 minecraft:blast_furnace{cooking_total_time:200,Items:[{Slot:0b,id:"minecraft:iron_ore",count:1},{Slot:1b,id:"minecraft:coal",count:1}]}
+0 setblock ~5 ~1 ~1 minecraft:smoker{cooking_total_time:200,Items:[{Slot:0b,id:"minecraft:beef",count:1},{Slot:1b,id:"minecraft:coal",count:1}]}
+0 setblock ~1 ~1 ~3 minecraft:furnace{cooking_total_time:200,Items:[{Slot:0b,id:"minecraft:iron_ore",count:1},{Slot:1b,id:"minecraft:lava_bucket",count:1}]}
+0 setblock ~3 ~1 ~3 minecraft:blast_furnace{cooking_total_time:200,Items:[{Slot:0b,id:"minecraft:iron_ore",count:1},{Slot:1b,id:"minecraft:dried_kelp_block",count:1}]}
+0 setblock ~5 ~1 ~3 minecraft:smoker{cooking_total_time:200,Items:[{Slot:0b,id:"minecraft:beef",count:1},{Slot:1b,id:"minecraft:bamboo",count:1}]}
+0 setblock ~1 ~1 ~5 minecraft:furnace{cooking_total_time:200,Items:[{Slot:0b,id:"minecraft:iron_ore",count:1},{Slot:1b,id:"minecraft:stick",count:1}]}
+0 setblock ~3 ~1 ~5 minecraft:furnace{cooking_total_time:200,Items:[{Slot:0b,id:"minecraft:iron_ore",count:1},{Slot:1b,id:"minecraft:blaze_rod",count:1}]}
+0 setblock ~5 ~1 ~5 minecraft:furnace{cooking_total_time:200,Items:[{Slot:0b,id:"minecraft:iron_ore",count:1},{Slot:1b,id:"minecraft:diamond",count:1}]}
+1 assert execute if data block ~1 ~1 ~1 {lit_total_time:1600,speed_multiplier:1.0f,cooking_total_time:200}
+1 assert execute if data block ~3 ~1 ~1 {lit_total_time:800,speed_multiplier:2.0f,cooking_total_time:100}
+1 assert execute if data block ~5 ~1 ~1 {lit_total_time:800,speed_multiplier:2.0f,cooking_total_time:100}
+1 assert execute if data block ~1 ~1 ~3 {lit_total_time:20000}
+1 assert execute if data block ~1 ~1 ~3 Items[{Slot:1b,id:"minecraft:bucket",count:1}]
+1 assert execute if data block ~3 ~1 ~3 {lit_total_time:2000}
+1 assert execute if data block ~5 ~1 ~3 {lit_total_time:25}
+1 assert execute if data block ~1 ~1 ~5 {lit_total_time:100}
+1 assert execute if data block ~3 ~1 ~5 {lit_total_time:2400}
+1 assert execute if data block ~5 ~1 ~5 {lit_total_time:0,cooking_time_spent:0}
+1 assert execute if data block ~5 ~1 ~5 Items[{Slot:1b,id:"minecraft:diamond",count:1}]
+2 assert execute if block ~5 ~1 ~5 minecraft:furnace[lit=false]

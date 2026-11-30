@@ -1,0 +1,28 @@
+# Wheat alone, in rows, crossed and diagonal, on wet and dry farmland: every branch of the growth speed, drawn in vanilla's order.
+size 16
+ticks 200
+dump-every 20
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~ ~ ~6 ~ ~6 minecraft:farmland[moisture=7]
+0 setblock ~3 ~ ~3 minecraft:water
+0 fill ~9 ~ ~9 ~14 ~ ~14 minecraft:farmland[moisture=0]
+0 fill ~11 ~ ~1 ~13 ~ ~3 minecraft:dirt
+0 setblock ~12 ~ ~2 minecraft:farmland[moisture=0]
+0 setblock ~1 ~1 ~5 minecraft:wheat
+0 setblock ~5 ~1 ~1 minecraft:wheat
+0 setblock ~6 ~1 ~1 minecraft:wheat
+0 setblock ~5 ~1 ~5 minecraft:wheat
+0 setblock ~6 ~1 ~5 minecraft:wheat
+0 setblock ~5 ~1 ~6 minecraft:wheat
+0 setblock ~1 ~1 ~1 minecraft:wheat
+0 setblock ~2 ~1 ~2 minecraft:wheat
+0 setblock ~10 ~1 ~10 minecraft:wheat
+0 setblock ~12 ~1 ~12 minecraft:wheat
+0 setblock ~13 ~1 ~12 minecraft:wheat
+0 setblock ~12 ~1 ~2 minecraft:wheat
+20 gamerule random_tick_speed 1024
+200 assert execute if block ~1 ~1 ~5 minecraft:wheat[age=7]
+200 assert execute if block ~10 ~ ~10 minecraft:farmland[moisture=0]
+200 assert execute if block ~12 ~ ~2 minecraft:farmland[moisture=0]
+200 assert execute if block ~3 ~ ~3 minecraft:water

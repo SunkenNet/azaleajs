@@ -1,0 +1,13 @@
+# Just before dawn every random tick cracks turtle eggs on sand until they hatch into one baby turtle per egg; eggs on stone never crack.
+size 8
+ticks 40
+dump-every 2
+0 time set 21100
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~ ~2 minecraft:sand
+0 setblock ~2 ~1 ~2 minecraft:turtle_egg[eggs=2,hatch=0]
+0 setblock ~5 ~1 ~5 minecraft:turtle_egg[eggs=3,hatch=0]
+1 gamerule random_tick_speed 4096
+40 assert execute if block ~2 ~1 ~2 minecraft:air
+40 assert execute if entity @e[type=turtle]
+40 assert execute if block ~5 ~1 ~5 minecraft:turtle_egg[eggs=3,hatch=0]

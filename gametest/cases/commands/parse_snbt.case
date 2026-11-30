@@ -1,0 +1,20 @@
+# SNBT arguments: malformed compounds, wrong types, trailing commas and the error text of each.
+size 8
+ticks 1
+0 data merge storage gametest:gt_parse {
+0 data merge storage gametest:gt_parse {a:}
+0 data merge storage gametest:gt_parse {a:1,}
+0 data merge storage gametest:gt_parse {a 1}
+0 data merge storage gametest:gt_parse [1]
+0 data merge storage gametest:gt_parse 1
+0 data merge storage gametest:gt_parse {a:[1,}
+0 data merge storage gametest:gt_parse {a:[1,"b"]}
+0 data merge storage gametest:gt_parse {a:[B;1,2L]}
+0 data merge storage gametest:gt_parse {a:[Q;1]}
+0 data merge storage gametest:gt_parse {a:"unterminated}
+0 data merge storage gametest:gt_parse {"":1} trailing
+0 data modify storage gametest:gt_parse a set value
+0 data modify storage gametest:gt_parse a set value {
+0 summon minecraft:pig ~ ~ ~ {
+0 summon minecraft:pig ~ ~ ~ [1]
+0 give @a minecraft:stone[custom_data=]

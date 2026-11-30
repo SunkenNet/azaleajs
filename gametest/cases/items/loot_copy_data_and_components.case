@@ -1,0 +1,39 @@
+# copy_custom_data from storage with replace, merge and append, and from the entity running the command; copy_components from that entity with include and exclude; an item modifier sequence and condition lists through all_of and any_of; set_lore's list operations; and modifiers asking for what a command context lacks: an aggregate of no inputs, a block entity's name, an attacker's score (a count of 0 empties the slot).
+size 8
+ticks 2
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~4 ~1 ~4 minecraft:chest
+0 item fill block ~4 ~1 ~4 container.* with minecraft:stone[minecraft:custom_data={a:{y:2},list:[0],n:1}]
+0 data modify storage gametest:items src set value {a:{x:1},list:[1,2],n:5,s:"str"}
+0 summon minecraft:pig ~2.5 ~1 ~2.5 {NoAI:1b,Tags:["gt_cpy"],CustomName:"Porky",variant:"minecraft:cold"}
+1 item modify block ~4 ~1 ~4 container.0 {type:"minecraft:copy_custom_data",source:{type:"minecraft:storage",source:"gametest:items"},ops:[{source:"src.a",target:"a",op:"merge"},{source:"src.list",target:"list",op:"append"},{source:"src.n",target:"n",op:"replace"}]}
+1 item modify block ~4 ~1 ~4 container.1 {type:"minecraft:copy_custom_data",source:{type:"minecraft:storage",source:"gametest:items"},ops:[{source:"src.s",target:"list",op:"append"},{source:"src.list",target:"a",op:"merge"},{source:"nothing",target:"z",op:"replace"}]}
+1 execute as @e[tag=gt_cpy,limit=1] run item modify block ~4 ~1 ~4 container.2 {type:"minecraft:copy_custom_data",source:"this",ops:[{source:"Tags",target:"tags",op:"replace"},{source:"Tags",target:"list",op:"append"}]}
+1 execute as @e[tag=gt_cpy,limit=1] run item modify block ~4 ~1 ~4 container.3 {type:"minecraft:copy_components",source:"this",include:["minecraft:custom_name","minecraft:pig/variant"]}
+1 execute as @e[tag=gt_cpy,limit=1] run item modify block ~4 ~1 ~4 container.4 {type:"minecraft:copy_components",source:"this",exclude:["minecraft:custom_name"]}
+1 execute as @e[tag=gt_cpy,limit=1] run item modify block ~4 ~1 ~4 container.5 {type:"minecraft:copy_components",source:"this",include:["minecraft:custom_name"],exclude:["minecraft:custom_name"]}
+1 item modify block ~4 ~1 ~4 container.6 {type:"minecraft:sequence",functions:[{type:"minecraft:set_count",count:3},{type:"minecraft:set_name",name:"seq",target:"item_name"}]}
+1 item modify block ~4 ~1 ~4 container.7 {type:"minecraft:set_count",count:5,condition:{type:"minecraft:all_of",terms:[{type:"minecraft:float_value_check",value:1,test:1},{type:"minecraft:inverted",term:{type:"minecraft:float_value_check",value:1,test:2}}]}}
+1 item modify block ~4 ~1 ~4 container.8 {type:"minecraft:set_count",count:6,condition:{type:"minecraft:any_of",terms:[{type:"minecraft:float_value_check",value:1,test:2},{type:"minecraft:float_value_check",value:1,test:1}]}}
+1 item modify block ~4 ~1 ~4 container.9 {type:"minecraft:set_count",count:7,condition:{type:"minecraft:any_of",terms:[{type:"minecraft:float_value_check",value:1,test:2}]}}
+1 item modify block ~4 ~1 ~4 container.10 {type:"minecraft:set_lore",lore:["a","b","c"],mode:"replace_all"}
+1 item modify block ~4 ~1 ~4 container.10 {type:"minecraft:set_lore",lore:["X","Y"],mode:"replace_section",offset:1,size:1}
+1 item modify block ~4 ~1 ~4 container.10 {type:"minecraft:set_lore",lore:["I"],mode:"insert",offset:2}
+1 item modify block ~4 ~1 ~4 container.10 {type:"minecraft:set_lore",lore:["Z"],mode:"append"}
+1 item modify block ~4 ~1 ~4 container.10 {type:"minecraft:set_lore",lore:["far"],mode:"insert",offset:20}
+1 item modify block ~4 ~1 ~4 container.10 {type:"minecraft:set_lore",lore:["far"],mode:"replace_section",offset:20}
+1 item modify block ~4 ~1 ~4 container.11 {type:"minecraft:set_lore",lore:["only"],mode:"replace_section"}
+1 assert execute if items block ~4 ~1 ~4 container.10 *[minecraft:lore=["a","X","I","Y","c","Z"]]
+1 item modify block ~4 ~1 ~4 container.12 {type:"minecraft:set_damage",damage:{type:"minecraft:avg",inputs:[]}}
+1 item modify block ~4 ~1 ~4 container.12 {type:"minecraft:copy_name",source:"block_entity"}
+1 item modify block ~4 ~1 ~4 container.12 {type:"minecraft:set_count",count:{type:"minecraft:score",target:"attacker",score:"gt_none"}}
+1 assert execute unless items block ~4 ~1 ~4 container.12 *
+1 assert execute if items block ~4 ~1 ~4 container.0 *[minecraft:custom_data={a:{x:1,y:2},list:[0,[1,2]],n:5}]
+1 assert execute if items block ~4 ~1 ~4 container.3 *[minecraft:custom_name="Porky"]
+1 assert execute unless items block ~4 ~1 ~4 container.5 *[minecraft:custom_name="Porky"]
+1 assert execute if items block ~4 ~1 ~4 container.7 *[count=5]
+1 assert execute if items block ~4 ~1 ~4 container.8 *[count=6]
+1 assert execute if items block ~4 ~1 ~4 container.9 *[count=1]
+1 data get block ~4 ~1 ~4 Items
+1 data remove storage gametest:items src
+1 kill @e[tag=gt_cpy]

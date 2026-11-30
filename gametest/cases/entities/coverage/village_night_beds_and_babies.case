@@ -1,0 +1,37 @@
+# At dusk villagers walk home to their beds and sleep; babies play tag and jump on beds before bedtime. All on a walled lawn beside the box (in chunks only this case forces), so what their brains decide stays out of the trace except the asserts. At the end a command block outside the box clears every entity the case made, so nothing is left in loaded chunks for the next case (whose pinned UUIDs would clash) and the varying count stays out of the trace.
+size 32
+# At a slot's corner (`place slot`): in the middle of a slot one villager of the two never finds its bed, on vanilla too.
+place slot
+ticks 5000
+0 gamerule random_tick_speed 0
+0 time set 9500
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:grass_block
+0 fill ~34 ~ ~ ~67 ~ ~31 minecraft:grass_block
+0 fill ~33 ~1 ~-1 ~68 ~4 ~-1 minecraft:barrier
+0 fill ~33 ~1 ~32 ~68 ~4 ~32 minecraft:barrier
+0 fill ~68 ~1 ~-1 ~68 ~4 ~32 minecraft:barrier
+0 fill ~33 ~1 ~-1 ~33 ~4 ~32 minecraft:barrier
+0 player gt join 2.5 1 2.5
+0 setblock ~44 ~1 ~8 minecraft:red_bed[part=foot,facing=south]
+0 setblock ~44 ~1 ~9 minecraft:red_bed[part=head,facing=south]
+0 setblock ~48 ~1 ~8 minecraft:red_bed[part=foot,facing=south]
+0 setblock ~48 ~1 ~9 minecraft:red_bed[part=head,facing=south]
+0 setblock ~52 ~1 ~8 minecraft:red_bed[part=foot,facing=south]
+0 setblock ~52 ~1 ~9 minecraft:red_bed[part=head,facing=south]
+0 setblock ~56 ~1 ~8 minecraft:red_bed[part=foot,facing=south]
+0 setblock ~56 ~1 ~9 minecraft:red_bed[part=head,facing=south]
+0 setblock ~60 ~1 ~8 minecraft:red_bed[part=foot,facing=south]
+0 setblock ~60 ~1 ~9 minecraft:red_bed[part=head,facing=south]
+0 setblock ~52 ~1 ~20 minecraft:bell[attachment=floor]
+0 setblock ~40 ~1 ~16 minecraft:oak_door[half=lower,facing=east]
+0 setblock ~40 ~2 ~16 minecraft:oak_door[half=upper,facing=east]
+0 summon minecraft:villager ~46.5 ~1 ~14.5 {Tags:["a"],Inventory:[{id:"minecraft:bread",count:6}],VillagerData:{profession:"minecraft:mason",level:1,type:"minecraft:plains"}}
+0 summon minecraft:villager ~50.5 ~1 ~14.5 {Tags:["a"],Inventory:[{id:"minecraft:bread",count:6}],VillagerData:{profession:"minecraft:cleric",level:1,type:"minecraft:plains"}}
+0 summon minecraft:villager ~54.5 ~1 ~24.5 {Tags:["k"],Age:-24000}
+0 summon minecraft:villager ~56.5 ~1 ~24.5 {Tags:["k"],Age:-24000}
+0 summon minecraft:villager ~58.5 ~1 ~24.5 {Tags:["k"],Age:-24000}
+0 summon minecraft:villager ~39.5 ~1 ~18.5 {Tags:["door"]}
+4000 assert execute as @e[tag=a] if data entity @s sleeping_pos
+4960 gamerule mob_drops false
+4960 setblock ~50 ~-3 ~16 minecraft:command_block{Command:"kill @e[type=!player,distance=..60]",auto:1b}
+4962 setblock ~50 ~-3 ~16 minecraft:air

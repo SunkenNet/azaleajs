@@ -1,0 +1,48 @@
+# Block reach is block_interaction_range (4.5 survival, 5 creative) plus 1 from the eyes to the block's box, strictly less: mining and placing alike
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~5 ~2 ~0 ~7 ~2 ~0 minecraft:slime_block
+0 fill ~5 ~2 ~2 ~7 ~2 ~2 minecraft:slime_block
+0 fill ~5 ~2 ~4 ~7 ~2 ~4 minecraft:slime_block
+0 fill ~5 ~2 ~6 ~7 ~2 ~6 minecraft:slime_block
+0 setblock ~7 ~2 ~7 minecraft:slime_block
+0 player s_edge join 0.5 1 0.5
+0 player s_near join 0.51 1 2.5
+0 player c_edge join 1.0 1 4.5
+0 player switch join 1.01 1 6.5
+0 player attr join 0.5 1 6.5
+1 gamemode survival s_edge
+1 gamemode survival s_near
+1 gamemode survival switch
+1 gamemode survival attr
+1 attribute attr minecraft:block_interaction_range base set 7
+1 give @a minecraft:stone 4
+# Survival from x 0.5: the box of the block at x 6 starts 5.5 away, not less than 4.5 + 1.
+3 player s_edge mine 6 2 0 up
+3 player s_edge mine 5 2 0 up
+3 assert execute if block ~6 ~2 ~0 minecraft:slime_block
+3 assert execute if block ~5 ~2 ~0 minecraft:air
+3 player s_edge use 6 2 0 up
+3 assert execute if block ~6 ~3 ~0 minecraft:air
+3 player s_near mine 6 2 2 up
+3 assert execute if block ~6 ~2 ~2 minecraft:air
+3 player s_near use 7 2 2 up
+3 assert execute if block ~7 ~3 ~2 minecraft:air
+3 player s_near use 5 0 2 up
+3 assert execute if block ~5 ~1 ~2 minecraft:stone
+# Creative from x 1.0: x 7 is 6.0 away, not less than 5 + 1.
+3 player c_edge mine 7 2 4 up
+3 assert execute if block ~7 ~2 ~4 minecraft:slime_block
+3 player c_edge mine 6 2 4 up
+3 assert execute if block ~6 ~2 ~4 minecraft:air
+# From 1.01 the block at x 7 is 5.99 away: out of survival reach, in creative reach once the mode's range modifier is back.
+4 player switch mine 7 2 6 up
+4 assert execute if block ~7 ~2 ~6 minecraft:slime_block
+5 gamemode creative switch
+7 player switch mine 7 2 6 up
+7 assert execute if block ~7 ~2 ~6 minecraft:air
+7 player attr mine 7 2 7 up
+7 assert execute if block ~7 ~2 ~7 minecraft:air
+7 player attr use 7 0 4 up
+7 assert execute if block ~7 ~1 ~4 minecraft:stone

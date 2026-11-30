@@ -1,0 +1,45 @@
+# A creative player's spawn egg changes what a spawner and a trial spawner make, an op's egg with entity data copies that data in, a sign's click command runs when used, a lectern hands over its book, a note block under a head with a note sound plays that sound, and a composter takes pie by hand.
+size 16
+ticks 30
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~6 ~1 ~6 minecraft:spawner
+0 setblock ~10 ~1 ~6 minecraft:trial_spawner
+0 setblock ~6 ~1 ~10 minecraft:oak_sign{front_text:{messages:[{text:"run",click_event:{action:"run_command",command:"say clicked"}},"","",""]},is_waxed:1b}
+0 setblock ~10 ~1 ~10 minecraft:lectern[has_book=true]{Book:{id:"minecraft:writable_book",count:1,components:{"minecraft:writable_book_content":{pages:["hello"]}}}}
+0 setblock ~11 ~1 ~8 minecraft:note_block
+0 setblock ~11 ~2 ~8 minecraft:player_head{note_block_sound:"minecraft:block.anvil.land"}
+0 setblock ~7 ~1 ~11 minecraft:composter[level=5]
+0 setblock ~5 ~1 ~7 minecraft:spawner
+0 setblock ~11 ~1 ~7 minecraft:trial_spawner
+0 player gt join 8.5 1 8.5 0 20
+1 item replace entity gt weapon.mainhand with minecraft:zombie_spawn_egg
+1 player gt use 6 1 6 up
+1 player gt use 10 1 6 up
+2 data get block ~6 ~1 ~6 SpawnData
+2 data get block ~10 ~1 ~6 spawn_data
+2 assert execute if data block ~6 ~1 ~6 SpawnData.entity{id:"minecraft:zombie"}
+3 item replace entity gt weapon.mainhand with minecraft:air
+3 player gt use 6 1 10 up
+3 item replace entity gt weapon.mainhand with minecraft:black_dye
+3 player gt use 6 1 10 up
+4 item replace entity gt weapon.mainhand with minecraft:air
+4 player gt use 10 1 10 up
+5 player gt button 3
+6 assert execute if block ~10 ~1 ~10 minecraft:lectern[has_book=false]
+6 assert execute if items entity gt container.* minecraft:writable_book
+7 setblock ~11 ~ ~8 minecraft:redstone_block
+8 assert execute if block ~11 ~1 ~8 minecraft:note_block[powered=true]
+9 item replace entity gt weapon.mainhand with minecraft:pumpkin_pie 64
+9 player gt use 7 1 11 up
+10 player gt use 7 1 11 up
+11 player gt use 7 1 11 up
+12 data get block ~7 ~1 ~11
+13 op gt
+13 item replace entity gt weapon.mainhand with minecraft:husk_spawn_egg[minecraft:entity_data={id:"minecraft:husk",CustomName:"Dry",Silent:1b}]
+14 player gt use 5 1 7 up
+15 player gt use 11 1 7 up
+16 data get block ~5 ~1 ~7 SpawnData
+16 data get block ~11 ~1 ~7
+16 assert execute if data block ~5 ~1 ~7 SpawnData.entity{CustomName:"Dry"}
+29 deop gt

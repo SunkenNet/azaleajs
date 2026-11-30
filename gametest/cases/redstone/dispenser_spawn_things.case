@@ -1,0 +1,13 @@
+# A spawn egg in a dispenser spawns its mob in front and is used up; an armor stand item is placed as an armor stand facing away from the dispenser.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~5 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:pig_spawn_egg",count:2}]}
+0 setblock ~1 ~1 ~4 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:armor_stand",count:2}]}
+2 setblock ~1 ~2 ~1 minecraft:redstone_block
+2 setblock ~1 ~2 ~4 minecraft:redstone_block
+6 assert execute if entity @e[type=minecraft:pig]
+6 assert execute if data block ~1 ~1 ~1 Items[{count:1}]
+6 assert execute if entity @e[type=minecraft:armor_stand]
+6 assert execute if data block ~1 ~1 ~4 Items[{count:1}]
+6 dump

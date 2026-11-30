@@ -1,0 +1,27 @@
+# Cactus pops beside a solid block, beside lava, under water and off sand; a torch beside it, a waterlogged slab above it and cactus below it are fine.
+size 8
+ticks 9
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:sand
+0 setblock ~6 ~ ~2 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:cactus
+0 setblock ~1 ~1 ~4 minecraft:cactus
+0 setblock ~1 ~2 ~4 minecraft:cactus
+0 setblock ~4 ~1 ~1 minecraft:cactus
+0 setblock ~4 ~2 ~1 minecraft:water
+0 setblock ~4 ~1 ~4 minecraft:cactus
+0 setblock ~4 ~2 ~4 minecraft:oak_slab[type=bottom,waterlogged=true]
+0 setblock ~6 ~1 ~6 minecraft:cactus
+0 setblock ~7 ~1 ~6 minecraft:lava
+0 setblock ~6 ~1 ~2 minecraft:cactus
+3 assert execute if block ~4 ~1 ~1 minecraft:air
+3 assert execute if block ~6 ~1 ~6 minecraft:air
+3 assert execute if block ~6 ~1 ~2 minecraft:air
+3 assert execute if block ~4 ~1 ~4 minecraft:cactus
+3 assert execute if block ~1 ~2 ~4 minecraft:cactus
+3 assert execute if block ~1 ~1 ~1 minecraft:cactus
+5 setblock ~2 ~1 ~1 minecraft:stone
+5 setblock ~2 ~1 ~4 minecraft:torch
+8 assert execute if block ~1 ~1 ~1 minecraft:air
+8 assert execute if block ~1 ~1 ~4 minecraft:cactus
+8 assert execute if block ~2 ~1 ~4 minecraft:torch

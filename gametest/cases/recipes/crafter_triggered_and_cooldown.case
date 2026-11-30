@@ -1,0 +1,51 @@
+# Crafter states: only a rising edge crafts, losing power clears crafting at once while crafting_ticks_remaining runs down, a new edge crafts again whatever is left of it, a stored crafting state ends when its ticks do and stays with none; a crafter set beside power is not triggered until a neighbour changes, and a grid with no recipe or no items crafts nothing.
+size 8
+ticks 22
+0 setblock ~1 ~0 ~1 minecraft:barrel
+0 setblock ~1 ~1 ~1 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:oak_planks",count:3},{Slot:3b,id:"minecraft:oak_planks",count:3}]}
+0 setblock ~3 ~1 ~1 minecraft:crafter[crafting=true]{crafting_ticks_remaining:3}
+0 setblock ~5 ~1 ~1 minecraft:crafter[crafting=true]{crafting_ticks_remaining:0}
+# Placed beside a redstone block that is already there.
+0 setblock ~1 ~2 ~5 minecraft:redstone_block
+0 setblock ~1 ~0 ~5 minecraft:barrel
+0 setblock ~1 ~1 ~5 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:oak_planks",count:1},{Slot:3b,id:"minecraft:oak_planks",count:1}]}
+# No recipe, and nothing at all.
+0 setblock ~4 ~0 ~5 minecraft:barrel
+0 setblock ~4 ~1 ~5 minecraft:crafter[orientation=down_north]{Items:[{Slot:4b,id:"minecraft:dirt",count:1}]}
+0 setblock ~6 ~0 ~5 minecraft:barrel
+0 setblock ~6 ~1 ~5 minecraft:crafter[orientation=down_north]
+1 setblock ~1 ~2 ~1 minecraft:redstone_block
+1 setblock ~4 ~2 ~5 minecraft:redstone_block
+1 setblock ~6 ~2 ~5 minecraft:redstone_block
+1 assert execute if block ~1 ~1 ~1 minecraft:crafter[triggered=true,crafting=false]
+1 assert execute if data block ~1 ~1 ~1 {triggered:1}
+1 assert execute if block ~1 ~1 ~5 minecraft:crafter[triggered=false]
+2 assert execute if block ~3 ~1 ~1 minecraft:crafter[crafting=true]
+3 assert execute if block ~3 ~1 ~1 minecraft:crafter[crafting=false]
+4 assert execute unless items block ~1 ~0 ~1 container.0 *
+5 assert execute if items block ~1 ~0 ~1 container.0 minecraft:stick[count=4]
+5 assert execute if block ~1 ~1 ~1 minecraft:crafter[triggered=true,crafting=true]
+5 assert execute if data block ~1 ~1 ~1 {crafting_ticks_remaining:5}
+6 setblock ~1 ~2 ~1 minecraft:air
+6 assert execute if block ~1 ~1 ~1 minecraft:crafter[triggered=false,crafting=false]
+6 assert execute if data block ~1 ~1 ~1 {crafting_ticks_remaining:4,triggered:0}
+7 setblock ~1 ~2 ~1 minecraft:redstone_block
+8 assert execute unless items block ~1 ~0 ~5 container.0 *
+8 setblock ~2 ~1 ~5 minecraft:stone
+9 assert execute if data block ~1 ~1 ~1 {crafting_ticks_remaining:1}
+9 assert execute if block ~1 ~1 ~1 minecraft:crafter[crafting=false]
+10 assert execute if block ~5 ~1 ~1 minecraft:crafter[crafting=true]
+11 assert execute if items block ~1 ~0 ~1 container.0 minecraft:stick[count=8]
+11 assert execute if block ~1 ~1 ~1 minecraft:crafter[crafting=true]
+11 assert execute if data block ~1 ~1 ~1 {crafting_ticks_remaining:5}
+12 assert execute if items block ~1 ~0 ~5 container.0 minecraft:stick[count=4]
+12 assert execute if block ~1 ~1 ~5 minecraft:crafter[triggered=true,crafting=true]
+12 assert execute unless items block ~4 ~0 ~5 container.* *
+12 assert execute if data block ~4 ~1 ~5 Items[{Slot:4b,id:"minecraft:dirt",count:1}]
+12 assert execute if block ~4 ~1 ~5 minecraft:crafter[triggered=true,crafting=false]
+12 assert execute unless items block ~6 ~0 ~5 container.* *
+12 assert execute if block ~6 ~1 ~5 minecraft:crafter[triggered=true,crafting=false]
+20 assert execute if items block ~1 ~0 ~1 container.0 minecraft:stick[count=8]
+20 assert execute if data block ~1 ~1 ~1 Items[{Slot:0b,count:1}]
+20 assert execute if block ~1 ~1 ~1 minecraft:crafter[triggered=true,crafting=false]
+20 assert execute unless entity @e[type=minecraft:item,dx=7,dy=7,dz=7]

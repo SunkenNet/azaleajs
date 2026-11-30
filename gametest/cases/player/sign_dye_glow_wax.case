@@ -1,0 +1,48 @@
+# Dye, glow ink and ink apply only to the side of a sign the player faces and only where it has text, a repeat of the same colour is not used up, and once waxed by honeycomb nothing dyes or edits the sign.
+size 8
+ticks 22
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 player gt2 join 2.5 1 6.5 180 0
+0 gamemode survival gt
+0 gamemode survival gt2
+0 give gt minecraft:oak_sign
+0 give gt minecraft:red_dye 2
+0 give gt minecraft:glow_ink_sac
+0 give gt minecraft:ink_sac
+0 give gt minecraft:honeycomb
+0 give gt2 minecraft:blue_dye 2
+2 player gt use 2 0 4 up
+3 assert execute if block ~2 ~1 ~4 minecraft:oak_sign[rotation=8]
+3 player gt sign 2 1 4 front Hello|World
+5 assert execute if data block ~2 ~1 ~4 {front_text:{messages:["Hello","World"]}}
+5 player gt select 1
+5 player gt use 2 1 4 north
+6 assert execute if data block ~2 ~1 ~4 {front_text:{color:"red"},back_text:{color:"black"}}
+6 assert execute if data entity gt Inventory[{Slot:1b,count:1}]
+6 player gt use 2 1 4 north
+7 assert execute if data entity gt Inventory[{Slot:1b,count:1}]
+7 player gt sign 2 1 4 front Hello|World
+9 player gt2 use 2 1 4 south
+10 assert execute if data entity gt2 Inventory[{Slot:0b,count:2}]
+10 player gt2 sign 2 1 4 back Back
+12 assert execute if data block ~2 ~1 ~4 {back_text:{messages:["Back"]}}
+12 player gt2 use 2 1 4 south
+13 assert execute if data block ~2 ~1 ~4 {front_text:{color:"red"},back_text:{color:"blue"}}
+13 assert execute if data entity gt2 Inventory[{Slot:0b,count:1}]
+13 player gt select 2
+13 player gt use 2 1 4 north
+14 assert execute if data block ~2 ~1 ~4 {front_text:{has_glowing_text:1b},back_text:{has_glowing_text:0b}}
+14 player gt select 3
+14 player gt use 2 1 4 north
+15 assert execute if data block ~2 ~1 ~4 {front_text:{has_glowing_text:0b}}
+15 assert execute unless data entity gt Inventory[{Slot:3b}]
+15 player gt select 4
+15 player gt use 2 1 4 north
+16 assert execute if data block ~2 ~1 ~4 {is_waxed:1b}
+16 assert execute unless data entity gt Inventory[{Slot:4b}]
+16 player gt2 use 2 1 4 south
+16 player gt sign 2 1 4 front Changed
+18 assert execute if data entity gt2 Inventory[{Slot:0b,count:1}]
+18 assert execute if data block ~2 ~1 ~4 {front_text:{messages:["Hello"]},back_text:{color:"blue"}}
+18 dump

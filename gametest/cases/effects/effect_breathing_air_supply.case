@@ -1,0 +1,29 @@
+# Under water, air drops 1 a tick; water breathing and conduit power stop that and refill 4 a tick, breath of the nautilus only stops it (air stays put) unless one of the others is also there; a huge oxygen_bonus makes losing air a 1-in-1001 chance.
+size 8
+ticks 40
+0 fill ~ ~1 ~ ~7 ~3 ~7 minecraft:water
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 scoreboard objectives add eb_v dummy
+0 summon minecraft:pig ~1.5 ~1 ~1.5 {NoAI:1b,Air:100s,Tags:["eb_none"]}
+0 summon minecraft:pig ~4 ~1 ~1.5 {NoAI:1b,Air:100s,Tags:["eb_wb"]}
+0 summon minecraft:pig ~6.5 ~1 ~1.5 {NoAI:1b,Air:100s,Tags:["eb_cp"]}
+0 summon minecraft:pig ~1.5 ~1 ~6.5 {NoAI:1b,Air:100s,Tags:["eb_bn"]}
+0 summon minecraft:pig ~4 ~1 ~6.5 {NoAI:1b,Air:100s,Tags:["eb_bw"]}
+0 summon minecraft:pig ~6.5 ~1 ~6.5 {NoAI:1b,Air:100s,Tags:["eb_ox"]}
+0 effect give @e[tag=eb_wb] minecraft:water_breathing 60 0
+0 effect give @e[tag=eb_cp] minecraft:conduit_power 60 0
+0 effect give @e[tag=eb_bn] minecraft:breath_of_the_nautilus 60 0
+0 effect give @e[tag=eb_bw] minecraft:breath_of_the_nautilus 60 0
+0 effect give @e[tag=eb_bw] minecraft:water_breathing 60 0
+0 attribute @e[tag=eb_ox,limit=1] minecraft:oxygen_bonus base set 1000
+20 assert execute if entity @e[tag=eb_none,nbt={Air:80s}]
+20 assert execute if entity @e[tag=eb_wb,nbt={Air:180s}]
+20 assert execute if entity @e[tag=eb_cp,nbt={Air:180s}]
+20 assert execute if entity @e[tag=eb_bn,nbt={Air:100s}]
+20 assert execute if entity @e[tag=eb_bw,nbt={Air:180s}]
+40 assert execute if entity @e[tag=eb_none,nbt={Air:60s}]
+40 assert execute if entity @e[tag=eb_wb,nbt={Air:260s}]
+40 assert execute if entity @e[tag=eb_bn,nbt={Air:100s}]
+40 execute store result score #ox eb_v run data get entity @e[tag=eb_ox,limit=1] Air
+40 assert execute if score #ox eb_v matches 97..100
+40 scoreboard objectives remove eb_v

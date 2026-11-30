@@ -1,0 +1,6 @@
+# A dropped item falls onto a floor and stops: gravity, friction, ground collision.
+size 8
+ticks 30
+dump-every 2
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:item ~4 ~6 ~4 {Item:{id:"minecraft:diamond",count:1},Motion:[0.1d,0.0d,0.05d],PickupDelay:32767s,Age:0s}

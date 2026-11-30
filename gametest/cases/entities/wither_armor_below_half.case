@@ -1,0 +1,13 @@
+# Below half health a wither's armor turns arrows and wind charges away but not other damage, and while charging nothing hurts it.
+size 16
+ticks 40
+dump-every 5
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:wither ~4 ~1 ~8 {NoAI:1b,Invul:0,Health:100f,Tags:["half"]}
+0 summon minecraft:wither ~12 ~1 ~8 {NoAI:1b,Invul:100,Health:300f,Tags:["charging"]}
+2 summon minecraft:arrow ~4 ~8 ~8 {Motion:[0.0d,-2.0d,0.0d],damage:4.0d}
+10 assert execute if entity @e[tag=half,nbt={Health:100.0f}]
+15 damage @e[tag=half,limit=1] 5 minecraft:generic
+16 assert execute unless entity @e[tag=half,nbt={Health:100.0f}]
+17 damage @e[tag=charging,limit=1] 5 minecraft:generic
+18 assert execute if entity @e[tag=charging,nbt={Health:300.0f}]

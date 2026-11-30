@@ -1,0 +1,27 @@
+# A sculk sensor records each vibration's frequency and a comparator reads it while active: lever on 10, lever off 9, block broken 12, block placed 13, mob death 15.
+size 8
+ticks 130
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 1.5 1 6.5 -90 30
+1 setblock ~2 ~1 ~4 minecraft:lever[face=floor,facing=north]
+1 setblock ~4 ~1 ~2 minecraft:stone
+1 setblock ~4 ~1 ~4 minecraft:calibrated_sculk_sensor[facing=north]
+1 setblock ~5 ~1 ~4 minecraft:comparator[facing=west]
+1 give gt minecraft:stone
+4 player gt use 2 1 4 up
+6 assert execute if block ~4 ~1 ~4 minecraft:calibrated_sculk_sensor[sculk_sensor_phase=active]
+6 assert execute if data block ~4 ~1 ~4 {last_vibration_frequency:10}
+8 assert execute if data block ~5 ~1 ~4 {OutputSignal:10}
+26 player gt use 2 1 4 up
+28 assert execute if data block ~4 ~1 ~4 {last_vibration_frequency:9}
+30 assert execute if data block ~5 ~1 ~4 {OutputSignal:9}
+48 setblock ~4 ~1 ~2 minecraft:air destroy
+50 assert execute if data block ~4 ~1 ~4 {last_vibration_frequency:12}
+52 assert execute if data block ~5 ~1 ~4 {OutputSignal:12}
+62 summon minecraft:pig ~6.5 ~1 ~4.5 {NoAI:1b,Silent:1b}
+70 player gt use 4 0 6 up
+72 assert execute if data block ~4 ~1 ~4 {last_vibration_frequency:13}
+74 assert execute if data block ~5 ~1 ~4 {OutputSignal:13}
+94 kill @e[type=minecraft:pig]
+96 assert execute if data block ~4 ~1 ~4 {last_vibration_frequency:15}
+98 assert execute if data block ~5 ~1 ~4 {OutputSignal:15}

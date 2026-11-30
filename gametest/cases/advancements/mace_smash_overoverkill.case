@@ -1,0 +1,36 @@
+# player_hurt_entity checks the damage dealt: a Density V mace smash after a 24-block fall deals over 100 and is Over-Overkill, a plain smash after 6 blocks deals 36 and is not.
+size 32
+ticks 50
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 player m join 3.5 7 2.5 0 0
+0 player d join 10.5 25 2.5 0 0
+0 summon minecraft:iron_golem ~3.5 ~1 ~4.5 {NoAI:1b,Tags:["adv_g1"]}
+0 summon minecraft:iron_golem ~10.5 ~1 ~4.5 {NoAI:1b,Tags:["adv_g2"]}
+1 gamemode survival @a
+1 gamerule natural_health_regeneration false
+1 give m minecraft:mace
+1 give d minecraft:mace[minecraft:enchantments={density:5}]
+30 player d air 10.5 23 2.5
+31 player d air 10.5 21 2.5
+32 player d air 10.5 19 2.5
+33 player d air 10.5 17 2.5
+34 player d air 10.5 15 2.5
+35 player d air 10.5 13 2.5
+36 player d air 10.5 11 2.5
+37 player d air 10.5 9 2.5
+38 player d air 10.5 7 2.5
+39 player d air 10.5 5 2.5
+39 player m air 3.5 5 2.5
+40 player d air 10.5 3 2.5
+40 player m air 3.5 3 2.5
+41 player d air 10.5 1 2.5
+41 player d attack @e[tag=adv_g2,limit=1]
+41 player m air 3.5 1 2.5
+41 player m attack @e[tag=adv_g1,limit=1]
+43 assert execute if entity @e[tag=adv_g1,nbt={Health:64.0f}]
+43 assert execute unless entity @e[tag=adv_g2,nbt={Health:100.0f}]
+43 assert execute if entity @a[name=m,advancements={minecraft:adventure/overoverkill=false}]
+43 assert execute if entity @a[name=d,advancements={minecraft:adventure/overoverkill=true}]
+43 player m move 3.5 1 2.5
+43 player d move 10.5 1 2.5
+45 data get entity d Health

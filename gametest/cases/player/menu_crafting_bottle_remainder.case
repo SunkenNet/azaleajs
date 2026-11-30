@@ -1,0 +1,29 @@
+# Crafting remainders: honey bottles leave glass bottles, into the inventory while the grid slot still holds bottles, into the grid slot once it is empty.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:honey_bottle 8
+2 player gt click 36 0 pickup
+2 player gt click -999 0 quick_craft
+2 player gt click 1 1 quick_craft
+2 player gt click 2 1 quick_craft
+2 player gt click 3 1 quick_craft
+2 player gt click 4 1 quick_craft
+2 player gt click -999 2 quick_craft
+2 assert execute if items entity gt player.crafting.3 minecraft:honey_bottle[count=2]
+2 assert execute unless items entity gt player.cursor *
+3 player gt click 0 0 pickup
+3 assert execute if items entity gt player.cursor minecraft:honey_block[count=1]
+3 assert execute if items entity gt player.crafting.0 minecraft:honey_bottle[count=1]
+3 assert execute if items entity gt hotbar.0 minecraft:glass_bottle[count=4]
+4 player gt click 0 0 pickup
+4 assert execute if items entity gt player.cursor minecraft:honey_block[count=2]
+4 assert execute if items entity gt player.crafting.0 minecraft:glass_bottle[count=1]
+4 assert execute if items entity gt player.crafting.3 minecraft:glass_bottle[count=1]
+4 assert execute if items entity gt hotbar.0 minecraft:glass_bottle[count=4]
+5 player gt close
+5 assert execute if items entity gt hotbar.0 minecraft:glass_bottle[count=8]
+5 assert execute if items entity gt hotbar.1 minecraft:honey_block[count=2]
+6 data get entity gt Inventory

@@ -1,0 +1,260 @@
+# 18 smithing trim recipes, template, base and addition clicked in, the result shift-taken into the inventory with the base's name and enchantments.
+size 8
+ticks 23
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:smithing_table
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+2 player gt use 3 1 2 up
+# minecraft:bolt_armor_trim_smithing_template_smithing_trim
+3 item replace entity gt hotbar.0 with minecraft:bolt_armor_trim_smithing_template
+3 item replace entity gt hotbar.1 with minecraft:leather_boots[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+3 item replace entity gt hotbar.2 with minecraft:amethyst_shard
+3 player gt click 31 0 pickup
+3 player gt click 0 0 pickup
+3 player gt click 32 0 pickup
+3 player gt click 1 0 pickup
+3 player gt click 33 0 pickup
+3 player gt click 2 0 pickup
+3 player gt click 3 0 quick_move
+3 assert execute if items entity gt container.* minecraft:leather_boots[count=1,trim={material:"minecraft:amethyst",pattern:"minecraft:bolt"},custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+3 assert execute unless items entity gt container.* minecraft:bolt_armor_trim_smithing_template
+3 clear gt
+# minecraft:coast_armor_trim_smithing_template_smithing_trim
+4 item replace entity gt hotbar.0 with minecraft:coast_armor_trim_smithing_template
+4 item replace entity gt hotbar.1 with minecraft:leather_boots[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+4 item replace entity gt hotbar.2 with minecraft:amethyst_shard
+4 player gt click 31 0 pickup
+4 player gt click 0 0 pickup
+4 player gt click 32 0 pickup
+4 player gt click 1 0 pickup
+4 player gt click 33 0 pickup
+4 player gt click 2 0 pickup
+4 player gt click 3 0 quick_move
+4 assert execute if items entity gt container.* minecraft:leather_boots[count=1,trim={material:"minecraft:amethyst",pattern:"minecraft:coast"},custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+4 assert execute unless items entity gt container.* minecraft:coast_armor_trim_smithing_template
+4 clear gt
+# minecraft:dune_armor_trim_smithing_template_smithing_trim
+5 item replace entity gt hotbar.0 with minecraft:dune_armor_trim_smithing_template
+5 item replace entity gt hotbar.1 with minecraft:leather_boots[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+5 item replace entity gt hotbar.2 with minecraft:amethyst_shard
+5 player gt click 31 0 pickup
+5 player gt click 0 0 pickup
+5 player gt click 32 0 pickup
+5 player gt click 1 0 pickup
+5 player gt click 33 0 pickup
+5 player gt click 2 0 pickup
+5 player gt click 3 0 quick_move
+5 assert execute if items entity gt container.* minecraft:leather_boots[count=1,trim={material:"minecraft:amethyst",pattern:"minecraft:dune"},custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+5 assert execute unless items entity gt container.* minecraft:dune_armor_trim_smithing_template
+5 clear gt
+# minecraft:eye_armor_trim_smithing_template_smithing_trim
+6 item replace entity gt hotbar.0 with minecraft:eye_armor_trim_smithing_template
+6 item replace entity gt hotbar.1 with minecraft:leather_boots[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+6 item replace entity gt hotbar.2 with minecraft:amethyst_shard
+6 player gt click 31 0 pickup
+6 player gt click 0 0 pickup
+6 player gt click 32 0 pickup
+6 player gt click 1 0 pickup
+6 player gt click 33 0 pickup
+6 player gt click 2 0 pickup
+6 player gt click 3 0 quick_move
+6 assert execute if items entity gt container.* minecraft:leather_boots[count=1,trim={material:"minecraft:amethyst",pattern:"minecraft:eye"},custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+6 assert execute unless items entity gt container.* minecraft:eye_armor_trim_smithing_template
+6 clear gt
+# minecraft:flow_armor_trim_smithing_template_smithing_trim
+7 item replace entity gt hotbar.0 with minecraft:flow_armor_trim_smithing_template
+7 item replace entity gt hotbar.1 with minecraft:leather_boots[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+7 item replace entity gt hotbar.2 with minecraft:amethyst_shard
+7 player gt click 31 0 pickup
+7 player gt click 0 0 pickup
+7 player gt click 32 0 pickup
+7 player gt click 1 0 pickup
+7 player gt click 33 0 pickup
+7 player gt click 2 0 pickup
+7 player gt click 3 0 quick_move
+7 assert execute if items entity gt container.* minecraft:leather_boots[count=1,trim={material:"minecraft:amethyst",pattern:"minecraft:flow"},custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+7 assert execute unless items entity gt container.* minecraft:flow_armor_trim_smithing_template
+7 clear gt
+# minecraft:host_armor_trim_smithing_template_smithing_trim
+8 item replace entity gt hotbar.0 with minecraft:host_armor_trim_smithing_template
+8 item replace entity gt hotbar.1 with minecraft:leather_boots[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+8 item replace entity gt hotbar.2 with minecraft:amethyst_shard
+8 player gt click 31 0 pickup
+8 player gt click 0 0 pickup
+8 player gt click 32 0 pickup
+8 player gt click 1 0 pickup
+8 player gt click 33 0 pickup
+8 player gt click 2 0 pickup
+8 player gt click 3 0 quick_move
+8 assert execute if items entity gt container.* minecraft:leather_boots[count=1,trim={material:"minecraft:amethyst",pattern:"minecraft:host"},custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+8 assert execute unless items entity gt container.* minecraft:host_armor_trim_smithing_template
+8 clear gt
+# minecraft:raiser_armor_trim_smithing_template_smithing_trim
+9 item replace entity gt hotbar.0 with minecraft:raiser_armor_trim_smithing_template
+9 item replace entity gt hotbar.1 with minecraft:leather_boots[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+9 item replace entity gt hotbar.2 with minecraft:amethyst_shard
+9 player gt click 31 0 pickup
+9 player gt click 0 0 pickup
+9 player gt click 32 0 pickup
+9 player gt click 1 0 pickup
+9 player gt click 33 0 pickup
+9 player gt click 2 0 pickup
+9 player gt click 3 0 quick_move
+9 assert execute if items entity gt container.* minecraft:leather_boots[count=1,trim={material:"minecraft:amethyst",pattern:"minecraft:raiser"},custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+9 assert execute unless items entity gt container.* minecraft:raiser_armor_trim_smithing_template
+9 clear gt
+# minecraft:rib_armor_trim_smithing_template_smithing_trim
+10 item replace entity gt hotbar.0 with minecraft:rib_armor_trim_smithing_template
+10 item replace entity gt hotbar.1 with minecraft:leather_boots[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+10 item replace entity gt hotbar.2 with minecraft:amethyst_shard
+10 player gt click 31 0 pickup
+10 player gt click 0 0 pickup
+10 player gt click 32 0 pickup
+10 player gt click 1 0 pickup
+10 player gt click 33 0 pickup
+10 player gt click 2 0 pickup
+10 player gt click 3 0 quick_move
+10 assert execute if items entity gt container.* minecraft:leather_boots[count=1,trim={material:"minecraft:amethyst",pattern:"minecraft:rib"},custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+10 assert execute unless items entity gt container.* minecraft:rib_armor_trim_smithing_template
+10 clear gt
+# minecraft:sentry_armor_trim_smithing_template_smithing_trim
+11 item replace entity gt hotbar.0 with minecraft:sentry_armor_trim_smithing_template
+11 item replace entity gt hotbar.1 with minecraft:leather_boots[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+11 item replace entity gt hotbar.2 with minecraft:amethyst_shard
+11 player gt click 31 0 pickup
+11 player gt click 0 0 pickup
+11 player gt click 32 0 pickup
+11 player gt click 1 0 pickup
+11 player gt click 33 0 pickup
+11 player gt click 2 0 pickup
+11 player gt click 3 0 quick_move
+11 assert execute if items entity gt container.* minecraft:leather_boots[count=1,trim={material:"minecraft:amethyst",pattern:"minecraft:sentry"},custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+11 assert execute unless items entity gt container.* minecraft:sentry_armor_trim_smithing_template
+11 clear gt
+# minecraft:shaper_armor_trim_smithing_template_smithing_trim
+12 item replace entity gt hotbar.0 with minecraft:shaper_armor_trim_smithing_template
+12 item replace entity gt hotbar.1 with minecraft:leather_boots[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+12 item replace entity gt hotbar.2 with minecraft:amethyst_shard
+12 player gt click 31 0 pickup
+12 player gt click 0 0 pickup
+12 player gt click 32 0 pickup
+12 player gt click 1 0 pickup
+12 player gt click 33 0 pickup
+12 player gt click 2 0 pickup
+12 player gt click 3 0 quick_move
+12 assert execute if items entity gt container.* minecraft:leather_boots[count=1,trim={material:"minecraft:amethyst",pattern:"minecraft:shaper"},custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+12 assert execute unless items entity gt container.* minecraft:shaper_armor_trim_smithing_template
+12 clear gt
+# minecraft:silence_armor_trim_smithing_template_smithing_trim
+13 item replace entity gt hotbar.0 with minecraft:silence_armor_trim_smithing_template
+13 item replace entity gt hotbar.1 with minecraft:leather_boots[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+13 item replace entity gt hotbar.2 with minecraft:amethyst_shard
+13 player gt click 31 0 pickup
+13 player gt click 0 0 pickup
+13 player gt click 32 0 pickup
+13 player gt click 1 0 pickup
+13 player gt click 33 0 pickup
+13 player gt click 2 0 pickup
+13 player gt click 3 0 quick_move
+13 assert execute if items entity gt container.* minecraft:leather_boots[count=1,trim={material:"minecraft:amethyst",pattern:"minecraft:silence"},custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+13 assert execute unless items entity gt container.* minecraft:silence_armor_trim_smithing_template
+13 clear gt
+# minecraft:snout_armor_trim_smithing_template_smithing_trim
+14 item replace entity gt hotbar.0 with minecraft:snout_armor_trim_smithing_template
+14 item replace entity gt hotbar.1 with minecraft:leather_boots[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+14 item replace entity gt hotbar.2 with minecraft:amethyst_shard
+14 player gt click 31 0 pickup
+14 player gt click 0 0 pickup
+14 player gt click 32 0 pickup
+14 player gt click 1 0 pickup
+14 player gt click 33 0 pickup
+14 player gt click 2 0 pickup
+14 player gt click 3 0 quick_move
+14 assert execute if items entity gt container.* minecraft:leather_boots[count=1,trim={material:"minecraft:amethyst",pattern:"minecraft:snout"},custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+14 assert execute unless items entity gt container.* minecraft:snout_armor_trim_smithing_template
+14 clear gt
+# minecraft:spire_armor_trim_smithing_template_smithing_trim
+15 item replace entity gt hotbar.0 with minecraft:spire_armor_trim_smithing_template
+15 item replace entity gt hotbar.1 with minecraft:leather_boots[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+15 item replace entity gt hotbar.2 with minecraft:amethyst_shard
+15 player gt click 31 0 pickup
+15 player gt click 0 0 pickup
+15 player gt click 32 0 pickup
+15 player gt click 1 0 pickup
+15 player gt click 33 0 pickup
+15 player gt click 2 0 pickup
+15 player gt click 3 0 quick_move
+15 assert execute if items entity gt container.* minecraft:leather_boots[count=1,trim={material:"minecraft:amethyst",pattern:"minecraft:spire"},custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+15 assert execute unless items entity gt container.* minecraft:spire_armor_trim_smithing_template
+15 clear gt
+# minecraft:tide_armor_trim_smithing_template_smithing_trim
+16 item replace entity gt hotbar.0 with minecraft:tide_armor_trim_smithing_template
+16 item replace entity gt hotbar.1 with minecraft:leather_boots[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+16 item replace entity gt hotbar.2 with minecraft:amethyst_shard
+16 player gt click 31 0 pickup
+16 player gt click 0 0 pickup
+16 player gt click 32 0 pickup
+16 player gt click 1 0 pickup
+16 player gt click 33 0 pickup
+16 player gt click 2 0 pickup
+16 player gt click 3 0 quick_move
+16 assert execute if items entity gt container.* minecraft:leather_boots[count=1,trim={material:"minecraft:amethyst",pattern:"minecraft:tide"},custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+16 assert execute unless items entity gt container.* minecraft:tide_armor_trim_smithing_template
+16 clear gt
+# minecraft:vex_armor_trim_smithing_template_smithing_trim
+17 item replace entity gt hotbar.0 with minecraft:vex_armor_trim_smithing_template
+17 item replace entity gt hotbar.1 with minecraft:leather_boots[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+17 item replace entity gt hotbar.2 with minecraft:amethyst_shard
+17 player gt click 31 0 pickup
+17 player gt click 0 0 pickup
+17 player gt click 32 0 pickup
+17 player gt click 1 0 pickup
+17 player gt click 33 0 pickup
+17 player gt click 2 0 pickup
+17 player gt click 3 0 quick_move
+17 assert execute if items entity gt container.* minecraft:leather_boots[count=1,trim={material:"minecraft:amethyst",pattern:"minecraft:vex"},custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+17 assert execute unless items entity gt container.* minecraft:vex_armor_trim_smithing_template
+17 clear gt
+# minecraft:ward_armor_trim_smithing_template_smithing_trim
+18 item replace entity gt hotbar.0 with minecraft:ward_armor_trim_smithing_template
+18 item replace entity gt hotbar.1 with minecraft:leather_boots[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+18 item replace entity gt hotbar.2 with minecraft:amethyst_shard
+18 player gt click 31 0 pickup
+18 player gt click 0 0 pickup
+18 player gt click 32 0 pickup
+18 player gt click 1 0 pickup
+18 player gt click 33 0 pickup
+18 player gt click 2 0 pickup
+18 player gt click 3 0 quick_move
+18 assert execute if items entity gt container.* minecraft:leather_boots[count=1,trim={material:"minecraft:amethyst",pattern:"minecraft:ward"},custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+18 assert execute unless items entity gt container.* minecraft:ward_armor_trim_smithing_template
+18 clear gt
+# minecraft:wayfinder_armor_trim_smithing_template_smithing_trim
+19 item replace entity gt hotbar.0 with minecraft:wayfinder_armor_trim_smithing_template
+19 item replace entity gt hotbar.1 with minecraft:leather_boots[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+19 item replace entity gt hotbar.2 with minecraft:amethyst_shard
+19 player gt click 31 0 pickup
+19 player gt click 0 0 pickup
+19 player gt click 32 0 pickup
+19 player gt click 1 0 pickup
+19 player gt click 33 0 pickup
+19 player gt click 2 0 pickup
+19 player gt click 3 0 quick_move
+19 assert execute if items entity gt container.* minecraft:leather_boots[count=1,trim={material:"minecraft:amethyst",pattern:"minecraft:wayfinder"},custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+19 assert execute unless items entity gt container.* minecraft:wayfinder_armor_trim_smithing_template
+19 clear gt
+# minecraft:wild_armor_trim_smithing_template_smithing_trim
+20 item replace entity gt hotbar.0 with minecraft:wild_armor_trim_smithing_template
+20 item replace entity gt hotbar.1 with minecraft:leather_boots[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+20 item replace entity gt hotbar.2 with minecraft:amethyst_shard
+20 player gt click 31 0 pickup
+20 player gt click 0 0 pickup
+20 player gt click 32 0 pickup
+20 player gt click 1 0 pickup
+20 player gt click 33 0 pickup
+20 player gt click 2 0 pickup
+20 player gt click 3 0 quick_move
+20 assert execute if items entity gt container.* minecraft:leather_boots[count=1,trim={material:"minecraft:amethyst",pattern:"minecraft:wild"},custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+20 assert execute unless items entity gt container.* minecraft:wild_armor_trim_smithing_template
+20 clear gt

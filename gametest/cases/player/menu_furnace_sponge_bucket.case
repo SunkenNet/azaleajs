@@ -1,0 +1,20 @@
+# Lava bucket fuel leaves its empty bucket in the fuel slot, and drying a wet sponge fills that bucket with water when the sponge comes out at tick 200.
+size 8
+ticks 205
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:furnace
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:lava_bucket
+1 item replace entity gt hotbar.1 with minecraft:wet_sponge
+2 player gt use 3 1 2 up
+3 player gt click 30 0 quick_move
+3 player gt click 31 0 quick_move
+3 assert execute if data block ~3 ~1 ~2 Items[{Slot:1b,id:"minecraft:lava_bucket"}]
+3 assert execute if data block ~3 ~1 ~2 Items[{Slot:0b,id:"minecraft:wet_sponge"}]
+4 assert execute if data block ~3 ~1 ~2 Items[{Slot:1b,id:"minecraft:bucket",count:1}]
+4 assert execute if data block ~3 ~1 ~2 {lit_total_time:20000,cooking_time_spent:1,cooking_total_time:200}
+202 assert execute unless data block ~3 ~1 ~2 Items[{Slot:2b}]
+203 assert execute if data block ~3 ~1 ~2 Items[{Slot:2b,id:"minecraft:sponge",count:1}]
+203 assert execute if data block ~3 ~1 ~2 Items[{Slot:1b,id:"minecraft:water_bucket",count:1}]
+204 data get block ~3 ~1 ~2

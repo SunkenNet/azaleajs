@@ -1,0 +1,7 @@
+# A zombie hunts a villager: targeting, pathing, attack, damage and the seeded drops.
+size 16
+ticks 160
+dump-every 20
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:zombie ~2 ~1 ~2 {PersistenceRequired:1b}
+0 summon minecraft:villager ~10 ~1 ~10

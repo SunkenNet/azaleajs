@@ -1,0 +1,25 @@
+# Generated: cave_vine, cave_vine_in_moss, glow_lichen, pointed_dripstone, sculk_vein, spore_blossom, sulfur_spike, vines placed on a stone cave six high, dirt on its roof (one per 8 cell); every block they leave is compared.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~2 ~31 minecraft:stone
+0 fill ~ ~10 ~ ~31 ~11 ~31 minecraft:stone
+0 fill ~ ~12 ~ ~31 ~12 ~31 minecraft:dirt
+0 assert place feature minecraft:cave_vine ~4 ~9 ~4
+0 assert place feature minecraft:cave_vine_in_moss ~12 ~9 ~4
+0 assert place feature minecraft:glow_lichen ~20 ~9 ~4
+0 assert place feature minecraft:pointed_dripstone ~28 ~3 ~4
+0 assert place feature minecraft:sculk_vein ~4 ~3 ~12
+0 assert place feature minecraft:spore_blossom ~9 ~9 ~9
+0 place feature minecraft:spore_blossom ~11 ~9 ~9
+0 place feature minecraft:spore_blossom ~13 ~9 ~9
+0 place feature minecraft:spore_blossom ~9 ~9 ~11
+0 place feature minecraft:spore_blossom ~11 ~9 ~11
+0 place feature minecraft:spore_blossom ~13 ~9 ~11
+0 place feature minecraft:spore_blossom ~9 ~9 ~13
+0 place feature minecraft:spore_blossom ~11 ~9 ~13
+0 place feature minecraft:spore_blossom ~13 ~9 ~13
+0 setblock ~15 ~10 ~15 minecraft:air
+0 place feature minecraft:spore_blossom ~15 ~9 ~15
+0 fill ~19 ~2 ~11 ~21 ~2 ~13 minecraft:sulfur
+0 assert place feature minecraft:sulfur_spike ~20 ~3 ~12
+0 assert place feature minecraft:vines ~28 ~9 ~12

@@ -1,0 +1,11 @@
+# summon, data modify, tag and kill: messages and result values, failures included.
+size 8
+ticks 2
+0 summon minecraft:armor_stand ~2 ~ ~2 {NoGravity:1b,Tags:["gt"],CustomName:"Stand"}
+0 summon minecraft:no_such_entity ~ ~ ~
+0 tag @e[tag=gt,limit=1] add gt2
+0 tag @e[tag=gt,limit=1] list
+0 data modify entity @e[tag=gt,limit=1] Pose.Head set value [10f,20f,30f]
+0 data get entity @e[tag=gt,limit=1] Pose
+1 kill @e[tag=gt]
+1 kill @e[tag=nobody]

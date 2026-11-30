@@ -1,0 +1,26 @@
+# The book packet writes pages into a writable book in a hotbar slot or the off hand only, signing makes a written book with the title and the player as author, and a written book cannot be written again.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 give gt minecraft:writable_book
+0 give gt minecraft:stone
+0 item replace entity gt weapon.offhand with minecraft:writable_book
+0 item replace entity gt inventory.0 with minecraft:writable_book
+2 player gt book 0 - First page|Second page
+2 player gt book 40 - Off hand
+2 player gt book 9 - Nine
+2 player gt book 1 - Stone
+4 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:writable_book"}].components."minecraft:writable_book_content".pages[1]
+4 assert execute if data entity gt equipment.offhand.components."minecraft:writable_book_content".pages[0]
+4 assert execute unless data entity gt Inventory[{Slot:9b}].components
+4 assert execute unless data entity gt Inventory[{Slot:1b}].components
+4 player gt book 0 Tale Signed one|Signed two
+6 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:written_book",components:{"minecraft:written_book_content":{author:"gt",title:{raw:"Tale"}}}}]
+6 assert execute if data entity gt Inventory[{Slot:0b}].components."minecraft:written_book_content".pages[1]
+6 assert execute unless data entity gt Inventory[{Slot:0b}].components."minecraft:writable_book_content"
+6 player gt book 0 - Again
+8 assert execute unless data entity gt Inventory[{Slot:0b}].components."minecraft:written_book_content".pages[2]
+8 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:written_book"}]
+8 data get entity gt Inventory[0]

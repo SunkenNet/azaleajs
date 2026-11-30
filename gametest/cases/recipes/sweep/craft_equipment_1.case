@@ -1,0 +1,244 @@
+# 30 equipment recipes, each crafted once by its own crafter firing down into a barrel.
+size 16
+ticks 9
+# minecraft:arrow
+0 setblock ~0 ~0 ~0 minecraft:barrel
+0 setblock ~0 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:flint",count:1},{Slot:3b,id:"minecraft:stick",count:1},{Slot:6b,id:"minecraft:feather",count:1}]}
+# minecraft:bow
+0 setblock ~2 ~0 ~0 minecraft:barrel
+0 setblock ~2 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~0 {Items:[{Slot:1b,id:"minecraft:stick",count:1},{Slot:2b,id:"minecraft:string",count:1},{Slot:3b,id:"minecraft:stick",count:1},{Slot:5b,id:"minecraft:string",count:1},{Slot:7b,id:"minecraft:stick",count:1},{Slot:8b,id:"minecraft:string",count:1}]}
+# minecraft:brush
+0 setblock ~4 ~0 ~0 minecraft:barrel
+0 setblock ~4 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:feather",count:1},{Slot:3b,id:"minecraft:copper_ingot",count:1},{Slot:6b,id:"minecraft:stick",count:1}]}
+# minecraft:bundle
+0 setblock ~6 ~0 ~0 minecraft:barrel
+0 setblock ~6 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:string",count:1},{Slot:3b,id:"minecraft:leather",count:1}]}
+# minecraft:clock
+0 setblock ~8 ~0 ~0 minecraft:barrel
+0 setblock ~8 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~0 {Items:[{Slot:1b,id:"minecraft:gold_ingot",count:1},{Slot:3b,id:"minecraft:gold_ingot",count:1},{Slot:4b,id:"minecraft:redstone",count:1},{Slot:5b,id:"minecraft:gold_ingot",count:1},{Slot:7b,id:"minecraft:gold_ingot",count:1}]}
+# minecraft:compass
+0 setblock ~10 ~0 ~0 minecraft:barrel
+0 setblock ~10 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~0 {Items:[{Slot:1b,id:"minecraft:iron_ingot",count:1},{Slot:3b,id:"minecraft:iron_ingot",count:1},{Slot:4b,id:"minecraft:redstone",count:1},{Slot:5b,id:"minecraft:iron_ingot",count:1},{Slot:7b,id:"minecraft:iron_ingot",count:1}]}
+# minecraft:crossbow
+0 setblock ~12 ~0 ~0 minecraft:barrel
+0 setblock ~12 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:stick",count:1},{Slot:1b,id:"minecraft:iron_ingot",count:1},{Slot:2b,id:"minecraft:stick",count:1},{Slot:3b,id:"minecraft:string",count:1},{Slot:4b,id:"minecraft:tripwire_hook",count:1},{Slot:5b,id:"minecraft:string",count:1},{Slot:7b,id:"minecraft:stick",count:1}]}
+# minecraft:diamond_axe
+0 setblock ~14 ~0 ~0 minecraft:barrel
+0 setblock ~14 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:diamond",count:1},{Slot:1b,id:"minecraft:diamond",count:1},{Slot:3b,id:"minecraft:diamond",count:1},{Slot:4b,id:"minecraft:stick",count:1},{Slot:7b,id:"minecraft:stick",count:1}]}
+# minecraft:diamond_boots
+0 setblock ~0 ~0 ~2 minecraft:barrel
+0 setblock ~0 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:diamond",count:1},{Slot:2b,id:"minecraft:diamond",count:1},{Slot:3b,id:"minecraft:diamond",count:1},{Slot:5b,id:"minecraft:diamond",count:1}]}
+# minecraft:diamond_chestplate
+0 setblock ~2 ~0 ~2 minecraft:barrel
+0 setblock ~2 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:diamond",count:1},{Slot:2b,id:"minecraft:diamond",count:1},{Slot:3b,id:"minecraft:diamond",count:1},{Slot:4b,id:"minecraft:diamond",count:1},{Slot:5b,id:"minecraft:diamond",count:1},{Slot:6b,id:"minecraft:diamond",count:1},{Slot:7b,id:"minecraft:diamond",count:1},{Slot:8b,id:"minecraft:diamond",count:1}]}
+# minecraft:diamond_helmet
+0 setblock ~4 ~0 ~2 minecraft:barrel
+0 setblock ~4 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:diamond",count:1},{Slot:1b,id:"minecraft:diamond",count:1},{Slot:2b,id:"minecraft:diamond",count:1},{Slot:3b,id:"minecraft:diamond",count:1},{Slot:5b,id:"minecraft:diamond",count:1}]}
+# minecraft:diamond_hoe
+0 setblock ~6 ~0 ~2 minecraft:barrel
+0 setblock ~6 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:diamond",count:1},{Slot:1b,id:"minecraft:diamond",count:1},{Slot:4b,id:"minecraft:stick",count:1},{Slot:7b,id:"minecraft:stick",count:1}]}
+# minecraft:diamond_leggings
+0 setblock ~8 ~0 ~2 minecraft:barrel
+0 setblock ~8 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:diamond",count:1},{Slot:1b,id:"minecraft:diamond",count:1},{Slot:2b,id:"minecraft:diamond",count:1},{Slot:3b,id:"minecraft:diamond",count:1},{Slot:5b,id:"minecraft:diamond",count:1},{Slot:6b,id:"minecraft:diamond",count:1},{Slot:8b,id:"minecraft:diamond",count:1}]}
+# minecraft:diamond_pickaxe
+0 setblock ~10 ~0 ~2 minecraft:barrel
+0 setblock ~10 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:diamond",count:1},{Slot:1b,id:"minecraft:diamond",count:1},{Slot:2b,id:"minecraft:diamond",count:1},{Slot:4b,id:"minecraft:stick",count:1},{Slot:7b,id:"minecraft:stick",count:1}]}
+# minecraft:diamond_shovel
+0 setblock ~12 ~0 ~2 minecraft:barrel
+0 setblock ~12 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:diamond",count:1},{Slot:3b,id:"minecraft:stick",count:1},{Slot:6b,id:"minecraft:stick",count:1}]}
+# minecraft:diamond_spear
+0 setblock ~14 ~0 ~2 minecraft:barrel
+0 setblock ~14 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~2 {Items:[{Slot:2b,id:"minecraft:diamond",count:1},{Slot:4b,id:"minecraft:stick",count:1},{Slot:6b,id:"minecraft:stick",count:1}]}
+# minecraft:diamond_sword
+0 setblock ~0 ~0 ~4 minecraft:barrel
+0 setblock ~0 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:diamond",count:1},{Slot:3b,id:"minecraft:diamond",count:1},{Slot:6b,id:"minecraft:stick",count:1}]}
+# minecraft:fishing_rod
+0 setblock ~2 ~0 ~4 minecraft:barrel
+0 setblock ~2 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~4 {Items:[{Slot:2b,id:"minecraft:stick",count:1},{Slot:4b,id:"minecraft:stick",count:1},{Slot:5b,id:"minecraft:string",count:1},{Slot:6b,id:"minecraft:stick",count:1},{Slot:8b,id:"minecraft:string",count:1}]}
+# minecraft:flint_and_steel
+0 setblock ~4 ~0 ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:iron_ingot",count:1},{Slot:1b,id:"minecraft:flint",count:1}]}
+# minecraft:golden_axe
+0 setblock ~6 ~0 ~4 minecraft:barrel
+0 setblock ~6 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:gold_ingot",count:1},{Slot:1b,id:"minecraft:gold_ingot",count:1},{Slot:3b,id:"minecraft:gold_ingot",count:1},{Slot:4b,id:"minecraft:stick",count:1},{Slot:7b,id:"minecraft:stick",count:1}]}
+# minecraft:golden_boots
+0 setblock ~8 ~0 ~4 minecraft:barrel
+0 setblock ~8 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:gold_ingot",count:1},{Slot:2b,id:"minecraft:gold_ingot",count:1},{Slot:3b,id:"minecraft:gold_ingot",count:1},{Slot:5b,id:"minecraft:gold_ingot",count:1}]}
+# minecraft:golden_chestplate
+0 setblock ~10 ~0 ~4 minecraft:barrel
+0 setblock ~10 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:gold_ingot",count:1},{Slot:2b,id:"minecraft:gold_ingot",count:1},{Slot:3b,id:"minecraft:gold_ingot",count:1},{Slot:4b,id:"minecraft:gold_ingot",count:1},{Slot:5b,id:"minecraft:gold_ingot",count:1},{Slot:6b,id:"minecraft:gold_ingot",count:1},{Slot:7b,id:"minecraft:gold_ingot",count:1},{Slot:8b,id:"minecraft:gold_ingot",count:1}]}
+# minecraft:golden_helmet
+0 setblock ~12 ~0 ~4 minecraft:barrel
+0 setblock ~12 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:gold_ingot",count:1},{Slot:1b,id:"minecraft:gold_ingot",count:1},{Slot:2b,id:"minecraft:gold_ingot",count:1},{Slot:3b,id:"minecraft:gold_ingot",count:1},{Slot:5b,id:"minecraft:gold_ingot",count:1}]}
+# minecraft:golden_hoe
+0 setblock ~14 ~0 ~4 minecraft:barrel
+0 setblock ~14 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:gold_ingot",count:1},{Slot:1b,id:"minecraft:gold_ingot",count:1},{Slot:4b,id:"minecraft:stick",count:1},{Slot:7b,id:"minecraft:stick",count:1}]}
+# minecraft:golden_leggings
+0 setblock ~0 ~0 ~6 minecraft:barrel
+0 setblock ~0 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:gold_ingot",count:1},{Slot:1b,id:"minecraft:gold_ingot",count:1},{Slot:2b,id:"minecraft:gold_ingot",count:1},{Slot:3b,id:"minecraft:gold_ingot",count:1},{Slot:5b,id:"minecraft:gold_ingot",count:1},{Slot:6b,id:"minecraft:gold_ingot",count:1},{Slot:8b,id:"minecraft:gold_ingot",count:1}]}
+# minecraft:golden_pickaxe
+0 setblock ~2 ~0 ~6 minecraft:barrel
+0 setblock ~2 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:gold_ingot",count:1},{Slot:1b,id:"minecraft:gold_ingot",count:1},{Slot:2b,id:"minecraft:gold_ingot",count:1},{Slot:4b,id:"minecraft:stick",count:1},{Slot:7b,id:"minecraft:stick",count:1}]}
+# minecraft:golden_shovel
+0 setblock ~4 ~0 ~6 minecraft:barrel
+0 setblock ~4 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:gold_ingot",count:1},{Slot:3b,id:"minecraft:stick",count:1},{Slot:6b,id:"minecraft:stick",count:1}]}
+# minecraft:golden_spear
+0 setblock ~6 ~0 ~6 minecraft:barrel
+0 setblock ~6 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~6 {Items:[{Slot:2b,id:"minecraft:gold_ingot",count:1},{Slot:4b,id:"minecraft:stick",count:1},{Slot:6b,id:"minecraft:stick",count:1}]}
+# minecraft:golden_sword
+0 setblock ~8 ~0 ~6 minecraft:barrel
+0 setblock ~8 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:gold_ingot",count:1},{Slot:3b,id:"minecraft:gold_ingot",count:1},{Slot:6b,id:"minecraft:stick",count:1}]}
+# minecraft:iron_axe
+0 setblock ~10 ~0 ~6 minecraft:barrel
+0 setblock ~10 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:iron_ingot",count:1},{Slot:1b,id:"minecraft:iron_ingot",count:1},{Slot:3b,id:"minecraft:iron_ingot",count:1},{Slot:4b,id:"minecraft:stick",count:1},{Slot:7b,id:"minecraft:stick",count:1}]}
+1 fill ~0 ~2 ~0 ~15 ~2 ~15 minecraft:redstone_block
+7 assert execute if items block ~0 ~0 ~0 container.0 minecraft:arrow[count=4]
+7 assert execute unless data block ~0 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~0 container.1 *
+7 assert execute unless data block ~0 ~1 ~0 Items[0]
+7 assert execute if items block ~2 ~0 ~0 container.0 minecraft:bow[count=1]
+7 assert execute unless data block ~2 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~0 container.1 *
+7 assert execute unless data block ~2 ~1 ~0 Items[0]
+7 assert execute if items block ~4 ~0 ~0 container.0 minecraft:brush[count=1]
+7 assert execute unless data block ~4 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~0 container.1 *
+7 assert execute unless data block ~4 ~1 ~0 Items[0]
+7 assert execute if items block ~6 ~0 ~0 container.0 minecraft:bundle[count=1]
+7 assert execute unless data block ~6 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~0 container.1 *
+7 assert execute unless data block ~6 ~1 ~0 Items[0]
+7 assert execute if items block ~8 ~0 ~0 container.0 minecraft:clock[count=1]
+7 assert execute unless data block ~8 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~0 container.1 *
+7 assert execute unless data block ~8 ~1 ~0 Items[0]
+7 assert execute if items block ~10 ~0 ~0 container.0 minecraft:compass[count=1]
+7 assert execute unless data block ~10 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~0 container.1 *
+7 assert execute unless data block ~10 ~1 ~0 Items[0]
+7 assert execute if items block ~12 ~0 ~0 container.0 minecraft:crossbow[count=1]
+7 assert execute unless data block ~12 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~0 container.1 *
+7 assert execute unless data block ~12 ~1 ~0 Items[0]
+7 assert execute if items block ~14 ~0 ~0 container.0 minecraft:diamond_axe[count=1]
+7 assert execute unless data block ~14 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~0 container.1 *
+7 assert execute unless data block ~14 ~1 ~0 Items[0]
+7 assert execute if items block ~0 ~0 ~2 container.0 minecraft:diamond_boots[count=1]
+7 assert execute unless data block ~0 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~2 container.1 *
+7 assert execute unless data block ~0 ~1 ~2 Items[0]
+7 assert execute if items block ~2 ~0 ~2 container.0 minecraft:diamond_chestplate[count=1]
+7 assert execute unless data block ~2 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~2 container.1 *
+7 assert execute unless data block ~2 ~1 ~2 Items[0]
+7 assert execute if items block ~4 ~0 ~2 container.0 minecraft:diamond_helmet[count=1]
+7 assert execute unless data block ~4 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~2 container.1 *
+7 assert execute unless data block ~4 ~1 ~2 Items[0]
+7 assert execute if items block ~6 ~0 ~2 container.0 minecraft:diamond_hoe[count=1]
+7 assert execute unless data block ~6 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~2 container.1 *
+7 assert execute unless data block ~6 ~1 ~2 Items[0]
+7 assert execute if items block ~8 ~0 ~2 container.0 minecraft:diamond_leggings[count=1]
+7 assert execute unless data block ~8 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~2 container.1 *
+7 assert execute unless data block ~8 ~1 ~2 Items[0]
+7 assert execute if items block ~10 ~0 ~2 container.0 minecraft:diamond_pickaxe[count=1]
+7 assert execute unless data block ~10 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~2 container.1 *
+7 assert execute unless data block ~10 ~1 ~2 Items[0]
+7 assert execute if items block ~12 ~0 ~2 container.0 minecraft:diamond_shovel[count=1]
+7 assert execute unless data block ~12 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~2 container.1 *
+7 assert execute unless data block ~12 ~1 ~2 Items[0]
+7 assert execute if items block ~14 ~0 ~2 container.0 minecraft:diamond_spear[count=1]
+7 assert execute unless data block ~14 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~2 container.1 *
+7 assert execute unless data block ~14 ~1 ~2 Items[0]
+7 assert execute if items block ~0 ~0 ~4 container.0 minecraft:diamond_sword[count=1]
+7 assert execute unless data block ~0 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~4 container.1 *
+7 assert execute unless data block ~0 ~1 ~4 Items[0]
+7 assert execute if items block ~2 ~0 ~4 container.0 minecraft:fishing_rod[count=1]
+7 assert execute unless data block ~2 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~4 container.1 *
+7 assert execute unless data block ~2 ~1 ~4 Items[0]
+7 assert execute if items block ~4 ~0 ~4 container.0 minecraft:flint_and_steel[count=1]
+7 assert execute unless data block ~4 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~4 container.1 *
+7 assert execute unless data block ~4 ~1 ~4 Items[0]
+7 assert execute if items block ~6 ~0 ~4 container.0 minecraft:golden_axe[count=1]
+7 assert execute unless data block ~6 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~4 container.1 *
+7 assert execute unless data block ~6 ~1 ~4 Items[0]
+7 assert execute if items block ~8 ~0 ~4 container.0 minecraft:golden_boots[count=1]
+7 assert execute unless data block ~8 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~4 container.1 *
+7 assert execute unless data block ~8 ~1 ~4 Items[0]
+7 assert execute if items block ~10 ~0 ~4 container.0 minecraft:golden_chestplate[count=1]
+7 assert execute unless data block ~10 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~4 container.1 *
+7 assert execute unless data block ~10 ~1 ~4 Items[0]
+7 assert execute if items block ~12 ~0 ~4 container.0 minecraft:golden_helmet[count=1]
+7 assert execute unless data block ~12 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~4 container.1 *
+7 assert execute unless data block ~12 ~1 ~4 Items[0]
+7 assert execute if items block ~14 ~0 ~4 container.0 minecraft:golden_hoe[count=1]
+7 assert execute unless data block ~14 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~4 container.1 *
+7 assert execute unless data block ~14 ~1 ~4 Items[0]
+7 assert execute if items block ~0 ~0 ~6 container.0 minecraft:golden_leggings[count=1]
+7 assert execute unless data block ~0 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~6 container.1 *
+7 assert execute unless data block ~0 ~1 ~6 Items[0]
+7 assert execute if items block ~2 ~0 ~6 container.0 minecraft:golden_pickaxe[count=1]
+7 assert execute unless data block ~2 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~6 container.1 *
+7 assert execute unless data block ~2 ~1 ~6 Items[0]
+7 assert execute if items block ~4 ~0 ~6 container.0 minecraft:golden_shovel[count=1]
+7 assert execute unless data block ~4 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~6 container.1 *
+7 assert execute unless data block ~4 ~1 ~6 Items[0]
+7 assert execute if items block ~6 ~0 ~6 container.0 minecraft:golden_spear[count=1]
+7 assert execute unless data block ~6 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~6 container.1 *
+7 assert execute unless data block ~6 ~1 ~6 Items[0]
+7 assert execute if items block ~8 ~0 ~6 container.0 minecraft:golden_sword[count=1]
+7 assert execute unless data block ~8 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~6 container.1 *
+7 assert execute unless data block ~8 ~1 ~6 Items[0]
+7 assert execute if items block ~10 ~0 ~6 container.0 minecraft:iron_axe[count=1]
+7 assert execute unless data block ~10 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~6 container.1 *
+7 assert execute unless data block ~10 ~1 ~6 Items[0]

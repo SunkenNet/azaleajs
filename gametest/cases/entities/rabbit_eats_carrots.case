@@ -1,0 +1,10 @@
+# A rabbit raids the one ripe carrot: the crop loses a stage and the rabbit is full for a while.
+size 8
+ticks 600
+dump-every 20
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:farmland
+0 setblock ~4 ~1 ~4 minecraft:carrots[age=7]
+0 setblock ~1 ~1 ~6 minecraft:carrots[age=4]
+0 summon minecraft:rabbit ~2 ~1 ~2 {}
+590 assert execute unless block ~4 ~1 ~4 minecraft:carrots[age=7]
+590 assert execute if block ~1 ~1 ~6 minecraft:carrots

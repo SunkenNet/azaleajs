@@ -1,0 +1,19 @@
+# With tnt_explodes off, powered TNT and flint and steel leave the TNT as a block and the player is told TNT is disabled; turning the rule back on, the next update primes it.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 gamerule tnt_explodes false
+0 setblock ~3 ~1 ~3 minecraft:tnt
+0 setblock ~5 ~1 ~3 minecraft:tnt
+0 player gt join 4.5 1 5.5 180 30
+1 item replace entity gt weapon.mainhand with minecraft:flint_and_steel
+2 setblock ~2 ~1 ~3 minecraft:redstone_block
+2 player gt use 5 1 3 up
+3 assert execute if block ~3 ~1 ~3 minecraft:tnt
+3 assert execute if block ~5 ~1 ~3 minecraft:tnt
+3 assert execute unless entity @e[type=minecraft:tnt]
+4 gamerule tnt_explodes true
+5 setblock ~3 ~2 ~3 minecraft:stone
+6 assert execute if block ~3 ~1 ~3 minecraft:air
+6 assert execute if entity @e[type=minecraft:tnt]
+8 kill @e[type=minecraft:tnt]

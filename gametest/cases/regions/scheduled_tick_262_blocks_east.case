@@ -1,0 +1,16 @@
+# A tick scheduled two regions away: a wind charge moving 201 blocks a tick powers a target 262 blocks east, whose reset is a tick scheduled there.
+size 8
+place slot
+ticks 30
+forceload 100 90 265 94
+0 fill ~105 ~ ~92 ~265 ~ ~92 minecraft:stone
+0 setblock ~262 ~1 ~92 minecraft:target
+0 setblock ~263 ~1 ~92 minecraft:redstone_lamp
+2 summon minecraft:wind_charge ~110 ~1.5 ~92.5 {Motion:[1.0d,0.0d,0.0d],acceleration_power:200.0d}
+3 assert execute unless block ~262 ~1 ~92 minecraft:target[power=0]
+3 assert execute if block ~263 ~1 ~92 minecraft:redstone_lamp[lit=true]
+10 execute if block ~262 ~1 ~92 minecraft:target[power=0]
+11 execute if block ~262 ~1 ~92 minecraft:target[power=0]
+15 execute if block ~263 ~1 ~92 minecraft:redstone_lamp[lit=false]
+25 assert execute if block ~263 ~1 ~92 minecraft:redstone_lamp[lit=false]
+30 fill ~100 ~ ~90 ~265 ~1 ~94 minecraft:air

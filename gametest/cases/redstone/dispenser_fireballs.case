@@ -1,0 +1,13 @@
+# A fire charge leaves a dispenser as a small fireball and a wind charge as a wind charge, each using up one item.
+size 16
+ticks 10
+0 fill ~ ~ ~ ~15 ~ ~6 minecraft:stone
+0 setblock ~1 ~1 ~2 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:fire_charge",count:2}]}
+0 setblock ~1 ~1 ~5 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:wind_charge",count:2}]}
+2 setblock ~1 ~2 ~2 minecraft:redstone_block
+2 setblock ~1 ~2 ~5 minecraft:redstone_block
+7 assert execute if entity @e[type=minecraft:small_fireball]
+7 assert execute if entity @e[type=minecraft:wind_charge]
+7 assert execute if data block ~1 ~1 ~2 Items[{count:1}]
+7 assert execute if data block ~1 ~1 ~5 Items[{count:1}]
+7 dump

@@ -1,0 +1,22 @@
+# Chorus fruit is eaten at full hunger and drops the eater onto the floor somewhere in the box (the client sees it at the next tick); its 20 tick cooldown starts when eating ends: refused 18 ticks later, accepted 19 ticks later.
+size 16
+ticks 90
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+# A pillar to stand on at y 8: a player in the air would be kicked for floating, and from y 8 every teleport target lies inside the box.
+0 fill ~8 ~1 ~8 ~8 ~7 ~8 minecraft:stone
+0 player gt join 8.5 8 8.5
+1 gamemode survival gt
+1 give gt minecraft:chorus_fruit 3
+3 player gt useitem
+34 assert execute if data entity gt Inventory[{Slot:0b,count:3}]
+35 assert execute if data entity gt Inventory[{Slot:0b,count:2}]
+35 assert execute if data entity gt {foodLevel:20,foodSaturationLevel:7.4f}
+# The tick's end puts the player back where the tick started; the teleport is applied when the client accepts it.
+35 data get entity gt Pos
+36 data get entity gt Pos
+37 assert execute positioned ~ ~1 ~ if entity @a[name=gt,dx=15,dy=0,dz=15]
+37 data get entity gt Pos
+53 player gt useitem
+54 player gt useitem
+85 assert execute if data entity gt Inventory[{Slot:0b,count:2}]
+86 assert execute if data entity gt Inventory[{Slot:0b,count:1}]

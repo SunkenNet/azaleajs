@@ -1,0 +1,41 @@
+# compute float and integer: constants (inline objects; a bare number is read as an id), scales and rounding, named providers, providers that divide by zero, and the block and entity contexts.
+size 8
+ticks 1
+0 scoreboard objectives add gt_cm dummy
+0 scoreboard players set gt_cmfix gt_cm 9
+0 data merge storage gametest:gt_cm {t:{v:2.5f}}
+0 assert compute default integer {type:"minecraft:constant",value:20}
+0 compute default integer 20
+0 compute default integer {type:"minecraft:constant",value:-5}
+0 compute default integer {type:"minecraft:constant",value:0}
+0 compute default float {type:"minecraft:constant",value:2.5}
+0 compute default float {type:"minecraft:constant",value:2.5} 2
+0 compute default float {type:"minecraft:constant",value:2.75} -1
+0 compute default float {type:"minecraft:constant",value:3} 0.1
+0 compute default float {type:"minecraft:div",left:1,right:0}
+0 compute default float {type:"minecraft:sqrt",input:-1}
+0 compute default integer {type:"minecraft:div",left:1,right:0}
+0 compute default integer {type:"minecraft:mod",left:7,right:-2}
+0 compute default integer {type:"minecraft:floor_mod",left:7,right:-2}
+0 compute default integer {type:"minecraft:add",inputs:[1,2,3]}
+0 compute default integer {type:"minecraft:uniform",min:1,max:6}
+0 compute default integer {type:"minecraft:score",target:{type:"minecraft:fixed",name:"gt_cmfix"},score:"gt_cm"}
+0 compute default float {type:"minecraft:storage",storage:"gametest:gt_cm",path:"t.v"}
+0 compute default integer minecraft:brewing/uses_default
+0 compute default float minecraft:brewing/speed_default
+0 compute default float minecraft:cooking/speed_default
+0 setblock ~1 ~1 ~1 minecraft:composter
+0 compute block ~1 ~1 ~1 integer minecraft:compostable/always_add_one
+0 compute block ~1 ~1 ~1 integer minecraft:compostable/low
+0 compute block ~1 ~1 ~1 float minecraft:cooking/speed_default
+0 summon minecraft:marker ~2 ~1 ~2 {Tags:["gt_cm"]}
+0 scoreboard players set @e[tag=gt_cm] gt_cm 4
+0 compute entity @e[tag=gt_cm,limit=1] integer {type:"minecraft:score",target:"target_entity",score:"gt_cm"}
+0 execute as @e[tag=gt_cm] run compute default integer {type:"minecraft:score",target:"this",score:"gt_cm"}
+0 compute default integer {type:"minecraft:score",target:"this",score:"gt_cm"}
+0 compute default integer {type:"minecraft:nosuch"}
+0 compute default integer 1.5
+0 compute nosuch integer 1
+0 kill @e[tag=gt_cm]
+1 scoreboard objectives remove gt_cm
+1 data remove storage gametest:gt_cm t

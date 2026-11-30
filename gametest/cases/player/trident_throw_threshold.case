@@ -1,0 +1,23 @@
+# A trident thrown after 9 ticks of charging stays in hand; at 10 it leaves the inventory with one durability spent and hits for 8; one point from breaking it cannot be used at all.
+size 8
+ticks 60
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 1.5 0 0
+0 summon minecraft:iron_golem ~2.5 ~1 ~5 {NoAI:1b,Tags:["target"]}
+1 gamemode survival gt
+1 give gt minecraft:trident
+3 player gt useitem
+12 player gt release
+13 assert execute if items entity gt container.0 minecraft:trident[damage=0]
+13 assert execute unless entity @e[type=trident,dx=7,dy=7,dz=7]
+14 player gt useitem
+24 player gt release
+25 assert execute unless data entity gt Inventory[{Slot:0b}]
+25 assert execute if entity @e[type=trident,dx=7,dy=7,dz=7,nbt={item:{components:{"minecraft:damage":1}}}]
+35 assert execute if entity @e[tag=target,nbt={Health:92.0f}]
+40 kill @e[type=trident,dx=7,dy=7,dz=7]
+40 item replace entity gt weapon.mainhand with minecraft:trident[damage=249]
+42 player gt useitem
+55 player gt release
+56 assert execute if items entity gt container.0 minecraft:trident[damage=249]
+56 assert execute unless entity @e[type=trident,dx=7,dy=7,dz=7]

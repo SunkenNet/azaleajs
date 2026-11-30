@@ -1,0 +1,47 @@
+# function and return: results, return fail, early return, tags, a failing line, recursion, stores, and execute if function.
+size 8
+ticks 1
+0 scoreboard objectives add gt_fn dummy
+0 function gametest:commands/no_return
+0 assert function gametest:commands/ret_value
+0 function gametest:commands/ret_zero
+0 function gametest:commands/ret_fail
+0 function gametest:commands/early_return
+0 scoreboard players get gt_calls gt_fn
+0 function gametest:commands/fail_line
+0 scoreboard players get gt_calls gt_fn
+0 function #gametest:commands/pair
+0 function #gametest:commands/empty
+0 function gametest:commands/nested_return
+0 function gametest:commands/nested_plain
+0 scoreboard players set gt_depth gt_fn 0
+0 function gametest:commands/recursive
+0 scoreboard players get gt_depth gt_fn
+0 execute store result score gt_r gt_fn run function gametest:commands/ret_value
+0 execute store success score gt_s gt_fn run function gametest:commands/ret_fail
+0 execute store result score gt_t gt_fn run function #gametest:commands/pair
+0 execute store result score gt_u gt_fn run function gametest:commands/no_return
+0 scoreboard players get gt_r gt_fn
+0 scoreboard players get gt_s gt_fn
+0 scoreboard players get gt_t gt_fn
+0 scoreboard players get gt_u gt_fn
+0 summon minecraft:armor_stand ~1 ~1 ~1 {NoGravity:1b,Tags:["gt_fn"]}
+0 summon minecraft:armor_stand ~2 ~1 ~1 {NoGravity:1b,Tags:["gt_fn"]}
+0 execute as @e[tag=gt_fn] run function gametest:commands/self_score
+0 execute as @e[tag=gt_fn] run scoreboard players get @s gt_fn
+0 return 5
+0 return fail
+0 return 0
+0 return run scoreboard players get gt_calls gt_fn
+0 return run return run return 3
+0 execute if function gametest:commands/ret_value run scoreboard players get gt_calls gt_fn
+0 execute if function gametest:commands/ret_zero run scoreboard players get gt_calls gt_fn
+0 execute unless function gametest:commands/ret_zero run scoreboard players get gt_calls gt_fn
+0 execute if function gametest:commands/no_return run scoreboard players get gt_calls gt_fn
+0 execute if function gametest:commands/ret_fail run scoreboard players get gt_calls gt_fn
+0 execute if function #gametest:commands/pair run scoreboard players get gt_calls gt_fn
+0 execute if function #gametest:commands/empty run scoreboard players get gt_calls gt_fn
+0 execute if function gametest:commands/ret_value
+0 execute as @e[tag=gt_fn] if function gametest:commands/ret_value run scoreboard players add gt_calls gt_fn 1
+0 kill @e[tag=gt_fn]
+1 scoreboard objectives remove gt_fn

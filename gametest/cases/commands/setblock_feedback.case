@@ -1,0 +1,11 @@
+# Feedback and result values of the block commands, including the failures.
+size 8
+ticks 2
+0 setblock ~1 ~ ~1 minecraft:stone
+0 setblock ~1 ~ ~1 minecraft:stone
+0 fill ~ ~ ~ ~2 ~ ~2 minecraft:dirt
+0 fill ~ ~ ~ ~2 ~ ~2 minecraft:dirt replace minecraft:dirt
+0 setblock ~1 ~ ~1 minecraft:no_such_block
+1 execute if block ~1 ~ ~1 minecraft:dirt
+1 execute unless block ~1 ~ ~1 minecraft:dirt
+1 clone ~ ~ ~ ~2 ~ ~2 ~ ~2 ~

@@ -1,0 +1,32 @@
+# random value and roll with ranges at their limits, named sequences reset with each combination of seed options, and a non-op mock rolling.
+size 8
+ticks 1
+0 assert random value 1..6
+0 random value -10..-5
+0 random value 5..5
+0 random value ..
+0 random value -2147483648..2147483646
+0 random value 0..2147483646
+0 random value 1..
+0 random roll 1..100
+0 random reset gametest:gt_seq
+0 random value 1..1000 gametest:gt_seq
+0 random value 1..1000 gametest:gt_seq
+0 random reset gametest:gt_seq
+0 random value 1..1000 gametest:gt_seq
+0 random reset gametest:gt_seq 7
+0 random value 1..1000 gametest:gt_seq
+0 random reset gametest:gt_seq 7 false
+0 random value 1..1000 gametest:gt_seq
+0 random reset gametest:gt_seq 7 false false
+0 random value 1..1000 gametest:gt_seq
+0 random reset gametest:gt_seq2 7 false false
+0 random value 1..1000 gametest:gt_seq2
+0 random reset gametest:gt_seq2 7 true false
+0 random value 1..1000 gametest:gt_seq2
+0 player gt_rna join 2 1 2
+0 player gt_rna command random value 1..6
+0 player gt_rna command random roll 1..6
+0 player gt_rna command random value 1..6 gametest:gt_seq
+0 player gt_rna command random reset *
+0 execute as gt_rna run random roll 1..6

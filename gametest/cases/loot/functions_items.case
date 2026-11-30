@@ -1,0 +1,45 @@
+# Item functions: potions, stews (an instant effect's duration is not multiplied by 20, a bowl is no stew), instruments, ominous amplifiers clamped to 0..4, random dyes, smelting with and without the input count, set_item, an exploration map with structures off, banners, fireworks, attributes, container loot and contents, filtered, sequences and a referenced item modifier.
+size 8
+ticks 2
+seed 7
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:barrel
+0 setblock ~4 ~1 ~2 minecraft:barrel
+1 assert loot insert ~2 ~1 ~2 loot gametest:loot/items_a
+1 assert loot insert ~4 ~1 ~2 loot gametest:loot/items_b
+1 data get block ~2 ~1 ~2 Items
+1 data get block ~4 ~1 ~2 Items
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:potion[potion_contents={potion:"minecraft:swiftness"}]
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:splash_potion[potion_contents={potion:"minecraft:healing"}]
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:suspicious_stew[suspicious_stew_effects=[{id:"minecraft:night_vision",duration:100}]]
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:suspicious_stew[suspicious_stew_effects=[{id:"minecraft:saturation",duration:7}]]
+1 assert execute unless data block ~2 ~1 ~2 Items[{id:"minecraft:bowl"}].components
+1 assert execute if data block ~2 ~1 ~2 Items[{id:"minecraft:goat_horn",components:{"minecraft:instrument":"minecraft:sing_goat_horn"}}]
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:ominous_bottle[ominous_bottle_amplifier=4]
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:ominous_bottle[ominous_bottle_amplifier=0]
+1 assert execute unless data block ~2 ~1 ~2 Items[{id:"minecraft:leather_helmet"}].components."minecraft:dyed_color"
+1 assert execute if data block ~2 ~1 ~2 Items[{id:"minecraft:leather_chestplate"}].components."minecraft:dyed_color"
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:iron_ingot[count=3]
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:gold_ingot[count=1]
+1 assert execute unless items block ~2 ~1 ~2 container.* minecraft:raw_iron
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:stick[count=1]
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:stone[count=64]
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:emerald[count=2]
+1 assert execute unless items block ~2 ~1 ~2 container.* minecraft:diamond
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:map[item_name="Treasure"]
+1 assert execute unless items block ~2 ~1 ~2 container.* minecraft:filled_map
+1 assert execute if items block ~4 ~1 ~2 container.* minecraft:white_banner[banner_patterns=[{pattern:"minecraft:stripe_top",color:"red"}]]
+1 assert execute if data block ~4 ~1 ~2 Items[{id:"minecraft:firework_rocket"}].components."minecraft:fireworks".explosions[0]
+1 assert execute if data block ~4 ~1 ~2 Items[{id:"minecraft:firework_star"}].components."minecraft:firework_explosion"
+1 assert execute if data block ~4 ~1 ~2 Items[{id:"minecraft:iron_sword"}].components."minecraft:attribute_modifiers"[0]
+1 assert execute if items block ~4 ~1 ~2 container.* minecraft:chest[container_loot={loot_table:"minecraft:chests/simple_dungeon",seed:7L}]
+1 assert execute if data block ~4 ~1 ~2 Items[{id:"minecraft:shulker_box",components:{"minecraft:container":[{item:{id:"minecraft:stone",count:3}},{item:{id:"minecraft:dirt"}}]}}]
+1 assert execute if data block ~4 ~1 ~2 Items[{id:"minecraft:bundle",components:{"minecraft:bundle_contents":[{id:"minecraft:arrow",count:4}]}}]
+1 assert execute if data block ~4 ~1 ~2 Items[{id:"minecraft:red_shulker_box",components:{"minecraft:container":[{item:{id:"minecraft:stone",count:9}}]}}]
+1 assert execute unless data block ~4 ~1 ~2 Items[{id:"minecraft:player_head"}].components."minecraft:profile"
+1 assert execute if items block ~4 ~1 ~2 container.* minecraft:stone[count=5]
+1 assert execute if items block ~4 ~1 ~2 container.* minecraft:dirt[count=9]
+1 assert execute if items block ~4 ~1 ~2 container.* minecraft:sand[count=5]
+1 assert execute if items block ~4 ~1 ~2 container.* minecraft:gravel[count=4]
+1 assert execute if items block ~4 ~1 ~2 container.* minecraft:clay_ball[count=3]
+1 assert execute if items block ~4 ~1 ~2 container.* minecraft:brick[count=4]

@@ -1,0 +1,21 @@
+# Water from a bucket aimed at a slab waterlogs it and an empty bucket takes it back out of the slab; sneaking pours the water on top of the slab instead.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:oak_slab[type=bottom]
+0 player gt join 2.5 1.5 2.5
+0 gamemode survival gt
+0 give gt minecraft:water_bucket
+2 player gt look 0 90
+2 player gt useitem
+3 assert execute if block ~2 ~1 ~2 minecraft:oak_slab[type=bottom,waterlogged=true]
+3 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:bucket"}]
+3 player gt useitem
+4 assert execute if block ~2 ~1 ~2 minecraft:oak_slab[waterlogged=false]
+4 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:water_bucket"}]
+4 player gt input sneak
+5 player gt useitem
+6 assert execute if block ~2 ~2 ~2 minecraft:water[level=0]
+6 assert execute if block ~2 ~1 ~2 minecraft:oak_slab[waterlogged=false]
+6 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:bucket"}]
+6 dump

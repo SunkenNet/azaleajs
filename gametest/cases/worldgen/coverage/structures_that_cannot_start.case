@@ -1,0 +1,7 @@
+# place structure for the structures a flat overworld cannot start: the monument wants ocean all around it in the biome source, the mansion and the end city ground at y 60 or more. Each fails without placing anything.
+size 8
+ticks 1
+0 place structure minecraft:monument ~4 ~ ~4
+0 place structure minecraft:mansion ~4 ~ ~4
+0 place structure minecraft:end_city ~4 ~ ~4
+0 assert execute if blocks ~ ~ ~ ~7 ~7 ~7 ~ ~-20 ~ all

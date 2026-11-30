@@ -1,0 +1,14 @@
+# A ravager's bite blocked by a player's raised shield either stuns it, shaking for 40 ticks before it roars and knocks everything around back, or throws the player back; it keeps biting until one happens.
+size 16
+ticks 600
+dump-every 20
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player gt join 8.5 1 11.5 180 0
+0 summon minecraft:ravager ~8.5 ~1 ~4.5 {Tags:["r"]}
+0 summon minecraft:pig ~5.5 ~1 ~6.5 {NoAI:1b,Tags:["p"]}
+1 gamemode survival gt
+1 effect give gt minecraft:resistance 1000 4 true
+1 item replace entity gt weapon.offhand with minecraft:shield
+2 player gt useitem off
+590 assert execute unless entity @e[tag=p,nbt={Health:10.0f}]

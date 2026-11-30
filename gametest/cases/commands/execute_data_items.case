@@ -1,0 +1,52 @@
+# execute if data, if items and if slots: counts with and without run, every source, item predicates and inline slot sources.
+size 8
+ticks 1
+0 data merge storage gametest:gt_edi {t:{l:[1,2,3],c:{a:1},e:[]}}
+0 assert execute if data storage gametest:gt_edi t.l[]
+0 execute if data storage gametest:gt_edi t.l
+0 execute if data storage gametest:gt_edi t.e[]
+0 execute if data storage gametest:gt_edi t.c.b
+0 execute unless data storage gametest:gt_edi t.c.b
+0 execute unless data storage gametest:gt_edi t.l[]
+0 execute if data storage gametest:gt_edi t{c:{a:1}}
+0 execute if data storage gametest:gt_edi t.l[] run data get storage gametest:gt_edi t.c
+0 setblock ~1 ~1 ~1 minecraft:chest
+0 item replace block ~1 ~1 ~1 container.0 with minecraft:stone 5
+0 item replace block ~1 ~1 ~1 container.3 with minecraft:stone 7
+0 item replace block ~1 ~1 ~1 container.4 with minecraft:dirt 2
+0 item replace block ~1 ~1 ~1 container.5 with minecraft:bundle[bundle_contents=[{id:"minecraft:stone",count:4}]]
+0 assert execute if data block ~1 ~1 ~1 Items[]
+0 execute if data block ~2 ~1 ~1 Items
+0 assert execute if items block ~1 ~1 ~1 container.* minecraft:stone
+0 execute if items block ~1 ~1 ~1 container.* *
+0 execute if items block ~1 ~1 ~1 container.0 minecraft:dirt
+0 execute unless items block ~1 ~1 ~1 container.0 minecraft:dirt
+0 execute unless items block ~1 ~1 ~1 container.* minecraft:stone
+0 execute if items block ~1 ~1 ~1 container.* #minecraft:dirt
+0 execute if items block ~1 ~1 ~1 container.* *[count=7]
+0 execute if items block ~1 ~1 ~1 container.* *[count~{min:3}]
+0 execute if items block ~1 ~1 ~1 container.* minecraft:stone|minecraft:dirt
+0 execute if items block ~1 ~1 ~1 container.* *[!bundle_contents]
+0 execute if items block ~1 ~1 ~1 {type:"minecraft:contents",component:"minecraft:bundle_contents",slot_source:{type:"minecraft:slot_range",slots:"container.5"}} minecraft:stone
+0 execute if items block ~1 ~1 ~1 {type:"minecraft:limit_slots",limit:1,slot_source:{type:"minecraft:slot_range",slots:"container.*"}} *
+0 execute if items block ~1 ~1 ~1 {type:"minecraft:filtered",item_filter:{items:"minecraft:dirt"},slot_source:{type:"minecraft:slot_range",slots:"container.*"}} *
+0 execute if items block ~1 ~1 ~1 {type:"minecraft:group",terms:[{type:"minecraft:slot_range",slots:"container.0"},{type:"minecraft:slot_range",slots:"container.4"}]} *
+0 execute if items block ~1 ~1 ~1 {type:"minecraft:empty"} *
+0 execute if items block ~2 ~1 ~1 container.* *
+0 execute if items block ~1 ~1 ~1 weapon *
+0 assert execute if slots block ~1 ~1 ~1 container.*
+0 execute if slots block ~1 ~1 ~1 container.0
+0 execute if slots block ~1 ~1 ~1 weapon
+0 execute unless slots block ~1 ~1 ~1 weapon
+0 execute if slots block ~1 ~1 ~1 {type:"minecraft:limit_slots",limit:3,slot_source:{type:"minecraft:slot_range",slots:"container.*"}}
+0 summon minecraft:armor_stand ~4 ~1 ~4 {NoGravity:1b,Tags:["gt_edi"],equipment:{mainhand:{id:"minecraft:stone",count:3},head:{id:"minecraft:iron_helmet"}}}
+0 execute if items entity @e[tag=gt_edi] weapon.mainhand minecraft:stone
+0 execute if items entity @e[tag=gt_edi] armor.* *
+0 execute if items entity @e[tag=gt_edi] armor.head *[damage=0]
+0 execute if items entity @e[tag=gt_edi] container.0 *
+0 execute if slots entity @e[tag=gt_edi] armor.*
+0 execute if slots entity @e[tag=gt_edi] weapon.*
+0 execute if slots entity @e[tag=gt_edi] container.*
+0 execute if data entity @e[tag=gt_edi,limit=1] equipment.head
+0 kill @e[tag=gt_edi]
+1 data remove storage gametest:gt_edi t

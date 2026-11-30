@@ -1,0 +1,30 @@
+# Writes far from the box in one tick, in another region: a wind charge moving 201 blocks a tick powers a target 250 blocks east (its power and its scheduled reset in that region), another a target 236 blocks east whose wire carries the signal 10 blocks further (a neighbour update chain over the region border). Both lamps light and go out on vanilla's ticks.
+size 8
+place slot
+ticks 40
+forceload 100 90 255 98
+0 fill ~105 ~ ~92 ~255 ~ ~92 minecraft:stone
+0 fill ~105 ~ ~96 ~255 ~ ~96 minecraft:stone
+0 setblock ~250 ~1 ~92 minecraft:target
+0 setblock ~251 ~1 ~92 minecraft:redstone_lamp
+0 setblock ~236 ~1 ~96 minecraft:target
+0 fill ~237 ~1 ~96 ~245 ~1 ~96 minecraft:redstone_wire
+0 setblock ~246 ~1 ~96 minecraft:redstone_lamp
+2 summon minecraft:wind_charge ~110 ~1.5 ~92.5 {Motion:[1.0d,0.0d,0.0d],acceleration_power:200.0d}
+2 summon minecraft:wind_charge ~110 ~1.5 ~96.5 {Motion:[1.0d,0.0d,0.0d],acceleration_power:200.0d}
+3 assert execute unless block ~250 ~1 ~92 minecraft:target[power=0]
+3 assert execute if block ~251 ~1 ~92 minecraft:redstone_lamp[lit=true]
+3 assert execute unless block ~236 ~1 ~96 minecraft:target[power=0]
+3 assert execute unless block ~242 ~1 ~96 minecraft:redstone_wire[power=0]
+3 assert execute if block ~246 ~1 ~96 minecraft:redstone_lamp[lit=true]
+10 execute if block ~250 ~1 ~92 minecraft:target[power=0]
+11 execute if block ~250 ~1 ~92 minecraft:target[power=0]
+11 execute if block ~245 ~1 ~96 minecraft:redstone_wire[power=0]
+14 execute if block ~251 ~1 ~92 minecraft:redstone_lamp[lit=false]
+15 execute if block ~251 ~1 ~92 minecraft:redstone_lamp[lit=false]
+14 execute if block ~246 ~1 ~96 minecraft:redstone_lamp[lit=false]
+15 execute if block ~246 ~1 ~96 minecraft:redstone_lamp[lit=false]
+30 assert execute if block ~250 ~1 ~92 minecraft:target[power=0]
+30 assert execute if block ~251 ~1 ~92 minecraft:redstone_lamp[lit=false]
+30 assert execute if block ~246 ~1 ~96 minecraft:redstone_lamp[lit=false]
+40 fill ~100 ~ ~90 ~255 ~1 ~98 minecraft:air

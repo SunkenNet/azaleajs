@@ -1,0 +1,31 @@
+# Death messages name the cause, the killing mob, the killing player and a named weapon; show_death_messages false silences them; kill counts go to the killer.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~4 ~ ~7 ~4 ~7 minecraft:stone
+0 summon minecraft:zombie ~6 ~1 ~6 {NoAI:1b,Tags:["dm_z"]}
+0 scoreboard objectives add cmb_dmd deathCount
+0 scoreboard objectives add cmb_dmk playerKillCount
+0 player drown join 1.5 1 1.5
+0 player flame join 3.5 1 1.5
+0 player mob join 5.5 1 1.5
+0 player victim join 1.5 1 4.5
+0 player killer join 3.5 1 4.5
+0 player quiet join 5.5 1 4.5
+0 gamemode survival @a[distance=..16]
+1 give killer minecraft:iron_sword[minecraft:custom_name="Excalibur"]
+2 damage drown 100 minecraft:drown
+3 damage flame 100 minecraft:in_fire
+4 damage mob 100 minecraft:mob_attack by @e[tag=dm_z,limit=1]
+5 damage victim 100 minecraft:player_attack by killer
+6 gamerule show_death_messages false
+6 damage quiet 100 minecraft:generic
+7 assert execute if score drown cmb_dmd matches 1
+7 assert execute if score flame cmb_dmd matches 1
+7 assert execute if score mob cmb_dmd matches 1
+7 assert execute if score victim cmb_dmd matches 1
+7 assert execute if score quiet cmb_dmd matches 1
+7 assert execute if score killer cmb_dmk matches 1
+7 assert execute unless score killer cmb_dmd matches 1..
+12 scoreboard objectives remove cmb_dmd
+12 scoreboard objectives remove cmb_dmk

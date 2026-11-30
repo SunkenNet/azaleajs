@@ -1,0 +1,35 @@
+# Thrown blue eggs break on the floor and some hatch: the chicks are babies of the cold variant.
+size 16
+ticks 30
+dump-every 5
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+1 summon minecraft:egg ~2.5 ~4 ~3.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~2.5 ~4 ~6.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~2.5 ~4 ~9.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~2.5 ~4 ~12.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~4.5 ~4 ~3.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~4.5 ~4 ~6.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~4.5 ~4 ~9.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~4.5 ~4 ~12.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~6.5 ~4 ~3.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~6.5 ~4 ~6.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~6.5 ~4 ~9.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~6.5 ~4 ~12.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~8.5 ~4 ~3.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~8.5 ~4 ~6.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~8.5 ~4 ~9.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~8.5 ~4 ~12.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~10.5 ~4 ~3.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~10.5 ~4 ~6.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~10.5 ~4 ~9.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~10.5 ~4 ~12.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~12.5 ~4 ~3.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~12.5 ~4 ~6.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~12.5 ~4 ~9.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~12.5 ~4 ~12.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~14.5 ~4 ~3.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~14.5 ~4 ~6.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~14.5 ~4 ~9.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+1 summon minecraft:egg ~14.5 ~4 ~12.5 {Item:{id:"minecraft:blue_egg",count:1},Motion:[0.0d,-0.5d,0.0d]}
+20 assert execute unless entity @e[type=egg]
+20 assert execute if entity @e[type=chicken,predicate=gametest:entities/baby,nbt={variant:"minecraft:cold"}]

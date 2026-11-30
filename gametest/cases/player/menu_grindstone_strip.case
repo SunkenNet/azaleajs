@@ -1,0 +1,43 @@
+# Grindstone on one item: refuses items that are neither damageable nor enchanted, gives nothing for a plain tool, strips all but curses without repairing, recounts the repair cost, turns a bare enchanted book into a book, keeps a curse book, pays experience for what it removed.
+size 8
+ticks 22
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:grindstone[face=floor,facing=north]
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:diamond_sword[damage=100,enchantments={"minecraft:sharpness":3,"minecraft:vanishing_curse":1},repair_cost=7]
+1 item replace entity gt hotbar.1 with minecraft:dirt
+1 item replace entity gt hotbar.2 with minecraft:enchanted_book[stored_enchantments={"minecraft:sharpness":1}]
+1 item replace entity gt hotbar.3 with minecraft:iron_sword
+1 item replace entity gt hotbar.4 with minecraft:enchanted_book[stored_enchantments={"minecraft:binding_curse":1}]
+2 player gt use 3 1 2 up
+3 player gt click 31 0 quick_move
+3 assert execute if items entity gt hotbar.1 minecraft:dirt
+3 player gt click 31 0 pickup
+3 player gt click 0 0 pickup
+3 assert execute if items entity gt player.cursor minecraft:dirt
+3 player gt click 31 0 pickup
+3 player gt click 33 0 quick_move
+3 player gt click 2 0 pickup
+3 assert execute unless items entity gt player.cursor *
+3 player gt click 0 0 quick_move
+3 assert execute if items entity gt inventory.0 minecraft:iron_sword
+4 player gt click 30 0 pickup
+4 player gt click 1 0 pickup
+4 player gt click 2 0 pickup
+4 assert execute if items entity gt player.cursor minecraft:diamond_sword[damage=100,enchantments={"minecraft:vanishing_curse":1},repair_cost=1]
+4 assert execute if entity @e[type=experience_orb,distance=..16]
+4 player gt click 38 0 pickup
+6 player gt click 32 0 pickup
+6 player gt click 0 0 pickup
+6 player gt click 2 0 pickup
+6 assert execute if items entity gt player.cursor minecraft:book[repair_cost=0]
+6 player gt click 37 0 pickup
+7 player gt click 34 0 pickup
+7 player gt click 0 0 pickup
+7 player gt click 2 0 pickup
+7 assert execute if items entity gt player.cursor minecraft:enchanted_book[stored_enchantments={"minecraft:binding_curse":1},repair_cost=1]
+7 player gt click 36 0 pickup
+20 assert execute if entity @a[name=gt,level=1..2]
+20 data get entity gt XpTotal
+21 data get entity gt Inventory

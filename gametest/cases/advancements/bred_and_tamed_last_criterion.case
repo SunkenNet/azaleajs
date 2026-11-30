@@ -1,0 +1,101 @@
+# bred_animals and tame_animal credit the player behind the act: cows a player fed make a calf for The Parrots and the Bats and, with 25 kinds granted, Two by Two; pigs put in love by a command breed for nobody. A wolf and a cat tamed by hand are Best Friends Forever and finish The Whole Pack and A Complete Catalogue's tabby; a black cat given an owner by command counts for nothing.
+size 8
+ticks 120
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:cow ~1.5 ~1 ~5.5 {Tags:["adv_c"]}
+0 summon minecraft:cow ~3.5 ~1 ~5.5 {Tags:["adv_c"]}
+0 summon minecraft:pig ~5.5 ~1 ~5.5 {Tags:["adv_p"]}
+0 summon minecraft:pig ~6.5 ~1 ~6.5 {Tags:["adv_p"]}
+0 summon minecraft:wolf ~5.5 ~1 ~2.5 {NoAI:1b,variant:"minecraft:pale",Tags:["adv_w"]}
+0 summon minecraft:cat ~6.5 ~1 ~1.5 {NoAI:1b,variant:"minecraft:tabby",Tags:["adv_cat"]}
+0 summon minecraft:cat ~0.5 ~1 ~0.5 {NoAI:1b,variant:"minecraft:black",Tags:["adv_cat2"]}
+0 player a join 2.5 1 3.5
+0 player b join 6.5 1 3.5
+0 gamemode survival @a
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:armadillo
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:axolotl
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:bee
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:camel
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:cat
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:chicken
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:donkey
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:fox
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:frog
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:goat
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:hoglin
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:horse
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:llama
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:mooshroom
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:mule
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:nautilus
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:ocelot
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:panda
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:pig
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:rabbit
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:sheep
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:sniffer
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:strider
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:turtle
+1 advancement grant a only minecraft:husbandry/bred_all_animals minecraft:wolf
+1 advancement grant b only minecraft:husbandry/whole_pack minecraft:ashen
+1 advancement grant b only minecraft:husbandry/whole_pack minecraft:black
+1 advancement grant b only minecraft:husbandry/whole_pack minecraft:chestnut
+1 advancement grant b only minecraft:husbandry/whole_pack minecraft:rusty
+1 advancement grant b only minecraft:husbandry/whole_pack minecraft:snowy
+1 advancement grant b only minecraft:husbandry/whole_pack minecraft:spotted
+1 advancement grant b only minecraft:husbandry/whole_pack minecraft:striped
+1 advancement grant b only minecraft:husbandry/whole_pack minecraft:woods
+1 advancement grant b only minecraft:husbandry/complete_catalogue minecraft:all_black
+1 advancement grant b only minecraft:husbandry/complete_catalogue minecraft:british_shorthair
+1 advancement grant b only minecraft:husbandry/complete_catalogue minecraft:calico
+1 advancement grant b only minecraft:husbandry/complete_catalogue minecraft:jellie
+1 advancement grant b only minecraft:husbandry/complete_catalogue minecraft:persian
+1 advancement grant b only minecraft:husbandry/complete_catalogue minecraft:ragdoll
+1 advancement grant b only minecraft:husbandry/complete_catalogue minecraft:red
+1 advancement grant b only minecraft:husbandry/complete_catalogue minecraft:siamese
+1 advancement grant b only minecraft:husbandry/complete_catalogue minecraft:white
+1 give a minecraft:wheat 2
+1 give b minecraft:bone 20
+1 give b minecraft:cod 20
+2 execute as @e[tag=adv_p] run data merge entity @s {InLove:600}
+2 data modify entity @e[tag=adv_cat2,limit=1] Owner set from entity b UUID
+3 assert execute if data entity @e[tag=adv_cat2,limit=1] Owner
+3 assert execute as b if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:type_specific/player":{advancements:{"minecraft:husbandry/tame_an_animal":false,"minecraft:husbandry/complete_catalogue":{"minecraft:black":false}}}}}
+3 player a interact @e[tag=adv_c,limit=1,sort=nearest]
+3 player b interact @e[tag=adv_w,limit=1]
+5 player a interact @e[tag=adv_c,limit=1,sort=furthest]
+5 player b interact @e[tag=adv_w,limit=1]
+7 player b interact @e[tag=adv_w,limit=1]
+9 player b interact @e[tag=adv_w,limit=1]
+11 player b interact @e[tag=adv_w,limit=1]
+13 player b interact @e[tag=adv_w,limit=1]
+15 player b interact @e[tag=adv_w,limit=1]
+17 player b interact @e[tag=adv_w,limit=1]
+19 player b interact @e[tag=adv_w,limit=1]
+21 player b interact @e[tag=adv_w,limit=1]
+23 player b interact @e[tag=adv_w,limit=1]
+25 player b interact @e[tag=adv_w,limit=1]
+27 assert execute if data entity @e[tag=adv_w,limit=1] Owner
+27 assert execute if entity @a[name=b,advancements={minecraft:husbandry/tame_an_animal=true,minecraft:husbandry/whole_pack=true}]
+27 assert execute if entity @a[name=b,advancements={minecraft:husbandry/complete_catalogue=false}]
+27 player b select 1
+29 player b interact @e[tag=adv_cat,limit=1]
+31 player b interact @e[tag=adv_cat,limit=1]
+33 player b interact @e[tag=adv_cat,limit=1]
+35 player b interact @e[tag=adv_cat,limit=1]
+37 player b interact @e[tag=adv_cat,limit=1]
+39 player b interact @e[tag=adv_cat,limit=1]
+41 player b interact @e[tag=adv_cat,limit=1]
+43 player b interact @e[tag=adv_cat,limit=1]
+45 player b interact @e[tag=adv_cat,limit=1]
+47 player b interact @e[tag=adv_cat,limit=1]
+49 player b interact @e[tag=adv_cat,limit=1]
+51 player b interact @e[tag=adv_cat,limit=1]
+53 assert execute if data entity @e[tag=adv_cat,limit=1] Owner
+53 assert execute as b if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:type_specific/player":{advancements:{"minecraft:husbandry/complete_catalogue":{"minecraft:tabby":true,"minecraft:black":false}}}}}
+110 assert execute if entity @e[type=minecraft:cow,tag=!adv_c]
+110 assert execute if entity @e[type=minecraft:pig,tag=!adv_p]
+110 assert execute if entity @a[name=a,advancements={minecraft:husbandry/breed_an_animal=true,minecraft:husbandry/bred_all_animals=true}]
+110 assert execute if entity @a[name=a,level=7]
+110 assert execute if entity @a[name=b,advancements={minecraft:husbandry/breed_an_animal=false}]
+110 dump

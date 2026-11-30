@@ -1,0 +1,11 @@
+# An enum ordinal past the last constant: a player action of 9 (FriendlyByteBuf.readEnum indexes the constants) kicks; a difficulty of 7 goes through the id map, which clamps, and reaches the handler, which refuses a player without permission.
+size 8
+ticks 6
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player act join 1.5 1 1.5
+0 player diff join 5.5 1 1.5
+2 player act raw 290900000000000000000001
+2 player diff raw 04 07
+3 assert execute unless entity @a[name=act]
+3 assert execute if entity @a[name=diff]
+3 difficulty

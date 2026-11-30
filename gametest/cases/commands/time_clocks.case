@@ -1,0 +1,28 @@
+# time of a named clock, the clock a dimension uses, pause and resume, rate, and the timeline that belongs to another clock.
+size 8
+ticks 4
+0 assert time of minecraft:the_end set 100
+0 time of minecraft:the_end query time
+0 time of minecraft:the_end query minecraft:day
+0 time of minecraft:overworld query time
+0 time of minecraft:overworld set 0
+0 execute in minecraft:the_end run time query time
+0 execute in minecraft:the_nether run time query time
+0 execute in minecraft:the_nether run time set 0
+0 time pause
+0 time pause
+0 time query time
+1 time query time
+1 time resume
+1 time resume
+1 time rate 2
+1 time rate 2
+2 time query time
+2 time rate 0.5
+3 time query time
+3 time of minecraft:the_end pause
+3 time of minecraft:the_end query time
+3 time of minecraft:the_end resume
+4 time query time
+4 time rate 1
+4 time set 0

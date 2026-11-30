@@ -1,0 +1,6 @@
+# A water source spreads over a floor: flowing levels at each fluid tick.
+size 16
+ticks 40
+dump-every 5
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~8 ~1 ~8 minecraft:water

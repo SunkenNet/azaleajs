@@ -1,0 +1,86 @@
+plugins {
+	id 'java'
+	id 'io.papermc.paperweight.userdev' version '2.0.0-beta.24'
+}
+
+repositories {
+	mavenCentral()
+	maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+}
+
+// A Paper plugin with a bootstrapper, compiled against the dev bundle's server. The runner is shared with the Fabric mod
+// (../common); here are its entry points and its Platform.
+sourceSets {
+	main {
+		java.srcDir '../common/src/main/java'
+		resources.srcDir '../common/src/main/resources'
+	}
+}
+
+dependencies {
+	paperweight.paperDevBundle(project.paper_dev_bundle)
+}
+
+java {
+	toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+processResources {
+	def version = project.version
+	inputs.property 'version', version
+	filesMatching('paper-plugin.yml') {
+		expand 'version': version
+	}
+}
+
+// The jar carries the case library for a server that is not started by scripts/gametest.sh (GameTestBootstrap): under
+// azaleajs-gametest/, the cases, the data pack, the server.properties they need and the commit it was built from
+// (version.txt, which scripts/gametest.sh results checks against the cases it compares).
+def commit = providers.exec {
+	commandLine 'git', 'rev-parse', 'HEAD'
+	ignoreExitValue = true
+}.standardOutput.asText.map { it.trim() }
+def versionFile = layout.buildDirectory.file('azaleajs-gametest/version.txt')
+def writeVersion = tasks.register('writeBundleVersion') {
+	inputs.property 'commit', commit
+	outputs.file versionFile
+	doLast {
+		versionFile.get().asFile.text = commit.get() + '\n'
+	}
+}
+
+tasks.named('jar', Jar) {
+	dependsOn writeVersion
+	into('azaleajs-gametest') {
+		from('../server.properties')
+		from(versionFile)
+	}
+	into('azaleajs-gametest/cases') {
+		from '../cases'
+	}
+	into('azaleajs-gametest/files') {
+		from '../files'
+	}
+}
+
+// scripts/gametest.sh starts one Paper server per shard, each in its own run dir, from one Gradle build: this writes the
+// command, one NUL-terminated argument each, to -PgametestCommand=<file>. The server is the dev bundle's own (the jar the
+// plugin compiles against, with its libraries), started from its main class with the plugin.
+tasks.register('gametestCommand') {
+	dependsOn tasks.named('jar')
+	def runtime = configurations.named('mojangMappedServerRuntime')
+	def launcher = javaToolchains.launcherFor(java.toolchain)
+	def plugin = tasks.named('jar').flatMap { it.archiveFile }
+	def argFile = layout.buildDirectory.file('gametest-classpath.txt')
+	doLast {
+		def out = file(project.property('gametestCommand'))
+		argFile.get().asFile.text = '-cp\n' + runtime.get().files.collect { it.absolutePath }.join(File.pathSeparator) + '\n'
+		def command = [launcher.get().executablePath.asFile.absolutePath, '-Xmx6G', "@${argFile.get().asFile.absolutePath}",
+				'org.bukkit.craftbukkit.Main', '--nogui', "--add-plugin=${plugin.get().asFile.absolutePath}"]
+		out.text = command.collect { it + '\0' }.join('')
+	}
+}

@@ -1,0 +1,17 @@
+# Hitting a villager leaves minor negative gossip about the player, which raises prices when trading starts; the raise stays after the menu closes and is recomputed, not stacked, on the next trade.
+size 8
+ticks 20
+dump-every 2
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 3.5 1 5
+0 summon minecraft:villager ~3.5 ~1 ~3.5 {NoAI:1b,VillagerData:{profession:"minecraft:farmer",level:1,type:"minecraft:plains"},Xp:1,Offers:{Recipes:[{buy:{id:"minecraft:emerald",count:10},sell:{id:"minecraft:bread",count:1},priceMultiplier:0.2f}]}}
+1 gamemode survival gt
+2 player gt attack @e[type=villager,limit=1]
+3 assert execute if data entity @e[type=villager,limit=1] Gossips[{Type:"minor_negative",Value:25}]
+4 player gt interact @e[type=villager,limit=1]
+5 assert execute if entity @e[type=villager,nbt={Offers:{Recipes:[{specialPrice:5}]}}]
+6 player gt close
+7 assert execute if entity @e[type=villager,nbt={Offers:{Recipes:[{specialPrice:5}]}}]
+8 player gt interact @e[type=villager,limit=1]
+9 assert execute if entity @e[type=villager,nbt={Offers:{Recipes:[{specialPrice:5}]}}]
+10 player gt close

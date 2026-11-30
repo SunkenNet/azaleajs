@@ -1,0 +1,8 @@
+# Generated: huge_brown_mushroom, huge_red_mushroom, mushroom_island_vegetation placed on mycelium (one per 16 cell); every block they leave is compared.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:dirt
+0 fill ~ ~1 ~ ~31 ~1 ~31 minecraft:mycelium
+0 assert place feature minecraft:huge_brown_mushroom ~8 ~2 ~8
+0 assert place feature minecraft:huge_red_mushroom ~24 ~2 ~8
+0 assert place feature minecraft:mushroom_island_vegetation ~8 ~2 ~24

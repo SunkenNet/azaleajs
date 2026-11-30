@@ -1,0 +1,35 @@
+# A portal lit with flint and steel takes a creative player the tick after entry and a survival player after 80 ticks inside; the arrival keeps standing in the exit portal without going back.
+size 8
+ticks 88
+# Where the exit portal stands comes from the Nether's chunks loading on the wall clock (below), so the bytes of what
+# says where the arrivals are differ from one vanilla run to the next: player_position, set_chunk_cache_center, waypoint.
+volatile-packets 49 60 8d
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~1 ~ ~2 ~4 ~4 ~2 minecraft:obsidian
+0 fill ~2 ~1 ~2 ~3 ~3 ~2 minecraft:air
+0 player sv join 2.5 1 2.5
+0 player cr join 3.5 1 2.5
+0 gamemode survival sv
+1 give sv minecraft:flint_and_steel
+2 player sv use 2 0 2 up
+3 assert execute if block ~2 ~1 ~2 minecraft:nether_portal[axis=x]
+3 assert execute if block ~3 ~3 ~2 minecraft:nether_portal[axis=x]
+3 assert execute if items entity sv weapon.mainhand minecraft:flint_and_steel[damage=1]
+3 assert execute if data entity cr {Dimension:"minecraft:overworld"}
+4 assert execute if data entity cr {Dimension:"minecraft:the_nether"}
+4 assert execute if entity @a[name=cr,advancements={minecraft:story/enter_the_nether=true}]
+# Where the exit portal is built depends on nether chunks that load and tick asynchronously, so its position is asserted, not printed:
+# the arrival stands in a portal block.
+4 assert execute at @a[name=cr,limit=1] if block ~ ~ ~ minecraft:nether_portal
+# The first traveller leaves once it arrived, a marker standing where it did (the portal ticket keeps the exit loaded).
+# Staying, it would see the second arrive only if the arrival's chunk was not yet ready to send: a chunk ready and not
+# sent is pending, and ChunkMap.isChunkTracked counts a pending chunk as untracked, an unready one as tracked. The mock
+# never acknowledges a chunk batch, so no Nether chunk is ever sent, and readiness is the wall clock's.
+4 execute at @a[name=cr,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["npe_exit"]}
+5 player cr leave
+83 assert execute if data entity sv {Dimension:"minecraft:overworld"}
+84 assert execute if data entity sv {Dimension:"minecraft:the_nether"}
+# The second traveller takes the portal the first one created, not a new one.
+84 assert execute at @a[name=sv,limit=1] if block ~ ~ ~ minecraft:nether_portal
+84 assert execute at @a[name=sv,limit=1] if entity @e[type=minecraft:marker,tag=npe_exit,distance=..4]
+84 data get entity sv entered_nether_pos

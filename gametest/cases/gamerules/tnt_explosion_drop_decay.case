@@ -1,0 +1,24 @@
+# tnt_explosion_drop_decay: off (the default), TNT on a 5x5 patch of dirt destroys all 25 and every one drops; on, the next TNT destroys all 25 but each drops only with a chance of 1 in its radius of 4.
+size 16
+ticks 8
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment").
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:obsidian
+0 fill ~1 ~ ~1 ~5 ~ ~5 minecraft:dirt
+0 scoreboard objectives add gr_ted dummy
+0 summon minecraft:tnt ~3.5 ~1 ~3.5 {fuse:1s}
+3 execute store result score #n gr_ted positioned ~3.5 ~1 ~3.5 if items entity @e[type=minecraft:item,distance=..7] contents minecraft:dirt
+3 assert execute if score #n gr_ted matches 25
+3 execute store result score #left gr_ted run fill ~1 ~ ~1 ~5 ~ ~5 minecraft:air replace minecraft:dirt
+3 assert execute if score #left gr_ted matches 0
+3 kill @e[type=minecraft:item,dx=15,dy=15,dz=15]
+3 gamerule tnt_explosion_drop_decay true
+3 fill ~10 ~ ~10 ~14 ~ ~14 minecraft:dirt
+4 summon minecraft:tnt ~12.5 ~1 ~12.5 {fuse:1s}
+7 execute store result score #n gr_ted positioned ~12.5 ~1 ~12.5 if items entity @e[type=minecraft:item,distance=..7] contents minecraft:dirt
+7 assert execute if score #n gr_ted matches ..20
+7 execute store result score #left gr_ted run fill ~10 ~ ~10 ~14 ~ ~14 minecraft:air replace minecraft:dirt
+7 assert execute if score #left gr_ted matches 0
+8 gamerule tnt_explosion_drop_decay false
+8 scoreboard objectives remove gr_ted

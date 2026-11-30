@@ -1,0 +1,58 @@
+# Infested: each hurt that lands has a 10% chance to release 1 or 2 silverfish from the mob; 80 hurts across 40 pigs release some, and a silverfish cannot be infested.
+size 16
+ticks 30
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:oak_planks
+0 scoreboard objectives add in_v dummy
+0 summon minecraft:pig ~1.5 ~1 ~1.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~1.5 ~1 ~4.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~1.5 ~1 ~7.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~1.5 ~1 ~10.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~1.5 ~1 ~13.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~3.5 ~1 ~1.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~3.5 ~1 ~4.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~3.5 ~1 ~7.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~3.5 ~1 ~10.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~3.5 ~1 ~13.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~5.5 ~1 ~1.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~5.5 ~1 ~4.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~5.5 ~1 ~7.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~5.5 ~1 ~10.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~5.5 ~1 ~13.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~7.5 ~1 ~1.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~7.5 ~1 ~4.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~7.5 ~1 ~7.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~7.5 ~1 ~10.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~7.5 ~1 ~13.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~9.5 ~1 ~1.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~9.5 ~1 ~4.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~9.5 ~1 ~7.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~9.5 ~1 ~10.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~9.5 ~1 ~13.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~11.5 ~1 ~1.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~11.5 ~1 ~4.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~11.5 ~1 ~7.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~11.5 ~1 ~10.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~11.5 ~1 ~13.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~13.5 ~1 ~1.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~13.5 ~1 ~4.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~13.5 ~1 ~7.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~13.5 ~1 ~10.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~13.5 ~1 ~13.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~15.5 ~1 ~1.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~15.5 ~1 ~4.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~15.5 ~1 ~7.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~15.5 ~1 ~10.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:pig ~15.5 ~1 ~13.5 {NoAI:1b,Tags:["in_p"]}
+0 summon minecraft:silverfish ~14.5 ~1 ~15.5 {NoAI:1b,PersistenceRequired:1b,Tags:["in_s"]}
+0 effect give @e[tag=in_p] minecraft:infested 60 0
+0 effect give @e[tag=in_s] minecraft:infested 60 0
+0 assert execute unless data entity @e[tag=in_s,limit=1] active_effects
+1 assert execute unless entity @e[type=minecraft:silverfish,tag=!in_s,dx=15,dy=7,dz=15]
+1 execute as @e[tag=in_p] run damage @s 1 minecraft:generic
+13 execute as @e[tag=in_p] run damage @s 1 minecraft:generic
+14 execute store result score #n in_v if entity @e[type=minecraft:silverfish,tag=!in_s,dx=15,dy=7,dz=15]
+14 assert execute if score #n in_v matches 1..
+14 assert execute if entity @e[tag=in_p,nbt={Health:8.0f}]
+14 assert execute unless entity @e[tag=in_p,nbt=!{Health:8.0f}]
+30 kill @e[type=minecraft:silverfish,dx=15,dy=7,dz=15]
+30 scoreboard objectives remove in_v

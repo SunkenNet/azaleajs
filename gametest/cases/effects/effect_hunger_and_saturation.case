@@ -1,0 +1,33 @@
+# Hunger adds 0.005(n+1) exhaustion every tick (none for a creative player); saturation is instant, once per tick of its duration: food +(n+1) and saturation +2(n+1), capped at the food level.
+size 8
+ticks 42
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 scoreboard objectives add eg_v dummy
+0 player hu0 join 1.5 1 1.5
+0 player hu4 join 3.5 1 1.5
+0 player huc join 5.5 1 1.5
+0 player sa join 3.5 1 5.5
+1 gamemode survival hu0
+1 gamemode survival hu4
+1 gamemode survival sa
+1 effect give hu0 minecraft:hunger 10 0
+1 effect give hu4 minecraft:hunger 10 4
+1 effect give huc minecraft:hunger 10 4
+1 assert execute if data entity sa {foodLevel:20,foodSaturationLevel:5.0f}
+1 effect give sa minecraft:saturation 1 0
+2 assert execute if data entity sa {foodLevel:20,foodSaturationLevel:7.0f}
+3 effect give sa minecraft:saturation 3 1
+4 assert execute if data entity sa {foodSaturationLevel:11.0f}
+5 assert execute if data entity sa {foodSaturationLevel:15.0f}
+6 assert execute if data entity sa {foodSaturationLevel:19.0f}
+7 assert execute if data entity sa {foodSaturationLevel:19.0f}
+7 effect give sa minecraft:saturation 1 2
+8 assert execute if data entity sa {foodLevel:20,foodSaturationLevel:20.0f}
+21 execute store result score #h0 eg_v run data get entity hu0 foodExhaustionLevel 1000
+21 assert execute if score #h0 eg_v matches 99..101
+41 execute store result score #h0 eg_v run data get entity hu0 foodExhaustionLevel 1000
+41 assert execute if score #h0 eg_v matches 199..201
+41 execute store result score #h4 eg_v run data get entity hu4 foodExhaustionLevel 1000
+41 assert execute if score #h4 eg_v matches 999..1001
+41 assert execute if data entity huc {foodExhaustionLevel:0.0f}
+42 scoreboard objectives remove eg_v

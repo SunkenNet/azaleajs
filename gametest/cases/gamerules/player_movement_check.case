@@ -1,0 +1,19 @@
+# player_movement_check: on, a player may move 10 blocks in one packet but 10.5 is refused and sends it back; off, 10.5 and 11 are accepted, while a survival player moving into a wall is still sent back.
+size 16
+ticks 18
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~8 ~1 ~ ~8 ~3 ~15 minecraft:stone
+0 player gt join 2.5 1 2.5
+2 player gt move 2.5 1 12.5
+3 assert execute positioned ~2.5 ~1 ~12.5 if entity @a[name=gt,distance=..0.01]
+4 player gt move 2.5 1 2
+5 assert execute positioned ~2.5 ~1 ~12.5 if entity @a[name=gt,distance=..0.01]
+6 gamerule player_movement_check false
+7 player gt move 2.5 1 2
+8 assert execute positioned ~2.5 ~1 ~2 if entity @a[name=gt,distance=..0.01]
+9 player gt move 2.5 1 13
+10 assert execute positioned ~2.5 ~1 ~13 if entity @a[name=gt,distance=..0.01]
+11 gamemode survival gt
+12 player gt move 12.5 1 13
+13 assert execute positioned ~2.5 ~1 ~13 if entity @a[name=gt,distance=..0.01]
+18 gamerule player_movement_check true

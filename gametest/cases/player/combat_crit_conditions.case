@@ -1,0 +1,26 @@
+# A crit needs a fall in progress, a charge above 0.9, no sprint and no blindness: 9, then 6 sprinting, 6 blind, 9 again, and 7.89 at charge 0.92.
+size 8
+ticks 70
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:iron_golem ~5 ~1 ~4 {NoAI:1b,Tags:["crit_g"]}
+0 scoreboard objectives add cmb_crit dummy
+0 player gt join 2.5 3 4 -90 0
+1 gamemode survival gt
+1 give gt minecraft:iron_sword
+2 player gt air 2.5 2 4
+3 data get entity gt fall_distance
+15 player gt attack @e[tag=crit_g,limit=1]
+16 assert execute if data entity @e[tag=crit_g,limit=1] {Health:91.0f}
+28 player gt act start_sprinting
+28 player gt attack @e[tag=crit_g,limit=1]
+29 assert execute if data entity @e[tag=crit_g,limit=1] {Health:85.0f}
+41 effect give gt minecraft:blindness 10
+41 player gt attack @e[tag=crit_g,limit=1]
+42 assert execute if data entity @e[tag=crit_g,limit=1] {Health:79.0f}
+42 effect clear gt minecraft:blindness
+54 player gt attack @e[tag=crit_g,limit=1]
+55 assert execute if data entity @e[tag=crit_g,limit=1] {Health:70.0f}
+65 player gt attack @e[tag=crit_g,limit=1]
+66 execute store result score #h cmb_crit run data get entity @e[tag=crit_g,limit=1] Health 1000
+66 assert execute if score #h cmb_crit matches 62104..62107
+70 scoreboard objectives remove cmb_crit

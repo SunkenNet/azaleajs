@@ -1,0 +1,78 @@
+# player_interacted_with_entity and player_sheared_equipment see the item used and the entity after the act: a brush on an armadillo, seeds for a baby sniffer, a lead on each frog variant, gold handed to a piglin by a player without gold armor, TNT fed to an adult sulfur cube, a scute that leaves wolf armor whole, shears taking it off; a brush on a pig, seeds for an adult, a gold-helmeted player, planks fed to a cube, a half repair and a sheared saddle earn nothing.
+size 16
+ticks 16
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 player a join 8.5 1 2.5
+0 player f join 2.5 1 9.5
+0 player p join 8.5 1 9.5
+0 player q join 12.5 1 9.5
+0 player s join 13.5 1 4.5
+0 gamemode survival @a
+0 summon minecraft:wolf ~4.5 ~1 ~2.5 {NoAI:1b,Sitting:1b,Tags:["adv_w"],equipment:{body:{id:"minecraft:wolf_armor",count:1,components:{"minecraft:damage":16}}}}
+0 summon minecraft:pig ~2.5 ~1 ~4.5 {NoAI:1b,Tags:["adv_sp"],equipment:{saddle:{id:"minecraft:saddle",count:1}}}
+0 summon minecraft:armadillo ~10.5 ~1 ~2.5 {NoAI:1b,Tags:["adv_ar"]}
+0 summon minecraft:pig ~8.5 ~1 ~4.5 {NoAI:1b,Tags:["adv_bp"]}
+0 summon minecraft:sniffer ~6.5 ~1 ~5.5 {NoAI:1b,Tags:["adv_sa"]}
+0 summon minecraft:sniffer ~10.5 ~1 ~4.5 {NoAI:1b,Age:-24000,Tags:["adv_sb"]}
+0 summon minecraft:frog ~1.5 ~1 ~11.5 {NoAI:1b,variant:"minecraft:cold",Tags:["adv_f1"]}
+0 summon minecraft:frog ~2.5 ~1 ~11.5 {NoAI:1b,variant:"minecraft:temperate",Tags:["adv_f2"]}
+0 summon minecraft:frog ~3.5 ~1 ~11.5 {NoAI:1b,variant:"minecraft:warm",Tags:["adv_f3"]}
+0 summon minecraft:piglin ~8.5 ~1 ~11.5 {NoAI:1b,IsImmuneToZombification:1b,Tags:["adv_pg"]}
+0 summon minecraft:piglin ~12.5 ~1 ~11.5 {NoAI:1b,IsImmuneToZombification:1b,Tags:["adv_qg"]}
+0 summon minecraft:sulfur_cube ~13.5 ~1 ~6.5 {NoAI:1b,Size:1,Tags:["adv_s1"]}
+0 summon minecraft:sulfur_cube ~13.5 ~1 ~2.5 {NoAI:1b,Size:1,Tags:["adv_s2"]}
+0 data modify entity @e[tag=adv_w,limit=1] Owner set from entity gt UUID
+1 item replace entity gt hotbar.0 with minecraft:shears
+1 item replace entity gt hotbar.1 with minecraft:armadillo_scute 2
+1 item replace entity a hotbar.0 with minecraft:brush
+1 item replace entity a hotbar.1 with minecraft:torchflower_seeds 2
+1 item replace entity f hotbar.0 with minecraft:lead 3
+1 item replace entity p hotbar.0 with minecraft:gold_ingot
+1 item replace entity q hotbar.0 with minecraft:gold_ingot
+1 item replace entity q armor.head with minecraft:golden_helmet
+1 item replace entity s hotbar.0 with minecraft:oak_planks
+1 item replace entity s hotbar.1 with minecraft:tnt
+3 player gt interact @e[tag=adv_sp,limit=1]
+3 player a interact @e[tag=adv_bp,limit=1]
+3 player f interact @e[tag=adv_f1,limit=1]
+3 player p interact @e[tag=adv_pg,limit=1]
+3 player q interact @e[tag=adv_qg,limit=1]
+3 player s interact @e[tag=adv_s2,limit=1]
+4 assert execute unless items entity @e[tag=adv_sp,limit=1] saddle *
+4 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/remove_wolf_armor=false}]
+4 assert execute if entity @a[name=a,advancements={minecraft:adventure/brush_armadillo=false}]
+4 assert execute as f if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:type_specific/player":{advancements:{"minecraft:husbandry/leash_all_frog_variants":{"minecraft:cold":true,"minecraft:warm":false}}}}}
+4 assert execute if items entity @e[tag=adv_pg,limit=1] weapon.offhand minecraft:gold_ingot
+4 assert execute if items entity @e[tag=adv_qg,limit=1] weapon.offhand minecraft:gold_ingot
+4 assert execute if entity @a[name=p,advancements={minecraft:nether/distract_piglin=true}]
+4 assert execute if entity @a[name=q,advancements={minecraft:nether/distract_piglin=false}]
+4 assert execute if items entity @e[tag=adv_s2,limit=1] armor.body minecraft:oak_planks
+4 assert execute if entity @a[name=s,advancements={minecraft:husbandry/uh_oh=false}]
+4 player gt select 1
+4 player a interact @e[tag=adv_ar,limit=1]
+4 player f interact @e[tag=adv_f2,limit=1]
+4 player s select 1
+5 assert execute if entity @a[name=a,advancements={minecraft:adventure/brush_armadillo=true}]
+5 player gt interact @e[tag=adv_w,limit=1]
+5 player a select 1
+5 player f interact @e[tag=adv_f3,limit=1]
+5 player s interact @e[tag=adv_s1,limit=1]
+6 assert execute if items entity @e[tag=adv_w,limit=1] armor.body minecraft:wolf_armor[damage=8]
+6 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/repair_wolf_armor=false}]
+6 assert execute if entity @a[name=f,advancements={minecraft:husbandry/leash_all_frog_variants=true}]
+6 assert execute if items entity @e[tag=adv_s1,limit=1] armor.body minecraft:tnt
+6 assert execute if entity @a[name=s,advancements={minecraft:husbandry/uh_oh=true}]
+6 player gt interact @e[tag=adv_w,limit=1]
+6 player a interact @e[tag=adv_sa,limit=1]
+7 assert execute if items entity @e[tag=adv_w,limit=1] armor.body minecraft:wolf_armor[damage=0]
+7 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/repair_wolf_armor=true}]
+7 assert execute unless entity @e[tag=adv_sa,nbt={InLove:0}]
+7 assert execute if entity @a[name=a,advancements={minecraft:husbandry/feed_snifflet=false}]
+7 player gt select 0
+7 player a interact @e[tag=adv_sb,limit=1]
+8 assert execute if entity @a[name=a,advancements={minecraft:husbandry/feed_snifflet=true}]
+8 player gt interact @e[tag=adv_w,limit=1]
+9 assert execute unless items entity @e[tag=adv_w,limit=1] armor.body *
+9 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/remove_wolf_armor=true}]
+9 dump

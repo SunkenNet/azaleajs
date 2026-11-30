@@ -1,0 +1,8 @@
+name: azaleajs-gametest
+version: '${version}'
+main: dev.azaleajs.gametest.paper.GameTestPlugin
+bootstrapper: dev.azaleajs.gametest.paper.GameTestBootstrap
+api-version: '26.3'
+load: STARTUP
+description: Runs the GameTest case library on Paper through Mojang's GameTest framework and writes the traces it is compared with.
+authors: [azaleajs contributors]

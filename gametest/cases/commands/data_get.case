@@ -1,0 +1,59 @@
+# data get on storage: whole compounds, every tag type's result, NBT paths with indices, filters and quoted keys, the numeric scale and path errors.
+size 8
+ticks 1
+0 data merge storage gametest:gt_dg {t:{i:5,f:2.75f,d:-1.5d,b:1b,s:"hello",l:[1,2,3],c:{x:1,y:{z:2}},objs:[{id:1,n:"a"},{id:2,n:"b"},{id:2,n:"c"}],ia:[I;4,5,6],ba:[B;1b],e:[],big:3000000000L,"key with space":7}}
+0 data get storage gametest:gt_dg
+0 data get storage gametest:gt_dg t
+0 data get storage gametest:gt_dg t.i
+0 data get storage gametest:gt_dg t.f
+0 data get storage gametest:gt_dg t.d
+0 data get storage gametest:gt_dg t.b
+0 data get storage gametest:gt_dg t.s
+0 assert data get storage gametest:gt_dg t.l
+0 data get storage gametest:gt_dg t.c
+0 data get storage gametest:gt_dg t.ia
+0 data get storage gametest:gt_dg t.ba
+0 data get storage gametest:gt_dg t.e
+0 data get storage gametest:gt_dg t.big
+0 data get storage gametest:gt_dg t.c.y.z
+0 data get storage gametest:gt_dg t.l[0]
+0 data get storage gametest:gt_dg t.l[-1]
+0 data get storage gametest:gt_dg t.l[3]
+0 data get storage gametest:gt_dg t.l[-4]
+0 data get storage gametest:gt_dg t.l[]
+0 data get storage gametest:gt_dg t.e[]
+0 data get storage gametest:gt_dg t.ia[1]
+0 data get storage gametest:gt_dg t.objs[{id:1}].n
+0 data get storage gametest:gt_dg t.objs[{id:2}].n
+0 data get storage gametest:gt_dg t.objs[{id:3}].n
+0 data get storage gametest:gt_dg t.objs[1].n
+0 data get storage gametest:gt_dg t.objs[{}]
+0 data get storage gametest:gt_dg t.c{x:1}
+0 data get storage gametest:gt_dg t.c{x:2}
+0 data get storage gametest:gt_dg t.c{y:{}}.x
+0 data get storage gametest:gt_dg {t:{i:5}}.t.i
+0 data get storage gametest:gt_dg {t:{i:6}}
+0 data get storage gametest:gt_dg t."key with space"
+0 data get storage gametest:gt_dg t.'key with space'
+0 data get storage gametest:gt_dg t.""
+0 data merge storage gametest:gt_dg_empty_key {"":1}
+0 data get storage gametest:gt_dg "t".c."y"
+0 data get storage gametest:gt_dg t.s[0]
+0 data get storage gametest:gt_dg t.i.x
+0 data get storage gametest:gt_dg t.nosuch
+0 data get storage gametest:gt_dg t.i 2.5
+0 data get storage gametest:gt_dg t.f -2
+0 data get storage gametest:gt_dg t.d 0
+0 data get storage gametest:gt_dg t.big 0.5
+0 data get storage gametest:gt_dg t.s 1
+0 data get storage gametest:gt_dg t.l 1
+0 data get storage gametest:gt_dg t.l[] 1
+0 data get storage gametest:gt_dg t.l[
+0 data get storage gametest:gt_dg t.l[a]
+0 data get storage gametest:gt_dg t..c
+0 data get storage gametest:gt_dg .t
+0 data get storage gametest:gt_dg t.
+0 data get storage gametest:gt_dg t{
+0 data get storage gametest:gt_dg_never_written
+0 data get storage gametest:gt_dg_never_written x
+1 data remove storage gametest:gt_dg t

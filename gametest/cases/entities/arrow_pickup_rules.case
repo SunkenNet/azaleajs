@@ -1,0 +1,16 @@
+# Arrows stuck in the ground next to a survival player: an allowed one is picked up, a disallowed one and a creative-only one stay, and one at the end of its life despawns.
+size 8
+ticks 40
+dump-every 2
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 3.5 1 3.5
+0 gamemode survival gt
+1 summon minecraft:arrow ~2.6 ~2.5 ~3.5 {pickup:1b,Motion:[0.0d,-1.0d,0.0d],Tags:["allowed"]}
+1 summon minecraft:arrow ~3.5 ~2.5 ~2.6 {pickup:0b,Motion:[0.0d,-1.0d,0.0d],Tags:["no"]}
+1 summon minecraft:arrow ~4.4 ~2.5 ~3.5 {pickup:2b,Motion:[0.0d,-1.0d,0.0d],Tags:["creative"]}
+1 summon minecraft:arrow ~6.5 ~1.5 ~6.5 {pickup:0b,life:1190s,Motion:[0.0d,-1.0d,0.0d],Tags:["old"]}
+30 assert execute unless entity @e[tag=allowed]
+30 assert execute if items entity gt container.* minecraft:arrow
+30 assert execute if entity @e[tag=no,nbt={inGround:1b}]
+30 assert execute if entity @e[tag=creative]
+30 assert execute unless entity @e[tag=old]

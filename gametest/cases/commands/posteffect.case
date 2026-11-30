@@ -1,0 +1,20 @@
+# posteffect add, remove, clear and list on mock players: duplicates, unknown ids, many players and the empty list.
+size 8
+ticks 1
+0 player gt_pea join 2 1 2
+0 player gt_peb join 4 1 4
+0 posteffect list gt_pea
+0 assert posteffect add gt_pea minecraft:creeper
+0 posteffect add gt_pea minecraft:creeper
+0 posteffect add gt_pea gametest:anything
+0 posteffect list gt_pea
+0 posteffect add @a minecraft:spider
+0 posteffect list gt_pea
+0 posteffect remove gt_pea gametest:anything
+0 posteffect remove gt_pea gametest:anything
+0 posteffect remove @a minecraft:spider
+0 posteffect clear gt_peb
+0 posteffect clear gt_peb
+0 posteffect clear @a
+0 posteffect list @a
+0 posteffect add @e minecraft:creeper

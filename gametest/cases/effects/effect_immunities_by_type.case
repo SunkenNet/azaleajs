@@ -1,0 +1,41 @@
+# Who refuses which effect: the undead poison and regeneration (but not wither), wither skeletons wither, spiders, cave spiders and nautiluses poison, slimes oozing (a magma cube takes it), silverfish infested (an endermite takes it), the parched weakness.
+size 16
+ticks 2
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:husk ~1.5 ~1 ~1.5 {NoAI:1b,PersistenceRequired:1b,Tags:["im_u"]}
+0 summon minecraft:wither_skeleton ~4.5 ~1 ~1.5 {NoAI:1b,PersistenceRequired:1b,Tags:["im_ws"]}
+0 summon minecraft:spider ~8.5 ~1 ~1.5 {NoAI:1b,PersistenceRequired:1b,Tags:["im_sp"]}
+0 summon minecraft:cave_spider ~12.5 ~1 ~1.5 {NoAI:1b,PersistenceRequired:1b,Tags:["im_cs"]}
+0 summon minecraft:slime ~1.5 ~1 ~6.5 {NoAI:1b,Size:0,PersistenceRequired:1b,Tags:["im_sl"]}
+0 summon minecraft:magma_cube ~4.5 ~1 ~6.5 {NoAI:1b,Size:0,PersistenceRequired:1b,Tags:["im_mc"]}
+0 summon minecraft:silverfish ~8.5 ~1 ~6.5 {NoAI:1b,PersistenceRequired:1b,Tags:["im_sf"]}
+0 summon minecraft:endermite ~12.5 ~1 ~6.5 {NoAI:1b,PersistenceRequired:1b,Tags:["im_em"]}
+0 summon minecraft:parched ~1.5 ~1 ~11.5 {NoAI:1b,PersistenceRequired:1b,Tags:["im_pa"]}
+0 summon minecraft:nautilus ~5.5 ~1 ~11.5 {NoAI:1b,PersistenceRequired:1b,Tags:["im_na"]}
+0 effect give @e[tag=im_u] minecraft:poison 10 0
+0 effect give @e[tag=im_u] minecraft:regeneration 10 0
+0 assert effect give @e[tag=im_u] minecraft:wither 10 0
+0 effect give @e[tag=im_ws] minecraft:wither 10 0
+0 assert effect give @e[tag=im_ws] minecraft:slowness 10 0
+0 effect give @e[tag=im_sp] minecraft:poison 10 0
+0 assert effect give @e[tag=im_sp] minecraft:wither 10 0
+0 effect give @e[tag=im_cs] minecraft:poison 10 0
+0 effect give @e[tag=im_sl] minecraft:oozing 10 0
+0 assert effect give @e[tag=im_sl] minecraft:infested 10 0
+0 assert effect give @e[tag=im_mc] minecraft:oozing 10 0
+0 effect give @e[tag=im_sf] minecraft:infested 10 0
+0 assert effect give @e[tag=im_sf] minecraft:oozing 10 0
+0 assert effect give @e[tag=im_em] minecraft:infested 10 0
+0 effect give @e[tag=im_pa] minecraft:weakness 10 0
+0 assert effect give @e[tag=im_pa] minecraft:slowness 10 0
+0 effect give @e[tag=im_na] minecraft:poison 10 0
+0 assert effect give @e[tag=im_na] minecraft:wither 10 0
+1 assert execute unless data entity @e[tag=im_u,limit=1] active_effects[{id:"minecraft:poison"}]
+1 assert execute unless data entity @e[tag=im_u,limit=1] active_effects[{id:"minecraft:regeneration"}]
+1 assert execute unless data entity @e[tag=im_ws,limit=1] active_effects[{id:"minecraft:wither"}]
+1 assert execute unless data entity @e[tag=im_sp,limit=1] active_effects[{id:"minecraft:poison"}]
+1 assert execute unless data entity @e[tag=im_cs,limit=1] active_effects
+1 assert execute unless data entity @e[tag=im_sl,limit=1] active_effects[{id:"minecraft:oozing"}]
+1 assert execute unless data entity @e[tag=im_sf,limit=1] active_effects[{id:"minecraft:infested"}]
+1 assert execute unless data entity @e[tag=im_pa,limit=1] active_effects[{id:"minecraft:weakness"}]
+1 assert execute unless data entity @e[tag=im_na,limit=1] active_effects[{id:"minecraft:poison"}]

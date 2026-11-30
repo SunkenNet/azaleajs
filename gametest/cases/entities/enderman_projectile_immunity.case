@@ -1,0 +1,12 @@
+# Arrow damage glances off an enderman, which tries to teleport instead; the same arrow damage hurts one riding a minecart.
+size 32
+ticks 20
+dump-every 5
+0 time set 14000
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 summon minecraft:enderman ~8 ~1 ~16 {NoAI:1b,PersistenceRequired:1b,Tags:["free"]}
+0 summon minecraft:minecart ~24 ~1 ~16 {Passengers:[{id:"minecraft:enderman",NoAI:1b,PersistenceRequired:1b,Tags:["rider"]}]}
+2 damage @e[tag=free,limit=1] 4 minecraft:arrow
+2 damage @e[tag=rider,limit=1] 4 minecraft:arrow
+3 assert execute unless entity @e[tag=free,nbt=!{Health:40.0f}]
+3 assert execute if entity @e[tag=rider,nbt={Health:36.0f}]

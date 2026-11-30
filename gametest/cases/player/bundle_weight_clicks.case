@@ -1,0 +1,39 @@
+# A bundle holds one stack's weight: 48 stone fill three quarters so only 4 of 16 ender pearls fit, a sword does not fit at all, a right click takes the newest stack out, and an empty bundle carried onto the full one takes it inside, since a bundle in a bundle weighs only a sixteenth more.
+size 8
+ticks 14
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 give gt minecraft:bundle
+0 give gt minecraft:stone 48
+0 give gt minecraft:ender_pearl 16
+0 give gt minecraft:iron_sword
+0 give gt minecraft:bundle
+2 player gt click 37 0 pickup
+2 player gt click 36 0 pickup
+3 assert execute if data entity gt Inventory[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:stone",count:48}]}}]
+3 assert execute unless items entity gt player.cursor *
+3 player gt click 38 0 pickup
+3 player gt click 36 0 pickup
+4 assert execute if data entity gt Inventory[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:ender_pearl",count:4}]}}]
+4 assert execute if items entity gt player.cursor minecraft:ender_pearl[count=12]
+4 player gt click 38 0 pickup
+4 player gt click 39 0 pickup
+4 player gt click 36 0 pickup
+5 assert execute if items entity gt player.cursor minecraft:iron_sword
+5 assert execute unless data entity gt Inventory[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:iron_sword"}]}}]
+5 player gt click 39 0 pickup
+5 player gt click 36 1 pickup
+6 assert execute if items entity gt player.cursor minecraft:ender_pearl[count=4]
+6 assert execute unless data entity gt Inventory[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:ender_pearl"}]}}]
+6 player gt click 38 0 pickup
+7 assert execute if data entity gt Inventory[{Slot:2b,id:"minecraft:ender_pearl",count:16}]
+7 player gt click 40 0 pickup
+7 player gt click 36 0 pickup
+8 assert execute unless data entity gt Inventory[{Slot:0b}]
+8 assert execute unless data entity gt Inventory[{Slot:4b}]
+8 assert execute if items entity gt player.cursor minecraft:bundle
+8 player gt click 36 0 pickup
+9 assert execute if data entity gt Inventory[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:bundle",components:{"minecraft:bundle_contents":[{id:"minecraft:stone",count:48}]}}]}}]
+9 assert execute unless items entity gt player.cursor *
+9 data get entity gt Inventory

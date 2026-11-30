@@ -1,0 +1,8 @@
+# Generated: end_gateway_delayed, end_gateway_return, end_platform, end_spike, void_start_platform placed on nothing (one per 8 cell); every block they leave is compared.
+size 32
+ticks 1
+0 assert place feature minecraft:end_gateway_delayed ~4 ~4 ~4
+0 assert place feature minecraft:end_gateway_return ~12 ~4 ~4
+0 assert place feature minecraft:end_platform ~20 ~4 ~4
+0 assert place feature minecraft:end_spike ~28 ~2 ~4
+0 assert place feature minecraft:void_start_platform ~4 ~2 ~12

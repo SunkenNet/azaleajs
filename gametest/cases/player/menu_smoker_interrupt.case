@@ -1,0 +1,26 @@
+# Smoker progress: taking part of the input or adding the same item back keeps it, emptying the input drops it to 0 and the cook time to the default 200, the next item recomputes it at double speed.
+size 8
+ticks 136
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:smoker
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:beef 2
+1 item replace entity gt hotbar.1 with minecraft:coal
+2 player gt use 3 1 2 up
+3 player gt click 30 0 quick_move
+3 player gt click 31 0 quick_move
+4 assert execute if data block ~3 ~1 ~2 {cooking_time_spent:1,cooking_total_time:100,speed_multiplier:2.0f}
+23 player gt click 0 1 pickup
+23 assert execute if items entity gt player.cursor minecraft:beef[count=1]
+23 assert execute if data block ~3 ~1 ~2 {cooking_time_spent:20}
+24 player gt click 0 0 pickup
+25 assert execute if data block ~3 ~1 ~2 {cooking_time_spent:22}
+25 assert execute if data block ~3 ~1 ~2 Items[{Slot:0b,count:2}]
+33 player gt click 0 0 pickup
+34 assert execute if data block ~3 ~1 ~2 {cooking_time_spent:0,cooking_total_time:200}
+34 player gt click 0 0 pickup
+34 assert execute if data block ~3 ~1 ~2 {cooking_time_spent:0,cooking_total_time:100}
+133 assert execute unless data block ~3 ~1 ~2 Items[{Slot:2b}]
+134 assert execute if data block ~3 ~1 ~2 Items[{Slot:2b,id:"minecraft:cooked_beef",count:1}]
+135 data get block ~3 ~1 ~2

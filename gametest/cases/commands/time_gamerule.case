@@ -1,0 +1,12 @@
+# time, gamerule and difficulty: what the pins promise, how values are shown, and a rule that does not exist.
+size 8
+ticks 1
+0 time query gametime
+0 time add 100
+0 gamerule random_tick_speed
+0 gamerule random_tick_speed 5
+0 gamerule random_tick_speed
+0 gamerule random_tick_speed 3
+0 gamerule mob_griefing
+0 gamerule no_such_rule
+0 difficulty

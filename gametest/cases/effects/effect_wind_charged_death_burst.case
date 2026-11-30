@@ -1,0 +1,25 @@
+# Wind charged bursts like a wind charge where the mob is removed after death (20 ticks on): mobs around are pushed away scaled by 1 - explosion_knockback_resistance (half at 0.5, none at 1), and nothing reaches past twice the gust radius.
+size 16
+ticks 24
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 scoreboard objectives add wc_v dummy
+0 summon minecraft:pig ~3.5 ~1 ~3.5 {NoAI:1b,Tags:["wc_src"]}
+0 summon minecraft:pig ~5.5 ~1 ~3.5 {NoAI:1b,Tags:["wc_near"]}
+0 summon minecraft:pig ~1.5 ~1 ~3.5 {NoAI:1b,Tags:["wc_half"],attributes:[{id:"minecraft:explosion_knockback_resistance",base:0.5d}]}
+0 summon minecraft:pig ~3.5 ~1 ~5.5 {NoAI:1b,Tags:["wc_full"],attributes:[{id:"minecraft:explosion_knockback_resistance",base:1.0d}]}
+0 summon minecraft:pig ~14.5 ~1 ~3.5 {NoAI:1b,Tags:["wc_far"]}
+0 effect give @e[tag=wc_src] minecraft:wind_charged 60 0
+1 kill @e[tag=wc_src,limit=1]
+20 assert execute if entity @e[tag=wc_near,nbt={Motion:[0.0d,0.0d,0.0d]}]
+21 data get entity @e[tag=wc_near,limit=1] Motion
+21 data get entity @e[tag=wc_half,limit=1] Motion
+21 execute store result score #n wc_v run data get entity @e[tag=wc_near,limit=1] Motion[0] 1000
+21 assert execute if score #n wc_v matches 50..
+21 execute store result score #ny wc_v run data get entity @e[tag=wc_near,limit=1] Motion[1] 1000
+21 assert execute if score #ny wc_v matches 1..
+21 execute store result score #h wc_v run data get entity @e[tag=wc_half,limit=1] Motion[0] -2000
+21 scoreboard players operation #n wc_v -= #h wc_v
+21 assert execute if score #n wc_v matches -3..3
+21 assert execute if entity @e[tag=wc_full,nbt={Motion:[0.0d,0.0d,0.0d]}]
+21 assert execute if entity @e[tag=wc_far,nbt={Motion:[0.0d,0.0d,0.0d]}]
+24 scoreboard objectives remove wc_v

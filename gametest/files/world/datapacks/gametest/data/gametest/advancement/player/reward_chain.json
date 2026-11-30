@@ -1,0 +1,39 @@
+{
+  "criteria": {
+    "first": {
+      "trigger": "minecraft:impossible"
+    },
+    "second": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "first"
+    ],
+    [
+      "second"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond"
+    },
+    "title": "Reward chain",
+    "description": "Used by player/advancement_rewards_* cases",
+    "frame": "goal",
+    "show_toast": false,
+    "announce_to_chat": true,
+    "background": "minecraft:gui/advancements/backgrounds/stone"
+  },
+  "rewards": {
+    "experience": 9,
+    "recipes": [
+      "minecraft:oak_planks"
+    ],
+    "loot": [
+      "gametest:player/reward_chain"
+    ],
+    "function": "gametest:player/reward_chain"
+  }
+}

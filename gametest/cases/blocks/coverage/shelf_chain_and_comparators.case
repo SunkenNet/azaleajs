@@ -1,0 +1,27 @@
+# Comparators behind shelves read one bit per filled slot; powered shelves side by side join into a chain and a shelf losing power breaks it; a comparator reads a copper golem statue's pose and a candle cake; a hopper empties a chiseled bookshelf.
+size 16
+ticks 16
+dump-every 2
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~4 ~1 ~8 minecraft:oak_shelf[facing=south]{Items:[{Slot:0b,id:"minecraft:apple",count:1}]}
+0 setblock ~5 ~1 ~8 minecraft:oak_shelf[facing=south]{Items:[{Slot:1b,id:"minecraft:apple",count:1},{Slot:2b,id:"minecraft:stick",count:1}]}
+0 setblock ~6 ~1 ~8 minecraft:spruce_shelf[facing=south]{Items:[{Slot:0b,id:"minecraft:apple",count:1},{Slot:1b,id:"minecraft:apple",count:1},{Slot:2b,id:"minecraft:apple",count:1}]}
+0 setblock ~7 ~1 ~8 minecraft:oak_shelf[facing=south]
+0 setblock ~2 ~2 ~12 minecraft:chiseled_bookshelf{Items:[{Slot:0b,id:"minecraft:book",count:1},{Slot:3b,id:"minecraft:enchanted_book",count:1}]}
+0 setblock ~2 ~1 ~12 minecraft:hopper
+0 setblock ~4 ~1 ~7 minecraft:comparator[facing=south]
+0 setblock ~5 ~1 ~7 minecraft:comparator[facing=south]
+0 setblock ~6 ~1 ~7 minecraft:comparator[facing=south]
+0 setblock ~7 ~1 ~9 minecraft:comparator[facing=north]
+0 setblock ~10 ~1 ~7 minecraft:comparator[facing=south]
+0 setblock ~12 ~1 ~7 minecraft:comparator[facing=south]
+1 setblock ~10 ~1 ~8 minecraft:copper_golem_statue[copper_golem_pose=sitting,facing=south]
+1 setblock ~12 ~1 ~8 minecraft:candle_cake
+2 fill ~4 ~ ~8 ~7 ~ ~8 minecraft:redstone_block
+4 assert execute if block ~5 ~1 ~8 minecraft:oak_shelf[powered=true,side_chain=center]
+4 assert execute if data block ~6 ~1 ~7 {OutputSignal:7}
+4 assert execute if data block ~4 ~1 ~7 {OutputSignal:1}
+4 assert execute if data block ~10 ~1 ~7 {OutputSignal:2}
+6 setblock ~5 ~ ~8 minecraft:stone
+8 assert execute if block ~5 ~1 ~8 minecraft:oak_shelf[powered=false,side_chain=unconnected]

@@ -1,0 +1,30 @@
+# ride_entity_in_lava measures from where the vehicle first stood in lava: a pack advancement gated on a tag wants 3 blocks on a strider, steered 5 blocks it is earned and 2 blocks not, and neither is near Feels Like Home's 50.
+size 16
+ticks 16
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~1 ~ ~3 ~12 ~ ~3 minecraft:lava
+0 fill ~1 ~ ~8 ~12 ~ ~8 minecraft:lava
+0 summon minecraft:strider ~1.5 ~0.5 ~3.5 {NoAI:1b,PersistenceRequired:1b,Tags:["adv_sa"],equipment:{saddle:{id:"minecraft:saddle",count:1}}}
+0 summon minecraft:strider ~1.5 ~0.5 ~8.5 {NoAI:1b,PersistenceRequired:1b,Tags:["adv_sb"],equipment:{saddle:{id:"minecraft:saddle",count:1}}}
+0 player a join 1.5 1 1.5
+0 player b join 1.5 1 10.5
+1 tag a add adv_lava
+1 tag b add adv_lava
+1 give @a minecraft:warped_fungus_on_a_stick
+3 player a interact @e[tag=adv_sa,limit=1]
+3 player b interact @e[tag=adv_sb,limit=1]
+4 assert execute as a on vehicle if entity @s[tag=adv_sa]
+4 assert execute as b on vehicle if entity @s[tag=adv_sb]
+5 player a vehicle 2.5 0.5 3.5 -90 0
+5 player b vehicle 2.5 0.5 8.5 -90 0
+6 player a vehicle 3.5 0.5 3.5 -90 0
+6 player b vehicle 3.5 0.5 8.5 -90 0
+7 player a vehicle 4.5 0.5 3.5 -90 0
+8 player a vehicle 5.5 0.5 3.5 -90 0
+9 player a vehicle 6.5 0.5 3.5 -90 0
+11 assert execute positioned ~6.5 ~0.5 ~3.5 if entity @e[tag=adv_sa,distance=..0.01]
+11 assert execute if entity @a[name=a,advancements={gametest:advancements/ride_strider_in_lava=true,minecraft:nether/ride_strider_in_overworld_lava=false}]
+11 assert execute if entity @a[name=b,advancements={gametest:advancements/ride_strider_in_lava=false}]
+12 tag @a remove adv_lava
+12 ride a dismount
+12 ride b dismount

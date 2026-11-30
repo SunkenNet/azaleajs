@@ -1,0 +1,15 @@
+# A bell between two blocks hangs from both; losing one it hangs from the other, regaining it hangs from both again, and losing both it drops.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~2 ~3 minecraft:stone
+0 setblock ~4 ~2 ~3 minecraft:stone
+0 setblock ~3 ~2 ~3 minecraft:bell[attachment=double_wall,facing=east]
+2 setblock ~4 ~2 ~3 minecraft:air
+2 assert execute if block ~3 ~2 ~3 minecraft:bell[attachment=single_wall,facing=west]
+4 setblock ~4 ~2 ~3 minecraft:stone
+4 assert execute if block ~3 ~2 ~3 minecraft:bell[attachment=double_wall]
+6 setblock ~4 ~2 ~3 minecraft:air
+7 setblock ~2 ~2 ~3 minecraft:air
+8 assert execute if block ~3 ~2 ~3 minecraft:air
+8 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:bell"}}]

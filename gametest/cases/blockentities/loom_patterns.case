@@ -1,0 +1,30 @@
+# A loom adds the chosen pattern in the dye's colour, a shift-click on the result keeps weaving while banner and dye last, a pattern item narrows the choice to its own, and a placed banner keeps its layers.
+size 8
+ticks 22
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:loom
+0 player gt join 3.5 1 1.5 0 0
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:white_banner 2
+1 item replace entity gt hotbar.1 with minecraft:red_dye 3
+1 item replace entity gt hotbar.2 with minecraft:flower_banner_pattern
+1 item replace entity gt hotbar.3 with minecraft:white_banner
+2 player gt use 3 1 3 north
+3 player gt click 31 0 quick_move
+3 player gt click 32 0 quick_move
+4 player gt button 0
+5 player gt click 3 0 quick_move
+6 assert execute if data entity gt Inventory[{Slot:8b,id:"minecraft:white_banner",count:2,components:{"minecraft:banner_patterns":[{pattern:"minecraft:square_bottom_left",color:"red"}]}}]
+7 player gt click 33 0 quick_move
+7 player gt click 34 0 quick_move
+8 player gt button 0
+9 player gt click 3 0 quick_move
+10 assert execute if data entity gt Inventory[{Slot:7b,id:"minecraft:white_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:flower",color:"red"}]}}]
+11 player gt close
+12 assert execute unless items entity gt container.* minecraft:red_dye
+12 assert execute if items entity gt container.* minecraft:flower_banner_pattern
+12 assert execute unless data entity gt Inventory[{id:"minecraft:white_banner"}].components."minecraft:banner_patterns"[1]
+13 item replace entity gt hotbar.0 from entity gt hotbar.8
+14 player gt use 5 0 3 up
+15 assert execute if data block ~5 ~1 ~3 patterns[{pattern:"minecraft:square_bottom_left",color:"red"}]
+16 data get block ~5 ~1 ~3

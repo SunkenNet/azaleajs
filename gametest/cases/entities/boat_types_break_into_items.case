@@ -1,0 +1,73 @@
+# Every boat, raft and chest boat breaks into its own item when hit hard enough, and a chest boat spills what it holds.
+size 32
+ticks 10
+dump-every 5
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment").
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 summon minecraft:acacia_boat ~3.5 ~1 ~3.5
+0 summon minecraft:acacia_chest_boat ~8.5 ~1 ~3.5
+0 summon minecraft:bamboo_raft ~13.5 ~1 ~3.5
+0 summon minecraft:bamboo_chest_raft ~18.5 ~1 ~3.5
+0 summon minecraft:birch_boat ~23.5 ~1 ~3.5
+0 summon minecraft:birch_chest_boat ~28.5 ~1 ~3.5
+0 summon minecraft:cherry_boat ~3.5 ~1 ~9.5
+0 summon minecraft:cherry_chest_boat ~8.5 ~1 ~9.5
+0 summon minecraft:dark_oak_boat ~13.5 ~1 ~9.5
+0 summon minecraft:dark_oak_chest_boat ~18.5 ~1 ~9.5
+0 summon minecraft:jungle_boat ~23.5 ~1 ~9.5
+0 summon minecraft:jungle_chest_boat ~28.5 ~1 ~9.5
+0 summon minecraft:mangrove_boat ~3.5 ~1 ~15.5
+0 summon minecraft:mangrove_chest_boat ~8.5 ~1 ~15.5
+0 summon minecraft:oak_chest_boat ~13.5 ~1 ~15.5 {Items:[{Slot:0b,id:"minecraft:diamond",count:3}]}
+0 summon minecraft:pale_oak_boat ~18.5 ~1 ~15.5
+0 summon minecraft:pale_oak_chest_boat ~23.5 ~1 ~15.5
+0 summon minecraft:poplar_boat ~28.5 ~1 ~15.5
+0 summon minecraft:poplar_chest_boat ~3.5 ~1 ~21.5
+0 summon minecraft:spruce_boat ~8.5 ~1 ~21.5
+0 summon minecraft:spruce_chest_boat ~13.5 ~1 ~21.5
+2 damage @e[type=acacia_boat,limit=1] 10 minecraft:generic
+2 damage @e[type=acacia_chest_boat,limit=1] 10 minecraft:generic
+2 damage @e[type=bamboo_raft,limit=1] 10 minecraft:generic
+2 damage @e[type=bamboo_chest_raft,limit=1] 10 minecraft:generic
+2 damage @e[type=birch_boat,limit=1] 10 minecraft:generic
+2 damage @e[type=birch_chest_boat,limit=1] 10 minecraft:generic
+2 damage @e[type=cherry_boat,limit=1] 10 minecraft:generic
+2 damage @e[type=cherry_chest_boat,limit=1] 10 minecraft:generic
+2 damage @e[type=dark_oak_boat,limit=1] 10 minecraft:generic
+2 damage @e[type=dark_oak_chest_boat,limit=1] 10 minecraft:generic
+2 damage @e[type=jungle_boat,limit=1] 10 minecraft:generic
+2 damage @e[type=jungle_chest_boat,limit=1] 10 minecraft:generic
+2 damage @e[type=mangrove_boat,limit=1] 10 minecraft:generic
+2 damage @e[type=mangrove_chest_boat,limit=1] 10 minecraft:generic
+2 damage @e[type=oak_chest_boat,limit=1] 10 minecraft:generic
+2 damage @e[type=pale_oak_boat,limit=1] 10 minecraft:generic
+2 damage @e[type=pale_oak_chest_boat,limit=1] 10 minecraft:generic
+2 damage @e[type=poplar_boat,limit=1] 10 minecraft:generic
+2 damage @e[type=poplar_chest_boat,limit=1] 10 minecraft:generic
+2 damage @e[type=spruce_boat,limit=1] 10 minecraft:generic
+2 damage @e[type=spruce_chest_boat,limit=1] 10 minecraft:generic
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:acacia_boat"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:acacia_chest_boat"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:bamboo_raft"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:bamboo_chest_raft"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:birch_boat"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:birch_chest_boat"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:cherry_boat"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:cherry_chest_boat"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:dark_oak_boat"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:dark_oak_chest_boat"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:jungle_boat"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:jungle_chest_boat"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:mangrove_boat"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:mangrove_chest_boat"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:oak_chest_boat"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:pale_oak_boat"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:pale_oak_chest_boat"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:poplar_boat"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:poplar_chest_boat"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:spruce_boat"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:spruce_chest_boat"}}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:diamond",count:3}}]
+3 assert execute unless entity @e[type=#minecraft:boat]

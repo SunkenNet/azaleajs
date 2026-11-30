@@ -1,0 +1,6 @@
+# A chicken flaps down: its slow fall and landing with no fall damage.
+size 16
+ticks 40
+dump-every 4
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:chicken ~8 ~12 ~8

@@ -1,0 +1,86 @@
+# A creative op using blocks: a pot takes a flower and gives it back, a hanging sign chains under a wall hanging sign, redstone ore lights, game master blocks answer an op, light changes level, a candle cake is put out then eaten, statues change pose or come alive, a barrier holds water and gives it back.
+size 16
+ticks 30
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 gamerule random_tick_speed 0
+0 setblock ~6 ~1 ~6 minecraft:barrier
+0 setblock ~6 ~1 ~5 minecraft:flower_pot
+0 setblock ~10 ~3 ~5 minecraft:stone
+0 setblock ~10 ~3 ~6 minecraft:oak_wall_hanging_sign[facing=east]
+0 setblock ~6 ~1 ~10 minecraft:redstone_ore
+0 setblock ~10 ~1 ~10 minecraft:command_block
+0 setblock ~11 ~1 ~9 minecraft:jigsaw
+0 setblock ~11 ~1 ~8 minecraft:structure_block[mode=save]
+0 setblock ~5 ~1 ~8 minecraft:test_block[mode=log]
+0 setblock ~5 ~1 ~9 minecraft:test_instance_block
+0 setblock ~9 ~1 ~5 minecraft:light[level=5]
+0 setblock ~7 ~1 ~6 minecraft:candle_cake[lit=true]
+0 setblock ~7 ~1 ~11 minecraft:candle_cake[lit=false]
+0 setblock ~10 ~1 ~7 minecraft:copper_golem_statue
+0 setblock ~11 ~1 ~11 minecraft:waxed_copper_golem_statue
+0 setblock ~8 ~ ~10 minecraft:soul_sand
+0 setblock ~7 ~1 ~10 minecraft:glass
+0 setblock ~9 ~1 ~10 minecraft:glass
+0 setblock ~8 ~1 ~9 minecraft:glass
+0 setblock ~8 ~1 ~11 minecraft:glass
+0 setblock ~8 ~1 ~10 minecraft:water
+0 setblock ~7 ~ ~7 minecraft:grass_block
+0 setblock ~7 ~1 ~7 minecraft:short_grass
+0 player gt join 8.5 1 8.5 0 20
+0 op gt
+1 item replace entity gt weapon.mainhand with minecraft:poppy
+1 player gt use 6 1 5 up
+2 assert execute if block ~6 ~1 ~5 minecraft:potted_poppy
+2 item replace entity gt weapon.mainhand with minecraft:air
+2 player gt use 6 1 5 up
+3 assert execute if block ~6 ~1 ~5 minecraft:flower_pot
+3 item replace entity gt weapon.mainhand with minecraft:oak_hanging_sign
+3 player gt use 10 3 6 down
+4 assert execute if block ~10 ~2 ~6 minecraft:oak_hanging_sign
+4 player gt close
+4 item replace entity gt weapon.mainhand with minecraft:stick
+4 player gt use 6 1 10 up
+5 assert execute if block ~6 ~1 ~10 minecraft:redstone_ore[lit=true]
+5 item replace entity gt weapon.mainhand with minecraft:air
+5 player gt use 10 1 10 up
+6 player gt close
+6 player gt use 11 1 9 up
+7 player gt close
+7 player gt use 11 1 8 up
+8 player gt close
+8 player gt use 5 1 8 up
+9 player gt close
+9 player gt use 5 1 9 up
+10 player gt close
+10 item replace entity gt weapon.mainhand with minecraft:light
+10 player gt use 9 1 5 up
+11 assert execute if block ~9 ~1 ~5 minecraft:light[level=6]
+11 item replace entity gt weapon.mainhand with minecraft:air
+11 player gt use 7 1 6 up
+12 assert execute if block ~7 ~1 ~6 minecraft:candle_cake[lit=false]
+12 player gt use 7 1 11 north
+13 assert execute if block ~7 ~1 ~11 minecraft:cake[bites=1]
+13 item replace entity gt weapon.mainhand with minecraft:stick
+13 player gt use 11 1 11 up
+14 player gt use 10 1 7 up
+15 item replace entity gt weapon.mainhand with minecraft:iron_axe
+15 player gt use 10 1 7 up
+16 assert execute unless block ~10 ~1 ~7 minecraft:copper_golem_statue
+16 assert execute if entity @e[type=minecraft:copper_golem,distance=..20]
+16 item replace entity gt weapon.mainhand with minecraft:water_bucket
+16 player gt look 135 21.6
+16 player gt useitem
+17 assert execute if block ~6 ~1 ~6 minecraft:barrier[waterlogged=true]
+17 item replace entity gt weapon.mainhand with minecraft:bucket
+17 player gt useitem
+18 assert execute if block ~6 ~1 ~6 minecraft:barrier[waterlogged=false]
+19 dump
+19 gamerule mob_drops false
+19 kill @e[type=minecraft:copper_golem,distance=..20]
+19 kill @e[type=minecraft:item,distance=..20]
+24 assert execute if block ~8 ~1 ~10 minecraft:bubble_column
+24 player gt look 0 19.8
+24 item replace entity gt weapon.mainhand with minecraft:bucket
+24 player gt useitem
+25 assert execute if block ~8 ~1 ~10 minecraft:air
+29 deop gt

@@ -1,0 +1,15 @@
+# A hurt ender dragon draws a point of health every 10 ticks from an end crystal within 32 blocks, and stops when the crystal goes.
+size 32
+ticks 200
+dump-every 20
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 scoreboard objectives add dragon_hp dummy
+0 summon minecraft:ender_dragon ~16 ~8 ~16 {NoAI:1b,Health:100f}
+0 summon minecraft:end_crystal ~16 ~1 ~4 {ShowBottom:0b}
+100 execute store result score a dragon_hp run data get entity @e[type=ender_dragon,limit=1] Health
+100 assert execute if score a dragon_hp matches 103..110
+101 kill @e[type=end_crystal]
+120 execute store result score b dragon_hp run data get entity @e[type=ender_dragon,limit=1] Health
+190 execute store result score c dragon_hp run data get entity @e[type=ender_dragon,limit=1] Health
+190 assert execute if score b dragon_hp = c dragon_hp
+200 scoreboard objectives remove dragon_hp

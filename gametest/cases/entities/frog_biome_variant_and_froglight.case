@@ -1,0 +1,14 @@
+# Frogs by biome: a tadpole grown in snowy plains becomes a cold frog, and a cold frog's tongue turns a small magma cube into a verdant froglight.
+size 8
+ticks 200
+dump-every 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fillbiome ~ ~ ~ ~7 ~7 ~7 minecraft:snowy_plains
+0 fill ~ ~1 ~5 ~7 ~1 ~7 minecraft:water
+0 summon minecraft:tadpole ~3.5 ~1 ~6.5 {Age:23990}
+0 summon minecraft:frog ~3.5 ~1 ~1.5 {variant:"minecraft:cold",PersistenceRequired:1b,Tags:["f"]}
+0 summon minecraft:magma_cube ~5.5 ~1 ~1.5 {Size:0,PersistenceRequired:1b}
+20 assert execute unless entity @e[type=tadpole]
+20 assert execute if entity @e[type=frog,tag=!f,nbt={variant:"minecraft:cold",PersistenceRequired:1b}]
+190 assert execute unless entity @e[type=magma_cube]
+190 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:verdant_froglight"}}]

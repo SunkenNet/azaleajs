@@ -1,0 +1,14 @@
+# list and list uuids: no players, two mock players, a non-op mock asking, and the list after one leaves.
+size 8
+ticks 1
+0 list
+0 list uuids
+0 player gt_lsa join 2 1 2
+0 player gt_lsb join 4 1 4
+0 assert list
+0 list uuids
+0 player gt_lsa command list
+0 player gt_lsb command list uuids
+0 player gt_lsa leave
+0 list
+0 list nosuch

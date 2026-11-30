@@ -1,0 +1,22 @@
+# spectate: a spectator watching an entity and stopping, the self, not-spectator and cannot-spectate errors.
+size 8
+ticks 2
+0 player gt_spe join 2 1 2
+0 player gt_spf join 4 1 4
+0 summon minecraft:pig ~5 ~1 ~5 {NoAI:1b,NoGravity:1b,Tags:["gt_spe"],CustomName:"Watched"}
+0 summon minecraft:marker ~6 ~1 ~6 {Tags:["gt_spe_m"]}
+0 spectate @e[tag=gt_spe,limit=1] gt_spe
+0 gamemode spectator gt_spe
+0 assert spectate @e[tag=gt_spe,limit=1] gt_spe
+0 spectate gt_spe gt_spe
+0 spectate @e[tag=gt_spe_m,limit=1] gt_spe
+0 spectate gt_spf gt_spe
+0 execute as gt_spe run spectate
+0 spectate
+0 execute as gt_spe run spectate @e[tag=gt_spe,limit=1]
+1 data get entity gt_spe Pos
+1 execute as gt_spe run spectate
+2 gamemode creative gt_spe
+2 kill @e[tag=gt_spe]
+2 kill @e[tag=gt_spe_m]
+2 kill @e[type=item,distance=..20]

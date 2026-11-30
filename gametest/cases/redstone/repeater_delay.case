@@ -1,0 +1,15 @@
+# A 3-tick repeater: dust, repeater and lamp, watched tick by tick after a block of redstone appears.
+size 8
+ticks 20
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~2 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:redstone_wire
+0 setblock ~2 ~1 ~1 minecraft:repeater[facing=west,delay=3]
+0 setblock ~3 ~1 ~1 minecraft:redstone_lamp
+2 setblock ~ ~1 ~1 minecraft:redstone_block
+12 setblock ~ ~1 ~1 minecraft:air
+7 assert execute if block ~2 ~1 ~1 minecraft:repeater[powered=false]
+8 assert execute if block ~2 ~1 ~1 minecraft:repeater[powered=true]
+8 assert execute if block ~3 ~1 ~1 minecraft:redstone_lamp[lit=true]
+17 assert execute if block ~2 ~1 ~1 minecraft:repeater[powered=true]
+18 assert execute if block ~2 ~1 ~1 minecraft:repeater[powered=false]

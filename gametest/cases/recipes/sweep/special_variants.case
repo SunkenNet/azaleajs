@@ -1,0 +1,376 @@
+# 54 banner duplication, shulker box and bundle dyeing and armor dyeing recipes, every colour and target once, each by its own crafter into a barrel, the input's other components kept.
+size 16
+ticks 9
+# minecraft:black_banner_duplicate
+0 setblock ~0 ~0 ~0 minecraft:barrel
+0 setblock ~0 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:black_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}],"minecraft:custom_name":"Flag"}},{Slot:4b,id:"minecraft:black_banner",count:1,components:{"minecraft:custom_name":"Blank"}}]}
+# minecraft:black_bundle
+0 setblock ~2 ~0 ~0 minecraft:barrel
+0 setblock ~2 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:black_dye",count:1}]}
+# minecraft:black_shulker_box
+0 setblock ~4 ~0 ~0 minecraft:barrel
+0 setblock ~4 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:black_dye",count:1}]}
+# minecraft:blue_banner_duplicate
+0 setblock ~6 ~0 ~0 minecraft:barrel
+0 setblock ~6 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:blue_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}],"minecraft:custom_name":"Flag"}},{Slot:4b,id:"minecraft:blue_banner",count:1,components:{"minecraft:custom_name":"Blank"}}]}
+# minecraft:blue_bundle
+0 setblock ~8 ~0 ~0 minecraft:barrel
+0 setblock ~8 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:blue_dye",count:1}]}
+# minecraft:blue_shulker_box
+0 setblock ~10 ~0 ~0 minecraft:barrel
+0 setblock ~10 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:blue_dye",count:1}]}
+# minecraft:brown_banner_duplicate
+0 setblock ~12 ~0 ~0 minecraft:barrel
+0 setblock ~12 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:brown_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}],"minecraft:custom_name":"Flag"}},{Slot:4b,id:"minecraft:brown_banner",count:1,components:{"minecraft:custom_name":"Blank"}}]}
+# minecraft:brown_bundle
+0 setblock ~14 ~0 ~0 minecraft:barrel
+0 setblock ~14 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:brown_dye",count:1}]}
+# minecraft:brown_shulker_box
+0 setblock ~0 ~0 ~2 minecraft:barrel
+0 setblock ~0 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:brown_dye",count:1}]}
+# minecraft:cyan_banner_duplicate
+0 setblock ~2 ~0 ~2 minecraft:barrel
+0 setblock ~2 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:cyan_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}],"minecraft:custom_name":"Flag"}},{Slot:4b,id:"minecraft:cyan_banner",count:1,components:{"minecraft:custom_name":"Blank"}}]}
+# minecraft:cyan_bundle
+0 setblock ~4 ~0 ~2 minecraft:barrel
+0 setblock ~4 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:cyan_dye",count:1}]}
+# minecraft:cyan_shulker_box
+0 setblock ~6 ~0 ~2 minecraft:barrel
+0 setblock ~6 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:cyan_dye",count:1}]}
+# minecraft:gray_banner_duplicate
+0 setblock ~8 ~0 ~2 minecraft:barrel
+0 setblock ~8 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:gray_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}],"minecraft:custom_name":"Flag"}},{Slot:4b,id:"minecraft:gray_banner",count:1,components:{"minecraft:custom_name":"Blank"}}]}
+# minecraft:gray_bundle
+0 setblock ~10 ~0 ~2 minecraft:barrel
+0 setblock ~10 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:gray_dye",count:1}]}
+# minecraft:gray_shulker_box
+0 setblock ~12 ~0 ~2 minecraft:barrel
+0 setblock ~12 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:gray_dye",count:1}]}
+# minecraft:green_banner_duplicate
+0 setblock ~14 ~0 ~2 minecraft:barrel
+0 setblock ~14 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:green_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}],"minecraft:custom_name":"Flag"}},{Slot:4b,id:"minecraft:green_banner",count:1,components:{"minecraft:custom_name":"Blank"}}]}
+# minecraft:green_bundle
+0 setblock ~0 ~0 ~4 minecraft:barrel
+0 setblock ~0 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:green_dye",count:1}]}
+# minecraft:green_shulker_box
+0 setblock ~2 ~0 ~4 minecraft:barrel
+0 setblock ~2 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:green_dye",count:1}]}
+# minecraft:leather_boots_dyed
+0 setblock ~4 ~0 ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:leather_boots",count:1,components:{"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:red_dye",count:1}]}
+# minecraft:leather_chestplate_dyed
+0 setblock ~6 ~0 ~4 minecraft:barrel
+0 setblock ~6 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:leather_chestplate",count:1,components:{"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:red_dye",count:1}]}
+# minecraft:leather_helmet_dyed
+0 setblock ~8 ~0 ~4 minecraft:barrel
+0 setblock ~8 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:leather_helmet",count:1,components:{"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:red_dye",count:1}]}
+# minecraft:leather_horse_armor_dyed
+0 setblock ~10 ~0 ~4 minecraft:barrel
+0 setblock ~10 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:leather_horse_armor",count:1,components:{"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:red_dye",count:1}]}
+# minecraft:leather_leggings_dyed
+0 setblock ~12 ~0 ~4 minecraft:barrel
+0 setblock ~12 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:leather_leggings",count:1,components:{"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:red_dye",count:1}]}
+# minecraft:light_blue_banner_duplicate
+0 setblock ~14 ~0 ~4 minecraft:barrel
+0 setblock ~14 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:light_blue_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}],"minecraft:custom_name":"Flag"}},{Slot:4b,id:"minecraft:light_blue_banner",count:1,components:{"minecraft:custom_name":"Blank"}}]}
+# minecraft:light_blue_bundle
+0 setblock ~0 ~0 ~6 minecraft:barrel
+0 setblock ~0 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:light_blue_dye",count:1}]}
+# minecraft:light_blue_shulker_box
+0 setblock ~2 ~0 ~6 minecraft:barrel
+0 setblock ~2 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:light_blue_dye",count:1}]}
+# minecraft:light_gray_banner_duplicate
+0 setblock ~4 ~0 ~6 minecraft:barrel
+0 setblock ~4 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:light_gray_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}],"minecraft:custom_name":"Flag"}},{Slot:4b,id:"minecraft:light_gray_banner",count:1,components:{"minecraft:custom_name":"Blank"}}]}
+# minecraft:light_gray_bundle
+0 setblock ~6 ~0 ~6 minecraft:barrel
+0 setblock ~6 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:light_gray_dye",count:1}]}
+# minecraft:light_gray_shulker_box
+0 setblock ~8 ~0 ~6 minecraft:barrel
+0 setblock ~8 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:light_gray_dye",count:1}]}
+# minecraft:lime_banner_duplicate
+0 setblock ~10 ~0 ~6 minecraft:barrel
+0 setblock ~10 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:lime_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}],"minecraft:custom_name":"Flag"}},{Slot:4b,id:"minecraft:lime_banner",count:1,components:{"minecraft:custom_name":"Blank"}}]}
+# minecraft:lime_bundle
+0 setblock ~12 ~0 ~6 minecraft:barrel
+0 setblock ~12 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:lime_dye",count:1}]}
+# minecraft:lime_shulker_box
+0 setblock ~14 ~0 ~6 minecraft:barrel
+0 setblock ~14 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:lime_dye",count:1}]}
+# minecraft:magenta_banner_duplicate
+0 setblock ~0 ~0 ~8 minecraft:barrel
+0 setblock ~0 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:magenta_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}],"minecraft:custom_name":"Flag"}},{Slot:4b,id:"minecraft:magenta_banner",count:1,components:{"minecraft:custom_name":"Blank"}}]}
+# minecraft:magenta_bundle
+0 setblock ~2 ~0 ~8 minecraft:barrel
+0 setblock ~2 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:magenta_dye",count:1}]}
+# minecraft:magenta_shulker_box
+0 setblock ~4 ~0 ~8 minecraft:barrel
+0 setblock ~4 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:magenta_dye",count:1}]}
+# minecraft:orange_banner_duplicate
+0 setblock ~6 ~0 ~8 minecraft:barrel
+0 setblock ~6 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:orange_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}],"minecraft:custom_name":"Flag"}},{Slot:4b,id:"minecraft:orange_banner",count:1,components:{"minecraft:custom_name":"Blank"}}]}
+# minecraft:orange_bundle
+0 setblock ~8 ~0 ~8 minecraft:barrel
+0 setblock ~8 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:orange_dye",count:1}]}
+# minecraft:orange_shulker_box
+0 setblock ~10 ~0 ~8 minecraft:barrel
+0 setblock ~10 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:orange_dye",count:1}]}
+# minecraft:pink_banner_duplicate
+0 setblock ~12 ~0 ~8 minecraft:barrel
+0 setblock ~12 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:pink_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}],"minecraft:custom_name":"Flag"}},{Slot:4b,id:"minecraft:pink_banner",count:1,components:{"minecraft:custom_name":"Blank"}}]}
+# minecraft:pink_bundle
+0 setblock ~14 ~0 ~8 minecraft:barrel
+0 setblock ~14 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:pink_dye",count:1}]}
+# minecraft:pink_shulker_box
+0 setblock ~0 ~0 ~10 minecraft:barrel
+0 setblock ~0 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:pink_dye",count:1}]}
+# minecraft:purple_banner_duplicate
+0 setblock ~2 ~0 ~10 minecraft:barrel
+0 setblock ~2 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:purple_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}],"minecraft:custom_name":"Flag"}},{Slot:4b,id:"minecraft:purple_banner",count:1,components:{"minecraft:custom_name":"Blank"}}]}
+# minecraft:purple_bundle
+0 setblock ~4 ~0 ~10 minecraft:barrel
+0 setblock ~4 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:purple_dye",count:1}]}
+# minecraft:purple_shulker_box
+0 setblock ~6 ~0 ~10 minecraft:barrel
+0 setblock ~6 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:purple_dye",count:1}]}
+# minecraft:red_banner_duplicate
+0 setblock ~8 ~0 ~10 minecraft:barrel
+0 setblock ~8 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:red_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}],"minecraft:custom_name":"Flag"}},{Slot:4b,id:"minecraft:red_banner",count:1,components:{"minecraft:custom_name":"Blank"}}]}
+# minecraft:red_bundle
+0 setblock ~10 ~0 ~10 minecraft:barrel
+0 setblock ~10 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:red_dye",count:1}]}
+# minecraft:red_shulker_box
+0 setblock ~12 ~0 ~10 minecraft:barrel
+0 setblock ~12 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:red_dye",count:1}]}
+# minecraft:white_banner_duplicate
+0 setblock ~14 ~0 ~10 minecraft:barrel
+0 setblock ~14 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:white_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}],"minecraft:custom_name":"Flag"}},{Slot:4b,id:"minecraft:white_banner",count:1,components:{"minecraft:custom_name":"Blank"}}]}
+# minecraft:white_bundle
+0 setblock ~0 ~0 ~12 minecraft:barrel
+0 setblock ~0 ~1 ~12 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~12 {Items:[{Slot:0b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:white_dye",count:1}]}
+# minecraft:white_shulker_box
+0 setblock ~2 ~0 ~12 minecraft:barrel
+0 setblock ~2 ~1 ~12 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~12 {Items:[{Slot:0b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:white_dye",count:1}]}
+# minecraft:wolf_armor_dyed
+0 setblock ~4 ~0 ~12 minecraft:barrel
+0 setblock ~4 ~1 ~12 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~12 {Items:[{Slot:0b,id:"minecraft:wolf_armor",count:1,components:{"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:red_dye",count:1}]}
+# minecraft:yellow_banner_duplicate
+0 setblock ~6 ~0 ~12 minecraft:barrel
+0 setblock ~6 ~1 ~12 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~12 {Items:[{Slot:0b,id:"minecraft:yellow_banner",count:1,components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_bottom",color:"blue"}],"minecraft:custom_name":"Flag"}},{Slot:4b,id:"minecraft:yellow_banner",count:1,components:{"minecraft:custom_name":"Blank"}}]}
+# minecraft:yellow_bundle
+0 setblock ~8 ~0 ~12 minecraft:barrel
+0 setblock ~8 ~1 ~12 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~12 {Items:[{Slot:0b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:yellow_dye",count:1}]}
+# minecraft:yellow_shulker_box
+0 setblock ~10 ~0 ~12 minecraft:barrel
+0 setblock ~10 ~1 ~12 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~12 {Items:[{Slot:0b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}],"minecraft:custom_name":"Kept"}},{Slot:4b,id:"minecraft:yellow_dye",count:1}]}
+1 fill ~0 ~2 ~0 ~15 ~2 ~15 minecraft:redstone_block
+7 assert execute if items block ~0 ~0 ~0 container.0 minecraft:black_banner[count=2,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"}],custom_name="Flag"]
+7 assert execute unless items block ~0 ~0 ~0 container.1 *
+7 assert execute unless data block ~0 ~1 ~0 Items[0]
+7 assert execute if items block ~2 ~0 ~0 container.0 minecraft:black_bundle[count=1,custom_name="Kept"]
+7 assert execute if data block ~2 ~0 ~0 Items[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}]}}]
+7 assert execute unless data block ~2 ~1 ~0 Items[0]
+7 assert execute if items block ~4 ~0 ~0 container.0 minecraft:black_shulker_box[count=1,custom_name="Kept"]
+7 assert execute if data block ~4 ~0 ~0 Items[{Slot:0b,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}]}}]
+7 assert execute unless data block ~4 ~1 ~0 Items[0]
+7 assert execute if items block ~6 ~0 ~0 container.0 minecraft:blue_banner[count=2,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"}],custom_name="Flag"]
+7 assert execute unless items block ~6 ~0 ~0 container.1 *
+7 assert execute unless data block ~6 ~1 ~0 Items[0]
+7 assert execute if items block ~8 ~0 ~0 container.0 minecraft:blue_bundle[count=1,custom_name="Kept"]
+7 assert execute if data block ~8 ~0 ~0 Items[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}]}}]
+7 assert execute unless data block ~8 ~1 ~0 Items[0]
+7 assert execute if items block ~10 ~0 ~0 container.0 minecraft:blue_shulker_box[count=1,custom_name="Kept"]
+7 assert execute if data block ~10 ~0 ~0 Items[{Slot:0b,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}]}}]
+7 assert execute unless data block ~10 ~1 ~0 Items[0]
+7 assert execute if items block ~12 ~0 ~0 container.0 minecraft:brown_banner[count=2,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"}],custom_name="Flag"]
+7 assert execute unless items block ~12 ~0 ~0 container.1 *
+7 assert execute unless data block ~12 ~1 ~0 Items[0]
+7 assert execute if items block ~14 ~0 ~0 container.0 minecraft:brown_bundle[count=1,custom_name="Kept"]
+7 assert execute if data block ~14 ~0 ~0 Items[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}]}}]
+7 assert execute unless data block ~14 ~1 ~0 Items[0]
+7 assert execute if items block ~0 ~0 ~2 container.0 minecraft:brown_shulker_box[count=1,custom_name="Kept"]
+7 assert execute if data block ~0 ~0 ~2 Items[{Slot:0b,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}]}}]
+7 assert execute unless data block ~0 ~1 ~2 Items[0]
+7 assert execute if items block ~2 ~0 ~2 container.0 minecraft:cyan_banner[count=2,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"}],custom_name="Flag"]
+7 assert execute unless items block ~2 ~0 ~2 container.1 *
+7 assert execute unless data block ~2 ~1 ~2 Items[0]
+7 assert execute if items block ~4 ~0 ~2 container.0 minecraft:cyan_bundle[count=1,custom_name="Kept"]
+7 assert execute if data block ~4 ~0 ~2 Items[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}]}}]
+7 assert execute unless data block ~4 ~1 ~2 Items[0]
+7 assert execute if items block ~6 ~0 ~2 container.0 minecraft:cyan_shulker_box[count=1,custom_name="Kept"]
+7 assert execute if data block ~6 ~0 ~2 Items[{Slot:0b,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}]}}]
+7 assert execute unless data block ~6 ~1 ~2 Items[0]
+7 assert execute if items block ~8 ~0 ~2 container.0 minecraft:gray_banner[count=2,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"}],custom_name="Flag"]
+7 assert execute unless items block ~8 ~0 ~2 container.1 *
+7 assert execute unless data block ~8 ~1 ~2 Items[0]
+7 assert execute if items block ~10 ~0 ~2 container.0 minecraft:gray_bundle[count=1,custom_name="Kept"]
+7 assert execute if data block ~10 ~0 ~2 Items[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}]}}]
+7 assert execute unless data block ~10 ~1 ~2 Items[0]
+7 assert execute if items block ~12 ~0 ~2 container.0 minecraft:gray_shulker_box[count=1,custom_name="Kept"]
+7 assert execute if data block ~12 ~0 ~2 Items[{Slot:0b,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}]}}]
+7 assert execute unless data block ~12 ~1 ~2 Items[0]
+7 assert execute if items block ~14 ~0 ~2 container.0 minecraft:green_banner[count=2,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"}],custom_name="Flag"]
+7 assert execute unless items block ~14 ~0 ~2 container.1 *
+7 assert execute unless data block ~14 ~1 ~2 Items[0]
+7 assert execute if items block ~0 ~0 ~4 container.0 minecraft:green_bundle[count=1,custom_name="Kept"]
+7 assert execute if data block ~0 ~0 ~4 Items[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}]}}]
+7 assert execute unless data block ~0 ~1 ~4 Items[0]
+7 assert execute if items block ~2 ~0 ~4 container.0 minecraft:green_shulker_box[count=1,custom_name="Kept"]
+7 assert execute if data block ~2 ~0 ~4 Items[{Slot:0b,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}]}}]
+7 assert execute unless data block ~2 ~1 ~4 Items[0]
+7 assert execute if items block ~4 ~0 ~4 container.0 minecraft:leather_boots[count=1,dyed_color=11546150,custom_name="Kept"]
+7 assert execute unless data block ~4 ~1 ~4 Items[0]
+7 assert execute if items block ~6 ~0 ~4 container.0 minecraft:leather_chestplate[count=1,dyed_color=11546150,custom_name="Kept"]
+7 assert execute unless data block ~6 ~1 ~4 Items[0]
+7 assert execute if items block ~8 ~0 ~4 container.0 minecraft:leather_helmet[count=1,dyed_color=11546150,custom_name="Kept"]
+7 assert execute unless data block ~8 ~1 ~4 Items[0]
+7 assert execute if items block ~10 ~0 ~4 container.0 minecraft:leather_horse_armor[count=1,dyed_color=11546150,custom_name="Kept"]
+7 assert execute unless data block ~10 ~1 ~4 Items[0]
+7 assert execute if items block ~12 ~0 ~4 container.0 minecraft:leather_leggings[count=1,dyed_color=11546150,custom_name="Kept"]
+7 assert execute unless data block ~12 ~1 ~4 Items[0]
+7 assert execute if items block ~14 ~0 ~4 container.0 minecraft:light_blue_banner[count=2,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"}],custom_name="Flag"]
+7 assert execute unless items block ~14 ~0 ~4 container.1 *
+7 assert execute unless data block ~14 ~1 ~4 Items[0]
+7 assert execute if items block ~0 ~0 ~6 container.0 minecraft:light_blue_bundle[count=1,custom_name="Kept"]
+7 assert execute if data block ~0 ~0 ~6 Items[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}]}}]
+7 assert execute unless data block ~0 ~1 ~6 Items[0]
+7 assert execute if items block ~2 ~0 ~6 container.0 minecraft:light_blue_shulker_box[count=1,custom_name="Kept"]
+7 assert execute if data block ~2 ~0 ~6 Items[{Slot:0b,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}]}}]
+7 assert execute unless data block ~2 ~1 ~6 Items[0]
+7 assert execute if items block ~4 ~0 ~6 container.0 minecraft:light_gray_banner[count=2,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"}],custom_name="Flag"]
+7 assert execute unless items block ~4 ~0 ~6 container.1 *
+7 assert execute unless data block ~4 ~1 ~6 Items[0]
+7 assert execute if items block ~6 ~0 ~6 container.0 minecraft:light_gray_bundle[count=1,custom_name="Kept"]
+7 assert execute if data block ~6 ~0 ~6 Items[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}]}}]
+7 assert execute unless data block ~6 ~1 ~6 Items[0]
+7 assert execute if items block ~8 ~0 ~6 container.0 minecraft:light_gray_shulker_box[count=1,custom_name="Kept"]
+7 assert execute if data block ~8 ~0 ~6 Items[{Slot:0b,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}]}}]
+7 assert execute unless data block ~8 ~1 ~6 Items[0]
+7 assert execute if items block ~10 ~0 ~6 container.0 minecraft:lime_banner[count=2,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"}],custom_name="Flag"]
+7 assert execute unless items block ~10 ~0 ~6 container.1 *
+7 assert execute unless data block ~10 ~1 ~6 Items[0]
+7 assert execute if items block ~12 ~0 ~6 container.0 minecraft:lime_bundle[count=1,custom_name="Kept"]
+7 assert execute if data block ~12 ~0 ~6 Items[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}]}}]
+7 assert execute unless data block ~12 ~1 ~6 Items[0]
+7 assert execute if items block ~14 ~0 ~6 container.0 minecraft:lime_shulker_box[count=1,custom_name="Kept"]
+7 assert execute if data block ~14 ~0 ~6 Items[{Slot:0b,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}]}}]
+7 assert execute unless data block ~14 ~1 ~6 Items[0]
+7 assert execute if items block ~0 ~0 ~8 container.0 minecraft:magenta_banner[count=2,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"}],custom_name="Flag"]
+7 assert execute unless items block ~0 ~0 ~8 container.1 *
+7 assert execute unless data block ~0 ~1 ~8 Items[0]
+7 assert execute if items block ~2 ~0 ~8 container.0 minecraft:magenta_bundle[count=1,custom_name="Kept"]
+7 assert execute if data block ~2 ~0 ~8 Items[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}]}}]
+7 assert execute unless data block ~2 ~1 ~8 Items[0]
+7 assert execute if items block ~4 ~0 ~8 container.0 minecraft:magenta_shulker_box[count=1,custom_name="Kept"]
+7 assert execute if data block ~4 ~0 ~8 Items[{Slot:0b,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}]}}]
+7 assert execute unless data block ~4 ~1 ~8 Items[0]
+7 assert execute if items block ~6 ~0 ~8 container.0 minecraft:orange_banner[count=2,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"}],custom_name="Flag"]
+7 assert execute unless items block ~6 ~0 ~8 container.1 *
+7 assert execute unless data block ~6 ~1 ~8 Items[0]
+7 assert execute if items block ~8 ~0 ~8 container.0 minecraft:orange_bundle[count=1,custom_name="Kept"]
+7 assert execute if data block ~8 ~0 ~8 Items[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}]}}]
+7 assert execute unless data block ~8 ~1 ~8 Items[0]
+7 assert execute if items block ~10 ~0 ~8 container.0 minecraft:orange_shulker_box[count=1,custom_name="Kept"]
+7 assert execute if data block ~10 ~0 ~8 Items[{Slot:0b,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}]}}]
+7 assert execute unless data block ~10 ~1 ~8 Items[0]
+7 assert execute if items block ~12 ~0 ~8 container.0 minecraft:pink_banner[count=2,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"}],custom_name="Flag"]
+7 assert execute unless items block ~12 ~0 ~8 container.1 *
+7 assert execute unless data block ~12 ~1 ~8 Items[0]
+7 assert execute if items block ~14 ~0 ~8 container.0 minecraft:pink_bundle[count=1,custom_name="Kept"]
+7 assert execute if data block ~14 ~0 ~8 Items[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}]}}]
+7 assert execute unless data block ~14 ~1 ~8 Items[0]
+7 assert execute if items block ~0 ~0 ~10 container.0 minecraft:pink_shulker_box[count=1,custom_name="Kept"]
+7 assert execute if data block ~0 ~0 ~10 Items[{Slot:0b,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}]}}]
+7 assert execute unless data block ~0 ~1 ~10 Items[0]
+7 assert execute if items block ~2 ~0 ~10 container.0 minecraft:purple_banner[count=2,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"}],custom_name="Flag"]
+7 assert execute unless items block ~2 ~0 ~10 container.1 *
+7 assert execute unless data block ~2 ~1 ~10 Items[0]
+7 assert execute if items block ~4 ~0 ~10 container.0 minecraft:purple_bundle[count=1,custom_name="Kept"]
+7 assert execute if data block ~4 ~0 ~10 Items[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}]}}]
+7 assert execute unless data block ~4 ~1 ~10 Items[0]
+7 assert execute if items block ~6 ~0 ~10 container.0 minecraft:purple_shulker_box[count=1,custom_name="Kept"]
+7 assert execute if data block ~6 ~0 ~10 Items[{Slot:0b,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}]}}]
+7 assert execute unless data block ~6 ~1 ~10 Items[0]
+7 assert execute if items block ~8 ~0 ~10 container.0 minecraft:red_banner[count=2,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"}],custom_name="Flag"]
+7 assert execute unless items block ~8 ~0 ~10 container.1 *
+7 assert execute unless data block ~8 ~1 ~10 Items[0]
+7 assert execute if items block ~10 ~0 ~10 container.0 minecraft:red_bundle[count=1,custom_name="Kept"]
+7 assert execute if data block ~10 ~0 ~10 Items[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}]}}]
+7 assert execute unless data block ~10 ~1 ~10 Items[0]
+7 assert execute if items block ~12 ~0 ~10 container.0 minecraft:red_shulker_box[count=1,custom_name="Kept"]
+7 assert execute if data block ~12 ~0 ~10 Items[{Slot:0b,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}]}}]
+7 assert execute unless data block ~12 ~1 ~10 Items[0]
+7 assert execute if items block ~14 ~0 ~10 container.0 minecraft:white_banner[count=2,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"}],custom_name="Flag"]
+7 assert execute unless items block ~14 ~0 ~10 container.1 *
+7 assert execute unless data block ~14 ~1 ~10 Items[0]
+7 assert execute if items block ~0 ~0 ~12 container.0 minecraft:white_bundle[count=1,custom_name="Kept"]
+7 assert execute if data block ~0 ~0 ~12 Items[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}]}}]
+7 assert execute unless data block ~0 ~1 ~12 Items[0]
+7 assert execute if items block ~2 ~0 ~12 container.0 minecraft:white_shulker_box[count=1,custom_name="Kept"]
+7 assert execute if data block ~2 ~0 ~12 Items[{Slot:0b,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}]}}]
+7 assert execute unless data block ~2 ~1 ~12 Items[0]
+7 assert execute if items block ~4 ~0 ~12 container.0 minecraft:wolf_armor[count=1,dyed_color=11546150,custom_name="Kept"]
+7 assert execute unless data block ~4 ~1 ~12 Items[0]
+7 assert execute if items block ~6 ~0 ~12 container.0 minecraft:yellow_banner[count=2,banner_patterns=[{pattern:"minecraft:stripe_bottom",color:"blue"}],custom_name="Flag"]
+7 assert execute unless items block ~6 ~0 ~12 container.1 *
+7 assert execute unless data block ~6 ~1 ~12 Items[0]
+7 assert execute if items block ~8 ~0 ~12 container.0 minecraft:yellow_bundle[count=1,custom_name="Kept"]
+7 assert execute if data block ~8 ~0 ~12 Items[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:diamond",count:3}]}}]
+7 assert execute unless data block ~8 ~1 ~12 Items[0]
+7 assert execute if items block ~10 ~0 ~12 container.0 minecraft:yellow_shulker_box[count=1,custom_name="Kept"]
+7 assert execute if data block ~10 ~0 ~12 Items[{Slot:0b,components:{"minecraft:container":[{slot:4,item:{id:"minecraft:diamond",count:3}}]}}]
+7 assert execute unless data block ~10 ~1 ~12 Items[0]

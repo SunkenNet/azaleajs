@@ -1,0 +1,20 @@
+# A dispenser fires 4 ticks after its input rises and only once per rise: held power fires once, a 1-tick pulse still fires, and a second rise inside the 4 ticks adds nothing.
+size 8
+ticks 56
+0 fill ~ ~ ~ ~7 ~ ~4 minecraft:stone
+0 setblock ~1 ~1 ~2 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:10}]}
+2 setblock ~1 ~2 ~2 minecraft:redstone_block
+2 assert execute if block ~1 ~1 ~2 minecraft:dispenser[triggered=true]
+5 assert execute if data block ~1 ~1 ~2 Items[{count:10}]
+6 assert execute if data block ~1 ~1 ~2 Items[{count:9}]
+6 assert execute if entity @e[type=minecraft:item,distance=..16]
+14 assert execute if data block ~1 ~1 ~2 Items[{count:9}]
+16 setblock ~1 ~2 ~2 minecraft:air
+16 assert execute if block ~1 ~1 ~2 minecraft:dispenser[triggered=false]
+20 setblock ~1 ~2 ~2 minecraft:redstone_block
+21 setblock ~1 ~2 ~2 minecraft:air
+24 assert execute if data block ~1 ~1 ~2 Items[{count:8}]
+30 setblock ~1 ~2 ~2 minecraft:redstone_block
+31 setblock ~1 ~2 ~2 minecraft:air
+32 setblock ~1 ~2 ~2 minecraft:redstone_block
+40 assert execute if data block ~1 ~1 ~2 Items[{count:7}]

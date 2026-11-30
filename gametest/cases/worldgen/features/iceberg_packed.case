@@ -1,0 +1,6 @@
+# Generated: iceberg_packed at sea level, -63 in a flat world, under the box; the 32 cube beneath is cloned up into the box to be compared.
+size 32
+ticks 1
+0 assert place feature minecraft:iceberg_packed ~16 ~ ~16
+0 clone ~ -64 ~ ~31 -33 ~31 ~ ~ ~
+0 assert clone ~ ~ ~ ~31 ~31 ~31 ~ ~-40 ~ filtered #minecraft:ice

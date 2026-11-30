@@ -1,0 +1,30 @@
+# The XP curve's three bands (7+2n, 37+5(n-15), 112+9(n-30)), `xp set points` refused at the level's cap, and negative points and levels clamping at zero.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+1 xp set gt 7 points
+1 assert xp set gt 6 points
+1 assert execute if entity @a[name=gt,level=0]
+1 xp query gt points
+2 xp set gt 14 levels
+2 xp set gt 0 points
+2 xp add gt 35 points
+2 assert execute if data entity gt {XpLevel:15,XpP:0.0f}
+2 xp set gt 29 levels
+2 xp set gt 0 points
+2 xp add gt 106 points
+2 assert execute if entity @a[name=gt,level=29]
+2 xp add gt 1 points
+2 assert execute if data entity gt {XpLevel:30,XpP:0.0f}
+2 xp add gt 112 points
+2 assert execute if entity @a[name=gt,level=31]
+3 xp add gt -1 points
+3 assert execute if entity @a[name=gt,level=30]
+3 xp query gt points
+3 data get entity gt XpTotal
+4 xp add gt -40 levels
+4 assert execute if data entity gt {XpLevel:0,XpTotal:0,XpP:0.0f}
+5 xp add gt -5 points
+5 assert execute if data entity gt {XpLevel:0,XpTotal:0,XpP:0.0f}
+5 data get entity gt Score

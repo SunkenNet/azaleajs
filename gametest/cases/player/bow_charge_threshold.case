@@ -1,0 +1,23 @@
+# A bow drawn for 2 ticks shoots nothing and keeps the arrow, 3 ticks is the shortest shot, 20 ticks is a full-power critical arrow; each shot costs one arrow and one durability.
+size 8
+ticks 40
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 0.5 0 0
+1 gamemode survival gt
+1 give gt minecraft:bow
+1 give gt minecraft:arrow 5
+5 player gt useitem
+7 player gt release
+8 assert execute unless entity @e[type=arrow,dx=7,dy=7,dz=7]
+8 assert execute if data entity gt Inventory[{Slot:1b,count:5}]
+8 assert execute if items entity gt container.0 minecraft:bow[damage=0]
+10 player gt useitem
+13 player gt release
+14 assert execute if entity @e[type=arrow,dx=7,dy=7,dz=7,nbt={crit:0b}]
+14 assert execute if data entity gt Inventory[{Slot:1b,count:4}]
+15 player gt useitem
+35 player gt release
+36 assert execute if entity @e[type=arrow,dx=7,dy=7,dz=7,nbt={crit:1b}]
+36 assert execute if data entity gt Inventory[{Slot:1b,count:3}]
+36 assert execute if items entity gt container.0 minecraft:bow[damage=2]
+36 dump

@@ -1,0 +1,32 @@
+# A spectator places nothing, breaks nothing, hits nothing, drops nothing and moves nothing out of a chest it may open; the same lines work once it is survival.
+size 8
+ticks 14
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~1 minecraft:chest[facing=west]{Items:[{Slot:0b,id:"minecraft:diamond",count:1}]}
+0 summon minecraft:pig ~2.5 ~1 ~4.5 {NoAI:1b,Tags:["pg"]}
+0 player sp join 2.5 1 2.5
+0 gamemode spectator sp
+1 give sp minecraft:stone 4
+1 give sp minecraft:apple
+2 player sp use 3 0 3 up
+2 player sp mine 3 0 4 up
+2 player sp attack @e[type=minecraft:pig,tag=pg,limit=1]
+2 player sp drop
+2 player sp swap
+2 player sp use 3 1 1 west
+2 player sp click 0 0 quick_move
+3 assert execute if block ~3 ~1 ~3 minecraft:air
+3 assert execute if block ~3 ~0 ~4 minecraft:stone
+3 assert execute if entity @e[type=minecraft:pig,tag=pg,nbt={Health:10.0f}]
+3 assert execute unless entity @e[type=minecraft:item]
+3 assert execute if items entity sp weapon.mainhand minecraft:stone
+3 assert execute if items block ~3 ~1 ~1 container.0 minecraft:diamond
+3 assert execute unless items entity sp container.* minecraft:diamond
+3 player sp close
+4 gamemode survival sp
+6 player sp use 3 0 3 up
+6 player sp use 3 1 1 west
+6 player sp click 0 0 quick_move
+7 assert execute if block ~3 ~1 ~3 minecraft:stone
+7 assert execute if items entity sp container.* minecraft:diamond
+7 player sp close

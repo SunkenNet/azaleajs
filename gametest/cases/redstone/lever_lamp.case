@@ -1,0 +1,10 @@
+# A lever lights an adjacent lamp at once; the lamp goes dark 4 ticks after the lever is cut.
+size 8
+ticks 12
+dump-every 1
+0 fill ~ ~ ~ ~6 ~ ~6 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:redstone_lamp
+0 setblock ~3 ~1 ~2 minecraft:lever[face=floor,facing=east]
+2 setblock ~3 ~1 ~2 minecraft:lever[face=floor,facing=east,powered=true]
+3 assert execute if block ~2 ~1 ~2 minecraft:redstone_lamp[lit=true]
+6 setblock ~3 ~1 ~2 minecraft:air

@@ -1,0 +1,16 @@
+# A dispenser primes TNT in front of itself with tnt_explodes off it keeps the TNT and primes nothing.
+size 8
+ticks 24
+0 fill ~ ~ ~ ~7 ~ ~4 minecraft:stone
+0 setblock ~1 ~1 ~2 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:tnt",count:2}]}
+0 gamerule tnt_explodes false
+2 setblock ~1 ~2 ~2 minecraft:redstone_block
+7 assert execute if data block ~1 ~1 ~2 Items[{count:2}]
+7 assert execute unless entity @e[type=minecraft:tnt]
+8 gamerule tnt_explodes true
+8 setblock ~1 ~2 ~2 minecraft:air
+10 setblock ~1 ~2 ~2 minecraft:redstone_block
+14 assert execute if data block ~1 ~1 ~2 Items[{count:1}]
+14 assert execute if entity @e[type=minecraft:tnt]
+15 dump
+20 kill @e[type=minecraft:tnt]

@@ -1,0 +1,26 @@
+# drowning_damage: off, a survival player out of air under water still has its air reset to 0 each time it reaches -20 but loses no health and drown damage is refused, while a pig out of air drowns; turned on just after a reset, the next one 20 ticks later costs the player 2.
+size 8
+ticks 345
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~1 ~1 ~1 ~3 ~3 ~3 minecraft:stone
+0 fill ~2 ~1 ~2 ~2 ~2 ~2 minecraft:water
+0 fill ~4 ~1 ~4 ~6 ~3 ~6 minecraft:stone
+0 fill ~5 ~1 ~5 ~5 ~2 ~5 minecraft:water
+0 gamerule natural_health_regeneration false
+0 gamerule drowning_damage false
+0 scoreboard objectives add gr_dd dummy
+0 summon minecraft:pig ~5.5 ~1 ~5.5 {NoAI:1b,Air:0s,Tags:["gr_dd_pig"]}
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+30 assert execute if entity @e[tag=gr_dd_pig,nbt=!{Health:10.0f}]
+30 data merge entity @e[tag=gr_dd_pig,limit=1] {Air:300s}
+100 execute store success score #s gr_dd run damage gt 2 minecraft:drown
+100 assert execute if score #s gr_dd matches 0
+315 assert execute if data entity gt {Health:20.0f}
+322 execute store result score #air gr_dd run data get entity gt Air
+322 assert execute if score #air gr_dd matches -3..1
+322 assert execute if data entity gt {Health:20.0f}
+322 gamerule drowning_damage true
+339 assert execute if data entity gt {Health:20.0f}
+343 assert execute if data entity gt {Health:18.0f}
+345 scoreboard objectives remove gr_dd

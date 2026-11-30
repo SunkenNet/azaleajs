@@ -1,0 +1,21 @@
+# Each skeleton kind shoots an iron golem with its own arrow: plain, stray slowness, bogged poison, parched weakness.
+size 16
+ticks 200
+dump-every 20
+0 time set 14000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~1 ~3 ~15 ~4 ~3 minecraft:barrier
+0 fill ~ ~1 ~7 ~15 ~4 ~7 minecraft:barrier
+0 fill ~ ~1 ~11 ~15 ~4 ~11 minecraft:barrier
+0 summon minecraft:skeleton ~2 ~1 ~1.5 {PersistenceRequired:1b,equipment:{mainhand:{id:"minecraft:bow",count:1}}}
+0 summon minecraft:stray ~2 ~1 ~5.5 {PersistenceRequired:1b,equipment:{mainhand:{id:"minecraft:bow",count:1}}}
+0 summon minecraft:bogged ~2 ~1 ~9.5 {PersistenceRequired:1b,equipment:{mainhand:{id:"minecraft:bow",count:1}}}
+0 summon minecraft:parched ~2 ~1 ~13.5 {PersistenceRequired:1b,equipment:{mainhand:{id:"minecraft:bow",count:1}}}
+0 summon minecraft:iron_golem ~12 ~1 ~1.5 {NoAI:1b,Tags:["plain"]}
+0 summon minecraft:iron_golem ~12 ~1 ~5.5 {NoAI:1b,Tags:["stray"]}
+0 summon minecraft:iron_golem ~12 ~1 ~9.5 {NoAI:1b,Tags:["bogged"]}
+0 summon minecraft:iron_golem ~12 ~1 ~13.5 {NoAI:1b,Tags:["parched"]}
+190 assert execute unless entity @e[tag=plain,nbt={Health:100.0f}]
+190 assert execute if data entity @e[tag=stray,limit=1] active_effects[{id:"minecraft:slowness"}]
+190 assert execute if data entity @e[tag=bogged,limit=1] active_effects[{id:"minecraft:poison"}]
+190 assert execute if data entity @e[tag=parched,limit=1] active_effects[{id:"minecraft:weakness"}]

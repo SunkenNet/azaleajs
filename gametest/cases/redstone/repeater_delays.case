@@ -1,0 +1,49 @@
+# Repeaters at delay 1 to 4 fed together turn on 2, 4, 6 and 8 ticks later and off the same delay after the input goes; their lamps go dark 4 ticks after. The rows are apart because a lamp is a conductor: a lamp beside another repeater's powered lamp stays lit.
+size 8
+ticks 34
+dump-every 2
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~1 minecraft:repeater[facing=west,delay=1]
+0 setblock ~3 ~1 ~1 minecraft:redstone_lamp
+0 setblock ~2 ~1 ~3 minecraft:repeater[facing=west,delay=2]
+0 setblock ~3 ~1 ~3 minecraft:redstone_lamp
+0 setblock ~2 ~1 ~5 minecraft:repeater[facing=west,delay=3]
+0 setblock ~3 ~1 ~5 minecraft:redstone_lamp
+0 setblock ~2 ~1 ~7 minecraft:repeater[facing=west,delay=4]
+0 setblock ~3 ~1 ~7 minecraft:redstone_lamp
+2 setblock ~1 ~1 ~1 minecraft:redstone_block
+2 setblock ~1 ~1 ~3 minecraft:redstone_block
+2 setblock ~1 ~1 ~5 minecraft:redstone_block
+2 setblock ~1 ~1 ~7 minecraft:redstone_block
+3 assert execute if block ~2 ~1 ~1 minecraft:repeater[powered=false]
+4 assert execute if block ~2 ~1 ~1 minecraft:repeater[powered=true]
+4 assert execute if block ~3 ~1 ~1 minecraft:redstone_lamp[lit=true]
+5 assert execute if block ~2 ~1 ~3 minecraft:repeater[powered=false]
+6 assert execute if block ~2 ~1 ~3 minecraft:repeater[powered=true]
+6 assert execute if block ~3 ~1 ~3 minecraft:redstone_lamp[lit=true]
+7 assert execute if block ~2 ~1 ~5 minecraft:repeater[powered=false]
+8 assert execute if block ~2 ~1 ~5 minecraft:repeater[powered=true]
+8 assert execute if block ~3 ~1 ~5 minecraft:redstone_lamp[lit=true]
+9 assert execute if block ~2 ~1 ~7 minecraft:repeater[powered=false]
+10 assert execute if block ~2 ~1 ~7 minecraft:repeater[powered=true]
+10 assert execute if block ~3 ~1 ~7 minecraft:redstone_lamp[lit=true]
+16 setblock ~1 ~1 ~1 minecraft:air
+16 setblock ~1 ~1 ~3 minecraft:air
+16 setblock ~1 ~1 ~5 minecraft:air
+16 setblock ~1 ~1 ~7 minecraft:air
+17 assert execute if block ~2 ~1 ~1 minecraft:repeater[powered=true]
+18 assert execute if block ~2 ~1 ~1 minecraft:repeater[powered=false]
+19 assert execute if block ~2 ~1 ~3 minecraft:repeater[powered=true]
+20 assert execute if block ~2 ~1 ~3 minecraft:repeater[powered=false]
+21 assert execute if block ~3 ~1 ~1 minecraft:redstone_lamp[lit=true]
+21 assert execute if block ~2 ~1 ~5 minecraft:repeater[powered=true]
+22 assert execute if block ~3 ~1 ~1 minecraft:redstone_lamp[lit=false]
+22 assert execute if block ~2 ~1 ~5 minecraft:repeater[powered=false]
+23 assert execute if block ~3 ~1 ~3 minecraft:redstone_lamp[lit=true]
+23 assert execute if block ~2 ~1 ~7 minecraft:repeater[powered=true]
+24 assert execute if block ~3 ~1 ~3 minecraft:redstone_lamp[lit=false]
+24 assert execute if block ~2 ~1 ~7 minecraft:repeater[powered=false]
+25 assert execute if block ~3 ~1 ~5 minecraft:redstone_lamp[lit=true]
+26 assert execute if block ~3 ~1 ~5 minecraft:redstone_lamp[lit=false]
+27 assert execute if block ~3 ~1 ~7 minecraft:redstone_lamp[lit=true]
+28 assert execute if block ~3 ~1 ~7 minecraft:redstone_lamp[lit=false]

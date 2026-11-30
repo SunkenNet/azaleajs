@@ -1,0 +1,19 @@
+# A copper bulb toggles its light on each rising edge of power and ignores falling edges; a comparator reads 15 while it is lit, and one set already powered lights as it is placed.
+size 8
+ticks 24
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:copper_bulb
+0 setblock ~4 ~1 ~2 minecraft:comparator[facing=west]
+2 setblock ~2 ~1 ~2 minecraft:redstone_block
+2 assert execute if block ~3 ~1 ~2 minecraft:copper_bulb[lit=true,powered=true]
+4 assert execute if data block ~4 ~1 ~2 {OutputSignal:15}
+6 setblock ~2 ~1 ~2 minecraft:air
+6 assert execute if block ~3 ~1 ~2 minecraft:copper_bulb[lit=true,powered=false]
+8 setblock ~2 ~1 ~2 minecraft:redstone_block
+8 assert execute if block ~3 ~1 ~2 minecraft:copper_bulb[lit=false,powered=true]
+10 assert execute if data block ~4 ~1 ~2 {OutputSignal:0}
+12 setblock ~2 ~1 ~2 minecraft:air
+12 assert execute if block ~3 ~1 ~2 minecraft:copper_bulb[lit=false,powered=false]
+14 setblock ~2 ~1 ~5 minecraft:redstone_block
+14 setblock ~3 ~1 ~5 minecraft:oxidized_copper_bulb
+14 assert execute if block ~3 ~1 ~5 minecraft:oxidized_copper_bulb[lit=true,powered=true]

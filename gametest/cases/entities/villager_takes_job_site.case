@@ -1,0 +1,11 @@
+# An unemployed villager claims a composter and becomes a farmer; a nitwit beside it never takes a job.
+size 16
+ticks 400
+dump-every 20
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~8 ~1 ~11 minecraft:composter
+0 summon minecraft:villager ~8 ~1 ~5 {VillagerData:{profession:"minecraft:none",level:1,type:"minecraft:plains"},Tags:["u"]}
+0 summon minecraft:villager ~6 ~1 ~5 {VillagerData:{profession:"minecraft:nitwit",level:1,type:"minecraft:plains"},Tags:["n"]}
+390 assert execute if entity @e[tag=u,nbt={VillagerData:{profession:"minecraft:farmer"}}]
+390 assert execute if data entity @e[tag=u,limit=1] Brain.memories."minecraft:job_site"
+390 assert execute if entity @e[tag=n,nbt={VillagerData:{profession:"minecraft:nitwit"}}]

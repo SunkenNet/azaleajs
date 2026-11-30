@@ -1,0 +1,16 @@
+# A spawner gives up a round while its kind is at the nearby cap, a dying mob still counting, then spawns its custom entity data as given; a spawn egg swaps the mob.
+size 8
+ticks 52
+0 setblock ~3 ~1 ~3 minecraft:spawner{SpawnData:{entity:{id:"minecraft:pig",CustomName:"Spawned",NoAI:1b},custom_spawn_rules:{block_light_limit:{min_inclusive:0,max_inclusive:15}}},Delay:0s,MinSpawnDelay:20s,MaxSpawnDelay:20s,SpawnCount:4s,SpawnRange:2s,MaxNearbyEntities:2s}
+0 summon minecraft:pig ~2.5 ~1 ~2.5 {NoAI:1b,Tags:["old"]}
+0 summon minecraft:pig ~4.5 ~1 ~4.5 {NoAI:1b,Tags:["old"]}
+0 player gt join 0.5 1 0.5
+2 assert execute unless entity @e[type=minecraft:pig,tag=!old]
+2 assert execute if data block ~3 ~1 ~3 {Delay:19s}
+3 kill @e[type=minecraft:pig,tag=old,limit=1,sort=nearest]
+22 assert execute if data block ~3 ~1 ~3 {Delay:20s}
+25 assert execute unless entity @e[type=minecraft:pig,tag=!old]
+45 assert execute if entity @e[type=minecraft:pig,tag=!old,name=Spawned,nbt={NoAI:1b}]
+46 item replace entity gt hotbar.0 with minecraft:cow_spawn_egg
+47 player gt use 3 1 3 up
+48 assert execute if data block ~3 ~1 ~3 SpawnData.entity{id:"minecraft:cow"}

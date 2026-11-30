@@ -1,0 +1,31 @@
+# enchant: levels up to the maximum and past it, incompatible and duplicate enchantments, items that cannot take one, no item, non-living targets and many targets.
+size 8
+ticks 1
+0 player gt_ena join 2 1 2
+0 summon minecraft:armor_stand ~5 ~1 ~1 {NoGravity:1b,Tags:["gt_en","gt_en_a"],equipment:{mainhand:{id:"minecraft:iron_sword"}}}
+0 summon minecraft:armor_stand ~5 ~1 ~3 {NoGravity:1b,Tags:["gt_en","gt_en_b"]}
+0 summon minecraft:marker ~5 ~1 ~5 {Tags:["gt_en","gt_en_m"]}
+0 item replace entity gt_ena weapon.mainhand with minecraft:diamond_sword
+0 assert enchant gt_ena minecraft:sharpness
+0 enchant gt_ena minecraft:sharpness 2
+0 enchant gt_ena minecraft:smite
+0 enchant gt_ena minecraft:knockback 2
+0 enchant gt_ena minecraft:knockback 3
+0 enchant gt_ena minecraft:fire_aspect 0
+0 enchant gt_ena minecraft:fortune
+0 enchant gt_ena minecraft:sharpness 6
+0 enchant gt_ena minecraft:mending 2
+0 data get entity gt_ena SelectedItem
+0 item replace entity gt_ena weapon.mainhand with minecraft:air
+0 enchant gt_ena minecraft:sharpness
+0 enchant @e[tag=gt_en_m] minecraft:sharpness
+0 enchant @e[tag=gt_en_b] minecraft:sharpness
+0 enchant @e[tag=gt_en] minecraft:sharpness 3
+0 enchant @e[tag=gt_en] minecraft:sharpness 3
+0 enchant @e[tag=gt_en_b,tag=gt_en_m] minecraft:sharpness
+0 data get entity @e[tag=gt_en_a,limit=1] equipment.mainhand
+0 item replace entity gt_ena weapon.mainhand with minecraft:book
+0 enchant gt_ena minecraft:sharpness
+0 item replace entity gt_ena weapon.mainhand with minecraft:stick
+0 enchant gt_ena minecraft:unbreaking
+0 kill @e[tag=gt_en]

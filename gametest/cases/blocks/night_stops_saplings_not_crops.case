@@ -1,0 +1,16 @@
+# At midnight a sapling waits for daylight while wheat keeps growing, since one reads sky darkening and the other raw light; morning lets the sapling go on.
+size 8
+ticks 260
+dump-every 20
+0 time set 18000
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~ ~2 minecraft:dirt
+0 setblock ~2 ~1 ~2 minecraft:oak_sapling
+0 setblock ~5 ~ ~5 minecraft:farmland[moisture=7]
+0 setblock ~5 ~ ~3 minecraft:water
+0 setblock ~5 ~1 ~5 minecraft:wheat
+1 gamerule random_tick_speed 4096
+150 assert execute if block ~2 ~1 ~2 minecraft:oak_sapling[stage=0]
+150 assert execute if block ~5 ~1 ~5 minecraft:wheat[age=7]
+151 time set 1000
+260 assert execute unless block ~2 ~1 ~2 minecraft:oak_sapling[stage=0]

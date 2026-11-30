@@ -1,0 +1,26 @@
+# A survival break drops the box with its items and name, the item places back whole with the clicked face as its facing, and emptied it drops plain.
+size 8
+ticks 110
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:red_shulker_box[facing=east]{CustomName:"Stash",Items:[{Slot:3b,id:"minecraft:diamond",count:5}]}
+0 player gt join 0.5 1 3.5 -90 0
+1 player gt move 0.5 1 3.5
+1 gamemode survival gt
+1 give gt minecraft:iron_pickaxe
+2 player gt mine 3 1 3 west
+40 player gt stopmine 3 1 3 west
+42 assert execute if block ~3 ~1 ~3 minecraft:air
+44 assert execute if data entity @e[type=minecraft:item,limit=1,dx=7,dy=7,dz=7] Item.components."minecraft:container"[{slot:3,item:{id:"minecraft:diamond",count:5}}]
+44 assert execute if data entity @e[type=minecraft:item,limit=1,dx=7,dy=7,dz=7] {Item:{id:"minecraft:red_shulker_box",components:{"minecraft:custom_name":"Stash"}}}
+46 item replace entity gt hotbar.0 from entity @e[type=minecraft:item,limit=1,dx=7,dy=7,dz=7] contents
+47 kill @e[type=minecraft:item,dx=7,dy=7,dz=7]
+49 player gt use 3 0 3 up
+50 assert execute if block ~3 ~1 ~3 minecraft:red_shulker_box[facing=up]
+50 assert execute if data block ~3 ~1 ~3 {CustomName:"Stash"}
+50 assert execute if data block ~3 ~1 ~3 Items[{Slot:3b,id:"minecraft:diamond",count:5}]
+51 data modify block ~3 ~1 ~3 Items set value []
+52 item replace entity gt hotbar.0 with minecraft:iron_pickaxe
+53 player gt mine 3 1 3 west
+92 player gt stopmine 3 1 3 west
+96 assert execute unless data entity @e[type=minecraft:item,limit=1,dx=7,dy=7,dz=7] Item.components."minecraft:container"[0]
+96 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:red_shulker_box"}},dx=7,dy=7,dz=7]

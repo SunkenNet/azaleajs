@@ -1,0 +1,372 @@
+# 46 stone recipes, each crafted once by its own crafter firing down into a barrel.
+size 16
+ticks 9
+# minecraft:andesite
+0 setblock ~0 ~0 ~0 minecraft:barrel
+0 setblock ~0 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:diorite",count:1},{Slot:1b,id:"minecraft:cobblestone",count:1}]}
+# minecraft:andesite_slab
+0 setblock ~2 ~0 ~0 minecraft:barrel
+0 setblock ~2 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:andesite",count:1},{Slot:1b,id:"minecraft:andesite",count:1},{Slot:2b,id:"minecraft:andesite",count:1}]}
+# minecraft:andesite_stairs
+0 setblock ~4 ~0 ~0 minecraft:barrel
+0 setblock ~4 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:andesite",count:1},{Slot:3b,id:"minecraft:andesite",count:1},{Slot:4b,id:"minecraft:andesite",count:1},{Slot:6b,id:"minecraft:andesite",count:1},{Slot:7b,id:"minecraft:andesite",count:1},{Slot:8b,id:"minecraft:andesite",count:1}]}
+# minecraft:andesite_wall
+0 setblock ~6 ~0 ~0 minecraft:barrel
+0 setblock ~6 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:andesite",count:1},{Slot:1b,id:"minecraft:andesite",count:1},{Slot:2b,id:"minecraft:andesite",count:1},{Slot:3b,id:"minecraft:andesite",count:1},{Slot:4b,id:"minecraft:andesite",count:1},{Slot:5b,id:"minecraft:andesite",count:1}]}
+# minecraft:blackstone_slab
+0 setblock ~8 ~0 ~0 minecraft:barrel
+0 setblock ~8 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:blackstone",count:1},{Slot:1b,id:"minecraft:blackstone",count:1},{Slot:2b,id:"minecraft:blackstone",count:1}]}
+# minecraft:blackstone_stairs
+0 setblock ~10 ~0 ~0 minecraft:barrel
+0 setblock ~10 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:blackstone",count:1},{Slot:3b,id:"minecraft:blackstone",count:1},{Slot:4b,id:"minecraft:blackstone",count:1},{Slot:6b,id:"minecraft:blackstone",count:1},{Slot:7b,id:"minecraft:blackstone",count:1},{Slot:8b,id:"minecraft:blackstone",count:1}]}
+# minecraft:blackstone_wall
+0 setblock ~12 ~0 ~0 minecraft:barrel
+0 setblock ~12 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:blackstone",count:1},{Slot:1b,id:"minecraft:blackstone",count:1},{Slot:2b,id:"minecraft:blackstone",count:1},{Slot:3b,id:"minecraft:blackstone",count:1},{Slot:4b,id:"minecraft:blackstone",count:1},{Slot:5b,id:"minecraft:blackstone",count:1}]}
+# minecraft:brick_slab
+0 setblock ~14 ~0 ~0 minecraft:barrel
+0 setblock ~14 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:bricks",count:1},{Slot:1b,id:"minecraft:bricks",count:1},{Slot:2b,id:"minecraft:bricks",count:1}]}
+# minecraft:brick_stairs
+0 setblock ~0 ~0 ~2 minecraft:barrel
+0 setblock ~0 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:bricks",count:1},{Slot:3b,id:"minecraft:bricks",count:1},{Slot:4b,id:"minecraft:bricks",count:1},{Slot:6b,id:"minecraft:bricks",count:1},{Slot:7b,id:"minecraft:bricks",count:1},{Slot:8b,id:"minecraft:bricks",count:1}]}
+# minecraft:brick_wall
+0 setblock ~2 ~0 ~2 minecraft:barrel
+0 setblock ~2 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:bricks",count:1},{Slot:1b,id:"minecraft:bricks",count:1},{Slot:2b,id:"minecraft:bricks",count:1},{Slot:3b,id:"minecraft:bricks",count:1},{Slot:4b,id:"minecraft:bricks",count:1},{Slot:5b,id:"minecraft:bricks",count:1}]}
+# minecraft:bricks
+0 setblock ~4 ~0 ~2 minecraft:barrel
+0 setblock ~4 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:brick",count:1},{Slot:1b,id:"minecraft:brick",count:1},{Slot:3b,id:"minecraft:brick",count:1},{Slot:4b,id:"minecraft:brick",count:1}]}
+# minecraft:chiseled_cinnabar
+0 setblock ~6 ~0 ~2 minecraft:barrel
+0 setblock ~6 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:cinnabar_slab",count:1},{Slot:3b,id:"minecraft:cinnabar_slab",count:1}]}
+# minecraft:chiseled_deepslate
+0 setblock ~8 ~0 ~2 minecraft:barrel
+0 setblock ~8 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:cobbled_deepslate_slab",count:1},{Slot:3b,id:"minecraft:cobbled_deepslate_slab",count:1}]}
+# minecraft:chiseled_nether_bricks
+0 setblock ~10 ~0 ~2 minecraft:barrel
+0 setblock ~10 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:nether_brick_slab",count:1},{Slot:3b,id:"minecraft:nether_brick_slab",count:1}]}
+# minecraft:chiseled_polished_blackstone
+0 setblock ~12 ~0 ~2 minecraft:barrel
+0 setblock ~12 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:polished_blackstone_slab",count:1},{Slot:3b,id:"minecraft:polished_blackstone_slab",count:1}]}
+# minecraft:chiseled_quartz_block
+0 setblock ~14 ~0 ~2 minecraft:barrel
+0 setblock ~14 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:quartz_slab",count:1},{Slot:3b,id:"minecraft:quartz_slab",count:1}]}
+# minecraft:chiseled_red_sandstone
+0 setblock ~0 ~0 ~4 minecraft:barrel
+0 setblock ~0 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:red_sandstone_slab",count:1},{Slot:3b,id:"minecraft:red_sandstone_slab",count:1}]}
+# minecraft:chiseled_resin_bricks
+0 setblock ~2 ~0 ~4 minecraft:barrel
+0 setblock ~2 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:resin_brick_slab",count:1},{Slot:3b,id:"minecraft:resin_brick_slab",count:1}]}
+# minecraft:chiseled_sandstone
+0 setblock ~4 ~0 ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:sandstone_slab",count:1},{Slot:3b,id:"minecraft:sandstone_slab",count:1}]}
+# minecraft:chiseled_stone_bricks
+0 setblock ~6 ~0 ~4 minecraft:barrel
+0 setblock ~6 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:stone_brick_slab",count:1},{Slot:3b,id:"minecraft:stone_brick_slab",count:1}]}
+# minecraft:chiseled_sulfur
+0 setblock ~8 ~0 ~4 minecraft:barrel
+0 setblock ~8 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:sulfur_slab",count:1},{Slot:3b,id:"minecraft:sulfur_slab",count:1}]}
+# minecraft:chiseled_tuff
+0 setblock ~10 ~0 ~4 minecraft:barrel
+0 setblock ~10 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:tuff_slab",count:1},{Slot:3b,id:"minecraft:tuff_slab",count:1}]}
+# minecraft:chiseled_tuff_bricks
+0 setblock ~12 ~0 ~4 minecraft:barrel
+0 setblock ~12 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:tuff_brick_slab",count:1},{Slot:3b,id:"minecraft:tuff_brick_slab",count:1}]}
+# minecraft:cinnabar_brick_slab
+0 setblock ~14 ~0 ~4 minecraft:barrel
+0 setblock ~14 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:cinnabar_bricks",count:1},{Slot:1b,id:"minecraft:cinnabar_bricks",count:1},{Slot:2b,id:"minecraft:cinnabar_bricks",count:1}]}
+# minecraft:cinnabar_brick_stairs
+0 setblock ~0 ~0 ~6 minecraft:barrel
+0 setblock ~0 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:cinnabar_bricks",count:1},{Slot:3b,id:"minecraft:cinnabar_bricks",count:1},{Slot:4b,id:"minecraft:cinnabar_bricks",count:1},{Slot:6b,id:"minecraft:cinnabar_bricks",count:1},{Slot:7b,id:"minecraft:cinnabar_bricks",count:1},{Slot:8b,id:"minecraft:cinnabar_bricks",count:1}]}
+# minecraft:cinnabar_brick_wall
+0 setblock ~2 ~0 ~6 minecraft:barrel
+0 setblock ~2 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:cinnabar_bricks",count:1},{Slot:1b,id:"minecraft:cinnabar_bricks",count:1},{Slot:2b,id:"minecraft:cinnabar_bricks",count:1},{Slot:3b,id:"minecraft:cinnabar_bricks",count:1},{Slot:4b,id:"minecraft:cinnabar_bricks",count:1},{Slot:5b,id:"minecraft:cinnabar_bricks",count:1}]}
+# minecraft:cinnabar_bricks
+0 setblock ~4 ~0 ~6 minecraft:barrel
+0 setblock ~4 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:polished_cinnabar",count:1},{Slot:1b,id:"minecraft:polished_cinnabar",count:1},{Slot:3b,id:"minecraft:polished_cinnabar",count:1},{Slot:4b,id:"minecraft:polished_cinnabar",count:1}]}
+# minecraft:cinnabar_slab
+0 setblock ~6 ~0 ~6 minecraft:barrel
+0 setblock ~6 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:cinnabar",count:1},{Slot:1b,id:"minecraft:cinnabar",count:1},{Slot:2b,id:"minecraft:cinnabar",count:1}]}
+# minecraft:cinnabar_stairs
+0 setblock ~8 ~0 ~6 minecraft:barrel
+0 setblock ~8 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:cinnabar",count:1},{Slot:3b,id:"minecraft:cinnabar",count:1},{Slot:4b,id:"minecraft:cinnabar",count:1},{Slot:6b,id:"minecraft:cinnabar",count:1},{Slot:7b,id:"minecraft:cinnabar",count:1},{Slot:8b,id:"minecraft:cinnabar",count:1}]}
+# minecraft:cinnabar_wall
+0 setblock ~10 ~0 ~6 minecraft:barrel
+0 setblock ~10 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:cinnabar",count:1},{Slot:1b,id:"minecraft:cinnabar",count:1},{Slot:2b,id:"minecraft:cinnabar",count:1},{Slot:3b,id:"minecraft:cinnabar",count:1},{Slot:4b,id:"minecraft:cinnabar",count:1},{Slot:5b,id:"minecraft:cinnabar",count:1}]}
+# minecraft:cobbled_deepslate_slab
+0 setblock ~12 ~0 ~6 minecraft:barrel
+0 setblock ~12 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:cobbled_deepslate",count:1},{Slot:1b,id:"minecraft:cobbled_deepslate",count:1},{Slot:2b,id:"minecraft:cobbled_deepslate",count:1}]}
+# minecraft:cobbled_deepslate_stairs
+0 setblock ~14 ~0 ~6 minecraft:barrel
+0 setblock ~14 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:cobbled_deepslate",count:1},{Slot:3b,id:"minecraft:cobbled_deepslate",count:1},{Slot:4b,id:"minecraft:cobbled_deepslate",count:1},{Slot:6b,id:"minecraft:cobbled_deepslate",count:1},{Slot:7b,id:"minecraft:cobbled_deepslate",count:1},{Slot:8b,id:"minecraft:cobbled_deepslate",count:1}]}
+# minecraft:cobbled_deepslate_wall
+0 setblock ~0 ~0 ~8 minecraft:barrel
+0 setblock ~0 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:cobbled_deepslate",count:1},{Slot:1b,id:"minecraft:cobbled_deepslate",count:1},{Slot:2b,id:"minecraft:cobbled_deepslate",count:1},{Slot:3b,id:"minecraft:cobbled_deepslate",count:1},{Slot:4b,id:"minecraft:cobbled_deepslate",count:1},{Slot:5b,id:"minecraft:cobbled_deepslate",count:1}]}
+# minecraft:cobblestone_slab
+0 setblock ~2 ~0 ~8 minecraft:barrel
+0 setblock ~2 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:cobblestone",count:1},{Slot:1b,id:"minecraft:cobblestone",count:1},{Slot:2b,id:"minecraft:cobblestone",count:1}]}
+# minecraft:cobblestone_stairs
+0 setblock ~4 ~0 ~8 minecraft:barrel
+0 setblock ~4 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:cobblestone",count:1},{Slot:3b,id:"minecraft:cobblestone",count:1},{Slot:4b,id:"minecraft:cobblestone",count:1},{Slot:6b,id:"minecraft:cobblestone",count:1},{Slot:7b,id:"minecraft:cobblestone",count:1},{Slot:8b,id:"minecraft:cobblestone",count:1}]}
+# minecraft:cobblestone_wall
+0 setblock ~6 ~0 ~8 minecraft:barrel
+0 setblock ~6 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:cobblestone",count:1},{Slot:1b,id:"minecraft:cobblestone",count:1},{Slot:2b,id:"minecraft:cobblestone",count:1},{Slot:3b,id:"minecraft:cobblestone",count:1},{Slot:4b,id:"minecraft:cobblestone",count:1},{Slot:5b,id:"minecraft:cobblestone",count:1}]}
+# minecraft:cut_red_sandstone
+0 setblock ~8 ~0 ~8 minecraft:barrel
+0 setblock ~8 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:red_sandstone",count:1},{Slot:1b,id:"minecraft:red_sandstone",count:1},{Slot:3b,id:"minecraft:red_sandstone",count:1},{Slot:4b,id:"minecraft:red_sandstone",count:1}]}
+# minecraft:cut_red_sandstone_slab
+0 setblock ~10 ~0 ~8 minecraft:barrel
+0 setblock ~10 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:cut_red_sandstone",count:1},{Slot:1b,id:"minecraft:cut_red_sandstone",count:1},{Slot:2b,id:"minecraft:cut_red_sandstone",count:1}]}
+# minecraft:cut_sandstone
+0 setblock ~12 ~0 ~8 minecraft:barrel
+0 setblock ~12 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:sandstone",count:1},{Slot:1b,id:"minecraft:sandstone",count:1},{Slot:3b,id:"minecraft:sandstone",count:1},{Slot:4b,id:"minecraft:sandstone",count:1}]}
+# minecraft:cut_sandstone_slab
+0 setblock ~14 ~0 ~8 minecraft:barrel
+0 setblock ~14 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:cut_sandstone",count:1},{Slot:1b,id:"minecraft:cut_sandstone",count:1},{Slot:2b,id:"minecraft:cut_sandstone",count:1}]}
+# minecraft:dark_prismarine
+0 setblock ~0 ~0 ~10 minecraft:barrel
+0 setblock ~0 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:prismarine_shard",count:1},{Slot:1b,id:"minecraft:prismarine_shard",count:1},{Slot:2b,id:"minecraft:prismarine_shard",count:1},{Slot:3b,id:"minecraft:prismarine_shard",count:1},{Slot:4b,id:"minecraft:black_dye",count:1},{Slot:5b,id:"minecraft:prismarine_shard",count:1},{Slot:6b,id:"minecraft:prismarine_shard",count:1},{Slot:7b,id:"minecraft:prismarine_shard",count:1},{Slot:8b,id:"minecraft:prismarine_shard",count:1}]}
+# minecraft:dark_prismarine_slab
+0 setblock ~2 ~0 ~10 minecraft:barrel
+0 setblock ~2 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:dark_prismarine",count:1},{Slot:1b,id:"minecraft:dark_prismarine",count:1},{Slot:2b,id:"minecraft:dark_prismarine",count:1}]}
+# minecraft:dark_prismarine_stairs
+0 setblock ~4 ~0 ~10 minecraft:barrel
+0 setblock ~4 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:dark_prismarine",count:1},{Slot:3b,id:"minecraft:dark_prismarine",count:1},{Slot:4b,id:"minecraft:dark_prismarine",count:1},{Slot:6b,id:"minecraft:dark_prismarine",count:1},{Slot:7b,id:"minecraft:dark_prismarine",count:1},{Slot:8b,id:"minecraft:dark_prismarine",count:1}]}
+# minecraft:deepslate_brick_slab
+0 setblock ~6 ~0 ~10 minecraft:barrel
+0 setblock ~6 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:deepslate_bricks",count:1},{Slot:1b,id:"minecraft:deepslate_bricks",count:1},{Slot:2b,id:"minecraft:deepslate_bricks",count:1}]}
+# minecraft:deepslate_brick_stairs
+0 setblock ~8 ~0 ~10 minecraft:barrel
+0 setblock ~8 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:deepslate_bricks",count:1},{Slot:3b,id:"minecraft:deepslate_bricks",count:1},{Slot:4b,id:"minecraft:deepslate_bricks",count:1},{Slot:6b,id:"minecraft:deepslate_bricks",count:1},{Slot:7b,id:"minecraft:deepslate_bricks",count:1},{Slot:8b,id:"minecraft:deepslate_bricks",count:1}]}
+# minecraft:deepslate_brick_wall
+0 setblock ~10 ~0 ~10 minecraft:barrel
+0 setblock ~10 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:deepslate_bricks",count:1},{Slot:1b,id:"minecraft:deepslate_bricks",count:1},{Slot:2b,id:"minecraft:deepslate_bricks",count:1},{Slot:3b,id:"minecraft:deepslate_bricks",count:1},{Slot:4b,id:"minecraft:deepslate_bricks",count:1},{Slot:5b,id:"minecraft:deepslate_bricks",count:1}]}
+1 fill ~0 ~2 ~0 ~15 ~2 ~15 minecraft:redstone_block
+7 assert execute if items block ~0 ~0 ~0 container.0 minecraft:andesite[count=2]
+7 assert execute unless data block ~0 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~0 container.1 *
+7 assert execute unless data block ~0 ~1 ~0 Items[0]
+7 assert execute if items block ~2 ~0 ~0 container.0 minecraft:andesite_slab[count=6]
+7 assert execute unless data block ~2 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~0 container.1 *
+7 assert execute unless data block ~2 ~1 ~0 Items[0]
+7 assert execute if items block ~4 ~0 ~0 container.0 minecraft:andesite_stairs[count=4]
+7 assert execute unless data block ~4 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~0 container.1 *
+7 assert execute unless data block ~4 ~1 ~0 Items[0]
+7 assert execute if items block ~6 ~0 ~0 container.0 minecraft:andesite_wall[count=6]
+7 assert execute unless data block ~6 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~0 container.1 *
+7 assert execute unless data block ~6 ~1 ~0 Items[0]
+7 assert execute if items block ~8 ~0 ~0 container.0 minecraft:blackstone_slab[count=6]
+7 assert execute unless data block ~8 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~0 container.1 *
+7 assert execute unless data block ~8 ~1 ~0 Items[0]
+7 assert execute if items block ~10 ~0 ~0 container.0 minecraft:blackstone_stairs[count=4]
+7 assert execute unless data block ~10 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~0 container.1 *
+7 assert execute unless data block ~10 ~1 ~0 Items[0]
+7 assert execute if items block ~12 ~0 ~0 container.0 minecraft:blackstone_wall[count=6]
+7 assert execute unless data block ~12 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~0 container.1 *
+7 assert execute unless data block ~12 ~1 ~0 Items[0]
+7 assert execute if items block ~14 ~0 ~0 container.0 minecraft:brick_slab[count=6]
+7 assert execute unless data block ~14 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~0 container.1 *
+7 assert execute unless data block ~14 ~1 ~0 Items[0]
+7 assert execute if items block ~0 ~0 ~2 container.0 minecraft:brick_stairs[count=4]
+7 assert execute unless data block ~0 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~2 container.1 *
+7 assert execute unless data block ~0 ~1 ~2 Items[0]
+7 assert execute if items block ~2 ~0 ~2 container.0 minecraft:brick_wall[count=6]
+7 assert execute unless data block ~2 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~2 container.1 *
+7 assert execute unless data block ~2 ~1 ~2 Items[0]
+7 assert execute if items block ~4 ~0 ~2 container.0 minecraft:bricks[count=1]
+7 assert execute unless data block ~4 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~2 container.1 *
+7 assert execute unless data block ~4 ~1 ~2 Items[0]
+7 assert execute if items block ~6 ~0 ~2 container.0 minecraft:chiseled_cinnabar[count=1]
+7 assert execute unless data block ~6 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~2 container.1 *
+7 assert execute unless data block ~6 ~1 ~2 Items[0]
+7 assert execute if items block ~8 ~0 ~2 container.0 minecraft:chiseled_deepslate[count=1]
+7 assert execute unless data block ~8 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~2 container.1 *
+7 assert execute unless data block ~8 ~1 ~2 Items[0]
+7 assert execute if items block ~10 ~0 ~2 container.0 minecraft:chiseled_nether_bricks[count=1]
+7 assert execute unless data block ~10 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~2 container.1 *
+7 assert execute unless data block ~10 ~1 ~2 Items[0]
+7 assert execute if items block ~12 ~0 ~2 container.0 minecraft:chiseled_polished_blackstone[count=1]
+7 assert execute unless data block ~12 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~2 container.1 *
+7 assert execute unless data block ~12 ~1 ~2 Items[0]
+7 assert execute if items block ~14 ~0 ~2 container.0 minecraft:chiseled_quartz_block[count=1]
+7 assert execute unless data block ~14 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~2 container.1 *
+7 assert execute unless data block ~14 ~1 ~2 Items[0]
+7 assert execute if items block ~0 ~0 ~4 container.0 minecraft:chiseled_red_sandstone[count=1]
+7 assert execute unless data block ~0 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~4 container.1 *
+7 assert execute unless data block ~0 ~1 ~4 Items[0]
+7 assert execute if items block ~2 ~0 ~4 container.0 minecraft:chiseled_resin_bricks[count=1]
+7 assert execute unless data block ~2 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~4 container.1 *
+7 assert execute unless data block ~2 ~1 ~4 Items[0]
+7 assert execute if items block ~4 ~0 ~4 container.0 minecraft:chiseled_sandstone[count=1]
+7 assert execute unless data block ~4 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~4 container.1 *
+7 assert execute unless data block ~4 ~1 ~4 Items[0]
+7 assert execute if items block ~6 ~0 ~4 container.0 minecraft:chiseled_stone_bricks[count=1]
+7 assert execute unless data block ~6 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~4 container.1 *
+7 assert execute unless data block ~6 ~1 ~4 Items[0]
+7 assert execute if items block ~8 ~0 ~4 container.0 minecraft:chiseled_sulfur[count=1]
+7 assert execute unless data block ~8 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~4 container.1 *
+7 assert execute unless data block ~8 ~1 ~4 Items[0]
+7 assert execute if items block ~10 ~0 ~4 container.0 minecraft:chiseled_tuff[count=1]
+7 assert execute unless data block ~10 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~4 container.1 *
+7 assert execute unless data block ~10 ~1 ~4 Items[0]
+7 assert execute if items block ~12 ~0 ~4 container.0 minecraft:chiseled_tuff_bricks[count=1]
+7 assert execute unless data block ~12 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~4 container.1 *
+7 assert execute unless data block ~12 ~1 ~4 Items[0]
+7 assert execute if items block ~14 ~0 ~4 container.0 minecraft:cinnabar_brick_slab[count=6]
+7 assert execute unless data block ~14 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~4 container.1 *
+7 assert execute unless data block ~14 ~1 ~4 Items[0]
+7 assert execute if items block ~0 ~0 ~6 container.0 minecraft:cinnabar_brick_stairs[count=4]
+7 assert execute unless data block ~0 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~6 container.1 *
+7 assert execute unless data block ~0 ~1 ~6 Items[0]
+7 assert execute if items block ~2 ~0 ~6 container.0 minecraft:cinnabar_brick_wall[count=6]
+7 assert execute unless data block ~2 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~6 container.1 *
+7 assert execute unless data block ~2 ~1 ~6 Items[0]
+7 assert execute if items block ~4 ~0 ~6 container.0 minecraft:cinnabar_bricks[count=4]
+7 assert execute unless data block ~4 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~6 container.1 *
+7 assert execute unless data block ~4 ~1 ~6 Items[0]
+7 assert execute if items block ~6 ~0 ~6 container.0 minecraft:cinnabar_slab[count=6]
+7 assert execute unless data block ~6 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~6 container.1 *
+7 assert execute unless data block ~6 ~1 ~6 Items[0]
+7 assert execute if items block ~8 ~0 ~6 container.0 minecraft:cinnabar_stairs[count=4]
+7 assert execute unless data block ~8 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~6 container.1 *
+7 assert execute unless data block ~8 ~1 ~6 Items[0]
+7 assert execute if items block ~10 ~0 ~6 container.0 minecraft:cinnabar_wall[count=6]
+7 assert execute unless data block ~10 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~6 container.1 *
+7 assert execute unless data block ~10 ~1 ~6 Items[0]
+7 assert execute if items block ~12 ~0 ~6 container.0 minecraft:cobbled_deepslate_slab[count=6]
+7 assert execute unless data block ~12 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~6 container.1 *
+7 assert execute unless data block ~12 ~1 ~6 Items[0]
+7 assert execute if items block ~14 ~0 ~6 container.0 minecraft:cobbled_deepslate_stairs[count=4]
+7 assert execute unless data block ~14 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~6 container.1 *
+7 assert execute unless data block ~14 ~1 ~6 Items[0]
+7 assert execute if items block ~0 ~0 ~8 container.0 minecraft:cobbled_deepslate_wall[count=6]
+7 assert execute unless data block ~0 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~8 container.1 *
+7 assert execute unless data block ~0 ~1 ~8 Items[0]
+7 assert execute if items block ~2 ~0 ~8 container.0 minecraft:cobblestone_slab[count=6]
+7 assert execute unless data block ~2 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~8 container.1 *
+7 assert execute unless data block ~2 ~1 ~8 Items[0]
+7 assert execute if items block ~4 ~0 ~8 container.0 minecraft:cobblestone_stairs[count=4]
+7 assert execute unless data block ~4 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~8 container.1 *
+7 assert execute unless data block ~4 ~1 ~8 Items[0]
+7 assert execute if items block ~6 ~0 ~8 container.0 minecraft:cobblestone_wall[count=6]
+7 assert execute unless data block ~6 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~8 container.1 *
+7 assert execute unless data block ~6 ~1 ~8 Items[0]
+7 assert execute if items block ~8 ~0 ~8 container.0 minecraft:cut_red_sandstone[count=4]
+7 assert execute unless data block ~8 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~8 container.1 *
+7 assert execute unless data block ~8 ~1 ~8 Items[0]
+7 assert execute if items block ~10 ~0 ~8 container.0 minecraft:cut_red_sandstone_slab[count=6]
+7 assert execute unless data block ~10 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~8 container.1 *
+7 assert execute unless data block ~10 ~1 ~8 Items[0]
+7 assert execute if items block ~12 ~0 ~8 container.0 minecraft:cut_sandstone[count=4]
+7 assert execute unless data block ~12 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~8 container.1 *
+7 assert execute unless data block ~12 ~1 ~8 Items[0]
+7 assert execute if items block ~14 ~0 ~8 container.0 minecraft:cut_sandstone_slab[count=6]
+7 assert execute unless data block ~14 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~8 container.1 *
+7 assert execute unless data block ~14 ~1 ~8 Items[0]
+7 assert execute if items block ~0 ~0 ~10 container.0 minecraft:dark_prismarine[count=1]
+7 assert execute unless data block ~0 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~10 container.1 *
+7 assert execute unless data block ~0 ~1 ~10 Items[0]
+7 assert execute if items block ~2 ~0 ~10 container.0 minecraft:dark_prismarine_slab[count=6]
+7 assert execute unless data block ~2 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~10 container.1 *
+7 assert execute unless data block ~2 ~1 ~10 Items[0]
+7 assert execute if items block ~4 ~0 ~10 container.0 minecraft:dark_prismarine_stairs[count=4]
+7 assert execute unless data block ~4 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~10 container.1 *
+7 assert execute unless data block ~4 ~1 ~10 Items[0]
+7 assert execute if items block ~6 ~0 ~10 container.0 minecraft:deepslate_brick_slab[count=6]
+7 assert execute unless data block ~6 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~10 container.1 *
+7 assert execute unless data block ~6 ~1 ~10 Items[0]
+7 assert execute if items block ~8 ~0 ~10 container.0 minecraft:deepslate_brick_stairs[count=4]
+7 assert execute unless data block ~8 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~10 container.1 *
+7 assert execute unless data block ~8 ~1 ~10 Items[0]
+7 assert execute if items block ~10 ~0 ~10 container.0 minecraft:deepslate_brick_wall[count=6]
+7 assert execute unless data block ~10 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~10 container.1 *
+7 assert execute unless data block ~10 ~1 ~10 Items[0]

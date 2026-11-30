@@ -1,0 +1,26 @@
+# An ominous bottle gives Bad Omen at its amplifier for 120000 ticks with hidden particles, a weaker second bottle hides under it, and away from any village Bad Omen just stays; Raid Omen with no recorded raid position runs out without starting a raid.
+size 8
+ticks 96
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 scoreboard objectives add eo_raid minecraft.custom:minecraft.raid_trigger
+0 scoreboard objectives add eo_v dummy
+0 player bo join 3.5 1 3.5
+1 gamemode survival bo
+1 give bo minecraft:ominous_bottle[minecraft:ominous_bottle_amplifier=2]
+1 give bo minecraft:ominous_bottle[minecraft:ominous_bottle_amplifier=1]
+2 player bo useitem
+35 assert execute if data entity bo active_effects[{id:"minecraft:bad_omen",amplifier:2b,show_particles:0b,show_icon:1b}]
+35 assert execute unless data entity bo Inventory[{Slot:0b}]
+35 execute store result score #d eo_v run data get entity bo active_effects[{id:"minecraft:bad_omen"}].duration
+35 assert execute if score #d eo_v matches 119990..120000
+36 player bo select 1
+37 player bo useitem
+70 assert execute if data entity bo active_effects[{id:"minecraft:bad_omen",amplifier:2b}].hidden_effect{amplifier:1b}
+70 effect give bo minecraft:raid_omen 1 0
+71 assert execute if data entity bo active_effects[{id:"minecraft:raid_omen",duration:19}]
+89 assert execute if data entity bo active_effects[{id:"minecraft:raid_omen",duration:1}]
+90 assert execute unless data entity bo active_effects[{id:"minecraft:raid_omen"}]
+90 assert execute if data entity bo active_effects[{id:"minecraft:bad_omen",amplifier:2b}]
+90 assert execute unless score bo eo_raid matches 1..
+96 scoreboard objectives remove eo_raid
+96 scoreboard objectives remove eo_v

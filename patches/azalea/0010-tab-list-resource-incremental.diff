@@ -1,0 +1,37 @@
+# Why: every player-info packet a bot received copied that bot's whole tab list into the TabListResource
+# (`*tab_list_resource = tab_list.clone().into()`). On a server with N players, a join (and each latency update)
+# sends one such packet to each of the N bots, so it cost N copies of an N-entry map on the ECS thread: n-squared
+# work (at 2,100 bots over three servers of 700, cloning PlayerInfo maps was the process's third-hottest function
+# in perf, 2.2 % of all samples, all of it inside the ECS lock). The resource now takes the changed entries only, as the remove path already did; with every bot on
+# one server it still holds that server's tab list.
+# Test: crates/azaleajs-js/tests/simulation.rs (an added player and its latency update reach the resource).
+# Applied by scripts/sync-azalea.sh with `git apply` from the repo root.
+diff --git a/vendor/azalea/azalea-client/src/plugins/packet/game/mod.rs b/vendor/azalea/azalea-client/src/plugins/packet/game/mod.rs
+index a8754c3d..8577b749 100644
+--- a/vendor/azalea/azalea-client/src/plugins/packet/game/mod.rs
++++ b/vendor/azalea/azalea-client/src/plugins/packet/game/mod.rs
+@@ -479,6 +479,7 @@ impl GamePacketHandler<'_> {
+                             display_name: updated_info.display_name.clone(),
+                         };
+                         tab_list.insert(updated_info.profile.uuid, info.clone());
++                        tab_list_resource.insert(updated_info.profile.uuid, info.clone());
+                         add_player_events.write(AddPlayerEvent {
+                             entity: self.player,
+                             info,
+@@ -495,6 +496,7 @@ impl GamePacketHandler<'_> {
+                         if p.actions.update_display_name {
+                             info.display_name.clone_from(&updated_info.display_name);
+                         }
++                        tab_list_resource.insert(updated_info.profile.uuid, info.clone());
+                         update_player_events.write(UpdatePlayerEvent {
+                             entity: self.player,
+                             info: info.clone(),
+@@ -504,8 +506,6 @@ impl GamePacketHandler<'_> {
+                         debug!("Ignoring PlayerInfoUpdate for unknown player {uuid}");
+                     }
+                 }
+-
+-                *tab_list_resource = tab_list.clone().into();
+             },
+         );
+     }

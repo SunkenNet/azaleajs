@@ -1,0 +1,27 @@
+# Plates by what presses them: an item presses wood and both weighted plates but not stone; a pig presses stone; each wooden or stone plate is checked again 20 ticks after it was pressed.
+size 8
+ticks 50
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:stone_pressure_plate
+0 setblock ~3 ~1 ~1 minecraft:oak_pressure_plate
+0 setblock ~5 ~1 ~1 minecraft:light_weighted_pressure_plate
+0 setblock ~1 ~1 ~4 minecraft:heavy_weighted_pressure_plate
+0 setblock ~5 ~1 ~4 minecraft:stone_pressure_plate
+2 summon minecraft:item ~1.5 ~1.05 ~1.5 {Item:{id:"minecraft:dirt",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+2 summon minecraft:item ~3.5 ~1.05 ~1.5 {Item:{id:"minecraft:dirt",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+2 summon minecraft:item ~5.5 ~1.05 ~1.5 {Item:{id:"minecraft:dirt",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+2 summon minecraft:item ~1.5 ~1.05 ~4.5 {Item:{id:"minecraft:dirt",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+2 summon minecraft:pig ~5.5 ~1.05 ~4.5 {NoAI:1b}
+5 assert execute if block ~1 ~1 ~1 minecraft:stone_pressure_plate[powered=false]
+5 assert execute if block ~3 ~1 ~1 minecraft:oak_pressure_plate[powered=true]
+5 assert execute if block ~5 ~1 ~1 minecraft:light_weighted_pressure_plate[power=1]
+5 assert execute if block ~1 ~1 ~4 minecraft:heavy_weighted_pressure_plate[power=1]
+5 assert execute if block ~5 ~1 ~4 minecraft:stone_pressure_plate[powered=true]
+5 dump
+6 kill @e[type=minecraft:item]
+6 tp @e[type=minecraft:pig] ~6.5 ~1 ~6.5
+20 assert execute if block ~3 ~1 ~1 minecraft:oak_pressure_plate[powered=true]
+20 assert execute if block ~5 ~1 ~1 minecraft:light_weighted_pressure_plate[power=0]
+20 assert execute if block ~1 ~1 ~4 minecraft:heavy_weighted_pressure_plate[power=0]
+30 assert execute if block ~3 ~1 ~1 minecraft:oak_pressure_plate[powered=false]
+30 assert execute if block ~5 ~1 ~4 minecraft:stone_pressure_plate[powered=false]

@@ -1,0 +1,13 @@
+# A fox takes an item at its feet into its mouth, swaps it for food when food turns up, and spits the old one out with a 40 tick delay.
+size 8
+ticks 160
+dump-every 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:fox ~2.5 ~1 ~2.5 {CanPickUpLoot:1b}
+0 time set 6000
+0 summon minecraft:item ~2.5 ~1 ~2.5 {Item:{id:"minecraft:emerald",count:1}}
+100 assert execute if items entity @e[type=fox,limit=1] weapon.mainhand minecraft:emerald
+100 assert execute unless entity @e[type=item]
+101 execute at @e[type=fox,limit=1] run summon minecraft:item ~ ~ ~ {Item:{id:"minecraft:cooked_chicken",count:1}}
+104 assert execute if items entity @e[type=fox,limit=1] weapon.mainhand minecraft:cooked_chicken
+104 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:emerald"}},nbt=!{PickupDelay:0s}]

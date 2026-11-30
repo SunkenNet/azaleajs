@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:sequence",
+  "functions": [
+    {
+      "type": "minecraft:set_count",
+      "count": 1,
+      "add": true
+    },
+    {
+      "type": "minecraft:set_count",
+      "count": 1,
+      "add": true
+    }
+  ]
+}

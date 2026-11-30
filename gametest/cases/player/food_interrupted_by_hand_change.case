@@ -1,0 +1,30 @@
+# Eating restarts from zero when the main hand changes (select, swap), but selecting a hotbar slot does not stop eating from the off hand.
+size 8
+ticks 140
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 give gt minecraft:bread 4
+1 give gt minecraft:stick
+2 effect give gt minecraft:hunger 5 255 true
+32 effect clear gt minecraft:hunger
+33 assert execute if data entity gt {foodLevel:16}
+# Started at 33, would finish at 65: selecting the stick at 43 cancels it.
+33 player gt useitem
+43 player gt select 1
+44 player gt select 0
+66 assert execute if data entity gt Inventory[{Slot:0b,count:4}]
+66 assert execute if data entity gt {foodLevel:16}
+# Started at 67, would finish at 99: swapping hands cancels it.
+67 player gt useitem
+77 player gt swap
+78 player gt swap
+100 assert execute if data entity gt Inventory[{Slot:0b,count:4}]
+100 assert execute if data entity gt {foodLevel:16}
+# From the off hand, started at 102: the hotbar change at 110 leaves it running, done at 134.
+101 player gt swap
+102 player gt useitem off
+110 player gt select 1
+133 assert execute if data entity gt equipment.offhand{count:4}
+134 assert execute if data entity gt equipment.offhand{count:3}
+134 assert execute if data entity gt {foodLevel:20,foodSaturationLevel:6.0f}

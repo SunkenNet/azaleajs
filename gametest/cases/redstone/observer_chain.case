@@ -1,0 +1,20 @@
+# Observers in a line each fire 2 ticks after the one they watch turns on, passing a pulse along at 2 ticks per observer; the pulses the line fires on its own when set by a command die out first.
+size 8
+ticks 36
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~2 minecraft:stone
+0 fill ~2 ~1 ~1 ~5 ~1 ~1 minecraft:observer[facing=west]
+0 setblock ~6 ~1 ~1 minecraft:redstone_lamp
+2 assert execute if block ~5 ~1 ~1 minecraft:observer[powered=true]
+18 assert execute if block ~6 ~1 ~1 minecraft:redstone_lamp[lit=false]
+20 setblock ~1 ~1 ~1 minecraft:stone
+22 assert execute if block ~2 ~1 ~1 minecraft:observer[powered=true]
+22 assert execute if block ~3 ~1 ~1 minecraft:observer[powered=false]
+24 assert execute if block ~3 ~1 ~1 minecraft:observer[powered=true]
+24 assert execute if block ~2 ~1 ~1 minecraft:observer[powered=false]
+26 assert execute if block ~4 ~1 ~1 minecraft:observer[powered=true]
+28 assert execute if block ~5 ~1 ~1 minecraft:observer[powered=true]
+28 assert execute if block ~6 ~1 ~1 minecraft:redstone_lamp[lit=true]
+30 assert execute if block ~5 ~1 ~1 minecraft:observer[powered=false]
+30 assert execute if block ~4 ~1 ~1 minecraft:observer[powered=false]
+34 assert execute if block ~6 ~1 ~1 minecraft:redstone_lamp[lit=false]

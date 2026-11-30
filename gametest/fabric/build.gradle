@@ -1,0 +1,79 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+loom {
+	runs {
+		// Plain DedicatedServer, not GameTestServer: the mod starts Mojang's GameTestRunner from SERVER_STARTED, so the
+		// oracle runs the server class, server.properties, world preset and feature flags any other server runs. See README.md.
+		gametest {
+			server()
+			name = 'GameTest'
+			runDir = 'run'
+			vmArgs '-Xmx6G'
+			ideConfigGenerated false
+		}
+	}
+}
+
+// The runner itself is shared with the Paper plugin (../paper): only the mod's entry point, its Platform and its
+// mixins are here.
+sourceSets {
+	main {
+		java.srcDir '../common/src/main/java'
+		resources.srcDir '../common/src/main/resources'
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+	// Only these two modules, not all of Fabric API: every mixin loaded is one more way the oracle stops being vanilla.
+	implementation fabricApi.module('fabric-gametest-api-v1', project.fabric_api_version)
+	implementation fabricApi.module('fabric-lifecycle-events-v1', project.fabric_api_version)
+
+	// Nested in the jar (jar-in-jar): a Fabric server needs nothing but the loader and the jar (scripts/gametest.sh jar),
+	// and runs the modules gametest.sh's runs do, these two and what they need, not all of Fabric API.
+	['fabric-gametest-api-v1', 'fabric-lifecycle-events-v1', 'fabric-registry-sync-v0', 'fabric-resource-loader-v1',
+			'fabric-networking-api-v1', 'fabric-api-base'].each {
+		include fabricApi.module(it, project.fabric_api_version)
+	}
+}
+
+processResources {
+	def version = project.version
+	inputs.property 'version', version
+	filesMatching('fabric.mod.json') {
+		expand 'version': version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+// scripts/gametest.sh starts one vanilla server per shard, each in its own run dir, from one Gradle build: with
+// -PgametestCommand=<file>, runGametest writes the command it would start there, one NUL-terminated argument each, and
+// starts nothing. N run tasks would be N Gradle builds of one project at once.
+if (project.hasProperty('gametestCommand')) {
+	tasks.named('runGametest') {
+		def out = file(project.property('gametestCommand'))
+		doFirst {
+			// What AbstractRunTask.exec() adds before it starts the JVM: the classpath, in the arg file allJvmArgs names.
+			def classpath = useArgFile.get() ? [] : ['-cp', internalClasspath.asPath]
+			if (useArgFile.get()) {
+				writeArgFile()
+			}
+			def command = [javaLauncher.get().executablePath.asFile.absolutePath] + allJvmArgs + classpath +
+					[mainClass.get()] + args + argumentProviders.collectMany { it.asArguments() }
+			out.text = command.collect { it + '\0' }.join('')
+			throw new StopExecutionException()
+		}
+	}
+}

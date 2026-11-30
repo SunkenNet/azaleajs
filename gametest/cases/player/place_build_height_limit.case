@@ -1,0 +1,13 @@
+# Placing on top of a block at the top build layer (y 319) fails with the height-limit overlay and keeps the item; the block itself could be placed
+size 8
+ticks 6
+0 setblock ~2 ~313 ~2 minecraft:stone
+0 player gt join 3.5 313 2.5
+1 gamemode survival gt
+1 give gt minecraft:stone 4
+3 player gt use 2 313 2 up
+3 assert execute if block ~2 ~314 ~2 minecraft:stone
+3 player gt use 2 314 2 up
+3 assert execute if items entity gt weapon.mainhand minecraft:stone[count=3]
+6 setblock ~2 ~314 ~2 minecraft:air
+6 setblock ~2 ~313 ~2 minecraft:air

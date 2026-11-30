@@ -1,0 +1,13 @@
+# Drying a sponge over an empty bucket fills it with water, only while the fuel slot holds an empty bucket, and a hopper below may take it.
+size 8
+ticks 26
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:furnace[lit=true]{lit_time_remaining:500,lit_total_time:500,cooking_time_spent:198,cooking_total_time:200,Items:[{Slot:0b,id:"minecraft:wet_sponge",count:2},{Slot:1b,id:"minecraft:bucket",count:1}]}
+2 assert execute if data block ~3 ~1 ~3 Items[{Slot:1b,id:"minecraft:water_bucket",count:1}]
+2 assert execute if data block ~3 ~1 ~3 Items[{Slot:2b,id:"minecraft:sponge",count:1}]
+2 data merge block ~3 ~1 ~3 {cooking_time_spent:198}
+4 assert execute if data block ~3 ~1 ~3 Items[{Slot:2b,id:"minecraft:sponge",count:2}]
+4 assert execute if data block ~3 ~1 ~3 Items[{Slot:1b,id:"minecraft:water_bucket",count:1}]
+5 setblock ~3 ~ ~3 minecraft:hopper[facing=down]
+24 assert execute if data block ~3 ~ ~3 Items[{id:"minecraft:water_bucket"}]
+24 assert execute if data block ~3 ~ ~3 Items[{id:"minecraft:sponge",count:2}]

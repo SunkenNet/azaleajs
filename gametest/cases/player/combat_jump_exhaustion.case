@@ -1,0 +1,26 @@
+# Leaving the ground upwards is a jump: 0.05 exhaustion walking, 0.2 sprinting, and a jump stat; rising while already airborne is no jump and costs nothing.
+size 8
+ticks 6
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 scoreboard objectives add cmb_jx dummy
+0 scoreboard objectives add cmb_jx_st minecraft.custom:minecraft.jump
+0 player walk join 2.5 1 2.5
+0 player sprint join 5.5 1 2.5
+0 player float join 2.5 3 5.5
+0 gamemode survival @a[distance=..16]
+2 player walk move 2.5 1 2.5
+2 player sprint act start_sprinting
+2 player sprint move 5.5 1 2.5
+3 player walk air 2.5 1.42 2.5
+3 player sprint air 5.5 1.42 2.5
+3 player float air 2.5 3.42 5.5
+4 execute store result score #w cmb_jx run data get entity walk foodExhaustionLevel 100000
+4 assert execute if score #w cmb_jx matches 4999..5001
+4 execute store result score #s cmb_jx run data get entity sprint foodExhaustionLevel 100000
+4 assert execute if score #s cmb_jx matches 19999..20001
+4 assert execute if data entity float {foodExhaustionLevel:0.0f}
+4 assert execute if score walk cmb_jx_st matches 1
+4 assert execute if score sprint cmb_jx_st matches 1
+4 assert execute unless score float cmb_jx_st matches 1..
+6 scoreboard objectives remove cmb_jx
+6 scoreboard objectives remove cmb_jx_st

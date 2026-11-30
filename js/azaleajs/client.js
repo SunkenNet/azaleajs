@@ -1,0 +1,1469 @@
+// azalea's `Client`, in JavaScript.
+//
+//   import { Client, RadiusGoal } from 'azaleajs:client';
+//   const client = Client.join({ username: 'Steve', address: 'localhost:25565' });
+//   client.on('spawn', async () => {
+//     client.chat('hi');
+//     await client.goto(new RadiusGoal(client.position().offset(10, 0, 0), 1));
+//   });
+//
+// Every bot is an azalea client in the engine (protocol, physics, the path finder, mining); this object is its handle,
+// with azalea's method names in camelCase: `position()`, `direction()`, `health()`, `hunger()`, `inventory()`,
+// `walk()`, `sprint()`, `jump()`, `lookAt()`, `mine()`, `attack()`, `blockInteract()`, `startUseItem()`, `goto()`...
+// Angles are azalea's `LookDirection`: degrees, yRot 0 = south (+z) growing clockwise (90 = west), xRot positive
+// looking down. Events are azalea's `Event` names (`login`, `spawn`, `chat`, `tick`, `addPlayer`, `removePlayer`,
+// `updatePlayer`, `death`, `disconnect`, `receiveChunk`) and, for packets azalea has no event for, the clientbound
+// packet's name (`setHealth`, `addEntity`, `removeEntities`, `blockUpdate`, `openScreen`, `containerSetSlot`, ...).
+// Reads are of the world as of the last game tick (published by the engine each tick) and cached until the next one.
+
+import { EventEmitter } from 'azaleajs:events';
+import { Vec3 } from 'azaleajs:vec3';
+import { op, opAsync, registerBot, unregisterBot, native } from 'azaleajs:runtime';
+import { registry } from 'azaleajs:registry';
+import { BlockState } from 'azaleajs:block';
+import { ItemStack } from 'azaleajs:item';
+import { FormattedText, textOf } from 'azaleajs:text';
+
+export { Vec3, BlockState, ItemStack, FormattedText, textOf, registry };
+
+// How far from the bot `entities()` reaches by default.
+const ENTITY_RANGE = 128;
+// What a survival player can reach (azalea's default block interaction range).
+export const REACH = 4.5;
+// Vanilla's chat spam guard (ServerGamePacketListenerImpl.detectRateSpam): +20 a line or command, -1 a server tick,
+// kicked above 200. The client keeps a margin under it.
+const SPAM_COST = 20;
+const SPAM_BUDGET = 180;
+const OUTBOX_LIMIT = 32;
+
+function vec(point) {
+  if (point instanceof Vec3) {
+    return point;
+  }
+  if (point && point.position) {
+    return vec(point.position);
+  }
+  return new Vec3(point.x, point.y, point.z);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Goals: azalea's path finder goals. `client.goto(goal)` walks until the goal is reached.
+
+export class Goal {
+  toJson() {
+    throw new Error('a goal must describe itself with toJson()');
+  }
+}
+
+// Stand on this block position.
+export class BlockPosGoal extends Goal {
+  constructor(position) {
+    super();
+    this.position = vec(position).floored();
+  }
+
+  toJson() {
+    return { type: 'block', x: this.position.x, y: this.position.y, z: this.position.z };
+  }
+}
+
+// Get within `radius` blocks of a point.
+export class RadiusGoal extends Goal {
+  constructor(position, radius = 1) {
+    super();
+    this.position = vec(position);
+    this.radius = radius;
+  }
+
+  toJson() {
+    return { type: 'near', x: this.position.x, y: this.position.y, z: this.position.z, range: this.radius };
+  }
+}
+
+// Stand on this column, at any height.
+export class XZGoal extends Goal {
+  constructor(x, z) {
+    super();
+    this.x = Math.floor(x);
+    this.z = Math.floor(z);
+  }
+
+  toJson() {
+    return { type: 'xz', x: this.x, z: this.z };
+  }
+}
+
+// Get within `radius` blocks of a column, at any height.
+export class XZRadiusGoal extends Goal {
+  constructor(x, z, radius = 1) {
+    super();
+    this.x = x;
+    this.z = z;
+    this.radius = radius;
+  }
+
+  toJson() {
+    return { type: 'nearXZ', x: this.x, z: this.z, range: this.radius };
+  }
+}
+
+// Stand at this height.
+export class YGoal extends Goal {
+  constructor(y) {
+    super();
+    this.y = Math.floor(y);
+  }
+
+  toJson() {
+    return { type: 'y', y: this.y };
+  }
+}
+
+// Anywhere the other goal is not reached (walking away from something).
+export class InverseGoal extends Goal {
+  constructor(goal) {
+    super();
+    this.goal = goal;
+  }
+
+  toJson() {
+    return { type: 'invert', goal: this.goal.toJson() };
+  }
+}
+
+// Any of the goals.
+export class OrGoal extends Goal {
+  constructor(goals) {
+    super();
+    this.goals = goals;
+  }
+
+  toJson() {
+    return { type: 'any', goals: this.goals.map((goal) => goal.toJson()) };
+  }
+}
+
+// All of the goals at once.
+export class AndGoal extends Goal {
+  constructor(goals) {
+    super();
+    this.goals = goals;
+  }
+
+  toJson() {
+    return { type: 'all', goals: this.goals.map((goal) => goal.toJson()) };
+  }
+}
+
+// azalea's WalkDirection and SprintDirection.
+export const WalkDirection = Object.freeze({
+  None: 'none',
+  Forward: 'forward',
+  Backward: 'backward',
+  Left: 'left',
+  Right: 'right',
+  ForwardLeft: 'forwardLeft',
+  ForwardRight: 'forwardRight',
+  BackwardLeft: 'backwardLeft',
+  BackwardRight: 'backwardRight',
+});
+
+export const SprintDirection = Object.freeze({
+  Forward: 'forward',
+  ForwardLeft: 'forwardLeft',
+  ForwardRight: 'forwardRight',
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Entities
+
+// Another entity as the bot sees it, as of the last game tick.
+export class Entity {
+  constructor(id) {
+    // The entity's network id (azalea's MinecraftEntityId).
+    this.id = id;
+    this.uuid = null;
+    // The registry name (azalea's EntityKind): 'zombie', 'player', 'item'...
+    this.kind = 'unknown';
+    // What it is to a player: 'player', 'hostile', 'animal', 'passive', 'object', ...
+    this.category = 'other';
+    this.username = null;
+    this.customName = null;
+    this.position = new Vec3(0, 0, 0);
+    this.velocity = new Vec3(0, 0, 0);
+    this.yRot = 0;
+    this.xRot = 0;
+    this.onGround = true;
+    this.height = 1.8;
+    this.width = 0.6;
+    this.health = null;
+    // For a dropped item, the stack it carries.
+    this.item = null;
+    // Whether it is another bot of this process.
+    this.isBot = false;
+    // False once it died or the server removed it.
+    this.alive = true;
+  }
+
+  update(json) {
+    this.uuid = json.uuid ?? this.uuid;
+    this.kind = json.kind;
+    this.category = json.category;
+    this.username = json.username ?? null;
+    this.customName = json.customName ?? null;
+    this.position.set(json.position.x, json.position.y, json.position.z);
+    if (json.velocity) {
+      this.velocity.set(json.velocity.x, json.velocity.y, json.velocity.z);
+    }
+    this.yRot = json.yRot ?? 0;
+    this.xRot = json.xRot ?? 0;
+    this.onGround = json.onGround ?? true;
+    this.height = json.height;
+    this.width = json.width;
+    this.health = json.health ?? null;
+    this.isBot = json.isBot ?? false;
+    this.item = json.item ? ItemStack.fromJson(json.item) : null;
+    this.alive = !json.dead;
+  }
+
+  // The point a player aims at to hit it (its eyes, roughly).
+  aimPoint() {
+    return this.position.offset(0, this.height * 0.8, 0);
+  }
+}
+
+// The entities of each world this runtime's bots are in, refreshed when the engine publishes a new tick. Bots in the
+// same world share one list (a list per bot, parsed per bot, was most of a crowded run's work).
+const worlds = new Map();
+
+function worldEntities(client) {
+  const tick = native.snapshotTick();
+  const known = client._worldName ? worlds.get(client._worldName) : undefined;
+  if (known && known.tick === tick) {
+    return known;
+  }
+  let answer;
+  try {
+    answer = client._op('worldEntities');
+  } catch {
+    return known ?? null;
+  }
+  if (!answer.world) {
+    return known ?? null;
+  }
+  client._worldName = answer.world;
+  let world = worlds.get(answer.world);
+  if (!world) {
+    world = { tick: -1, entities: new Map() };
+    worlds.set(answer.world, world);
+  }
+  if (world.tick === answer.tick) {
+    return world;
+  }
+  world.tick = answer.tick;
+  const seen = new Set();
+  for (const json of answer.entities) {
+    seen.add(json.id);
+    let entity = world.entities.get(json.id);
+    if (!entity) {
+      entity = new Entity(json.id);
+      world.entities.set(json.id, entity);
+    }
+    entity.update(json);
+  }
+  for (const [id, entity] of world.entities) {
+    if (!seen.has(id)) {
+      entity.alive = false;
+      world.entities.delete(id);
+    }
+  }
+  return world;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Menus: the player's inventory and the containers the server opens (azalea's Menu).
+
+export class Menu {
+  constructor(json, isInventory) {
+    // The container id: 0 for the player's own inventory.
+    this.id = isInventory ? 0 : json.id;
+    // azalea's MenuKind: 'inventory', 'generic_9x3', 'crafting'...
+    this.kind = isInventory ? 'inventory' : (json.type ?? 'unknown');
+    this.title = isInventory ? 'Inventory' : (json.title ?? '');
+    this.titleJson = isInventory ? null : (json.titleJson ?? null);
+    this.slots = [];
+    this.cursor = null;
+    // False until a container's contents have arrived (they follow the packet that opens it).
+    this.filled = isInventory;
+    // Where the player's own 36 slots start (the container's slots come before them), and the hotbar's 9.
+    this.playerStart = isInventory ? 9 : 0;
+    this.playerEnd = isInventory ? 45 : 0;
+    this.hotbarStart = isInventory ? 36 : 0;
+    this.fill(json);
+  }
+
+  fill(json) {
+    if (!json) {
+      return;
+    }
+    const size = json.size ?? this.slots.length;
+    const slots = new Array(size).fill(null);
+    for (const itemJson of json.slots || []) {
+      if (itemJson.slot < size) {
+        slots[itemJson.slot] = ItemStack.fromJson(itemJson);
+      }
+    }
+    this.slots = slots;
+    this.cursor = json.cursor ? ItemStack.fromJson(json.cursor) : null;
+    if (this.id !== 0) {
+      this.playerStart = json.inventoryStart ?? Math.max(0, size - 36);
+      this.playerEnd = size;
+      this.hotbarStart = size - 9;
+    }
+  }
+
+  // The stacks in the player's part of the menu (main inventory and hotbar).
+  playerItems() {
+    const out = [];
+    for (let slot = this.playerStart; slot < this.playerEnd; slot++) {
+      if (this.slots[slot]) {
+        out.push(this.slots[slot]);
+      }
+    }
+    return out;
+  }
+
+  // The stacks in the container's own slots (before the player's).
+  containerItems() {
+    const out = [];
+    for (let slot = 0; slot < this.playerStart; slot++) {
+      if (this.slots[slot]) {
+        out.push(this.slots[slot]);
+      }
+    }
+    return out;
+  }
+
+  // The first stack of this kind in the player's part, or null.
+  find(kind) {
+    for (const item of this.playerItems()) {
+      if (item.kind === kind) {
+        return item;
+      }
+    }
+    return null;
+  }
+
+  count(kind) {
+    let total = 0;
+    for (const item of this.playerItems()) {
+      if (item.kind === kind) {
+        total += item.count;
+      }
+    }
+    return total;
+  }
+
+  firstEmptySlot() {
+    for (let slot = this.hotbarStart; slot < this.playerEnd; slot++) {
+      if (!this.slots[slot]) {
+        return slot;
+      }
+    }
+    for (let slot = this.playerStart; slot < this.hotbarStart; slot++) {
+      if (!this.slots[slot]) {
+        return slot;
+      }
+    }
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The world: block reads (azalea's `client.world().get_block_state(pos)`), searches and a raycast.
+
+export class World {
+  constructor(client) {
+    this.client = client;
+    this._cache = new Map();
+    this._cacheTick = -1;
+  }
+
+  // The block state at a position, or null where no chunk is loaded. Reads are kept until the next tick or a block
+  // update there, so scripts that look at the same blocks again (senses, cover searches) don't ask each time.
+  getBlockState(point) {
+    const position = vec(point);
+    const key = Math.floor(position.x) + ',' + Math.floor(position.y) + ',' + Math.floor(position.z);
+    const tick = this.client._ticks;
+    if (this._cacheTick !== tick) {
+      this._cacheTick = tick;
+      this._cache = new Map();
+    }
+    if (this._cache.has(key)) {
+      const cached = this._cache.get(key);
+      return cached ? BlockState.fromJson(cached) : null;
+    }
+    let json;
+    try {
+      json = this.client._op('blockAt', { x: position.x, y: position.y, z: position.z });
+    } catch {
+      return null;
+    }
+    this._cache.set(key, json);
+    return json ? BlockState.fromJson(json) : null;
+  }
+
+  _forget(position) {
+    this._cache.delete(Math.floor(position.x) + ',' + Math.floor(position.y) + ',' + Math.floor(position.z));
+  }
+
+  // The nearest blocks of these kinds (registry names) within `maxDistance` of `origin` (the bot by default), nearest
+  // first; azalea's `find_blocks`.
+  findBlocks(kinds, { maxDistance = 16, count = 1, origin = null } = {}) {
+    const names = (Array.isArray(kinds) ? kinds : [kinds]).map((name) => String(name).replace(/^minecraft:/, ''));
+    if (names.length === 0) {
+      return [];
+    }
+    const from = origin ? vec(origin) : null;
+    const found = this.client._op('findBlocks', {
+      names,
+      maxDistance,
+      count,
+      point: from ? { x: from.x, y: from.y, z: from.z } : undefined,
+    });
+    return found.map((position) => new Vec3(position.x, position.y, position.z));
+  }
+
+  // The nearest block of these kinds, as a BlockState, or null.
+  findBlock(kinds, options = {}) {
+    const [position] = this.findBlocks(kinds, { ...options, count: 1 });
+    return position ? this.getBlockState(position) : null;
+  }
+
+  // The first block a straight line from `from` to `to` hits: the block, with `face` and `hit` (the point), or null.
+  raycast(from, to) {
+    const start = vec(from);
+    const end = vec(to);
+    const hit = this.client._op('raycast', { x: start.x, y: start.y, z: start.z, tx: end.x, ty: end.y, tz: end.z });
+    if (!hit) {
+      return null;
+    }
+    const block = BlockState.fromJson(hit);
+    block.face = hit.face;
+    block.hit = new Vec3(hit.intersect.x, hit.intersect.y, hit.intersect.z);
+    return block;
+  }
+
+  // Whether nothing solid lies between each pair of points ([from, to] pairs), in one call.
+  lineOfSight(pairs) {
+    return this.client._op('lineOfSight', {
+      pairs: pairs.map(([from, to]) => [from.x, from.y, from.z, to.x, to.y, to.z]),
+    });
+  }
+
+  // The chunk columns the bot has loaded, as [x, z] chunk coordinates.
+  loadedChunks() {
+    return this.client._op('loadedColumns');
+  }
+
+  // One chunk column's blocks (palette and indices per section).
+  chunk(chunkX, chunkZ) {
+    return this.client._op('column', { x: chunkX, z: chunkZ });
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The client
+
+export class Client extends EventEmitter {
+  // Joins a server (azalea's `Client::join`): returns the client at once; `spawn` fires when it is in the world,
+  // `disconnect` and `ended` when it could not join or left.
+  //   address: 'host:port' (or host and port); handshakeSecret (hex or base64) to sign the v1 bot handshake and
+  //   handshakeHost (the host sent in the handshake); `auth` for a Microsoft account. What it leaves out is the
+  //   command line's.
+  static join(options) {
+    if (!options || !options.username) {
+      throw new Error('Client.join needs a username');
+    }
+    return new Client(options);
+  }
+
+  constructor(options) {
+    super();
+    this._username = options.username;
+    this._id = native.spawn(JSON.stringify(spawnOptions(options)));
+    this._ticks = 0;
+    this._stateTick = -1;
+    this._state = null;
+    this._entities = new Map();
+    this._entitiesTick = -1;
+    this._inventory = null;
+    this._inventoryDirty = true;
+    this._container = null;
+    this._tabList = new Map();
+    this._suggestions = new Map();
+    this._acks = new Map();
+    this._spam = 0;
+    this._spamTime = null;
+    this._outbox = [];
+    this._outboxDropped = 0;
+    this._started = false;
+    this._spawned = false;
+    this._ended = false;
+    this._world = new World(this);
+    // The latest of what the server said about these (the packets azalea has no component for).
+    this.time = { gameTime: 0, dayTime: 0 };
+    this.commands = null;
+    this.bossBars = new Map();
+    this.teams = new Map();
+    this.raining = false;
+    registerBot(this._id, {
+      onStarted: () => {
+        this._started = true;
+        this.emit('init');
+      },
+      onEvent: (name, data) => this._onEvent(name, data),
+      onTick: (count) => this._onTick(count),
+      onEnded: (reason) => this._onEnded(reason),
+    });
+  }
+
+  _op(name, args) {
+    return op(this._id, name, args);
+  }
+
+  _opAsync(name, args) {
+    return opAsync(this._id, name, args);
+  }
+
+  // The bot's own state as of the last tick (read at most once per tick).
+  _self() {
+    if (!this._started) {
+      return null;
+    }
+    if (this._stateTick !== this._ticks) {
+      this._stateTick = this._ticks;
+      try {
+        this._state = this._op('state') ?? this._state;
+      } catch {
+        // gone; keep the last state
+      }
+    }
+    return this._state;
+  }
+
+  // --- who and where -----------------------------------------------------------------------------------------------
+
+  username() {
+    return this._username;
+  }
+
+  // The bot's network entity id (azalea's MinecraftEntityId), or null before it joined.
+  entityId() {
+    return this._self()?.entityId ?? null;
+  }
+
+  position() {
+    const state = this._self();
+    return state ? new Vec3(state.position.x, state.position.y, state.position.z) : new Vec3(0, 0, 0);
+  }
+
+  eyePosition() {
+    const state = this._self();
+    return this.position().offset(0, state?.eyeHeight ?? 1.62, 0);
+  }
+
+  // azalea's LookDirection, in degrees. Right after a turn it is the direction asked for: the engine's snapshot shows it
+  // from the end of the next tick.
+  direction() {
+    if (this._turned && this._ticks <= this._turned.until) {
+      return { yRot: this._turned.yRot, xRot: this._turned.xRot };
+    }
+    const state = this._self();
+    return { yRot: state?.yRot ?? 0, xRot: state?.xRot ?? 0 };
+  }
+
+  // The unit vector the bot looks along.
+  viewVector() {
+    const { yRot, xRot } = this.direction();
+    const y = (yRot * Math.PI) / 180;
+    const x = (xRot * Math.PI) / 180;
+    return new Vec3(-Math.sin(y) * Math.cos(x), -Math.sin(x), Math.cos(y) * Math.cos(x));
+  }
+
+  // azalea's Physics: velocity, onGround, inWater, inLava, horizontalCollision.
+  physics() {
+    const state = this._self();
+    return {
+      velocity: state ? new Vec3(state.velocity.x, state.velocity.y, state.velocity.z) : new Vec3(0, 0, 0),
+      onGround: state?.onGround ?? true,
+      inWater: state?.isInWater ?? false,
+      inLava: state?.isInLava ?? false,
+      horizontalCollision: state?.horizontalCollision ?? false,
+    };
+  }
+
+  // azalea's EntityDimensions.
+  dimensions() {
+    const state = this._self();
+    return { width: state?.width ?? 0.6, height: state?.height ?? 1.8, eyeHeight: state?.eyeHeight ?? 1.62 };
+  }
+
+  health() {
+    return this._self()?.health ?? 20;
+  }
+
+  // azalea's Hunger: food (0..20) and saturation.
+  hunger() {
+    const state = this._self();
+    return { food: state?.food ?? 20, saturation: state?.saturation ?? 5 };
+  }
+
+  experience() {
+    return this._self()?.experience ?? { level: 0, points: 0, progress: 0 };
+  }
+
+  // Breath left, 0..20.
+  airSupply() {
+    return this._self()?.oxygen ?? 20;
+  }
+
+  gameMode() {
+    return this._self()?.gameMode ?? 'survival';
+  }
+
+  // The world the bot is in ('minecraft:overworld'...).
+  dimension() {
+    return this._self()?.dimension ?? null;
+  }
+
+  isDead() {
+    return this._self()?.dead ?? false;
+  }
+
+  // Whether the client is in the world (spawned and not gone).
+  isAlive() {
+    return this._spawned && !this._ended;
+  }
+
+  // Game ticks since the bot joined (azalea's `ticks_connected`).
+  ticksConnected() {
+    return this._ticks;
+  }
+
+  // Everyone in the tab list: username -> { uuid, gameMode, latency, displayName }.
+  tabList() {
+    return this._tabList;
+  }
+
+  // --- the world and what is in it --------------------------------------------------------------------------------
+
+  world() {
+    return this._world;
+  }
+
+  // Entities within `range` of the bot (not the bot), as of the last tick.
+  entities(range = ENTITY_RANGE) {
+    this._refreshEntities();
+    if (range >= ENTITY_RANGE) {
+      return [...this._entities.values()];
+    }
+    const here = this.position();
+    return [...this._entities.values()].filter((entity) => entity.position.distanceTo(here) <= range);
+  }
+
+  // The entity with this network id, or null.
+  entity(id) {
+    if (this._entitiesTick === this._ticks || !this._started) {
+      return this._entities.get(id) ?? null;
+    }
+    // One entity is looked up alone: event handlers ask who made a sound or swung an arm many times a tick, and a
+    // copy of the whole world for each of them was most of a crowded run's work.
+    const world = this._worldName ? worlds.get(this._worldName) : undefined;
+    if (world && world.tick === native.snapshotTick()) {
+      const entity = world.entities.get(id);
+      if (!entity || id === this.entityId() || entity.position.distanceTo(this.position()) > ENTITY_RANGE) {
+        return null;
+      }
+      return entity;
+    }
+    let json;
+    try {
+      json = this._op('entity', { id });
+    } catch {
+      return null;
+    }
+    if (json === null) {
+      return null;
+    }
+    let entity = world?.entities.get(id);
+    if (!entity) {
+      entity = new Entity(id);
+      world?.entities.set(id, entity);
+    }
+    entity.update(json);
+    return entity;
+  }
+
+  // The closest entity within `maxDistance` that `accepts(entity)` is true for, or null.
+  nearestEntity(accepts = () => true, maxDistance = 32) {
+    const here = this.position();
+    let best = null;
+    let bestDistance = maxDistance;
+    for (const entity of this.entities()) {
+      if (!accepts(entity)) {
+        continue;
+      }
+      const distance = entity.position.distanceTo(here);
+      if (distance <= bestDistance) {
+        best = entity;
+        bestDistance = distance;
+      }
+    }
+    return best;
+  }
+
+  _refreshEntities() {
+    if (this._entitiesTick === this._ticks || !this._started) {
+      return;
+    }
+    this._entitiesTick = this._ticks;
+    const world = worldEntities(this);
+    if (world === null) {
+      return;
+    }
+    const me = this.entityId();
+    const here = this.position();
+    const nearby = new Map();
+    for (const [id, entity] of world.entities) {
+      if (id !== me && entity.position.distanceTo(here) <= ENTITY_RANGE) {
+        nearby.set(id, entity);
+      }
+    }
+    this._entities = nearby;
+  }
+
+  // The block the bot looks at within `range`, or null (azalea's HitResult).
+  blockLookingAt(range = REACH) {
+    const eye = this.eyePosition();
+    return this._world.raycast(eye, eye.plus(this.viewVector().scaled(range)));
+  }
+
+  // The entity the bot looks at within `range` (nothing solid in between), or null.
+  entityLookingAt(range = 3) {
+    const eye = this.eyePosition();
+    const direction = this.viewVector();
+    const block = this.blockLookingAt(range);
+    const blockDistance = block ? block.hit.distanceTo(eye) : Infinity;
+    let best = null;
+    let bestDistance = Infinity;
+    for (const entity of this.entities(range + 4)) {
+      const half = entity.width / 2;
+      const distance = rayBox(eye, direction, entity.position.offset(-half, 0, -half), entity.position.offset(half, entity.height, half));
+      if (distance !== null && distance <= range && distance < blockDistance && distance < bestDistance) {
+        best = entity;
+        bestDistance = distance;
+      }
+    }
+    return best;
+  }
+
+  // Whether the block is in reach from the eyes (as the server measures it) and can be mined at all.
+  canMine(block) {
+    return Boolean(block) && block.diggable && this.eyePosition().distanceTo(block.position.offset(0.5, 0.5, 0.5)) <= REACH;
+  }
+
+  // --- inventory ---------------------------------------------------------------------------------------------------
+
+  // The player's inventory menu (slots 0-45: crafting, armour, main, hotbar 36-44, offhand 45). Read again only after
+  // the server changed a slot.
+  inventory() {
+    if (this._inventoryDirty || this._inventory === null) {
+      this._inventoryDirty = false;
+      let json = null;
+      try {
+        json = this._started ? this._op('inventory') : null;
+      } catch {
+        json = null;
+      }
+      if (this._inventory === null) {
+        this._inventory = new Menu(json ?? { size: 46, slots: [] }, true);
+      } else if (json) {
+        this._inventory.fill(json);
+      }
+    }
+    return this._inventory;
+  }
+
+  // The container the server has open for the bot (a chest, a plugin menu), or null (azalea's `get_open_container`).
+  openedContainer() {
+    return this._container;
+  }
+
+  // The selected hotbar slot, 0-8.
+  selectedHotbarSlot() {
+    return this._self()?.heldSlot ?? 0;
+  }
+
+  // The stack in the selected hotbar slot, or null.
+  heldItem() {
+    const inventory = this.inventory();
+    return inventory.slots[inventory.hotbarStart + this.selectedHotbarSlot()] ?? null;
+  }
+
+  setSelectedHotbarSlot(slot) {
+    this._op('setSelectedHotbarSlot', { slot });
+    this._stateTick = -1;
+  }
+
+  // Puts a stack of this kind in the hand (moving it to the hotbar if needed); resolves once it is there.
+  // The move is a click in the player's inventory: with a container open it goes to the wrong window, so that is
+  // closed first; and a busy server can answer a click with a resync that undoes it (a stale state id just after a
+  // pick-up), so it is tried again, from wherever the stack now is, up to three times.
+  async equip(kind) {
+    if (this.heldItem()?.kind === kind) {
+      return;
+    }
+    if (this._container) {
+      this.closeContainer();
+      await this.waitTicks(1);
+    }
+    for (let attempt = 0; attempt < 3; attempt++) {
+      this._op('equip', { name: kind, destination: 'hand' });
+      for (let tick = 0; tick < 20; tick++) {
+        await this.waitTicks(1);
+        this._inventoryDirty = true;
+        this._stateTick = -1;
+        if (this.heldItem()?.kind === kind) {
+          return;
+        }
+      }
+    }
+    throw new Error('equip: ' + kind + ' did not reach the hand');
+  }
+
+  // Throws `count` items (the whole stack by default) from an inventory slot.
+  async throwItem(slot, count) {
+    this._op('toss', { slot, count });
+    await this.waitTicks(2);
+  }
+
+  // Drops the held stack (`all`) or one of it, as the Q key does.
+  dropHeld(all = false) {
+    this._op('dropHeld', { all });
+  }
+
+  swapHands() {
+    this._op('swapHands');
+  }
+
+  // Creative mode: puts a stack in an inventory slot.
+  setCreativeSlot(slot, kind, count = 1) {
+    this._op('setCreativeSlot', { slot, item: kind ?? 'air', count: kind ? count : 0 });
+  }
+
+  // Clicks a slot of the open container (or the inventory): azalea's ContainerClick with the vanilla button and mode.
+  async containerClick(slot, button = 0, mode = 0) {
+    const menu = this._container ?? this.inventory();
+    if (slot !== -999 && (slot < -1 || slot >= menu.slots.length)) {
+      throw new Error('containerClick: slot ' + slot + ' is outside the menu');
+    }
+    this._op('containerClick', { slot, button, mode, window: menu.id });
+    await this.waitTicks(1);
+    this._inventoryDirty = true;
+    this._refreshContainer();
+  }
+
+  closeContainer() {
+    if (!this._container) {
+      return;
+    }
+    const closing = this._container;
+    this._op('closeContainer');
+    this._container = null;
+    this.emit('containerClose', { id: closing.id, menu: closing });
+  }
+
+  // Right-clicks the block and resolves with the container it opens (azalea's `open_container_at`), or null if the
+  // server opens none within `timeoutMillis`.
+  async openContainerAt(position, timeoutMillis = 5000) {
+    const opened = this.waitForContainer(timeoutMillis);
+    await this.blockInteract(position);
+    return opened;
+  }
+
+  // Resolves with the next container the server opens (or the one open now, once its contents are in), or null in
+  // time.
+  waitForContainer(timeoutMillis = 5000) {
+    if (this._container && this._container.filled) {
+      return Promise.resolve(this._container);
+    }
+    return new Promise((resolve) => {
+      const onOpen = (menu) => {
+        clearTimeout(timer);
+        resolve(menu);
+      };
+      const timer = setTimeout(() => {
+        this.off('containerOpen', onOpen);
+        resolve(null);
+      }, timeoutMillis);
+      this.once('containerOpen', onOpen);
+    });
+  }
+
+  _refreshContainer() {
+    if (!this._container) {
+      return;
+    }
+    try {
+      const json = this._op('container');
+      if (json) {
+        this._container.fill(json);
+      }
+    } catch {
+      // closed meanwhile
+    }
+  }
+
+  // --- talking -------------------------------------------------------------------------------------------------------
+
+  // Sends a chat message; one starting with '/' is sent as a command (as azalea's `chat` does).
+  chat(message) {
+    const text = String(message);
+    for (let start = 0; start < Math.max(1, text.length); start += 256) {
+      this._spamCounted('chat', { text: text.slice(start, start + 256) });
+    }
+  }
+
+  // Runs a command (without the slash).
+  sendCommand(command) {
+    this._spamCounted('sendCommand', { command: String(command) });
+  }
+
+  // Vanilla's chat spam guard, kept on this side so a bot is never kicked "for spamming": each chat line or command
+  // adds 20, each server tick takes 1 off, and the server kicks above 200. Server ticks, not ours: on a server running
+  // at 5 TPS the same pace is four times the spam. The server's game time (sent every second) says how many passed.
+  // What would go over waits here, in order, and goes as the budget comes back.
+  _spamCounted(op, args) {
+    if (this._outbox.length === 0 && this._spam + SPAM_COST <= SPAM_BUDGET) {
+      this._spam += SPAM_COST;
+      this._op(op, args);
+      return;
+    }
+    if (this._outbox.length >= OUTBOX_LIMIT) {
+      this._outbox.shift();
+      this._outboxDropped++;
+    }
+    this._outbox.push([op, args]);
+  }
+
+  _flushOutbox() {
+    while (this._outbox.length > 0 && !this._ended && this._spam + SPAM_COST <= SPAM_BUDGET) {
+      const [op, args] = this._outbox.shift();
+      this._spam += SPAM_COST;
+      try {
+        this._op(op, args);
+      } catch {
+        // the client is gone
+      }
+    }
+  }
+
+  // Chat lines and commands waiting for the spam budget (see `chat()`).
+  pendingChat() {
+    return this._outbox.length;
+  }
+
+  // Asks the server to complete a command line; resolves with the suggestions' text.
+  commandSuggestions(text, timeoutMillis = 5000) {
+    const { id } = this._op('tabComplete', { text });
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this._suggestions.delete(id);
+        reject(new Error('command suggestions timed out'));
+      }, timeoutMillis);
+      this._suggestions.set(id, (matches) => {
+        clearTimeout(timer);
+        resolve(matches);
+      });
+    });
+  }
+
+  // --- moving and looking ------------------------------------------------------------------------------------------
+
+  // azalea's `walk`: keeps walking this way (a WalkDirection) until told otherwise; 'none' stops.
+  walk(direction) {
+    this._op('walk', { direction });
+  }
+
+  // azalea's `sprint`: keeps sprinting this way (a SprintDirection) until `walk('none')`.
+  sprint(direction = SprintDirection.Forward) {
+    this._op('sprint', { direction });
+  }
+
+  // Jumps once (when on the ground).
+  jump() {
+    this._op('jump');
+  }
+
+  setJumping(jumping) {
+    this._op('setJumping', { jumping: Boolean(jumping) });
+  }
+
+  setCrouching(crouching) {
+    this._op('setCrouching', { crouching: Boolean(crouching) });
+  }
+
+  // Stops walking, sprinting, jumping and crouching.
+  stopMoving() {
+    this.walk(WalkDirection.None);
+    this.setJumping(false);
+    this.setCrouching(false);
+  }
+
+  // azalea's `set_direction`: yRot and xRot in degrees.
+  setDirection(yRot, xRot) {
+    const pitch = Math.max(-90, Math.min(90, xRot));
+    this._op('setDirection', { yRot, xRot: pitch });
+    this._turned = { yRot, xRot: pitch, until: this._ticks + 2 };
+    this._stateTick = -1;
+  }
+
+  // Turns to look at a point; resolves on the next tick, when the server has the new direction.
+  lookAt(point) {
+    const target = vec(point);
+    this._op('lookAt', { x: target.x, y: target.y, z: target.z });
+    const eye = this.eyePosition();
+    const dx = target.x - eye.x;
+    const dy = target.y - eye.y;
+    const dz = target.z - eye.z;
+    const yRot = (-Math.atan2(dx, dz) * 180) / Math.PI;
+    const xRot = (-Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * 180) / Math.PI;
+    this._turned = { yRot, xRot, until: this._ticks + 2 };
+    this._stateTick = -1;
+    return this.waitTicks(1);
+  }
+
+  // Walks with azalea's path finder until the goal is reached; resolves { reached, position, stalled? }. A goal the
+  // path finder can't get closer to for 15 s gives up (`stalled`). `allowMining` lets it break blocks on the way.
+  async goto(goal, { allowMining = false } = {}) {
+    const result = await this._opAsync('goto', { goal: goal.toJson(), allowMining });
+    return { ...result, position: new Vec3(result.position.x, result.position.y, result.position.z) };
+  }
+
+  // Starts walking to the goal and returns at once (azalea's `start_goto`); a new goal replaces the old one.
+  startGoto(goal, { allowMining = false } = {}) {
+    this._op('startGoto', { goal: goal.toJson(), allowMining });
+  }
+
+  // Stops after the current step (or at once with `force`).
+  stopPathfinding(force = false) {
+    this._op('stopPathfinding', { force });
+  }
+
+  // What the path finder is doing: { calculating, hasGoal, partial, path: [[x, y, z]...] }.
+  pathfinderState() {
+    return this._op('pathState');
+  }
+
+  // --- mining, building and using things --------------------------------------------------------------------------
+
+  // Mines the block at this position (looking at it first) and resolves once it broke; rejects if mining stopped
+  // first (the bot died, moved out of reach, or started mining something else). azalea's `mine`.
+  async mine(position) {
+    const target = vec(position);
+    await this._opAsync('mine', { x: target.x, y: target.y, z: target.z });
+  }
+
+  // Stops mining (azalea's `left_click_mine(false)`).
+  stopMining(position) {
+    const target = position ? vec(position) : null;
+    this._op('stopMining', target ? { x: target.x, y: target.y, z: target.z } : {});
+  }
+
+  // Right-clicks a block face (azalea's `block_interact`): places the held block against it, or uses the block.
+  // Resolves the sequence number the server acknowledges.
+  async blockInteract(position, face = 'up') {
+    const target = vec(position).floored();
+    await this.lookAt(target.offset(0.5, 0.5, 0.5));
+    const { seq } = this._op('blockInteract', { x: target.x, y: target.y, z: target.z, face });
+    this._trackAck(seq);
+    return seq;
+  }
+
+  // Places the held block against `against`'s face (a face name: 'up', 'north'...); resolves the new block's state,
+  // or null when nothing was placed within 5 s (no block in hand, or the server refused).
+  async placeBlock(against, face = 'up') {
+    const offsets = { down: [0, -1, 0], up: [0, 1, 0], north: [0, 0, -1], south: [0, 0, 1], west: [-1, 0, 0], east: [1, 0, 0] };
+    const [dx, dy, dz] = offsets[face];
+    const destination = vec(against).floored().offset(dx, dy, dz);
+    const placed = new Promise((resolve) => {
+      const onUpdate = (update) => {
+        if (update.position.equals(destination)) {
+          finish(update.state.isAir() ? null : update.state);
+        }
+      };
+      const finish = (state) => {
+        clearTimeout(timer);
+        this.off('blockUpdate', onUpdate);
+        if (state) {
+          native.addStat('places', 1);
+        }
+        resolve(state);
+      };
+      const timer = setTimeout(() => {
+        const now = this._world.getBlockState(destination);
+        finish(now && !now.isAir() && now.shape !== 'empty' ? now : null);
+      }, 5000);
+      this.on('blockUpdate', onUpdate);
+    });
+    // A place attempt counts as the click goes out, whatever the server answers.
+    native.addStat('place_attempts', 1);
+    await this.blockInteract(against, face);
+    return placed;
+  }
+
+  // Right-clicks (azalea's `start_use_item`): the block or entity in front within reach, else the held item (eating,
+  // drawing a bow, a menu item). To use the held item whatever is in front, `useItem()`.
+  startUseItem() {
+    this._op('startUseItem');
+  }
+
+  // Uses the held item itself (eat, drink, draw a bow) whatever is in front: a ServerboundUseItem, the packet vanilla
+  // sends after a block click that did nothing. `startUseItem()` clicks the block or entity in front instead.
+  useItem(hand = 'main') {
+    return this._op('useItem', { hand: hand === 'off' ? 'off' : 'main' }).seq;
+  }
+
+  releaseUseItem() {
+    this._op('releaseUseItem');
+  }
+
+  // Eats or drinks the held item; resolves once it was consumed (the stack shrank or food went up), rejects after 3 s.
+  async consumeHeld() {
+    const before = this.hunger().food;
+    const held = this.heldItem();
+    // Not `startUseItem()`: facing a block within reach, that clicks the block and the bread is never eaten.
+    this.useItem();
+    const started = native.now();
+    while (native.now() - started < 3000) {
+      await this.waitTicks(4);
+      const now = this.heldItem();
+      if (this.hunger().food > before || (held !== null && (!now || now.kind !== held.kind || now.count < held.count))) {
+        return;
+      }
+    }
+    this.releaseUseItem();
+    throw new Error('the item was not consumed');
+  }
+
+  // Attacks the entity (azalea's `attack`); false when it is gone.
+  attack(entity) {
+    return this._op('attack', { id: typeof entity === 'number' ? entity : entity.id });
+  }
+
+  // Right-clicks the entity (azalea's `entity_interact`); false when it is gone.
+  entityInteract(entity) {
+    return this._op('entityInteract', { id: typeof entity === 'number' ? entity : entity.id });
+  }
+
+  swingArm() {
+    this._op('swingArm');
+  }
+
+  // --- life ----------------------------------------------------------------------------------------------------------
+
+  respawn() {
+    this._op('respawn');
+  }
+
+  // Leaves the server (azalea's `disconnect`).
+  disconnect() {
+    if (this._ended) {
+      return;
+    }
+    try {
+      this._op('disconnect');
+    } catch {
+      // already gone
+    }
+    this._onEnded('quit');
+  }
+
+  // Resolves after `ticks` game ticks (or when the client ends).
+  waitTicks(ticks = 1) {
+    const until = this._ticks + Math.max(1, ticks);
+    return new Promise((resolve) => {
+      const check = () => {
+        if (this._ticks >= until || this._ended) {
+          this.off('tick', check);
+          resolve();
+        }
+      };
+      this.on('tick', check);
+    });
+  }
+
+  // A picture of what the bot sees (PNG, base64), drawn on the CPU.
+  screenshot(options = {}) {
+    return this._op('screenshot', options);
+  }
+
+  // --- events ----------------------------------------------------------------------------------------------------
+
+  // `count` game ticks passed (more than one when this runtime fell behind its bots' ticks).
+  _onTick(count = 1) {
+    this._ticks += count;
+    this.emit('tick');
+  }
+
+  _onEnded(reason) {
+    if (this._ended) {
+      return;
+    }
+    this._ended = true;
+    unregisterBot(this._id);
+    this.emit('ended', reason);
+  }
+
+  _trackAck(seq) {
+    this._acks.set(seq, native.now());
+    if (this._acks.size > 16) {
+      this._acks.delete(this._acks.keys().next().value);
+    }
+  }
+
+  // Engine events, re-emitted with their payload turned into this module's types where there is one.
+  _onEvent(name, data) {
+    switch (name) {
+      case 'spawn':
+        this._ticks++;
+        this._stateTick = -1;
+        this._spawned = true;
+        this.emit('spawn');
+        return;
+      case 'chat':
+        this.emit('chat', data);
+        return;
+      case 'setHealth':
+      case 'setExperience':
+      case 'setHeldSlot':
+        this._stateTick = -1;
+        break;
+      case 'addEntity': {
+        if (this.listenerCount('addEntity') === 0) {
+          return;
+        }
+        const entity = this.entity(data.id) ?? Object.assign(new Entity(data.id), { kind: data.kind, category: data.category });
+        entity.position.set(data.position.x, data.position.y, data.position.z);
+        this.emit('addEntity', entity);
+        return;
+      }
+      case 'removeEntities':
+        for (const id of data.ids) {
+          const entity = this._entities.get(id);
+          if (entity) {
+            entity.alive = false;
+            this._entities.delete(id);
+          }
+        }
+        break;
+      case 'blockUpdate': {
+        const position = new Vec3(data.position.x, data.position.y, data.position.z);
+        this._world._forget(position);
+        const state = BlockState.fromId(data.stateId);
+        if (state) {
+          state.position = position;
+        }
+        this.emit('blockUpdate', { position, state });
+        return;
+      }
+      case 'blockChangedAck': {
+        const sentAt = this._acks.get(data.seq);
+        if (sentAt !== undefined) {
+          this._acks.delete(data.seq);
+          native.recordAck(native.now() - sentAt);
+        }
+        break;
+      }
+      case 'openScreen': {
+        const menu = new Menu({ id: data.id, type: data.type, title: data.title, titleJson: data.titleJson, slots: [], size: 0 }, false);
+        this._container = menu;
+        this.emit('openScreen', data);
+        // The contents come in the next packet: announce the container once they are in.
+        setTimeout(() => {
+          if (this._container === menu) {
+            this._refreshContainer();
+            menu.filled = true;
+            this.emit('containerOpen', menu);
+          }
+        }, 60);
+        return;
+      }
+      case 'containerClose': {
+        const menu = this._container;
+        this._container = null;
+        this.emit('containerClose', { id: data.id, menu });
+        return;
+      }
+      case 'containerSetContent':
+      case 'containerSetSlot':
+      case 'setPlayerInventory':
+      case 'setCursorItem':
+        this._inventoryDirty = true;
+        this._refreshContainer();
+        break;
+      case 'addPlayer':
+      case 'updatePlayer':
+        this._tabList.set(data.username, {
+          uuid: data.uuid,
+          gameMode: data.gamemode,
+          latency: data.ping,
+          displayName: data.displayName ?? data.username,
+        });
+        break;
+      case 'removePlayer':
+        this._tabList.delete(data.username);
+        break;
+      case 'setTime': {
+        // 26.3 sends the day clock only now and then; in between, the day moves on at the clock's rate (0 with
+        // the daylight cycle off), as the vanilla client runs it.
+        const gameTime = Number(data.gameTime);
+        let dayTime = this.time.dayTime;
+        if (data.dayTime !== null && data.dayTime !== undefined) {
+          dayTime = Number(data.dayTime);
+          this._dayRate = Number(data.dayRate ?? 1);
+        } else if (this._dayRate !== undefined && gameTime > this.time.gameTime) {
+          dayTime += (gameTime - this.time.gameTime) * this._dayRate;
+        }
+        if (this._spamTime !== null && gameTime > this._spamTime) {
+          this._spam = Math.max(0, this._spam - (gameTime - this._spamTime));
+        }
+        this._spamTime = gameTime;
+        this.time = { gameTime, dayTime };
+        this._flushOutbox();
+        break;
+      }
+      case 'commands':
+        this.commands = data;
+        break;
+      case 'commandSuggestions': {
+        const waiter = this._suggestions.get(data.id);
+        if (waiter) {
+          this._suggestions.delete(data.id);
+          waiter(data.matches);
+        }
+        break;
+      }
+      case 'bossEvent':
+        if (data.op === 'remove') {
+          this.bossBars.delete(data.id);
+        } else {
+          this.bossBars.set(data.id, { ...(this.bossBars.get(data.id) ?? { title: '', progress: 1, color: 'white' }), ...withoutUndefined(data) });
+        }
+        break;
+      case 'setPlayerTeam':
+        updateTeams(this.teams, data);
+        break;
+      case 'gameEvent':
+        if (data.event === 'StartRaining') {
+          this.raining = true;
+        } else if (data.event === 'StopRaining') {
+          this.raining = false;
+        }
+        break;
+      case 'respawn':
+        this._entities.clear();
+        this._stateTick = -1;
+        break;
+      case 'error':
+        if (this.listenerCount('error') === 0) {
+          native.log(this._username, 'error', data.message);
+          return;
+        }
+        this.emit('error', new Error(data.message));
+        return;
+      default:
+        break;
+    }
+    this.emit(name, data);
+  }
+}
+
+function withoutUndefined(object) {
+  const out = {};
+  for (const [key, value] of Object.entries(object)) {
+    if (value !== undefined && key !== 'op') {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
+function updateTeams(teams, data) {
+  if (data.op === 'remove') {
+    teams.delete(data.team);
+    return;
+  }
+  const team = teams.get(data.team) ?? { name: data.team, members: new Set() };
+  if (data.params) {
+    Object.assign(team, data.params);
+  }
+  for (const member of data.players ?? []) {
+    if (data.op === 'leave') {
+      team.members.delete(member);
+    } else {
+      team.members.add(member);
+    }
+  }
+  teams.set(data.team, team);
+}
+
+function rayBox(origin, direction, min, max) {
+  let tmin = -Infinity;
+  let tmax = Infinity;
+  for (const axis of ['x', 'y', 'z']) {
+    if (Math.abs(direction[axis]) < 1e-9) {
+      if (origin[axis] < min[axis] || origin[axis] > max[axis]) {
+        return null;
+      }
+      continue;
+    }
+    let t1 = (min[axis] - origin[axis]) / direction[axis];
+    let t2 = (max[axis] - origin[axis]) / direction[axis];
+    if (t1 > t2) {
+      [t1, t2] = [t2, t1];
+    }
+    tmin = Math.max(tmin, t1);
+    tmax = Math.min(tmax, t2);
+    if (tmin > tmax) {
+      return null;
+    }
+  }
+  return tmin >= 0 ? tmin : tmax >= 0 ? 0 : null;
+}
+
+function spawnOptions(options) {
+  const out = { username: options.username };
+  if (options.address) {
+    const [host, port] = String(options.address).split(':');
+    out.host = host;
+    if (port) {
+      out.port = Number(port);
+    }
+  }
+  if (options.host) {
+    out.host = options.host;
+  }
+  if (options.port) {
+    out.port = options.port;
+  }
+  for (const key of ['handshakeSecret', 'auth', 'viewDistance', 'handshakeHost', 'email', 'simulated']) {
+    if (options[key] !== undefined) {
+      out[key] = options[key];
+    }
+  }
+  return out;
+}
+
+export default Client;

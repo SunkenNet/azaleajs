@@ -1,0 +1,363 @@
+# Sweep of torches, lanterns, campfires, fire and light blocks (1/1): every default state placed on its support and every property value read back, the drops for an empty hand and the right tools, what pops off (or, for the blocks vanilla keeps, what stays) when the support goes, and what breaking each one drops.
+size 32
+ticks 20
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment").
+0 gamerule random_tick_speed 0
+0 setblock ~1 ~ ~1 minecraft:barrel
+0 setblock ~1 ~1 ~1 minecraft:stone
+0 setblock ~1 ~2 ~1 minecraft:campfire
+0 setblock ~1 ~8 ~1 minecraft:campfire[facing=south]
+0 execute if block ~1 ~8 ~1 minecraft:campfire[facing=south]
+0 setblock ~1 ~8 ~1 minecraft:campfire[facing=west]
+0 execute if block ~1 ~8 ~1 minecraft:campfire[facing=west]
+0 setblock ~1 ~8 ~1 minecraft:campfire[facing=east]
+0 execute if block ~1 ~8 ~1 minecraft:campfire[facing=east]
+0 setblock ~1 ~8 ~1 minecraft:campfire[lit=false]
+0 execute if block ~1 ~8 ~1 minecraft:campfire[lit=false]
+0 setblock ~1 ~8 ~1 minecraft:campfire[signal_fire=true]
+0 execute if block ~1 ~8 ~1 minecraft:campfire[signal_fire=true]
+0 setblock ~1 ~8 ~1 minecraft:campfire[waterlogged=true]
+0 execute if block ~1 ~8 ~1 minecraft:campfire[waterlogged=true]
+0 setblock ~1 ~8 ~1 minecraft:air
+0 setblock ~4 ~ ~1 minecraft:barrel
+0 setblock ~4 ~1 ~1 minecraft:stone
+0 setblock ~4 ~2 ~1 minecraft:copper_lantern
+0 setblock ~4 ~8 ~1 minecraft:copper_lantern[hanging=true]
+0 execute if block ~4 ~8 ~1 minecraft:copper_lantern[hanging=true]
+0 setblock ~4 ~8 ~1 minecraft:copper_lantern[waterlogged=true]
+0 execute if block ~4 ~8 ~1 minecraft:copper_lantern[waterlogged=true]
+0 setblock ~4 ~8 ~1 minecraft:air
+0 setblock ~7 ~ ~1 minecraft:barrel
+0 setblock ~7 ~1 ~1 minecraft:stone
+0 setblock ~7 ~2 ~1 minecraft:copper_torch
+0 setblock ~10 ~ ~1 minecraft:barrel
+0 setblock ~10 ~2 ~2 minecraft:stone
+0 setblock ~10 ~2 ~1 minecraft:copper_wall_torch
+0 setblock ~10 ~8 ~1 minecraft:copper_wall_torch[facing=south]
+0 execute if block ~10 ~8 ~1 minecraft:copper_wall_torch[facing=south]
+0 setblock ~10 ~8 ~1 minecraft:copper_wall_torch[facing=west]
+0 execute if block ~10 ~8 ~1 minecraft:copper_wall_torch[facing=west]
+0 setblock ~10 ~8 ~1 minecraft:copper_wall_torch[facing=east]
+0 execute if block ~10 ~8 ~1 minecraft:copper_wall_torch[facing=east]
+0 setblock ~10 ~8 ~1 minecraft:air
+0 setblock ~13 ~ ~1 minecraft:barrel
+0 setblock ~13 ~1 ~1 minecraft:stone
+0 setblock ~13 ~2 ~1 minecraft:end_rod
+0 setblock ~13 ~8 ~1 minecraft:end_rod[facing=north]
+0 execute if block ~13 ~8 ~1 minecraft:end_rod[facing=north]
+0 setblock ~13 ~8 ~1 minecraft:end_rod[facing=east]
+0 execute if block ~13 ~8 ~1 minecraft:end_rod[facing=east]
+0 setblock ~13 ~8 ~1 minecraft:end_rod[facing=south]
+0 execute if block ~13 ~8 ~1 minecraft:end_rod[facing=south]
+0 setblock ~13 ~8 ~1 minecraft:end_rod[facing=west]
+0 execute if block ~13 ~8 ~1 minecraft:end_rod[facing=west]
+0 setblock ~13 ~8 ~1 minecraft:end_rod[facing=down]
+0 execute if block ~13 ~8 ~1 minecraft:end_rod[facing=down]
+0 setblock ~13 ~8 ~1 minecraft:air
+0 setblock ~16 ~ ~1 minecraft:barrel
+0 setblock ~16 ~1 ~1 minecraft:stone
+0 setblock ~16 ~2 ~1 minecraft:exposed_copper_lantern
+0 setblock ~16 ~8 ~1 minecraft:exposed_copper_lantern[hanging=true]
+0 execute if block ~16 ~8 ~1 minecraft:exposed_copper_lantern[hanging=true]
+0 setblock ~16 ~8 ~1 minecraft:exposed_copper_lantern[waterlogged=true]
+0 execute if block ~16 ~8 ~1 minecraft:exposed_copper_lantern[waterlogged=true]
+0 setblock ~16 ~8 ~1 minecraft:air
+0 setblock ~19 ~ ~1 minecraft:barrel
+0 setblock ~19 ~1 ~1 minecraft:netherrack
+0 setblock ~19 ~2 ~1 minecraft:fire
+0 setblock ~22 ~ ~1 minecraft:barrel
+0 setblock ~22 ~1 ~1 minecraft:stone
+0 setblock ~22 ~2 ~1 minecraft:glowstone
+0 setblock ~25 ~ ~1 minecraft:barrel
+0 setblock ~25 ~1 ~1 minecraft:stone
+0 setblock ~25 ~2 ~1 minecraft:jack_o_lantern
+0 setblock ~25 ~8 ~1 minecraft:jack_o_lantern[facing=south]
+0 execute if block ~25 ~8 ~1 minecraft:jack_o_lantern[facing=south]
+0 setblock ~25 ~8 ~1 minecraft:jack_o_lantern[facing=west]
+0 execute if block ~25 ~8 ~1 minecraft:jack_o_lantern[facing=west]
+0 setblock ~25 ~8 ~1 minecraft:jack_o_lantern[facing=east]
+0 execute if block ~25 ~8 ~1 minecraft:jack_o_lantern[facing=east]
+0 setblock ~25 ~8 ~1 minecraft:air
+0 setblock ~28 ~ ~1 minecraft:barrel
+0 setblock ~28 ~1 ~1 minecraft:stone
+0 setblock ~28 ~2 ~1 minecraft:lantern
+0 setblock ~28 ~8 ~1 minecraft:lantern[hanging=true]
+0 execute if block ~28 ~8 ~1 minecraft:lantern[hanging=true]
+0 setblock ~28 ~8 ~1 minecraft:lantern[waterlogged=true]
+0 execute if block ~28 ~8 ~1 minecraft:lantern[waterlogged=true]
+0 setblock ~28 ~8 ~1 minecraft:air
+0 setblock ~1 ~ ~4 minecraft:barrel
+0 setblock ~1 ~1 ~4 minecraft:stone
+0 setblock ~1 ~2 ~4 minecraft:ochre_froglight
+0 setblock ~1 ~8 ~4 minecraft:ochre_froglight[axis=x]
+0 execute if block ~1 ~8 ~4 minecraft:ochre_froglight[axis=x]
+0 setblock ~1 ~8 ~4 minecraft:ochre_froglight[axis=z]
+0 execute if block ~1 ~8 ~4 minecraft:ochre_froglight[axis=z]
+0 setblock ~1 ~8 ~4 minecraft:air
+0 setblock ~4 ~ ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:stone
+0 setblock ~4 ~2 ~4 minecraft:oxidized_copper_lantern
+0 setblock ~4 ~8 ~4 minecraft:oxidized_copper_lantern[hanging=true]
+0 execute if block ~4 ~8 ~4 minecraft:oxidized_copper_lantern[hanging=true]
+0 setblock ~4 ~8 ~4 minecraft:oxidized_copper_lantern[waterlogged=true]
+0 execute if block ~4 ~8 ~4 minecraft:oxidized_copper_lantern[waterlogged=true]
+0 setblock ~4 ~8 ~4 minecraft:air
+0 setblock ~7 ~ ~4 minecraft:barrel
+0 setblock ~7 ~1 ~4 minecraft:stone
+0 setblock ~7 ~2 ~4 minecraft:pearlescent_froglight
+0 setblock ~7 ~8 ~4 minecraft:pearlescent_froglight[axis=x]
+0 execute if block ~7 ~8 ~4 minecraft:pearlescent_froglight[axis=x]
+0 setblock ~7 ~8 ~4 minecraft:pearlescent_froglight[axis=z]
+0 execute if block ~7 ~8 ~4 minecraft:pearlescent_froglight[axis=z]
+0 setblock ~7 ~8 ~4 minecraft:air
+0 setblock ~10 ~ ~4 minecraft:barrel
+0 setblock ~10 ~1 ~4 minecraft:stone
+0 setblock ~10 ~2 ~4 minecraft:sea_lantern
+0 setblock ~13 ~ ~4 minecraft:barrel
+0 setblock ~13 ~1 ~4 minecraft:stone
+0 setblock ~13 ~2 ~4 minecraft:shroomlight
+0 setblock ~16 ~ ~4 minecraft:barrel
+0 setblock ~16 ~1 ~4 minecraft:stone
+0 setblock ~16 ~2 ~4 minecraft:soul_campfire
+0 setblock ~16 ~8 ~4 minecraft:soul_campfire[facing=south]
+0 execute if block ~16 ~8 ~4 minecraft:soul_campfire[facing=south]
+0 setblock ~16 ~8 ~4 minecraft:soul_campfire[facing=west]
+0 execute if block ~16 ~8 ~4 minecraft:soul_campfire[facing=west]
+0 setblock ~16 ~8 ~4 minecraft:soul_campfire[facing=east]
+0 execute if block ~16 ~8 ~4 minecraft:soul_campfire[facing=east]
+0 setblock ~16 ~8 ~4 minecraft:soul_campfire[lit=false]
+0 execute if block ~16 ~8 ~4 minecraft:soul_campfire[lit=false]
+0 setblock ~16 ~8 ~4 minecraft:soul_campfire[signal_fire=true]
+0 execute if block ~16 ~8 ~4 minecraft:soul_campfire[signal_fire=true]
+0 setblock ~16 ~8 ~4 minecraft:soul_campfire[waterlogged=true]
+0 execute if block ~16 ~8 ~4 minecraft:soul_campfire[waterlogged=true]
+0 setblock ~16 ~8 ~4 minecraft:air
+0 setblock ~19 ~ ~4 minecraft:barrel
+0 setblock ~19 ~1 ~4 minecraft:soul_soil
+0 setblock ~19 ~2 ~4 minecraft:soul_fire
+0 setblock ~22 ~ ~4 minecraft:barrel
+0 setblock ~22 ~1 ~4 minecraft:stone
+0 setblock ~22 ~2 ~4 minecraft:soul_lantern
+0 setblock ~22 ~8 ~4 minecraft:soul_lantern[hanging=true]
+0 execute if block ~22 ~8 ~4 minecraft:soul_lantern[hanging=true]
+0 setblock ~22 ~8 ~4 minecraft:soul_lantern[waterlogged=true]
+0 execute if block ~22 ~8 ~4 minecraft:soul_lantern[waterlogged=true]
+0 setblock ~22 ~8 ~4 minecraft:air
+0 setblock ~25 ~ ~4 minecraft:barrel
+0 setblock ~25 ~1 ~4 minecraft:stone
+0 setblock ~25 ~2 ~4 minecraft:soul_torch
+0 setblock ~28 ~ ~4 minecraft:barrel
+0 setblock ~28 ~2 ~5 minecraft:stone
+0 setblock ~28 ~2 ~4 minecraft:soul_wall_torch
+0 setblock ~28 ~8 ~4 minecraft:soul_wall_torch[facing=south]
+0 execute if block ~28 ~8 ~4 minecraft:soul_wall_torch[facing=south]
+0 setblock ~28 ~8 ~4 minecraft:soul_wall_torch[facing=west]
+0 execute if block ~28 ~8 ~4 minecraft:soul_wall_torch[facing=west]
+0 setblock ~28 ~8 ~4 minecraft:soul_wall_torch[facing=east]
+0 execute if block ~28 ~8 ~4 minecraft:soul_wall_torch[facing=east]
+0 setblock ~28 ~8 ~4 minecraft:air
+0 setblock ~1 ~ ~7 minecraft:barrel
+0 setblock ~1 ~1 ~7 minecraft:stone
+0 setblock ~1 ~2 ~7 minecraft:torch
+0 setblock ~4 ~ ~7 minecraft:barrel
+0 setblock ~4 ~1 ~7 minecraft:stone
+0 setblock ~4 ~2 ~7 minecraft:verdant_froglight
+0 setblock ~4 ~8 ~7 minecraft:verdant_froglight[axis=x]
+0 execute if block ~4 ~8 ~7 minecraft:verdant_froglight[axis=x]
+0 setblock ~4 ~8 ~7 minecraft:verdant_froglight[axis=z]
+0 execute if block ~4 ~8 ~7 minecraft:verdant_froglight[axis=z]
+0 setblock ~4 ~8 ~7 minecraft:air
+0 setblock ~7 ~ ~7 minecraft:barrel
+0 setblock ~7 ~2 ~8 minecraft:stone
+0 setblock ~7 ~2 ~7 minecraft:wall_torch
+0 setblock ~7 ~8 ~7 minecraft:wall_torch[facing=south]
+0 execute if block ~7 ~8 ~7 minecraft:wall_torch[facing=south]
+0 setblock ~7 ~8 ~7 minecraft:wall_torch[facing=west]
+0 execute if block ~7 ~8 ~7 minecraft:wall_torch[facing=west]
+0 setblock ~7 ~8 ~7 minecraft:wall_torch[facing=east]
+0 execute if block ~7 ~8 ~7 minecraft:wall_torch[facing=east]
+0 setblock ~7 ~8 ~7 minecraft:air
+0 setblock ~10 ~ ~7 minecraft:barrel
+0 setblock ~10 ~1 ~7 minecraft:stone
+0 setblock ~10 ~2 ~7 minecraft:waxed_copper_lantern
+0 setblock ~10 ~8 ~7 minecraft:waxed_copper_lantern[hanging=true]
+0 execute if block ~10 ~8 ~7 minecraft:waxed_copper_lantern[hanging=true]
+0 setblock ~10 ~8 ~7 minecraft:waxed_copper_lantern[waterlogged=true]
+0 execute if block ~10 ~8 ~7 minecraft:waxed_copper_lantern[waterlogged=true]
+0 setblock ~10 ~8 ~7 minecraft:air
+0 setblock ~13 ~ ~7 minecraft:barrel
+0 setblock ~13 ~1 ~7 minecraft:stone
+0 setblock ~13 ~2 ~7 minecraft:waxed_exposed_copper_lantern
+0 setblock ~13 ~8 ~7 minecraft:waxed_exposed_copper_lantern[hanging=true]
+0 execute if block ~13 ~8 ~7 minecraft:waxed_exposed_copper_lantern[hanging=true]
+0 setblock ~13 ~8 ~7 minecraft:waxed_exposed_copper_lantern[waterlogged=true]
+0 execute if block ~13 ~8 ~7 minecraft:waxed_exposed_copper_lantern[waterlogged=true]
+0 setblock ~13 ~8 ~7 minecraft:air
+0 setblock ~16 ~ ~7 minecraft:barrel
+0 setblock ~16 ~1 ~7 minecraft:stone
+0 setblock ~16 ~2 ~7 minecraft:waxed_oxidized_copper_lantern
+0 setblock ~16 ~8 ~7 minecraft:waxed_oxidized_copper_lantern[hanging=true]
+0 execute if block ~16 ~8 ~7 minecraft:waxed_oxidized_copper_lantern[hanging=true]
+0 setblock ~16 ~8 ~7 minecraft:waxed_oxidized_copper_lantern[waterlogged=true]
+0 execute if block ~16 ~8 ~7 minecraft:waxed_oxidized_copper_lantern[waterlogged=true]
+0 setblock ~16 ~8 ~7 minecraft:air
+0 setblock ~19 ~ ~7 minecraft:barrel
+0 setblock ~19 ~1 ~7 minecraft:stone
+0 setblock ~19 ~2 ~7 minecraft:waxed_weathered_copper_lantern
+0 setblock ~19 ~8 ~7 minecraft:waxed_weathered_copper_lantern[hanging=true]
+0 execute if block ~19 ~8 ~7 minecraft:waxed_weathered_copper_lantern[hanging=true]
+0 setblock ~19 ~8 ~7 minecraft:waxed_weathered_copper_lantern[waterlogged=true]
+0 execute if block ~19 ~8 ~7 minecraft:waxed_weathered_copper_lantern[waterlogged=true]
+0 setblock ~19 ~8 ~7 minecraft:air
+0 setblock ~22 ~ ~7 minecraft:barrel
+0 setblock ~22 ~1 ~7 minecraft:stone
+0 setblock ~22 ~2 ~7 minecraft:weathered_copper_lantern
+0 setblock ~22 ~8 ~7 minecraft:weathered_copper_lantern[hanging=true]
+0 execute if block ~22 ~8 ~7 minecraft:weathered_copper_lantern[hanging=true]
+0 setblock ~22 ~8 ~7 minecraft:weathered_copper_lantern[waterlogged=true]
+0 execute if block ~22 ~8 ~7 minecraft:weathered_copper_lantern[waterlogged=true]
+0 setblock ~22 ~8 ~7 minecraft:air
+1 assert execute if block ~1 ~2 ~1 minecraft:campfire
+1 loot replace block ~1 ~ ~1 container.0 5 mine ~1 ~2 ~1
+1 loot replace block ~1 ~ ~1 container.5 5 mine ~1 ~2 ~1 minecraft:netherite_axe
+1 loot replace block ~1 ~ ~1 container.10 5 mine ~1 ~2 ~1 minecraft:netherite_axe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~4 ~2 ~1 minecraft:copper_lantern
+1 loot replace block ~4 ~ ~1 container.0 5 mine ~4 ~2 ~1
+1 loot replace block ~4 ~ ~1 container.5 5 mine ~4 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~7 ~2 ~1 minecraft:copper_torch
+1 loot replace block ~7 ~ ~1 container.0 5 mine ~7 ~2 ~1
+1 assert execute if block ~10 ~2 ~1 minecraft:copper_wall_torch
+1 loot replace block ~10 ~ ~1 container.0 5 mine ~10 ~2 ~1
+1 assert execute if block ~13 ~2 ~1 minecraft:end_rod
+1 loot replace block ~13 ~ ~1 container.0 5 mine ~13 ~2 ~1
+1 assert execute if block ~16 ~2 ~1 minecraft:exposed_copper_lantern
+1 loot replace block ~16 ~ ~1 container.0 5 mine ~16 ~2 ~1
+1 loot replace block ~16 ~ ~1 container.5 5 mine ~16 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~19 ~2 ~1 minecraft:fire
+1 loot replace block ~19 ~ ~1 container.0 5 mine ~19 ~2 ~1
+1 assert execute if block ~22 ~2 ~1 minecraft:glowstone
+1 loot replace block ~22 ~ ~1 container.0 5 mine ~22 ~2 ~1
+1 loot replace block ~22 ~ ~1 container.5 5 mine ~22 ~2 ~1 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 loot replace block ~22 ~ ~1 container.10 5 mine ~22 ~2 ~1 minecraft:netherite_pickaxe[enchantments={"minecraft:fortune":3}]
+1 assert execute if block ~25 ~2 ~1 minecraft:jack_o_lantern
+1 loot replace block ~25 ~ ~1 container.0 5 mine ~25 ~2 ~1
+1 loot replace block ~25 ~ ~1 container.5 5 mine ~25 ~2 ~1 minecraft:netherite_axe
+1 assert execute if block ~28 ~2 ~1 minecraft:lantern
+1 loot replace block ~28 ~ ~1 container.0 5 mine ~28 ~2 ~1
+1 loot replace block ~28 ~ ~1 container.5 5 mine ~28 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~1 ~2 ~4 minecraft:ochre_froglight
+1 loot replace block ~1 ~ ~4 container.0 5 mine ~1 ~2 ~4
+1 assert execute if block ~4 ~2 ~4 minecraft:oxidized_copper_lantern
+1 loot replace block ~4 ~ ~4 container.0 5 mine ~4 ~2 ~4
+1 loot replace block ~4 ~ ~4 container.5 5 mine ~4 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~7 ~2 ~4 minecraft:pearlescent_froglight
+1 loot replace block ~7 ~ ~4 container.0 5 mine ~7 ~2 ~4
+1 assert execute if block ~10 ~2 ~4 minecraft:sea_lantern
+1 loot replace block ~10 ~ ~4 container.0 5 mine ~10 ~2 ~4
+1 loot replace block ~10 ~ ~4 container.5 5 mine ~10 ~2 ~4 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 loot replace block ~10 ~ ~4 container.10 5 mine ~10 ~2 ~4 minecraft:netherite_pickaxe[enchantments={"minecraft:fortune":3}]
+1 assert execute if block ~13 ~2 ~4 minecraft:shroomlight
+1 loot replace block ~13 ~ ~4 container.0 5 mine ~13 ~2 ~4
+1 loot replace block ~13 ~ ~4 container.5 5 mine ~13 ~2 ~4 minecraft:netherite_hoe
+1 assert execute if block ~16 ~2 ~4 minecraft:soul_campfire
+1 loot replace block ~16 ~ ~4 container.0 5 mine ~16 ~2 ~4
+1 loot replace block ~16 ~ ~4 container.5 5 mine ~16 ~2 ~4 minecraft:netherite_axe
+1 loot replace block ~16 ~ ~4 container.10 5 mine ~16 ~2 ~4 minecraft:netherite_axe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~19 ~2 ~4 minecraft:soul_fire
+1 loot replace block ~19 ~ ~4 container.0 5 mine ~19 ~2 ~4
+1 assert execute if block ~22 ~2 ~4 minecraft:soul_lantern
+1 loot replace block ~22 ~ ~4 container.0 5 mine ~22 ~2 ~4
+1 loot replace block ~22 ~ ~4 container.5 5 mine ~22 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~25 ~2 ~4 minecraft:soul_torch
+1 loot replace block ~25 ~ ~4 container.0 5 mine ~25 ~2 ~4
+1 assert execute if block ~28 ~2 ~4 minecraft:soul_wall_torch
+1 loot replace block ~28 ~ ~4 container.0 5 mine ~28 ~2 ~4
+1 assert execute if block ~1 ~2 ~7 minecraft:torch
+1 loot replace block ~1 ~ ~7 container.0 5 mine ~1 ~2 ~7
+1 assert execute if block ~4 ~2 ~7 minecraft:verdant_froglight
+1 loot replace block ~4 ~ ~7 container.0 5 mine ~4 ~2 ~7
+1 assert execute if block ~7 ~2 ~7 minecraft:wall_torch
+1 loot replace block ~7 ~ ~7 container.0 5 mine ~7 ~2 ~7
+1 assert execute if block ~10 ~2 ~7 minecraft:waxed_copper_lantern
+1 loot replace block ~10 ~ ~7 container.0 5 mine ~10 ~2 ~7
+1 loot replace block ~10 ~ ~7 container.5 5 mine ~10 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~13 ~2 ~7 minecraft:waxed_exposed_copper_lantern
+1 loot replace block ~13 ~ ~7 container.0 5 mine ~13 ~2 ~7
+1 loot replace block ~13 ~ ~7 container.5 5 mine ~13 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~16 ~2 ~7 minecraft:waxed_oxidized_copper_lantern
+1 loot replace block ~16 ~ ~7 container.0 5 mine ~16 ~2 ~7
+1 loot replace block ~16 ~ ~7 container.5 5 mine ~16 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~19 ~2 ~7 minecraft:waxed_weathered_copper_lantern
+1 loot replace block ~19 ~ ~7 container.0 5 mine ~19 ~2 ~7
+1 loot replace block ~19 ~ ~7 container.5 5 mine ~19 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~22 ~2 ~7 minecraft:weathered_copper_lantern
+1 loot replace block ~22 ~ ~7 container.0 5 mine ~22 ~2 ~7
+1 loot replace block ~22 ~ ~7 container.5 5 mine ~22 ~2 ~7 minecraft:netherite_pickaxe
+2 dump
+3 assert execute if block ~4 ~2 ~1 minecraft:copper_lantern
+3 assert execute if block ~7 ~2 ~1 minecraft:copper_torch
+3 assert execute if block ~10 ~2 ~1 minecraft:copper_wall_torch
+3 assert execute if block ~16 ~2 ~1 minecraft:exposed_copper_lantern
+3 assert execute if block ~19 ~2 ~1 minecraft:fire
+3 assert execute if block ~28 ~2 ~1 minecraft:lantern
+3 assert execute if block ~4 ~2 ~4 minecraft:oxidized_copper_lantern
+3 assert execute if block ~19 ~2 ~4 minecraft:soul_fire
+3 assert execute if block ~22 ~2 ~4 minecraft:soul_lantern
+3 assert execute if block ~25 ~2 ~4 minecraft:soul_torch
+3 assert execute if block ~28 ~2 ~4 minecraft:soul_wall_torch
+3 assert execute if block ~1 ~2 ~7 minecraft:torch
+3 assert execute if block ~7 ~2 ~7 minecraft:wall_torch
+3 assert execute if block ~10 ~2 ~7 minecraft:waxed_copper_lantern
+3 assert execute if block ~13 ~2 ~7 minecraft:waxed_exposed_copper_lantern
+3 assert execute if block ~16 ~2 ~7 minecraft:waxed_oxidized_copper_lantern
+3 assert execute if block ~19 ~2 ~7 minecraft:waxed_weathered_copper_lantern
+3 assert execute if block ~22 ~2 ~7 minecraft:weathered_copper_lantern
+3 setblock ~4 ~1 ~1 minecraft:air
+3 setblock ~7 ~1 ~1 minecraft:air
+3 setblock ~10 ~2 ~2 minecraft:air
+3 setblock ~16 ~1 ~1 minecraft:air
+3 setblock ~19 ~1 ~1 minecraft:air
+3 setblock ~28 ~1 ~1 minecraft:air
+3 setblock ~4 ~1 ~4 minecraft:air
+3 setblock ~19 ~1 ~4 minecraft:air
+3 setblock ~22 ~1 ~4 minecraft:air
+3 setblock ~25 ~1 ~4 minecraft:air
+3 setblock ~28 ~2 ~5 minecraft:air
+3 setblock ~1 ~1 ~7 minecraft:air
+3 setblock ~7 ~2 ~8 minecraft:air
+3 setblock ~10 ~1 ~7 minecraft:air
+3 setblock ~13 ~1 ~7 minecraft:air
+3 setblock ~16 ~1 ~7 minecraft:air
+3 setblock ~19 ~1 ~7 minecraft:air
+3 setblock ~22 ~1 ~7 minecraft:air
+8 assert execute if block ~4 ~2 ~1 minecraft:air
+8 assert execute if block ~7 ~2 ~1 minecraft:air
+8 assert execute if block ~10 ~2 ~1 minecraft:air
+8 assert execute if block ~16 ~2 ~1 minecraft:air
+8 assert execute if block ~19 ~2 ~1 minecraft:air
+8 assert execute if block ~28 ~2 ~1 minecraft:air
+8 assert execute if block ~4 ~2 ~4 minecraft:air
+8 assert execute if block ~19 ~2 ~4 minecraft:air
+8 assert execute if block ~22 ~2 ~4 minecraft:air
+8 assert execute if block ~25 ~2 ~4 minecraft:air
+8 assert execute if block ~28 ~2 ~4 minecraft:air
+8 assert execute if block ~1 ~2 ~7 minecraft:air
+8 assert execute if block ~7 ~2 ~7 minecraft:air
+8 assert execute if block ~10 ~2 ~7 minecraft:air
+8 assert execute if block ~13 ~2 ~7 minecraft:air
+8 assert execute if block ~16 ~2 ~7 minecraft:air
+8 assert execute if block ~19 ~2 ~7 minecraft:air
+8 assert execute if block ~22 ~2 ~7 minecraft:air
+9 dump
+10 setblock ~1 ~2 ~1 minecraft:air destroy
+10 setblock ~13 ~2 ~1 minecraft:air destroy
+10 setblock ~22 ~2 ~1 minecraft:air destroy
+10 setblock ~25 ~2 ~1 minecraft:air destroy
+10 setblock ~1 ~2 ~4 minecraft:air destroy
+10 setblock ~7 ~2 ~4 minecraft:air destroy
+10 setblock ~10 ~2 ~4 minecraft:air destroy
+10 setblock ~13 ~2 ~4 minecraft:air destroy
+10 setblock ~16 ~2 ~4 minecraft:air destroy
+10 setblock ~4 ~2 ~7 minecraft:air destroy
+20 dump

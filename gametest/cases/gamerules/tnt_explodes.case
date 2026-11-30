@@ -1,0 +1,29 @@
+# tnt_explodes: off, a primed TNT burns out its fuse and vanishes without a blast and a powered dispenser keeps its TNT, while a creeper still blows up the floor; on, primed TNT breaks the floor and the dispenser fires its TNT.
+size 16
+ticks 22
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment").
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~2 ~ ~2 ~4 ~ ~4 minecraft:dirt
+0 fill ~2 ~ ~11 ~4 ~ ~13 minecraft:dirt
+0 fill ~11 ~ ~11 ~13 ~ ~13 minecraft:dirt
+0 gamerule tnt_explodes false
+0 summon minecraft:tnt ~3.5 ~1 ~3.5 {fuse:3s,Tags:["gr_te_a"]}
+0 setblock ~12 ~1 ~3 minecraft:dispenser[facing=up]{Items:[{Slot:0b,id:"minecraft:tnt",count:2}]}
+1 setblock ~12 ~1 ~2 minecraft:redstone_block
+2 assert execute if entity @e[tag=gr_te_a]
+8 assert execute unless entity @e[tag=gr_te_a]
+8 assert execute if block ~3 ~ ~3 minecraft:dirt
+8 assert execute if data block ~12 ~1 ~3 Items[{count:2}]
+8 assert execute unless entity @e[type=minecraft:tnt,dx=15,dy=15,dz=15]
+8 summon minecraft:creeper ~12.5 ~1 ~12.5 {NoAI:1b,ignited:1b,Fuse:1s}
+10 assert execute if block ~12 ~ ~12 minecraft:air
+10 gamerule tnt_explodes true
+10 setblock ~12 ~1 ~2 minecraft:air
+10 summon minecraft:tnt ~3.5 ~1 ~12.5 {fuse:3s,Tags:["gr_te_b"]}
+11 setblock ~12 ~1 ~2 minecraft:redstone_block
+16 assert execute if block ~3 ~ ~12 minecraft:air
+18 assert execute if data block ~12 ~1 ~3 Items[{count:1}]
+18 assert execute if entity @e[type=minecraft:tnt,tag=!gr_te_b,dx=15,dy=15,dz=15]
+20 kill @e[type=minecraft:tnt,dx=15,dy=15,dz=15]

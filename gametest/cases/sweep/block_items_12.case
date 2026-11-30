@@ -1,0 +1,250 @@
+# Sweep of block items (12/12): each one given to a player and put in a barrel; the barrels show the maximum stack size (count 99, capped) and half the durability (damage 0.5), and `execute if items` which default components each has.
+size 32
+ticks 3
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 player gt_sweep join 16 1 16
+0 setblock ~1 ~1 ~1 minecraft:barrel
+0 setblock ~3 ~1 ~1 minecraft:barrel
+0 setblock ~5 ~1 ~1 minecraft:barrel
+0 setblock ~7 ~1 ~1 minecraft:barrel
+0 assert item replace block ~1 ~1 ~1 container.0 with minecraft:waxed_exposed_copper_grate
+0 assert item replace block ~1 ~1 ~1 container.1 with minecraft:waxed_exposed_copper_lantern
+0 assert item replace block ~1 ~1 ~1 container.2 with minecraft:waxed_exposed_copper_trapdoor
+0 assert item replace block ~1 ~1 ~1 container.3 with minecraft:waxed_exposed_cut_copper
+0 assert item replace block ~1 ~1 ~1 container.4 with minecraft:waxed_exposed_cut_copper_slab
+0 assert item replace block ~1 ~1 ~1 container.5 with minecraft:waxed_exposed_cut_copper_stairs
+0 assert item replace block ~1 ~1 ~1 container.6 with minecraft:waxed_exposed_lightning_rod
+0 assert item replace block ~1 ~1 ~1 container.7 with minecraft:waxed_lightning_rod
+0 assert item replace block ~1 ~1 ~1 container.8 with minecraft:waxed_oxidized_chiseled_copper
+0 assert item replace block ~1 ~1 ~1 container.9 with minecraft:waxed_oxidized_copper
+0 assert item replace block ~1 ~1 ~1 container.10 with minecraft:waxed_oxidized_copper_bars
+0 assert item replace block ~1 ~1 ~1 container.11 with minecraft:waxed_oxidized_copper_bulb
+0 assert item replace block ~1 ~1 ~1 container.12 with minecraft:waxed_oxidized_copper_chain
+0 assert item replace block ~1 ~1 ~1 container.13 with minecraft:waxed_oxidized_copper_chest
+0 assert item replace block ~1 ~1 ~1 container.14 with minecraft:waxed_oxidized_copper_door
+0 assert item replace block ~1 ~1 ~1 container.15 with minecraft:waxed_oxidized_copper_golem_statue
+0 assert item replace block ~1 ~1 ~1 container.16 with minecraft:waxed_oxidized_copper_grate
+0 assert item replace block ~1 ~1 ~1 container.17 with minecraft:waxed_oxidized_copper_lantern
+0 assert item replace block ~1 ~1 ~1 container.18 with minecraft:waxed_oxidized_copper_trapdoor
+0 assert item replace block ~1 ~1 ~1 container.19 with minecraft:waxed_oxidized_cut_copper
+0 assert item replace block ~1 ~1 ~1 container.20 with minecraft:waxed_oxidized_cut_copper_slab
+0 assert item replace block ~1 ~1 ~1 container.21 with minecraft:waxed_oxidized_cut_copper_stairs
+0 assert item replace block ~1 ~1 ~1 container.22 with minecraft:waxed_oxidized_lightning_rod
+0 assert item replace block ~1 ~1 ~1 container.23 with minecraft:waxed_weathered_chiseled_copper
+0 assert item replace block ~1 ~1 ~1 container.24 with minecraft:waxed_weathered_copper
+0 assert item replace block ~1 ~1 ~1 container.25 with minecraft:waxed_weathered_copper_bars
+0 assert item replace block ~1 ~1 ~1 container.26 with minecraft:waxed_weathered_copper_bulb
+0 assert item replace block ~3 ~1 ~1 container.0 with minecraft:waxed_weathered_copper_chain
+0 assert item replace block ~3 ~1 ~1 container.1 with minecraft:waxed_weathered_copper_chest
+0 assert item replace block ~3 ~1 ~1 container.2 with minecraft:waxed_weathered_copper_door
+0 assert item replace block ~3 ~1 ~1 container.3 with minecraft:waxed_weathered_copper_golem_statue
+0 assert item replace block ~3 ~1 ~1 container.4 with minecraft:waxed_weathered_copper_grate
+0 assert item replace block ~3 ~1 ~1 container.5 with minecraft:waxed_weathered_copper_lantern
+0 assert item replace block ~3 ~1 ~1 container.6 with minecraft:waxed_weathered_copper_trapdoor
+0 assert item replace block ~3 ~1 ~1 container.7 with minecraft:waxed_weathered_cut_copper
+0 assert item replace block ~3 ~1 ~1 container.8 with minecraft:waxed_weathered_cut_copper_slab
+0 assert item replace block ~3 ~1 ~1 container.9 with minecraft:waxed_weathered_cut_copper_stairs
+0 assert item replace block ~3 ~1 ~1 container.10 with minecraft:waxed_weathered_lightning_rod
+0 assert item replace block ~3 ~1 ~1 container.11 with minecraft:weathered_chiseled_copper
+0 assert item replace block ~3 ~1 ~1 container.12 with minecraft:weathered_copper
+0 assert item replace block ~3 ~1 ~1 container.13 with minecraft:weathered_copper_bars
+0 assert item replace block ~3 ~1 ~1 container.14 with minecraft:weathered_copper_bulb
+0 assert item replace block ~3 ~1 ~1 container.15 with minecraft:weathered_copper_chain
+0 assert item replace block ~3 ~1 ~1 container.16 with minecraft:weathered_copper_chest
+0 assert item replace block ~3 ~1 ~1 container.17 with minecraft:weathered_copper_door
+0 assert item replace block ~3 ~1 ~1 container.18 with minecraft:weathered_copper_golem_statue
+0 assert item replace block ~3 ~1 ~1 container.19 with minecraft:weathered_copper_grate
+0 assert item replace block ~3 ~1 ~1 container.20 with minecraft:weathered_copper_lantern
+0 assert item replace block ~3 ~1 ~1 container.21 with minecraft:weathered_copper_trapdoor
+0 assert item replace block ~3 ~1 ~1 container.22 with minecraft:weathered_cut_copper
+0 assert item replace block ~3 ~1 ~1 container.23 with minecraft:weathered_cut_copper_slab
+0 assert item replace block ~3 ~1 ~1 container.24 with minecraft:weathered_cut_copper_stairs
+0 assert item replace block ~3 ~1 ~1 container.25 with minecraft:weathered_lightning_rod
+0 assert item replace block ~3 ~1 ~1 container.26 with minecraft:weeping_vines
+0 assert item replace block ~5 ~1 ~1 container.0 with minecraft:wet_sponge
+0 assert item replace block ~5 ~1 ~1 container.1 with minecraft:white_banner
+0 assert item replace block ~5 ~1 ~1 container.2 with minecraft:white_bed
+0 assert item replace block ~5 ~1 ~1 container.3 with minecraft:white_candle
+0 assert item replace block ~5 ~1 ~1 container.4 with minecraft:white_carpet
+0 assert item replace block ~5 ~1 ~1 container.5 with minecraft:white_concrete
+0 assert item replace block ~5 ~1 ~1 container.6 with minecraft:white_concrete_powder
+0 assert item replace block ~5 ~1 ~1 container.7 with minecraft:white_concrete_slab
+0 assert item replace block ~5 ~1 ~1 container.8 with minecraft:white_concrete_stairs
+0 assert item replace block ~5 ~1 ~1 container.9 with minecraft:white_glazed_terracotta
+0 assert item replace block ~5 ~1 ~1 container.10 with minecraft:white_shulker_box
+0 assert item replace block ~5 ~1 ~1 container.11 with minecraft:white_stained_glass
+0 assert item replace block ~5 ~1 ~1 container.12 with minecraft:white_stained_glass_pane
+0 assert item replace block ~5 ~1 ~1 container.13 with minecraft:white_terracotta
+0 assert item replace block ~5 ~1 ~1 container.14 with minecraft:white_tulip
+0 assert item replace block ~5 ~1 ~1 container.15 with minecraft:white_wool
+0 assert item replace block ~5 ~1 ~1 container.16 with minecraft:white_wool_slab
+0 assert item replace block ~5 ~1 ~1 container.17 with minecraft:white_wool_stairs
+0 assert item replace block ~5 ~1 ~1 container.18 with minecraft:wildflowers
+0 assert item replace block ~5 ~1 ~1 container.19 with minecraft:wither_rose
+0 assert item replace block ~5 ~1 ~1 container.20 with minecraft:wither_skeleton_skull
+0 assert item replace block ~5 ~1 ~1 container.21 with minecraft:yellow_banner
+0 assert item replace block ~5 ~1 ~1 container.22 with minecraft:yellow_bed
+0 assert item replace block ~5 ~1 ~1 container.23 with minecraft:yellow_candle
+0 assert item replace block ~5 ~1 ~1 container.24 with minecraft:yellow_carpet
+0 assert item replace block ~5 ~1 ~1 container.25 with minecraft:yellow_concrete
+0 assert item replace block ~5 ~1 ~1 container.26 with minecraft:yellow_concrete_powder
+0 assert item replace block ~7 ~1 ~1 container.0 with minecraft:yellow_concrete_slab
+0 assert item replace block ~7 ~1 ~1 container.1 with minecraft:yellow_concrete_stairs
+0 assert item replace block ~7 ~1 ~1 container.2 with minecraft:yellow_glazed_terracotta
+0 assert item replace block ~7 ~1 ~1 container.3 with minecraft:yellow_poplar_leaves
+0 assert item replace block ~7 ~1 ~1 container.4 with minecraft:yellow_shulker_box
+0 assert item replace block ~7 ~1 ~1 container.5 with minecraft:yellow_stained_glass
+0 assert item replace block ~7 ~1 ~1 container.6 with minecraft:yellow_stained_glass_pane
+0 assert item replace block ~7 ~1 ~1 container.7 with minecraft:yellow_terracotta
+0 assert item replace block ~7 ~1 ~1 container.8 with minecraft:yellow_wool
+0 assert item replace block ~7 ~1 ~1 container.9 with minecraft:yellow_wool_slab
+0 assert item replace block ~7 ~1 ~1 container.10 with minecraft:yellow_wool_stairs
+0 assert item replace block ~7 ~1 ~1 container.11 with minecraft:zombie_head
+1 give gt_sweep minecraft:waxed_exposed_copper_grate
+1 give gt_sweep minecraft:waxed_exposed_copper_lantern
+1 give gt_sweep minecraft:waxed_exposed_copper_trapdoor
+1 give gt_sweep minecraft:waxed_exposed_cut_copper
+1 give gt_sweep minecraft:waxed_exposed_cut_copper_slab
+1 give gt_sweep minecraft:waxed_exposed_cut_copper_stairs
+1 give gt_sweep minecraft:waxed_exposed_lightning_rod
+1 give gt_sweep minecraft:waxed_lightning_rod
+1 give gt_sweep minecraft:waxed_oxidized_chiseled_copper
+1 give gt_sweep minecraft:waxed_oxidized_copper
+1 give gt_sweep minecraft:waxed_oxidized_copper_bars
+1 give gt_sweep minecraft:waxed_oxidized_copper_bulb
+1 give gt_sweep minecraft:waxed_oxidized_copper_chain
+1 give gt_sweep minecraft:waxed_oxidized_copper_chest
+1 give gt_sweep minecraft:waxed_oxidized_copper_door
+1 give gt_sweep minecraft:waxed_oxidized_copper_golem_statue
+1 give gt_sweep minecraft:waxed_oxidized_copper_grate
+1 give gt_sweep minecraft:waxed_oxidized_copper_lantern
+1 give gt_sweep minecraft:waxed_oxidized_copper_trapdoor
+1 give gt_sweep minecraft:waxed_oxidized_cut_copper
+1 give gt_sweep minecraft:waxed_oxidized_cut_copper_slab
+1 give gt_sweep minecraft:waxed_oxidized_cut_copper_stairs
+1 give gt_sweep minecraft:waxed_oxidized_lightning_rod
+1 give gt_sweep minecraft:waxed_weathered_chiseled_copper
+1 give gt_sweep minecraft:waxed_weathered_copper
+1 give gt_sweep minecraft:waxed_weathered_copper_bars
+1 give gt_sweep minecraft:waxed_weathered_copper_bulb
+1 give gt_sweep minecraft:waxed_weathered_copper_chain
+1 give gt_sweep minecraft:waxed_weathered_copper_chest
+1 give gt_sweep minecraft:waxed_weathered_copper_door
+1 give gt_sweep minecraft:waxed_weathered_copper_golem_statue
+1 give gt_sweep minecraft:waxed_weathered_copper_grate
+1 give gt_sweep minecraft:waxed_weathered_copper_lantern
+1 give gt_sweep minecraft:waxed_weathered_copper_trapdoor
+1 give gt_sweep minecraft:waxed_weathered_cut_copper
+1 give gt_sweep minecraft:waxed_weathered_cut_copper_slab
+1 data get entity gt_sweep Inventory
+1 clear gt_sweep
+1 give gt_sweep minecraft:waxed_weathered_cut_copper_stairs
+1 give gt_sweep minecraft:waxed_weathered_lightning_rod
+1 give gt_sweep minecraft:weathered_chiseled_copper
+1 give gt_sweep minecraft:weathered_copper
+1 give gt_sweep minecraft:weathered_copper_bars
+1 give gt_sweep minecraft:weathered_copper_bulb
+1 give gt_sweep minecraft:weathered_copper_chain
+1 give gt_sweep minecraft:weathered_copper_chest
+1 give gt_sweep minecraft:weathered_copper_door
+1 give gt_sweep minecraft:weathered_copper_golem_statue
+1 give gt_sweep minecraft:weathered_copper_grate
+1 give gt_sweep minecraft:weathered_copper_lantern
+1 give gt_sweep minecraft:weathered_copper_trapdoor
+1 give gt_sweep minecraft:weathered_cut_copper
+1 give gt_sweep minecraft:weathered_cut_copper_slab
+1 give gt_sweep minecraft:weathered_cut_copper_stairs
+1 give gt_sweep minecraft:weathered_lightning_rod
+1 give gt_sweep minecraft:weeping_vines
+1 give gt_sweep minecraft:wet_sponge
+1 give gt_sweep minecraft:white_banner
+1 give gt_sweep minecraft:white_bed
+1 give gt_sweep minecraft:white_candle
+1 give gt_sweep minecraft:white_carpet
+1 give gt_sweep minecraft:white_concrete
+1 give gt_sweep minecraft:white_concrete_powder
+1 give gt_sweep minecraft:white_concrete_slab
+1 give gt_sweep minecraft:white_concrete_stairs
+1 give gt_sweep minecraft:white_glazed_terracotta
+1 give gt_sweep minecraft:white_shulker_box
+1 give gt_sweep minecraft:white_stained_glass
+1 give gt_sweep minecraft:white_stained_glass_pane
+1 give gt_sweep minecraft:white_terracotta
+1 give gt_sweep minecraft:white_tulip
+1 give gt_sweep minecraft:white_wool
+1 give gt_sweep minecraft:white_wool_slab
+1 give gt_sweep minecraft:white_wool_stairs
+1 data get entity gt_sweep Inventory
+1 clear gt_sweep
+1 give gt_sweep minecraft:wildflowers
+1 give gt_sweep minecraft:wither_rose
+1 give gt_sweep minecraft:wither_skeleton_skull
+1 give gt_sweep minecraft:yellow_banner
+1 give gt_sweep minecraft:yellow_bed
+1 give gt_sweep minecraft:yellow_candle
+1 give gt_sweep minecraft:yellow_carpet
+1 give gt_sweep minecraft:yellow_concrete
+1 give gt_sweep minecraft:yellow_concrete_powder
+1 give gt_sweep minecraft:yellow_concrete_slab
+1 give gt_sweep minecraft:yellow_concrete_stairs
+1 give gt_sweep minecraft:yellow_glazed_terracotta
+1 give gt_sweep minecraft:yellow_poplar_leaves
+1 give gt_sweep minecraft:yellow_shulker_box
+1 give gt_sweep minecraft:yellow_stained_glass
+1 give gt_sweep minecraft:yellow_stained_glass_pane
+1 give gt_sweep minecraft:yellow_terracotta
+1 give gt_sweep minecraft:yellow_wool
+1 give gt_sweep minecraft:yellow_wool_slab
+1 give gt_sweep minecraft:yellow_wool_stairs
+1 give gt_sweep minecraft:zombie_head
+1 data get entity gt_sweep Inventory
+1 clear gt_sweep
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:food]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:consumable]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:tool]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:weapon]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:equippable]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:enchantable]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:repairable]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:attribute_modifiers]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:use_cooldown]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:use_remainder]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:food]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:consumable]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:tool]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:weapon]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:equippable]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:enchantable]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:repairable]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:attribute_modifiers]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:use_cooldown]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:use_remainder]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:food]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:consumable]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:tool]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:weapon]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:equippable]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:enchantable]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:repairable]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:attribute_modifiers]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:use_cooldown]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:use_remainder]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:food]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:consumable]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:tool]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:weapon]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:equippable]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:enchantable]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:repairable]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:attribute_modifiers]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:use_cooldown]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:use_remainder]
+2 item modify block ~1 ~1 ~1 container.* {type:"minecraft:set_count",count:99}
+2 item modify block ~1 ~1 ~1 container.* {type:"minecraft:set_damage",damage:0.5}
+2 item modify block ~3 ~1 ~1 container.* {type:"minecraft:set_count",count:99}
+2 item modify block ~3 ~1 ~1 container.* {type:"minecraft:set_damage",damage:0.5}
+2 item modify block ~5 ~1 ~1 container.* {type:"minecraft:set_count",count:99}
+2 item modify block ~5 ~1 ~1 container.* {type:"minecraft:set_damage",damage:0.5}
+2 item modify block ~7 ~1 ~1 container.* {type:"minecraft:set_count",count:99}
+2 item modify block ~7 ~1 ~1 container.* {type:"minecraft:set_damage",damage:0.5}
+3 dump

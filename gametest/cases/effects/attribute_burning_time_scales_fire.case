@@ -1,0 +1,27 @@
+# Fire set on a mob lasts ceil(ticks x burning_time): lava's 300 stays 300 at 1, Fire Protection IV on one piece makes it 120, on two pieces the attribute clamps at 0 and lava never sets it alight, and a base of 0 does the same. (Fire resistance keeps them unhurt.)
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~1 ~ ~7 ~1 ~7 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:lava
+0 setblock ~5 ~1 ~1 minecraft:lava
+0 setblock ~1 ~1 ~5 minecraft:lava
+0 setblock ~5 ~1 ~5 minecraft:lava
+0 scoreboard objectives add bt_v dummy
+0 summon minecraft:husk ~1.5 ~1 ~1.5 {NoAI:1b,PersistenceRequired:1b,Tags:["bt_1"]}
+0 summon minecraft:husk ~5.5 ~1 ~1.5 {NoAI:1b,PersistenceRequired:1b,Tags:["bt_p"],equipment:{chest:{id:"minecraft:leather_chestplate",count:1,components:{"minecraft:enchantments":{"minecraft:fire_protection":4}}}}}
+0 summon minecraft:husk ~1.5 ~1 ~5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["bt_pp"],equipment:{chest:{id:"minecraft:leather_chestplate",count:1,components:{"minecraft:enchantments":{"minecraft:fire_protection":4}}},legs:{id:"minecraft:leather_leggings",count:1,components:{"minecraft:enchantments":{"minecraft:fire_protection":4}}}}}
+0 summon minecraft:husk ~5.5 ~1 ~5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["bt_0"],attributes:[{id:"minecraft:burning_time",base:0.0d}]}
+0 effect give @e[type=minecraft:husk,dx=7,dy=7,dz=7] minecraft:fire_resistance 60 0
+10 execute store result score #f bt_v run data get entity @e[tag=bt_1,limit=1] Fire
+10 assert execute if score #f bt_v matches 299..300
+10 execute store result score #f bt_v run data get entity @e[tag=bt_p,limit=1] Fire
+10 assert execute if score #f bt_v matches 119..120
+10 execute store result score #f bt_v run data get entity @e[tag=bt_pp,limit=1] Fire
+10 assert execute if score #f bt_v matches ..0
+10 execute store result score #f bt_v run data get entity @e[tag=bt_0,limit=1] Fire
+10 assert execute if score #f bt_v matches ..0
+10 execute store result score #b bt_v run attribute @e[tag=bt_p,limit=1] minecraft:burning_time get 100
+10 assert execute if score #b bt_v matches 39..40
+10 assert execute unless entity @e[type=minecraft:husk,dx=7,dy=7,dz=7,nbt=!{Health:20.0f}]
+12 scoreboard objectives remove bt_v

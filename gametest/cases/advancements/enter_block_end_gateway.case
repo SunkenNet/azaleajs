@@ -1,0 +1,13 @@
+# enter_block fires for a block the player stands inside: walking into an end gateway is Remote Getaway even in the overworld, where it has no exit to send the player to; standing beside it is nothing.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:end_gateway
+0 player gt join 1.5 1 3.5
+0 player n join 5.5 1 3.5
+2 player gt move 3.5 1 3.5
+2 player n move 4.8 1 3.5
+4 assert execute if entity @a[name=gt,advancements={minecraft:end/enter_end_gateway=true}]
+4 assert execute if entity @a[name=n,advancements={minecraft:end/enter_end_gateway=false}]
+4 assert execute if data entity gt {Dimension:"minecraft:overworld"}
+4 data get entity gt Pos

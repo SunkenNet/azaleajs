@@ -1,0 +1,21 @@
+# A boat takes in the mobs that touch it up to its seats: two pigs into an oak boat and a third left out, one into a chest boat, none that are wider than the boat.
+size 16
+ticks 10
+dump-every 1
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 scoreboard objectives add boat_seats dummy
+0 summon minecraft:oak_boat ~3.5 ~1 ~3.5 {Tags:["boat"]}
+0 summon minecraft:pig ~3.5 ~1 ~3.5 {NoAI:1b,Tags:["p1"]}
+0 summon minecraft:pig ~3.6 ~1 ~3.5 {NoAI:1b,Tags:["p1"]}
+0 summon minecraft:pig ~3.4 ~1 ~3.6 {NoAI:1b,Tags:["p1"]}
+0 summon minecraft:oak_chest_boat ~11.5 ~1 ~3.5 {Tags:["chest"]}
+0 summon minecraft:pig ~11.5 ~1 ~3.5 {NoAI:1b,Tags:["p2"]}
+0 summon minecraft:pig ~11.6 ~1 ~3.5 {NoAI:1b,Tags:["p2"]}
+0 summon minecraft:birch_boat ~7.5 ~1 ~11.5 {Tags:["wide"]}
+0 summon minecraft:polar_bear ~7.5 ~1 ~11.5 {NoAI:1b}
+5 execute store result score a boat_seats if entity @e[tag=p1,predicate=gametest:entities/riding]
+5 assert execute if score a boat_seats matches 2
+5 execute store result score b boat_seats if entity @e[tag=p2,predicate=gametest:entities/riding]
+5 assert execute if score b boat_seats matches 1
+5 assert execute unless entity @e[type=polar_bear,predicate=gametest:entities/riding]
+10 scoreboard objectives remove boat_seats

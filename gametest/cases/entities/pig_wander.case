@@ -1,0 +1,6 @@
+# A pig left alone: goal selection, pathfinding and every entity random draw, tick after tick.
+size 16
+ticks 200
+dump-every 20
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:grass_block
+0 summon minecraft:pig ~8 ~1 ~8

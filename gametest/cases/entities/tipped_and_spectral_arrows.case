@@ -1,0 +1,11 @@
+# A tipped arrow hands its potion effect to the pig it hits and a spectral arrow makes its pig glow.
+size 16
+ticks 30
+dump-every 2
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:pig ~12.5 ~1 ~4.5 {NoAI:1b,Tags:["t"]}
+0 summon minecraft:pig ~12.5 ~1 ~10.5 {NoAI:1b,Tags:["s"]}
+1 summon minecraft:arrow ~3.5 ~1.8 ~4.5 {Motion:[2.0d,0.0d,0.0d],item:{id:"minecraft:tipped_arrow",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:poison"}}}}
+1 summon minecraft:spectral_arrow ~3.5 ~1.8 ~10.5 {Motion:[2.0d,0.0d,0.0d],Duration:200}
+20 assert execute if data entity @e[tag=t,limit=1] active_effects[{id:"minecraft:poison"}]
+20 assert execute if data entity @e[tag=s,limit=1] active_effects[{id:"minecraft:glowing"}]

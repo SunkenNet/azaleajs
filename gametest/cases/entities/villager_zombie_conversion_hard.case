@@ -1,0 +1,10 @@
+# On hard a villager killed by a zombie always rises as a zombie villager that keeps its profession and xp.
+size 8
+ticks 160
+dump-every 10
+0 difficulty hard
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:zombie ~1.5 ~1 ~1.5 {PersistenceRequired:1b,equipment:{head:{id:"minecraft:leather_helmet",count:1}}}
+0 summon minecraft:villager ~5.5 ~1 ~5.5 {NoAI:1b,Health:1f,VillagerData:{profession:"minecraft:farmer",level:2,type:"minecraft:plains"},Xp:20}
+150 assert execute unless entity @e[type=villager]
+150 assert execute if entity @e[type=zombie_villager,nbt={VillagerData:{profession:"minecraft:farmer",level:2},Xp:20}]

@@ -1,0 +1,25 @@
+# Text component arguments: what is not a component, and what a broken one says.
+size 8
+ticks 1
+0 tellraw @a
+0 tellraw @a {
+0 tellraw @a {text:}
+0 tellraw @a {text:"a",}
+0 tellraw @a {texx:"a"}
+0 tellraw @a {text:"a",color:"nosuch"}
+0 tellraw @a {text:"a",color:"#GGGGGG"}
+0 tellraw @a {text:"a",click_event:{action:"nosuch"}}
+0 tellraw @a {text:"a",hover_event:{action:"show_text"}}
+0 tellraw @a [
+0 tellraw @a ["a",
+0 tellraw @a 12a
+0 tellraw @a {selector:"@x"}
+0 tellraw @a {score:{name:"a"}}
+0 tellraw @a {nbt:"a"}
+0 tellraw @a {nbt:"[",storage:"a:b"}
+0 title @a title {
+0 title @a actionbar {texx:1}
+0 bossbar add gametest:gt_none {
+0 team add gt_none {
+0 scoreboard objectives add gt_none dummy {
+0 scoreboard objectives modify gt_none displayname {

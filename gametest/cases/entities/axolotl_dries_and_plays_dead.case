@@ -1,0 +1,21 @@
+# Out of water an axolotl uses up its air and then dries out; in water, attacked, it sooner or later plays dead and regenerates.
+size 8
+ticks 200
+dump-every 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~1 ~ ~7 ~3 ~4 minecraft:water
+0 fill ~ ~1 ~5 ~7 ~3 ~5 minecraft:stone
+0 summon minecraft:axolotl ~3.5 ~1 ~6.5 {Air:5s,Tags:["dry"]}
+0 summon minecraft:axolotl ~3.5 ~2 ~2.5 {Tags:["wet"],attributes:[{id:"minecraft:max_health",base:40d}],Health:40f}
+0 summon minecraft:armor_stand ~0.5 ~4 ~0.5 {NoGravity:1b,Tags:["src"]}
+3 assert execute if entity @e[tag=dry,nbt={Health:14.0f}]
+10 execute as @e[tag=wet,limit=1] unless data entity @s Brain.memories."minecraft:play_dead_ticks" run damage @s 3 minecraft:mob_attack by @e[tag=src,limit=1]
+22 execute as @e[tag=wet,limit=1] unless data entity @s Brain.memories."minecraft:play_dead_ticks" run damage @s 3 minecraft:mob_attack by @e[tag=src,limit=1]
+34 execute as @e[tag=wet,limit=1] unless data entity @s Brain.memories."minecraft:play_dead_ticks" run damage @s 3 minecraft:mob_attack by @e[tag=src,limit=1]
+46 execute as @e[tag=wet,limit=1] unless data entity @s Brain.memories."minecraft:play_dead_ticks" run damage @s 3 minecraft:mob_attack by @e[tag=src,limit=1]
+58 execute as @e[tag=wet,limit=1] unless data entity @s Brain.memories."minecraft:play_dead_ticks" run damage @s 3 minecraft:mob_attack by @e[tag=src,limit=1]
+70 execute as @e[tag=wet,limit=1] unless data entity @s Brain.memories."minecraft:play_dead_ticks" run damage @s 3 minecraft:mob_attack by @e[tag=src,limit=1]
+82 execute as @e[tag=wet,limit=1] unless data entity @s Brain.memories."minecraft:play_dead_ticks" run damage @s 3 minecraft:mob_attack by @e[tag=src,limit=1]
+94 execute as @e[tag=wet,limit=1] unless data entity @s Brain.memories."minecraft:play_dead_ticks" run damage @s 3 minecraft:mob_attack by @e[tag=src,limit=1]
+40 assert execute unless entity @e[tag=dry,nbt={Health:14.0f}]
+100 assert execute if data entity @e[tag=wet,limit=1] active_effects[{id:"minecraft:regeneration"}]

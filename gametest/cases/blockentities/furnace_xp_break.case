@@ -1,0 +1,12 @@
+# A broken furnace spills its items and pays its stored experience as orbs; a setblock that replaces it without side effects leaves neither.
+size 8
+ticks 6
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~3 minecraft:furnace{Items:[{Slot:2b,id:"minecraft:iron_ingot",count:10}],RecipesUsed:{"minecraft:iron_ingot_from_smelting_iron_ore":10}}
+0 setblock ~5 ~1 ~3 minecraft:smoker{Items:[{Slot:2b,id:"minecraft:cooked_beef",count:4}],RecipesUsed:{"minecraft:cooked_beef_from_smoking":4}}
+1 setblock ~2 ~1 ~3 minecraft:air
+2 assert execute unless entity @e[dx=7,dy=7,dz=7]
+3 setblock ~5 ~1 ~3 minecraft:air destroy
+4 assert execute if entity @e[type=minecraft:experience_orb,dx=7,dy=7,dz=7]
+4 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:cooked_beef",count:4}},dx=7,dy=7,dz=7]
+4 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:smoker"}},dx=7,dy=7,dz=7]

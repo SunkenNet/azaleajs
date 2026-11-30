@@ -1,0 +1,34 @@
+# raids: a Bad Omen player in a village (a bell a villager has claimed) gets Raid Omen whatever the rule; when that Raid Omen runs out with raids off no raid starts, and with raids on a raid starts and counts as the player's raid_trigger.
+size 8
+ticks 100
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~5 ~1 ~5 minecraft:bell[attachment=floor]
+0 summon minecraft:villager ~5.5 ~1 ~2.5 {Tags:["gr_rd_v"]}
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 gamerule raids false
+0 scoreboard objectives add gr_rd minecraft.custom:minecraft.raid_trigger
+45 assert execute if data entity @e[tag=gr_rd_v,limit=1] Brain.memories."minecraft:meeting_point"
+45 effect give gt minecraft:bad_omen 60
+# The conversion's tick adds Raid Omen while the effects are walked, so Bad Omen's removal throws and it stays a tick;
+# cleared here, since its next tick (re-adding Raid Omen, an update packet or not) runs in the effect map's identity-hash order.
+46 assert execute if data entity gt active_effects[{id:"minecraft:raid_omen"}]
+46 assert execute if data entity gt active_effects[{id:"minecraft:bad_omen"}]
+46 effect clear gt minecraft:bad_omen
+47 assert execute if data entity gt active_effects[{id:"minecraft:raid_omen"}]
+47 assert execute unless data entity gt active_effects[{id:"minecraft:bad_omen"}]
+47 effect clear gt minecraft:raid_omen
+47 effect give gt minecraft:raid_omen 1
+70 assert execute unless data entity gt active_effects[{id:"minecraft:raid_omen"}]
+70 assert execute unless score gt gr_rd matches 1..
+70 gamerule raids true
+70 effect give gt minecraft:bad_omen 60
+71 assert execute if data entity gt active_effects[{id:"minecraft:raid_omen"}]
+71 effect clear gt minecraft:bad_omen
+72 assert execute if data entity gt active_effects[{id:"minecraft:raid_omen"}]
+72 effect clear gt minecraft:raid_omen
+72 effect give gt minecraft:raid_omen 1
+95 assert execute unless data entity gt active_effects[{id:"minecraft:raid_omen"}]
+95 assert execute if score gt gr_rd matches 1
+96 gamerule raids false
+100 scoreboard objectives remove gr_rd

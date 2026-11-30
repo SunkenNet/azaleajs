@@ -1,0 +1,15 @@
+# A furnace lights on its first tick, burns coal for 1600 ticks, and finishes an item when the timer reaches the total, starting the next at 0.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:iron_ore",count:2},{Slot:1b,id:"minecraft:coal",count:1}],cooking_time_spent:195,cooking_total_time:200}
+1 assert execute if data block ~3 ~1 ~3 {lit_time_remaining:1600,lit_total_time:1600,cooking_time_spent:196}
+1 assert execute unless data block ~3 ~1 ~3 Items[{Slot:1b}]
+2 assert execute if block ~3 ~1 ~3 minecraft:furnace[lit=true]
+4 assert execute if data block ~3 ~1 ~3 {cooking_time_spent:199}
+4 assert execute unless data block ~3 ~1 ~3 Items[{Slot:2b}]
+5 assert execute if data block ~3 ~1 ~3 {cooking_time_spent:0,cooking_total_time:200,lit_time_remaining:1596}
+5 assert execute if data block ~3 ~1 ~3 Items[{Slot:2b,id:"minecraft:iron_ingot",count:1}]
+5 assert execute if data block ~3 ~1 ~3 Items[{Slot:0b,id:"minecraft:iron_ore",count:1}]
+5 assert execute if data block ~3 ~1 ~3 RecipesUsed{"minecraft:iron_ingot_from_smelting_iron_ore":1}
+6 assert execute if data block ~3 ~1 ~3 {cooking_time_spent:1}

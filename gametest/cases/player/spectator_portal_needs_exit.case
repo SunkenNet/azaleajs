@@ -1,0 +1,12 @@
+# A spectator using a nether portal block is sent through at once only if an exit portal exists; with none it may not create one and stays, told it cannot teleport.
+size 8
+ticks 6
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~1 ~ ~2 ~4 ~4 ~2 minecraft:obsidian
+0 fill ~2 ~1 ~2 ~3 ~3 ~2 minecraft:nether_portal[axis=x]
+0 player sp join 2.5 1 4.5
+0 gamemode spectator sp
+2 player sp use 2 1 2 south
+3 assert execute if data entity sp {Dimension:"minecraft:overworld"}
+3 assert execute positioned ~2.5 ~1 ~4.5 if entity @a[name=sp,distance=..0.001]
+3 assert execute if block ~2 ~1 ~2 minecraft:nether_portal

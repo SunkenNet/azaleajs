@@ -1,0 +1,19 @@
+# Generated: mineshaft_mesa at x 1536, z -2048, away from every slot: around sea level, -63 in a flat world, half below the world, cut into the ground and stone filled over it. A 32 cube window of it is cloned into the box and dumped, then the area is put back.
+size 32
+ticks 61
+0 tick rate 20
+0 gamerule random_tick_speed 0
+0 gamerule max_block_modifications 2000000
+0 gamerule entity_drops false
+0 gamerule mob_drops false
+0 execute in minecraft:overworld run forceload add 1472 -2096 1615 -1985
+60 execute in minecraft:overworld run fill 1472 -60 -2096 1615 -45 -1985 minecraft:stone strict
+60 assert execute in minecraft:overworld run place structure minecraft:mineshaft_mesa 1536 64 -2048
+60 execute in minecraft:overworld run kill @e[type=!player,x=1472,y=-68,z=-2096,dx=144,dy=31,dz=112]
+60 clone 1531 -64 -2050 1562 -33 -2019 ~ ~ ~ strict
+60 fill ~ ~ ~ ~31 ~31 ~31 minecraft:air replace minecraft:stone strict
+60 execute in minecraft:overworld run fill 1472 -60 -2096 1615 -45 -1985 minecraft:air strict
+60 execute in minecraft:overworld run fill 1472 -64 -2096 1615 -64 -1985 minecraft:bedrock strict
+60 execute in minecraft:overworld run fill 1472 -63 -2096 1615 -62 -1985 minecraft:dirt strict
+60 execute in minecraft:overworld run fill 1472 -61 -2096 1615 -61 -1985 minecraft:grass_block strict
+60 execute in minecraft:overworld run forceload remove 1472 -2096 1615 -1985

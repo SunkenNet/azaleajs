@@ -1,0 +1,13 @@
+# A hopper over the left half of a double chest fills the right half first, then the left, and a hopper under the left half draws from the right half first.
+size 8
+ticks 24
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~2 ~3 minecraft:chest[facing=north]
+0 setblock ~3 ~2 ~3 minecraft:chest[facing=north,type=right]{Items:[{Slot:1b,id:"minecraft:stone",count:64},{Slot:2b,id:"minecraft:stone",count:64},{Slot:3b,id:"minecraft:stone",count:64},{Slot:4b,id:"minecraft:stone",count:64},{Slot:5b,id:"minecraft:stone",count:64},{Slot:6b,id:"minecraft:stone",count:64},{Slot:7b,id:"minecraft:stone",count:64},{Slot:8b,id:"minecraft:stone",count:64},{Slot:9b,id:"minecraft:stone",count:64},{Slot:10b,id:"minecraft:stone",count:64},{Slot:11b,id:"minecraft:stone",count:64},{Slot:12b,id:"minecraft:stone",count:64},{Slot:13b,id:"minecraft:stone",count:64},{Slot:14b,id:"minecraft:stone",count:64},{Slot:15b,id:"minecraft:stone",count:64},{Slot:16b,id:"minecraft:stone",count:64},{Slot:17b,id:"minecraft:stone",count:64},{Slot:18b,id:"minecraft:stone",count:64},{Slot:19b,id:"minecraft:stone",count:64},{Slot:20b,id:"minecraft:stone",count:64},{Slot:21b,id:"minecraft:stone",count:64},{Slot:22b,id:"minecraft:stone",count:64},{Slot:23b,id:"minecraft:stone",count:64},{Slot:24b,id:"minecraft:stone",count:64},{Slot:25b,id:"minecraft:stone",count:64},{Slot:26b,id:"minecraft:stone",count:64}]}
+0 setblock ~2 ~3 ~3 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:apple",count:1},{Slot:1b,id:"minecraft:bread",count:1}]}
+20 assert execute if data block ~3 ~2 ~3 Items[{Slot:0b,id:"minecraft:apple",count:1}]
+20 assert execute if data block ~2 ~2 ~3 Items[{Slot:0b,id:"minecraft:bread",count:1}]
+21 setblock ~2 ~1 ~3 minecraft:hopper[facing=west]
+23 assert execute if data block ~2 ~1 ~3 Items[{Slot:0b,id:"minecraft:apple",count:1}]
+23 assert execute unless data block ~3 ~2 ~3 Items[{Slot:0b}]
+23 assert execute if data block ~2 ~2 ~3 Items[{Slot:0b,id:"minecraft:bread",count:1}]

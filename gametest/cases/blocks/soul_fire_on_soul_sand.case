@@ -1,0 +1,17 @@
+# Fire set on soul sand becomes soul fire, which never spreads to wool beside it, cannot stay on stone, and goes out when its soul sand does.
+size 8
+ticks 205
+dump-every 50
+0 gamerule fire_spread_radius_around_player -1
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~ ~2 minecraft:soul_sand
+0 setblock ~3 ~1 ~2 minecraft:white_wool
+0 setblock ~2 ~1 ~2 minecraft:fire
+0 setblock ~5 ~1 ~5 minecraft:soul_fire
+1 assert execute if block ~2 ~1 ~2 minecraft:soul_fire
+1 assert execute if block ~5 ~1 ~5 minecraft:air
+200 assert execute if block ~3 ~1 ~2 minecraft:white_wool
+200 assert execute if block ~2 ~1 ~2 minecraft:soul_fire
+201 setblock ~2 ~ ~2 minecraft:stone
+203 assert execute if block ~2 ~1 ~2 minecraft:air
+205 gamerule fire_spread_radius_around_player 128

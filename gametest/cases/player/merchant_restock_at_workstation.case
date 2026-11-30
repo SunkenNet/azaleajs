@@ -1,0 +1,42 @@
+# Villager restock at its workstation: a mason that sold out since its last restock today restocks (uses reset, demand += uses - (maxUses - uses)); one whose last restock was a day ago only catches up (uses reset, demand updated twice from zero uses).
+size 8
+ticks 730
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 time set 3000
+0 setblock ~3 ~1 ~3 minecraft:stonecutter
+0 fill ~1 ~1 ~3 ~1 ~2 ~3 minecraft:glass
+0 fill ~2 ~1 ~2 ~2 ~2 ~2 minecraft:glass
+0 fill ~2 ~1 ~4 ~2 ~2 ~4 minecraft:glass
+0 setblock ~2 ~3 ~3 minecraft:glass
+0 setblock ~3 ~2 ~3 minecraft:glass
+0 setblock ~6 ~1 ~3 minecraft:stonecutter
+0 fill ~4 ~1 ~3 ~4 ~2 ~3 minecraft:glass
+0 fill ~5 ~1 ~2 ~5 ~2 ~2 minecraft:glass
+0 fill ~5 ~1 ~4 ~5 ~2 ~4 minecraft:glass
+0 setblock ~5 ~3 ~3 minecraft:glass
+0 setblock ~6 ~2 ~3 minecraft:glass
+# Game time starts at 1000000: villager a restocked at that time today, villager b never did (LastRestock 0, a day and more ago).
+0 summon minecraft:villager ~2.5 ~1 ~3.5 {Tags:["gt_va"],Xp:1,LastRestock:1000000L,VillagerData:{profession:"minecraft:mason",level:1,type:"minecraft:plains"},Offers:{Recipes:[{buy:{id:"minecraft:emerald",count:1},sell:{id:"minecraft:brick",count:1},maxUses:2,xp:0,rewardExp:0b}]}}
+0 summon minecraft:villager ~5.5 ~1 ~3.5 {Tags:["gt_vb"],Xp:1,VillagerData:{profession:"minecraft:mason",level:1,type:"minecraft:plains"},Offers:{Recipes:[{buy:{id:"minecraft:emerald",count:1},sell:{id:"minecraft:clay_ball",count:1},uses:2,maxUses:2,xp:0,rewardExp:0b}]}}
+0 player gt join 2.5 1 6.5 180 0
+1 gamemode survival gt
+1 give gt minecraft:emerald 2
+2 player gt interact @e[tag=gt_va,distance=..16,limit=1]
+3 player gt trade 0
+3 player gt click 2 0 quick_move
+4 player gt close
+5 assert execute if data entity @e[tag=gt_va,distance=..16,limit=1] Offers.Recipes[{uses:2}]
+5 assert execute if data entity gt Inventory[{Slot:8b,id:"minecraft:brick",count:2}]
+# The player is not needed any more; leaving keeps the long case free of a keepalive timeout.
+5 player gt leave
+# When each villager reaches its workstation is not pinned: brain sensors tick on an unseeded static random. Only the end state is
+# asserted, nothing time-dependent is printed, and the villagers are gone before the final dump.
+700 assert execute unless data entity @e[tag=gt_va,distance=..16,limit=1] Offers.Recipes[0].uses
+700 assert execute if data entity @e[tag=gt_va,distance=..16,limit=1] Offers.Recipes[{demand:2}]
+700 assert execute if data entity @e[tag=gt_va,distance=..16,limit=1] {RestocksToday:1}
+700 assert execute unless data entity @e[tag=gt_vb,distance=..16,limit=1] Offers.Recipes[0].uses
+700 assert execute if data entity @e[tag=gt_vb,distance=..16,limit=1] Offers.Recipes[{demand:-4}]
+700 assert execute if data entity @e[tag=gt_vb,distance=..16,limit=1] {RestocksToday:0}
+700 kill @e[tag=gt_va,distance=..16]
+700 kill @e[tag=gt_vb,distance=..16]
+729 assert execute unless entity @e[type=minecraft:villager,distance=..16]

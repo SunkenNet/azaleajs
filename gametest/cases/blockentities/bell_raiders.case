@@ -1,0 +1,14 @@
+# A bell rings only when hit on a proper face, and a ring makes a raider within range glow once its resonance runs out; a redstone pulse sets it powered.
+size 8
+ticks 112
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:bell[attachment=floor,facing=north]
+0 summon minecraft:pillager ~3.5 ~1 ~6.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b}
+0 player gt join 5.5 1 1.5 0 0
+2 player gt use 3 1 3 east
+52 assert execute unless data entity @e[type=minecraft:pillager,limit=1] active_effects[{id:"minecraft:glowing"}]
+53 player gt use 3 1 3 north
+96 assert execute unless data entity @e[type=minecraft:pillager,limit=1] active_effects[{id:"minecraft:glowing"}]
+104 assert execute if data entity @e[type=minecraft:pillager,limit=1] active_effects[{id:"minecraft:glowing"}]
+105 setblock ~3 ~1 ~2 minecraft:redstone_block
+107 assert execute if block ~3 ~1 ~3 minecraft:bell[powered=true]

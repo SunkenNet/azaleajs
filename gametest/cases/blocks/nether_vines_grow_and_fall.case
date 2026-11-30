@@ -1,0 +1,20 @@
+# Weeping vines grow down from a ceiling and twisting vines up from a floor until blocked, then fall apart a tick per block when their anchor goes.
+size 8
+ticks 220
+dump-every 20
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~6 ~2 minecraft:stone
+0 setblock ~2 ~5 ~2 minecraft:weeping_vines[age=0]
+0 setblock ~5 ~1 ~5 minecraft:twisting_vines[age=0]
+1 gamerule random_tick_speed 4096
+200 assert execute if block ~2 ~1 ~2 minecraft:weeping_vines
+200 assert execute if block ~2 ~5 ~2 minecraft:weeping_vines_plant
+200 assert execute if block ~5 ~7 ~5 minecraft:twisting_vines
+200 assert execute if block ~5 ~1 ~5 minecraft:twisting_vines_plant
+201 gamerule random_tick_speed 0
+205 setblock ~2 ~6 ~2 minecraft:air
+205 setblock ~5 ~ ~5 minecraft:air
+207 assert execute if block ~2 ~1 ~2 minecraft:weeping_vines
+220 assert execute if block ~2 ~1 ~2 minecraft:air
+220 assert execute if block ~5 ~7 ~5 minecraft:air

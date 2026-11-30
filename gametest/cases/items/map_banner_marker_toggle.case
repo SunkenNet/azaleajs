@@ -1,0 +1,18 @@
+# A filled map used on a banner inside its area toggles a marker for it and stays in hand; used on any other block it does nothing; held, it draws water by depth, and a map item carrying decorations shows them.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~5 ~1 ~3 minecraft:red_banner{CustomName:"Base"}
+0 player gt join 3.5 1 3.5
+0 gamemode survival gt
+0 fill ~1 ~ ~5 ~6 ~ ~6 minecraft:water
+0 give gt minecraft:map
+2 player gt useitem
+3 assert execute if items entity gt weapon.mainhand minecraft:filled_map
+3 player gt use 5 1 3 up
+4 player gt use 5 1 3 up
+5 player gt use 2 0 2 up
+6 assert execute if items entity gt weapon.mainhand minecraft:filled_map
+6 data get entity gt SelectedItem
+6 give gt minecraft:filled_map[minecraft:map_id=0,minecraft:map_decorations={gt_mark:{type:"minecraft:target_x",x:5.0,z:5.0,rotation:90.0f}}]
+6 player gt select 1

@@ -1,0 +1,22 @@
+# Soul Speed III on soul sand adds 0.0615 movement speed and 1 movement efficiency while worn, Depth Strider III sets water movement efficiency to 1; taking the boots off removes all of it.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:soul_sand
+0 scoreboard objectives add cmb_ba dummy
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+1 execute store result score #s cmb_ba run attribute gt minecraft:movement_speed get 1000
+1 assert execute if score #s cmb_ba matches 100
+1 item replace entity gt armor.feet with minecraft:leather_boots[minecraft:enchantments={soul_speed:3,depth_strider:3}]
+3 execute store result score #s cmb_ba run attribute gt minecraft:movement_speed get 1000
+3 assert execute if score #s cmb_ba matches 160..162
+3 execute store result score #s cmb_ba run attribute gt minecraft:movement_efficiency get 1000
+3 assert execute if score #s cmb_ba matches 1000
+3 execute store result score #s cmb_ba run attribute gt minecraft:water_movement_efficiency get 1000
+3 assert execute if score #s cmb_ba matches 999..1001
+3 item replace entity gt armor.feet with minecraft:air
+5 execute store result score #s cmb_ba run attribute gt minecraft:movement_speed get 1000
+5 assert execute if score #s cmb_ba matches 100
+5 execute store result score #s cmb_ba run attribute gt minecraft:water_movement_efficiency get 1000
+5 assert execute if score #s cmb_ba matches 0
+8 scoreboard objectives remove cmb_ba

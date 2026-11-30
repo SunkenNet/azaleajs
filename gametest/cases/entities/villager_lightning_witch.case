@@ -1,0 +1,9 @@
+# Lightning turns a villager into a persistent witch, losing its trades.
+size 8
+ticks 20
+dump-every 2
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:villager ~3.5 ~1 ~3.5 {NoAI:1b}
+1 summon minecraft:lightning_bolt ~3.5 ~1 ~3.5
+6 assert execute unless entity @e[type=villager]
+6 assert execute if entity @e[type=witch,nbt={PersistenceRequired:1b}]

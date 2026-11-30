@@ -1,0 +1,18 @@
+# A bucket on a cow: one of two buckets turns to milk, a calf gives none, and the same works on a goat.
+size 8
+ticks 12
+dump-every 2
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 3.5 1 3.5
+0 summon minecraft:cow ~2.5 ~1 ~3.5 {NoAI:1b}
+0 summon minecraft:cow ~4.5 ~1 ~3.5 {NoAI:1b,Age:-20000,Tags:["a"]}
+0 summon minecraft:goat ~3.5 ~1 ~5 {NoAI:1b}
+1 gamemode survival gt
+1 give gt minecraft:bucket 2
+2 player gt interact @e[tag=a,limit=1]
+3 assert execute if items entity gt weapon.mainhand minecraft:bucket[count=2]
+4 player gt interact @e[type=cow,tag=!a,limit=1]
+5 assert execute if items entity gt weapon.mainhand minecraft:bucket[count=1]
+5 assert execute if items entity gt container.* minecraft:milk_bucket
+6 player gt interact @e[type=goat,limit=1]
+7 assert execute if items entity gt weapon.mainhand minecraft:milk_bucket

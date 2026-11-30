@@ -1,0 +1,70 @@
+# STOP finishes only the block being mined, measures the time since the last START, uses the tool held at STOP, and is ignored out of reach
+size 8
+ticks 30
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment"). The dropped cobblestone's place comes from it (found by `gametest.sh chaos`).
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~1 ~ ~7 ~1 ~2 minecraft:stone
+0 fill ~ ~1 ~5 ~7 ~1 ~5 minecraft:stone
+0 player abort join 3.5 1 3.5
+0 player other join 3.5 1 3.5
+0 player moved join 3.5 1 3.5
+0 player swapup join 3.5 1 3.5
+0 player swapdown join 3.5 1 3.5
+0 player nostart join 3.5 1 3.5
+0 player gone join 3.5 1 3.5
+0 player far join 3.5 1 3.5
+1 gamemode survival @a
+1 give abort minecraft:iron_pickaxe
+1 give other minecraft:iron_pickaxe
+1 give moved minecraft:iron_pickaxe
+1 item replace entity swapup hotbar.1 with minecraft:iron_pickaxe
+1 give swapdown minecraft:iron_pickaxe
+1 give nostart minecraft:iron_pickaxe
+1 give gone minecraft:iron_pickaxe
+1 give far minecraft:iron_pickaxe
+2 player abort move 3.5 1 3.5
+2 player other move 3.5 1 3.5
+2 player moved move 3.5 1 3.5
+2 player swapup move 3.5 1 3.5
+2 player swapdown move 3.5 1 3.5
+2 player nostart move 3.5 1 3.5
+2 player gone move 3.5 1 3.5
+2 player far move 3.5 1 3.5
+# An iron pickaxe on stone needs 6 ticks of progress (0.1333 a tick, STOP at 0.7): 5 ticks after START.
+5 player abort mine 0 1 0 up
+10 player moved mine 7 1 0 up
+15 player abort abortmine 0 1 0 up
+20 player other mine 2 1 0 up
+20 player gone mine 0 1 5 up
+20 player far mine 2 1 5 up
+24 setblock ~0 ~1 ~5 minecraft:air
+25 player swapup mine 2 1 2 up
+25 player swapdown mine 5 1 2 up
+26 player abort mine 0 1 0 up
+26 player moved mine 0 1 2 up
+27 tp far ~3.5 ~1 ~13
+29 data get entity far Pos
+30 player other stopmine 5 1 0 up
+30 assert execute if block ~5 ~1 ~0 minecraft:stone
+30 player other stopmine 2 1 0 up
+30 assert execute if block ~2 ~1 ~0 minecraft:air
+30 player moved stopmine 7 1 0 up
+30 assert execute if block ~7 ~1 ~0 minecraft:stone
+30 assert execute if block ~0 ~1 ~2 minecraft:stone
+30 player swapup select 1
+30 player swapup stopmine 2 1 2 up
+30 assert execute if block ~2 ~1 ~2 minecraft:air
+30 assert execute positioned ~2.5 ~1.5 ~2.5 if items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:cobblestone
+30 player swapdown select 1
+30 player swapdown stopmine 5 1 2 up
+30 assert execute if block ~5 ~1 ~2 minecraft:stone
+30 player nostart stopmine 7 1 2 up
+30 assert execute if block ~7 ~1 ~2 minecraft:stone
+30 player gone stopmine 0 1 5 up
+30 assert execute positioned ~0.5 ~1.5 ~5.5 unless entity @e[type=minecraft:item,distance=..0.9]
+30 player far stopmine 2 1 5 up
+30 assert execute if block ~2 ~1 ~5 minecraft:stone
+30 player abort stopmine 0 1 0 up
+30 assert execute if block ~0 ~1 ~0 minecraft:stone

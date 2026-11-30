@@ -1,0 +1,32 @@
+# Redstone parts on a block break and drop when the block goes: dust, a repeater, a comparator, a lever, a button, a pressure plate, a rail and a wall torch; dust stays on glass and on a hopper.
+size 16
+ticks 8
+0 fill ~ ~ ~ ~15 ~ ~4 minecraft:stone
+0 fill ~1 ~1 ~2 ~8 ~1 ~2 minecraft:stone
+0 setblock ~1 ~2 ~2 minecraft:redstone_wire
+0 setblock ~2 ~2 ~2 minecraft:repeater
+0 setblock ~3 ~2 ~2 minecraft:comparator
+0 setblock ~4 ~2 ~2 minecraft:lever[face=floor,facing=north]
+0 setblock ~5 ~2 ~2 minecraft:stone_button[face=floor,facing=north]
+0 setblock ~6 ~2 ~2 minecraft:stone_pressure_plate
+0 setblock ~7 ~2 ~2 minecraft:rail
+0 setblock ~8 ~1 ~3 minecraft:redstone_wall_torch[facing=south]
+0 setblock ~11 ~1 ~2 minecraft:glass
+0 setblock ~11 ~2 ~2 minecraft:redstone_wire
+0 setblock ~13 ~1 ~2 minecraft:hopper
+0 setblock ~13 ~2 ~2 minecraft:redstone_wire
+2 fill ~1 ~1 ~2 ~8 ~1 ~2 minecraft:air
+4 assert execute if block ~1 ~2 ~2 minecraft:air
+4 assert execute if block ~7 ~2 ~2 minecraft:air
+4 assert execute if block ~8 ~1 ~3 minecraft:air
+4 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:redstone"}}]
+4 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:repeater"}}]
+4 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:comparator"}}]
+4 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:lever"}}]
+4 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:stone_button"}}]
+4 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:stone_pressure_plate"}}]
+4 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:rail"}}]
+4 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:redstone_torch"}}]
+4 assert execute if block ~11 ~2 ~2 minecraft:redstone_wire
+4 assert execute if block ~13 ~2 ~2 minecraft:redstone_wire
+4 dump

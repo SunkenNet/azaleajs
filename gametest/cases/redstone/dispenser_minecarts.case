@@ -1,0 +1,30 @@
+# A minecart is dispensed onto a rail in front or a rail one block down in front; with no rail it drops as an item. Each minecart item makes its own kind of cart.
+size 16
+ticks 10
+0 fill ~ ~ ~ ~9 ~ ~11 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:minecart",count:1}]}
+0 setblock ~2 ~1 ~1 minecraft:rail
+0 setblock ~1 ~1 ~3 minecraft:stone
+0 setblock ~1 ~2 ~3 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:hopper_minecart",count:1}]}
+0 setblock ~2 ~1 ~3 minecraft:rail
+0 setblock ~1 ~1 ~5 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:chest_minecart",count:1}]}
+0 setblock ~1 ~1 ~7 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:furnace_minecart",count:1}]}
+0 setblock ~2 ~1 ~7 minecraft:rail
+0 setblock ~1 ~1 ~9 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:tnt_minecart",count:1}]}
+0 setblock ~2 ~1 ~9 minecraft:powered_rail
+0 setblock ~3 ~1 ~11 minecraft:stone
+0 setblock ~1 ~1 ~11 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:chest_minecart",count:1}]}
+0 setblock ~2 ~1 ~11 minecraft:rail[shape=ascending_east]
+2 setblock ~ ~1 ~1 minecraft:redstone_block
+2 setblock ~1 ~3 ~3 minecraft:redstone_block
+2 setblock ~ ~1 ~5 minecraft:redstone_block
+2 setblock ~ ~1 ~7 minecraft:redstone_block
+2 setblock ~ ~1 ~9 minecraft:redstone_block
+2 setblock ~ ~1 ~11 minecraft:redstone_block
+7 assert execute if entity @e[type=minecraft:minecart]
+7 assert execute if entity @e[type=minecraft:hopper_minecart]
+7 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:chest_minecart"}}]
+7 assert execute if entity @e[type=minecraft:furnace_minecart]
+7 assert execute if entity @e[type=minecraft:tnt_minecart]
+7 assert execute if entity @e[type=minecraft:chest_minecart]
+7 dump

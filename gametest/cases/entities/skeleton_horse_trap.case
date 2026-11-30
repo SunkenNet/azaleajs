@@ -1,0 +1,17 @@
+# A trap skeleton horse springs when a player comes within 10: a visual bolt, four skeleton horses, four helmeted skeleton riders, all persistent.
+size 16
+ticks 30
+dump-every 5
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 scoreboard objectives add horse_trap dummy
+0 summon minecraft:skeleton_horse ~8 ~1 ~8 {SkeletonTrap:1b}
+5 assert execute if entity @e[type=skeleton_horse,nbt={SkeletonTrap:1b}]
+6 player gt join 8 1 14
+20 assert execute if entity @e[type=skeleton_horse,nbt={SkeletonTrap:0b,Tame:1b}]
+20 execute store result score horses horse_trap if entity @e[type=skeleton_horse]
+20 assert execute if score horses horse_trap matches 4
+20 execute store result score riders horse_trap if entity @e[type=skeleton,nbt={PersistenceRequired:1b}]
+20 assert execute if score riders horse_trap matches 4
+20 assert execute if items entity @e[type=skeleton,limit=1] armor.head *
+20 assert execute unless block ~8 ~1 ~8 minecraft:fire
+30 scoreboard objectives remove horse_trap

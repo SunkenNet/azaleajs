@@ -1,0 +1,42 @@
+# time set, add and query on the default clock: ticks, units, time markers, timelines with their repetitions, and every error.
+size 8
+ticks 3
+0 time query gametime
+0 time query time
+0 time set 0
+0 assert time set 1000
+0 time query time
+0 time set 1d
+0 time set 0.5d
+0 time set 30s
+0 time set 0t
+0 time add 1s
+0 time add -100
+0 time add -1000000
+0 time query time
+0 time add 2147483647
+0 time set 0
+0 time set day
+0 time set day
+0 time set minecraft:noon
+0 time set midnight
+0 time set night
+0 time set wake_up_from_sleep
+0 time set roll_village_siege
+0 time set gametest:day
+0 time set no_such_marker
+0 time query time
+0 time query minecraft:day
+0 time query day repetition
+0 time query minecraft:moon
+0 time query minecraft:moon repetition
+0 time query minecraft:villager_schedule
+0 time query minecraft:early_game
+0 time add 48000
+0 time query day repetition
+0 time query minecraft:moon repetition
+0 time set 23999
+1 time query time
+1 gamerule advance_time false
+2 time query time
+3 time set 0

@@ -1,0 +1,16 @@
+# A hoglin attacks a survival player, but one with warped fungus near it backs away and leaves its player be.
+size 16
+ticks 120
+dump-every 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~1 ~7 ~15 ~3 ~8 minecraft:barrier
+0 setblock ~3 ~ ~12 minecraft:warped_nylium
+0 setblock ~3 ~1 ~12 minecraft:warped_fungus
+0 player gt join 10.5 1 3.5
+0 player gw join 10.5 1 12.5
+0 summon minecraft:hoglin ~5 ~1 ~3 {IsImmuneToZombification:1b,PersistenceRequired:1b,Tags:["a"]}
+0 summon minecraft:hoglin ~5 ~1 ~12 {IsImmuneToZombification:1b,PersistenceRequired:1b,Tags:["b"]}
+1 gamemode survival gt
+1 gamemode survival gw
+100 assert execute unless data entity gt {Health:20.0f}
+100 assert execute if data entity gw {Health:20.0f}

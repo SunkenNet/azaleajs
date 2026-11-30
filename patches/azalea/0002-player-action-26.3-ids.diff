@@ -1,0 +1,30 @@
+# Why: Minecraft 26.3 added CHANGE_DESTROY_DIRECTION (id 1) and STAB (id 8) to
+# ServerboundPlayerActionPacket.Action, shifting every id after START. azalea at
+# 4e2b9707 still sends the old ids, so a finished dig (STOP, 2) reached the server
+# as ABORT and was never broken, eating's release went out as DROP_ITEM, and
+# swapping hands as RELEASE_USE_ITEM. Ids checked against the 26.3 server jar's
+# enum order (javap). Drop this patch once upstream azalea has the new ids.
+# Applied by scripts/sync-azalea.sh with `git apply` from the repo root.
+diff --git a/vendor/azalea/azalea-protocol/src/packets/game/s_player_action.rs b/vendor/azalea/azalea-protocol/src/packets/game/s_player_action.rs
+index ba17f525..1d770c49 100644
+--- a/vendor/azalea/azalea-protocol/src/packets/game/s_player_action.rs
++++ b/vendor/azalea/azalea-protocol/src/packets/game/s_player_action.rs
+@@ -14,10 +14,12 @@ pub struct ServerboundPlayerAction {
+ #[derive(AzBuf, Clone, Copy, Debug, Eq, PartialEq)]
+ pub enum Action {
+     StartDestroyBlock = 0,
+-    AbortDestroyBlock = 1,
+-    StopDestroyBlock = 2,
+-    DropAllItems = 3,
+-    DropItem = 4,
+-    ReleaseUseItem = 5,
+-    SwapItemWithOffhand = 6,
++    ChangeDestroyDirection = 1,
++    AbortDestroyBlock = 2,
++    StopDestroyBlock = 3,
++    DropAllItems = 4,
++    DropItem = 5,
++    ReleaseUseItem = 6,
++    SwapItemWithOffhand = 7,
++    Stab = 8,
+ }

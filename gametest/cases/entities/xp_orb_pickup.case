@@ -1,0 +1,12 @@
+# A survival player absorbs an orb worth 7 counted 3 times one at a time, for 21 points; an experience bottle breaks into orbs.
+size 16
+ticks 60
+dump-every 5
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player gt join 1.5 1 1.5
+0 gamemode survival gt
+1 summon minecraft:experience_orb ~1.5 ~1 ~1.5 {Value:7s,Count:3}
+1 summon minecraft:experience_bottle ~13 ~4 ~13 {Motion:[0.0d,-0.5d,0.0d]}
+10 assert execute unless entity @e[type=experience_bottle]
+10 assert execute positioned ~13 ~1 ~13 if entity @e[type=experience_orb,distance=..3]
+30 assert execute if data entity gt {XpTotal:21}

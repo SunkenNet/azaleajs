@@ -1,0 +1,31 @@
+# Sugar cane stays on sand or dirt beside water, a waterlogged block or frosted ice, and pops on stone, without water, or with water only diagonal.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~1 ~2 ~7 ~1 ~2 minecraft:stone
+0 fill ~ ~1 ~4 ~7 ~1 ~7 minecraft:stone
+0 fill ~ ~1 ~3 ~7 ~1 ~3 minecraft:water
+0 setblock ~1 ~1 ~2 minecraft:sand
+0 setblock ~3 ~1 ~2 minecraft:dirt
+0 setblock ~1 ~1 ~5 minecraft:sand
+0 setblock ~3 ~1 ~5 minecraft:sand
+0 setblock ~4 ~1 ~4 minecraft:water
+0 setblock ~5 ~1 ~5 minecraft:sand
+0 setblock ~6 ~1 ~5 minecraft:frosted_ice
+0 setblock ~1 ~1 ~6 minecraft:sand
+0 setblock ~2 ~1 ~6 minecraft:oak_slab[type=bottom,waterlogged=true]
+1 setblock ~1 ~2 ~2 minecraft:sugar_cane
+1 setblock ~3 ~2 ~2 minecraft:sugar_cane
+1 setblock ~5 ~2 ~2 minecraft:sugar_cane
+1 setblock ~1 ~2 ~5 minecraft:sugar_cane
+1 setblock ~3 ~2 ~5 minecraft:sugar_cane
+1 setblock ~5 ~2 ~5 minecraft:sugar_cane
+1 setblock ~1 ~2 ~6 minecraft:sugar_cane
+5 assert execute if block ~1 ~2 ~2 minecraft:sugar_cane
+5 assert execute if block ~3 ~2 ~2 minecraft:sugar_cane
+5 assert execute if block ~5 ~2 ~2 minecraft:air
+5 assert execute if block ~1 ~2 ~5 minecraft:air
+5 assert execute if block ~3 ~2 ~5 minecraft:air
+5 assert execute if block ~5 ~2 ~5 minecraft:sugar_cane
+5 assert execute if block ~1 ~2 ~6 minecraft:sugar_cane
+10 dump

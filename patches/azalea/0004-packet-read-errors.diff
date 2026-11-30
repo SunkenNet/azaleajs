@@ -1,0 +1,75 @@
+# Why: azaleajs counts packets a bot could not read and passed over
+# (decode_skipped) and connections whose stream could not be read (bad_stream,
+# with a "<bot>: bad stream in <state>" line for the first three). azalea at 4e2b9707 only logs both, so nothing outside it can
+# count them. Trigger a PacketReadErrorEvent for each (stream: false for one
+# packet that did not decode, true for a stream error), which azaleajs-engine's
+# measure.rs observes. A stream error other than the connection closing now
+# also ends the connection: the frames can't be told
+# apart any more, and azalea kept reading garbage. Checked by
+# crates/azaleajs-engine/tests/read_errors.rs.
+# Applied by scripts/sync-azalea.sh with `git apply` from the repo root.
+diff --git a/vendor/azalea/azalea-client/src/plugins/connection.rs b/vendor/azalea/azalea-client/src/plugins/connection.rs
+index 49d21ec6..2767d1d8 100644
+--- a/vendor/azalea/azalea-client/src/plugins/connection.rs
++++ b/vendor/azalea/azalea-client/src/plugins/connection.rs
+@@ -45,6 +45,19 @@ impl Plugin for ConnectionPlugin {
+     }
+ }
+ 
++/// Triggered when a client could not read what the server sent.
++///
++/// `stream` is false when one packet did not decode and was passed over (the
++/// connection carries on), and true when the stream itself could not be read
++/// (framing, compression or encryption), which ends the connection or leaves
++/// it unusable.
++#[derive(Clone, Debug, Event)]
++pub struct PacketReadErrorEvent {
++    pub entity: Entity,
++    pub state: ConnectionProtocol,
++    pub stream: bool,
++}
++
+ pub fn read_packets(ecs: &mut World) {
+     let mut entity_and_conn_query = ecs.query::<(Entity, &mut RawConnection)>();
+     let mut conn_query = ecs.query::<&mut RawConnection>();
+@@ -82,6 +95,11 @@ pub fn read_packets(ecs: &mut World) {
+                 handle_raw_packet(ecs, &raw_packet, entity, state, &mut queued_packet_events)
+             {
+                 error!("Error reading injected packet: {e}");
++                ecs.trigger(PacketReadErrorEvent {
++                    entity,
++                    state,
++                    stream: false,
++                });
+             }
+         }
+     }
+@@ -103,6 +121,11 @@ pub fn read_packets(ecs: &mut World) {
+                         &mut queued_packet_events,
+                     ) {
+                         error!("Error reading packet: {e}");
++                        ecs.trigger(PacketReadErrorEvent {
++                            entity,
++                            state,
++                            stream: false,
++                        });
+ 
+                         let mut backtrace_logged = false;
+ 
+@@ -148,6 +171,16 @@ pub fn read_packets(ecs: &mut World) {
+                         conn.network = None;
+                         // setting this will make us send a DisconnectEvent
+                         conn.is_alive = false;
++                    } else {
++                        // the frames can't be told apart any more: what follows
++                        // would only be read wrong
++                        conn.network = None;
++                        conn.is_alive = false;
++                        ecs.trigger(PacketReadErrorEvent {
++                            entity,
++                            state,
++                            stream: true,
++                        });
+                     }
+ 
+                     break;

@@ -1,0 +1,27 @@
+# Out-of-range writes into entity fields: Rotation and Health stored as a float that overflows to infinity (the rotation discarded, the health clamped to its maximum, minus infinity to 0, a dead mob), Motion past 10 reset to 0, Pos y clamped at 2.0E7, Age and PickupDelay at the short limits, an item whose count is set to -1 keeps its old stack (the write fails to decode).
+size 8
+ticks 6
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 scoreboard objectives add lim_y dummy
+0 summon minecraft:pig ~2.5 ~1 ~2.5 {NoAI:1b,Tags:["lim_a"],Rotation:[45.0f,0.0f]}
+0 summon minecraft:pig ~5.5 ~1 ~2.5 {NoAI:1b,Tags:["lim_b"]}
+0 summon minecraft:pig ~2.5 ~1 ~5.5 {NoAI:1b,NoGravity:1b,Tags:["lim_c"]}
+0 summon minecraft:item ~1.5 ~1 ~6.5 {Item:{id:"minecraft:stone",count:1},Age:-32768s,PickupDelay:32767s,Tags:["lim_i"]}
+0 summon minecraft:item ~3.5 ~1 ~6.5 {Item:{id:"minecraft:stone",count:1},Age:5999s,Tags:["lim_j"]}
+0 summon minecraft:item ~5.5 ~1 ~6.5 {Item:{id:"minecraft:dirt",count:1},Tags:["lim_k"]}
+1 execute store result entity @e[tag=lim_a,limit=1] Rotation[0] float 100000000000000000000000000000000000000 run data get entity @e[tag=lim_a,limit=1] Health
+1 execute store result entity @e[tag=lim_a,limit=1] Health float 100000000000000000000000000000000000000 run data get entity @e[tag=lim_a,limit=1] Health
+1 execute store result entity @e[tag=lim_a,limit=1] Motion[1] double 100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 run data get entity @e[tag=lim_a,limit=1] Health
+1 execute store result entity @e[tag=lim_b,limit=1] Health float -100000000000000000000000000000000000000 run data get entity @e[tag=lim_b,limit=1] Health
+1 data modify entity @e[tag=lim_c,limit=1] Pos[1] set value 25000000.0d
+1 data modify entity @e[tag=lim_k,limit=1] Item.count set value -1
+2 assert execute if entity @e[tag=lim_a,nbt={Health:10.0f,Rotation:[45.0f,0.0f]},dx=7,dy=7,dz=7]
+2 assert execute unless entity @e[tag=lim_b,dx=7,dy=7,dz=7]
+2 assert execute store result score @e[tag=lim_c,limit=1] lim_y run data get entity @e[tag=lim_c,limit=1] Pos[1]
+2 assert execute if score @e[tag=lim_c,limit=1] lim_y matches 20000000
+2 assert execute if entity @e[tag=lim_k,nbt={Item:{count:1}},dx=7,dy=7,dz=7]
+3 tp @e[tag=lim_c] ~2.5 ~1 ~5.5
+4 assert execute unless entity @e[tag=lim_j,dx=7,dy=7,dz=7]
+4 assert execute if entity @e[tag=lim_i,dx=7,dy=7,dz=7]
+5 scoreboard objectives remove lim_y

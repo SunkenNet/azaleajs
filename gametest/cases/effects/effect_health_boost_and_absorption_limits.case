@@ -1,0 +1,32 @@
+# Health boost raises max health without healing and its end clamps health back; absorption is topped up to 4(n+1) even by a weaker re-give (which hides under the stronger), and the effect ends the tick its absorption runs out, hidden one and all.
+size 8
+ticks 16
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 scoreboard objectives add eh_v dummy
+0 summon minecraft:pig ~1.5 ~1 ~1.5 {NoAI:1b,Tags:["eh_hb"]}
+0 summon minecraft:pig ~5.5 ~1 ~5.5 {NoAI:1b,Tags:["eh_ab"]}
+0 effect give @e[tag=eh_hb] minecraft:health_boost 60 1
+0 effect give @e[tag=eh_ab] minecraft:absorption 60 1
+0 assert execute if entity @e[tag=eh_ab,nbt={AbsorptionAmount:8.0f,Health:10.0f}]
+1 assert execute if entity @e[tag=eh_hb,nbt={Health:10.0f}]
+1 execute store result score #mh eh_v run attribute @e[tag=eh_hb,limit=1] minecraft:max_health get
+1 assert execute if score #mh eh_v matches 18
+1 effect give @e[tag=eh_hb] minecraft:instant_health 1 1
+1 damage @e[tag=eh_ab,limit=1] 5 minecraft:generic
+1 assert execute if entity @e[tag=eh_ab,nbt={AbsorptionAmount:3.0f,Health:10.0f}]
+2 assert execute if entity @e[tag=eh_hb,nbt={Health:18.0f}]
+2 effect clear @e[tag=eh_hb] minecraft:health_boost
+2 assert execute if entity @e[tag=eh_hb,nbt={Health:10.0f}]
+2 assert execute if data entity @e[tag=eh_ab,limit=1] active_effects[{id:"minecraft:absorption",amplifier:1b}]
+2 effect give @e[tag=eh_ab] minecraft:absorption 60 0
+2 assert execute if entity @e[tag=eh_ab,nbt={AbsorptionAmount:4.0f}]
+2 assert execute if data entity @e[tag=eh_ab,limit=1] active_effects[{id:"minecraft:absorption",amplifier:1b}].hidden_effect
+2 execute store result score #ma eh_v run attribute @e[tag=eh_ab,limit=1] minecraft:max_absorption get
+2 assert execute if score #ma eh_v matches 8
+13 damage @e[tag=eh_ab,limit=1] 10 minecraft:generic
+13 assert execute if entity @e[tag=eh_ab,nbt={AbsorptionAmount:0.0f,Health:4.0f}]
+13 assert execute if data entity @e[tag=eh_ab,limit=1] active_effects[{id:"minecraft:absorption"}]
+14 assert execute unless data entity @e[tag=eh_ab,limit=1] active_effects[{id:"minecraft:absorption"}]
+14 execute store result score #ma eh_v run attribute @e[tag=eh_ab,limit=1] minecraft:max_absorption get
+14 assert execute if score #ma eh_v matches 0
+16 scoreboard objectives remove eh_v

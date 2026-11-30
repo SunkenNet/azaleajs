@@ -1,0 +1,17 @@
+# Four TNT, one in each region around a corner: one lit by redstone sets off the rest, each explosion and the TNT it primes in other regions.
+size 16
+ticks 140
+dump-every 10
+place corner
+0 fill ~ ~ ~ ~15 ~3 ~15 minecraft:dirt
+0 setblock ~7 ~4 ~7 minecraft:tnt
+0 setblock ~8 ~4 ~7 minecraft:tnt
+0 setblock ~8 ~4 ~8 minecraft:tnt
+0 setblock ~7 ~4 ~8 minecraft:tnt
+2 setblock ~7 ~5 ~7 minecraft:redstone_block
+2 assert execute if block ~7 ~4 ~7 minecraft:air
+2 assert execute if block ~8 ~4 ~8 minecraft:tnt
+140 assert execute unless block ~8 ~4 ~7 minecraft:tnt
+140 assert execute unless block ~8 ~4 ~8 minecraft:tnt
+140 assert execute unless block ~7 ~4 ~8 minecraft:tnt
+140 assert execute unless entity @e[type=minecraft:tnt,distance=..32]

@@ -1,0 +1,27 @@
+# Shulker box menu: another shulker box fits no slot by click, shift-click or number key, a bundle does; broken in creative, a filled box drops itself with its contents.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:purple_shulker_box
+0 player gt join 1.5 1 3.5
+1 give gt minecraft:white_shulker_box 1
+1 give gt minecraft:stone 5
+1 give gt minecraft:bundle 1
+2 player gt use 3 1 3 up
+# Box slots 0..26, player main 27..53, hotbar 54..62.
+3 player gt click 54 0 quick_move
+3 player gt click 54 0 pickup
+3 player gt click 0 0 pickup
+3 player gt click 54 0 pickup
+3 player gt click 0 0 swap
+3 player gt click 55 0 quick_move
+3 player gt click 56 0 quick_move
+4 player gt close
+5 data get block ~3 ~1 ~3
+5 assert execute if data block ~3 ~1 ~3 Items[{Slot:0b,id:"minecraft:stone",count:5}]
+5 assert execute if data block ~3 ~1 ~3 Items[{Slot:1b,id:"minecraft:bundle"}]
+5 assert execute unless data block ~3 ~1 ~3 Items[{id:"minecraft:white_shulker_box"}]
+5 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:white_shulker_box"}]
+5 player gt mine 3 1 3 up
+6 assert execute if block ~3 ~1 ~3 minecraft:air
+6 assert execute if entity @e[type=minecraft:item,distance=..16,nbt={Item:{id:"minecraft:purple_shulker_box",components:{"minecraft:container":[{slot:0,item:{id:"minecraft:stone",count:5}}]}}}]

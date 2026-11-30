@@ -1,0 +1,23 @@
+# Copper chests of any age pair, the pair takes the less oxidised age and loses wax if either half had none, and the older half keeps its items.
+size 8
+ticks 14
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:oxidized_copper_chest[facing=north]{Items:[{Slot:0b,id:"minecraft:diamond",count:2}]}
+0 setblock ~3 ~1 ~5 minecraft:weathered_copper_chest[facing=north]
+0 setblock ~1 ~1 ~1 minecraft:oxidized_copper_chest[facing=north]
+0 player gt join 3.5 1 0.5 0 30
+1 give gt minecraft:waxed_copper_chest
+2 player gt use 2 0 3 up
+3 assert execute if block ~2 ~1 ~3 minecraft:copper_chest[facing=north,type=left]
+3 assert execute if block ~3 ~1 ~3 minecraft:copper_chest[facing=north,type=right]
+3 assert execute if data block ~3 ~1 ~3 Items[{id:"minecraft:diamond",count:2}]
+4 clear gt
+5 give gt minecraft:oxidized_copper_chest
+6 player gt use 2 0 5 up
+7 assert execute if block ~2 ~1 ~5 minecraft:weathered_copper_chest[facing=north,type=left]
+7 assert execute if block ~3 ~1 ~5 minecraft:weathered_copper_chest[facing=north,type=right]
+8 clear gt
+9 give gt minecraft:chest
+10 player gt use 2 0 1 up
+11 assert execute if block ~2 ~1 ~1 minecraft:chest[facing=north,type=single]
+11 assert execute if block ~1 ~1 ~1 minecraft:oxidized_copper_chest[type=single]

@@ -1,0 +1,162 @@
+# Each tool on its own material and on a foreign one: speed from the tool rule, x30 when the tool may drop it
+size 8
+ticks 44
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~7 ~ ~7 minecraft:dirt
+0 setblock ~0 ~1 ~0 minecraft:oak_log
+0 setblock ~2 ~1 ~0 minecraft:oak_log
+0 setblock ~5 ~1 ~0 minecraft:oak_log
+0 setblock ~7 ~1 ~0 minecraft:oak_log
+0 setblock ~0 ~1 ~2 minecraft:dirt
+0 setblock ~2 ~1 ~2 minecraft:dirt
+0 setblock ~5 ~1 ~2 minecraft:dirt
+0 setblock ~7 ~1 ~2 minecraft:dirt
+0 setblock ~0 ~1 ~5 minecraft:oak_leaves[persistent=true]
+0 setblock ~2 ~1 ~5 minecraft:oak_leaves[persistent=true]
+0 setblock ~5 ~1 ~5 minecraft:oak_leaves[persistent=true]
+0 setblock ~7 ~1 ~5 minecraft:white_wool
+0 setblock ~0 ~1 ~7 minecraft:white_wool
+0 setblock ~2 ~1 ~7 minecraft:white_wool
+0 setblock ~5 ~1 ~7 minecraft:white_wool
+0 setblock ~0 ~2 ~0 minecraft:cobweb
+0 setblock ~2 ~2 ~0 minecraft:cobweb
+0 setblock ~5 ~2 ~0 minecraft:cobweb
+0 setblock ~7 ~2 ~0 minecraft:cobweb
+0 setblock ~0 ~2 ~2 minecraft:melon
+0 setblock ~2 ~2 ~2 minecraft:melon
+0 setblock ~7 ~1 ~7 minecraft:bamboo
+0 player axe_log_in join 3.5 1 3.5
+0 player axe_log_out join 3.5 1 3.5
+0 player pick_log_in join 3.5 1 3.5
+0 player pick_log_out join 3.5 1 3.5
+0 player shovel_dirt_in join 3.5 1 3.5
+0 player shovel_dirt_out join 3.5 1 3.5
+0 player hand_dirt_in join 3.5 1 3.5
+0 player hand_dirt_out join 3.5 1 3.5
+0 player hoe_leaves join 3.5 1 3.5
+0 player whoe_leaves_in join 3.5 1 3.5
+0 player whoe_leaves_out join 3.5 1 3.5
+0 player shears_wool_in join 3.5 1 3.5
+0 player shears_wool_out join 3.5 1 3.5
+0 player hand_wool_in join 3.5 1 3.5
+0 player hand_wool_out join 3.5 1 3.5
+0 player sword_web_in join 3.5 1 3.5
+0 player sword_web_out join 3.5 1 3.5
+0 player shears_web_in join 3.5 1 3.5
+0 player shears_web_out join 3.5 1 3.5
+0 player sword_melon_in join 3.5 1 3.5
+0 player sword_melon_out join 3.5 1 3.5
+0 player sword_bamboo join 3.5 1 3.5
+1 gamemode survival @a
+1 give axe_log_in minecraft:diamond_axe
+1 give axe_log_out minecraft:diamond_axe
+1 give pick_log_in minecraft:diamond_pickaxe
+1 give pick_log_out minecraft:diamond_pickaxe
+1 give shovel_dirt_in minecraft:diamond_shovel
+1 give shovel_dirt_out minecraft:diamond_shovel
+1 give hoe_leaves minecraft:iron_hoe
+1 give whoe_leaves_in minecraft:wooden_hoe
+1 give whoe_leaves_out minecraft:wooden_hoe
+1 give shears_wool_in minecraft:shears
+1 give shears_wool_out minecraft:shears
+1 give sword_web_in minecraft:iron_sword
+1 give sword_web_out minecraft:iron_sword
+1 give shears_web_in minecraft:shears
+1 give shears_web_out minecraft:shears
+1 give sword_melon_in minecraft:iron_sword
+1 give sword_melon_out minecraft:iron_sword
+1 give sword_bamboo minecraft:iron_sword
+2 player axe_log_in move 3.5 1 3.5
+2 player axe_log_out move 3.5 1 3.5
+2 player pick_log_in move 3.5 1 3.5
+2 player pick_log_out move 3.5 1 3.5
+2 player shovel_dirt_in move 3.5 1 3.5
+2 player shovel_dirt_out move 3.5 1 3.5
+2 player hand_dirt_in move 3.5 1 3.5
+2 player hand_dirt_out move 3.5 1 3.5
+2 player hoe_leaves move 3.5 1 3.5
+2 player whoe_leaves_in move 3.5 1 3.5
+2 player whoe_leaves_out move 3.5 1 3.5
+2 player shears_wool_in move 3.5 1 3.5
+2 player shears_wool_out move 3.5 1 3.5
+2 player hand_wool_in move 3.5 1 3.5
+2 player hand_wool_out move 3.5 1 3.5
+2 player sword_web_in move 3.5 1 3.5
+2 player sword_web_out move 3.5 1 3.5
+2 player shears_web_in move 3.5 1 3.5
+2 player shears_web_out move 3.5 1 3.5
+2 player sword_melon_in move 3.5 1 3.5
+2 player sword_melon_out move 3.5 1 3.5
+2 player sword_bamboo move 3.5 1 3.5
+3 player pick_log_in mine 5 1 0 up
+4 player pick_log_out mine 7 1 0 up
+28 player hand_wool_in mine 2 1 7 up
+29 player hand_wool_out mine 5 1 7 up
+31 player sword_melon_in mine 0 2 2 up
+32 player sword_melon_out mine 2 2 2 up
+34 player hand_dirt_in mine 5 1 2 up
+35 player hand_dirt_out mine 7 1 2 up
+39 player axe_log_in mine 0 1 0 up
+39 player sword_web_in mine 0 2 0 up
+39 player shears_web_in mine 5 2 0 up
+40 player axe_log_out mine 2 1 0 up
+40 player sword_web_out mine 2 2 0 up
+40 player shears_web_out mine 7 2 0 up
+41 player shears_wool_in mine 7 1 5 up
+42 player whoe_leaves_in mine 2 1 5 up
+42 player shears_wool_out mine 0 1 7 up
+43 player shovel_dirt_in mine 0 1 2 up
+43 player whoe_leaves_out mine 5 1 5 up
+44 player axe_log_in stopmine 0 1 0 up
+44 player axe_log_out stopmine 2 1 0 up
+44 player pick_log_in stopmine 5 1 0 up
+44 player pick_log_out stopmine 7 1 0 up
+44 player shovel_dirt_in stopmine 0 1 2 up
+44 player shovel_dirt_out mine 2 1 2 up
+44 player shovel_dirt_out stopmine 2 1 2 up
+44 player hand_dirt_in stopmine 5 1 2 up
+44 player hand_dirt_out stopmine 7 1 2 up
+44 player hoe_leaves mine 0 1 5 up
+44 player whoe_leaves_in stopmine 2 1 5 up
+44 player whoe_leaves_out stopmine 5 1 5 up
+44 player shears_wool_in stopmine 7 1 5 up
+44 player shears_wool_out stopmine 0 1 7 up
+44 player hand_wool_in stopmine 2 1 7 up
+44 player hand_wool_out stopmine 5 1 7 up
+44 player sword_web_in stopmine 0 2 0 up
+44 player sword_web_out stopmine 2 2 0 up
+44 player shears_web_in stopmine 5 2 0 up
+44 player shears_web_out stopmine 7 2 0 up
+44 player sword_melon_in stopmine 0 2 2 up
+44 player sword_melon_out stopmine 2 2 2 up
+44 player sword_bamboo mine 7 1 7 up
+44 assert execute if block ~0 ~1 ~0 minecraft:air
+44 assert execute positioned ~0.5 ~1.5 ~0.5 if entity @e[type=minecraft:item,distance=..0.9,nbt={Item:{id:"minecraft:oak_log"}}]
+44 assert execute unless block ~2 ~1 ~0 minecraft:air
+44 assert execute if block ~5 ~1 ~0 minecraft:air
+44 assert execute positioned ~5.5 ~1.5 ~0.5 if entity @e[type=minecraft:item,distance=..0.9,nbt={Item:{id:"minecraft:oak_log"}}]
+44 assert execute unless block ~7 ~1 ~0 minecraft:air
+44 assert execute if block ~0 ~1 ~2 minecraft:air
+44 assert execute positioned ~0.5 ~1.5 ~2.5 if entity @e[type=minecraft:item,distance=..0.9,nbt={Item:{id:"minecraft:dirt"}}]
+44 assert execute unless block ~2 ~1 ~2 minecraft:air
+44 assert execute if block ~5 ~1 ~2 minecraft:air
+44 assert execute positioned ~5.5 ~1.5 ~2.5 if entity @e[type=minecraft:item,distance=..0.9,nbt={Item:{id:"minecraft:dirt"}}]
+44 assert execute unless block ~7 ~1 ~2 minecraft:air
+44 assert execute if block ~0 ~1 ~5 minecraft:air
+44 assert execute if block ~2 ~1 ~5 minecraft:air
+44 assert execute unless block ~5 ~1 ~5 minecraft:air
+44 assert execute if block ~7 ~1 ~5 minecraft:air
+44 assert execute positioned ~7.5 ~1.5 ~5.5 if entity @e[type=minecraft:item,distance=..0.9,nbt={Item:{id:"minecraft:white_wool"}}]
+44 assert execute unless block ~0 ~1 ~7 minecraft:air
+44 assert execute if block ~2 ~1 ~7 minecraft:air
+44 assert execute positioned ~2.5 ~1.5 ~7.5 if entity @e[type=minecraft:item,distance=..0.9,nbt={Item:{id:"minecraft:white_wool"}}]
+44 assert execute unless block ~5 ~1 ~7 minecraft:air
+44 assert execute if block ~0 ~2 ~0 minecraft:air
+44 assert execute positioned ~0.5 ~2.5 ~0.5 if entity @e[type=minecraft:item,distance=..0.9,nbt={Item:{id:"minecraft:string"}}]
+44 assert execute unless block ~2 ~2 ~0 minecraft:air
+44 assert execute if block ~5 ~2 ~0 minecraft:air
+44 assert execute positioned ~5.5 ~2.5 ~0.5 if entity @e[type=minecraft:item,distance=..0.9,nbt={Item:{id:"minecraft:cobweb"}}]
+44 assert execute unless block ~7 ~2 ~0 minecraft:air
+44 assert execute if block ~0 ~2 ~2 minecraft:air
+44 assert execute unless block ~2 ~2 ~2 minecraft:air
+44 assert execute if block ~7 ~1 ~7 minecraft:air

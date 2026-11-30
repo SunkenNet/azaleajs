@@ -1,0 +1,52 @@
+# Entry types: alternatives take the first child that runs, a sequence stops at the first that does not, a group's children all join the pool's draw (two children and one roll give one item), empty entries and weights of 0, a tag whole or expanded to one item, nested tables by id, inline and as a list (the entry's modifier reaches the nested drops), and a dynamic entry with no source. Then rolls: a uniform and a binomial with p 1 and 0, bonus_rolls with no luck, and 0 rolls.
+size 8
+ticks 2
+seed 11
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:barrel
+0 setblock ~4 ~1 ~2 minecraft:barrel
+0 scoreboard objectives add gtloot dummy
+1 assert loot insert ~2 ~1 ~2 loot gametest:loot/entries
+1 data get block ~2 ~1 ~2 Items
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:dirt[count=1]
+1 assert execute unless items block ~2 ~1 ~2 container.* minecraft:stone
+1 assert execute unless items block ~2 ~1 ~2 container.* minecraft:sand
+1 assert execute unless items block ~2 ~1 ~2 container.* minecraft:gravel
+1 assert execute unless items block ~2 ~1 ~2 container.* minecraft:clay_ball
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:oak_log[count=1]
+1 assert execute unless items block ~2 ~1 ~2 container.* minecraft:birch_log
+1 assert execute unless items block ~2 ~1 ~2 container.* minecraft:spruce_log
+1 assert execute unless items block ~2 ~1 ~2 container.* minecraft:acacia_log
+1 assert execute unless items block ~2 ~1 ~2 container.* minecraft:jungle_log
+1 execute store result score #bread gtloot if items block ~2 ~1 ~2 container.* minecraft:bread
+1 execute store result score #cookie gtloot if items block ~2 ~1 ~2 container.* minecraft:cookie
+1 scoreboard players operation #bread gtloot += #cookie gtloot
+1 assert execute if score #bread gtloot matches 1
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:apple[count=3]
+1 assert execute unless items block ~2 ~1 ~2 container.* minecraft:golden_apple
+1 assert execute unless items block ~2 ~1 ~2 container.* minecraft:melon_slice
+1 assert execute unless items block ~2 ~1 ~2 container.* minecraft:pumpkin_seeds
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:wheat_seeds[count=1]
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:stick[count=1]
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:flint[count=1]
+1 execute store result score #hide gtloot if items block ~2 ~1 ~2 container.* minecraft:leather
+1 execute store result score #rabbit gtloot if items block ~2 ~1 ~2 container.* minecraft:rabbit_hide
+1 scoreboard players operation #hide gtloot += #rabbit gtloot
+1 assert execute if score #hide gtloot matches 1
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:emerald[count=5]
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:lapis_lazuli[count=1]
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:quartz[count=1]
+1 execute store result score #red gtloot if items block ~2 ~1 ~2 container.* minecraft:redstone
+1 execute store result score #glow gtloot if items block ~2 ~1 ~2 container.* minecraft:glowstone_dust
+1 scoreboard players operation #red gtloot += #glow gtloot
+1 assert execute if score #red gtloot matches 1
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:bone[count=1]
+1 assert execute unless items block ~2 ~1 ~2 container.* minecraft:arrow
+1 assert loot insert ~4 ~1 ~2 loot gametest:loot/rolls
+1 data get block ~4 ~1 ~2 Items
+1 assert execute if items block ~4 ~1 ~2 container.* minecraft:arrow[count=3]
+1 assert execute if items block ~4 ~1 ~2 container.* minecraft:string[count=2]
+1 assert execute unless items block ~4 ~1 ~2 container.* minecraft:feather
+1 assert execute if items block ~4 ~1 ~2 container.* minecraft:bone[count=4]
+1 assert execute unless items block ~4 ~1 ~2 container.* minecraft:flint
+1 scoreboard objectives remove gtloot

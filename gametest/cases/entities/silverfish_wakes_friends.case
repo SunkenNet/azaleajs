@@ -1,0 +1,13 @@
+# A silverfish hurt by a mob breaks open the infested stone around it and more silverfish come out.
+size 16
+ticks 60
+dump-every 5
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~4 ~1 ~10 ~6 ~1 ~12 minecraft:infested_stone
+0 summon minecraft:silverfish ~5 ~1 ~7 {PersistenceRequired:1b}
+0 summon minecraft:armor_stand ~5 ~1 ~3 {Tags:["src"]}
+0 scoreboard objectives add silverfish_n dummy
+2 damage @e[type=silverfish,limit=1] 1 minecraft:mob_attack by @e[tag=src,limit=1]
+50 execute store result score n silverfish_n if entity @e[type=silverfish]
+50 assert execute if score n silverfish_n matches 2..
+60 scoreboard objectives remove silverfish_n

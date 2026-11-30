@@ -1,0 +1,29 @@
+# give: stacks split at the item's maximum, components and removed components, the hundred-stack limit, many players, and what does not fit dropping.
+size 8
+ticks 2
+0 player gt_ga join 2 1 2
+0 player gt_gb join 5 1 5
+0 assert give gt_ga minecraft:stone
+0 give gt_ga minecraft:stone 64
+0 give gt_ga minecraft:stone 65
+0 give gt_ga minecraft:ender_pearl 17
+0 give gt_ga minecraft:diamond_sword 2
+0 give gt_ga minecraft:stone[custom_name="Named",max_stack_size=2] 5
+0 give gt_ga minecraft:potion[potion_contents={potion:"minecraft:swiftness"}]
+0 give gt_ga minecraft:bread[!food]
+0 give gt_ga minecraft:stone[minecraft:custom_data={a:1b}] 3
+0 give @a minecraft:apple 3
+0 give @a[tag=gt_none] minecraft:apple 3
+0 give gt_ga minecraft:stone 6401
+0 give gt_ga minecraft:diamond_sword 101
+0 give gt_ga minecraft:ender_pearl 1601
+0 clear gt_ga minecraft:stone 0
+0 clear gt_ga minecraft:ender_pearl 0
+0 data get entity gt_ga Inventory
+0 give gt_gb minecraft:diamond_sword 39
+0 clear gt_gb minecraft:diamond_sword 0
+0 player gt_ga command give @s minecraft:stone
+0 player gt_ga command give gt_ga minecraft:stone
+2 dump
+2 clear @a
+2 kill @e[type=item,distance=..16]

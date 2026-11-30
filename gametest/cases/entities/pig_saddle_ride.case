@@ -1,0 +1,21 @@
+# A pig is mounted only with a saddle on, and a saddled pig drops the saddle when it dies.
+size 8
+ticks 20
+dump-every 5
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 3.5
+0 summon minecraft:pig ~3.5 ~1 ~3.5 {NoAI:1b}
+1 gamemode survival gt
+2 player gt interact @e[type=pig,limit=1]
+3 assert execute unless entity @e[type=pig,predicate=gametest:entities/has_passenger]
+4 give gt minecraft:saddle
+5 player gt interact @e[type=pig,limit=1]
+6 assert execute if items entity @e[type=pig,limit=1] saddle minecraft:saddle
+6 assert execute unless items entity gt weapon.mainhand minecraft:saddle
+7 player gt interact @e[type=pig,limit=1]
+8 assert execute as gt on vehicle if entity @s[type=pig]
+10 player gt input sneak
+11 player gt input
+12 execute as gt run ride @s dismount
+14 kill @e[type=pig,limit=1]
+15 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:saddle"}}]

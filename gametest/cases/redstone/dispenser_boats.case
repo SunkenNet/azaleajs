@@ -1,0 +1,15 @@
+# A boat is dispensed onto water in front, or onto water one block down in front; facing dry land it is dropped as an item.
+size 16
+ticks 12
+0 fill ~ ~ ~ ~9 ~1 ~7 minecraft:stone
+0 fill ~2 ~1 ~1 ~7 ~1 ~3 minecraft:water
+0 setblock ~1 ~1 ~2 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:oak_boat",count:1}]}
+0 setblock ~1 ~2 ~1 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:birch_chest_boat",count:1}]}
+0 setblock ~1 ~2 ~5 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:bamboo_raft",count:1}]}
+2 setblock ~1 ~2 ~2 minecraft:redstone_block
+2 setblock ~ ~2 ~5 minecraft:redstone_block
+7 assert execute if entity @e[type=minecraft:oak_boat]
+7 assert execute if entity @e[type=minecraft:birch_chest_boat]
+7 assert execute unless entity @e[type=minecraft:bamboo_raft]
+7 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:bamboo_raft"}}]
+7 dump

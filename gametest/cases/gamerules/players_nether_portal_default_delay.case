@@ -1,0 +1,33 @@
+# players_nether_portal_default_delay: a survival player standing in a nether portal is not taken while its time inside is short of the delay: raised to 200 before the default 80 runs out it is still in the overworld past 80, and set to 0 it goes at once; at 3, a player that just joined in a portal goes on its fifth tick there.
+size 8
+ticks 110
+# The exit: createPortal builds where a frame fits closest to the traveller's position scaled by 1/8. The Nether there
+# is freshly generated, and the feature order between neighbouring chunks is not fixed: the first portal stood in
+# one of several places from run to run, on vanilla too. Every traveller here stands at x 3 and z under 8 of
+# the box, so its exit is the block above the box corner as `execute in` scales it; a sealed room there makes that a spot
+# at distance 0, which no generated terrain can beat. Its chunk is forced and ticking before tick 0 (`forceload-in`), so
+# an arrival finds it ready to send and never tracks the next one: which entities a mock is sent is not the wall clock's.
+forceload-in minecraft:the_nether ~ ~ ~ ~
+0 execute in minecraft:the_nether run fill ~-2 ~ ~-2 ~3 ~5 ~2 minecraft:stone
+0 execute in minecraft:the_nether run fill ~-1 ~1 ~-1 ~2 ~4 ~1 minecraft:air
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~1 ~ ~2 ~4 ~4 ~2 minecraft:obsidian
+0 fill ~2 ~1 ~2 ~3 ~3 ~2 minecraft:nether_portal[axis=x]
+0 fill ~1 ~ ~5 ~4 ~4 ~5 minecraft:obsidian
+0 fill ~2 ~1 ~5 ~3 ~3 ~5 minecraft:nether_portal[axis=x]
+0 player gt join 3 1 2.5
+0 gamemode survival gt
+60 assert execute as gt at @s if dimension minecraft:overworld
+60 gamerule players_nether_portal_default_delay 200
+95 assert execute as gt at @s if dimension minecraft:overworld
+95 gamerule players_nether_portal_default_delay 0
+97 assert execute as gt at @s if dimension minecraft:the_nether
+97 assert execute in minecraft:the_nether if block ~ ~1 ~ minecraft:nether_portal[axis=x]
+100 gamerule players_nether_portal_default_delay 3
+100 player g2 join 3 1 5.5
+100 gamemode survival g2
+104 assert execute as g2 at @s if dimension minecraft:overworld
+105 assert execute as g2 at @s if dimension minecraft:the_nether
+110 gamerule players_nether_portal_default_delay 80
+# The room filled in again, so no portal is left for a case in the next slot to find: its exit is 16 blocks east.
+110 execute in minecraft:the_nether run fill ~-1 ~1 ~-1 ~2 ~4 ~1 minecraft:stone

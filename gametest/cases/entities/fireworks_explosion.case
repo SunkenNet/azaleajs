@@ -1,0 +1,13 @@
+# A firework star rocket bursts at the end of its life and hurts a pig a block and a half away; a rocket with no stars bursts harmlessly.
+size 16
+ticks 30
+dump-every 2
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:pig ~5 ~1 ~4.5 {NoAI:1b,Tags:["a"]}
+0 summon minecraft:pig ~5 ~1 ~11.5 {NoAI:1b,Tags:["b"]}
+0 summon minecraft:firework_rocket ~3.5 ~1.5 ~4.5 {LifeTime:10,ShotAtAngle:1b,Motion:[0.0d,0.0d,0.0d],FireworksItem:{id:"minecraft:firework_rocket",count:1,components:{"minecraft:fireworks":{flight_duration:1,explosions:[{shape:"large_ball",colors:[I;16711680]}]}}}}
+0 summon minecraft:firework_rocket ~3.5 ~1.5 ~11.5 {LifeTime:10,ShotAtAngle:1b,Motion:[0.0d,0.0d,0.0d],FireworksItem:{id:"minecraft:firework_rocket",count:1,components:{"minecraft:fireworks":{flight_duration:1}}}}
+5 assert execute if entity @e[type=pig,nbt={Health:10.0f}]
+20 assert execute unless entity @e[type=firework_rocket]
+20 assert execute unless entity @e[tag=a,nbt={Health:10.0f}]
+20 assert execute if entity @e[tag=b,nbt={Health:10.0f}]

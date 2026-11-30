@@ -1,0 +1,30 @@
+# A selected bundle stack is the one a right click takes out or using the bundle throws; selecting the same index twice or an index past the end clears the choice, so the first stack comes out instead.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 give gt minecraft:bundle[bundle_contents=[{id:"minecraft:stone",count:2},{id:"minecraft:dirt",count:2},{id:"minecraft:cobblestone",count:2},{id:"minecraft:oak_log",count:2},{id:"minecraft:sand",count:2}]]
+2 player gt bundle 36 2
+2 player gt click 36 1 pickup
+2 assert execute if items entity gt player.cursor minecraft:cobblestone[count=2]
+2 player gt click 37 0 pickup
+3 player gt bundle 36 2
+3 player gt bundle 36 2
+3 player gt click 36 1 pickup
+3 assert execute if items entity gt player.cursor minecraft:stone[count=2]
+3 player gt click 38 0 pickup
+4 player gt bundle 36 1
+4 player gt bundle 36 9
+4 player gt click 36 1 pickup
+4 assert execute if items entity gt player.cursor minecraft:dirt[count=2]
+4 player gt click 39 0 pickup
+5 assert execute if data entity gt Inventory[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:oak_log"},{id:"minecraft:sand"}]}}]
+5 player gt bundle 36 1
+5 player gt useitem
+7 assert execute if entity @e[type=minecraft:item,distance=..16,nbt={Item:{id:"minecraft:sand",count:2}}]
+7 assert execute unless entity @e[type=minecraft:item,distance=..16,nbt={Item:{id:"minecraft:oak_log"}}]
+7 player gt release
+8 assert execute if data entity gt Inventory[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:oak_log",count:2}]}}]
+8 assert execute unless data entity gt Inventory[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:sand"}]}}]
+8 data get entity gt Inventory

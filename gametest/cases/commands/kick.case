@@ -1,0 +1,15 @@
+# kick: with the default and a given reason, many players, no players, and the player list afterwards.
+size 8
+ticks 2
+0 player gt_kka join 2 1 2
+0 player gt_kkb join 4 1 4
+0 player gt_kkc join 6 1 6
+0 list
+0 assert kick gt_kka
+0 kick gt_kkb Go away now
+0 kick @a[tag=gt_none]
+0 kick @e
+0 player gt_kkc command kick gt_kkc
+1 list
+1 kick @a
+2 list

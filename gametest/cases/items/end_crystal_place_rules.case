@@ -1,0 +1,25 @@
+# An end crystal goes on obsidian or bedrock with two free blocks of space above, not on stone, not under a block, and not where another crystal already stands.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~5 minecraft:obsidian
+0 setblock ~3 ~1 ~5 minecraft:bedrock
+0 setblock ~5 ~1 ~5 minecraft:obsidian
+0 setblock ~5 ~2 ~5 minecraft:glass
+0 player gt join 3.5 1 2.5
+0 gamemode survival gt
+0 give gt minecraft:end_crystal 5
+2 player gt use 1 1 5 up
+3 assert execute positioned ~1 ~2 ~5 if entity @e[type=minecraft:end_crystal,dx=0,dy=0,dz=0]
+3 assert execute if data entity gt Inventory[{Slot:0b,count:4}]
+3 player gt use 3 1 5 up
+4 assert execute positioned ~3 ~2 ~5 if entity @e[type=minecraft:end_crystal,dx=0,dy=0,dz=0]
+4 assert execute if data entity gt Inventory[{Slot:0b,count:3}]
+4 player gt use 3 0 3 up
+4 player gt use 1 1 5 up
+4 player gt use 5 1 5 north
+5 assert execute if data entity gt Inventory[{Slot:0b,count:3}]
+5 assert execute positioned ~3 ~1 ~3 unless entity @e[type=minecraft:end_crystal,dx=0,dy=0,dz=0]
+5 assert execute positioned ~5 ~ ~5 unless entity @e[type=minecraft:end_crystal,dx=0,dy=7,dz=0]
+6 dump
+7 kill @e[type=minecraft:end_crystal,distance=..32]

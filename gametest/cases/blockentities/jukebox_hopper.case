@@ -1,0 +1,22 @@
+# A hopper feeds a jukebox one disc and holds the next; a playing jukebox powers and so locks the hopper under it, which takes the disc only once the song ends.
+size 8
+ticks 42
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~2 ~3 minecraft:jukebox
+0 setblock ~3 ~3 ~3 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:music_disc_cat",count:1},{Slot:1b,id:"minecraft:music_disc_ward",count:1}]}
+0 setblock ~3 ~1 ~3 minecraft:hopper[facing=down]
+0 setblock ~4 ~1 ~3 minecraft:glass
+0 setblock ~4 ~2 ~3 minecraft:redstone_wire
+12 assert execute if data block ~3 ~2 ~3 RecordItem{id:"minecraft:music_disc_cat"}
+12 assert execute if data block ~3 ~3 ~3 Items[{id:"minecraft:music_disc_ward"}]
+12 assert execute if block ~4 ~2 ~3 minecraft:redstone_wire[power=15]
+12 assert execute if block ~3 ~1 ~3 minecraft:hopper[enabled=false]
+12 assert execute unless data block ~3 ~1 ~3 Items[0]
+13 data merge block ~3 ~2 ~3 {ticks_since_song_started:3715L}
+18 assert execute if data block ~3 ~2 ~3 {ticks_since_song_started:3720L}
+18 assert execute unless data block ~3 ~1 ~3 Items[0]
+22 assert execute if data block ~3 ~1 ~3 Items[{id:"minecraft:music_disc_cat"}]
+22 assert execute if data block ~3 ~2 ~3 RecordItem{id:"minecraft:music_disc_ward"}
+22 assert execute if block ~3 ~1 ~3 minecraft:hopper[enabled=false]
+22 assert execute if block ~4 ~2 ~3 minecraft:redstone_wire[power=15]
+40 assert execute unless data block ~3 ~1 ~3 Items[{id:"minecraft:music_disc_ward"}]

@@ -1,0 +1,17 @@
+# set_damage sets the share of durability left (0.75 of a 64-use rod is 16 damage), add stacks on what is there (16 plus -0.5 is 48), out-of-range values clamp to 0 and full damage, and an unbreakable or undamageable item is left alone.
+size 8
+ticks 2
+seed 4
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:barrel
+1 assert loot insert ~2 ~1 ~2 loot gametest:loot/damage
+1 data get block ~2 ~1 ~2 Items
+1 assert execute if items block ~2 ~1 ~2 container.0 minecraft:fishing_rod[damage=16]
+1 assert execute if items block ~2 ~1 ~2 container.1 minecraft:fishing_rod[damage=48]
+1 assert execute if items block ~2 ~1 ~2 container.2 minecraft:fishing_rod[damage=64]
+1 assert execute if items block ~2 ~1 ~2 container.3 minecraft:shears[damage=0]
+1 assert execute if items block ~2 ~1 ~2 container.4 minecraft:flint_and_steel[damage=0]
+1 assert execute if items block ~2 ~1 ~2 container.5 minecraft:bow[damage=192]
+1 assert execute if items block ~2 ~1 ~2 container.6 minecraft:carrot_on_a_stick[damage=0,unbreakable={}]
+1 assert execute if items block ~2 ~1 ~2 container.7 minecraft:stick
+1 assert execute unless data block ~2 ~1 ~2 Items[{Slot:7b}].components

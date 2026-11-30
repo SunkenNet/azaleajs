@@ -1,0 +1,11 @@
+# iceberg_packed with seed 2: whether it is an ellipse, how tall above and below sea level, and whether a cut-out is carved through it all come from the level random; at sea level, -63 in a flat world, under the box, cloned up into it, then the ground under the box is put back.
+size 32
+ticks 1
+seed 2
+0 assert place feature minecraft:iceberg_packed ~16 ~ ~16
+0 clone ~ -64 ~ ~31 -33 ~31 ~ ~ ~
+0 gamerule max_block_modifications 200000
+0 fill ~-8 -60 ~-8 ~39 0 ~39 minecraft:air strict
+0 fill ~-8 -64 ~-8 ~39 -64 ~39 minecraft:bedrock strict
+0 fill ~-8 -63 ~-8 ~39 -62 ~39 minecraft:dirt strict
+0 fill ~-8 -61 ~-8 ~39 -61 ~39 minecraft:grass_block strict

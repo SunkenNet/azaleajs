@@ -1,0 +1,20 @@
+# recipe give and take: one recipe, all of them, the already-known and not-known failures, many players, and recipes that cannot be learned.
+size 8
+ticks 1
+0 player gt_rca join 2 1 2
+0 player gt_rcb join 4 1 4
+0 assert recipe give gt_rca minecraft:stick
+0 recipe give gt_rca minecraft:stick
+0 recipe take gt_rca minecraft:stick
+0 recipe take gt_rca minecraft:stick
+0 recipe give @a minecraft:oak_planks
+0 recipe give @a minecraft:oak_planks
+0 recipe give gt_rca minecraft:no_such
+0 recipe give gt_rca minecraft:armor_dye
+0 recipe give gt_rca minecraft:repair_item
+0 assert recipe give gt_rca *
+0 recipe give gt_rca *
+0 recipe take @a *
+0 recipe take @a *
+0 recipe give @a[tag=gt_none] *
+0 player gt_rca command recipe give @s *

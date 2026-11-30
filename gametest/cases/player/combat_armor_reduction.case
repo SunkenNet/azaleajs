@@ -1,0 +1,33 @@
+# Full diamond (20 armor, 8 toughness) turns 10 into 3 and 100 into 84 (armor floored at a fifth), wears each piece 2 and 25; generic damage ignores armor and wears nothing.
+size 8
+ticks 50
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 gamerule natural_health_regeneration false
+0 scoreboard objectives add cmb_ar dummy
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 attribute gt minecraft:max_health base set 100
+1 item replace entity gt armor.head with minecraft:diamond_helmet
+1 item replace entity gt armor.chest with minecraft:diamond_chestplate
+1 item replace entity gt armor.legs with minecraft:diamond_leggings
+1 item replace entity gt armor.feet with minecraft:diamond_boots
+2 effect give gt minecraft:instant_health 1 5
+3 assert execute if data entity gt {Health:100.0f}
+3 execute store result score #a cmb_ar run attribute gt minecraft:armor get
+3 assert execute if score #a cmb_ar matches 20
+3 execute store result score #a cmb_ar run attribute gt minecraft:armor_toughness get
+3 assert execute if score #a cmb_ar matches 8
+5 damage gt 10 minecraft:mob_attack
+6 execute store result score #h cmb_ar run data get entity gt Health 1000
+6 assert execute if score #h cmb_ar matches 96998..97001
+6 assert execute if data entity gt {equipment:{head:{components:{"minecraft:damage":2}},feet:{components:{"minecraft:damage":2}}}}
+20 damage gt 100 minecraft:mob_attack
+21 execute store result score #h cmb_ar run data get entity gt Health 1000
+21 assert execute if score #h cmb_ar matches 12998..13001
+21 assert execute if data entity gt {equipment:{chest:{components:{"minecraft:damage":27}},legs:{components:{"minecraft:damage":27}}}}
+35 damage gt 10 minecraft:generic
+36 execute store result score #h cmb_ar run data get entity gt Health 1000
+36 assert execute if score #h cmb_ar matches 2998..3001
+36 assert execute if data entity gt {equipment:{chest:{components:{"minecraft:damage":27}}}}
+36 data get entity gt equipment
+50 scoreboard objectives remove cmb_ar

@@ -1,0 +1,11 @@
+# A falling anvil crushes what it lands on and, after a long enough fall, always comes down one stage more damaged; a damaged anvil that would crack further is gone.
+size 32
+ticks 70
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:pig ~3.5 ~1 ~3.5 {NoAI:1b,Silent:1b}
+0 setblock ~3 ~25 ~3 minecraft:anvil
+0 setblock ~6 ~25 ~6 minecraft:damaged_anvil
+60 assert execute if block ~3 ~1 ~3 minecraft:chipped_anvil
+60 assert execute unless entity @e[type=minecraft:pig]
+60 assert execute if block ~6 ~1 ~6 minecraft:air
+60 assert execute unless entity @e[type=minecraft:falling_block]

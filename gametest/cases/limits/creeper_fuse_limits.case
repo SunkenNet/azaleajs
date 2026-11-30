@@ -1,0 +1,9 @@
+# An ignited creeper's Fuse at the short limits: at -32768 it explodes on its first swell, at 32767 it is still swelling.
+size 16
+ticks 5
+dump-every 1
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:creeper ~2.5 ~1 ~2.5 {NoAI:1b,Fuse:-32768s,ignited:1b,Tags:["c_min"]}
+0 summon minecraft:creeper ~13.5 ~1 ~13.5 {NoAI:1b,Fuse:32767s,ignited:1b,Tags:["c_max"]}
+4 assert execute unless entity @e[tag=c_min]
+4 assert execute if entity @e[tag=c_max,dx=15,dy=15,dz=15]

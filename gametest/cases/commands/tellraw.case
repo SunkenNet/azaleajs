@@ -1,0 +1,43 @@
+# tellraw with every kind of text component: plain, styled, lists, translations, keybinds, selectors, scores, NBT from each source, and events.
+size 8
+ticks 1
+0 player gt_twa join 2 1 2
+0 player gt_twb join 4 1 4
+0 scoreboard objectives add gt_tw dummy
+0 scoreboard players set gt_twa gt_tw 42
+0 data merge storage gametest:gt_tw {t:{a:"x",l:[1,2,3],c:'{text:"from nbt",color:"red"}'}}
+0 setblock ~4 ~1 ~4 minecraft:oak_sign
+0 assert tellraw gt_twa "plain"
+0 tellraw gt_twa {text:"red",color:"red",bold:true}
+0 tellraw gt_twa ["a",{text:"b"},1,true]
+0 tellraw gt_twa {text:"",extra:["x",{text:"y",italic:true}]}
+0 tellraw gt_twa {translate:"commands.list.players",with:[1,2,"x"]}
+0 tellraw gt_twa {translate:"gt.no.such.key",fallback:"fallback %s",with:["w"]}
+0 tellraw gt_twa {translate:"gt.no.such.key"}
+0 tellraw gt_twa {translate:"commands.list.players"}
+0 tellraw gt_twa {keybind:"key.jump"}
+0 tellraw gt_twa {selector:"@a"}
+0 tellraw gt_twa {selector:"@a",separator:" & "}
+0 tellraw gt_twa {selector:"@s"}
+0 tellraw @a {selector:"@s"}
+0 tellraw gt_twa {selector:"@e[tag=gt_none]"}
+0 tellraw gt_twa {score:{name:"gt_twa",objective:"gt_tw"}}
+0 tellraw @a {score:{name:"@s",objective:"gt_tw"}}
+0 tellraw gt_twa {score:{name:"gt_nobody",objective:"gt_tw"}}
+0 tellraw gt_twa {score:{name:"gt_twa",objective:"gt_none"}}
+0 tellraw gt_twa {nbt:"t.a",storage:"gametest:gt_tw"}
+0 tellraw gt_twa {nbt:"t.l[]",storage:"gametest:gt_tw"}
+0 tellraw gt_twa {nbt:"t.l[]",storage:"gametest:gt_tw",separator:"|"}
+0 tellraw gt_twa {nbt:"t.c",storage:"gametest:gt_tw",interpret:true}
+0 tellraw gt_twa {nbt:"t.nosuch",storage:"gametest:gt_tw"}
+0 tellraw gt_twa {nbt:"XpLevel",entity:"@s"}
+0 tellraw gt_twa {nbt:"is_waxed",block:"~4 ~1 ~4"}
+0 tellraw gt_twa {nbt:"is_waxed",block:"~5 ~1 ~5"}
+0 tellraw gt_twa {text:"click",click_event:{action:"run_command",command:"/say hi"},hover_event:{action:"show_text",value:"hover"}}
+0 tellraw gt_twa {text:"link",click_event:{action:"open_url",url:"https://example.com"}}
+0 tellraw gt_twa "\u00e9 and \\ and \" escapes"
+0 tellraw @a[tag=gt_none] "x"
+0 tellraw @e "x"
+0 player gt_twa command tellraw @s "x"
+1 scoreboard objectives remove gt_tw
+1 data remove storage gametest:gt_tw t

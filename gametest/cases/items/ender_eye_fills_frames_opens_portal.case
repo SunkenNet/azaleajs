@@ -1,0 +1,26 @@
+# An eye of ender goes into an empty end portal frame and the stack shrinks; a frame that has one refuses another; the twelfth eye in a ring of inward-facing frames opens the 3x3 portal.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~2 ~1 ~1 ~4 ~1 ~1 minecraft:end_portal_frame[facing=south,eye=true]
+0 fill ~2 ~1 ~5 ~4 ~1 ~5 minecraft:end_portal_frame[facing=north,eye=true]
+0 fill ~1 ~1 ~2 ~1 ~1 ~4 minecraft:end_portal_frame[facing=east,eye=true]
+0 fill ~5 ~1 ~2 ~5 ~1 ~4 minecraft:end_portal_frame[facing=west,eye=true]
+0 setblock ~3 ~1 ~1 minecraft:end_portal_frame[facing=south,eye=false]
+0 setblock ~1 ~1 ~3 minecraft:end_portal_frame[facing=east,eye=false]
+0 player gt join 3.5 1 0.5
+0 gamemode survival gt
+0 give gt minecraft:ender_eye 3
+2 player gt use 2 1 1 up
+3 assert execute if data entity gt Inventory[{Slot:0b,count:3}]
+3 player gt use 3 1 1 up
+4 assert execute if block ~3 ~1 ~1 minecraft:end_portal_frame[eye=true]
+4 assert execute if data entity gt Inventory[{Slot:0b,count:2}]
+4 player gt use 1 1 3 up
+5 assert execute if block ~1 ~1 ~3 minecraft:end_portal_frame[eye=true]
+5 assert execute if data entity gt Inventory[{Slot:0b,count:1}]
+5 assert execute if block ~2 ~1 ~2 minecraft:end_portal
+5 assert execute if block ~4 ~1 ~4 minecraft:end_portal
+5 assert execute if block ~3 ~1 ~3 minecraft:end_portal
+6 dump
+7 fill ~2 ~1 ~2 ~4 ~1 ~4 minecraft:air

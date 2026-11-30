@@ -1,0 +1,30 @@
+# What eating leaves behind: a stew becomes a bowl in its slot; a honey bottle from a stack puts its bottle in a free slot, drops it when the inventory is full, and replaces the last one in place. Honey also cures poison.
+size 8
+ticks 190
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 give gt minecraft:mushroom_stew
+1 give gt minecraft:honey_bottle 3
+2 effect give gt minecraft:hunger 1 255 true
+24 assert execute if data entity gt {foodLevel:19}
+25 player gt useitem
+57 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:bowl",count:1}]
+57 assert execute if data entity gt {foodLevel:20,foodSaturationLevel:7.2000003f}
+58 player gt select 1
+58 effect give gt minecraft:poison 30 0
+# Honey is always edible and takes 40 ticks.
+59 player gt useitem
+98 assert execute if data entity gt Inventory[{Slot:1b,count:3}]
+99 assert execute if data entity gt Inventory[{Slot:1b,id:"minecraft:honey_bottle",count:2}]
+99 assert execute if data entity gt Inventory[{Slot:2b,id:"minecraft:glass_bottle",count:1}]
+99 assert execute unless data entity gt active_effects[{id:"minecraft:poison"}]
+# Fill every free slot: 63 onto slot 2 and 33 slots of 64.
+100 item replace entity gt container.2 with minecraft:stone
+100 give gt minecraft:stone 2175
+101 player gt useitem
+141 assert execute if data entity gt Inventory[{Slot:1b,id:"minecraft:honey_bottle",count:1}]
+141 assert execute if entity @e[type=item,dx=7,dy=7,dz=7,nbt={Item:{id:"minecraft:glass_bottle"}}]
+142 player gt useitem
+182 assert execute if data entity gt Inventory[{Slot:1b,id:"minecraft:glass_bottle",count:1}]
+182 data get entity gt Inventory

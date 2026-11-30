@@ -1,0 +1,21 @@
+# random_tick_speed: at 0, wheat on wet farmland does not grow at all in 60 ticks while scheduled ticks still run (sand still falls); at 4096, about one random tick per block per tick, every one of the eight crops is ripe within 150 ticks.
+size 8
+ticks 212
+dump-every 30
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~1 ~ ~1 ~3 ~ ~3 minecraft:farmland[moisture=7]
+0 setblock ~2 ~ ~2 minecraft:water
+0 fill ~1 ~1 ~1 ~3 ~1 ~3 minecraft:wheat
+0 setblock ~2 ~1 ~2 minecraft:air
+0 scoreboard objectives add gr_rts dummy
+0 setblock ~6 ~3 ~6 minecraft:sand
+60 assert execute if block ~6 ~1 ~6 minecraft:sand
+60 execute store result score #grown gr_rts run fill ~1 ~1 ~1 ~3 ~1 ~3 minecraft:wheat replace minecraft:wheat
+60 assert execute if score #grown gr_rts matches 0
+60 gamerule random_tick_speed 4096
+210 execute store result score #young gr_rts run fill ~1 ~1 ~1 ~3 ~1 ~3 minecraft:wheat[age=7] replace minecraft:wheat
+210 assert execute if score #young gr_rts matches 0
+210 assert execute if block ~1 ~1 ~1 minecraft:wheat[age=7]
+211 gamerule random_tick_speed 3
+212 scoreboard objectives remove gr_rts

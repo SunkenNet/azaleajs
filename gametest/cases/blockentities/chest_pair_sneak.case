@@ -1,0 +1,23 @@
+# Sneaking against a chest's side pairs with it whatever way the player looks; sneaking on the floor or against its front never pairs.
+size 8
+ticks 14
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:chest[facing=south]
+0 setblock ~1 ~1 ~6 minecraft:chest[facing=south]
+0 setblock ~5 ~1 ~2 minecraft:chest[facing=east]
+0 player gt join 4.5 1 6.5 90 0
+1 give gt minecraft:chest 8
+2 player gt input sneak
+3 player gt use 3 1 3 east
+4 assert execute if block ~4 ~1 ~3 minecraft:chest[facing=south,type=left]
+4 assert execute if block ~3 ~1 ~3 minecraft:chest[facing=south,type=right]
+5 player gt use 1 1 6 south
+6 assert execute if block ~1 ~1 ~7 minecraft:chest[facing=east,type=single]
+6 assert execute if block ~1 ~1 ~6 minecraft:chest[facing=south,type=single]
+7 player gt use 5 0 3 up
+8 assert execute if block ~5 ~1 ~3 minecraft:chest[facing=east,type=single]
+8 assert execute if block ~5 ~1 ~2 minecraft:chest[facing=east,type=single]
+9 player gt input
+10 player gt use 5 0 1 up
+11 assert execute if block ~5 ~1 ~1 minecraft:chest[facing=east,type=left]
+11 assert execute if block ~5 ~1 ~2 minecraft:chest[facing=east,type=right]

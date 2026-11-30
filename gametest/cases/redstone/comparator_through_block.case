@@ -1,0 +1,31 @@
+# Through a block, a container replaces any weaker signal in the block: a chest's 1 wins over a comparator's 6 into the stone, but not over a lever's 15; glass passes nothing.
+size 8
+ticks 20
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:comparator[facing=west]
+0 setblock ~3 ~1 ~5 minecraft:comparator[facing=west]
+0 setblock ~3 ~1 ~0 minecraft:comparator[facing=west]
+0 setblock ~2 ~1 ~2 minecraft:stone
+0 setblock ~2 ~1 ~0 minecraft:glass
+0 setblock ~2 ~1 ~5 minecraft:stone
+0 setblock ~2 ~1 ~6 minecraft:comparator[facing=south]
+0 setblock ~1 ~1 ~2 minecraft:chest{Items:[{Slot:0b,id:"minecraft:cobblestone",count:1}]}
+0 setblock ~1 ~1 ~0 minecraft:chest{Items:[{Slot:0b,id:"minecraft:cobblestone",count:64}]}
+0 setblock ~1 ~1 ~5 minecraft:chest{Items:[{Slot:0b,id:"minecraft:cobblestone",count:1}]}
+0 setblock ~2 ~1 ~7 minecraft:composter[level=6]
+0 setblock ~2 ~2 ~2 minecraft:lever[face=floor,facing=north]
+0 player gt join 4.5 1 3.5 90 40
+1 setblock ~4 ~1 ~2 minecraft:redstone_wire
+1 setblock ~4 ~1 ~5 minecraft:redstone_wire
+1 setblock ~4 ~1 ~0 minecraft:redstone_wire
+4 assert execute if data block ~2 ~1 ~6 {OutputSignal:6}
+4 assert execute if data block ~3 ~1 ~2 {OutputSignal:1}
+4 assert execute if data block ~3 ~1 ~5 {OutputSignal:1}
+4 assert execute if data block ~3 ~1 ~0 {OutputSignal:0}
+5 player gt use 2 2 2 up
+5 assert execute if block ~2 ~2 ~2 minecraft:lever[powered=true]
+7 assert execute if data block ~3 ~1 ~2 {OutputSignal:15}
+9 player gt use 2 2 2 up
+11 assert execute if data block ~3 ~1 ~2 {OutputSignal:1}
+12 setblock ~1 ~1 ~5 minecraft:air
+15 assert execute if data block ~3 ~1 ~5 {OutputSignal:6}

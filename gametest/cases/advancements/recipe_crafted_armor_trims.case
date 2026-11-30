@@ -1,0 +1,33 @@
+# recipe_crafted fires for the smithing recipe whose result is taken: a sentry trim is Crafting a New Look but no exclusive pattern; with seven exclusive trims granted, a ward trim completes Smithing with Style and its 150 XP.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:smithing_table
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:sentry_armor_trim_smithing_template
+1 item replace entity gt hotbar.1 with minecraft:iron_chestplate
+1 item replace entity gt hotbar.2 with minecraft:redstone 2
+1 item replace entity gt hotbar.3 with minecraft:ward_armor_trim_smithing_template
+1 item replace entity gt hotbar.4 with minecraft:iron_helmet
+1 advancement grant gt only minecraft:adventure/trim_with_all_exclusive_armor_patterns armor_trimmed_minecraft:rib_armor_trim_smithing_template_smithing_trim
+1 advancement grant gt only minecraft:adventure/trim_with_all_exclusive_armor_patterns armor_trimmed_minecraft:silence_armor_trim_smithing_template_smithing_trim
+1 advancement grant gt only minecraft:adventure/trim_with_all_exclusive_armor_patterns armor_trimmed_minecraft:snout_armor_trim_smithing_template_smithing_trim
+1 advancement grant gt only minecraft:adventure/trim_with_all_exclusive_armor_patterns armor_trimmed_minecraft:spire_armor_trim_smithing_template_smithing_trim
+1 advancement grant gt only minecraft:adventure/trim_with_all_exclusive_armor_patterns armor_trimmed_minecraft:tide_armor_trim_smithing_template_smithing_trim
+1 advancement grant gt only minecraft:adventure/trim_with_all_exclusive_armor_patterns armor_trimmed_minecraft:vex_armor_trim_smithing_template_smithing_trim
+1 advancement grant gt only minecraft:adventure/trim_with_all_exclusive_armor_patterns armor_trimmed_minecraft:wayfinder_armor_trim_smithing_template_smithing_trim
+2 player gt use 3 1 2 up
+3 player gt click 31 0 quick_move
+3 player gt click 32 0 quick_move
+3 player gt click 33 0 quick_move
+3 player gt click 3 0 quick_move
+4 assert execute if items entity gt container.* minecraft:iron_chestplate[trim={material:"minecraft:redstone",pattern:"minecraft:sentry"}]
+4 assert execute if entity @a[name=gt,advancements={minecraft:adventure/trim_with_any_armor_pattern=true,minecraft:adventure/trim_with_all_exclusive_armor_patterns=false}]
+4 player gt click 34 0 quick_move
+4 player gt click 35 0 quick_move
+4 player gt click 3 0 quick_move
+5 assert execute if items entity gt container.* minecraft:iron_helmet[trim={material:"minecraft:redstone",pattern:"minecraft:ward"}]
+5 assert execute if entity @a[name=gt,advancements={minecraft:adventure/trim_with_all_exclusive_armor_patterns=true}]
+5 assert execute if entity @a[name=gt,level=9]
+6 player gt close

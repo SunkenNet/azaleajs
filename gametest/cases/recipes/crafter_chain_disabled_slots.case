@@ -1,0 +1,27 @@
+# A crafter crafting into a crafter hands over one item per free slot, skipping disabled slots, so four planks land in a 2x2 that crafts a table; the comparator counts filled and disabled slots, and the disabled slots outlive the craft.
+size 8
+ticks 22
+0 setblock ~3 ~0 ~4 minecraft:stone
+0 setblock ~3 ~1 ~4 minecraft:comparator[facing=north]
+0 setblock ~3 ~0 ~3 minecraft:barrel
+0 setblock ~3 ~1 ~3 minecraft:crafter[orientation=down_north]{disabled_slots:[I;2,5,6,7,8]}
+0 setblock ~2 ~1 ~3 minecraft:crafter[orientation=east_up]{Items:[{Slot:0b,id:"minecraft:oak_log",count:1}]}
+4 assert execute if data block ~3 ~1 ~4 {OutputSignal:5}
+4 setblock ~1 ~1 ~3 minecraft:redstone_block
+7 assert execute unless data block ~3 ~1 ~3 Items[0]
+8 assert execute unless data block ~2 ~1 ~3 Items[0]
+8 assert execute if data block ~3 ~1 ~3 Items[{Slot:0b,id:"minecraft:oak_planks",count:1}]
+8 assert execute if data block ~3 ~1 ~3 Items[{Slot:1b,id:"minecraft:oak_planks",count:1}]
+8 assert execute if data block ~3 ~1 ~3 Items[{Slot:3b,id:"minecraft:oak_planks",count:1}]
+8 assert execute if data block ~3 ~1 ~3 Items[{Slot:4b,id:"minecraft:oak_planks",count:1}]
+8 assert execute unless data block ~3 ~1 ~3 Items[{Slot:2b}]
+8 assert execute unless entity @e[type=minecraft:item,dx=7,dy=7,dz=7]
+11 assert execute if data block ~3 ~1 ~4 {OutputSignal:9}
+11 setblock ~4 ~1 ~3 minecraft:redstone_block
+16 assert execute if items block ~3 ~0 ~3 container.0 minecraft:crafting_table[count=1]
+16 assert execute unless data block ~3 ~1 ~3 Items[0]
+16 assert execute if data block ~3 ~1 ~3 {disabled_slots:[I;2,5,6,7,8]}
+16 assert execute if block ~3 ~1 ~3 minecraft:crafter[crafting=true,triggered=true]
+19 assert execute if data block ~3 ~1 ~4 {OutputSignal:5}
+21 assert execute if block ~3 ~1 ~3 minecraft:crafter[crafting=false,triggered=true]
+21 dump

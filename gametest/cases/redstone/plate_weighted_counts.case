@@ -1,0 +1,43 @@
+# Weighted plates count entities: the light plate gives one level per entity up to 15, the heavy plate one level per 10 started, and both are rechecked every 10 ticks.
+size 8
+ticks 60
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:light_weighted_pressure_plate
+0 setblock ~5 ~1 ~2 minecraft:heavy_weighted_pressure_plate
+2 summon minecraft:item ~2.5 ~1.05 ~2.5 {Item:{id:"minecraft:dirt",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+2 summon minecraft:item ~2.5 ~1.05 ~2.5 {Item:{id:"minecraft:stone",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+2 summon minecraft:item ~2.5 ~1.05 ~2.5 {Item:{id:"minecraft:cobblestone",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+2 summon minecraft:item ~5.5 ~1.05 ~2.5 {Item:{id:"minecraft:dirt",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+2 summon minecraft:item ~5.5 ~1.05 ~2.5 {Item:{id:"minecraft:stone",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+2 summon minecraft:item ~5.5 ~1.05 ~2.5 {Item:{id:"minecraft:cobblestone",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+2 summon minecraft:item ~5.5 ~1.05 ~2.5 {Item:{id:"minecraft:sand",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+2 summon minecraft:item ~5.5 ~1.05 ~2.5 {Item:{id:"minecraft:gravel",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+2 summon minecraft:item ~5.5 ~1.05 ~2.5 {Item:{id:"minecraft:oak_log",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+2 summon minecraft:item ~5.5 ~1.05 ~2.5 {Item:{id:"minecraft:oak_planks",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+2 summon minecraft:item ~5.5 ~1.05 ~2.5 {Item:{id:"minecraft:glass",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+2 summon minecraft:item ~5.5 ~1.05 ~2.5 {Item:{id:"minecraft:clay_ball",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+2 summon minecraft:item ~5.5 ~1.05 ~2.5 {Item:{id:"minecraft:stick",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+6 assert execute if block ~2 ~1 ~2 minecraft:light_weighted_pressure_plate[power=3]
+6 assert execute if block ~5 ~1 ~2 minecraft:heavy_weighted_pressure_plate[power=1]
+8 summon minecraft:item ~2.5 ~1.05 ~2.5 {Item:{id:"minecraft:sand",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+8 summon minecraft:item ~2.5 ~1.05 ~2.5 {Item:{id:"minecraft:gravel",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+8 summon minecraft:item ~2.5 ~1.05 ~2.5 {Item:{id:"minecraft:oak_log",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+8 summon minecraft:item ~2.5 ~1.05 ~2.5 {Item:{id:"minecraft:oak_planks",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+8 summon minecraft:item ~5.5 ~1.05 ~2.5 {Item:{id:"minecraft:bone",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+20 assert execute if block ~2 ~1 ~2 minecraft:light_weighted_pressure_plate[power=7]
+20 assert execute if block ~5 ~1 ~2 minecraft:heavy_weighted_pressure_plate[power=2]
+22 summon minecraft:item ~2.5 ~1.05 ~2.5 {Item:{id:"minecraft:glass",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+22 summon minecraft:item ~2.5 ~1.05 ~2.5 {Item:{id:"minecraft:clay_ball",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+22 summon minecraft:item ~2.5 ~1.05 ~2.5 {Item:{id:"minecraft:stick",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+22 summon minecraft:item ~2.5 ~1.05 ~2.5 {Item:{id:"minecraft:bone",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+22 summon minecraft:item ~2.5 ~1.05 ~2.5 {Item:{id:"minecraft:flint",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+22 summon minecraft:item ~2.5 ~1.05 ~2.5 {Item:{id:"minecraft:feather",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+22 summon minecraft:item ~2.5 ~1.05 ~2.5 {Item:{id:"minecraft:string",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+22 summon minecraft:item ~2.5 ~1.05 ~2.5 {Item:{id:"minecraft:wheat",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+22 summon minecraft:item ~2.5 ~1.05 ~2.5 {Item:{id:"minecraft:apple",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+22 summon minecraft:item ~2.5 ~1.05 ~2.5 {Item:{id:"minecraft:bread",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+22 summon minecraft:item ~2.5 ~1.05 ~2.5 {Item:{id:"minecraft:coal",count:1},PickupDelay:32767s,Motion:[0.0d,0.0d,0.0d]}
+36 assert execute if block ~2 ~1 ~2 minecraft:light_weighted_pressure_plate[power=15]
+40 kill @e[type=minecraft:item]
+56 assert execute if block ~2 ~1 ~2 minecraft:light_weighted_pressure_plate[power=0]
+56 assert execute if block ~5 ~1 ~2 minecraft:heavy_weighted_pressure_plate[power=0]

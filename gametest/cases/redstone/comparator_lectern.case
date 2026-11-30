@@ -1,0 +1,33 @@
+# A lectern's comparator output follows the page of a 5-page book (1, 4, 8, 11, 15); each page turn pulses the block below for 2 ticks, and taking the book drops the output to 0.
+size 8
+ticks 34
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~ ~2 minecraft:redstone_lamp
+0 setblock ~3 ~1 ~2 minecraft:comparator[facing=west]
+0 setblock ~4 ~1 ~2 minecraft:redstone_wire
+0 setblock ~2 ~1 ~2 minecraft:lectern[facing=south,has_book=true]{Book:{id:"minecraft:writable_book",count:1,components:{"minecraft:writable_book_content":{pages:["a","b","c","d","e"]}}},Page:0}
+0 player gt join 2.5 1 4.5 180 30
+3 assert execute if data block ~3 ~1 ~2 {OutputSignal:1}
+4 player gt use 2 1 2 up
+5 player gt button 2
+5 assert execute if block ~2 ~1 ~2 minecraft:lectern[powered=true]
+5 assert execute if block ~1 ~ ~2 minecraft:redstone_lamp[lit=true]
+7 assert execute if block ~2 ~1 ~2 minecraft:lectern[powered=false]
+7 assert execute if data block ~3 ~1 ~2 {OutputSignal:4}
+10 assert execute if block ~1 ~ ~2 minecraft:redstone_lamp[lit=true]
+11 assert execute if block ~1 ~ ~2 minecraft:redstone_lamp[lit=false]
+12 player gt button 2
+14 assert execute if data block ~3 ~1 ~2 {OutputSignal:8}
+15 player gt button 2
+17 assert execute if data block ~3 ~1 ~2 {OutputSignal:11}
+18 player gt button 2
+20 assert execute if data block ~3 ~1 ~2 {OutputSignal:15}
+20 assert execute if data block ~2 ~1 ~2 {Page:4}
+21 player gt button 2
+21 assert execute if block ~2 ~1 ~2 minecraft:lectern[powered=false]
+23 player gt button 1
+25 assert execute if data block ~3 ~1 ~2 {OutputSignal:11}
+27 player gt button 3
+27 assert execute if block ~2 ~1 ~2 minecraft:lectern[has_book=false]
+29 assert execute if data block ~3 ~1 ~2 {OutputSignal:0}
+29 assert execute if items entity gt container.* minecraft:writable_book

@@ -1,0 +1,125 @@
+# Directional and situational blocks placed by a player: a bell on floor, ceiling, one wall and between two, workstations facing the player, coral and copper grate taking water, concrete powder setting at once, grass made snowy, fire from flint and steel, and the game master blocks an op may place.
+size 16
+ticks 52
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~5 ~3 ~5 minecraft:stone
+0 setblock ~7 ~1 ~5 minecraft:stone
+0 setblock ~9 ~1 ~5 minecraft:stone
+0 fill ~4 ~ ~11 ~6 ~ ~13 minecraft:sand
+0 fill ~3 ~1 ~10 ~7 ~2 ~14 minecraft:glass
+0 fill ~4 ~1 ~11 ~6 ~2 ~13 minecraft:water
+0 setblock ~11 ~1 ~12 minecraft:glass
+0 setblock ~10 ~1 ~11 minecraft:glass
+0 setblock ~10 ~1 ~13 minecraft:glass
+0 setblock ~10 ~1 ~12 minecraft:water
+0 setblock ~12 ~2 ~12 minecraft:snow
+0 setblock ~12 ~1 ~9 minecraft:stone
+0 setblock ~4 ~1 ~7 minecraft:pale_oak_log
+0 setblock ~4 ~3 ~7 minecraft:pale_oak_log
+0 setblock ~13 ~1 ~9 minecraft:shulker_box
+0 player gt join 8.5 1 8.5 0 20
+0 op gt
+1 item replace entity gt weapon.mainhand with minecraft:bell
+1 player gt use 5 0 6 up
+2 player gt use 5 3 5 down
+3 player gt use 7 1 5 east
+4 player gt use 9 1 5 east
+5 item replace entity gt weapon.mainhand with minecraft:lectern
+5 player gt use 6 0 7 up
+6 item replace entity gt weapon.mainhand with minecraft:crafter
+6 player gt use 7 0 7 up
+7 item replace entity gt weapon.mainhand with minecraft:decorated_pot
+7 player gt use 9 0 7 up
+8 item replace entity gt weapon.mainhand with minecraft:ender_chest
+8 player gt use 10 0 7 up
+9 item replace entity gt weapon.mainhand with minecraft:beehive
+9 player gt use 11 0 7 up
+10 item replace entity gt weapon.mainhand with minecraft:end_portal_frame
+10 player gt use 5 0 8 up
+11 item replace entity gt weapon.mainhand with minecraft:furnace
+11 player gt use 6 0 8 up
+12 item replace entity gt weapon.mainhand with minecraft:chiseled_bookshelf
+12 player gt use 10 0 8 up
+13 item replace entity gt weapon.mainhand with minecraft:orange_glazed_terracotta
+13 player gt use 11 0 8 up
+14 item replace entity gt weapon.mainhand with minecraft:infested_deepslate
+14 player gt use 5 0 9 up
+15 item replace entity gt weapon.mainhand with minecraft:loom
+15 player gt use 6 0 9 up
+16 item replace entity gt weapon.mainhand with minecraft:note_block
+16 player gt use 7 0 9 up
+17 item replace entity gt weapon.mainhand with minecraft:stonecutter
+17 player gt use 9 0 9 up
+18 item replace entity gt weapon.mainhand with minecraft:vault
+18 player gt use 10 0 9 up
+19 item replace entity gt weapon.mainhand with minecraft:calibrated_sculk_sensor
+19 player gt use 11 0 9 up
+20 item replace entity gt weapon.mainhand with minecraft:sculk_sensor
+20 player gt use 13 0 5 up
+21 item replace entity gt weapon.mainhand with minecraft:sculk_shrieker
+21 player gt use 13 0 6 up
+22 item replace entity gt weapon.mainhand with minecraft:heavy_core
+22 player gt use 13 0 7 up
+23 item replace entity gt weapon.mainhand with minecraft:lightning_rod
+23 player gt use 9 0 10 up
+24 item replace entity gt weapon.mainhand with minecraft:copper_golem_statue
+24 player gt use 10 0 10 up
+25 item replace entity gt weapon.mainhand with minecraft:oak_shelf
+25 player gt use 11 0 10 up
+26 item replace entity gt weapon.mainhand with minecraft:amethyst_cluster
+26 player gt use 12 1 9 up
+27 item replace entity gt weapon.mainhand with minecraft:conduit
+27 player gt use 4 0 11 up
+28 item replace entity gt weapon.mainhand with minecraft:tube_coral_block
+28 player gt use 5 0 11 up
+29 item replace entity gt weapon.mainhand with minecraft:brain_coral
+29 player gt use 6 0 11 up
+30 item replace entity gt weapon.mainhand with minecraft:fire_coral_fan
+30 player gt use 5 1 11 south
+31 item replace entity gt weapon.mainhand with minecraft:copper_grate
+31 player gt use 4 0 12 up
+32 item replace entity gt weapon.mainhand with minecraft:barrier
+32 player gt use 6 0 12 up
+33 item replace entity gt weapon.mainhand with minecraft:red_concrete_powder
+33 player gt use 9 0 12 up
+34 item replace entity gt weapon.mainhand with minecraft:grass_block
+34 player gt use 12 0 12 up
+35 item replace entity gt weapon.mainhand with minecraft:dirt_path
+35 player gt use 12 0 11 up
+36 item replace entity gt weapon.mainhand with minecraft:farmland
+36 player gt use 12 0 10 up
+37 item replace entity gt weapon.mainhand with minecraft:flint_and_steel
+37 player gt use 11 0 13 up
+38 item replace entity gt weapon.mainhand with minecraft:test_block
+38 player gt use 12 0 7 up
+39 item replace entity gt weapon.mainhand with minecraft:jigsaw
+39 player gt use 12 0 6 up
+40 item replace entity gt weapon.mainhand with minecraft:oak_leaves
+40 player gt use 5 0 13 up
+41 item replace entity gt weapon.mainhand with minecraft:end_rod
+41 player gt use 12 0 8 up
+41 item replace entity gt weapon.mainhand with minecraft:torch
+41 player gt use 13 1 9 up
+42 item replace entity gt weapon.mainhand with minecraft:potent_sulfur
+42 player gt use 6 0 13 up
+42 item replace entity gt weapon.mainhand with minecraft:creaking_heart
+42 player gt use 4 1 7 up
+43 item replace entity gt weapon.mainhand with minecraft:item_frame
+43 player gt use 9 1 5 south
+44 item replace entity gt weapon.mainhand with minecraft:painting
+44 player gt use 7 1 5 west
+45 item replace entity gt weapon.mainhand with minecraft:glow_item_frame
+45 player gt use 9 1 5 south
+48 assert execute if block ~5 ~1 ~6 minecraft:bell[attachment=floor]
+48 assert execute if entity @e[type=minecraft:item_frame,distance=..30]
+48 assert execute if block ~5 ~2 ~5 minecraft:bell[attachment=ceiling]
+48 assert execute if block ~8 ~1 ~5 minecraft:bell[attachment=double_wall]
+48 assert execute if block ~10 ~1 ~5 minecraft:bell[attachment=single_wall]
+48 assert execute if block ~9 ~1 ~12 minecraft:red_concrete
+48 assert execute if block ~12 ~1 ~12 minecraft:grass_block[snowy=true]
+48 assert execute if block ~4 ~1 ~12 minecraft:copper_grate[waterlogged=true]
+48 dump
+49 gamerule mob_drops false
+49 kill @e[type=!minecraft:player,distance=..30]
+51 deop gt

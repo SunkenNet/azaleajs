@@ -1,0 +1,24 @@
+# A tamed horse turns with its rider only while saddled: the rider opens the horse inventory with open_inventory, takes the saddle out, and loses control.
+size 8
+ticks 14
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player a join 2.5 1 1.0
+0 player b join 5.5 1 1.0
+0 summon minecraft:horse ~2.5 ~1 ~3.0 {Tame:1b,NoAI:1b,Tags:["h1"],Rotation:[0f,0f],equipment:{saddle:{id:"minecraft:saddle",count:1}}}
+0 summon minecraft:horse ~5.5 ~1 ~3.0 {Tame:1b,NoAI:1b,Tags:["h2"],Rotation:[0f,0f]}
+1 player a interact @e[type=minecraft:horse,tag=h1,limit=1]
+1 player b interact @e[type=minecraft:horse,tag=h2,limit=1]
+2 assert execute as a on vehicle if entity @s[tag=h1]
+2 assert execute as b on vehicle if entity @s[tag=h2]
+3 player a look 90 0
+3 player b look 90 0
+5 assert execute if entity @e[type=minecraft:horse,tag=h1,y_rotation=89..91]
+5 assert execute if entity @e[type=minecraft:horse,tag=h2,y_rotation=-1..1]
+5 player a act open_inventory
+5 player a click 0 0 quick_move
+6 assert execute if items entity a container.* minecraft:saddle
+6 assert execute unless data entity @e[type=minecraft:horse,tag=h1,limit=1] equipment.saddle
+6 player a close
+6 player a look 0 0
+8 assert execute if entity @e[type=minecraft:horse,tag=h1,y_rotation=89..91]
+8 assert execute as a on vehicle if entity @s[tag=h1]

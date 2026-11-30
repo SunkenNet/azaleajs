@@ -1,0 +1,11 @@
+# Eating a food of nutrition 2147483647 at full hunger: FoodData adds before it clamps, the sum wraps negative, and the food level drops to 0 with the saturation.
+size 8
+ticks 40
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:bread[food={nutrition:2147483647,saturation:1.0f,can_always_eat:true}]
+2 assert execute if data entity gt {foodLevel:20}
+2 player gt useitem
+38 assert execute if data entity gt {foodLevel:0,foodSaturationLevel:0.0f}
+38 assert execute unless items entity gt weapon.mainhand minecraft:bread

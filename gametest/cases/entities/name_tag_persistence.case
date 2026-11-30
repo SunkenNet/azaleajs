@@ -1,0 +1,18 @@
+# A name tag used on a mob names it, makes it persistent and is spent; a blank tag does nothing.
+size 8
+ticks 10
+dump-every 2
+0 time set 14000
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 3.5 1 3.5
+0 summon minecraft:zombie ~4.5 ~1 ~3.5 {NoAI:1b}
+1 gamemode survival gt
+1 give gt minecraft:name_tag
+1 give gt minecraft:name_tag[minecraft:custom_name="Rex"]
+2 player gt interact @e[type=zombie,limit=1]
+3 assert execute unless data entity @e[type=zombie,limit=1] CustomName
+3 assert execute if items entity gt weapon.mainhand minecraft:name_tag
+4 player gt select 1
+5 player gt interact @e[type=zombie,limit=1]
+6 assert execute if entity @e[type=zombie,nbt={CustomName:"Rex",PersistenceRequired:1b}]
+6 assert execute unless items entity gt weapon.mainhand *

@@ -1,0 +1,21 @@
+# The block state parser: unknown blocks and properties, duplicates, unclosed brackets and tags where none are allowed.
+size 8
+ticks 1
+0 setblock ~ ~ ~ minecraft:no_such_block
+0 setblock ~ ~ ~ minecraft:oak_log[nosuch=x]
+0 setblock ~ ~ ~ minecraft:oak_log[axis=q]
+0 setblock ~ ~ ~ minecraft:oak_log[axis=x,axis=y]
+0 setblock ~ ~ ~ minecraft:oak_log[axis]
+0 setblock ~ ~ ~ minecraft:oak_log[axis=x
+0 setblock ~ ~ ~ minecraft:oak_log[axis=x,
+0 setblock ~ ~ ~ minecraft:oak_log[]
+0 setblock ~ ~ ~ #minecraft:logs
+0 setblock ~ ~ ~ minecraft:chest{
+0 setblock ~ ~ ~ minecraft:chest{Items:}
+0 fill ~ ~ ~ ~ ~ ~ minecraft:stone replace #minecraft:no_such_tag
+0 fill ~ ~ ~ ~ ~ ~ minecraft:stone replace #minecraft:logs[axis=q]
+0 fill ~ ~ ~ ~ ~ ~ minecraft:stone replace minecraft:no_such_block
+0 execute if block ~ ~ ~ #minecraft:no_such_tag
+0 execute if block ~ ~ ~ minecraft:oak_log[axis=q]
+0 execute if block ~ ~ ~ #minecraft:logs[nosuch=x]
+0 clone ~ ~ ~ ~ ~ ~ ~1 ~ ~ filtered #minecraft:no_such_tag

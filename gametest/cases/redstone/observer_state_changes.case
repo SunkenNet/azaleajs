@@ -1,0 +1,25 @@
+# An observer sees block state changes, not block entity contents: a lamp lighting or going dark 4 ticks later and dust changing power fire it, items put into a chest do not. The changes start once the observers' own placement pulses are over.
+size 8
+ticks 26
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~1 minecraft:redstone_lamp
+0 setblock ~3 ~1 ~1 minecraft:observer[facing=west]
+0 setblock ~4 ~1 ~1 minecraft:redstone_wire
+0 setblock ~2 ~1 ~4 minecraft:chest[facing=north]
+0 setblock ~3 ~1 ~4 minecraft:observer[facing=west]
+0 setblock ~4 ~1 ~4 minecraft:redstone_wire
+0 setblock ~2 ~1 ~6 minecraft:redstone_wire
+0 setblock ~3 ~1 ~6 minecraft:observer[facing=west]
+0 setblock ~4 ~1 ~6 minecraft:redstone_wire
+8 setblock ~1 ~1 ~1 minecraft:redstone_block
+8 data modify block ~2 ~1 ~4 Items set value [{Slot:0b,id:"minecraft:cobblestone",count:5}]
+8 setblock ~1 ~1 ~6 minecraft:redstone_block
+10 assert execute if block ~3 ~1 ~1 minecraft:observer[powered=true]
+10 assert execute if block ~3 ~1 ~4 minecraft:observer[powered=false]
+10 assert execute if block ~3 ~1 ~6 minecraft:observer[powered=true]
+10 dump
+16 setblock ~1 ~1 ~1 minecraft:air
+18 assert execute if block ~3 ~1 ~1 minecraft:observer[powered=false]
+20 assert execute if block ~2 ~1 ~1 minecraft:redstone_lamp[lit=false]
+20 assert execute if block ~3 ~1 ~1 minecraft:observer[powered=false]
+22 assert execute if block ~3 ~1 ~1 minecraft:observer[powered=true]

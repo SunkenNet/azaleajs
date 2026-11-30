@@ -1,0 +1,17 @@
+# Block entity counters loaded at the int limits: a hopper at TransferCooldown -2147483648 wraps to MAX_VALUE and never moves its item, a furnace at cooking_time_spent 2147483647 wraps negative and never finishes, a crafter at crafting_ticks_remaining -2147483648 wraps and stays crafting.
+size 8
+ticks 12
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:chest
+0 setblock ~1 ~2 ~1 minecraft:hopper[facing=down]{TransferCooldown:-2147483648,Items:[{Slot:0b,id:"minecraft:stone",count:1}]}
+0 setblock ~3 ~1 ~1 minecraft:chest
+0 setblock ~3 ~2 ~1 minecraft:hopper[facing=down]{TransferCooldown:0,Items:[{Slot:0b,id:"minecraft:stone",count:1}]}
+0 setblock ~5 ~1 ~1 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:iron_ore",count:1},{Slot:1b,id:"minecraft:coal",count:1}],cooking_time_spent:2147483647,cooking_total_time:200}
+0 setblock ~1 ~1 ~5 minecraft:crafter[crafting=true]{crafting_ticks_remaining:-2147483648}
+0 setblock ~3 ~1 ~5 minecraft:crafter[crafting=true]{crafting_ticks_remaining:1}
+10 assert execute unless data block ~1 ~1 ~1 Items[0]
+10 assert execute if data block ~3 ~1 ~1 Items[0]
+10 assert execute unless data block ~5 ~1 ~1 Items[{Slot:2b}]
+10 assert execute if block ~1 ~1 ~5 minecraft:crafter[crafting=true]
+10 assert execute if block ~3 ~1 ~5 minecraft:crafter[crafting=false]

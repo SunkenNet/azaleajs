@@ -1,0 +1,19 @@
+# A full 42-block frame strikes a hostile mob in water within 8 blocks for 4 every 40 ticks; with 41 it stays active but stops and forgets its target.
+size 8
+ticks 84
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~1 ~1 ~1 ~5 ~5 ~5 minecraft:glass
+0 fill ~1 ~1 ~3 ~5 ~5 ~3 minecraft:prismarine
+0 fill ~3 ~1 ~1 ~3 ~5 ~5 minecraft:prismarine_bricks
+0 fill ~1 ~3 ~1 ~5 ~3 ~5 minecraft:dark_prismarine
+0 fill ~2 ~2 ~2 ~4 ~4 ~4 minecraft:water
+0 setblock ~3 ~3 ~3 minecraft:conduit[waterlogged=true]
+0 fill ~5 ~1 ~5 ~7 ~1 ~7 minecraft:glass
+0 setblock ~6 ~1 ~6 minecraft:water
+0 summon minecraft:zombie ~6.5 ~1 ~6.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b}
+39 assert execute if entity @e[type=minecraft:zombie,nbt={Health:20.0f}]
+40 assert execute if entity @e[type=minecraft:zombie,nbt={Health:16.0f}]
+40 assert execute if data block ~3 ~3 ~3 Target
+41 setblock ~1 ~1 ~3 minecraft:glass
+81 assert execute if entity @e[type=minecraft:zombie,nbt={Health:16.0f}]
+81 assert execute unless data block ~3 ~3 ~3 Target

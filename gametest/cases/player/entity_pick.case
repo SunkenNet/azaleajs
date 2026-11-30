@@ -1,0 +1,28 @@
+# Picking an entity in survival needs reach and only brings a matching item already carried into the hotbar, swapping it into the first empty hotbar slot; in creative it adds the item, and an item already in the hotbar is just selected.
+size 16
+ticks 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:pig ~4.5 ~1 ~2.5 {NoAI:1b,CustomName:"Near"}
+0 summon minecraft:pig ~10.5 ~1 ~2.5 {NoAI:1b,CustomName:"Far"}
+0 summon minecraft:armor_stand ~2.5 ~1 ~4.5
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 give gt minecraft:stone
+0 item replace entity gt inventory.5 with minecraft:pig_spawn_egg
+2 player gt pickentity @e[type=minecraft:pig,distance=..24,name=Far,limit=1]
+3 assert execute if data entity gt Inventory[{Slot:14b,id:"minecraft:pig_spawn_egg"}]
+3 assert execute if data entity gt {SelectedItemSlot:0}
+3 player gt pickentity @e[type=minecraft:pig,distance=..24,name=Near,limit=1]
+4 assert execute if data entity gt Inventory[{Slot:1b,id:"minecraft:pig_spawn_egg"}]
+4 assert execute unless data entity gt Inventory[{Slot:14b}]
+4 assert execute if data entity gt {SelectedItemSlot:1}
+4 player gt pickentity @e[type=minecraft:armor_stand,distance=..24,limit=1]
+5 assert execute unless data entity gt Inventory[{id:"minecraft:armor_stand"}]
+5 assert execute if data entity gt {SelectedItemSlot:1}
+5 gamemode creative gt
+5 player gt pickentity @e[type=minecraft:armor_stand,distance=..24,limit=1]
+6 assert execute if data entity gt Inventory[{Slot:2b,id:"minecraft:armor_stand"}]
+6 assert execute if data entity gt {SelectedItemSlot:2}
+6 player gt pickentity @e[type=minecraft:pig,distance=..24,name=Near,limit=1]
+7 assert execute if data entity gt {SelectedItemSlot:1}
+7 data get entity gt Inventory

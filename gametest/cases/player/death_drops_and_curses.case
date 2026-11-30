@@ -1,0 +1,29 @@
+# Death drops the inventory, armor and offhand, destroys Curse of Vanishing items, keeps Curse of Binding items among the drops, drops 7 XP per level; the respawned player starts empty.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 scoreboard objectives add cmb_dd dummy
+0 player gt join 3.5 1 3.5
+0 gamemode survival gt
+1 give gt minecraft:iron_sword[minecraft:enchantments={vanishing_curse:1}]
+1 give gt minecraft:diamond 5
+1 item replace entity gt armor.head with minecraft:leather_helmet[minecraft:enchantments={binding_curse:1}]
+1 item replace entity gt armor.chest with minecraft:leather_chestplate[minecraft:enchantments={vanishing_curse:1}]
+1 item replace entity gt weapon.offhand with minecraft:shield
+1 xp add gt 5 levels
+3 kill gt
+3 execute store result score #n cmb_dd if entity @e[type=item,distance=..16]
+3 assert execute if score #n cmb_dd matches 3
+3 assert execute if entity @e[type=item,distance=..16,nbt={Item:{id:"minecraft:diamond",count:5}}]
+3 assert execute if entity @e[type=item,distance=..16,nbt={Item:{id:"minecraft:leather_helmet"}}]
+3 assert execute if entity @e[type=item,distance=..16,nbt={Item:{id:"minecraft:shield"}}]
+3 assert execute unless entity @e[type=item,distance=..16,nbt={Item:{id:"minecraft:iron_sword"}}]
+3 assert execute unless entity @e[type=item,distance=..16,nbt={Item:{id:"minecraft:leather_chestplate"}}]
+3 assert execute if entity @e[type=experience_orb,distance=..16]
+3 assert execute if data entity gt LastDeathLocation
+4 player gt respawn
+5 assert execute if data entity gt {Health:20.0f,XpLevel:0}
+5 assert execute unless data entity gt Inventory[0]
+5 assert execute unless data entity gt equipment
+5 data get entity gt LastDeathLocation
+12 scoreboard objectives remove cmb_dd

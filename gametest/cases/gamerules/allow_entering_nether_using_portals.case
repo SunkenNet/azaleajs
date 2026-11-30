@@ -1,0 +1,35 @@
+# allow_entering_nether_using_portals: off, a creative player standing in a nether portal (no delay) stays in the overworld, its try putting it on the 10 tick player portal cooldown, which standing in the portal keeps topped up; on, a player who steps into the next portal goes to the nether on its second tick there.
+size 8
+ticks 16
+# The exit: createPortal builds where a frame fits closest to the traveller's position scaled by 1/8. The Nether there
+# is freshly generated, and the feature order between neighbouring chunks is not fixed: the first portal stood in
+# one of several places from run to run, on vanilla too. Every traveller here stands at x 3 and z under 8 of
+# the box, so its exit is the block above the box corner as `execute in` scales it; a sealed room there makes that a spot
+# at distance 0, which no generated terrain can beat. Its chunk is forced and ticking before tick 0 (`forceload-in`), so
+# an arrival finds it ready to send and never tracks the next one: which entities a mock is sent is not the wall clock's.
+forceload-in minecraft:the_nether ~ ~ ~ ~
+0 execute in minecraft:the_nether run fill ~-2 ~ ~-2 ~3 ~5 ~2 minecraft:stone
+0 execute in minecraft:the_nether run fill ~-1 ~1 ~-1 ~2 ~4 ~1 minecraft:air
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~1 ~ ~2 ~4 ~4 ~2 minecraft:obsidian
+0 fill ~2 ~1 ~2 ~3 ~3 ~2 minecraft:nether_portal[axis=x]
+0 fill ~1 ~ ~5 ~4 ~4 ~5 minecraft:obsidian
+0 fill ~2 ~1 ~5 ~3 ~3 ~5 minecraft:nether_portal[axis=x]
+0 gamerule allow_entering_nether_using_portals false
+0 scoreboard objectives add gr_aen dummy
+0 player ga join 3 1 2.5
+2 assert execute as ga at @s if dimension minecraft:overworld
+10 assert execute as ga at @s if dimension minecraft:overworld
+10 execute store result score #cd gr_aen run data get entity ga PortalCooldown
+10 assert execute if score #cd gr_aen matches 9..10
+# The try still built the exit: the rule is checked after the destination is found (Entity.teleportToPortalDestination).
+10 assert execute in minecraft:the_nether if block ~ ~1 ~ minecraft:nether_portal[axis=x]
+10 gamerule allow_entering_nether_using_portals true
+10 player gb join 3 1 5.5
+11 assert execute as gb at @s if dimension minecraft:overworld
+12 assert execute as gb at @s if dimension minecraft:the_nether
+12 assert execute as ga at @s if dimension minecraft:overworld
+16 scoreboard objectives remove gr_aen
+16 gamerule allow_entering_nether_using_portals true
+# The room filled in again, so no portal is left for a case in the next slot to find: its exit is 16 blocks east.
+16 execute in minecraft:the_nether run fill ~-1 ~1 ~-1 ~2 ~4 ~1 minecraft:stone

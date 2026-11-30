@@ -1,0 +1,25 @@
+# Test blocks outside a test: powering a log block logs and marks it triggered, accept and fail only mark it, a start block ignores power, and a placed block keeps the mode its item carried.
+size 8
+ticks 12
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:test_block[mode=log]{mode:"log",message:"hello from a case"}
+0 setblock ~3 ~1 ~1 minecraft:test_block[mode=accept]{mode:"accept"}
+0 setblock ~5 ~1 ~1 minecraft:test_block[mode=fail]{mode:"fail",message:"failed"}
+0 setblock ~1 ~1 ~4 minecraft:test_block[mode=start]{mode:"start"}
+0 data get block ~1 ~1 ~1
+0 setblock ~2 ~1 ~4 minecraft:redstone_wire
+0 setblock ~1 ~1 ~5 minecraft:redstone_lamp
+1 setblock ~1 ~2 ~1 minecraft:redstone_block
+1 setblock ~3 ~2 ~1 minecraft:redstone_block
+1 setblock ~5 ~2 ~1 minecraft:redstone_block
+1 setblock ~1 ~2 ~4 minecraft:redstone_block
+2 data get block ~1 ~1 ~1
+2 data get block ~3 ~1 ~1
+2 data get block ~5 ~1 ~1
+2 data get block ~1 ~1 ~4
+2 assert execute if data block ~1 ~1 ~1 {powered:1b}
+3 setblock ~1 ~2 ~1 minecraft:air
+4 data get block ~1 ~1 ~1
+4 data merge block ~3 ~1 ~1 {mode:"log",message:"now a log"}
+5 data get block ~3 ~1 ~1

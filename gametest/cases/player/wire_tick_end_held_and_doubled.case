@@ -1,0 +1,18 @@
+# One position per client tick: without a tick end between them, a second move is invalid movement and a kick; with tick ends sent by hand between them, several moves in one server tick are all taken.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player held hold tickend
+0 player held join 1.5 1 1.5
+0 player many join 5.5 1 1.5
+2 player held move 1.5 1 2
+2 player many move 5.5 1 2
+2 player many tickend
+2 player many move 5.5 1 2.5
+2 player many tickend
+2 player many move 5.5 1 3
+3 assert execute if entity @a[name=held]
+3 data get entity many Pos
+3 player held move 1.5 1 2.5
+4 assert execute unless entity @a[name=held]
+4 assert execute if entity @a[name=many]

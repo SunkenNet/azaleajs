@@ -1,0 +1,17 @@
+# A minecart on a detector rail powers it, strongly powering the block below, and a comparator reads the fill of a chest minecart on it; 20 ticks after the cart leaves the rail turns off.
+size 8
+ticks 40
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:detector_rail[shape=east_west]
+0 setblock ~3 ~1 ~4 minecraft:comparator[facing=north]
+0 setblock ~4 ~ ~3 minecraft:redstone_lamp
+0 setblock ~3 ~1 ~2 minecraft:redstone_lamp
+2 summon minecraft:chest_minecart ~3.5 ~1.0625 ~3.5 {Items:[{Slot:0b,id:"minecraft:cobblestone",count:64},{Slot:1b,id:"minecraft:cobblestone",count:64},{Slot:2b,id:"minecraft:cobblestone",count:64},{Slot:3b,id:"minecraft:cobblestone",count:64},{Slot:4b,id:"minecraft:cobblestone",count:64}]}
+5 assert execute if block ~3 ~1 ~3 minecraft:detector_rail[powered=true]
+5 assert execute if block ~3 ~1 ~2 minecraft:redstone_lamp[lit=true]
+5 assert execute if block ~4 ~ ~3 minecraft:redstone_lamp[lit=true]
+7 assert execute if data block ~3 ~1 ~4 {OutputSignal:3}
+8 tp @e[type=minecraft:chest_minecart] ~6.5 ~1 ~6.5
+20 assert execute if block ~3 ~1 ~3 minecraft:detector_rail[powered=true]
+30 assert execute if block ~3 ~1 ~3 minecraft:detector_rail[powered=false]
+30 assert execute if data block ~3 ~1 ~4 {OutputSignal:0}

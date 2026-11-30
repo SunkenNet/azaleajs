@@ -1,0 +1,15 @@
+# Two foxes in love because of a player breed: the cub trusts that player and the parents' love is spent.
+size 16
+ticks 200
+dump-every 20
+0 gamerule random_tick_speed 0
+0 time set 18000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:grass_block
+0 player gt join 8.5 1 1.5 0 0
+0 summon minecraft:fox ~7 ~1 ~8 {Tags:["p"],InLove:600}
+0 summon minecraft:fox ~9 ~1 ~8 {Tags:["p"],Type:"snow",InLove:600}
+1 execute as @e[tag=p] run data modify entity @s LoveCause set from entity gt UUID
+1 execute as @e[tag=p] run data modify entity @s Trusted append from entity gt UUID
+150 assert execute if entity @e[type=fox,predicate=gametest:entities/baby]
+150 assert execute if data entity @e[type=fox,predicate=gametest:entities/baby,limit=1] Trusted[0]
+150 assert execute unless entity @e[tag=p,nbt={InLove:600}]

@@ -1,0 +1,49 @@
+# players_sleeping_percentage: with all three players asleep, 101 never skips the night; with two of three asleep, 67 needs three and waits while 66 needs two and skips at once; and 0 still needs one sleeper, so the next night waits until one player has slept 100 ticks.
+size 8
+ticks 230
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~1 minecraft:red_bed[part=foot,facing=east]
+0 setblock ~4 ~1 ~1 minecraft:red_bed[part=head,facing=east]
+0 setblock ~3 ~1 ~3 minecraft:red_bed[part=foot,facing=east]
+0 setblock ~4 ~1 ~3 minecraft:red_bed[part=head,facing=east]
+0 setblock ~3 ~1 ~5 minecraft:red_bed[part=foot,facing=east]
+0 setblock ~4 ~1 ~5 minecraft:red_bed[part=head,facing=east]
+0 time set 18000
+0 gamerule players_sleeping_percentage 101
+0 scoreboard objectives add gr_sp dummy
+0 player s1 join 2.5 1 1.5
+0 player s2 join 2.5 1 3.5
+0 player s3 join 2.5 1 5.5
+0 gamemode survival @a[distance=..16]
+2 player s1 use 3 1 1 up
+2 player s2 use 3 1 3 up
+2 player s3 use 3 1 5 up
+3 assert execute if data entity s1 sleeping_pos
+3 assert execute if data entity s2 sleeping_pos
+3 assert execute if data entity s3 sleeping_pos
+110 assert execute if data entity s3 sleeping_pos
+110 execute store result score #t gr_sp run time query time
+110 assert execute if score #t gr_sp matches 18105..18112
+110 player s3 act stop_sleeping
+110 gamerule players_sleeping_percentage 67
+112 assert execute if data entity s1 sleeping_pos
+112 execute store result score #t gr_sp run time query time
+112 assert execute if score #t gr_sp matches 18107..18114
+112 gamerule players_sleeping_percentage 66
+114 assert execute unless data entity s1 sleeping_pos
+114 execute store result score #t gr_sp run time query time
+114 assert execute if score #t gr_sp matches 24000..24003
+115 gamerule players_sleeping_percentage 0
+115 time set 18000
+120 execute store result score #t gr_sp run time query time
+120 assert execute if score #t gr_sp matches 18004..18006
+120 player s1 use 3 1 1 up
+121 assert execute if data entity s1 sleeping_pos
+215 assert execute if data entity s1 sleeping_pos
+215 execute store result score #t gr_sp run time query time
+215 assert execute if score #t gr_sp matches 18099..18101
+226 assert execute unless data entity s1 sleeping_pos
+226 execute store result score #t gr_sp run time query time
+226 assert execute if score #t gr_sp matches 24000..24006
+228 gamerule players_sleeping_percentage 100
+230 scoreboard objectives remove gr_sp

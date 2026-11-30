@@ -1,0 +1,14 @@
+# A hungry fox at night walks to a ripe sweet berry bush and picks it back to age 1, and to glow berries on cave vines, which lose their berries.
+size 16
+ticks 900
+dump-every 50
+0 gamerule random_tick_speed 0
+0 time set 18000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:grass_block
+0 setblock ~3 ~1 ~3 minecraft:sweet_berry_bush[age=3]
+0 setblock ~12 ~1 ~12 minecraft:sweet_berry_bush[age=2]
+0 setblock ~12 ~4 ~3 minecraft:stone
+0 setblock ~12 ~3 ~3 minecraft:cave_vines_plant[berries=true]
+0 setblock ~12 ~2 ~3 minecraft:cave_vines[berries=true,age=25]
+0 summon minecraft:fox ~8 ~1 ~8 {}
+890 assert execute unless block ~3 ~1 ~3 minecraft:sweet_berry_bush[age=3]

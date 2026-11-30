@@ -1,0 +1,8 @@
+# reload: its message and result, then the data pack's functions still answer once the reload has finished.
+size 8
+ticks 60
+0 assert function gametest:commands/ret_value
+0 reload
+0 reload extra
+60 function gametest:commands/ret_value
+60 function gametest:hello

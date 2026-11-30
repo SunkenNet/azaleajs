@@ -1,0 +1,28 @@
+# A brown mooshroom through its whole menu: plain stew, a flower taken once and refused twice, suspicious stew, then shears turn it to a cow and five mushrooms dropped with no pickup delay, straight into the player's inventory.
+size 8
+ticks 16
+dump-every 2
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 3.5
+0 summon minecraft:mooshroom ~3.5 ~1 ~3.5 {NoAI:1b,Type:"brown"}
+1 gamemode survival gt
+1 give gt minecraft:bowl 2
+1 give gt minecraft:dandelion 2
+1 give gt minecraft:shears
+2 player gt interact @e[type=mooshroom,limit=1]
+3 assert execute if items entity gt container.* minecraft:mushroom_stew
+4 player gt select 1
+5 player gt interact @e[type=mooshroom,limit=1]
+6 assert execute if items entity gt weapon.mainhand minecraft:dandelion[count=1]
+6 assert execute if data entity @e[type=mooshroom,limit=1] stew_effects
+7 player gt interact @e[type=mooshroom,limit=1]
+8 assert execute if items entity gt weapon.mainhand minecraft:dandelion[count=1]
+9 player gt select 0
+10 player gt interact @e[type=mooshroom,limit=1]
+11 assert execute if items entity gt weapon.mainhand minecraft:suspicious_stew
+11 assert execute unless data entity @e[type=mooshroom,limit=1] stew_effects
+12 player gt select 2
+13 player gt interact @e[type=mooshroom,limit=1]
+14 assert execute unless entity @e[type=mooshroom]
+14 assert execute if entity @e[type=cow,nbt={NoAI:1b}]
+14 assert execute if items entity gt container.* minecraft:brown_mushroom[count=5]

@@ -1,0 +1,53 @@
+# A container's LootTable resolves when it is first opened, read or broken, with the opener's luck: luck 2 gives 1 + floor(1.5 x 2) rolls and moves the weight from the -1 quality entry to the +1 one, luck 0.5 floors both weights to 0 so nothing drops, a broken chest rolls with luck 0. The fill spreads 10 cobblestone over several slots, and two barrels with the same table and seed fill alike.
+size 8
+ticks 4
+seed 13
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~2 minecraft:chest{LootTable:"gametest:loot/luck",LootTableSeed:5L}
+0 setblock ~3 ~1 ~2 minecraft:chest{LootTable:"gametest:loot/luck",LootTableSeed:5L}
+0 setblock ~5 ~1 ~2 minecraft:chest{LootTable:"gametest:loot/luck",LootTableSeed:5L}
+0 setblock ~1 ~1 ~5 minecraft:chest{LootTable:"gametest:loot/luck",LootTableSeed:5L}
+0 setblock ~4 ~1 ~5 minecraft:barrel{LootTable:"gametest:loot/split",LootTableSeed:9L}
+0 setblock ~1 ~1 ~7 minecraft:barrel{LootTable:"minecraft:chests/simple_dungeon",LootTableSeed:42L}
+0 setblock ~3 ~1 ~7 minecraft:barrel{LootTable:"minecraft:chests/simple_dungeon",LootTableSeed:42L}
+0 scoreboard objectives add gtloot dummy
+0 player luck0 join 1.5 1 3.5
+0 player luck2 join 3.5 1 3.5
+0 player luckh join 5.5 1 3.5
+1 attribute luck2 minecraft:luck base set 2
+1 attribute luckh minecraft:luck base set 0.5
+2 player luck0 use 1 1 2 up
+2 player luck2 use 3 1 2 up
+2 player luckh use 5 1 2 up
+3 player luck0 close
+3 player luck2 close
+3 player luckh close
+3 data get block ~1 ~1 ~2 Items
+3 data get block ~3 ~1 ~2 Items
+3 assert execute unless data block ~1 ~1 ~2 LootTable
+3 execute store result score #iron gtloot if items block ~1 ~1 ~2 container.* minecraft:iron_ingot
+3 assert execute if score #iron gtloot matches 1
+3 assert execute unless items block ~1 ~1 ~2 container.* minecraft:gold_ingot
+3 execute store result score #gold gtloot if items block ~3 ~1 ~2 container.* minecraft:gold_ingot
+3 assert execute if score #gold gtloot matches 4
+3 assert execute unless items block ~3 ~1 ~2 container.* minecraft:iron_ingot
+3 assert execute unless data block ~5 ~1 ~2 LootTable
+3 assert execute unless items block ~5 ~1 ~2 container.* *
+3 setblock ~1 ~1 ~5 minecraft:air destroy
+3 assert execute positioned ~1.5 ~1.5 ~5.5 if items entity @e[type=minecraft:item,distance=..1.5] contents minecraft:iron_ingot
+3 assert execute positioned ~1.5 ~1.5 ~5.5 unless entity @e[type=minecraft:item,distance=..1.5,nbt={Item:{id:"minecraft:gold_ingot"}}]
+3 execute store result score #cobble gtloot if items block ~4 ~1 ~5 container.* minecraft:cobblestone
+3 assert execute if score #cobble gtloot matches 10
+3 execute store result score #stacks gtloot if data block ~4 ~1 ~5 Items[]
+3 assert execute if score #stacks gtloot matches 2..10
+3 data get block ~4 ~1 ~5 Items
+3 execute if items block ~1 ~1 ~7 container.* *
+3 execute if items block ~3 ~1 ~7 container.* *
+3 data modify storage gametest:loot fill set from block ~1 ~1 ~7 Items
+3 execute store success score #differs gtloot run data modify storage gametest:loot fill set from block ~3 ~1 ~7 Items
+3 assert execute if data storage gametest:loot fill[0]
+3 assert execute if score #differs gtloot matches 0
+3 data get block ~1 ~1 ~7 Items
+3 kill @e[type=minecraft:item,dx=7,dy=7,dz=7]
+3 data remove storage gametest:loot fill
+3 scoreboard objectives remove gtloot

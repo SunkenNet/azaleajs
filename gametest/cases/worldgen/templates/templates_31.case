@@ -1,0 +1,11 @@
+# Generated: place template of trial_chambers/intersection/intersection_1, trial_chambers/reward/ominous_vault, trial_chambers/spawner/breeze/breeze, trial_chambers/spawner/connectors/breeze, trial_chambers/spawner/melee/husk, trial_chambers/spawner/ranged/poison_skeleton, trial_chambers/spawner/slow_ranged/poison_skeleton, trial_chambers/spawner/small_melee/baby_zombie, each turned and mirrored in its own way with its own seed, every third at integrity 0.75; blocks, block entities and entities.
+size 32
+ticks 1
+0 assert place template minecraft:trial_chambers/intersection/intersection_1 ~ ~ ~ clockwise_90 left_right 0.75 792
+0 assert place template minecraft:trial_chambers/reward/ominous_vault ~25 ~ ~ 180 left_right 1 799
+0 assert place template minecraft:trial_chambers/spawner/breeze/breeze ~29 ~ ~2 counterclockwise_90 left_right 1 806
+0 assert place template minecraft:trial_chambers/spawner/connectors/breeze ~2 ~ ~23 none front_back 0.75 813
+0 assert place template minecraft:trial_chambers/spawner/melee/husk ~6 ~ ~25 clockwise_90 front_back 1 820
+0 assert place template minecraft:trial_chambers/spawner/ranged/poison_skeleton ~8 ~ ~25 180 front_back 1 827
+0 assert place template minecraft:trial_chambers/spawner/slow_ranged/poison_skeleton ~12 ~ ~23 counterclockwise_90 front_back 0.75 834
+0 assert place template minecraft:trial_chambers/spawner/small_melee/baby_zombie ~16 ~ ~23 none none 1 841

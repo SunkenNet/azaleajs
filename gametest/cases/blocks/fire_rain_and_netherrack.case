@@ -1,0 +1,19 @@
+# In rain, fire on a log under open sky goes out while fire on netherrack under open sky burns on; the box's ceiling is opened over both.
+size 8
+ticks 400
+dump-every 40
+0 gamerule fire_spread_radius_around_player -1
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~8 ~2 minecraft:air
+0 setblock ~5 ~8 ~5 minecraft:air
+0 setblock ~2 ~ ~2 minecraft:oak_log
+0 setblock ~5 ~ ~5 minecraft:netherrack
+0 setblock ~2 ~ ~6 minecraft:oak_log
+0 setblock ~2 ~1 ~2 minecraft:fire[age=10]
+0 setblock ~5 ~1 ~5 minecraft:fire[age=10]
+0 setblock ~2 ~1 ~6 minecraft:fire[age=10]
+0 weather rain
+400 assert execute if block ~2 ~1 ~2 minecraft:air
+400 assert execute if block ~5 ~1 ~5 minecraft:fire
+400 gamerule fire_spread_radius_around_player 128
+400 weather clear

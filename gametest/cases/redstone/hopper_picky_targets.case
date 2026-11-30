@@ -1,0 +1,21 @@
+# Containers turn hopper items away by kind: a shulker box refuses shulker boxes, a chiseled bookshelf takes only books, a decorated pot only its one kind, and a lectern is no container.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~1 minecraft:hopper[facing=east]{Items:[{Slot:0b,id:"minecraft:white_shulker_box",count:1},{Slot:1b,id:"minecraft:dirt",count:1}]}
+0 setblock ~3 ~1 ~1 minecraft:shulker_box
+0 setblock ~2 ~1 ~3 minecraft:hopper[facing=east]{Items:[{Slot:0b,id:"minecraft:dirt",count:1},{Slot:1b,id:"minecraft:book",count:1}]}
+0 setblock ~3 ~1 ~3 minecraft:chiseled_bookshelf[facing=north]
+0 setblock ~2 ~1 ~5 minecraft:hopper[facing=east]{Items:[{Slot:0b,id:"minecraft:dirt",count:1},{Slot:1b,id:"minecraft:cobblestone",count:1}]}
+0 setblock ~3 ~1 ~5 minecraft:decorated_pot{item:{id:"minecraft:cobblestone",count:1}}
+0 setblock ~2 ~1 ~7 minecraft:hopper[facing=east]{Items:[{Slot:0b,id:"minecraft:writable_book",count:1}]}
+0 setblock ~3 ~1 ~7 minecraft:lectern[facing=north]
+2 assert execute if data block ~2 ~1 ~1 Items[{id:"minecraft:white_shulker_box"}]
+2 assert execute if data block ~3 ~1 ~1 Items[{id:"minecraft:dirt"}]
+2 assert execute if data block ~2 ~1 ~3 Items[{id:"minecraft:dirt"}]
+2 assert execute if block ~3 ~1 ~3 minecraft:chiseled_bookshelf[slot_0_occupied=true]
+2 assert execute if data block ~2 ~1 ~5 Items[{id:"minecraft:dirt"}]
+2 assert execute if data block ~3 ~1 ~5 item{id:"minecraft:cobblestone",count:2}
+2 assert execute if data block ~2 ~1 ~7 Items[{id:"minecraft:writable_book"}]
+2 assert execute if block ~3 ~1 ~7 minecraft:lectern[has_book=false]
+2 dump

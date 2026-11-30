@@ -1,0 +1,18 @@
+# Arrows fly over a region border: one hits a pig in the next region, one presses a button there, one hits a target whose signal lights a lamp across a second border.
+size 16
+ticks 40
+dump-every 1
+place corner
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~10 ~1 ~2 minecraft:stone
+0 setblock ~9 ~1 ~2 minecraft:oak_button[face=wall,facing=west]
+0 summon minecraft:pig ~10.5 ~1 ~5.5 {NoAI:1b,Tags:["target"]}
+0 setblock ~8 ~1 ~10 minecraft:target
+0 setblock ~7 ~1 ~10 minecraft:redstone_lamp
+2 summon minecraft:arrow ~6.5 ~1.75 ~2.5 {Motion:[1.0d,0.0d,0.0d],pickup:0b}
+2 summon minecraft:arrow ~6.5 ~1.5 ~5.5 {Motion:[1.0d,0.0d,0.0d],pickup:0b}
+2 summon minecraft:arrow ~8.5 ~1.5 ~6.5 {Motion:[0.0d,0.0d,1.0d],pickup:0b}
+12 assert execute if block ~9 ~1 ~2 minecraft:oak_button[powered=true]
+12 assert execute if entity @e[tag=target,distance=..32,nbt=!{Health:10.0f}]
+12 assert execute unless block ~8 ~1 ~10 minecraft:target[power=0]
+12 assert execute if block ~7 ~1 ~10 minecraft:redstone_lamp[lit=true]

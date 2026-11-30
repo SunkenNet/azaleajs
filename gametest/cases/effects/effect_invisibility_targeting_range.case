@@ -1,0 +1,17 @@
+# Invisibility scales a mob's targeting range by 0.7 times the share of armor slots filled (at least 0.1): a husk 6 blocks away picks the invisible player in full armor (35 x 0.7) over the bare invisible one (35 x 0.07).
+size 16
+ticks 80
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player iv_bare join 2.5 1 2.5
+0 player iv_arm join 14.5 1 2.5
+1 gamemode survival iv_bare
+1 gamemode survival iv_arm
+1 effect give iv_bare minecraft:invisibility 60 0
+1 effect give iv_arm minecraft:invisibility 60 0
+1 item replace entity iv_arm armor.head with minecraft:leather_helmet
+1 item replace entity iv_arm armor.chest with minecraft:leather_chestplate
+1 item replace entity iv_arm armor.legs with minecraft:leather_leggings
+1 item replace entity iv_arm armor.feet with minecraft:leather_boots
+2 summon minecraft:husk ~8.5 ~1 ~2.5 {PersistenceRequired:1b,Tags:["iv_h"]}
+60 assert execute as @e[tag=iv_h,limit=1] on target if entity @s[name=iv_arm]
+60 data get entity iv_bare Health

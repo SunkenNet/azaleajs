@@ -1,0 +1,24 @@
+# spawner_blocks_work: off, a monster spawner with a player in range holds its delay and spawns nothing and a trial spawner stays waiting; on, both spawn; off again mid-trial, the trial spawner drops back to waiting with its spawn count reset (dropped from its data).
+size 8
+ticks 165
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:grass_block
+0 gamerule spawn_mobs true
+0 gamerule spawner_blocks_work false
+0 setblock ~1 ~1 ~1 minecraft:spawner{SpawnData:{entity:{id:"minecraft:cow"},custom_spawn_rules:{block_light_limit:{min_inclusive:0,max_inclusive:15}}},Delay:5s,MinSpawnDelay:400s,MaxSpawnDelay:400s,SpawnCount:1s,RequiredPlayerRange:8s,SpawnRange:2s,MaxNearbyEntities:6s}
+0 setblock ~6 ~1 ~6 minecraft:trial_spawner{normal_config:{spawn_range:2,total_mobs:2.0f,simultaneous_mobs:1.0f,ticks_between_spawn:20,spawn_potentials:[{data:{entity:{id:"minecraft:pig"},custom_spawn_rules:{}},weight:1}]},target_cooldown_length:100,required_player_range:6}
+0 player gt join 3.5 1 3.5
+0 gamemode survival gt
+30 assert execute if data block ~1 ~1 ~1 {Delay:5s}
+30 assert execute unless entity @e[type=minecraft:cow,dx=7,dy=7,dz=7]
+30 assert execute unless entity @e[type=minecraft:pig,dx=7,dy=7,dz=7]
+30 assert execute if block ~6 ~1 ~6 minecraft:trial_spawner[trial_spawner_state=waiting_for_players]
+30 gamerule spawner_blocks_work true
+160 assert execute if entity @e[type=minecraft:cow,dx=7,dy=7,dz=7]
+160 assert execute if entity @e[type=minecraft:pig,dx=7,dy=7,dz=7]
+160 assert execute if block ~6 ~1 ~6 minecraft:trial_spawner[trial_spawner_state=active]
+160 assert execute if data block ~6 ~1 ~6 total_mobs_spawned
+160 gamerule spawner_blocks_work false
+162 assert execute if block ~6 ~1 ~6 minecraft:trial_spawner[trial_spawner_state=waiting_for_players]
+162 assert execute unless data block ~6 ~1 ~6 total_mobs_spawned
+163 gamerule spawner_blocks_work true
+163 gamerule spawn_mobs false

@@ -1,0 +1,18 @@
+# A furnace whose RecipesUsed names a crafting recipe, its output taken by a player: the cast to a cooking recipe throws inside the click, vanilla's packet processor logs and drops it ("Container click"), and the player stays.
+size 8
+ticks 9
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:furnace{Items:[{Slot:2b,id:"minecraft:iron_ingot",count:4}],RecipesUsed:{"minecraft:crafting_table":1}}
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+2 player gt use 3 1 2 up
+3 player gt click 2 0 pickup
+4 data get entity gt Inventory
+4 data get block ~3 ~1 ~2
+5 player gt click 2 0 quick_move
+6 assert execute if entity @a[name=gt]
+6 data get entity gt Inventory
+7 player gt close
+# the bad RecipesUsed would reach the block removal when the box is cleared: that path is furnace_recipes_used_not_cooking_break
+8 data remove block ~3 ~1 ~2 RecipesUsed

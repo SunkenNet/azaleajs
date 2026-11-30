@@ -1,0 +1,27 @@
+# Drinking: a potion takes 32 ticks and leaves a glass bottle, strong healing heals exactly 8, and milk clears every effect and leaves a bucket.
+size 8
+ticks 110
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 gamerule natural_health_regeneration false
+1 give gt minecraft:potion[potion_contents={potion:"minecraft:swiftness"}]
+1 give gt minecraft:potion[potion_contents={potion:"minecraft:strong_healing"}]
+1 give gt minecraft:milk_bucket
+2 damage gt 10 minecraft:generic
+3 assert execute if data entity gt {Health:10.0f}
+3 player gt useitem
+34 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:potion"}]
+34 assert execute unless data entity gt active_effects[{id:"minecraft:speed"}]
+35 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:glass_bottle",count:1}]
+35 assert execute if data entity gt active_effects[{id:"minecraft:speed"}]
+35 assert execute unless data entity gt active_effects[{id:"minecraft:speed"}].amplifier
+36 player gt select 1
+37 player gt useitem
+69 assert execute if data entity gt {Health:18.0f}
+69 assert execute if data entity gt Inventory[{Slot:1b,id:"minecraft:glass_bottle"}]
+70 effect give gt minecraft:poison 30 0
+71 player gt select 2
+72 player gt useitem
+104 assert execute unless data entity gt active_effects[0]
+104 assert execute if data entity gt Inventory[{Slot:2b,id:"minecraft:bucket",count:1}]

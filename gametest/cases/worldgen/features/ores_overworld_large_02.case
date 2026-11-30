@@ -1,0 +1,8 @@
+# Generated: ore_diorite in a block of tuff, deepslate and stone, bottom up; the ore each one leaves, and what it replaced.
+size 32
+ticks 1
+0 fill ~3 ~2 ~3 ~28 ~20 ~28 minecraft:stone
+0 fill ~3 ~2 ~3 ~28 ~3 ~28 minecraft:tuff
+0 fill ~3 ~4 ~3 ~28 ~9 ~28 minecraft:deepslate
+0 assert place feature minecraft:ore_diorite ~16 ~11 ~16
+0 assert clone ~3 ~2 ~3 ~28 ~20 ~28 ~3 ~-40 ~3 filtered minecraft:diorite

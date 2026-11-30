@@ -1,0 +1,32 @@
+# Fall damage is floor(distance - 3): 3 and 3.5 blocks hurt nothing, 4 hurts 1, 10 hurts 7, and Feather Falling IV cuts the 7 to 3.64. Needs two position packets per player.
+size 16
+ticks 12
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 gamerule natural_health_regeneration false
+0 scoreboard objectives add cmb_fh dummy
+0 player f30 join 1.5 4 1.5
+0 player f35 join 4.5 4.5 1.5
+0 player f40 join 7.5 5 1.5
+0 player f100 join 10.5 11 1.5
+0 player ff100 join 13.5 11 1.5
+1 gamemode survival @a[distance=..32]
+1 item replace entity ff100 armor.feet with minecraft:leather_boots[minecraft:attribute_modifiers=[],minecraft:enchantments={feather_falling:4}]
+3 player f30 air 1.5 1 1.5
+3 player f35 air 4.5 1 1.5
+3 player f40 air 7.5 1 1.5
+3 player f100 air 10.5 1 1.5
+3 player ff100 air 13.5 1 1.5
+4 data get entity f100 fall_distance
+4 player f30 move 1.5 1 1.5
+4 player f35 move 4.5 1 1.5
+4 player f40 move 7.5 1 1.5
+4 player f100 move 10.5 1 1.5
+4 player ff100 move 13.5 1 1.5
+5 assert execute if data entity f30 {Health:20.0f}
+5 assert execute if data entity f35 {Health:20.0f}
+5 assert execute if data entity f40 {Health:19.0f}
+5 assert execute if data entity f100 {Health:13.0f}
+5 execute store result score #ff cmb_fh run data get entity ff100 Health 1000
+5 assert execute if score #ff cmb_fh matches 16358..16361
+5 assert execute if data entity f100 {fall_distance:0.0d}
+12 scoreboard objectives remove cmb_fh

@@ -1,0 +1,288 @@
+# Loot sweep charged_creeper/creeper .. shearing/snow_golem (28 tables) rolled with /loot (fish for fishing, as the entity a table looks at), then as a seeded container opened by a command; each roll in its own barrel from a reset random sequence.
+size 32
+ticks 3
+seed 5446
+0 scoreboard objectives add gtloot dummy
+1 setblock ~ ~ ~ minecraft:barrel
+1 random reset minecraft:charged_creeper/creeper 5446 true true
+1 loot insert ~ ~ ~ loot minecraft:charged_creeper/creeper
+1 execute store result score #r1_creeper_head gtloot if items block ~ ~ ~ container.* minecraft:creeper_head
+1 assert execute if score #r1_creeper_head gtloot matches 1
+1 setblock ~1 ~ ~ minecraft:barrel{LootTable:"minecraft:charged_creeper/creeper",LootTableSeed:2290893291L}
+1 execute if items block ~1 ~ ~ container.* *
+1 assert execute unless data block ~1 ~ ~ LootTable
+1 setblock ~2 ~ ~ minecraft:barrel
+1 random reset minecraft:charged_creeper/piglin 5446 true true
+1 loot insert ~2 ~ ~ loot minecraft:charged_creeper/piglin
+1 execute store result score #r2_piglin_head gtloot if items block ~2 ~ ~ container.* minecraft:piglin_head
+1 assert execute if score #r2_piglin_head gtloot matches 1
+1 setblock ~3 ~ ~ minecraft:barrel{LootTable:"minecraft:charged_creeper/piglin",LootTableSeed:3673688309L}
+1 execute if items block ~3 ~ ~ container.* *
+1 assert execute unless data block ~3 ~ ~ LootTable
+1 summon minecraft:zombie ~24.5 ~12 ~24.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_1"]}
+1 setblock ~4 ~ ~ minecraft:barrel
+1 random reset minecraft:charged_creeper/root 5446 true true
+1 execute as @e[tag=gtloot_1,limit=1] run loot insert ~4 ~ ~ loot minecraft:charged_creeper/root
+1 execute store result score #r3_zombie_head gtloot if items block ~4 ~ ~ container.* minecraft:zombie_head
+1 assert execute if score #r3_zombie_head gtloot matches 1
+1 kill @e[tag=gtloot_1]
+1 summon minecraft:skeleton ~24.5 ~12 ~24.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_2"]}
+1 setblock ~5 ~ ~ minecraft:barrel
+1 random reset minecraft:charged_creeper/root 5446 true true
+1 execute as @e[tag=gtloot_2,limit=1] run loot insert ~5 ~ ~ loot minecraft:charged_creeper/root
+1 execute store result score #r4_skeleton_skull gtloot if items block ~5 ~ ~ container.* minecraft:skeleton_skull
+1 assert execute if score #r4_skeleton_skull gtloot matches 1
+1 kill @e[tag=gtloot_2]
+1 summon minecraft:wither_skeleton ~24.5 ~12 ~24.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_3"]}
+1 setblock ~6 ~ ~ minecraft:barrel
+1 random reset minecraft:charged_creeper/root 5446 true true
+1 execute as @e[tag=gtloot_3,limit=1] run loot insert ~6 ~ ~ loot minecraft:charged_creeper/root
+1 execute store result score #r5_wither_skeleton_skull gtloot if items block ~6 ~ ~ container.* minecraft:wither_skeleton_skull
+1 assert execute if score #r5_wither_skeleton_skull gtloot matches 1
+1 kill @e[tag=gtloot_3]
+1 summon minecraft:creeper ~24.5 ~12 ~24.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_4"]}
+1 setblock ~7 ~ ~ minecraft:barrel
+1 random reset minecraft:charged_creeper/root 5446 true true
+1 execute as @e[tag=gtloot_4,limit=1] run loot insert ~7 ~ ~ loot minecraft:charged_creeper/root
+1 execute store result score #r6_creeper_head gtloot if items block ~7 ~ ~ container.* minecraft:creeper_head
+1 assert execute if score #r6_creeper_head gtloot matches 1
+1 kill @e[tag=gtloot_4]
+1 summon minecraft:piglin ~24.5 ~12 ~24.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_5"]}
+1 setblock ~8 ~ ~ minecraft:barrel
+1 random reset minecraft:charged_creeper/root 5446 true true
+1 execute as @e[tag=gtloot_5,limit=1] run loot insert ~8 ~ ~ loot minecraft:charged_creeper/root
+1 execute store result score #r7_piglin_head gtloot if items block ~8 ~ ~ container.* minecraft:piglin_head
+1 assert execute if score #r7_piglin_head gtloot matches 1
+1 kill @e[tag=gtloot_5]
+1 summon minecraft:cow ~24.5 ~12 ~24.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["gtloot_6"]}
+1 setblock ~9 ~ ~ minecraft:barrel
+1 random reset minecraft:charged_creeper/root 5446 true true
+1 execute as @e[tag=gtloot_6,limit=1] run loot insert ~9 ~ ~ loot minecraft:charged_creeper/root
+1 assert execute unless items block ~9 ~ ~ container.* *
+1 kill @e[tag=gtloot_6]
+1 setblock ~10 ~ ~ minecraft:barrel{LootTable:"minecraft:charged_creeper/root",LootTableSeed:533550399L}
+1 execute if items block ~10 ~ ~ container.* *
+1 assert execute unless data block ~10 ~ ~ LootTable
+1 setblock ~11 ~ ~ minecraft:barrel
+1 random reset minecraft:charged_creeper/skeleton 5446 true true
+1 loot insert ~11 ~ ~ loot minecraft:charged_creeper/skeleton
+1 execute store result score #r9_skeleton_skull gtloot if items block ~11 ~ ~ container.* minecraft:skeleton_skull
+1 assert execute if score #r9_skeleton_skull gtloot matches 1
+1 setblock ~12 ~ ~ minecraft:barrel{LootTable:"minecraft:charged_creeper/skeleton",LootTableSeed:3352956753L}
+1 execute if items block ~12 ~ ~ container.* *
+1 assert execute unless data block ~12 ~ ~ LootTable
+1 setblock ~13 ~ ~ minecraft:barrel
+1 random reset minecraft:charged_creeper/wither_skeleton 5446 true true
+1 loot insert ~13 ~ ~ loot minecraft:charged_creeper/wither_skeleton
+1 execute store result score #r10_wither_skeleton_skull gtloot if items block ~13 ~ ~ container.* minecraft:wither_skeleton_skull
+1 assert execute if score #r10_wither_skeleton_skull gtloot matches 1
+1 setblock ~14 ~ ~ minecraft:barrel{LootTable:"minecraft:charged_creeper/wither_skeleton",LootTableSeed:3867708887L}
+1 execute if items block ~14 ~ ~ container.* *
+1 assert execute unless data block ~14 ~ ~ LootTable
+1 setblock ~15 ~ ~ minecraft:barrel
+1 random reset minecraft:charged_creeper/zombie 5446 true true
+1 loot insert ~15 ~ ~ loot minecraft:charged_creeper/zombie
+1 execute store result score #r11_zombie_head gtloot if items block ~15 ~ ~ container.* minecraft:zombie_head
+1 assert execute if score #r11_zombie_head gtloot matches 1
+1 setblock ~16 ~ ~ minecraft:barrel{LootTable:"minecraft:charged_creeper/zombie",LootTableSeed:3744090201L}
+1 execute if items block ~16 ~ ~ container.* *
+1 assert execute unless data block ~16 ~ ~ LootTable
+1 setblock ~17 ~ ~ minecraft:barrel
+1 random reset minecraft:shearing/bogged 5446 true true
+1 loot insert ~17 ~ ~ loot minecraft:shearing/bogged
+1 setblock ~18 ~ ~ minecraft:barrel{LootTable:"minecraft:shearing/bogged",LootTableSeed:3572723147L}
+1 execute if items block ~18 ~ ~ container.* *
+1 assert execute unless data block ~18 ~ ~ LootTable
+1 summon minecraft:mooshroom ~24.5 ~12 ~24.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Type:"red",Tags:["gtloot_7"]}
+1 setblock ~19 ~ ~ minecraft:barrel
+1 random reset minecraft:shearing/mooshroom 5446 true true
+1 execute as @e[tag=gtloot_7,limit=1] run loot insert ~19 ~ ~ loot minecraft:shearing/mooshroom
+1 execute store result score #r13_red_mushroom gtloot if items block ~19 ~ ~ container.* minecraft:red_mushroom
+1 assert execute if score #r13_red_mushroom gtloot matches 5
+1 kill @e[tag=gtloot_7]
+1 summon minecraft:mooshroom ~24.5 ~12 ~24.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Type:"brown",Tags:["gtloot_8"]}
+1 setblock ~20 ~ ~ minecraft:barrel
+1 random reset minecraft:shearing/mooshroom 5446 true true
+1 execute as @e[tag=gtloot_8,limit=1] run loot insert ~20 ~ ~ loot minecraft:shearing/mooshroom
+1 execute store result score #r14_brown_mushroom gtloot if items block ~20 ~ ~ container.* minecraft:brown_mushroom
+1 assert execute if score #r14_brown_mushroom gtloot matches 5
+1 kill @e[tag=gtloot_8]
+1 setblock ~21 ~ ~ minecraft:barrel{LootTable:"minecraft:shearing/mooshroom",LootTableSeed:616805987L}
+1 execute if items block ~21 ~ ~ container.* *
+1 assert execute unless data block ~21 ~ ~ LootTable
+1 setblock ~22 ~ ~ minecraft:barrel
+1 random reset minecraft:shearing/mooshroom/brown 5446 true true
+1 loot insert ~22 ~ ~ loot minecraft:shearing/mooshroom/brown
+1 execute store result score #r15_brown_mushroom gtloot if items block ~22 ~ ~ container.* minecraft:brown_mushroom
+1 assert execute if score #r15_brown_mushroom gtloot matches 5
+1 setblock ~23 ~ ~ minecraft:barrel{LootTable:"minecraft:shearing/mooshroom/brown",LootTableSeed:3453869629L}
+1 execute if items block ~23 ~ ~ container.* *
+1 assert execute unless data block ~23 ~ ~ LootTable
+1 setblock ~24 ~ ~ minecraft:barrel
+1 random reset minecraft:shearing/mooshroom/red 5446 true true
+1 loot insert ~24 ~ ~ loot minecraft:shearing/mooshroom/red
+1 execute store result score #r16_red_mushroom gtloot if items block ~24 ~ ~ container.* minecraft:red_mushroom
+1 assert execute if score #r16_red_mushroom gtloot matches 5
+1 setblock ~25 ~ ~ minecraft:barrel{LootTable:"minecraft:shearing/mooshroom/red",LootTableSeed:4210029865L}
+1 execute if items block ~25 ~ ~ container.* *
+1 assert execute unless data block ~25 ~ ~ LootTable
+1 summon minecraft:sheep ~24.5 ~12 ~24.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Color:0b,Sheared:0b,Tags:["gtloot_9"]}
+1 setblock ~26 ~ ~ minecraft:barrel
+1 random reset minecraft:shearing/sheep 5446 true true
+1 execute as @e[tag=gtloot_9,limit=1] run loot insert ~26 ~ ~ loot minecraft:shearing/sheep
+1 execute store result score #r17_white_wool gtloot if items block ~26 ~ ~ container.* minecraft:white_wool
+1 assert execute if score #r17_white_wool gtloot matches 1..3
+1 kill @e[tag=gtloot_9]
+1 summon minecraft:sheep ~24.5 ~12 ~24.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Color:14b,Sheared:0b,Tags:["gtloot_10"]}
+1 setblock ~27 ~ ~ minecraft:barrel
+1 random reset minecraft:shearing/sheep 5446 true true
+1 execute as @e[tag=gtloot_10,limit=1] run loot insert ~27 ~ ~ loot minecraft:shearing/sheep
+1 execute store result score #r18_red_wool gtloot if items block ~27 ~ ~ container.* minecraft:red_wool
+1 assert execute if score #r18_red_wool gtloot matches 1..3
+1 kill @e[tag=gtloot_10]
+1 summon minecraft:sheep ~24.5 ~12 ~24.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Color:14b,Sheared:1b,Tags:["gtloot_11"]}
+1 setblock ~28 ~ ~ minecraft:barrel
+1 random reset minecraft:shearing/sheep 5446 true true
+1 execute as @e[tag=gtloot_11,limit=1] run loot insert ~28 ~ ~ loot minecraft:shearing/sheep
+1 assert execute unless items block ~28 ~ ~ container.* *
+1 kill @e[tag=gtloot_11]
+1 setblock ~29 ~ ~ minecraft:barrel{LootTable:"minecraft:shearing/sheep",LootTableSeed:2463141801L}
+1 execute if items block ~29 ~ ~ container.* *
+1 assert execute unless data block ~29 ~ ~ LootTable
+1 setblock ~30 ~ ~ minecraft:barrel
+1 random reset minecraft:shearing/sheep/black 5446 true true
+1 loot insert ~30 ~ ~ loot minecraft:shearing/sheep/black
+1 execute store result score #r20_black_wool gtloot if items block ~30 ~ ~ container.* minecraft:black_wool
+1 assert execute if score #r20_black_wool gtloot matches 1..3
+1 setblock ~31 ~ ~ minecraft:barrel{LootTable:"minecraft:shearing/sheep/black",LootTableSeed:3761561973L}
+1 execute if items block ~31 ~ ~ container.* *
+1 assert execute unless data block ~31 ~ ~ LootTable
+1 setblock ~ ~ ~1 minecraft:barrel
+1 random reset minecraft:shearing/sheep/blue 5446 true true
+1 loot insert ~ ~ ~1 loot minecraft:shearing/sheep/blue
+1 execute store result score #r21_blue_wool gtloot if items block ~ ~ ~1 container.* minecraft:blue_wool
+1 assert execute if score #r21_blue_wool gtloot matches 1..3
+1 setblock ~1 ~ ~1 minecraft:barrel{LootTable:"minecraft:shearing/sheep/blue",LootTableSeed:3601925043L}
+1 execute if items block ~1 ~ ~1 container.* *
+1 assert execute unless data block ~1 ~ ~1 LootTable
+1 setblock ~2 ~ ~1 minecraft:barrel
+1 random reset minecraft:shearing/sheep/brown 5446 true true
+1 loot insert ~2 ~ ~1 loot minecraft:shearing/sheep/brown
+1 execute store result score #r22_brown_wool gtloot if items block ~2 ~ ~1 container.* minecraft:brown_wool
+1 assert execute if score #r22_brown_wool gtloot matches 1..3
+1 setblock ~3 ~ ~1 minecraft:barrel{LootTable:"minecraft:shearing/sheep/brown",LootTableSeed:1390429131L}
+1 execute if items block ~3 ~ ~1 container.* *
+1 assert execute unless data block ~3 ~ ~1 LootTable
+1 setblock ~4 ~ ~1 minecraft:barrel
+1 random reset minecraft:shearing/sheep/cyan 5446 true true
+1 loot insert ~4 ~ ~1 loot minecraft:shearing/sheep/cyan
+1 execute store result score #r23_cyan_wool gtloot if items block ~4 ~ ~1 container.* minecraft:cyan_wool
+1 assert execute if score #r23_cyan_wool gtloot matches 1..3
+1 setblock ~5 ~ ~1 minecraft:barrel{LootTable:"minecraft:shearing/sheep/cyan",LootTableSeed:214392993L}
+1 execute if items block ~5 ~ ~1 container.* *
+1 assert execute unless data block ~5 ~ ~1 LootTable
+1 setblock ~6 ~ ~1 minecraft:barrel
+1 random reset minecraft:shearing/sheep/gray 5446 true true
+1 loot insert ~6 ~ ~1 loot minecraft:shearing/sheep/gray
+1 execute store result score #r24_gray_wool gtloot if items block ~6 ~ ~1 container.* minecraft:gray_wool
+1 assert execute if score #r24_gray_wool gtloot matches 1..3
+1 setblock ~7 ~ ~1 minecraft:barrel{LootTable:"minecraft:shearing/sheep/gray",LootTableSeed:311566297L}
+1 execute if items block ~7 ~ ~1 container.* *
+1 assert execute unless data block ~7 ~ ~1 LootTable
+1 setblock ~8 ~ ~1 minecraft:barrel
+1 random reset minecraft:shearing/sheep/green 5446 true true
+1 loot insert ~8 ~ ~1 loot minecraft:shearing/sheep/green
+1 execute store result score #r25_green_wool gtloot if items block ~8 ~ ~1 container.* minecraft:green_wool
+1 assert execute if score #r25_green_wool gtloot matches 1..3
+1 setblock ~9 ~ ~1 minecraft:barrel{LootTable:"minecraft:shearing/sheep/green",LootTableSeed:3578272161L}
+1 execute if items block ~9 ~ ~1 container.* *
+1 assert execute unless data block ~9 ~ ~1 LootTable
+1 setblock ~10 ~ ~1 minecraft:barrel
+1 random reset minecraft:shearing/sheep/light_blue 5446 true true
+1 loot insert ~10 ~ ~1 loot minecraft:shearing/sheep/light_blue
+1 execute store result score #r26_light_blue_wool gtloot if items block ~10 ~ ~1 container.* minecraft:light_blue_wool
+1 assert execute if score #r26_light_blue_wool gtloot matches 1..3
+1 setblock ~11 ~ ~1 minecraft:barrel{LootTable:"minecraft:shearing/sheep/light_blue",LootTableSeed:2169490061L}
+1 execute if items block ~11 ~ ~1 container.* *
+1 assert execute unless data block ~11 ~ ~1 LootTable
+1 setblock ~12 ~ ~1 minecraft:barrel
+1 random reset minecraft:shearing/sheep/light_gray 5446 true true
+1 loot insert ~12 ~ ~1 loot minecraft:shearing/sheep/light_gray
+1 execute store result score #r27_light_gray_wool gtloot if items block ~12 ~ ~1 container.* minecraft:light_gray_wool
+1 assert execute if score #r27_light_gray_wool gtloot matches 1..3
+1 setblock ~13 ~ ~1 minecraft:barrel{LootTable:"minecraft:shearing/sheep/light_gray",LootTableSeed:1164760807L}
+1 execute if items block ~13 ~ ~1 container.* *
+1 assert execute unless data block ~13 ~ ~1 LootTable
+1 setblock ~14 ~ ~1 minecraft:barrel
+1 random reset minecraft:shearing/sheep/lime 5446 true true
+1 loot insert ~14 ~ ~1 loot minecraft:shearing/sheep/lime
+1 execute store result score #r28_lime_wool gtloot if items block ~14 ~ ~1 container.* minecraft:lime_wool
+1 assert execute if score #r28_lime_wool gtloot matches 1..3
+1 setblock ~15 ~ ~1 minecraft:barrel{LootTable:"minecraft:shearing/sheep/lime",LootTableSeed:44172525L}
+1 execute if items block ~15 ~ ~1 container.* *
+1 assert execute unless data block ~15 ~ ~1 LootTable
+1 setblock ~16 ~ ~1 minecraft:barrel
+1 random reset minecraft:shearing/sheep/magenta 5446 true true
+1 loot insert ~16 ~ ~1 loot minecraft:shearing/sheep/magenta
+1 execute store result score #r29_magenta_wool gtloot if items block ~16 ~ ~1 container.* minecraft:magenta_wool
+1 assert execute if score #r29_magenta_wool gtloot matches 1..3
+1 setblock ~17 ~ ~1 minecraft:barrel{LootTable:"minecraft:shearing/sheep/magenta",LootTableSeed:1010224467L}
+1 execute if items block ~17 ~ ~1 container.* *
+1 assert execute unless data block ~17 ~ ~1 LootTable
+1 setblock ~18 ~ ~1 minecraft:barrel
+1 random reset minecraft:shearing/sheep/orange 5446 true true
+1 loot insert ~18 ~ ~1 loot minecraft:shearing/sheep/orange
+1 execute store result score #r30_orange_wool gtloot if items block ~18 ~ ~1 container.* minecraft:orange_wool
+1 assert execute if score #r30_orange_wool gtloot matches 1..3
+1 setblock ~19 ~ ~1 minecraft:barrel{LootTable:"minecraft:shearing/sheep/orange",LootTableSeed:3934247911L}
+1 execute if items block ~19 ~ ~1 container.* *
+1 assert execute unless data block ~19 ~ ~1 LootTable
+1 setblock ~20 ~ ~1 minecraft:barrel
+1 random reset minecraft:shearing/sheep/pink 5446 true true
+1 loot insert ~20 ~ ~1 loot minecraft:shearing/sheep/pink
+1 execute store result score #r31_pink_wool gtloot if items block ~20 ~ ~1 container.* minecraft:pink_wool
+1 assert execute if score #r31_pink_wool gtloot matches 1..3
+1 setblock ~21 ~ ~1 minecraft:barrel{LootTable:"minecraft:shearing/sheep/pink",LootTableSeed:1135922789L}
+1 execute if items block ~21 ~ ~1 container.* *
+1 assert execute unless data block ~21 ~ ~1 LootTable
+1 setblock ~22 ~ ~1 minecraft:barrel
+1 random reset minecraft:shearing/sheep/purple 5446 true true
+1 loot insert ~22 ~ ~1 loot minecraft:shearing/sheep/purple
+1 execute store result score #r32_purple_wool gtloot if items block ~22 ~ ~1 container.* minecraft:purple_wool
+1 assert execute if score #r32_purple_wool gtloot matches 1..3
+1 setblock ~23 ~ ~1 minecraft:barrel{LootTable:"minecraft:shearing/sheep/purple",LootTableSeed:3419863493L}
+1 execute if items block ~23 ~ ~1 container.* *
+1 assert execute unless data block ~23 ~ ~1 LootTable
+1 setblock ~24 ~ ~1 minecraft:barrel
+1 random reset minecraft:shearing/sheep/red 5446 true true
+1 loot insert ~24 ~ ~1 loot minecraft:shearing/sheep/red
+1 execute store result score #r33_red_wool gtloot if items block ~24 ~ ~1 container.* minecraft:red_wool
+1 assert execute if score #r33_red_wool gtloot matches 1..3
+1 setblock ~25 ~ ~1 minecraft:barrel{LootTable:"minecraft:shearing/sheep/red",LootTableSeed:2336780927L}
+1 execute if items block ~25 ~ ~1 container.* *
+1 assert execute unless data block ~25 ~ ~1 LootTable
+1 setblock ~26 ~ ~1 minecraft:barrel
+1 random reset minecraft:shearing/sheep/white 5446 true true
+1 loot insert ~26 ~ ~1 loot minecraft:shearing/sheep/white
+1 execute store result score #r34_white_wool gtloot if items block ~26 ~ ~1 container.* minecraft:white_wool
+1 assert execute if score #r34_white_wool gtloot matches 1..3
+1 setblock ~27 ~ ~1 minecraft:barrel{LootTable:"minecraft:shearing/sheep/white",LootTableSeed:935928401L}
+1 execute if items block ~27 ~ ~1 container.* *
+1 assert execute unless data block ~27 ~ ~1 LootTable
+1 setblock ~28 ~ ~1 minecraft:barrel
+1 random reset minecraft:shearing/sheep/yellow 5446 true true
+1 loot insert ~28 ~ ~1 loot minecraft:shearing/sheep/yellow
+1 execute store result score #r35_yellow_wool gtloot if items block ~28 ~ ~1 container.* minecraft:yellow_wool
+1 assert execute if score #r35_yellow_wool gtloot matches 1..3
+1 setblock ~29 ~ ~1 minecraft:barrel{LootTable:"minecraft:shearing/sheep/yellow",LootTableSeed:2815771171L}
+1 execute if items block ~29 ~ ~1 container.* *
+1 assert execute unless data block ~29 ~ ~1 LootTable
+1 setblock ~30 ~ ~1 minecraft:barrel
+1 random reset minecraft:shearing/snow_golem 5446 true true
+1 loot insert ~30 ~ ~1 loot minecraft:shearing/snow_golem
+1 execute store result score #r36_carved_pumpkin gtloot if items block ~30 ~ ~1 container.* minecraft:carved_pumpkin
+1 assert execute if score #r36_carved_pumpkin gtloot matches 1
+1 setblock ~31 ~ ~1 minecraft:barrel{LootTable:"minecraft:shearing/snow_golem",LootTableSeed:381982961L}
+1 execute if items block ~31 ~ ~1 container.* *
+1 assert execute unless data block ~31 ~ ~1 LootTable
+2 scoreboard objectives remove gtloot

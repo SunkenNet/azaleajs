@@ -1,0 +1,15 @@
+# Genes decide how long a panda fights: both turn on the mob that hit them, the normal one bites once and stops, the aggressive one keeps on until the pig is dead.
+size 16
+ticks 160
+dump-every 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~1 ~7 ~15 ~3 ~8 minecraft:barrier
+0 summon minecraft:panda ~4 ~1 ~4 {MainGene:"aggressive",HiddenGene:"aggressive",Tags:["a"]}
+0 summon minecraft:panda ~4 ~1 ~12 {MainGene:"normal",HiddenGene:"normal",Tags:["n"]}
+0 summon minecraft:pig ~6 ~1 ~4 {NoAI:1b,Tags:["pa"]}
+0 summon minecraft:pig ~6 ~1 ~12 {NoAI:1b,Tags:["pn"]}
+5 damage @e[tag=a,limit=1] 1 minecraft:mob_attack by @e[tag=pa,limit=1]
+5 damage @e[tag=n,limit=1] 1 minecraft:mob_attack by @e[tag=pn,limit=1]
+150 assert execute unless entity @e[tag=pa]
+150 assert execute if entity @e[tag=pn]
+150 assert execute unless entity @e[tag=n,predicate=gametest:entities/has_target]

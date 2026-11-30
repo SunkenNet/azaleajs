@@ -1,0 +1,29 @@
+# fill in each mode: replace, outline, hollow, destroy, keep and strict, replace filters with tags and states, the counts, and the size limit.
+size 8
+ticks 1
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 assert fill ~1 ~1 ~1 ~3 ~3 ~3 minecraft:glass hollow
+0 fill ~1 ~1 ~1 ~3 ~3 ~3 minecraft:glass hollow
+0 fill ~5 ~1 ~1 ~7 ~3 ~3 minecraft:oak_planks
+0 fill ~5 ~1 ~1 ~7 ~3 ~3 minecraft:glass outline
+0 execute if block ~6 ~2 ~2 minecraft:oak_planks
+0 dump
+0 fill ~5 ~1 ~1 ~7 ~3 ~3 minecraft:air destroy
+0 fill ~1 ~1 ~1 ~3 ~3 ~3 minecraft:air
+0 fill ~1 ~1 ~5 ~3 ~1 ~7 minecraft:dirt keep
+0 fill ~1 ~1 ~5 ~3 ~1 ~7 minecraft:dirt keep
+0 setblock ~2 ~1 ~6 minecraft:grass_block
+0 fill ~1 ~1 ~5 ~3 ~1 ~7 minecraft:coarse_dirt replace minecraft:dirt
+0 fill ~1 ~1 ~5 ~3 ~1 ~7 minecraft:podzol replace #minecraft:dirt
+0 fill ~1 ~2 ~5 ~3 ~2 ~7 minecraft:oak_log[axis=x] replace minecraft:air
+0 setblock ~2 ~2 ~6 minecraft:oak_log[axis=z]
+0 fill ~1 ~2 ~5 ~3 ~2 ~7 minecraft:birch_log replace #minecraft:logs[axis=x]
+0 fill ~1 ~2 ~5 ~3 ~2 ~7 minecraft:glass replace minecraft:birch_log outline
+0 fill ~1 ~2 ~5 ~3 ~2 ~7 minecraft:air replace minecraft:glass destroy
+0 fill ~1 ~3 ~5 ~3 ~3 ~7 minecraft:sand strict
+0 fill ~1 ~4 ~5 ~3 ~4 ~7 minecraft:sand replace minecraft:air strict
+0 fill ~5 ~1 ~5 ~6 ~2 ~6 minecraft:chest{CustomName:"filled"}
+0 fill ~ -64 ~ ~15 319 ~14 minecraft:stone
+0 fill ~ -64 ~ ~15 319 ~14 minecraft:stone replace minecraft:bedrock
+0 fill ~1 ~6 ~1 ~1 ~6 ~1 minecraft:air
+0 kill @e[type=item,distance=..16]

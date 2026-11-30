@@ -1,0 +1,31 @@
+# An empty bucket takes a source but not flowing water; from a stack the filled bucket goes to the next free slot and the last bucket turns into it in the hand; pouring places a source, and lava poured onto a water source replaces it.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~1 ~1 ~1 ~3 ~1 ~3 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:water
+0 player gt join 2.5 2 2.5
+0 gamemode survival gt
+0 give gt minecraft:bucket 2
+2 player gt look 0 90
+2 player gt useitem
+3 assert execute if block ~2 ~1 ~2 minecraft:air
+3 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:bucket",count:1}]
+3 assert execute if data entity gt Inventory[{Slot:1b,id:"minecraft:water_bucket"}]
+3 setblock ~2 ~1 ~2 minecraft:water[level=3]
+3 player gt useitem
+4 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:bucket",count:1}]
+4 assert execute unless data entity gt Inventory[{Slot:2b}]
+4 setblock ~2 ~1 ~2 minecraft:lava
+4 player gt useitem
+5 assert execute if block ~2 ~1 ~2 minecraft:air
+5 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:lava_bucket",count:1}]
+5 player gt select 1
+5 player gt useitem
+6 assert execute if block ~2 ~1 ~2 minecraft:water[level=0]
+6 assert execute if data entity gt Inventory[{Slot:1b,id:"minecraft:bucket",count:1}]
+6 player gt select 0
+6 player gt useitem
+7 assert execute if block ~2 ~1 ~2 minecraft:lava[level=0]
+7 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:bucket",count:1}]
+7 dump

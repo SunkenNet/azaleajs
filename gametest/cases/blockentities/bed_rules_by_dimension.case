@@ -1,0 +1,37 @@
+# A bed used in the nether blows up, taking both halves and the cobblestone beside it; in the overworld by day it stays, refuses sleep and sets the respawn point.
+# The explosion draws its rays' power and its fire from the Nether's level random, which nothing pins (the other
+# dimensions keep theirs, gametest/README.md). The Nether box's floor is barrier inside the obsidian ring, which is not
+# a solid render below any air the blast reaches, so no fire can land (it used to, by a coin flip, beside the bed).
+# The explode packet is left out: its block count comes from that random, and vanilla sends it 83 or 59 bytes long
+# from one run to the next (with the mock's knockback or without: whether the blast's hit players hold it), which
+# nothing the case does decides. The blocks the blast takes are asserted.
+volatile-packets uncounted 24
+size 8
+ticks 118
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:red_bed[part=foot,facing=south]
+0 setblock ~3 ~1 ~4 minecraft:red_bed[part=head,facing=south]
+0 summon minecraft:marker ~ ~ ~ {Tags:["bec_nether"]}
+0 execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_nether,limit=1] run forceload add ~-1 ~-1 ~8 ~8
+0 player gt join 3.5 1 1.5 0 0
+2 player gt use 3 1 3 north
+3 assert execute if block ~3 ~1 ~3 minecraft:red_bed[occupied=false]
+3 assert execute if block ~3 ~1 ~4 minecraft:red_bed
+100 execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_nether,limit=1] run fill ~-1 ~-1 ~-1 ~8 ~8 ~8 minecraft:obsidian hollow
+100 execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_nether,limit=1] run fill ~ ~-1 ~ ~7 ~-1 ~7 minecraft:barrier
+100 execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_nether,limit=1] run setblock ~3 ~ ~3 minecraft:blue_bed[part=foot,facing=south]
+100 execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_nether,limit=1] run setblock ~3 ~ ~4 minecraft:blue_bed[part=head,facing=south]
+100 execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_nether,limit=1] run setblock ~3 ~ ~5 minecraft:cobblestone
+100 assert execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_nether,limit=1] if block ~3 ~ ~4 minecraft:blue_bed[part=head]
+101 execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_nether,limit=1] run spawnpoint gt ~3 ~ ~1
+102 kill gt
+104 player gt respawn
+106 assert execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_nether,limit=1] positioned ~3.5 ~ ~1.5 if entity @a[name=gt,distance=..1]
+108 player gt use 3 0 3 north
+110 assert execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_nether,limit=1] unless block ~3 ~ ~3 minecraft:blue_bed
+110 assert execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_nether,limit=1] unless block ~3 ~ ~4 minecraft:blue_bed
+110 assert execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_nether,limit=1] unless block ~3 ~ ~5 minecraft:cobblestone
+110 assert execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_nether,limit=1] if block ~-1 ~-1 ~-1 minecraft:obsidian
+112 player gt leave
+115 execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_nether,limit=1] run forceload remove ~-1 ~-1 ~8 ~8
+115 kill @e[type=minecraft:marker,tag=bec_nether]

@@ -1,0 +1,22 @@
+# Structure blocks on redstone: save keeps block entities, load places them rotated with chest halves still paired, and a corner block forgets the unsaved template.
+size 16
+ticks 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:chest[facing=north]{Items:[{Slot:0b,id:"minecraft:diamond",count:3}]}
+0 setblock ~2 ~1 ~1 minecraft:chest[facing=north,type=right]
+0 setblock ~3 ~1 ~1 minecraft:barrel[facing=north]{Items:[{Slot:4b,id:"minecraft:emerald",count:1}]}
+0 setblock ~ ~1 ~ minecraft:structure_block[mode=save]{mode:"SAVE",name:"gametest:bec_pair",posX:1,posY:0,posZ:1,sizeX:3,sizeY:1,sizeZ:1}
+0 setblock ~6 ~1 ~ minecraft:structure_block[mode=load]{mode:"LOAD",name:"gametest:bec_pair",posX:1,posY:0,posZ:1,sizeX:3,sizeY:1,sizeZ:1,rotation:"CLOCKWISE_90"}
+0 setblock ~ ~1 ~6 minecraft:structure_block[mode=corner]{mode:"CORNER",name:"gametest:bec_pair"}
+0 setblock ~ ~1 ~10 minecraft:structure_block[mode=load]{mode:"LOAD",name:"gametest:bec_pair",posX:1,posY:0,posZ:1,sizeX:3,sizeY:1,sizeZ:1}
+1 setblock ~ ~2 ~ minecraft:redstone_block
+2 setblock ~6 ~2 ~ minecraft:redstone_block
+3 assert execute if block ~7 ~1 ~1 minecraft:chest[facing=east,type=left]
+3 assert execute if block ~7 ~1 ~2 minecraft:chest[facing=east,type=right]
+3 assert execute if block ~7 ~1 ~3 minecraft:barrel[facing=east]
+3 assert execute if data block ~7 ~1 ~1 Items[{Slot:0b,id:"minecraft:diamond",count:3}]
+3 assert execute if data block ~7 ~1 ~3 Items[{Slot:4b,id:"minecraft:emerald",count:1}]
+3 assert execute if data block ~6 ~1 ~ {powered:1b,sizeX:3,sizeY:1,sizeZ:1}
+4 setblock ~ ~2 ~6 minecraft:redstone_block
+5 setblock ~ ~2 ~10 minecraft:redstone_block
+6 assert execute if block ~1 ~1 ~11 minecraft:air

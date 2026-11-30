@@ -1,0 +1,21 @@
+# Sixteen jungle trees on grass: the cocoa decorator passes its 0.2 chance on some of them and hangs pods, facing the trunk, on the low logs; the trunk vines and leaves around them.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:dirt
+0 fill ~ ~1 ~ ~31 ~1 ~31 minecraft:grass_block
+0 assert place feature minecraft:jungle_tree ~4 ~2 ~4
+0 place feature minecraft:jungle_tree ~4 ~2 ~12
+0 place feature minecraft:jungle_tree ~4 ~2 ~20
+0 place feature minecraft:jungle_tree ~4 ~2 ~28
+0 place feature minecraft:jungle_tree ~12 ~2 ~4
+0 place feature minecraft:jungle_tree ~12 ~2 ~12
+0 place feature minecraft:jungle_tree ~12 ~2 ~20
+0 place feature minecraft:jungle_tree ~12 ~2 ~28
+0 place feature minecraft:jungle_tree ~20 ~2 ~4
+0 place feature minecraft:jungle_tree ~20 ~2 ~12
+0 place feature minecraft:jungle_tree ~20 ~2 ~20
+0 place feature minecraft:jungle_tree ~20 ~2 ~28
+0 place feature minecraft:jungle_tree ~28 ~2 ~4
+0 place feature minecraft:jungle_tree ~28 ~2 ~12
+0 place feature minecraft:jungle_tree ~28 ~2 ~20
+0 place feature minecraft:jungle_tree ~28 ~2 ~28

@@ -1,0 +1,41 @@
+# Pairs in love of several kinds breed in their own pens: each kind's offspring rule runs (llama strength and variant, goat screamer, rabbit type, mooshroom colour mix, sniffer (an egg), armadillo, donkey, hoglin).
+size 32
+ticks 420
+0 gamerule random_tick_speed 0
+0 time set 1000
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:grass_block
+0 fill ~15 ~1 ~ ~16 ~3 ~31 minecraft:barrier
+0 fill ~0 ~1 ~7 ~14 ~3 ~7 minecraft:barrier
+0 summon minecraft:llama ~5.5 ~1 ~3.5 {Tame:1b,InLove:600}
+0 summon minecraft:llama ~9.5 ~1 ~3.5 {Tame:1b,InLove:600,Variant:2}
+0 fill ~0 ~1 ~15 ~14 ~3 ~15 minecraft:barrier
+0 summon minecraft:goat ~5.5 ~1 ~11.5 {InLove:600}
+0 summon minecraft:goat ~9.5 ~1 ~11.5 {InLove:600,IsScreamingGoat:1b}
+0 fill ~0 ~1 ~23 ~14 ~3 ~23 minecraft:barrier
+0 summon minecraft:rabbit ~5.5 ~1 ~19.5 {InLove:600}
+0 summon minecraft:rabbit ~9.5 ~1 ~19.5 {InLove:600,RabbitType:3}
+0 fill ~0 ~1 ~31 ~14 ~3 ~31 minecraft:barrier
+0 summon minecraft:mooshroom ~5.5 ~1 ~27.5 {InLove:600}
+0 summon minecraft:mooshroom ~9.5 ~1 ~27.5 {InLove:600,Type:"brown"}
+0 fill ~17 ~1 ~7 ~31 ~3 ~7 minecraft:barrier
+0 summon minecraft:sniffer ~22.5 ~1 ~3.5 {InLove:600}
+0 summon minecraft:sniffer ~26.5 ~1 ~3.5 {InLove:600}
+0 fill ~17 ~1 ~15 ~31 ~3 ~15 minecraft:barrier
+0 summon minecraft:armadillo ~22.5 ~1 ~11.5 {InLove:600}
+0 summon minecraft:armadillo ~26.5 ~1 ~11.5 {InLove:600}
+0 fill ~17 ~1 ~23 ~31 ~3 ~23 minecraft:barrier
+0 summon minecraft:donkey ~22.5 ~1 ~19.5 {Tame:1b,InLove:600}
+0 summon minecraft:donkey ~26.5 ~1 ~19.5 {Tame:1b,InLove:600}
+0 fill ~17 ~1 ~31 ~31 ~3 ~31 minecraft:barrier
+0 summon minecraft:hoglin ~22.5 ~1 ~27.5 {InLove:600,IsImmuneToZombification:1b}
+0 summon minecraft:hoglin ~26.5 ~1 ~27.5 {InLove:600,IsImmuneToZombification:1b}
+390 assert execute if entity @e[type=llama,predicate=gametest:entities/baby]
+390 assert execute if entity @e[type=goat,predicate=gametest:entities/baby]
+390 assert execute if entity @e[type=rabbit,predicate=gametest:entities/baby]
+390 assert execute if entity @e[type=mooshroom,predicate=gametest:entities/baby]
+390 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:sniffer_egg"}}]
+390 assert execute if entity @e[type=armadillo,predicate=gametest:entities/baby]
+390 assert execute if entity @e[type=donkey,predicate=gametest:entities/baby]
+390 assert execute if entity @e[type=hoglin,predicate=gametest:entities/baby]
+395 gamerule mob_drops false
+395 kill @e[type=!player]

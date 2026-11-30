@@ -1,0 +1,503 @@
+# Loot sweep blocks/waxed_exposed_copper_door .. blocks/wet_sponge (58 tables) rolled with /loot mine: no tool, silk touch, Fortune III and shears where the table tests for them, every state its conditions name; each roll in its own barrel from a reset random sequence.
+size 32
+ticks 3
+seed 1094
+0 scoreboard objectives add gtloot dummy
+0 setblock ~16 ~19 ~16 minecraft:stone
+1 setblock ~ ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_exposed_copper_door 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_exposed_copper_door[half=upper]
+1 loot insert ~ ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 assert execute unless items block ~ ~ ~ container.* *
+1 setblock ~1 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_exposed_copper_door 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_exposed_copper_door[half=lower]
+1 loot insert ~1 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r2_waxed_exposed_copper_door gtloot if items block ~1 ~ ~ container.* minecraft:waxed_exposed_copper_door
+1 assert execute if score #r2_waxed_exposed_copper_door gtloot matches 1
+1 setblock ~2 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_exposed_copper_golem_statue 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_exposed_copper_golem_statue
+1 loot insert ~2 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r3_waxed_exposed_copper_golem_statue gtloot if items block ~2 ~ ~ container.* minecraft:waxed_exposed_copper_golem_statue
+1 assert execute if score #r3_waxed_exposed_copper_golem_statue gtloot matches 1
+1 setblock ~3 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_exposed_copper_grate 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_exposed_copper_grate
+1 loot insert ~3 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r4_waxed_exposed_copper_grate gtloot if items block ~3 ~ ~ container.* minecraft:waxed_exposed_copper_grate
+1 assert execute if score #r4_waxed_exposed_copper_grate gtloot matches 1
+1 setblock ~4 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_exposed_copper_lantern 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_exposed_copper_lantern
+1 loot insert ~4 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r5_waxed_exposed_copper_lantern gtloot if items block ~4 ~ ~ container.* minecraft:waxed_exposed_copper_lantern
+1 assert execute if score #r5_waxed_exposed_copper_lantern gtloot matches 1
+1 setblock ~5 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_exposed_copper_trapdoor 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_exposed_copper_trapdoor
+1 loot insert ~5 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r6_waxed_exposed_copper_trapdoor gtloot if items block ~5 ~ ~ container.* minecraft:waxed_exposed_copper_trapdoor
+1 assert execute if score #r6_waxed_exposed_copper_trapdoor gtloot matches 1
+1 setblock ~6 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_exposed_cut_copper 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_exposed_cut_copper
+1 loot insert ~6 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r7_waxed_exposed_cut_copper gtloot if items block ~6 ~ ~ container.* minecraft:waxed_exposed_cut_copper
+1 assert execute if score #r7_waxed_exposed_cut_copper gtloot matches 1
+1 setblock ~7 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_exposed_cut_copper_slab 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_exposed_cut_copper_slab[type=bottom]
+1 loot insert ~7 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r8_waxed_exposed_cut_copper_slab gtloot if items block ~7 ~ ~ container.* minecraft:waxed_exposed_cut_copper_slab
+1 assert execute if score #r8_waxed_exposed_cut_copper_slab gtloot matches 1
+1 setblock ~8 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_exposed_cut_copper_slab 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_exposed_cut_copper_slab[type=double]
+1 loot insert ~8 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r9_waxed_exposed_cut_copper_slab gtloot if items block ~8 ~ ~ container.* minecraft:waxed_exposed_cut_copper_slab
+1 assert execute if score #r9_waxed_exposed_cut_copper_slab gtloot matches 2
+1 setblock ~9 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_exposed_cut_copper_stairs 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_exposed_cut_copper_stairs
+1 loot insert ~9 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r10_waxed_exposed_cut_copper_stairs gtloot if items block ~9 ~ ~ container.* minecraft:waxed_exposed_cut_copper_stairs
+1 assert execute if score #r10_waxed_exposed_cut_copper_stairs gtloot matches 1
+1 setblock ~10 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_exposed_lightning_rod 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_exposed_lightning_rod
+1 loot insert ~10 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r11_waxed_exposed_lightning_rod gtloot if items block ~10 ~ ~ container.* minecraft:waxed_exposed_lightning_rod
+1 assert execute if score #r11_waxed_exposed_lightning_rod gtloot matches 1
+1 setblock ~11 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_lightning_rod 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_lightning_rod
+1 loot insert ~11 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r12_waxed_lightning_rod gtloot if items block ~11 ~ ~ container.* minecraft:waxed_lightning_rod
+1 assert execute if score #r12_waxed_lightning_rod gtloot matches 1
+1 setblock ~12 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_oxidized_chiseled_copper 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_oxidized_chiseled_copper
+1 loot insert ~12 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r13_waxed_oxidized_chiseled_copper gtloot if items block ~12 ~ ~ container.* minecraft:waxed_oxidized_chiseled_copper
+1 assert execute if score #r13_waxed_oxidized_chiseled_copper gtloot matches 1
+1 setblock ~13 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_oxidized_copper 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_oxidized_copper
+1 loot insert ~13 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r14_waxed_oxidized_copper gtloot if items block ~13 ~ ~ container.* minecraft:waxed_oxidized_copper
+1 assert execute if score #r14_waxed_oxidized_copper gtloot matches 1
+1 setblock ~14 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_oxidized_copper_bars 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_oxidized_copper_bars
+1 loot insert ~14 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r15_waxed_oxidized_copper_bars gtloot if items block ~14 ~ ~ container.* minecraft:waxed_oxidized_copper_bars
+1 assert execute if score #r15_waxed_oxidized_copper_bars gtloot matches 1
+1 setblock ~15 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_oxidized_copper_bulb 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_oxidized_copper_bulb
+1 loot insert ~15 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r16_waxed_oxidized_copper_bulb gtloot if items block ~15 ~ ~ container.* minecraft:waxed_oxidized_copper_bulb
+1 assert execute if score #r16_waxed_oxidized_copper_bulb gtloot matches 1
+1 setblock ~16 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_oxidized_copper_chain 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_oxidized_copper_chain
+1 loot insert ~16 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r17_waxed_oxidized_copper_chain gtloot if items block ~16 ~ ~ container.* minecraft:waxed_oxidized_copper_chain
+1 assert execute if score #r17_waxed_oxidized_copper_chain gtloot matches 1
+1 setblock ~17 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_oxidized_copper_chest 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_oxidized_copper_chest
+1 loot insert ~17 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r18_waxed_oxidized_copper_chest gtloot if items block ~17 ~ ~ container.* minecraft:waxed_oxidized_copper_chest
+1 assert execute if score #r18_waxed_oxidized_copper_chest gtloot matches 1
+1 setblock ~18 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_oxidized_copper_door 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_oxidized_copper_door[half=upper]
+1 loot insert ~18 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 assert execute unless items block ~18 ~ ~ container.* *
+1 setblock ~19 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_oxidized_copper_door 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_oxidized_copper_door[half=lower]
+1 loot insert ~19 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r20_waxed_oxidized_copper_door gtloot if items block ~19 ~ ~ container.* minecraft:waxed_oxidized_copper_door
+1 assert execute if score #r20_waxed_oxidized_copper_door gtloot matches 1
+1 setblock ~20 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_oxidized_copper_golem_statue 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_oxidized_copper_golem_statue
+1 loot insert ~20 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r21_waxed_oxidized_copper_golem_statue gtloot if items block ~20 ~ ~ container.* minecraft:waxed_oxidized_copper_golem_statue
+1 assert execute if score #r21_waxed_oxidized_copper_golem_statue gtloot matches 1
+1 setblock ~21 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_oxidized_copper_grate 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_oxidized_copper_grate
+1 loot insert ~21 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r22_waxed_oxidized_copper_grate gtloot if items block ~21 ~ ~ container.* minecraft:waxed_oxidized_copper_grate
+1 assert execute if score #r22_waxed_oxidized_copper_grate gtloot matches 1
+1 setblock ~22 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_oxidized_copper_lantern 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_oxidized_copper_lantern
+1 loot insert ~22 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r23_waxed_oxidized_copper_lantern gtloot if items block ~22 ~ ~ container.* minecraft:waxed_oxidized_copper_lantern
+1 assert execute if score #r23_waxed_oxidized_copper_lantern gtloot matches 1
+1 setblock ~23 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_oxidized_copper_trapdoor 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_oxidized_copper_trapdoor
+1 loot insert ~23 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r24_waxed_oxidized_copper_trapdoor gtloot if items block ~23 ~ ~ container.* minecraft:waxed_oxidized_copper_trapdoor
+1 assert execute if score #r24_waxed_oxidized_copper_trapdoor gtloot matches 1
+1 setblock ~24 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_oxidized_cut_copper 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_oxidized_cut_copper
+1 loot insert ~24 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r25_waxed_oxidized_cut_copper gtloot if items block ~24 ~ ~ container.* minecraft:waxed_oxidized_cut_copper
+1 assert execute if score #r25_waxed_oxidized_cut_copper gtloot matches 1
+1 setblock ~25 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_oxidized_cut_copper_slab 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_oxidized_cut_copper_slab[type=bottom]
+1 loot insert ~25 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r26_waxed_oxidized_cut_copper_slab gtloot if items block ~25 ~ ~ container.* minecraft:waxed_oxidized_cut_copper_slab
+1 assert execute if score #r26_waxed_oxidized_cut_copper_slab gtloot matches 1
+1 setblock ~26 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_oxidized_cut_copper_slab 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_oxidized_cut_copper_slab[type=double]
+1 loot insert ~26 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r27_waxed_oxidized_cut_copper_slab gtloot if items block ~26 ~ ~ container.* minecraft:waxed_oxidized_cut_copper_slab
+1 assert execute if score #r27_waxed_oxidized_cut_copper_slab gtloot matches 2
+1 setblock ~27 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_oxidized_cut_copper_stairs 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_oxidized_cut_copper_stairs
+1 loot insert ~27 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r28_waxed_oxidized_cut_copper_stairs gtloot if items block ~27 ~ ~ container.* minecraft:waxed_oxidized_cut_copper_stairs
+1 assert execute if score #r28_waxed_oxidized_cut_copper_stairs gtloot matches 1
+1 setblock ~28 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_oxidized_lightning_rod 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_oxidized_lightning_rod
+1 loot insert ~28 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r29_waxed_oxidized_lightning_rod gtloot if items block ~28 ~ ~ container.* minecraft:waxed_oxidized_lightning_rod
+1 assert execute if score #r29_waxed_oxidized_lightning_rod gtloot matches 1
+1 setblock ~29 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_weathered_chiseled_copper 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_weathered_chiseled_copper
+1 loot insert ~29 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r30_waxed_weathered_chiseled_copper gtloot if items block ~29 ~ ~ container.* minecraft:waxed_weathered_chiseled_copper
+1 assert execute if score #r30_waxed_weathered_chiseled_copper gtloot matches 1
+1 setblock ~30 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_weathered_copper 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_weathered_copper
+1 loot insert ~30 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r31_waxed_weathered_copper gtloot if items block ~30 ~ ~ container.* minecraft:waxed_weathered_copper
+1 assert execute if score #r31_waxed_weathered_copper gtloot matches 1
+1 setblock ~31 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/waxed_weathered_copper_bars 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_weathered_copper_bars
+1 loot insert ~31 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r32_waxed_weathered_copper_bars gtloot if items block ~31 ~ ~ container.* minecraft:waxed_weathered_copper_bars
+1 assert execute if score #r32_waxed_weathered_copper_bars gtloot matches 1
+1 setblock ~ ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/waxed_weathered_copper_bulb 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_weathered_copper_bulb
+1 loot insert ~ ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r33_waxed_weathered_copper_bulb gtloot if items block ~ ~ ~1 container.* minecraft:waxed_weathered_copper_bulb
+1 assert execute if score #r33_waxed_weathered_copper_bulb gtloot matches 1
+1 setblock ~1 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/waxed_weathered_copper_chain 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_weathered_copper_chain
+1 loot insert ~1 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r34_waxed_weathered_copper_chain gtloot if items block ~1 ~ ~1 container.* minecraft:waxed_weathered_copper_chain
+1 assert execute if score #r34_waxed_weathered_copper_chain gtloot matches 1
+1 setblock ~2 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/waxed_weathered_copper_chest 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_weathered_copper_chest
+1 loot insert ~2 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r35_waxed_weathered_copper_chest gtloot if items block ~2 ~ ~1 container.* minecraft:waxed_weathered_copper_chest
+1 assert execute if score #r35_waxed_weathered_copper_chest gtloot matches 1
+1 setblock ~3 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/waxed_weathered_copper_door 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_weathered_copper_door[half=upper]
+1 loot insert ~3 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 assert execute unless items block ~3 ~ ~1 container.* *
+1 setblock ~4 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/waxed_weathered_copper_door 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_weathered_copper_door[half=lower]
+1 loot insert ~4 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r37_waxed_weathered_copper_door gtloot if items block ~4 ~ ~1 container.* minecraft:waxed_weathered_copper_door
+1 assert execute if score #r37_waxed_weathered_copper_door gtloot matches 1
+1 setblock ~5 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/waxed_weathered_copper_golem_statue 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_weathered_copper_golem_statue
+1 loot insert ~5 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r38_waxed_weathered_copper_golem_statue gtloot if items block ~5 ~ ~1 container.* minecraft:waxed_weathered_copper_golem_statue
+1 assert execute if score #r38_waxed_weathered_copper_golem_statue gtloot matches 1
+1 setblock ~6 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/waxed_weathered_copper_grate 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_weathered_copper_grate
+1 loot insert ~6 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r39_waxed_weathered_copper_grate gtloot if items block ~6 ~ ~1 container.* minecraft:waxed_weathered_copper_grate
+1 assert execute if score #r39_waxed_weathered_copper_grate gtloot matches 1
+1 setblock ~7 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/waxed_weathered_copper_lantern 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_weathered_copper_lantern
+1 loot insert ~7 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r40_waxed_weathered_copper_lantern gtloot if items block ~7 ~ ~1 container.* minecraft:waxed_weathered_copper_lantern
+1 assert execute if score #r40_waxed_weathered_copper_lantern gtloot matches 1
+1 setblock ~8 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/waxed_weathered_copper_trapdoor 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_weathered_copper_trapdoor
+1 loot insert ~8 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r41_waxed_weathered_copper_trapdoor gtloot if items block ~8 ~ ~1 container.* minecraft:waxed_weathered_copper_trapdoor
+1 assert execute if score #r41_waxed_weathered_copper_trapdoor gtloot matches 1
+1 setblock ~9 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/waxed_weathered_cut_copper 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_weathered_cut_copper
+1 loot insert ~9 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r42_waxed_weathered_cut_copper gtloot if items block ~9 ~ ~1 container.* minecraft:waxed_weathered_cut_copper
+1 assert execute if score #r42_waxed_weathered_cut_copper gtloot matches 1
+1 setblock ~10 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/waxed_weathered_cut_copper_slab 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_weathered_cut_copper_slab[type=bottom]
+1 loot insert ~10 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r43_waxed_weathered_cut_copper_slab gtloot if items block ~10 ~ ~1 container.* minecraft:waxed_weathered_cut_copper_slab
+1 assert execute if score #r43_waxed_weathered_cut_copper_slab gtloot matches 1
+1 setblock ~11 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/waxed_weathered_cut_copper_slab 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_weathered_cut_copper_slab[type=double]
+1 loot insert ~11 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r44_waxed_weathered_cut_copper_slab gtloot if items block ~11 ~ ~1 container.* minecraft:waxed_weathered_cut_copper_slab
+1 assert execute if score #r44_waxed_weathered_cut_copper_slab gtloot matches 2
+1 setblock ~12 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/waxed_weathered_cut_copper_stairs 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_weathered_cut_copper_stairs
+1 loot insert ~12 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r45_waxed_weathered_cut_copper_stairs gtloot if items block ~12 ~ ~1 container.* minecraft:waxed_weathered_cut_copper_stairs
+1 assert execute if score #r45_waxed_weathered_cut_copper_stairs gtloot matches 1
+1 setblock ~13 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/waxed_weathered_lightning_rod 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:waxed_weathered_lightning_rod
+1 loot insert ~13 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r46_waxed_weathered_lightning_rod gtloot if items block ~13 ~ ~1 container.* minecraft:waxed_weathered_lightning_rod
+1 assert execute if score #r46_waxed_weathered_lightning_rod gtloot matches 1
+1 setblock ~14 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/weathered_chiseled_copper 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weathered_chiseled_copper
+1 loot insert ~14 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r47_weathered_chiseled_copper gtloot if items block ~14 ~ ~1 container.* minecraft:weathered_chiseled_copper
+1 assert execute if score #r47_weathered_chiseled_copper gtloot matches 1
+1 setblock ~15 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/weathered_copper 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weathered_copper
+1 loot insert ~15 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r48_weathered_copper gtloot if items block ~15 ~ ~1 container.* minecraft:weathered_copper
+1 assert execute if score #r48_weathered_copper gtloot matches 1
+1 setblock ~16 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/weathered_copper_bars 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weathered_copper_bars
+1 loot insert ~16 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r49_weathered_copper_bars gtloot if items block ~16 ~ ~1 container.* minecraft:weathered_copper_bars
+1 assert execute if score #r49_weathered_copper_bars gtloot matches 1
+1 setblock ~17 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/weathered_copper_bulb 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weathered_copper_bulb
+1 loot insert ~17 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r50_weathered_copper_bulb gtloot if items block ~17 ~ ~1 container.* minecraft:weathered_copper_bulb
+1 assert execute if score #r50_weathered_copper_bulb gtloot matches 1
+1 setblock ~18 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/weathered_copper_chain 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weathered_copper_chain
+1 loot insert ~18 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r51_weathered_copper_chain gtloot if items block ~18 ~ ~1 container.* minecraft:weathered_copper_chain
+1 assert execute if score #r51_weathered_copper_chain gtloot matches 1
+1 setblock ~19 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/weathered_copper_chest 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weathered_copper_chest
+1 loot insert ~19 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r52_weathered_copper_chest gtloot if items block ~19 ~ ~1 container.* minecraft:weathered_copper_chest
+1 assert execute if score #r52_weathered_copper_chest gtloot matches 1
+1 setblock ~20 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/weathered_copper_door 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weathered_copper_door[half=upper]
+1 loot insert ~20 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 assert execute unless items block ~20 ~ ~1 container.* *
+1 setblock ~21 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/weathered_copper_door 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weathered_copper_door[half=lower]
+1 loot insert ~21 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r54_weathered_copper_door gtloot if items block ~21 ~ ~1 container.* minecraft:weathered_copper_door
+1 assert execute if score #r54_weathered_copper_door gtloot matches 1
+1 setblock ~22 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/weathered_copper_golem_statue 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weathered_copper_golem_statue
+1 loot insert ~22 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r55_weathered_copper_golem_statue gtloot if items block ~22 ~ ~1 container.* minecraft:weathered_copper_golem_statue
+1 assert execute if score #r55_weathered_copper_golem_statue gtloot matches 1
+1 setblock ~23 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/weathered_copper_grate 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weathered_copper_grate
+1 loot insert ~23 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r56_weathered_copper_grate gtloot if items block ~23 ~ ~1 container.* minecraft:weathered_copper_grate
+1 assert execute if score #r56_weathered_copper_grate gtloot matches 1
+1 setblock ~24 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/weathered_copper_lantern 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weathered_copper_lantern
+1 loot insert ~24 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r57_weathered_copper_lantern gtloot if items block ~24 ~ ~1 container.* minecraft:weathered_copper_lantern
+1 assert execute if score #r57_weathered_copper_lantern gtloot matches 1
+1 setblock ~25 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/weathered_copper_trapdoor 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weathered_copper_trapdoor
+1 loot insert ~25 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r58_weathered_copper_trapdoor gtloot if items block ~25 ~ ~1 container.* minecraft:weathered_copper_trapdoor
+1 assert execute if score #r58_weathered_copper_trapdoor gtloot matches 1
+1 setblock ~26 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/weathered_cut_copper 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weathered_cut_copper
+1 loot insert ~26 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r59_weathered_cut_copper gtloot if items block ~26 ~ ~1 container.* minecraft:weathered_cut_copper
+1 assert execute if score #r59_weathered_cut_copper gtloot matches 1
+1 setblock ~27 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/weathered_cut_copper_slab 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weathered_cut_copper_slab[type=bottom]
+1 loot insert ~27 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r60_weathered_cut_copper_slab gtloot if items block ~27 ~ ~1 container.* minecraft:weathered_cut_copper_slab
+1 assert execute if score #r60_weathered_cut_copper_slab gtloot matches 1
+1 setblock ~28 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/weathered_cut_copper_slab 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weathered_cut_copper_slab[type=double]
+1 loot insert ~28 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r61_weathered_cut_copper_slab gtloot if items block ~28 ~ ~1 container.* minecraft:weathered_cut_copper_slab
+1 assert execute if score #r61_weathered_cut_copper_slab gtloot matches 2
+1 setblock ~29 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/weathered_cut_copper_stairs 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weathered_cut_copper_stairs
+1 loot insert ~29 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r62_weathered_cut_copper_stairs gtloot if items block ~29 ~ ~1 container.* minecraft:weathered_cut_copper_stairs
+1 assert execute if score #r62_weathered_cut_copper_stairs gtloot matches 1
+1 setblock ~30 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/weathered_lightning_rod 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weathered_lightning_rod
+1 loot insert ~30 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r63_weathered_lightning_rod gtloot if items block ~30 ~ ~1 container.* minecraft:weathered_lightning_rod
+1 assert execute if score #r63_weathered_lightning_rod gtloot matches 1
+1 setblock ~31 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/weeping_vines 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weeping_vines
+1 loot insert ~31 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 setblock ~ ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/weeping_vines 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weeping_vines
+1 loot insert ~ ~ ~2 mine ~16 ~20 ~16 minecraft:diamond_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r65_weeping_vines gtloot if items block ~ ~ ~2 container.* minecraft:weeping_vines
+1 assert execute if score #r65_weeping_vines gtloot matches 1
+1 setblock ~1 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/weeping_vines 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weeping_vines
+1 loot insert ~1 ~ ~2 mine ~16 ~20 ~16 minecraft:diamond_pickaxe[enchantments={"minecraft:fortune":3}]
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r66_weeping_vines gtloot if items block ~1 ~ ~2 container.* minecraft:weeping_vines
+1 assert execute if score #r66_weeping_vines gtloot matches 1
+1 setblock ~2 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/weeping_vines 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weeping_vines
+1 loot insert ~2 ~ ~2 mine ~16 ~20 ~16 minecraft:shears
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r67_weeping_vines gtloot if items block ~2 ~ ~2 container.* minecraft:weeping_vines
+1 assert execute if score #r67_weeping_vines gtloot matches 1
+1 setblock ~3 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/weeping_vines_plant 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weeping_vines_plant
+1 loot insert ~3 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 setblock ~4 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/weeping_vines_plant 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weeping_vines_plant
+1 loot insert ~4 ~ ~2 mine ~16 ~20 ~16 minecraft:diamond_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r69_weeping_vines gtloot if items block ~4 ~ ~2 container.* minecraft:weeping_vines
+1 assert execute if score #r69_weeping_vines gtloot matches 1
+1 setblock ~5 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/weeping_vines_plant 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weeping_vines_plant
+1 loot insert ~5 ~ ~2 mine ~16 ~20 ~16 minecraft:diamond_pickaxe[enchantments={"minecraft:fortune":3}]
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r70_weeping_vines gtloot if items block ~5 ~ ~2 container.* minecraft:weeping_vines
+1 assert execute if score #r70_weeping_vines gtloot matches 1
+1 setblock ~6 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/weeping_vines_plant 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:weeping_vines_plant
+1 loot insert ~6 ~ ~2 mine ~16 ~20 ~16 minecraft:shears
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r71_weeping_vines gtloot if items block ~6 ~ ~2 container.* minecraft:weeping_vines
+1 assert execute if score #r71_weeping_vines gtloot matches 1
+1 setblock ~7 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/wet_sponge 1094 true true
+1 setblock ~16 ~20 ~16 minecraft:wet_sponge
+1 loot insert ~7 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r72_wet_sponge gtloot if items block ~7 ~ ~2 container.* minecraft:wet_sponge
+1 assert execute if score #r72_wet_sponge gtloot matches 1
+2 scoreboard objectives remove gtloot

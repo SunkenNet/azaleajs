@@ -1,0 +1,50 @@
+# Mace smash damage by fall height: 1.5 blocks is no smash (crit only, 9), 2 adds 4/block (21), Density V adds 2.5/block (28.5), 4 adds 12+2 (30), 8.5 and 9 add 22+fall-8 (42.75, 43.5); a smash resets the fall distance.
+size 16
+ticks 50
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player m1 join 1.5 8 2.5 0 0
+0 player m2 join 4.5 8 2.5 0 0
+0 player m3 join 7.5 8 2.5 0 0
+0 player m4 join 10.5 9 2.5 0 0
+0 player m5 join 13.5 11 2.5 0 0
+0 player m6 join 7.5 13.5 10.5 0 0
+0 summon minecraft:iron_golem ~1.5 ~1 ~4.5 {NoAI:1b,Tags:["g1"]}
+0 summon minecraft:iron_golem ~4.5 ~1 ~4.5 {NoAI:1b,Tags:["g2"]}
+0 summon minecraft:iron_golem ~7.5 ~1 ~4.5 {NoAI:1b,Tags:["g3"]}
+0 summon minecraft:iron_golem ~10.5 ~1 ~4.5 {NoAI:1b,Tags:["g4"]}
+0 summon minecraft:iron_golem ~13.5 ~1 ~4.5 {NoAI:1b,Tags:["g5"]}
+0 summon minecraft:iron_golem ~7.5 ~1 ~12.5 {NoAI:1b,Tags:["g6"]}
+1 gamemode survival @a
+1 give m1 minecraft:mace
+1 give m2 minecraft:mace
+1 give m3 minecraft:mace[enchantments={"minecraft:density":5}]
+1 give m4 minecraft:mace
+1 give m5 minecraft:mace
+1 give m6 minecraft:mace
+41 player m1 air 1.5 6.5 2.5
+41 player m2 air 4.5 6 2.5
+41 player m3 air 7.5 6 2.5
+41 player m4 air 10.5 5 2.5
+41 player m5 air 13.5 2 2.5
+41 player m6 air 7.5 5 10.5
+41 assert execute if data entity m5 {fall_distance:9.0d}
+41 assert execute if data entity m6 {fall_distance:8.5d}
+# Each fall and its smash share a tick: the server simulates the player between ticks, and a player hovering one block above the floor would be put on the ground by that step, losing the crit.
+41 player m1 attack @e[tag=g1,limit=1]
+41 player m2 attack @e[tag=g2,limit=1]
+41 player m3 attack @e[tag=g3,limit=1]
+41 player m4 attack @e[tag=g4,limit=1]
+41 player m5 attack @e[tag=g5,limit=1]
+41 player m6 attack @e[tag=g6,limit=1]
+42 assert execute if entity @e[tag=g1,nbt={Health:91.0f}]
+42 assert execute if entity @e[tag=g2,nbt={Health:79.0f}]
+42 assert execute if entity @e[tag=g3,nbt={Health:71.5f}]
+42 assert execute if entity @e[tag=g4,nbt={Health:70.0f}]
+42 assert execute if entity @e[tag=g5,nbt={Health:56.5f}]
+42 assert execute if entity @e[tag=g6,nbt={Health:57.25f}]
+42 data get entity @e[tag=g5,limit=1] Health
+42 assert execute if data entity m1 {fall_distance:1.5d}
+42 assert execute if data entity m2 {fall_distance:0.0d}
+42 assert execute if data entity m5 {fall_distance:0.0d}
+42 assert execute if items entity m1 weapon.mainhand minecraft:mace[damage=1]
+42 assert execute if items entity m5 weapon.mainhand minecraft:mace[damage=1]

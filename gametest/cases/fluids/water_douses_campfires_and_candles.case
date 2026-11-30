@@ -1,0 +1,17 @@
+# Water filling the gap between two sources waterlogs a lit campfire and lit candles, putting both out.
+size 8
+ticks 10
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~1 ~2 ~7 ~1 ~6 minecraft:stone
+0 fill ~1 ~1 ~3 ~3 ~1 ~3 minecraft:air
+0 fill ~1 ~1 ~5 ~3 ~1 ~5 minecraft:air
+0 setblock ~2 ~1 ~3 minecraft:campfire[lit=true]
+0 setblock ~2 ~1 ~5 minecraft:candle[candles=3,lit=true]
+0 setblock ~1 ~1 ~3 minecraft:water
+0 setblock ~3 ~1 ~3 minecraft:water
+0 setblock ~1 ~1 ~5 minecraft:water
+0 setblock ~3 ~1 ~5 minecraft:water
+4 assert execute if block ~2 ~1 ~3 minecraft:campfire[lit=true]
+7 assert execute if block ~2 ~1 ~3 minecraft:campfire[lit=false,waterlogged=true]
+7 assert execute if block ~2 ~1 ~5 minecraft:candle[candles=3,lit=false,waterlogged=true]

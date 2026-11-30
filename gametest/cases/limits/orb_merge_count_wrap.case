@@ -1,0 +1,48 @@
+# Two experience orbs of Count 2147483647 whose ids are 40 apart merge on their first tick: Java's int sum wraps the count to -2, and the merged orb stays.
+size 8
+ticks 4
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:experience_orb ~3.5 ~1 ~3.5 {Value:5s,Count:2147483647}
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:marker ~1 ~1 ~1
+0 summon minecraft:experience_orb ~3.5 ~1 ~3.5 {Value:5s,Count:2147483647}
+3 assert execute if entity @e[type=minecraft:experience_orb,nbt={Count:-2},dx=7,dy=7,dz=7]
+3 kill @e[type=minecraft:marker,dx=7,dy=7,dz=7]

@@ -1,0 +1,41 @@
+# positioned, align, rotated, facing, anchored, at and over: where each leaves the position and rotation, read back through a marker's teleport.
+size 8
+ticks 1
+0 summon minecraft:marker ~ ~ ~ {Tags:["gt_ep"]}
+0 summon minecraft:armor_stand ~6 ~1 ~6 {NoGravity:1b,Tags:["gt_ep_s"],Rotation:[90f,0f]}
+0 assert execute positioned ~1.25 ~2.5 ~3.75 run tp @e[tag=gt_ep,limit=1] ~ ~ ~
+0 execute positioned ~1.25 ~2.5 ~3.75 align xz run tp @e[tag=gt_ep,limit=1] ~ ~ ~
+0 execute positioned ~1.25 ~2.5 ~3.75 align xyz run tp @e[tag=gt_ep,limit=1] ~ ~ ~
+0 execute positioned ~1.25 ~2.5 ~3.75 align zy run tp @e[tag=gt_ep,limit=1] ~ ~ ~
+0 execute positioned ~-0.25 ~ ~ align x run tp @e[tag=gt_ep,limit=1] ~ ~ ~
+0 execute positioned ~1 ~1 ~1 rotated 90 0 run tp @e[tag=gt_ep,limit=1] ^ ^ ^2
+0 execute positioned ~1 ~1 ~1 rotated 0 90 run tp @e[tag=gt_ep,limit=1] ^ ^ ^2
+0 execute positioned ~1 ~1 ~1 rotated ~45 ~ run tp @e[tag=gt_ep,limit=1] ^1 ^ ^
+0 execute positioned ~1 ~1 ~1 rotated 0 0 run tp @e[tag=gt_ep,limit=1] ^1 ^2 ^3
+0 execute positioned ~1 ~1 ~1 facing ~5 ~1 ~1 run tp @e[tag=gt_ep,limit=1] ^ ^ ^1
+0 execute positioned ~2 ~2 ~2 facing ~2 ~5 ~2 run tp @e[tag=gt_ep,limit=1] ^ ^ ^1
+0 execute positioned ~2 ~2 ~2 facing ~2 ~2 ~2 run tp @e[tag=gt_ep,limit=1] ^ ^ ^1
+0 execute positioned as @e[tag=gt_ep_s] run tp @e[tag=gt_ep,limit=1] ~ ~ ~
+0 execute positioned as @e[tag=gt_ep_s] run tp @e[tag=gt_ep,limit=1] ^ ^ ^1
+0 execute rotated as @e[tag=gt_ep_s] positioned ~1 ~1 ~1 run tp @e[tag=gt_ep,limit=1] ^ ^ ^1
+0 execute at @e[tag=gt_ep_s] run tp @e[tag=gt_ep,limit=1] ^ ^ ^1
+0 execute as @e[tag=gt_ep_s] at @s anchored eyes run tp @e[tag=gt_ep,limit=1] ^ ^ ^
+0 execute as @e[tag=gt_ep_s] at @s anchored eyes positioned ^ ^ ^ run tp @e[tag=gt_ep,limit=1] ~ ~ ~
+0 execute as @e[tag=gt_ep_s] at @s anchored eyes positioned ~ ~ ~ run tp @e[tag=gt_ep,limit=1] ^ ^ ^
+0 execute as @e[tag=gt_ep_s] at @s anchored feet run tp @e[tag=gt_ep,limit=1] ^ ^ ^
+0 execute positioned ~1 ~1 ~1 facing entity @e[tag=gt_ep_s] eyes run tp @e[tag=gt_ep,limit=1] ^ ^ ^1
+0 execute positioned ~1 ~1 ~1 facing entity @e[tag=gt_ep_s] feet run tp @e[tag=gt_ep,limit=1] ^ ^ ^1
+0 execute as @e[tag=gt_ep_s] at @s facing ~ ~ ~1 run tp @s ~ ~ ~ ~ ~
+0 data get entity @e[tag=gt_ep_s,limit=1] Rotation
+0 execute facing entity @e[tag=gt_nobody] feet run say nobody
+0 execute positioned over world_surface run tp @e[tag=gt_ep,limit=1] ~ ~ ~
+0 execute positioned ~10 ~ ~10 positioned over world_surface run tp @e[tag=gt_ep,limit=1] ~ ~ ~
+0 execute positioned ~10 ~ ~10 positioned over motion_blocking run tp @e[tag=gt_ep,limit=1] ~ ~ ~
+0 execute positioned ~10 ~ ~10 positioned over motion_blocking_no_leaves run tp @e[tag=gt_ep,limit=1] ~ ~ ~
+0 execute positioned ~10 ~ ~10 positioned over ocean_floor run tp @e[tag=gt_ep,limit=1] ~ ~ ~
+0 execute positioned 20000 0 20000 positioned over world_surface run say unloaded
+0 execute in minecraft:the_nether run setblock ~ ~ ~ minecraft:stone
+0 execute in minecraft:the_nether positioned over world_surface run say unloaded
+0 execute in minecraft:overworld run tp @e[tag=gt_ep,limit=1] ~1 ~1 ~1
+0 kill @e[tag=gt_ep]
+0 kill @e[tag=gt_ep_s]

@@ -1,0 +1,26 @@
+# spear_mobs counts every mob a charging spear has met when a hit lands: five villagers stacked on the line are Skewer Them!, four are not.
+size 8
+ticks 35
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player p1 join 1.5 1 0.5 0 0
+0 player p3 join 5.5 1 0.5 0 0
+0 summon minecraft:villager ~1.5 ~1 ~4.5 {NoAI:1b,Tags:["adv_v4"]}
+0 summon minecraft:villager ~1.5 ~1 ~4.5 {NoAI:1b,Tags:["adv_v4"]}
+0 summon minecraft:villager ~1.5 ~1 ~4.5 {NoAI:1b,Tags:["adv_v4"]}
+0 summon minecraft:villager ~1.5 ~1 ~4.5 {NoAI:1b,Tags:["adv_v4"]}
+0 summon minecraft:villager ~5.5 ~1 ~4.5 {NoAI:1b,Tags:["adv_v5"]}
+0 summon minecraft:villager ~5.5 ~1 ~4.5 {NoAI:1b,Tags:["adv_v5"]}
+0 summon minecraft:villager ~5.5 ~1 ~4.5 {NoAI:1b,Tags:["adv_v5"]}
+0 summon minecraft:villager ~5.5 ~1 ~4.5 {NoAI:1b,Tags:["adv_v5"]}
+0 summon minecraft:villager ~5.5 ~1 ~4.5 {NoAI:1b,Tags:["adv_v5"]}
+1 gamemode survival @a
+1 give @a minecraft:iron_spear
+5 player p1 useitem
+5 player p3 useitem
+27 player p1 move 1.5 1 1.0 0 0
+27 player p3 move 5.5 1 1.0 0 0
+29 assert execute unless entity @e[tag=adv_v5,nbt={Health:20.0f}]
+29 assert execute unless entity @e[tag=adv_v4,nbt={Health:20.0f}]
+29 assert execute if entity @a[name=p3,advancements={minecraft:adventure/spear_many_mobs=true}]
+29 assert execute if entity @a[name=p1,advancements={minecraft:adventure/spear_many_mobs=false}]
+29 data get entity p3 Inventory[0]

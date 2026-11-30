@@ -1,0 +1,27 @@
+# dialog show with inline dialogs of every type, body, input control and action, and the codec errors for bad ranges, names, templates and widths.
+size 8
+ticks 1
+0 player gt_dia join 2 1 2
+0 assert dialog show gt_dia {type:"minecraft:multi_action",title:"Multi",external_title:"Ext",can_close_with_escape:false,pause:false,after_action:"wait_for_response",body:[{type:"minecraft:plain_message",contents:"Hello",width:100},{type:"minecraft:item",item:{id:"minecraft:diamond",count:3},description:{contents:"desc"},show_decorations:false,show_tooltip:false,width:32,height:20}],inputs:[{type:"minecraft:text",key:"name",label:"Name",label_visible:false,initial:"Steve",max_length:16,width:150},{type:"minecraft:text",key:"bio",label:"Bio",multiline:{max_lines:4,height:64}},{type:"minecraft:boolean",key:"agree",label:"Agree",initial:true,on_true:"yes",on_false:"no"},{type:"minecraft:single_option",key:"pick",label:"Pick",label_visible:false,width:120,options:[{id:"a",display:"Option A"},{id:"b",initial:true},"c"]},{type:"minecraft:number_range",key:"num",label:"Num",label_format:"%s: %s",start:0,end:10,initial:4,step:2},{type:"minecraft:number_range",key:"neg",label:"Neg",start:10,end:-10}],actions:[{label:"Run",tooltip:"tip",width:100,action:{type:"minecraft:dynamic/run_command",template:"say $(name) $(num)"}},{label:"Custom",action:{type:"minecraft:dynamic/custom",id:"gametest:submit",additions:{extra:1b}}},{label:"Url",action:{type:"minecraft:open_url",url:"https://example.com/"}},{label:"Cmd",action:{type:"minecraft:run_command",command:"/say hi"}},{label:"Suggest",action:{type:"minecraft:suggest_command",command:"/tp"}},{label:"Page",action:{type:"minecraft:change_page",page:2}},{label:"Copy",action:{type:"minecraft:copy_to_clipboard",value:"x"}},{label:"Show",action:{type:"minecraft:show_dialog",dialog:"minecraft:server_links"}},{label:"Plain"}],exit_action:{label:"Bye"},columns:3}
+0 dialog show gt_dia {type:"minecraft:confirmation",title:"Sure?",body:{type:"minecraft:plain_message",contents:"One body"},yes:{label:"Yes",action:{type:"minecraft:custom",id:"gametest:yes",payload:{a:1}}},no:{label:"No"}}
+0 dialog show gt_dia {type:"minecraft:dialog_list",title:"List",dialogs:["minecraft:server_links",{type:"minecraft:notice",title:"Inner"}],exit_action:{label:"Back"},columns:1,button_width:200}
+0 dialog show gt_dia {type:"minecraft:dialog_list",title:"Tag",dialogs:"#minecraft:pause_screen_additions"}
+0 dialog show gt_dia {type:"minecraft:server_links",title:"Links",exit_action:{label:"Close"},columns:4,button_width:100,after_action:"none"}
+0 dialog show gt_dia {type:"minecraft:notice",title:"Note",action:{label:"OK",width:1024}}
+0 dialog show gt_dia {type:"minecraft:notice",title:"Note",action:{label:"OK",width:1025}}
+0 dialog show gt_dia {type:"minecraft:notice",title:"Bad range",inputs:[{type:"minecraft:number_range",key:"n",label:"N",start:0,end:10,initial:11}]}
+0 dialog show gt_dia {type:"minecraft:notice",title:"Bad step",inputs:[{type:"minecraft:number_range",key:"n",label:"N",start:0,end:10,step:0}]}
+0 dialog show gt_dia {type:"minecraft:notice",title:"Bad key",inputs:[{type:"minecraft:text",key:"no spaces",label:"N"}]}
+0 dialog show gt_dia {type:"minecraft:notice",title:"No options",inputs:[{type:"minecraft:single_option",key:"o",label:"O",options:[]}]}
+0 dialog show gt_dia {type:"minecraft:notice",title:"Two initial",inputs:[{type:"minecraft:single_option",key:"o",label:"O",options:[{id:"a",initial:true},{id:"b",initial:true}]}]}
+0 dialog show gt_dia {type:"minecraft:notice",title:"Lines",inputs:[{type:"minecraft:text",key:"t",label:"T",multiline:{height:513}}]}
+0 dialog show gt_dia {type:"minecraft:notice",title:"Length",inputs:[{type:"minecraft:text",key:"t",label:"T",max_length:0}]}
+0 dialog show gt_dia {type:"minecraft:multi_action",title:"Empty",actions:[]}
+0 dialog show gt_dia {type:"minecraft:multi_action",title:"Template",actions:[{label:"x",action:{type:"minecraft:dynamic/run_command",template:"say $(unclosed"}}]}
+0 dialog show gt_dia {type:"minecraft:multi_action",title:"Template",actions:[{label:"x",action:{type:"minecraft:dynamic/run_command",template:"say plain"}}]}
+0 dialog show gt_dia {type:"minecraft:multi_action",title:"Columns",columns:0,actions:[{label:"x"}]}
+0 dialog show gt_dia {type:"minecraft:notice",title:"Item",body:{type:"minecraft:item",item:{id:"minecraft:stone"},width:257}}
+0 dialog show gt_dia {type:"minecraft:notice",title:"Action",action:{label:"x",action:{type:"minecraft:open_file",path:"x"}}}
+0 dialog show gt_dia {type:"minecraft:notice",title:"Url",action:{label:"x",action:{type:"minecraft:open_url",url:"ftp://x"}}}
+0 dialog show gt_dia {type:"minecraft:notice",title:"After",after_action:"nosuch"}
+0 dialog clear gt_dia

@@ -1,0 +1,21 @@
+# Throw (Q) in a menu: button 0 drops one, button 1 the stack; on the crafting result button 1 crafts and throws again until the grid runs out.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:cobblestone 10
+1 item replace entity gt hotbar.1 with minecraft:oak_log 3
+2 player gt click 36 0 throw
+2 assert execute if items entity gt hotbar.0 minecraft:cobblestone[count=9]
+3 player gt click 36 1 throw
+3 assert execute unless items entity gt hotbar.0 *
+3 assert execute if entity @e[type=item,distance=..16,nbt={Item:{id:"minecraft:cobblestone",count:9}}]
+4 player gt click 37 0 pickup
+4 player gt click 1 0 pickup
+4 assert execute if items entity gt player.crafting.0 minecraft:oak_log[count=3]
+5 player gt click 0 1 throw
+5 assert execute unless items entity gt player.crafting.0 *
+5 assert execute if entity @e[type=item,distance=..16,nbt={Item:{id:"minecraft:oak_planks",count:4}}]
+5 dump
+6 data get entity gt Inventory

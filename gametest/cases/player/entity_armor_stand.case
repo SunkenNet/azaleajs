@@ -1,0 +1,39 @@
+# An armor stand will not be placed where the player stands, takes one piece of armor into its slot, takes a sword only once it shows arms, gives the sword back to an empty hand, and breaks only from two hits within five ticks, dropping itself and its armor.
+size 8
+ticks 22
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 give gt minecraft:armor_stand 2
+0 give gt minecraft:iron_helmet
+0 give gt minecraft:iron_sword
+2 player gt use 2 0 2 up
+3 assert execute unless entity @e[type=minecraft:armor_stand,distance=..16]
+3 assert execute if data entity gt Inventory[{Slot:0b,count:2}]
+3 player gt use 4 0 2 up
+4 assert execute if entity @e[type=minecraft:armor_stand,distance=..16]
+4 assert execute if data entity gt Inventory[{Slot:0b,count:1}]
+4 player gt select 1
+4 player gt interact @e[type=minecraft:armor_stand,distance=..16,limit=1]
+5 assert execute if items entity @e[type=minecraft:armor_stand,distance=..16] armor.head minecraft:iron_helmet
+5 assert execute unless data entity gt Inventory[{Slot:1b}]
+5 player gt select 2
+5 player gt interact @e[type=minecraft:armor_stand,distance=..16,limit=1]
+6 assert execute if data entity gt Inventory[{Slot:2b,id:"minecraft:iron_sword"}]
+6 assert execute unless items entity @e[type=minecraft:armor_stand,distance=..16] weapon.mainhand *
+6 data merge entity @e[type=minecraft:armor_stand,distance=..16,limit=1] {ShowArms:1b}
+6 player gt interact @e[type=minecraft:armor_stand,distance=..16,limit=1]
+7 assert execute if items entity @e[type=minecraft:armor_stand,distance=..16] weapon.mainhand minecraft:iron_sword
+7 assert execute unless data entity gt Inventory[{Slot:2b}]
+7 player gt interact @e[type=minecraft:armor_stand,distance=..16,limit=1]
+8 assert execute if data entity gt Inventory[{Slot:2b,id:"minecraft:iron_sword"}]
+8 assert execute if items entity @e[type=minecraft:armor_stand,distance=..16] armor.head minecraft:iron_helmet
+8 player gt select 3
+8 player gt attack @e[type=minecraft:armor_stand,distance=..16,limit=1]
+15 player gt attack @e[type=minecraft:armor_stand,distance=..16,limit=1]
+16 assert execute if entity @e[type=minecraft:armor_stand,distance=..16]
+17 player gt attack @e[type=minecraft:armor_stand,distance=..16,limit=1]
+18 assert execute unless entity @e[type=minecraft:armor_stand,distance=..16]
+18 assert execute if entity @e[type=minecraft:item,distance=..16,nbt={Item:{id:"minecraft:armor_stand"}}]
+18 assert execute if entity @e[type=minecraft:item,distance=..16,nbt={Item:{id:"minecraft:iron_helmet"}}]
+18 dump

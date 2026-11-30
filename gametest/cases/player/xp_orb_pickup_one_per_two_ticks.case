@@ -1,0 +1,24 @@
+# A stacked XP orb gives one of its Count every second tick, levels cross at 7 and 9 points, and a spectator neither draws nor takes an orb.
+size 16
+ticks 20
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 player sp join 13.5 1 13.5
+0 gamemode survival gt
+0 gamemode spectator sp
+1 summon minecraft:experience_orb ~2.5 ~1 ~3.5 {Value:7s,Count:3}
+1 summon minecraft:experience_orb ~13.5 ~1 ~13.5 {Value:3s,Count:1}
+2 assert execute if entity @a[name=gt,level=1]
+2 assert execute if entity @e[type=minecraft:experience_orb,nbt={Value:7s,Count:2}]
+2 data get entity gt XpP
+3 assert execute if entity @e[type=minecraft:experience_orb,nbt={Value:7s,Count:2}]
+4 assert execute if entity @e[type=minecraft:experience_orb,nbt={Value:7s,Count:1}]
+4 assert execute if data entity gt {XpLevel:1,XpTotal:14,Score:14}
+6 assert execute unless entity @e[type=minecraft:experience_orb,nbt={Value:7s}]
+6 assert execute if data entity gt {XpLevel:2,XpTotal:21}
+6 data get entity gt XpP
+10 assert execute positioned ~13.5 ~1 ~13.5 if entity @e[type=minecraft:experience_orb,distance=..0.5]
+10 assert execute if data entity sp {XpTotal:0}
+10 gamemode survival sp
+12 assert execute unless entity @e[type=minecraft:experience_orb]
+12 assert execute if data entity sp {XpTotal:3}

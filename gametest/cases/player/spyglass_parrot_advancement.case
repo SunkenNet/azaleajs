@@ -1,0 +1,11 @@
+# Using a spyglass grants "Is It a Bird?" only on a tick where the view ray hits a parrot: facing away nothing, turning toward it grants it.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 1.5 180 0
+0 summon minecraft:parrot ~2.5 ~2.3 ~5.5 {NoAI:1b}
+1 give gt minecraft:spyglass
+3 player gt useitem
+6 assert execute unless entity @a[name=gt,advancements={minecraft:adventure/spyglass_at_parrot=true}]
+7 player gt look 0 0
+9 assert execute if entity @a[name=gt,advancements={minecraft:adventure/spyglass_at_parrot=true}]

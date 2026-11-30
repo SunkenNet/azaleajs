@@ -1,0 +1,19 @@
+# Entities moving several blocks a tick, diagonally: each stops at the first face on its axis-by-axis path (a wall, a fence top, a slab step, the box's barriers), not where a straight line would.
+size 32
+ticks 30
+dump-every 1
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 fill ~24 ~1 ~2 ~24 ~6 ~29 minecraft:stone_bricks
+0 fill ~2 ~1 ~26 ~20 ~1 ~26 minecraft:oak_fence
+0 fill ~12 ~1 ~4 ~14 ~1 ~10 minecraft:smooth_stone_slab
+0 fill ~15 ~1 ~4 ~17 ~2 ~10 minecraft:smooth_stone_slab[type=double]
+0 fill ~2 ~1 ~14 ~10 ~1 ~18 minecraft:white_carpet
+1 summon minecraft:pig ~4.5 ~1 ~4.5 {NoAI:1b,Motion:[6.0d,0.5d,3.0d],Tags:["fast"]}
+1 summon minecraft:item ~4.5 ~3 ~12.5 {Item:{id:"minecraft:diamond",count:1},PickupDelay:32767s,Motion:[9.0d,1.0d,-2.0d],Tags:["fast"]}
+1 summon minecraft:armor_stand ~20.5 ~1 ~20.5 {Motion:[-8.0d,0.0d,7.0d],Tags:["fast"]}
+1 summon minecraft:falling_block ~6.5 ~12 ~6.5 {BlockState:{Name:"minecraft:sand"},Time:1,Motion:[5.0d,-3.0d,5.0d],Tags:["fast"]}
+1 summon minecraft:oak_boat ~3.5 ~1 ~22.5 {Motion:[7.0d,0.0d,1.0d],Tags:["fast"]}
+1 summon minecraft:chicken ~8.5 ~1 ~16.5 {NoAI:1b,Motion:[-10.0d,4.0d,-10.0d],Tags:["fast"]}
+1 summon minecraft:minecart ~10.5 ~1 ~2.5 {Motion:[10.0d,0.0d,10.0d],Tags:["fast"]}
+30 assert execute positioned ~ ~ ~ if entity @e[type=minecraft:pig,dx=23,dy=31,dz=31]
+30 assert execute positioned ~ ~ ~ if entity @e[type=minecraft:item,tag=fast,dx=31,dy=31,dz=31]

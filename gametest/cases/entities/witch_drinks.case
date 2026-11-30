@@ -1,0 +1,12 @@
+# A burning witch drinks fire resistance and a drowning one water breathing, each a 32 tick drink.
+size 16
+ticks 160
+dump-every 10
+0 time set 14000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~10 ~1 ~6 ~12 ~3 ~8 minecraft:stone
+0 fill ~11 ~1 ~7 ~11 ~2 ~7 minecraft:water
+0 summon minecraft:witch ~4 ~1 ~7 {NoAI:1b,PersistenceRequired:1b,Fire:300s,Tags:["fire"]}
+0 summon minecraft:witch ~11.5 ~1 ~7.5 {NoAI:1b,PersistenceRequired:1b,Tags:["wet"]}
+150 assert execute if data entity @e[tag=fire,limit=1] active_effects[{id:"minecraft:fire_resistance"}]
+150 assert execute if data entity @e[tag=wet,limit=1] active_effects[{id:"minecraft:water_breathing"}]

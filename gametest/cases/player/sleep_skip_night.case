@@ -1,0 +1,28 @@
+# Sleeping at night sets the spawn, marks the bed occupied, and after 100 ticks of sleep skips the clock to the next morning (24000) and wakes the player.
+size 8
+ticks 112
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:red_bed[part=foot,facing=east]
+0 setblock ~4 ~1 ~3 minecraft:red_bed[part=head,facing=east]
+0 time set 18000
+0 scoreboard objectives add cmb_ssn dummy
+0 scoreboard objectives add cmb_ssn_st minecraft.custom:minecraft.sleep_in_bed
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+2 player gt use 3 1 3 up
+3 assert execute if data entity gt sleeping_pos
+3 assert execute if block ~3 ~1 ~3 minecraft:red_bed[occupied=true]
+3 assert execute if block ~4 ~1 ~3 minecraft:red_bed[occupied=true]
+3 assert execute if data entity gt respawn
+3 assert execute if score gt cmb_ssn_st matches 1
+3 data get entity gt Pos
+95 execute store result score #t cmb_ssn run time query time
+95 assert execute if score #t cmb_ssn matches 18090..18100
+95 assert execute if data entity gt sleeping_pos
+110 execute store result score #t cmb_ssn run time query time
+110 assert execute if score #t cmb_ssn matches 24000..24010
+110 assert execute unless data entity gt sleeping_pos
+110 assert execute if block ~4 ~1 ~3 minecraft:red_bed[occupied=false]
+110 data get entity gt Pos
+112 scoreboard objectives remove cmb_ssn
+112 scoreboard objectives remove cmb_ssn_st

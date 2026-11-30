@@ -1,0 +1,23 @@
+# Inline loot tables run by a player: a slots entry copies the non-empty items of the player's hotbar and of a bundle's contents, a group entry gives every child, and a sequence stops at the first child whose condition fails.
+size 8
+ticks 3
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~4 ~1 ~4 minecraft:chest
+0 setblock ~2 ~1 ~4 minecraft:chest
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 item replace entity gt hotbar.0 with minecraft:apple 3
+0 item replace entity gt hotbar.2 with minecraft:stick 2
+0 item replace entity gt hotbar.4 with minecraft:bundle[minecraft:bundle_contents=[{id:"minecraft:feather",count:4},{id:"minecraft:string",count:1}]]
+1 execute as gt run loot insert ~4 ~1 ~4 loot {pools:[{rolls:1,entries:[{type:"minecraft:slots",slot_source:{type:"minecraft:slot_range",source:"this",slots:"hotbar.*"}}]}]}
+1 execute as gt run loot insert ~2 ~1 ~4 loot {pools:[{rolls:1,entries:[{type:"minecraft:slots",slot_source:{type:"minecraft:contents",component:"minecraft:bundle_contents",slot_source:{type:"minecraft:slot_range",source:"this",slots:"hotbar.4"}}}]}]}
+1 loot insert ~2 ~1 ~4 loot {pools:[{rolls:1,entries:[{type:"minecraft:group",children:[{type:"minecraft:item",name:"minecraft:dirt"},{type:"minecraft:item",name:"minecraft:sand"}]}]}]}
+1 loot insert ~2 ~1 ~4 loot {pools:[{rolls:1,entries:[{type:"minecraft:sequence",children:[{type:"minecraft:item",name:"minecraft:gravel"},{type:"minecraft:item",name:"minecraft:clay_ball",condition:{type:"minecraft:float_value_check",value:1,test:2}},{type:"minecraft:item",name:"minecraft:flint"}]}]}]}
+2 assert execute if items block ~4 ~1 ~4 container.* minecraft:apple[count=3]
+2 assert execute if items block ~4 ~1 ~4 container.* minecraft:bundle
+2 assert execute if items block ~2 ~1 ~4 container.* minecraft:feather[count=4]
+2 assert execute if items block ~2 ~1 ~4 container.* minecraft:sand
+2 assert execute if items block ~2 ~1 ~4 container.* minecraft:gravel
+2 assert execute unless items block ~2 ~1 ~4 container.* minecraft:flint
+2 data get block ~4 ~1 ~4 Items
+2 data get block ~2 ~1 ~4 Items

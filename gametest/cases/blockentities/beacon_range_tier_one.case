@@ -1,0 +1,16 @@
+# A level-1 beacon reaches 20 blocks out and down from its block, and any height above it.
+size 8
+ticks 82
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~ ~ ~2 ~ ~2 minecraft:iron_block
+0 setblock ~1 ~1 ~1 minecraft:beacon{primary_effect:"minecraft:speed"}
+0 player near join 21.6 1 1.5
+0 player far join 22.4 1 1.5
+0 player high join 1.5 150 1.5
+0 player low join 1.5 -19.6 1.5
+0 player deep join 1.5 -21 1.5
+80 assert execute if data entity near active_effects[{id:"minecraft:speed"}]
+80 assert execute unless data entity far active_effects[{id:"minecraft:speed"}]
+80 assert execute if data entity high active_effects[{id:"minecraft:speed"}]
+80 assert execute if data entity low active_effects[{id:"minecraft:speed"}]
+80 assert execute unless data entity deep active_effects[{id:"minecraft:speed"}]

@@ -1,0 +1,15 @@
+# Four copies, which a server that ticks regions in parallel may tick at once on different threads: a TNT chain around a region corner, explosions and primings landing in other regions at the same time in every copy. Fuses of chained TNT are random, so the copies end apart.
+size 16
+ticks 140
+dump-every 10
+place corner
+copies 4
+0 gamerule block_drops false
+0 fill ~ ~ ~ ~15 ~3 ~15 minecraft:dirt
+0 setblock ~7 ~4 ~7 minecraft:tnt
+0 setblock ~8 ~4 ~7 minecraft:tnt
+0 setblock ~8 ~4 ~8 minecraft:tnt
+0 setblock ~7 ~4 ~8 minecraft:tnt
+2 setblock ~7 ~5 ~7 minecraft:redstone_block
+140 assert execute unless block ~8 ~4 ~8 minecraft:tnt
+140 assert execute unless entity @e[type=minecraft:tnt,distance=..32]

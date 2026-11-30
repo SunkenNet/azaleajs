@@ -1,0 +1,26 @@
+# A survival player eats chorus fruit and is teleported nearby; a riptide trident thrown in water spins them forward into a zombie; then they die, dropping their inventory and leaving xp.
+size 32
+ticks 140
+dump-every 10
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 fill ~ ~1 ~20 ~31 ~4 ~31 minecraft:water
+0 player gt join 8.5 1 8.5
+0 summon minecraft:zombie ~16.5 ~2 ~26.5 {NoAI:1b,PersistenceRequired:1b,Tags:["z"]}
+1 gamemode survival gt
+1 xp set gt 30 levels
+1 give gt minecraft:chorus_fruit
+1 give gt minecraft:trident[minecraft:enchantments={"minecraft:riptide":3}]
+1 give gt minecraft:diamond 3
+2 player gt useitem
+40 assert execute as gt positioned ~8.5 ~1 ~8.5 unless entity @s[distance=..0.5]
+45 tp gt ~8.5 ~2 ~26.5 -90 0
+46 player gt move 8.5 2 26.5 -90 0
+47 player gt select 1
+48 player gt useitem
+60 player gt release
+70 player gt move 9.5 2 26.5 -90 0
+100 player gt select 2
+101 kill gt
+102 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:diamond"}}]
+103 player gt respawn

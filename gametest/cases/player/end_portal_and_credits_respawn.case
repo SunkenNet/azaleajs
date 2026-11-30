@@ -1,0 +1,20 @@
+# An end portal takes a player to the obsidian platform at once; an end portal in the End shows the credits (the player leaves the level) and the respawn button brings it back to the overworld.
+size 8
+ticks 12
+# The End's main island and the arrival platform generated before tick 0: generating the island makes its spike crystals,
+# whose ids would otherwise be taken whenever the workers got there ("entity ids taken off the server thread").
+forceload-in minecraft:the_end -64 -64 159 79
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:end_portal
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+1 assert execute if data entity gt {Dimension:"minecraft:overworld"}
+2 assert execute if data entity gt {Dimension:"minecraft:the_end",Pos:[100.5d,49.0d,0.5d]}
+2 assert execute in minecraft:the_end if block 100 48 0 minecraft:obsidian
+2 assert execute in minecraft:the_end if block 98 48 -2 minecraft:obsidian
+2 assert execute if entity @a[name=gt,advancements={minecraft:story/enter_the_end=true}]
+3 execute at gt run setblock ~ ~ ~ minecraft:end_portal
+5 assert execute if data entity gt {seenCredits:1b,Dimension:"minecraft:the_end"}
+6 execute in minecraft:the_end run setblock 100 49 0 minecraft:air
+6 player gt respawn
+7 assert execute if data entity gt {seenCredits:1b,Dimension:"minecraft:overworld"}

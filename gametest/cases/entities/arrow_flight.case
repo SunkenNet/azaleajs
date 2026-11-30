@@ -1,0 +1,6 @@
+# An arrow on a set course: drag, gravity, then sticking in a wall.
+size 16
+ticks 30
+dump-every 2
+0 fill ~14 ~ ~ ~14 ~15 ~15 minecraft:stone
+0 summon minecraft:arrow ~1 ~8 ~8 {Motion:[1.5d,0.1d,0.0d],pickup:0b}

@@ -1,0 +1,32 @@
+# A player walking near a sculk sensor sets it off with step vibrations, frequency 1; walking the same way while sneaking makes no vibration it can hear.
+size 8
+ticks 90
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 1.5 1 5.5 -90 0
+1 setblock ~4 ~1 ~2 minecraft:sculk_sensor
+4 player gt move 1.8 1 5.5
+5 player gt move 2.1 1 5.5
+6 player gt move 2.4 1 5.5
+7 player gt move 2.7 1 5.5
+8 player gt move 3.0 1 5.5
+9 player gt move 3.3 1 5.5
+10 player gt move 3.6 1 5.5
+11 player gt move 3.9 1 5.5
+12 player gt move 4.2 1 5.5
+13 player gt move 4.5 1 5.5
+18 assert execute if block ~4 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=active]
+18 assert execute if data block ~4 ~1 ~2 {last_vibration_frequency:1}
+60 assert execute if block ~4 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=inactive]
+60 player gt input sneak
+62 player gt move 4.2 1 5.5
+63 player gt move 3.9 1 5.5
+64 player gt move 3.6 1 5.5
+65 player gt move 3.3 1 5.5
+66 player gt move 3.0 1 5.5
+67 player gt move 2.7 1 5.5
+68 player gt move 2.4 1 5.5
+69 player gt move 2.1 1 5.5
+70 player gt move 1.8 1 5.5
+71 player gt move 1.5 1 5.5
+80 assert execute if block ~4 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=inactive]
+80 player gt input

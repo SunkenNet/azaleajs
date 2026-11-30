@@ -1,0 +1,6 @@
+# An armor stand with no AI to speak of falls and rests.
+size 8
+ticks 20
+dump-every 2
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:armor_stand ~3.5 ~5 ~3.5

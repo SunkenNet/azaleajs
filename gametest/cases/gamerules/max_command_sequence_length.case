@@ -1,0 +1,51 @@
+# max_command_sequence_length: a command may cost that many steps: execute over five entities pays one for the as and one per run, so 6 runs all five, 5 runs four, 2 runs one, and 1 and 0 (raised to 1) run none; a command block chain runs that many chain blocks past the impulse block, 0 meaning none.
+size 8
+ticks 14
+0 scoreboard objectives add gr_mcs dummy
+0 summon minecraft:marker ~1 ~1 ~1 {Tags:["gr_mcs"]}
+0 summon minecraft:marker ~2 ~1 ~1 {Tags:["gr_mcs"]}
+0 summon minecraft:marker ~3 ~1 ~1 {Tags:["gr_mcs"]}
+0 summon minecraft:marker ~4 ~1 ~1 {Tags:["gr_mcs"]}
+0 summon minecraft:marker ~5 ~1 ~1 {Tags:["gr_mcs"]}
+0 scoreboard players set #e gr_mcs 0
+0 gamerule max_command_sequence_length 6
+0 execute as @e[tag=gr_mcs] run scoreboard players add #e gr_mcs 1
+0 gamerule max_command_sequence_length 65536
+0 assert execute if score #e gr_mcs matches 5
+0 gamerule max_command_sequence_length 5
+0 execute as @e[tag=gr_mcs] run scoreboard players add #e gr_mcs 1
+0 gamerule max_command_sequence_length 65536
+0 assert execute if score #e gr_mcs matches 9
+0 gamerule max_command_sequence_length 2
+0 execute as @e[tag=gr_mcs] run scoreboard players add #e gr_mcs 1
+0 gamerule max_command_sequence_length 1
+0 execute as @e[tag=gr_mcs] run scoreboard players add #e gr_mcs 1
+0 gamerule max_command_sequence_length 0
+0 execute as @e[tag=gr_mcs] run scoreboard players add #e gr_mcs 1
+0 gamerule max_command_sequence_length 65536
+0 assert execute if score #e gr_mcs matches 10
+0 setblock ~1 ~1 ~4 minecraft:command_block[facing=east]{Command:"scoreboard players add #i gr_mcs 1",TrackOutput:0b}
+0 setblock ~2 ~1 ~4 minecraft:chain_command_block[facing=east]{Command:"scoreboard players add #c gr_mcs 1",auto:1b,TrackOutput:0b}
+0 setblock ~3 ~1 ~4 minecraft:chain_command_block[facing=east]{Command:"scoreboard players add #c gr_mcs 1",auto:1b,TrackOutput:0b}
+0 setblock ~4 ~1 ~4 minecraft:chain_command_block[facing=east]{Command:"scoreboard players add #c gr_mcs 1",auto:1b,TrackOutput:0b}
+2 setblock ~1 ~2 ~4 minecraft:redstone_block
+4 assert execute if score #c gr_mcs matches 3
+4 setblock ~1 ~2 ~4 minecraft:air
+4 gamerule max_command_sequence_length 3
+5 setblock ~1 ~2 ~4 minecraft:redstone_block
+7 gamerule max_command_sequence_length 65536
+7 assert execute if score #c gr_mcs matches 6
+7 setblock ~1 ~2 ~4 minecraft:air
+7 gamerule max_command_sequence_length 2
+8 setblock ~1 ~2 ~4 minecraft:redstone_block
+10 gamerule max_command_sequence_length 65536
+10 assert execute if score #c gr_mcs matches 8
+10 setblock ~1 ~2 ~4 minecraft:air
+10 gamerule max_command_sequence_length 0
+11 setblock ~1 ~2 ~4 minecraft:redstone_block
+13 gamerule max_command_sequence_length 65536
+13 assert execute if score #c gr_mcs matches 8
+13 assert execute if score #i gr_mcs matches 4
+14 kill @e[tag=gr_mcs]
+14 scoreboard objectives remove gr_mcs
+14 gamerule max_command_sequence_length 65536

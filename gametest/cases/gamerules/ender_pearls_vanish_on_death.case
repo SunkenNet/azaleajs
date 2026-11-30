@@ -1,0 +1,29 @@
+# ender_pearls_vanish_on_death: on, a player's pearl still in the air is gone the tick after the player dies; off, it stays, lands without moving the dead player, and a pearl still in the air when its owner respawns carries the respawned player to where it lands.
+size 16
+ticks 58
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 spawnpoint gt ~2 ~1 ~2
+1 summon minecraft:ender_pearl ~8.5 ~4 ~8.5 {NoGravity:1b,Motion:[0.0d,0.0d,0.0d],Tags:["gr_ep_a"]}
+1 data modify entity @e[tag=gr_ep_a,limit=1] Owner set from entity gt UUID
+3 assert execute if entity @e[tag=gr_ep_a]
+3 kill gt
+5 assert execute unless entity @e[tag=gr_ep_a]
+6 player gt respawn
+8 gamerule ender_pearls_vanish_on_death false
+8 summon minecraft:ender_pearl ~8.5 ~4 ~8.5 {NoGravity:1b,Motion:[0.0d,0.0d,0.0d],Tags:["gr_ep_b"]}
+8 data modify entity @e[tag=gr_ep_b,limit=1] Owner set from entity gt UUID
+10 kill gt
+14 assert execute if entity @e[tag=gr_ep_b]
+14 data merge entity @e[tag=gr_ep_b,limit=1] {NoGravity:0b,Motion:[0.0d,-0.5d,0.0d]}
+28 assert execute unless entity @e[tag=gr_ep_b]
+28 assert execute if data entity gt {Health:0.0f}
+28 assert execute positioned ~2.5 ~1 ~2.5 if entity @a[name=gt,distance=..0.5]
+30 summon minecraft:ender_pearl ~12.5 ~4 ~12.5 {NoGravity:1b,Motion:[0.0d,0.0d,0.0d],Tags:["gr_ep_c"]}
+30 data modify entity @e[tag=gr_ep_c,limit=1] Owner set from entity gt UUID
+33 player gt respawn
+36 assert execute if entity @e[tag=gr_ep_c]
+36 data merge entity @e[tag=gr_ep_c,limit=1] {NoGravity:0b,Motion:[0.0d,-0.5d,0.0d]}
+52 assert execute unless entity @e[tag=gr_ep_c]
+52 assert execute positioned ~12.5 ~1 ~12.5 if entity @a[name=gt,distance=..1.5]
+58 gamerule ender_pearls_vanish_on_death true

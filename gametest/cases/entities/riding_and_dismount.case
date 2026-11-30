@@ -1,0 +1,16 @@
+# Riding by command: a baby zombie mounts a chicken, a pig cannot mount itself, and when the chicken dies the zombie is set down alive.
+size 8
+ticks 40
+dump-every 2
+0 time set 14000
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:chicken ~2.5 ~1 ~2.5 {NoAI:1b,Tags:["mount"]}
+0 summon minecraft:zombie ~4.5 ~1 ~4.5 {NoAI:1b,IsBaby:1b,PersistenceRequired:1b,Tags:["rider"]}
+0 summon minecraft:pig ~5.5 ~1 ~1.5 {NoAI:1b,Tags:["pig"]}
+1 ride @e[tag=rider,limit=1] mount @e[tag=mount,limit=1]
+2 assert execute as @e[tag=rider,limit=1] on vehicle if entity @s[tag=mount]
+3 ride @e[tag=pig,limit=1] mount @e[tag=pig,limit=1]
+4 assert execute unless entity @e[tag=pig,predicate=gametest:entities/riding]
+5 kill @e[tag=mount]
+30 assert execute unless entity @e[tag=rider,predicate=gametest:entities/riding]
+30 assert execute if entity @e[tag=rider]

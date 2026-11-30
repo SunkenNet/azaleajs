@@ -1,0 +1,22 @@
+# started_riding fires for every player aboard whenever anyone mounts: boarding a boat with a goat grants Whatever Floats Your Goat!, and so does a goat mounting a boat a player already sits in.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player a join 2.5 1 1.0
+0 player b join 5.5 1 1.0
+0 player c join 2.5 1 7.0
+1 summon minecraft:oak_boat ~2.5 ~1 ~2.5 {Tags:["b1"],Passengers:[{id:"minecraft:goat",NoAI:1b}]}
+1 summon minecraft:oak_boat ~5.5 ~1 ~2.5 {Tags:["b2"]}
+1 summon minecraft:oak_boat ~2.5 ~1 ~5.5 {Tags:["b3"]}
+2 player a interact @e[type=minecraft:oak_boat,tag=b1,limit=1]
+2 player b interact @e[type=minecraft:oak_boat,tag=b2,limit=1]
+2 player c interact @e[type=minecraft:oak_boat,tag=b3,limit=1]
+3 assert execute as a on vehicle if entity @s[tag=b1]
+3 assert execute if entity @a[name=a,advancements={minecraft:husbandry/ride_a_boat_with_a_goat=true}]
+3 assert execute if entity @a[name=b,advancements={minecraft:husbandry/ride_a_boat_with_a_goat=false}]
+3 assert execute if entity @a[name=c,advancements={minecraft:husbandry/ride_a_boat_with_a_goat=false}]
+3 summon minecraft:goat ~6.5 ~1 ~6.5 {NoAI:1b,Tags:["g2"]}
+4 ride @e[type=minecraft:goat,tag=g2,limit=1] mount @e[type=minecraft:oak_boat,tag=b3,limit=1]
+5 assert execute as c on vehicle if entity @s[tag=b3]
+5 assert execute if entity @a[name=c,advancements={minecraft:husbandry/ride_a_boat_with_a_goat=true}]
+5 assert execute if entity @a[name=b,advancements={minecraft:husbandry/ride_a_boat_with_a_goat=false}]

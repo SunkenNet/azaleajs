@@ -1,0 +1,24 @@
+# At night a straw bed lets a player sleep but crumbles when they get up, while a normal bed stays and becomes the respawn point.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 time set 18000
+0 setblock ~2 ~1 ~3 minecraft:straw_bed[part=foot,facing=south]
+0 setblock ~2 ~1 ~4 minecraft:straw_bed[part=head,facing=south]
+0 setblock ~5 ~1 ~3 minecraft:white_bed[part=foot,facing=south]
+0 setblock ~5 ~1 ~4 minecraft:white_bed[part=head,facing=south]
+0 player a join 2.5 1 1.5 0 0
+0 player b join 5.5 1 1.5 0 0
+1 gamemode survival a
+1 gamemode survival b
+2 player a use 2 1 3 north
+2 player b use 5 1 3 north
+3 assert execute if block ~2 ~1 ~4 minecraft:straw_bed[occupied=true]
+3 assert execute if block ~5 ~1 ~4 minecraft:white_bed[occupied=true]
+4 player a act stop_sleeping
+4 player b act stop_sleeping
+6 assert execute if block ~2 ~1 ~4 minecraft:air
+6 assert execute if block ~2 ~1 ~3 minecraft:air
+6 assert execute if block ~5 ~1 ~4 minecraft:white_bed[occupied=false]
+6 data get entity a respawn
+6 data get entity b respawn

@@ -1,0 +1,12 @@
+# execute: forks, stores and conditionals over more than one entity.
+size 8
+ticks 1
+0 scoreboard objectives add gt_x dummy
+0 summon minecraft:armor_stand ~1 ~ ~1 {NoGravity:1b,Tags:["gx"]}
+0 summon minecraft:armor_stand ~2 ~ ~1 {NoGravity:1b,Tags:["gx"]}
+0 execute as @e[tag=gx] run scoreboard players add @s gt_x 2
+0 execute as @e[tag=gx] at @s run setblock ~ ~1 ~ minecraft:stone
+0 execute store success score gt_ok gt_x if entity @e[tag=gx]
+0 scoreboard players get gt_ok gt_x
+0 execute if entity @e[tag=nobody] run say never
+1 scoreboard objectives remove gt_x

@@ -1,0 +1,42 @@
+# Every particle type that takes options, parsed and sent to a watching player: colours as ints and float lists, powers, block and item states, vibration destinations, trails, geysers, shrieks and sculk charges, plus option errors.
+size 8
+ticks 1
+0 player gt_poa join 2 1 2
+0 assert particle minecraft:effect{color:[1.0,0.5,0.0],power:2.0} ~1 ~1 ~1
+0 assert particle minecraft:effect ~1 ~1 ~1
+0 assert particle minecraft:instant_effect{color:16711935} ~1 ~1 ~1
+0 assert particle minecraft:entity_effect{color:[1.0,0.0,0.0,0.5]} ~1 ~1 ~1
+0 assert particle minecraft:entity_effect{color:-16711936} ~1 ~1 ~1
+0 assert particle minecraft:tinted_leaves{color:[0.2,0.8,0.2,1.0]} ~1 ~1 ~1
+0 assert particle minecraft:flash{color:-1} ~1 ~1 ~1
+0 assert particle minecraft:dragon_breath{power:0.5} ~1 ~1 ~1
+0 assert particle minecraft:dragon_breath ~1 ~1 ~1
+0 assert particle minecraft:sculk_charge{roll:1.5} ~1 ~1 ~1
+0 assert particle minecraft:shriek{delay:5} ~1 ~1 ~1
+0 assert particle minecraft:vibration{destination:{type:"minecraft:block",pos:[1,2,3]},arrival_in_ticks:10} ~1 ~1 ~1
+0 summon minecraft:marker ~3 ~1 ~3 {Tags:["gt_po"],UUID:[I;5,6,7,8]}
+0 particle minecraft:vibration{destination:{type:"minecraft:entity",source_entity:[I;5,6,7,8],y_offset:0.5f},arrival_in_ticks:4} ~1 ~1 ~1
+0 assert particle minecraft:trail{target:[1.0,2.0,3.0],color:[0.1,0.2,0.3],duration:20} ~1 ~1 ~1
+0 assert particle minecraft:trail{target:[1.0,2.0,3.0],color:65280,duration:1} ~1 ~1 ~1
+0 assert particle minecraft:geyser{water_blocks:3} ~1 ~1 ~1
+0 assert particle minecraft:geyser_plume{water_blocks:2} ~1 ~1 ~1
+0 assert particle minecraft:geyser_base{water_blocks:4,burst_impulse_base:0.5} ~1 ~1 ~1
+0 assert particle minecraft:geyser_poof{water_blocks:1,burst_impulse_base:1.0} ~1 ~1 ~1
+0 assert particle minecraft:block_marker{block_state:"minecraft:barrier"} ~1 ~1 ~1
+0 assert particle minecraft:falling_dust{block_state:"minecraft:sand"} ~1 ~1 ~1
+0 assert particle minecraft:dust_pillar{block_state:"minecraft:stone"} ~1 ~1 ~1
+0 assert particle minecraft:block_crumble{block_state:"minecraft:dirt"} ~1 ~1 ~1
+0 assert particle minecraft:item{item:{id:"minecraft:diamond_sword",components:{"minecraft:damage":5}}} ~1 ~1 ~1
+0 assert particle minecraft:dust_color_transition{from_color:16711680,to_color:255,scale:0.5} ~1 ~1 ~1
+0 assert particle minecraft:dust{color:[0.0,1.0,0.0],scale:4.0} ~1 ~1 ~1 0.2 0.2 0.2 1 5 force gt_poa
+0 particle minecraft:trail{target:[1.0,2.0,3.0],color:65280,duration:0} ~1 ~1 ~1
+0 particle minecraft:geyser{water_blocks:0} ~1 ~1 ~1
+0 particle minecraft:geyser_base{water_blocks:4} ~1 ~1 ~1
+0 particle minecraft:shriek{} ~1 ~1 ~1
+0 particle minecraft:vibration{destination:{type:"minecraft:nosuch"},arrival_in_ticks:1} ~1 ~1 ~1
+0 particle minecraft:entity_effect{color:[1.0,0.0]} ~1 ~1 ~1
+0 particle minecraft:dust{color:[1.0,0.0,0.0],scale:0.0} ~1 ~1 ~1
+0 particle minecraft:dust{color:[1.0,0.0,0.0],scale:5.0} ~1 ~1 ~1
+0 particle minecraft:item{item:"minecraft:air"} ~1 ~1 ~1
+0 particle minecraft:block{block_state:"minecraft:nosuch"} ~1 ~1 ~1
+0 kill @e[tag=gt_po]

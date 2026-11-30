@@ -1,0 +1,45 @@
+# Attributes that steer movement: step_height 1 lets a shoved pig climb a full block that stops it at 0.6 (a slab it climbs either way); movement_efficiency 1 cancels soul sand's 0.4 speed factor (a 1.5 shove carries 2.3 blocks on it, 5.6 with the attribute); gravity 0 hangs and below 0 rises; knockback_resistance scales a 0.4 push by 1 - r (0.5: 0.2, 1: none, -1: 0.8, -2 the floor: 1.2). (The pigs that move keep their AI at speed 0.)
+size 16
+ticks 30
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~ ~9 ~15 ~ ~10 minecraft:soul_sand
+0 setblock ~4 ~1 ~2 minecraft:stone
+0 setblock ~4 ~1 ~5 minecraft:stone
+0 setblock ~4 ~1 ~7 minecraft:stone_slab[type=bottom]
+0 scoreboard objectives add am_v dummy
+0 summon minecraft:pig ~2.5 ~1 ~2.5 {Tags:["am_s06"],attributes:[{id:"minecraft:movement_speed",base:0.0d}]}
+0 summon minecraft:pig ~2.5 ~1 ~5.5 {Tags:["am_s10"],attributes:[{id:"minecraft:movement_speed",base:0.0d},{id:"minecraft:step_height",base:1.0d}]}
+0 summon minecraft:pig ~2.5 ~1 ~7.5 {Tags:["am_slab"],attributes:[{id:"minecraft:movement_speed",base:0.0d}]}
+0 summon minecraft:pig ~1.5 ~1 ~9.5 {Tags:["am_ss"],attributes:[{id:"minecraft:movement_speed",base:0.0d}]}
+0 summon minecraft:pig ~1.5 ~1 ~10.5 {Tags:["am_se"],attributes:[{id:"minecraft:movement_speed",base:0.0d},{id:"minecraft:movement_efficiency",base:1.0d}]}
+0 summon minecraft:pig ~10.5 ~6 ~2.5 {Tags:["am_g0"],attributes:[{id:"minecraft:movement_speed",base:0.0d},{id:"minecraft:gravity",base:0.0d}]}
+0 summon minecraft:pig ~13.5 ~6 ~2.5 {Tags:["am_gn"],attributes:[{id:"minecraft:movement_speed",base:0.0d},{id:"minecraft:gravity",base:-0.02d}]}
+0 summon minecraft:pig ~1.5 ~1 ~13.5 {NoAI:1b,Tags:["am_k05"],attributes:[{id:"minecraft:knockback_resistance",base:0.5d}]}
+0 summon minecraft:pig ~5.5 ~1 ~13.5 {NoAI:1b,Tags:["am_k1"],attributes:[{id:"minecraft:knockback_resistance",base:1.0d}]}
+0 summon minecraft:pig ~9.5 ~1 ~13.5 {NoAI:1b,Tags:["am_km1"],attributes:[{id:"minecraft:knockback_resistance",base:-1.0d}]}
+0 summon minecraft:pig ~13.5 ~1 ~13.5 {NoAI:1b,Tags:["am_km2"],attributes:[{id:"minecraft:knockback_resistance",base:-5.0d}]}
+2 data merge entity @e[tag=am_s06,limit=1] {Motion:[1.0d,0.0d,0.0d]}
+2 data merge entity @e[tag=am_s10,limit=1] {Motion:[1.0d,0.0d,0.0d]}
+2 data merge entity @e[tag=am_slab,limit=1] {Motion:[1.0d,0.0d,0.0d]}
+2 data merge entity @e[tag=am_ss,limit=1] {Motion:[1.5d,0.0d,0.0d]}
+2 data merge entity @e[tag=am_se,limit=1] {Motion:[1.5d,0.0d,0.0d]}
+2 damage @e[tag=am_k05,limit=1] 1 minecraft:mob_attack at ~1 ~1 ~13.5
+2 damage @e[tag=am_k1,limit=1] 1 minecraft:mob_attack at ~5 ~1 ~13.5
+2 damage @e[tag=am_km1,limit=1] 1 minecraft:mob_attack at ~9 ~1 ~13.5
+2 damage @e[tag=am_km2,limit=1] 1 minecraft:mob_attack at ~13 ~1 ~13.5
+2 execute store result score #k am_v run data get entity @e[tag=am_k05,limit=1] Motion[0] 1000
+2 assert execute if score #k am_v matches 199..201
+2 execute store result score #k am_v run data get entity @e[tag=am_k1,limit=1] Motion[0] 1000
+2 assert execute if score #k am_v matches 0
+2 execute store result score #k am_v run data get entity @e[tag=am_km1,limit=1] Motion[0] 1000
+2 assert execute if score #k am_v matches 799..801
+2 execute store result score #k am_v run data get entity @e[tag=am_km2,limit=1] Motion[0] 1000
+2 assert execute if score #k am_v matches 1199..1201
+20 assert execute positioned ~0 ~1.95 ~2 unless entity @e[tag=am_s06,dx=7,dy=0,dz=0]
+20 assert execute positioned ~4 ~2.5 ~5 if entity @e[tag=am_s10,dx=3,dy=0,dz=0]
+20 assert execute positioned ~4 ~2.2 ~7 if entity @e[tag=am_slab,dx=3,dy=0,dz=0]
+20 assert execute positioned ~5 ~0 ~9 unless entity @e[tag=am_ss,dx=4,dy=2,dz=0]
+20 assert execute positioned ~5 ~0 ~10 if entity @e[tag=am_se,dx=4,dy=2,dz=0]
+20 assert execute positioned ~10.5 ~6 ~2.5 if entity @e[tag=am_g0,distance=..0.01]
+20 assert execute positioned ~13.5 ~7 ~2 if entity @e[tag=am_gn,dx=1,dy=3,dz=1]
+30 scoreboard objectives remove am_v

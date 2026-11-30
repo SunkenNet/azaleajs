@@ -1,0 +1,15 @@
+# An end gateway with an exact exit sends an entity there, then cools down for 40 ticks during which a second entity waits inside it.
+size 8
+ticks 60
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:marker ~6 ~1 ~6
+0 setblock ~2 ~1 ~2 minecraft:end_gateway{ExactTeleport:1b,exit_portal:[I;0,0,0],Age:300L}
+0 execute store result block ~2 ~1 ~2 exit_portal[0] int 1 run data get entity @e[type=minecraft:marker,limit=1] Pos[0]
+0 execute store result block ~2 ~1 ~2 exit_portal[1] int 1 run data get entity @e[type=minecraft:marker,limit=1] Pos[1]
+0 execute store result block ~2 ~1 ~2 exit_portal[2] int 1 run data get entity @e[type=minecraft:marker,limit=1] Pos[2]
+0 kill @e[type=minecraft:marker]
+1 summon minecraft:pig ~2.5 ~1.2 ~2.5 {NoAI:1b,Silent:1b,Tags:["first"]}
+6 assert execute positioned ~6.5 ~1 ~6.5 if entity @e[type=minecraft:pig,tag=first,distance=..0.6]
+6 summon minecraft:pig ~2.5 ~1.2 ~2.5 {NoAI:1b,Silent:1b,Tags:["second"]}
+20 assert execute positioned ~2.5 ~1 ~2.5 if entity @e[type=minecraft:pig,tag=second,distance=..0.6]
+55 assert execute positioned ~6.5 ~1 ~6.5 if entity @e[type=minecraft:pig,tag=second,distance=..0.6]

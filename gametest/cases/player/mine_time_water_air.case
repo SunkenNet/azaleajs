@@ -1,0 +1,120 @@
+# Mining with the eyes in water divides by 5 unless the helmet has aqua affinity, and so does not being on the ground (hovering, not just unmoved): the two stack
+size 8
+ticks 101
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~ ~1 minecraft:air
+0 fill ~ ~1 ~3 ~7 ~7 ~3 minecraft:stone
+0 fill ~ ~1 ~4 ~7 ~6 ~7 minecraft:water
+0 setblock ~0 ~1 ~0 minecraft:stone
+0 setblock ~2 ~1 ~0 minecraft:stone
+0 setblock ~0 ~5 ~0 minecraft:stone
+0 setblock ~6 ~5 ~0 minecraft:stone
+0 setblock ~6 ~1 ~0 minecraft:stone
+0 setblock ~0 ~1 ~2 minecraft:stone
+0 setblock ~0 ~1 ~4 minecraft:stone
+0 setblock ~2 ~1 ~4 minecraft:stone
+0 setblock ~5 ~1 ~4 minecraft:stone
+0 setblock ~7 ~1 ~4 minecraft:stone
+0 setblock ~0 ~3 ~7 minecraft:stone
+0 setblock ~2 ~3 ~7 minecraft:stone
+0 setblock ~5 ~3 ~7 minecraft:stone
+0 setblock ~7 ~3 ~7 minecraft:stone
+0 player dry_in join 4.5 1 1.5
+0 player dry_out join 4.5 1 1.5
+0 player dryair_in join 3.5 5 1.5
+0 player dryair_out join 3.5 5 1.5
+0 player dryaqua_in join 4.5 1 1.5
+0 player dryaqua_out join 4.5 1 1.5
+0 player wet_in join 3.5 1 5.5
+0 player wet_out join 3.5 1 5.5
+0 player wetaqua_in join 3.5 1 5.5
+0 player wetaqua_out join 3.5 1 5.5
+0 player wetair_in join 3.5 3 5.5
+0 player wetair_out join 3.5 3 5.5
+0 player wetairaqua_in join 3.5 3 5.5
+0 player wetairaqua_out join 3.5 3 5.5
+1 gamemode survival @a
+1 give dry_in minecraft:diamond_pickaxe
+1 give dry_out minecraft:diamond_pickaxe
+1 give dryair_in minecraft:diamond_pickaxe
+1 give dryair_out minecraft:diamond_pickaxe
+1 give dryaqua_in minecraft:diamond_pickaxe
+1 item replace entity dryaqua_in armor.head with minecraft:diamond_helmet[minecraft:enchantments={"minecraft:aqua_affinity":1}]
+1 give dryaqua_out minecraft:diamond_pickaxe
+1 item replace entity dryaqua_out armor.head with minecraft:diamond_helmet[minecraft:enchantments={"minecraft:aqua_affinity":1}]
+1 give wet_in minecraft:diamond_pickaxe
+1 give wet_out minecraft:diamond_pickaxe
+1 give wetaqua_in minecraft:diamond_pickaxe
+1 item replace entity wetaqua_in armor.head with minecraft:diamond_helmet[minecraft:enchantments={"minecraft:aqua_affinity":1}]
+1 give wetaqua_out minecraft:diamond_pickaxe
+1 item replace entity wetaqua_out armor.head with minecraft:diamond_helmet[minecraft:enchantments={"minecraft:aqua_affinity":1}]
+1 give wetair_in minecraft:diamond_pickaxe
+1 give wetair_out minecraft:diamond_pickaxe
+1 give wetairaqua_in minecraft:diamond_pickaxe
+1 item replace entity wetairaqua_in armor.head with minecraft:diamond_helmet[minecraft:enchantments={"minecraft:aqua_affinity":1}]
+1 give wetairaqua_out minecraft:diamond_pickaxe
+1 item replace entity wetairaqua_out armor.head with minecraft:diamond_helmet[minecraft:enchantments={"minecraft:aqua_affinity":1}]
+2 player dry_in move 4.5 1 1.5
+2 player dry_out move 4.5 1 1.5
+2 player dryaqua_in move 4.5 1 1.5
+2 player dryaqua_out move 4.5 1 1.5
+2 player wet_in move 3.5 1 5.5
+2 player wet_out move 3.5 1 5.5
+2 player wetaqua_in move 3.5 1 5.5
+2 player wetaqua_out move 3.5 1 5.5
+3 player wetair_in mine 0 3 7 up
+4 player wetair_out mine 2 3 7 up
+82 player dryair_in mine 0 5 0 up
+82 player wet_in mine 0 1 4 up
+82 player wetairaqua_in mine 5 3 7 up
+83 player dryair_out mine 6 5 0 up
+83 player wet_out mine 2 1 4 up
+83 player wetairaqua_out mine 7 3 7 up
+98 player dry_in mine 0 1 0 up
+98 player dryaqua_in mine 6 1 0 up
+98 player wetaqua_in mine 5 1 4 up
+99 player dry_out mine 2 1 0 up
+99 player dryaqua_out mine 0 1 2 up
+99 player wetaqua_out mine 7 1 4 up
+101 player dry_in stopmine 0 1 0 up
+101 player dry_out stopmine 2 1 0 up
+101 player dryair_in stopmine 0 5 0 up
+101 player dryair_out stopmine 6 5 0 up
+101 player dryaqua_in stopmine 6 1 0 up
+101 player dryaqua_out stopmine 0 1 2 up
+101 player wet_in stopmine 0 1 4 up
+101 player wet_out stopmine 2 1 4 up
+101 player wetaqua_in stopmine 5 1 4 up
+101 player wetaqua_out stopmine 7 1 4 up
+101 player wetair_in stopmine 0 3 7 up
+101 player wetair_out stopmine 2 3 7 up
+101 player wetairaqua_in stopmine 5 3 7 up
+101 player wetairaqua_out stopmine 7 3 7 up
+101 assert execute if block ~0 ~1 ~0 minecraft:air
+101 assert execute if entity @a[name=dry_in,nbt={OnGround:1b}]
+101 assert execute unless block ~2 ~1 ~0 minecraft:air
+101 assert execute if entity @a[name=dry_out,nbt={OnGround:1b}]
+101 assert execute if block ~0 ~5 ~0 minecraft:air
+101 assert execute if entity @a[name=dryair_in,nbt={OnGround:0b}]
+101 assert execute unless block ~6 ~5 ~0 minecraft:air
+101 assert execute if entity @a[name=dryair_out,nbt={OnGround:0b}]
+101 assert execute if block ~6 ~1 ~0 minecraft:air
+101 assert execute if entity @a[name=dryaqua_in,nbt={OnGround:1b}]
+101 assert execute unless block ~0 ~1 ~2 minecraft:air
+101 assert execute if entity @a[name=dryaqua_out,nbt={OnGround:1b}]
+101 assert execute if block ~0 ~1 ~4 minecraft:air
+101 assert execute if entity @a[name=wet_in,nbt={OnGround:1b}]
+101 assert execute unless block ~2 ~1 ~4 minecraft:air
+101 assert execute if entity @a[name=wet_out,nbt={OnGround:1b}]
+101 assert execute if block ~5 ~1 ~4 minecraft:air
+101 assert execute if entity @a[name=wetaqua_in,nbt={OnGround:1b}]
+101 assert execute unless block ~7 ~1 ~4 minecraft:air
+101 assert execute if entity @a[name=wetaqua_out,nbt={OnGround:1b}]
+101 assert execute if block ~0 ~3 ~7 minecraft:air
+101 assert execute if entity @a[name=wetair_in,nbt={OnGround:0b}]
+101 assert execute unless block ~2 ~3 ~7 minecraft:air
+101 assert execute if entity @a[name=wetair_out,nbt={OnGround:0b}]
+101 assert execute if block ~5 ~3 ~7 minecraft:air
+101 assert execute if entity @a[name=wetairaqua_in,nbt={OnGround:0b}]
+101 assert execute unless block ~7 ~3 ~7 minecraft:air
+101 assert execute if entity @a[name=wetairaqua_out,nbt={OnGround:0b}]

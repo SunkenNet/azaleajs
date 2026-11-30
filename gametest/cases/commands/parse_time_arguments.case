@@ -1,0 +1,23 @@
+# Time arguments: the units, fractions, unknown units and the tick count below the limit.
+size 8
+ticks 1
+0 weather rain 0
+0 weather rain -1
+0 weather rain 1q
+0 weather rain 1.5s
+0 weather rain 0.1t
+0 weather clear 1d
+0 title @a times -1 0 0
+0 title @a times 1 2
+0 time set -1
+0 time set 1.5x
+0 schedule function gametest:hello 1x
+0 schedule function gametest:hello -1
+0 schedule function gametest:hello 0
+0 schedule function gametest:hello 0t
+0 schedule function gametest:hello 0.04t
+0 worldborder set 100 -1
+0 worldborder warning time -1
+0 tick step 0
+0 tick sprint 0
+0 swing @a mainhand stab 0

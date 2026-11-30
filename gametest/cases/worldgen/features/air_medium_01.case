@@ -1,0 +1,6 @@
+# Generated: end_island, end_podium_active, end_podium_inactive placed on nothing (one per 16 cell); every block they leave is compared.
+size 32
+ticks 1
+0 assert place feature minecraft:end_island ~8 ~12 ~8
+0 assert place feature minecraft:end_podium_active ~24 ~1 ~8
+0 assert place feature minecraft:end_podium_inactive ~8 ~1 ~24

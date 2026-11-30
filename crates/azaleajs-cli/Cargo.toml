@@ -1,0 +1,36 @@
+[package]
+name = "azaleajs-cli"
+description = "azaleajs: run bots (scenarios, crowds, mixes, scripts); MCP server; DrivenPlayer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "azaleajs"
+path = "src/main.rs"
+
+[features]
+default = []
+render = ["dep:azaleajs-render", "azaleajs-render/render"]
+
+[dependencies]
+azaleajs-engine = { path = "../azaleajs-engine" }
+azaleajs-js = { path = "../azaleajs-js" }
+azaleajs-handshake = { path = "../azaleajs-handshake" }
+anyhow.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+clap.workspace = true
+crossbeam-channel.workspace = true
+parking_lot.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+azaleajs-render = { path = "../azaleajs-render", optional = true }
+azaleajs-assets = { path = "../azaleajs-assets" }
+libc = "0.2"
+
+[dev-dependencies]
+base64.workspace = true
+
+[lints]
+workspace = true

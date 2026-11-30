@@ -1,0 +1,15 @@
+# An armor stand dropped on slime bounces back up most of the way while one on stone stays down; a pig landing on slime takes no fall damage, on stone it does.
+size 8
+ticks 100
+dump-every 5
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~ ~3 minecraft:slime_block
+0 setblock ~3 ~ ~6 minecraft:slime_block
+0 summon minecraft:armor_stand ~3.5 ~7 ~3.5
+0 summon minecraft:armor_stand ~5.5 ~7 ~3.5
+0 summon minecraft:pig ~3.5 ~7 ~6.5 {attributes:[{id:"minecraft:movement_speed",base:0.0d}]}
+0 summon minecraft:pig ~5.5 ~7 ~6.5 {attributes:[{id:"minecraft:movement_speed",base:0.0d}]}
+21 assert execute positioned ~3.5 ~5.5 ~3.5 if entity @e[type=armor_stand,distance=..1.5]
+21 assert execute positioned ~5.5 ~1 ~3.5 if entity @e[type=armor_stand,distance=..0.1]
+100 assert execute positioned ~3 ~ ~6 if entity @e[type=pig,dx=0,dy=7,dz=0,nbt={Health:10.0f}]
+100 assert execute positioned ~5 ~ ~6 if entity @e[type=pig,dx=0,dy=7,dz=0,nbt=!{Health:10.0f}]

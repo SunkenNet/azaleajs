@@ -1,0 +1,167 @@
+# Haste and conduit power take the higher amplifier (x1+0.2(a+1)), mining fatigue scales by 0.3^(a+1), block_break_speed multiplies: each at its breaking tick and one before
+size 8
+ticks 165
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~0 ~1 ~0 minecraft:dirt
+0 setblock ~2 ~1 ~0 minecraft:dirt
+0 setblock ~5 ~1 ~0 minecraft:dirt
+0 setblock ~7 ~1 ~0 minecraft:dirt
+0 setblock ~0 ~1 ~2 minecraft:dirt
+0 setblock ~2 ~1 ~2 minecraft:dirt
+0 setblock ~5 ~1 ~2 minecraft:dirt
+0 setblock ~7 ~1 ~2 minecraft:dirt
+0 setblock ~0 ~1 ~5 minecraft:dirt
+0 setblock ~2 ~1 ~5 minecraft:dirt
+0 setblock ~5 ~1 ~5 minecraft:stone
+0 setblock ~7 ~1 ~5 minecraft:stone
+0 setblock ~0 ~1 ~7 minecraft:stone
+0 setblock ~2 ~1 ~7 minecraft:stone
+0 setblock ~5 ~1 ~7 minecraft:stone
+0 setblock ~7 ~1 ~7 minecraft:stone
+0 setblock ~0 ~2 ~0 minecraft:stone
+0 setblock ~2 ~2 ~0 minecraft:stone
+0 setblock ~5 ~2 ~0 minecraft:stone
+0 setblock ~7 ~2 ~0 minecraft:stone
+0 player base_in join 3.5 1 3.5
+0 player base_out join 3.5 1 3.5
+0 player fat0_in join 3.5 1 3.5
+0 player fat0_out join 3.5 1 3.5
+0 player fat1_in join 3.5 1 3.5
+0 player fat1_out join 3.5 1 3.5
+0 player fat2_in join 3.5 1 3.5
+0 player fat2_out join 3.5 1 3.5
+0 player fat3_in join 3.5 1 3.5
+0 player fat3_out join 3.5 1 3.5
+0 player h0_in join 3.5 1 3.5
+0 player h0_out join 3.5 1 3.5
+0 player h1_in join 3.5 1 3.5
+0 player h1_out join 3.5 1 3.5
+0 player h0c1_in join 3.5 1 3.5
+0 player h0c1_out join 3.5 1 3.5
+0 player h1f0_in join 3.5 1 3.5
+0 player h1f0_out join 3.5 1 3.5
+0 player bbs2_in join 3.5 1 3.5
+0 player bbs2_out join 3.5 1 3.5
+1 gamemode survival @a
+1 give base_in minecraft:diamond_shovel
+1 give base_out minecraft:diamond_shovel
+1 give fat0_in minecraft:diamond_shovel
+1 effect give fat0_in minecraft:mining_fatigue 30 0 true
+1 give fat0_out minecraft:diamond_shovel
+1 effect give fat0_out minecraft:mining_fatigue 30 0 true
+1 give fat1_in minecraft:diamond_shovel
+1 effect give fat1_in minecraft:mining_fatigue 30 1 true
+1 give fat1_out minecraft:diamond_shovel
+1 effect give fat1_out minecraft:mining_fatigue 30 1 true
+1 give fat2_in minecraft:diamond_shovel
+1 effect give fat2_in minecraft:mining_fatigue 30 2 true
+1 give fat2_out minecraft:diamond_shovel
+1 effect give fat2_out minecraft:mining_fatigue 30 2 true
+1 give fat3_in minecraft:diamond_shovel
+1 effect give fat3_in minecraft:mining_fatigue 30 3 true
+1 give fat3_out minecraft:diamond_shovel
+1 effect give fat3_out minecraft:mining_fatigue 30 3 true
+1 give h0_in minecraft:iron_pickaxe
+1 effect give h0_in minecraft:haste 30 0 true
+1 give h0_out minecraft:iron_pickaxe
+1 effect give h0_out minecraft:haste 30 0 true
+1 give h1_in minecraft:iron_pickaxe
+1 effect give h1_in minecraft:haste 30 1 true
+1 give h1_out minecraft:iron_pickaxe
+1 effect give h1_out minecraft:haste 30 1 true
+1 give h0c1_in minecraft:iron_pickaxe
+1 effect give h0c1_in minecraft:haste 30 0 true
+1 effect give h0c1_in minecraft:conduit_power 30 1 true
+1 give h0c1_out minecraft:iron_pickaxe
+1 effect give h0c1_out minecraft:haste 30 0 true
+1 effect give h0c1_out minecraft:conduit_power 30 1 true
+1 give h1f0_in minecraft:iron_pickaxe
+1 effect give h1f0_in minecraft:haste 30 1 true
+1 effect give h1f0_in minecraft:mining_fatigue 30 0 true
+1 give h1f0_out minecraft:iron_pickaxe
+1 effect give h1f0_out minecraft:haste 30 1 true
+1 effect give h1f0_out minecraft:mining_fatigue 30 0 true
+1 give bbs2_in minecraft:iron_pickaxe
+1 attribute bbs2_in minecraft:block_break_speed base set 2
+1 give bbs2_out minecraft:iron_pickaxe
+1 attribute bbs2_out minecraft:block_break_speed base set 2
+2 player base_in move 3.5 1 3.5
+2 player base_out move 3.5 1 3.5
+2 player fat0_in move 3.5 1 3.5
+2 player fat0_out move 3.5 1 3.5
+2 player fat1_in move 3.5 1 3.5
+2 player fat1_out move 3.5 1 3.5
+2 player fat2_in move 3.5 1 3.5
+2 player fat2_out move 3.5 1 3.5
+2 player fat3_in move 3.5 1 3.5
+2 player fat3_out move 3.5 1 3.5
+2 player h0_in move 3.5 1 3.5
+2 player h0_out move 3.5 1 3.5
+2 player h1_in move 3.5 1 3.5
+2 player h1_out move 3.5 1 3.5
+2 player h0c1_in move 3.5 1 3.5
+2 player h0c1_out move 3.5 1 3.5
+2 player h1f0_in move 3.5 1 3.5
+2 player h1f0_out move 3.5 1 3.5
+2 player bbs2_in move 3.5 1 3.5
+2 player bbs2_out move 3.5 1 3.5
+3 player fat3_in mine 0 1 5 up
+4 player fat3_out mine 2 1 5 up
+117 player fat2_in mine 5 1 2 up
+118 player fat2_out mine 7 1 2 up
+151 player fat1_in mine 0 1 2 up
+152 player fat1_out mine 2 1 2 up
+153 player h1f0_in mine 0 2 0 up
+154 player h1f0_out mine 2 2 0 up
+161 player fat0_in mine 5 1 0 up
+161 player h0_in mine 5 1 5 up
+162 player fat0_out mine 7 1 0 up
+162 player h0_out mine 7 1 5 up
+162 player h1_in mine 0 1 7 up
+162 player h0c1_in mine 5 1 7 up
+163 player h1_out mine 2 1 7 up
+163 player h0c1_out mine 7 1 7 up
+163 player bbs2_in mine 5 2 0 up
+164 player base_in mine 0 1 0 up
+164 player bbs2_out mine 7 2 0 up
+165 player base_in stopmine 0 1 0 up
+165 player base_out mine 2 1 0 up
+165 player base_out stopmine 2 1 0 up
+165 player fat0_in stopmine 5 1 0 up
+165 player fat0_out stopmine 7 1 0 up
+165 player fat1_in stopmine 0 1 2 up
+165 player fat1_out stopmine 2 1 2 up
+165 player fat2_in stopmine 5 1 2 up
+165 player fat2_out stopmine 7 1 2 up
+165 player fat3_in stopmine 0 1 5 up
+165 player fat3_out stopmine 2 1 5 up
+165 player h0_in stopmine 5 1 5 up
+165 player h0_out stopmine 7 1 5 up
+165 player h1_in stopmine 0 1 7 up
+165 player h1_out stopmine 2 1 7 up
+165 player h0c1_in stopmine 5 1 7 up
+165 player h0c1_out stopmine 7 1 7 up
+165 player h1f0_in stopmine 0 2 0 up
+165 player h1f0_out stopmine 2 2 0 up
+165 player bbs2_in stopmine 5 2 0 up
+165 player bbs2_out stopmine 7 2 0 up
+165 assert execute if block ~0 ~1 ~0 minecraft:air
+165 assert execute unless block ~2 ~1 ~0 minecraft:air
+165 assert execute if block ~5 ~1 ~0 minecraft:air
+165 assert execute unless block ~7 ~1 ~0 minecraft:air
+165 assert execute if block ~0 ~1 ~2 minecraft:air
+165 assert execute unless block ~2 ~1 ~2 minecraft:air
+165 assert execute if block ~5 ~1 ~2 minecraft:air
+165 assert execute unless block ~7 ~1 ~2 minecraft:air
+165 assert execute if block ~0 ~1 ~5 minecraft:air
+165 assert execute unless block ~2 ~1 ~5 minecraft:air
+165 assert execute if block ~5 ~1 ~5 minecraft:air
+165 assert execute unless block ~7 ~1 ~5 minecraft:air
+165 assert execute if block ~0 ~1 ~7 minecraft:air
+165 assert execute unless block ~2 ~1 ~7 minecraft:air
+165 assert execute if block ~5 ~1 ~7 minecraft:air
+165 assert execute unless block ~7 ~1 ~7 minecraft:air
+165 assert execute if block ~0 ~2 ~0 minecraft:air
+165 assert execute unless block ~2 ~2 ~0 minecraft:air
+165 assert execute if block ~5 ~2 ~0 minecraft:air
+165 assert execute unless block ~7 ~2 ~0 minecraft:air

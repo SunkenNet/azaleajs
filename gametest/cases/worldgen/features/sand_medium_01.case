@@ -1,0 +1,5 @@
+# Generated: desert_well placed on sand (one per 16 cell); every block they leave is compared.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~1 ~31 minecraft:sand
+0 assert place feature minecraft:desert_well ~8 ~2 ~8

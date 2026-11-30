@@ -1,0 +1,12 @@
+# Water from one source flows into all four regions around a corner, and an item in it is carried over both borders.
+size 16
+ticks 100
+dump-every 5
+place corner
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~6 ~1 ~6 minecraft:water
+0 summon minecraft:item ~7.5 ~1.2 ~7.5 {Item:{id:"minecraft:diamond",count:1},PickupDelay:32767s,Tags:["float"]}
+60 assert execute if block ~10 ~1 ~6 minecraft:water[level=4]
+60 assert execute if block ~6 ~1 ~10 minecraft:water[level=4]
+60 assert execute if block ~9 ~1 ~9 minecraft:water[level=6]
+100 assert execute positioned ~8 ~ ~8 if entity @e[tag=float,dx=7,dy=8,dz=7]

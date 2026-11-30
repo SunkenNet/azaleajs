@@ -1,0 +1,13 @@
+# spawn_wardens: off, a summoning sculk shrieker at warning level 4 broken mid-shriek in a dark stone room summons no warden, while /summon still makes one; on, the same shriek summons a warden on the floor beside it.
+size 16
+ticks 8
+0 fill ~ ~ ~ ~15 ~8 ~15 minecraft:stone hollow
+0 gamerule spawn_wardens false
+0 setblock ~8 ~1 ~8 minecraft:sculk_shrieker[can_summon=true,shrieking=true]{warning_level:4}
+1 setblock ~8 ~1 ~8 minecraft:air destroy
+2 assert execute unless entity @e[type=minecraft:warden,dx=15,dy=15,dz=15]
+2 assert summon minecraft:warden ~1.5 ~1 ~1.5 {NoAI:1b,Tags:["gr_sw_cmd"]}
+3 gamerule spawn_wardens true
+3 setblock ~8 ~1 ~8 minecraft:sculk_shrieker[can_summon=true,shrieking=true]{warning_level:4}
+4 setblock ~8 ~1 ~8 minecraft:air destroy
+5 assert execute if entity @e[type=minecraft:warden,tag=!gr_sw_cmd,dx=15,dy=15,dz=15]

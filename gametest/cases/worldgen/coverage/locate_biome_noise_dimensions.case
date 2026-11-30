@@ -1,0 +1,11 @@
+# locate biome in the nether and the end, whose biome sources are noise and the end's rings: the nearest biome of a kind and of a tag, sampled in 3D from the source position, which is the slot's.
+size 8
+# The source position is the slot's corner (`place slot`): in its middle the end_highlands is right under it, 0 blocks away.
+place slot
+ticks 1
+0 assert execute in minecraft:the_nether run locate biome minecraft:soul_sand_valley
+0 assert execute in minecraft:the_nether run locate biome minecraft:basalt_deltas
+0 execute in minecraft:the_nether run locate biome #minecraft:is_nether
+0 execute in minecraft:the_end run locate biome minecraft:the_end
+0 assert execute in minecraft:the_end run locate biome minecraft:end_highlands
+0 execute in minecraft:the_end run locate biome minecraft:plains

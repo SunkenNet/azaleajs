@@ -1,0 +1,37 @@
+# Axolotls: one hunts a drowned, and when the player finishes it off the axolotl gives the player Regeneration and clears their Mining Fatigue; two fed tropical fish buckets breed and the bucket comes back as water; one scooped into a water bucket and poured out again is marked as from a bucket.
+size 16
+ticks 600
+dump-every 20
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:clay
+0 fill ~ ~1 ~ ~15 ~4 ~15 minecraft:water
+0 player gt join 8.5 1 8.5
+0 summon minecraft:axolotl ~4.5 ~1 ~4.5 {Tags:["hunt"],Variant:1}
+0 summon minecraft:drowned ~7.5 ~1 ~4.5 {Tags:["prey"],NoAI:1b,PersistenceRequired:1b}
+0 summon minecraft:axolotl ~10.5 ~1 ~10.5 {Tags:["love"]}
+0 summon minecraft:axolotl ~11.5 ~1 ~10.5 {Tags:["love"],Variant:2}
+0 summon minecraft:axolotl ~6.5 ~1 ~12.5 {Tags:["bucket"],Variant:3}
+1 gamemode survival gt
+1 effect give gt minecraft:mining_fatigue 1000 0
+1 effect give gt minecraft:water_breathing 1000 0 true
+1 give gt minecraft:tropical_fish_bucket 2
+1 give gt minecraft:bucket
+2 tp gt ~10.5 ~1 ~9.5
+3 player gt move 10.5 1 9.5
+3 tp @e[tag=love] ~10.5 ~1 ~10.5
+4 player gt interact @e[tag=love,limit=1,sort=nearest]
+5 player gt select 1
+6 player gt interact @e[tag=love,limit=1,sort=furthest]
+7 assert execute if items entity gt weapon.mainhand minecraft:water_bucket
+100 damage @e[tag=prey,limit=1] 100 minecraft:player_attack by gt
+300 assert execute if entity @e[type=axolotl,predicate=gametest:entities/baby]
+300 tp gt ~6.5 ~1 ~11.5
+301 player gt move 6.5 1 11.5
+302 player gt select 0
+302 tp @e[tag=bucket] ~6.5 ~1 ~12.5
+303 player gt interact @e[tag=bucket,limit=1]
+304 assert execute if items entity gt weapon.mainhand minecraft:axolotl_bucket
+305 player gt look 0 90
+305 player gt useitem
+306 assert execute if entity @e[type=axolotl,nbt={FromBucket:1b}]
+110 assert execute if data entity gt active_effects[{id:"minecraft:regeneration"}]

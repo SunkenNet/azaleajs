@@ -1,0 +1,28 @@
+# Which dropped stacks merge: two single diamonds do, a full stack and one more do not, different components do not, and items with infinite pickup delay or infinite life never merge.
+size 16
+ticks 90
+dump-every 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:item ~2.5 ~1 ~2.5 {Item:{id:"minecraft:diamond",count:1},Tags:["a"]}
+0 summon minecraft:item ~2.7 ~1 ~2.5 {Item:{id:"minecraft:diamond",count:1},Tags:["a"]}
+0 summon minecraft:item ~6.5 ~1 ~2.5 {Item:{id:"minecraft:dirt",count:64},Tags:["b"]}
+0 summon minecraft:item ~6.7 ~1 ~2.5 {Item:{id:"minecraft:dirt",count:1},Tags:["b"]}
+0 summon minecraft:item ~10.5 ~1 ~2.5 {Item:{id:"minecraft:stick",count:1,components:{"minecraft:custom_name":"Wand"}},Tags:["c"]}
+0 summon minecraft:item ~10.7 ~1 ~2.5 {Item:{id:"minecraft:stick",count:1},Tags:["c"]}
+0 summon minecraft:item ~2.5 ~1 ~8.5 {Item:{id:"minecraft:emerald",count:1},PickupDelay:32767s,Tags:["d"]}
+0 summon minecraft:item ~2.7 ~1 ~8.5 {Item:{id:"minecraft:emerald",count:1},Tags:["d"]}
+0 summon minecraft:item ~6.5 ~1 ~8.5 {Item:{id:"minecraft:gold_ingot",count:1},Age:-32768s,Tags:["e"]}
+0 summon minecraft:item ~6.7 ~1 ~8.5 {Item:{id:"minecraft:gold_ingot",count:1},Tags:["e"]}
+0 scoreboard objectives add item_merge dummy
+85 execute store result score a item_merge if entity @e[tag=a]
+85 assert execute if score a item_merge matches 1
+85 assert execute if entity @e[tag=a,nbt={Item:{count:2}}]
+85 execute store result score b item_merge if entity @e[tag=b]
+85 assert execute if score b item_merge matches 2
+85 execute store result score c item_merge if entity @e[tag=c]
+85 assert execute if score c item_merge matches 2
+85 execute store result score d item_merge if entity @e[tag=d]
+85 assert execute if score d item_merge matches 2
+85 execute store result score e item_merge if entity @e[tag=e]
+85 assert execute if score e item_merge matches 2
+90 scoreboard objectives remove item_merge

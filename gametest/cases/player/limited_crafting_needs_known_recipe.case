@@ -1,0 +1,39 @@
+# limited_crafting: the 2x2 grid gives no result for an unknown recipe until the recipe is known; with the rule off, taking a result unlocks it.
+size 8
+ticks 16
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 gamerule limited_crafting true
+0 scoreboard objectives add plc_craft minecraft.crafted:minecraft.oak_planks
+1 give gt minecraft:oak_log 2
+2 assert execute if data entity gt {recipeBook:{recipes:["minecraft:oak_planks"]}}
+2 assert recipe take gt minecraft:oak_planks
+3 assert execute unless data entity gt {recipeBook:{recipes:["minecraft:oak_planks"]}}
+3 player gt click 36 0 pickup
+3 player gt click 1 1 pickup
+3 player gt click 0 0 quick_move
+4 assert execute unless items entity gt container.* minecraft:oak_planks
+4 assert execute if items entity gt player.crafting.0 minecraft:oak_log
+4 assert execute if items entity gt player.cursor minecraft:oak_log
+4 assert recipe give gt minecraft:oak_planks
+5 player gt click 1 1 pickup
+5 player gt click 0 0 quick_move
+6 assert execute if items entity gt container.* minecraft:oak_planks
+6 assert execute if score gt plc_craft matches 8
+6 assert execute unless items entity gt container.* minecraft:oak_log
+6 assert execute unless items entity gt player.crafting.* minecraft:oak_log
+6 data get entity gt Inventory
+7 assert recipe take gt minecraft:oak_planks
+7 gamerule limited_crafting false
+7 give gt minecraft:oak_log 1
+8 player gt click 36 0 pickup
+8 player gt click 1 0 pickup
+8 player gt click 0 0 pickup
+9 assert execute if data entity gt {recipeBook:{recipes:["minecraft:oak_planks"]}}
+9 assert execute if items entity gt player.cursor minecraft:oak_planks
+9 assert execute if score gt plc_craft matches 12
+9 player gt close
+10 assert execute unless items entity gt player.cursor *
+10 data get entity gt Inventory
+16 scoreboard objectives remove plc_craft

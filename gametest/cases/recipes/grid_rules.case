@@ -1,0 +1,105 @@
+# Crafting grid rules through crafters: shaped recipes craft mirrored and anywhere in the grid, tag slots take any member, shapeless ones take any order; a stray item, a missing one, a doubled set, a broken shape or a wrong member crafts nothing and keeps the grid.
+size 8
+ticks 9
+# stairs mirrored
+0 setblock ~0 ~0 ~0 minecraft:barrel
+0 setblock ~0 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:2b,id:"minecraft:oak_planks",count:1},{Slot:4b,id:"minecraft:oak_planks",count:1},{Slot:5b,id:"minecraft:oak_planks",count:1},{Slot:6b,id:"minecraft:oak_planks",count:1},{Slot:7b,id:"minecraft:oak_planks",count:1},{Slot:8b,id:"minecraft:oak_planks",count:1}]}
+# 2x2 table in the bottom right
+0 setblock ~2 ~0 ~0 minecraft:barrel
+0 setblock ~2 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:4b,id:"minecraft:oak_planks",count:1},{Slot:5b,id:"minecraft:oak_planks",count:1},{Slot:7b,id:"minecraft:oak_planks",count:1},{Slot:8b,id:"minecraft:oak_planks",count:1}]}
+# sticks in the right column
+0 setblock ~4 ~0 ~0 minecraft:barrel
+0 setblock ~4 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:5b,id:"minecraft:oak_planks",count:1},{Slot:8b,id:"minecraft:oak_planks",count:1}]}
+# bow mirrored
+0 setblock ~6 ~0 ~0 minecraft:barrel
+0 setblock ~6 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:string",count:1},{Slot:3b,id:"minecraft:string",count:1},{Slot:6b,id:"minecraft:string",count:1},{Slot:1b,id:"minecraft:stick",count:1},{Slot:5b,id:"minecraft:stick",count:1},{Slot:7b,id:"minecraft:stick",count:1}]}
+# chest of eight kinds of planks
+0 setblock ~0 ~0 ~2 minecraft:barrel
+0 setblock ~0 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:oak_planks",count:1},{Slot:1b,id:"minecraft:spruce_planks",count:1},{Slot:2b,id:"minecraft:birch_planks",count:1},{Slot:3b,id:"minecraft:jungle_planks",count:1},{Slot:5b,id:"minecraft:acacia_planks",count:1},{Slot:6b,id:"minecraft:dark_oak_planks",count:1},{Slot:7b,id:"minecraft:mangrove_planks",count:1},{Slot:8b,id:"minecraft:cherry_planks",count:1}]}
+# mirrored stairs with a stick in the gap
+0 setblock ~2 ~0 ~2 minecraft:barrel
+0 setblock ~2 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:stick",count:1},{Slot:2b,id:"minecraft:oak_planks",count:1},{Slot:4b,id:"minecraft:oak_planks",count:1},{Slot:5b,id:"minecraft:oak_planks",count:1},{Slot:6b,id:"minecraft:oak_planks",count:1},{Slot:7b,id:"minecraft:oak_planks",count:1},{Slot:8b,id:"minecraft:oak_planks",count:1}]}
+# chest ring missing a corner
+0 setblock ~4 ~0 ~2 minecraft:barrel
+0 setblock ~4 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:oak_planks",count:1},{Slot:1b,id:"minecraft:oak_planks",count:1},{Slot:2b,id:"minecraft:oak_planks",count:1},{Slot:3b,id:"minecraft:oak_planks",count:1},{Slot:5b,id:"minecraft:oak_planks",count:1},{Slot:6b,id:"minecraft:oak_planks",count:1},{Slot:7b,id:"minecraft:oak_planks",count:1}]}
+# fire charge scattered
+0 setblock ~6 ~0 ~2 minecraft:barrel
+0 setblock ~6 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:blaze_powder",count:1},{Slot:4b,id:"minecraft:charcoal",count:1},{Slot:8b,id:"minecraft:gunpowder",count:1}]}
+# fire charge with an extra stick
+0 setblock ~0 ~0 ~4 minecraft:barrel
+0 setblock ~0 ~1 ~4 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:blaze_powder",count:1},{Slot:2b,id:"minecraft:stick",count:1},{Slot:4b,id:"minecraft:charcoal",count:1},{Slot:8b,id:"minecraft:gunpowder",count:1}]}
+# fire charge ingredients twice
+0 setblock ~2 ~0 ~4 minecraft:barrel
+0 setblock ~2 ~1 ~4 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:blaze_powder",count:1},{Slot:1b,id:"minecraft:blaze_powder",count:1},{Slot:4b,id:"minecraft:charcoal",count:1},{Slot:5b,id:"minecraft:charcoal",count:1},{Slot:7b,id:"minecraft:gunpowder",count:1},{Slot:8b,id:"minecraft:gunpowder",count:1}]}
+# suspicious stew with two flowers
+0 setblock ~4 ~0 ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:bowl",count:1},{Slot:1b,id:"minecraft:brown_mushroom",count:1},{Slot:2b,id:"minecraft:red_mushroom",count:1},{Slot:3b,id:"minecraft:poppy",count:1},{Slot:4b,id:"minecraft:dandelion",count:1}]}
+# mushroom stew, one tag met twice by one item
+0 setblock ~6 ~0 ~4 minecraft:barrel
+0 setblock ~6 ~1 ~4 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:brown_mushroom",count:1},{Slot:4b,id:"minecraft:brown_mushroom",count:1},{Slot:8b,id:"minecraft:bowl",count:1}]}
+# slab row at the bottom
+0 setblock ~0 ~0 ~6 minecraft:barrel
+0 setblock ~0 ~1 ~6 minecraft:crafter[orientation=down_north]{Items:[{Slot:6b,id:"minecraft:oak_planks",count:1},{Slot:7b,id:"minecraft:oak_planks",count:1},{Slot:8b,id:"minecraft:oak_planks",count:1}]}
+# two planks on a diagonal
+0 setblock ~2 ~0 ~6 minecraft:barrel
+0 setblock ~2 ~1 ~6 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:oak_planks",count:1},{Slot:4b,id:"minecraft:oak_planks",count:1}]}
+# table from stacks of two
+0 setblock ~4 ~0 ~6 minecraft:barrel
+0 setblock ~4 ~1 ~6 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:oak_planks",count:2},{Slot:1b,id:"minecraft:oak_planks",count:2},{Slot:3b,id:"minecraft:oak_planks",count:2},{Slot:4b,id:"minecraft:oak_planks",count:2}]}
+# oak slab row with one spruce plank
+0 setblock ~6 ~0 ~6 minecraft:barrel
+0 setblock ~6 ~1 ~6 minecraft:crafter[orientation=down_north]{Items:[{Slot:3b,id:"minecraft:oak_planks",count:1},{Slot:4b,id:"minecraft:oak_planks",count:1},{Slot:5b,id:"minecraft:spruce_planks",count:1}]}
+1 fill ~0 ~2 ~0 ~7 ~2 ~7 minecraft:redstone_block
+5 assert execute if block ~0 ~1 ~0 minecraft:crafter[crafting=true]
+7 assert execute if items block ~0 ~0 ~0 container.0 minecraft:oak_stairs[count=4]
+7 assert execute unless data block ~0 ~1 ~0 Items[0]
+7 assert execute if items block ~2 ~0 ~0 container.0 minecraft:crafting_table[count=1]
+7 assert execute unless data block ~2 ~1 ~0 Items[0]
+7 assert execute if items block ~4 ~0 ~0 container.0 minecraft:stick[count=4]
+7 assert execute unless data block ~4 ~1 ~0 Items[0]
+7 assert execute if items block ~6 ~0 ~0 container.0 minecraft:bow[count=1]
+7 assert execute unless data block ~6 ~1 ~0 Items[0]
+7 assert execute if items block ~0 ~0 ~2 container.0 minecraft:chest[count=1]
+7 assert execute unless data block ~0 ~1 ~2 Items[0]
+7 assert execute unless items block ~2 ~0 ~2 container.* *
+7 assert execute if data block ~2 ~1 ~2 Items[{Slot:0b,count:1}]
+7 assert execute if data block ~2 ~1 ~2 Items[{Slot:2b,count:1}]
+7 assert execute if data block ~2 ~1 ~2 Items[{Slot:8b,count:1}]
+7 assert execute if block ~2 ~1 ~2 minecraft:crafter[triggered=true,crafting=false]
+7 assert execute unless items block ~4 ~0 ~2 container.* *
+7 assert execute if data block ~4 ~1 ~2 Items[{Slot:0b,count:1}]
+7 assert execute if data block ~4 ~1 ~2 Items[{Slot:7b,count:1}]
+7 assert execute if block ~4 ~1 ~2 minecraft:crafter[triggered=true,crafting=false]
+7 assert execute if items block ~6 ~0 ~2 container.0 minecraft:fire_charge[count=3]
+7 assert execute unless data block ~6 ~1 ~2 Items[0]
+7 assert execute unless items block ~0 ~0 ~4 container.* *
+7 assert execute if data block ~0 ~1 ~4 Items[{Slot:0b,count:1}]
+7 assert execute if data block ~0 ~1 ~4 Items[{Slot:2b,count:1}]
+7 assert execute if data block ~0 ~1 ~4 Items[{Slot:4b,count:1}]
+7 assert execute if data block ~0 ~1 ~4 Items[{Slot:8b,count:1}]
+7 assert execute if block ~0 ~1 ~4 minecraft:crafter[triggered=true,crafting=false]
+7 assert execute unless items block ~2 ~0 ~4 container.* *
+7 assert execute if data block ~2 ~1 ~4 Items[{Slot:0b,count:1}]
+7 assert execute if data block ~2 ~1 ~4 Items[{Slot:1b,count:1}]
+7 assert execute if data block ~2 ~1 ~4 Items[{Slot:8b,count:1}]
+7 assert execute if block ~2 ~1 ~4 minecraft:crafter[triggered=true,crafting=false]
+7 assert execute unless items block ~4 ~0 ~4 container.* *
+7 assert execute if data block ~4 ~1 ~4 Items[{Slot:0b,count:1}]
+7 assert execute if data block ~4 ~1 ~4 Items[{Slot:4b,count:1}]
+7 assert execute if block ~4 ~1 ~4 minecraft:crafter[triggered=true,crafting=false]
+7 assert execute if items block ~6 ~0 ~4 container.0 minecraft:mushroom_stew[count=1]
+7 assert execute unless data block ~6 ~1 ~4 Items[0]
+7 assert execute if items block ~0 ~0 ~6 container.0 minecraft:oak_slab[count=6]
+7 assert execute unless data block ~0 ~1 ~6 Items[0]
+7 assert execute unless items block ~2 ~0 ~6 container.* *
+7 assert execute if data block ~2 ~1 ~6 Items[{Slot:0b,count:1}]
+7 assert execute if data block ~2 ~1 ~6 Items[{Slot:4b,count:1}]
+7 assert execute if block ~2 ~1 ~6 minecraft:crafter[triggered=true,crafting=false]
+7 assert execute if items block ~4 ~0 ~6 container.0 minecraft:crafting_table[count=1]
+7 assert execute if data block ~4 ~1 ~6 Items[{Slot:0b,count:1}]
+7 assert execute if data block ~4 ~1 ~6 Items[{Slot:4b,count:1}]
+7 assert execute unless items block ~6 ~0 ~6 container.* *
+7 assert execute if data block ~6 ~1 ~6 Items[{Slot:3b,count:1}]
+7 assert execute if data block ~6 ~1 ~6 Items[{Slot:4b,count:1}]
+7 assert execute if data block ~6 ~1 ~6 Items[{Slot:5b,count:1}]
+7 assert execute if block ~6 ~1 ~6 minecraft:crafter[triggered=true,crafting=false]

@@ -1,0 +1,9 @@
+# Generated: sculk_patch_ancient_city, sculk_patch_deep_dark, sulfur_spike_cluster placed on a stone cave six high, dirt on its roof (one per 16 cell); every block they leave is compared.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~2 ~31 minecraft:stone
+0 fill ~ ~10 ~ ~31 ~11 ~31 minecraft:stone
+0 fill ~ ~12 ~ ~31 ~12 ~31 minecraft:dirt
+0 assert place feature minecraft:sculk_patch_ancient_city ~8 ~3 ~8
+0 assert place feature minecraft:sculk_patch_deep_dark ~24 ~3 ~8
+0 assert place feature minecraft:sulfur_spike_cluster ~8 ~3 ~24

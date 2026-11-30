@@ -1,0 +1,31 @@
+# Each bite of cake drops the comparator by 2, from 14 for a whole cake to 2 for the last slice, and to 0 when the last slice is eaten.
+size 8
+ticks 30
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:comparator[facing=west]
+0 setblock ~4 ~1 ~2 minecraft:redstone_wire
+0 player gt join 2.5 1 4.5 180 40
+1 setblock ~2 ~1 ~2 minecraft:cake
+3 assert execute if data block ~3 ~1 ~2 {OutputSignal:14}
+4 player gt use 2 1 2 up
+4 assert execute if block ~2 ~1 ~2 minecraft:cake[bites=1]
+6 assert execute if data block ~3 ~1 ~2 {OutputSignal:12}
+7 player gt use 2 1 2 up
+7 assert execute if block ~2 ~1 ~2 minecraft:cake[bites=2]
+9 assert execute if data block ~3 ~1 ~2 {OutputSignal:10}
+10 player gt use 2 1 2 up
+10 assert execute if block ~2 ~1 ~2 minecraft:cake[bites=3]
+12 assert execute if data block ~3 ~1 ~2 {OutputSignal:8}
+13 player gt use 2 1 2 up
+13 assert execute if block ~2 ~1 ~2 minecraft:cake[bites=4]
+15 assert execute if data block ~3 ~1 ~2 {OutputSignal:6}
+16 player gt use 2 1 2 up
+16 assert execute if block ~2 ~1 ~2 minecraft:cake[bites=5]
+18 assert execute if data block ~3 ~1 ~2 {OutputSignal:4}
+19 player gt use 2 1 2 up
+19 assert execute if block ~2 ~1 ~2 minecraft:cake[bites=6]
+21 assert execute if data block ~3 ~1 ~2 {OutputSignal:2}
+22 player gt use 2 1 2 up
+22 assert execute if block ~2 ~1 ~2 minecraft:air
+24 assert execute if data block ~3 ~1 ~2 {OutputSignal:0}
+24 assert execute if block ~4 ~1 ~2 minecraft:redstone_wire[power=0]

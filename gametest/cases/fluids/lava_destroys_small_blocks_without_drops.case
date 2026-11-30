@@ -1,0 +1,16 @@
+# Flowing lava destroys a torch and redstone in its path without leaving items, and stops at a rail, which it can neither log nor burn.
+size 16
+ticks 100
+dump-every 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~1 ~7 ~15 ~1 ~7 minecraft:stone
+0 fill ~ ~1 ~9 ~15 ~1 ~9 minecraft:stone
+0 setblock ~2 ~1 ~8 minecraft:torch
+0 setblock ~3 ~1 ~8 minecraft:redstone_wire
+0 setblock ~4 ~1 ~8 minecraft:rail
+1 setblock ~1 ~1 ~8 minecraft:lava
+95 assert execute if block ~2 ~1 ~8 minecraft:lava
+95 assert execute if block ~3 ~1 ~8 minecraft:lava
+95 assert execute if block ~4 ~1 ~8 minecraft:rail[waterlogged=false]
+95 assert execute if block ~5 ~1 ~8 minecraft:air
+95 assert execute unless entity @e[type=item]

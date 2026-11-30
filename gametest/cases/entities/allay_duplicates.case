@@ -1,0 +1,19 @@
+# An allay dancing to a jukebox duplicates when handed an amethyst shard, and both go on a 6000 tick cooldown.
+size 8
+ticks 60
+dump-every 5
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:jukebox
+0 player gt join 3.5 1 3.5
+0 summon minecraft:allay ~4.5 ~1 ~3.5 {}
+1 give gt minecraft:music_disc_cat
+1 give gt minecraft:amethyst_shard 2
+2 player gt use 1 1 1 up
+30 assert execute if entity @e[type=allay]
+30 player gt select 1
+31 player gt interact @e[type=allay,limit=1]
+32 execute store result score n allay_dup if entity @e[type=allay]
+0 scoreboard objectives add allay_dup dummy
+32 assert execute if score n allay_dup matches 2
+32 assert execute unless entity @e[type=allay,nbt={DuplicationCooldown:0L}]
+60 scoreboard objectives remove allay_dup

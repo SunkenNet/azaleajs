@@ -1,0 +1,24 @@
+# Items die at age 6000 unless their age is -32768; cactus and lava destroy an item, fire wears down its 5 health, and netherite shrugs off the lava.
+size 16
+ticks 60
+dump-every 5
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~4 ~1 ~10 minecraft:sand
+0 setblock ~4 ~2 ~10 minecraft:cactus
+0 setblock ~8 ~1 ~10 minecraft:lava
+0 setblock ~12 ~1 ~10 minecraft:lava
+0 setblock ~8 ~1 ~5 minecraft:netherrack
+0 setblock ~8 ~2 ~5 minecraft:fire
+0 summon minecraft:item ~2.5 ~1 ~2.5 {Item:{id:"minecraft:diamond",count:1},Age:5990s,Tags:["old"]}
+0 summon minecraft:item ~4.5 ~1 ~2.5 {Item:{id:"minecraft:diamond",count:1},Age:-32768s,Tags:["forever"]}
+0 summon minecraft:item ~4.5 ~3.2 ~10.5 {Item:{id:"minecraft:stick",count:1},Tags:["cactus"]}
+0 summon minecraft:item ~8.5 ~1.5 ~10.5 {Item:{id:"minecraft:iron_ingot",count:1},Tags:["lava"]}
+0 summon minecraft:item ~12.5 ~1.5 ~10.5 {Item:{id:"minecraft:netherite_ingot",count:1},Tags:["netherite"]}
+0 summon minecraft:item ~8.5 ~2 ~5.5 {Item:{id:"minecraft:oak_planks",count:1},Tags:["fire"]}
+5 assert execute if entity @e[tag=old]
+20 assert execute unless entity @e[tag=old]
+20 assert execute if entity @e[tag=forever]
+20 assert execute unless entity @e[tag=cactus]
+20 assert execute unless entity @e[tag=lava]
+50 assert execute if entity @e[tag=netherite]
+50 assert execute unless entity @e[tag=fire]

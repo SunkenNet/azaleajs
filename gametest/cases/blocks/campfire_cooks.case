@@ -1,0 +1,6 @@
+# A campfire cooks an item: 30 ticks of particles and the drop at the end.
+size 8
+ticks 60
+dump-every 10
+0 setblock ~2 ~1 ~2 minecraft:stone
+0 setblock ~2 ~2 ~2 minecraft:campfire{Items:[{Slot:0b,id:"minecraft:beef",count:1}],CookingTimes:[0,0,0,0],CookingTotalTimes:[40,0,0,0]}

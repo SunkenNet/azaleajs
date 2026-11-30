@@ -1,0 +1,21 @@
+# Recipe book over a grid holding another item: in survival, with no room to take that item back, nothing happens; in creative the item is dropped and the recipe placed.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 give gt minecraft:dirt 2240
+1 item replace entity gt inventory.26 with minecraft:oak_planks 64
+1 item replace entity gt player.crafting.0 with minecraft:cobblestone
+1 recipe give gt minecraft:stick
+2 player gt recipe minecraft:stick
+2 assert execute if items entity gt player.crafting.0 minecraft:cobblestone[count=1]
+2 assert execute unless items entity gt player.crafting.2 *
+2 assert execute if items entity gt inventory.26 minecraft:oak_planks[count=64]
+3 gamemode creative gt
+4 player gt recipe minecraft:stick
+4 assert execute if items entity gt player.crafting.0 minecraft:oak_planks[count=1]
+4 assert execute if items entity gt player.crafting.2 minecraft:oak_planks[count=1]
+4 assert execute if items entity gt inventory.26 minecraft:oak_planks[count=62]
+4 assert execute if entity @e[type=item,distance=..16,nbt={Item:{id:"minecraft:cobblestone",count:1}}]
+5 data get entity gt Inventory

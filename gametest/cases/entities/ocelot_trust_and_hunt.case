@@ -1,0 +1,25 @@
+# An untrusting ocelot shies from players, so with none around it hunts a chicken; later held fish tempts it, and only while tempted can it be fed into trusting.
+size 16
+ticks 290
+dump-every 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:ocelot ~10 ~1 ~8 {}
+0 summon minecraft:chicken ~3 ~1 ~3 {NoAI:1b}
+110 assert execute unless entity @e[type=chicken]
+111 player gt join 8 1 8
+112 gamemode survival gt
+112 give gt minecraft:cod 20
+150 player gt interact @e[type=ocelot,limit=1]
+160 player gt interact @e[type=ocelot,limit=1]
+170 player gt interact @e[type=ocelot,limit=1]
+180 player gt interact @e[type=ocelot,limit=1]
+190 player gt interact @e[type=ocelot,limit=1]
+200 player gt interact @e[type=ocelot,limit=1]
+210 player gt interact @e[type=ocelot,limit=1]
+220 player gt interact @e[type=ocelot,limit=1]
+230 player gt interact @e[type=ocelot,limit=1]
+240 player gt interact @e[type=ocelot,limit=1]
+250 player gt interact @e[type=ocelot,limit=1]
+260 player gt interact @e[type=ocelot,limit=1]
+270 player gt interact @e[type=ocelot,limit=1]
+285 assert execute if entity @e[type=ocelot,nbt={Trusting:1b}]

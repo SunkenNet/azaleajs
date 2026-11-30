@@ -1,0 +1,37 @@
+# Impaling V adds 12.5 to a trident hit only on #aquatic mobs (a turtle on dry land: 9 + 12.5), never to a pig standing in water; Breach takes 0.15 per level off the armor fraction of a hit from its holder (armor 20 against 10: 0.6 of it stops 6, Breach II 3, Breach IV and the out-of-range V none).
+size 8
+ticks 52
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~4 ~1 ~2 ~6 ~1 ~4 minecraft:stone
+0 setblock ~5 ~1 ~3 minecraft:water
+0 scoreboard objectives add eb_h dummy
+0 summon minecraft:turtle ~2.5 ~1 ~6 {NoAI:1b,Tags:["ib_t"]}
+0 summon minecraft:pig ~5.5 ~1 ~3.5 {NoAI:1b,Tags:["ib_p"]}
+0 summon minecraft:iron_golem ~0.8 ~1 ~0.8 {NoAI:1b,Tags:["ib_g0"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:iron_golem ~0.8 ~1 ~7.2 {NoAI:1b,Tags:["ib_g2"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:iron_golem ~7.2 ~1 ~7.2 {NoAI:1b,Tags:["ib_g4"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 summon minecraft:iron_golem ~7.2 ~1 ~0.8 {NoAI:1b,Tags:["ib_g5"],attributes:[{id:"minecraft:armor",base:20.0d}]}
+0 player ib join 3.5 1 3.5
+1 gamemode survival ib
+1 item replace entity ib weapon.mainhand with minecraft:mace
+1 damage @e[tag=ib_g0,limit=1] 10 minecraft:player_attack by ib
+1 item replace entity ib weapon.mainhand with minecraft:mace[minecraft:enchantments={breach:2}]
+1 damage @e[tag=ib_g2,limit=1] 10 minecraft:player_attack by ib
+1 item replace entity ib weapon.mainhand with minecraft:mace[minecraft:enchantments={breach:4}]
+1 damage @e[tag=ib_g4,limit=1] 10 minecraft:mob_attack by ib
+1 item replace entity ib weapon.mainhand with minecraft:mace[minecraft:enchantments={breach:5}]
+1 damage @e[tag=ib_g5,limit=1] 10 minecraft:player_attack by ib
+1 execute store result score #g eb_h run data get entity @e[tag=ib_g0,limit=1] Health 100
+1 assert execute if score #g eb_h matches 9599..9601
+1 execute store result score #g eb_h run data get entity @e[tag=ib_g2,limit=1] Health 100
+1 assert execute if score #g eb_h matches 9299..9301
+1 execute store result score #g eb_h run data get entity @e[tag=ib_g4,limit=1] Health 100
+1 assert execute if score #g eb_h matches 8999..9001
+1 execute store result score #g eb_h run data get entity @e[tag=ib_g5,limit=1] Health 100
+1 assert execute if score #g eb_h matches 8999..9001
+2 item replace entity ib weapon.mainhand with minecraft:trident[minecraft:enchantments={impaling:5}]
+26 player ib attack @e[tag=ib_t,limit=1]
+27 assert execute if entity @e[tag=ib_t,nbt={Health:8.5f}]
+50 player ib attack @e[tag=ib_p,limit=1]
+51 assert execute if entity @e[tag=ib_p,nbt={Health:1.0f}]
+52 scoreboard objectives remove eb_h

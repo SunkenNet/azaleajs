@@ -1,0 +1,5 @@
+# Generated: place template of ancient_city/walls/intact_corner_wall_1, bastion/blocks/air, each turned and mirrored in its own way with its own seed, every third at integrity 0.75; blocks, block entities and entities.
+size 32
+ticks 1
+0 assert place template minecraft:ancient_city/walls/intact_corner_wall_1 ~ ~ ~20 none left_right 1 281
+0 assert place template minecraft:bastion/blocks/air ~22 ~ ~ clockwise_90 left_right 0.75 288

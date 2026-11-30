@@ -1,0 +1,30 @@
+# A player mounts an untamed horse that bucks or accepts them as it runs about; stabs a zombie with a spear; holds cod so a wild cat follows; turns in place by a relative teleport; a shulker shoots at them; and a sheep walks over amethyst.
+size 32
+ticks 500
+0 gamerule random_tick_speed 0
+0 time set 1000
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:grass_block
+0 fill ~20 ~ ~20 ~31 ~ ~31 minecraft:amethyst_block
+0 player gt join 8.5 1 8.5
+0 player rider join 4.5 1 24.5
+0 summon minecraft:horse ~5.5 ~1 ~24.5 {Tags:["h"],Temper:0}
+0 summon minecraft:zombie ~10.5 ~1 ~8.5 {NoAI:1b,PersistenceRequired:1b,Tags:["z"]}
+0 summon minecraft:cat ~14.5 ~1 ~8.5 {Tags:["cat"]}
+0 summon minecraft:shulker ~8 ~1 ~16 {Tags:["sh"]}
+0 summon minecraft:sheep ~25.5 ~1 ~25.5 {Tags:["amethyst"]}
+1 gamemode survival gt
+1 gamemode survival rider
+1 effect give gt minecraft:resistance 10000 4 true
+1 effect give rider minecraft:resistance 10000 4 true
+1 item replace entity gt weapon.mainhand with minecraft:iron_spear
+2 player gt look -90 0
+3 player gt stab
+20 player gt stab
+30 player gt attack @e[tag=z,limit=1]
+40 item replace entity gt weapon.mainhand with minecraft:cod
+41 execute as gt at @s run tp @s ~ ~ ~ ~45 ~
+42 execute as gt at @s run tp @s ~ ~ ~ ~-90 ~10
+5 player rider interact @e[tag=h,limit=1]
+6 assert execute if entity @e[tag=h,predicate=gametest:entities/has_passenger]
+480 gamerule mob_drops false
+480 kill @e[type=!player]

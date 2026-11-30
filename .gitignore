@@ -1,0 +1,31 @@
+# Rust
+/target/
+/crates/azaleajs-shaders/target/
+
+# Runs, reports, logs
+/run/
+.azaleajs/
+*.log
+
+# Node (type checks)
+node_modules/
+
+# Gradle builds (gametest/, handshake/)
+.gradle/
+build/
+gametest/**/run/
+handshake/**/run/
+
+# Python
+__pycache__/
+*.pyc
+
+# Editors and OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Local secrets
+.env
+.env.*

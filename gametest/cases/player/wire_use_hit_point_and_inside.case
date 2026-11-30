@@ -1,0 +1,14 @@
+# The hit point of a use on a block: within 1.0000001 of the block's centre on every axis it is taken (a face's edge, 1.5 from the corner), past it (1.6) the use is refused; `inside` is carried to the placement context.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player u join 1.5 1 1.5
+1 item replace entity u hotbar.0 with minecraft:oak_planks 16
+2 player u use 3 0 3 up hit=1.6,1,0.5
+3 assert execute if block ~3 ~1 ~3 minecraft:air
+3 player u use 3 0 3 up hit=1.5,1,0.5
+4 assert execute if block ~3 ~1 ~3 minecraft:oak_planks
+4 player u use 5 0 3 up hit=0.5,-0.6,0.5
+5 assert execute if block ~5 ~1 ~3 minecraft:air
+5 player u use 4 0 4 up hit=0.5,1,0.5 inside
+6 dump

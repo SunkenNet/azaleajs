@@ -1,0 +1,32 @@
+# Player hits hurt only while pvp is on and no shared team forbids friendly fire; a refused hit costs no hunger, an accepted one 0.1 exhaustion.
+size 8
+ticks 70
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 gamerule natural_health_regeneration false
+0 scoreboard objectives add cmb_pvp dummy
+0 player pa join 2.5 1 2.5 -90 0
+0 player pb join 4.5 1 2.5 90 0
+1 gamemode survival @a[distance=..16]
+5 gamerule pvp false
+8 player pa attack pb
+9 assert execute if data entity pb {Health:20.0f}
+9 assert execute if data entity pa {foodExhaustionLevel:0.0f}
+10 gamerule pvp true
+20 player pa attack pb
+21 assert execute if data entity pb {Health:19.0f}
+21 team add cmb_pvp
+21 team join cmb_pvp pa
+21 team join cmb_pvp pb
+33 player pa attack pb
+34 assert execute if data entity pb {Health:18.0f}
+34 team modify cmb_pvp friendlyFire false
+46 player pa attack pb
+47 assert execute if data entity pb {Health:18.0f}
+47 team modify cmb_pvp friendlyFire true
+47 team leave pb
+59 player pa attack pb
+60 assert execute if data entity pb {Health:17.0f}
+60 execute store result score #ex cmb_pvp run data get entity pa foodExhaustionLevel 1000
+60 assert execute if score #ex cmb_pvp matches 299..301
+70 team remove cmb_pvp
+70 scoreboard objectives remove cmb_pvp

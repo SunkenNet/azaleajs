@@ -1,0 +1,18 @@
+# Hoppers fill a brewing stand by face: from above the ingredient slot, from the side blaze powder into fuel and a potion into a bottle slot; a hopper below takes the potion but never the ingredient.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~2 ~3 minecraft:brewing_stand
+0 setblock ~3 ~3 ~3 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:nether_wart",count:1}]}
+0 setblock ~2 ~2 ~3 minecraft:hopper[facing=east]{Items:[{Slot:0b,id:"minecraft:blaze_powder",count:1}]}
+0 setblock ~4 ~2 ~3 minecraft:hopper[facing=west]{Items:[{Slot:0b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:water"}}}]}
+0 setblock ~3 ~1 ~3 minecraft:hopper[facing=south]
+0 setblock ~3 ~1 ~4 minecraft:barrel
+1 assert execute if data block ~3 ~2 ~3 Items[{Slot:3b,id:"minecraft:nether_wart"}]
+1 assert execute if data block ~3 ~2 ~3 Items[{Slot:4b,id:"minecraft:blaze_powder"}]
+1 assert execute unless data block ~3 ~2 ~3 Items[{id:"minecraft:potion"}]
+1 assert execute if data block ~3 ~1 ~3 Items[{id:"minecraft:potion"}]
+1 dump
+3 assert execute if data block ~3 ~2 ~3 {Fuel:20}
+10 assert execute if data block ~3 ~1 ~4 Items[{id:"minecraft:potion"}]
+10 assert execute if data block ~3 ~2 ~3 Items[{Slot:3b,id:"minecraft:nether_wart"}]

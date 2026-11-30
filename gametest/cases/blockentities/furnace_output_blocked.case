@@ -1,0 +1,18 @@
+# A full or foreign output slot stops a furnace before it lights; a lit one that fills its output keeps burning with its timer held at 0.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~2 minecraft:furnace{cooking_total_time:200,Items:[{Slot:0b,id:"minecraft:iron_ore",count:1},{Slot:1b,id:"minecraft:coal",count:1},{Slot:2b,id:"minecraft:iron_ingot",count:64}]}
+0 setblock ~3 ~1 ~2 minecraft:furnace{cooking_total_time:200,Items:[{Slot:0b,id:"minecraft:iron_ore",count:1},{Slot:1b,id:"minecraft:coal",count:1},{Slot:2b,id:"minecraft:gold_ingot",count:1}]}
+0 setblock ~5 ~1 ~2 minecraft:furnace{cooking_time_spent:197,cooking_total_time:200,Items:[{Slot:0b,id:"minecraft:iron_ore",count:2},{Slot:1b,id:"minecraft:coal",count:1},{Slot:2b,id:"minecraft:iron_ingot",count:63}]}
+1 assert execute if data block ~5 ~1 ~2 {cooking_time_spent:198}
+3 assert execute if data block ~5 ~1 ~2 Items[{Slot:2b,count:64}]
+3 assert execute if data block ~5 ~1 ~2 Items[{Slot:0b,count:1}]
+6 assert execute if data block ~5 ~1 ~2 {cooking_time_spent:0,lit_time_remaining:1595}
+6 assert execute if block ~5 ~1 ~2 minecraft:furnace[lit=true]
+6 assert execute if data block ~1 ~1 ~2 {lit_time_remaining:0,cooking_time_spent:0}
+6 assert execute if data block ~1 ~1 ~2 Items[{Slot:1b,id:"minecraft:coal",count:1}]
+6 assert execute if data block ~3 ~1 ~2 Items[{Slot:1b,id:"minecraft:coal",count:1}]
+7 item replace block ~1 ~1 ~2 container.2 with minecraft:air
+8 assert execute if data block ~1 ~1 ~2 {cooking_time_spent:1,lit_time_remaining:1600}
+8 assert execute unless data block ~1 ~1 ~2 Items[{Slot:1b}]

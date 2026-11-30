@@ -1,0 +1,11 @@
+# A wither skeleton's sword hit leaves wither on its target, and a wither skeleton cannot be withered itself.
+size 16
+ticks 120
+dump-every 10
+0 time set 14000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:wither_skeleton ~4 ~1 ~8 {PersistenceRequired:1b,equipment:{mainhand:{id:"minecraft:stone_sword",count:1}}}
+0 summon minecraft:iron_golem ~10 ~1 ~8 {NoAI:1b}
+5 effect give @e[type=wither_skeleton] minecraft:wither 10
+6 assert execute unless data entity @e[type=wither_skeleton,limit=1] active_effects[{id:"minecraft:wither"}]
+110 assert execute if data entity @e[type=iron_golem,limit=1] active_effects[{id:"minecraft:wither"}]

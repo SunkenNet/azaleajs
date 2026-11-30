@@ -1,0 +1,29 @@
+# Block entities given data by setblock read it and hand it back: a comparator's stored signal, a sculk catalyst's charge cursors that then spread, books on a chiseled bookshelf, a sensor's last frequency, a conduit's target, a test instance's size and errors, a vault's shared and server data, a colored shulker box and a skull.
+size 16
+ticks 20
+dump-every 5
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:comparator[facing=north]{OutputSignal:5}
+0 setblock ~5 ~ ~5 minecraft:sculk_catalyst{cursors:[{pos:[I;0,0,0],charge:20,decay_delay:1,update_delay:0}]}
+0 execute store result block ~5 ~ ~5 cursors[0].pos[0] int 1 run data get block ~5 ~ ~5 x
+0 execute store result block ~5 ~ ~5 cursors[0].pos[1] int 1 run data get block ~5 ~ ~5 y
+0 execute store result block ~5 ~ ~5 cursors[0].pos[2] int 1 run data get block ~5 ~ ~5 z
+0 setblock ~9 ~1 ~2 minecraft:chiseled_bookshelf{Items:[{Slot:1b,id:"minecraft:book",count:1},{Slot:5b,id:"minecraft:writable_book",count:1}],last_interacted_slot:5}
+0 setblock ~12 ~1 ~2 minecraft:sculk_sensor{last_vibration_frequency:7}
+0 setblock ~2 ~1 ~10 minecraft:conduit{Target:[I;1,2,3,4]}
+0 setblock ~5 ~1 ~12 minecraft:test_instance_block{data:{size:[I;3,2,1],rotation:"clockwise_90",ignore_entities:1b,status:"cleared"},errors:[{pos:[I;0,0,0],text:"broken"}]}
+0 setblock ~9 ~1 ~10 minecraft:vault{shared_data:{display_item:{id:"minecraft:diamond",count:1},connected_players:[],connected_particles_range:4.5d},server_data:{rewarded_players:[],state_updating_resumes_at:0L,items_to_eject:[{id:"minecraft:emerald",count:2}],total_ejections_needed:1}}
+0 setblock ~12 ~1 ~10 minecraft:red_shulker_box{Items:[{Slot:0b,id:"minecraft:stick",count:1}]}
+0 setblock ~12 ~1 ~13 minecraft:skeleton_skull{note_block_sound:"minecraft:block.bell.use",custom_name:"Bones"}
+0 player gt join 14.5 1 7.5 0 0
+1 data get block ~2 ~1 ~2
+1 data get block ~9 ~1 ~2
+1 data get block ~12 ~1 ~2
+1 data get block ~2 ~1 ~10
+1 data get block ~5 ~1 ~12
+1 data get block ~9 ~1 ~10
+1 data get block ~12 ~1 ~10
+1 data get block ~12 ~1 ~13
+1 assert execute if data block ~2 ~1 ~2 {OutputSignal:5}
+1 assert execute if data block ~12 ~1 ~2 {last_vibration_frequency:7}

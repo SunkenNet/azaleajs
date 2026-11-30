@@ -1,0 +1,24 @@
+# The item argument: unknown items and components, repeated ones, malformed values, and the removal syntax.
+size 8
+ticks 1
+0 give @a minecraft:no_such_item
+0 give @a minecraft:stone[
+0 give @a minecraft:stone[]extra
+0 give @a minecraft:stone[nosuch=1]
+0 give @a minecraft:stone[minecraft:nosuch=1]
+0 give @a minecraft:stone[damage=]
+0 give @a minecraft:stone[damage="x"]
+0 give @a minecraft:stone[damage=1,damage=2]
+0 give @a minecraft:stone[damage=1,!damage]
+0 give @a minecraft:stone[damage=1
+0 give @a minecraft:stone[max_stack_size=100]
+0 give @a minecraft:stone[max_stack_size=0]
+0 give @a minecraft:stone[custom_data={]
+0 clear @a minecraft:no_such_item
+0 clear @a #minecraft:no_such_tag
+0 clear @a *[nosuch=1]
+0 clear @a *[damage~{durability:"x"}]
+0 clear @a minecraft:stone[
+0 clear @a *[count=
+0 execute if items entity @a weapon minecraft:no_such_item
+0 execute if items entity @a nosuch_slot *

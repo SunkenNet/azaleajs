@@ -1,0 +1,17 @@
+# Lava's random ticks set fire to air beside flammable blocks only when fire may spread; with no player in range nothing lights.
+size 8
+ticks 200
+dump-every 20
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~2 ~1 ~2 ~4 ~1 ~4 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:lava
+0 setblock ~2 ~2 ~3 minecraft:oak_planks
+0 setblock ~4 ~2 ~3 minecraft:oak_planks
+0 setblock ~3 ~2 ~2 minecraft:oak_planks
+0 setblock ~3 ~2 ~4 minecraft:oak_planks
+1 gamerule random_tick_speed 4096
+99 assert execute if block ~3 ~2 ~3 minecraft:air
+99 assert execute if block ~2 ~2 ~2 minecraft:air
+100 gamerule fire_spread_radius_around_player -1
+200 assert execute if block ~3 ~2 ~3 minecraft:fire
+200 gamerule fire_spread_radius_around_player 128

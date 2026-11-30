@@ -1,0 +1,26 @@
+# Right-clicks: a player opens a wandering trader's trades, tries a zombie horse, sneaks to open a chest boat's chest and takes from it, then gets in, and feeds a horse an apple; a baby zombie horse grows.
+size 16
+ticks 60
+dump-every 5
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player gt join 8.5 1 8.5
+0 summon minecraft:wandering_trader ~8.5 ~1 ~10.5 {NoAI:1b,Tags:["wt"]}
+0 summon minecraft:zombie_horse ~10.5 ~1 ~8.5 {NoAI:1b,Tags:["zh"]}
+0 summon minecraft:zombie_horse ~6.5 ~1 ~8.5 {NoAI:1b,Tags:["zb"],Age:-24000}
+0 summon minecraft:oak_chest_boat ~8.5 ~1 ~6.5 {Tags:["cb"],Items:[{Slot:0b,id:"minecraft:apple",count:2}]}
+1 gamemode survival gt
+2 player gt interact @e[tag=wt,limit=1]
+4 player gt close
+6 player gt interact @e[tag=zh,limit=1]
+8 player gt act stop_riding_jump
+8 ride gt dismount
+10 player gt interactsneak @e[tag=cb,limit=1]
+11 player gt click 0 0 quick_move
+12 player gt close
+13 assert execute if items entity gt container.* minecraft:apple
+14 player gt interact @e[tag=cb,limit=1]
+15 assert execute if entity @e[tag=cb,predicate=gametest:entities/has_passenger]
+16 ride gt dismount
+17 player gt select 0
+18 player gt interact @e[tag=zb,limit=1]

@@ -1,0 +1,79 @@
+# Firework recipes from crafters: a star takes one gunpowder, any dyes, at most one shape, a trail and a twinkle, a fade adds colours to one star, and a rocket takes one paper, one to three gunpowder and its stars, each in grid order; every other mix crafts nothing.
+size 8
+ticks 9
+# star: gunpowder and a dye
+0 setblock ~0 ~0 ~0 minecraft:barrel
+0 setblock ~0 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:gunpowder",count:1},{Slot:1b,id:"minecraft:red_dye",count:1}]}
+# star: two colours in grid order, a shape, trail and twinkle
+0 setblock ~2 ~0 ~0 minecraft:barrel
+0 setblock ~2 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:red_dye",count:1},{Slot:1b,id:"minecraft:yellow_dye",count:1},{Slot:2b,id:"minecraft:gold_nugget",count:1},{Slot:3b,id:"minecraft:diamond",count:1},{Slot:4b,id:"minecraft:gunpowder",count:1},{Slot:5b,id:"minecraft:glowstone_dust",count:1}]}
+# star: a head for the creeper shape
+0 setblock ~4 ~0 ~0 minecraft:barrel
+0 setblock ~4 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:gunpowder",count:1},{Slot:1b,id:"minecraft:creeper_head",count:1},{Slot:2b,id:"minecraft:blue_dye",count:1}]}
+# star: two shapes
+0 setblock ~6 ~0 ~0 minecraft:barrel
+0 setblock ~6 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:gunpowder",count:1},{Slot:1b,id:"minecraft:red_dye",count:1},{Slot:2b,id:"minecraft:feather",count:1},{Slot:3b,id:"minecraft:gold_nugget",count:1}]}
+# star: two gunpowder
+0 setblock ~0 ~0 ~2 minecraft:barrel
+0 setblock ~0 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:gunpowder",count:1},{Slot:1b,id:"minecraft:gunpowder",count:1},{Slot:2b,id:"minecraft:red_dye",count:1}]}
+# star: no gunpowder
+0 setblock ~2 ~0 ~2 minecraft:barrel
+0 setblock ~2 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:red_dye",count:1},{Slot:1b,id:"minecraft:diamond",count:1}]}
+# fade: two dyes onto a burst star, in grid order
+0 setblock ~4 ~0 ~2 minecraft:barrel
+0 setblock ~4 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:firework_star",count:1,components:{"minecraft:firework_explosion":{shape:"burst",colors:[2437522]}}},{Slot:1b,id:"minecraft:white_dye",count:1},{Slot:2b,id:"minecraft:red_dye",count:1}]}
+# fade: onto a star with no explosion gives a small ball that only fades
+0 setblock ~6 ~0 ~2 minecraft:barrel
+0 setblock ~6 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:firework_star",count:1},{Slot:4b,id:"minecraft:blue_dye",count:1}]}
+# fade: two stars
+0 setblock ~0 ~0 ~4 minecraft:barrel
+0 setblock ~0 ~1 ~4 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:firework_star",count:1,components:{"minecraft:firework_explosion":{shape:"burst",colors:[2437522]}}},{Slot:1b,id:"minecraft:firework_star",count:1,components:{"minecraft:firework_explosion":{shape:"small_ball",colors:[11743532]}}},{Slot:2b,id:"minecraft:red_dye",count:1}]}
+# rocket: two gunpowder, no star
+0 setblock ~2 ~0 ~4 minecraft:barrel
+0 setblock ~2 ~1 ~4 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:paper",count:1},{Slot:3b,id:"minecraft:gunpowder",count:1},{Slot:6b,id:"minecraft:gunpowder",count:1}]}
+# rocket: three gunpowder and two stars, in grid order
+0 setblock ~4 ~0 ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:paper",count:1},{Slot:1b,id:"minecraft:gunpowder",count:1},{Slot:2b,id:"minecraft:gunpowder",count:1},{Slot:3b,id:"minecraft:gunpowder",count:1},{Slot:4b,id:"minecraft:firework_star",count:1,components:{"minecraft:firework_explosion":{shape:"small_ball",colors:[11743532]}}},{Slot:5b,id:"minecraft:firework_star",count:1,components:{"minecraft:firework_explosion":{shape:"burst",colors:[2437522]}}}]}
+# rocket: a star with no explosion adds nothing
+0 setblock ~6 ~0 ~4 minecraft:barrel
+0 setblock ~6 ~1 ~4 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:paper",count:1},{Slot:1b,id:"minecraft:gunpowder",count:1},{Slot:2b,id:"minecraft:gunpowder",count:1},{Slot:5b,id:"minecraft:firework_star",count:1}]}
+# rocket: four gunpowder
+0 setblock ~0 ~0 ~6 minecraft:barrel
+0 setblock ~0 ~1 ~6 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:paper",count:1},{Slot:1b,id:"minecraft:gunpowder",count:1},{Slot:2b,id:"minecraft:gunpowder",count:1},{Slot:3b,id:"minecraft:gunpowder",count:1},{Slot:4b,id:"minecraft:gunpowder",count:1}]}
+# rocket: two paper
+0 setblock ~2 ~0 ~6 minecraft:barrel
+0 setblock ~2 ~1 ~6 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:paper",count:1},{Slot:1b,id:"minecraft:paper",count:1},{Slot:2b,id:"minecraft:gunpowder",count:1}]}
+# rocket: a star and no gunpowder
+0 setblock ~4 ~0 ~6 minecraft:barrel
+0 setblock ~4 ~1 ~6 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:paper",count:1},{Slot:1b,id:"minecraft:firework_star",count:1,components:{"minecraft:firework_explosion":{shape:"small_ball",colors:[11743532]}}}]}
+1 fill ~0 ~2 ~0 ~7 ~2 ~7 minecraft:redstone_block
+7 assert execute if items block ~0 ~0 ~0 container.0 minecraft:firework_star[count=1,firework_explosion={shape:"small_ball",colors:[11743532]}]
+7 assert execute unless data block ~0 ~1 ~0 Items[0]
+7 assert execute if items block ~2 ~0 ~0 container.0 minecraft:firework_star[count=1,firework_explosion={shape:"star",colors:[11743532,14602026],has_trail:true,has_twinkle:true}]
+7 assert execute unless data block ~2 ~1 ~0 Items[0]
+7 assert execute if items block ~4 ~0 ~0 container.0 minecraft:firework_star[count=1,firework_explosion={shape:"creeper",colors:[2437522]}]
+7 assert execute unless data block ~4 ~1 ~0 Items[0]
+7 assert execute unless items block ~6 ~0 ~0 container.* *
+7 assert execute if data block ~6 ~1 ~0 Items[{Slot:0b,count:1}]
+7 assert execute unless items block ~0 ~0 ~2 container.* *
+7 assert execute if data block ~0 ~1 ~2 Items[{Slot:0b,count:1}]
+7 assert execute unless items block ~2 ~0 ~2 container.* *
+7 assert execute if data block ~2 ~1 ~2 Items[{Slot:0b,count:1}]
+7 assert execute if items block ~4 ~0 ~2 container.0 minecraft:firework_star[count=1,firework_explosion={shape:"burst",colors:[2437522],fade_colors:[15790320,11743532]}]
+7 assert execute unless data block ~4 ~1 ~2 Items[0]
+7 assert execute if items block ~6 ~0 ~2 container.0 minecraft:firework_star[count=1,firework_explosion={shape:"small_ball",fade_colors:[2437522]}]
+7 assert execute unless data block ~6 ~1 ~2 Items[0]
+7 assert execute unless items block ~0 ~0 ~4 container.* *
+7 assert execute if data block ~0 ~1 ~4 Items[{Slot:0b,count:1}]
+7 assert execute if items block ~2 ~0 ~4 container.0 minecraft:firework_rocket[count=3,fireworks={flight_duration:2}]
+7 assert execute unless data block ~2 ~1 ~4 Items[0]
+7 assert execute if items block ~4 ~0 ~4 container.0 minecraft:firework_rocket[count=3,fireworks={flight_duration:3,explosions:[{shape:"small_ball",colors:[11743532]},{shape:"burst",colors:[2437522]}]}]
+7 assert execute unless data block ~4 ~1 ~4 Items[0]
+7 assert execute if items block ~6 ~0 ~4 container.0 minecraft:firework_rocket[count=3,fireworks={flight_duration:2}]
+7 assert execute unless data block ~6 ~1 ~4 Items[0]
+7 assert execute unless items block ~0 ~0 ~6 container.* *
+7 assert execute if data block ~0 ~1 ~6 Items[{Slot:0b,count:1}]
+7 assert execute unless items block ~2 ~0 ~6 container.* *
+7 assert execute if data block ~2 ~1 ~6 Items[{Slot:0b,count:1}]
+7 assert execute unless items block ~4 ~0 ~6 container.* *
+7 assert execute if data block ~4 ~1 ~6 Items[{Slot:0b,count:1}]

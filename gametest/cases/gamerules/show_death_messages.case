@@ -1,0 +1,24 @@
+# show_death_messages: on, a player's death is announced to everyone and a tamed wolf's death to its owner; off, a player and a tamed wolf still die but nothing is said.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 player ob join 5.5 1 5.5
+0 spawnpoint gt ~2 ~1 ~2
+0 summon minecraft:wolf ~2.5 ~1 ~5.5 {NoAI:1b,Tags:["gr_sdm_w1"]}
+0 data modify entity @e[tag=gr_sdm_w1,limit=1] Owner set from entity ob UUID
+1 assert execute if data entity @e[tag=gr_sdm_w1,limit=1] Owner
+1 kill gt
+1 kill @e[tag=gr_sdm_w1]
+2 assert execute if data entity gt {Health:0.0f}
+2 assert execute unless entity @e[tag=gr_sdm_w1]
+3 player gt respawn
+4 gamerule show_death_messages false
+4 summon minecraft:wolf ~2.5 ~1 ~6.5 {NoAI:1b,Tags:["gr_sdm_w2"]}
+4 data modify entity @e[tag=gr_sdm_w2,limit=1] Owner set from entity ob UUID
+4 assert execute if data entity @e[tag=gr_sdm_w2,limit=1] Owner
+5 kill gt
+5 kill @e[tag=gr_sdm_w2]
+6 assert execute if data entity gt {Health:0.0f}
+6 assert execute unless entity @e[tag=gr_sdm_w2]
+7 player gt respawn

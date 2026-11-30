@@ -1,0 +1,9 @@
+# place structure: a structure placed at the surface under the box, and one that cannot start on a flat world.
+size 8
+ticks 1
+0 player gt_pls join 2 1 2
+0 assert place structure minecraft:igloo ~ ~ ~
+0 place structure minecraft:woodland_mansion ~ ~ ~
+0 place structure minecraft:end_city ~ ~ ~
+0 place structure minecraft:igloo ~20000 ~ ~20000
+0 execute positioned ~4 -61 ~4 run place structure minecraft:desert_pyramid

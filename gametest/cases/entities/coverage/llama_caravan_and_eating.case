@@ -1,0 +1,156 @@
+# A llama on a player's lead heads a caravan the others fall in behind; hay and wheat heal, tame and grow llamas, and a horse and a donkey in love have a mule.
+size 32
+ticks 500
+dump-every 20
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:grass_block
+0 player gt join 4.5 1 4.5
+0 summon minecraft:llama ~6.5 ~1 ~4.5 {Tags:["lead"],Tame:1b}
+0 summon minecraft:llama ~10.5 ~1 ~6.5 {Tags:["f"]}
+0 summon minecraft:llama ~12.5 ~1 ~8.5 {Tags:["f"]}
+0 summon minecraft:llama ~14.5 ~1 ~4.5 {Tags:["f"]}
+0 summon minecraft:llama ~4.5 ~1 ~14.5 {Tags:["h"],Health:10f,Temper:0}
+0 summon minecraft:llama ~6.5 ~1 ~14.5 {Tags:["baby"],Age:-24000}
+0 summon minecraft:horse ~24.5 ~1 ~24.5 {Tame:1b,InLove:600,Tags:["hd"]}
+0 summon minecraft:donkey ~26.5 ~1 ~24.5 {Tame:1b,InLove:600,Tags:["hd"]}
+0 summon minecraft:horse ~24.5 ~1 ~20.5 {Tame:1b,InLove:600,Tags:["hh"]}
+0 summon minecraft:horse ~26.5 ~1 ~20.5 {Tame:1b,InLove:600,Tags:["hh"],Variant:3}
+1 gamemode survival gt
+1 give gt minecraft:lead
+1 give gt minecraft:hay_block 3
+1 give gt minecraft:wheat 3
+2 player gt interact @e[tag=lead,limit=1]
+3 assert execute if data entity @e[tag=lead,limit=1] leash
+10 player gt move 4.75 1 4.5
+12 player gt move 5.00 1 4.5
+14 player gt move 5.25 1 4.5
+16 player gt move 5.50 1 4.5
+18 player gt move 5.75 1 4.5
+20 player gt move 6.00 1 4.5
+22 player gt move 6.25 1 4.5
+24 player gt move 6.50 1 4.5
+26 player gt move 6.75 1 4.5
+28 player gt move 7.00 1 4.5
+30 player gt move 7.25 1 4.5
+32 player gt move 7.50 1 4.5
+34 player gt move 7.75 1 4.5
+36 player gt move 8.00 1 4.5
+38 player gt move 8.25 1 4.5
+40 player gt move 8.50 1 4.5
+42 player gt move 8.75 1 4.5
+44 player gt move 9.00 1 4.5
+46 player gt move 9.25 1 4.5
+48 player gt move 9.50 1 4.5
+50 player gt move 9.75 1 4.5
+52 player gt move 10.00 1 4.5
+54 player gt move 10.25 1 4.5
+56 player gt move 10.50 1 4.5
+58 player gt move 10.75 1 4.5
+60 player gt move 11.00 1 4.5
+62 player gt move 11.25 1 4.5
+64 player gt move 11.50 1 4.5
+66 player gt move 11.75 1 4.5
+68 player gt move 12.00 1 4.5
+70 player gt move 12.25 1 4.5
+72 player gt move 12.50 1 4.5
+74 player gt move 12.75 1 4.5
+76 player gt move 13.00 1 4.5
+78 player gt move 13.25 1 4.5
+80 player gt move 13.50 1 4.5
+82 player gt move 13.75 1 4.5
+84 player gt move 14.00 1 4.5
+86 player gt move 14.25 1 4.5
+88 player gt move 14.50 1 4.5
+90 player gt move 14.75 1 4.5
+92 player gt move 15.00 1 4.5
+94 player gt move 15.25 1 4.5
+96 player gt move 15.50 1 4.5
+98 player gt move 15.75 1 4.5
+100 player gt move 16.00 1 4.5
+102 player gt move 16.25 1 4.5
+104 player gt move 16.50 1 4.5
+106 player gt move 16.75 1 4.5
+108 player gt move 17.00 1 4.5
+110 player gt move 17.25 1 4.5
+112 player gt move 17.50 1 4.5
+114 player gt move 17.75 1 4.5
+116 player gt move 18.00 1 4.5
+118 player gt move 18.25 1 4.5
+120 player gt move 18.50 1 4.5
+122 player gt move 18.75 1 4.5
+124 player gt move 19.00 1 4.5
+126 player gt move 19.25 1 4.5
+128 player gt move 19.50 1 4.5
+130 player gt move 19.75 1 4.5
+132 player gt move 20.00 1 4.5
+134 player gt move 20.25 1 4.5
+136 player gt move 20.50 1 4.5
+138 player gt move 20.75 1 4.5
+140 player gt move 21.00 1 4.5
+142 player gt move 21.25 1 4.5
+144 player gt move 21.50 1 4.5
+146 player gt move 21.75 1 4.5
+148 player gt move 22.00 1 4.5
+150 player gt move 22.25 1 4.5
+152 player gt move 22.50 1 4.5
+154 player gt move 22.75 1 4.5
+156 player gt move 23.00 1 4.5
+158 player gt move 23.25 1 4.5
+160 player gt move 23.50 1 4.5
+162 player gt move 23.75 1 4.5
+164 player gt move 24.00 1 4.5
+166 player gt move 24.25 1 4.5
+168 player gt move 24.50 1 4.5
+170 player gt move 24.75 1 4.5
+172 player gt move 25.00 1 4.5
+174 player gt move 25.25 1 4.5
+176 player gt move 25.50 1 4.5
+178 player gt move 25.75 1 4.5
+180 player gt move 26.00 1 4.5
+182 player gt move 26.25 1 4.5
+184 player gt move 26.50 1 4.5
+186 player gt move 26.50 1 4.5
+188 player gt move 26.50 1 4.5
+190 player gt move 26.50 1 4.5
+192 player gt move 26.50 1 4.5
+194 player gt move 26.50 1 4.5
+196 player gt move 26.50 1 4.5
+198 player gt move 26.50 1 4.5
+200 player gt move 26.50 1 4.5
+202 player gt move 26.50 1 4.5
+204 player gt move 26.50 1 4.5
+206 player gt move 26.50 1 4.5
+208 player gt move 26.50 1 4.5
+210 player gt move 26.50 1 4.5
+212 player gt move 26.50 1 4.5
+214 player gt move 26.50 1 4.5
+216 player gt move 26.50 1 4.5
+218 player gt move 26.50 1 4.5
+220 player gt move 26.50 1 4.5
+222 player gt move 26.50 1 4.5
+224 player gt move 26.50 1 4.5
+226 player gt move 26.50 1 4.5
+228 player gt move 26.50 1 4.5
+230 player gt move 26.50 1 4.5
+232 player gt move 26.50 1 4.5
+234 player gt move 26.50 1 4.5
+236 player gt move 26.50 1 4.5
+238 player gt move 26.50 1 4.5
+240 player gt move 26.50 1 4.5
+242 player gt move 26.50 1 4.5
+244 player gt move 26.50 1 4.5
+246 player gt move 26.50 1 4.5
+248 player gt move 26.50 1 4.5
+260 tp gt ~4.5 ~1 ~12.5
+261 player gt move 4.5 1 12.5
+262 player gt select 1
+262 tp @e[tag=h] ~4.5 ~1 ~13.5
+262 tp @e[tag=baby] ~5.5 ~1 ~12.5
+263 player gt interact @e[tag=h,limit=1]
+264 player gt select 2
+265 player gt interact @e[tag=baby,limit=1]
+266 player gt interact @e[tag=h,limit=1]
+267 assert execute unless entity @e[tag=h,nbt={Health:10.0f}]
+267 assert execute unless entity @e[tag=baby,nbt={Age:-24000}]
+490 assert execute if entity @e[type=mule]
+490 assert execute if entity @e[type=horse,predicate=gametest:entities/baby]

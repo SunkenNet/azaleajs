@@ -1,0 +1,18 @@
+# Just before dawn, forced random ticks crack turtle eggs in each of four regions until they hatch: ten baby turtles made in random ticks, one per egg.
+size 16
+ticks 20
+dump-every 1
+place corner
+random-ticks 1
+0 time set 21100
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~6 ~ ~6 ~9 ~ ~9 minecraft:sand
+0 setblock ~7 ~1 ~7 minecraft:turtle_egg[eggs=1,hatch=0]
+0 setblock ~8 ~1 ~7 minecraft:turtle_egg[eggs=2,hatch=0]
+0 setblock ~8 ~1 ~8 minecraft:turtle_egg[eggs=3,hatch=0]
+0 setblock ~7 ~1 ~8 minecraft:turtle_egg[eggs=4,hatch=0]
+0 scoreboard objectives add regions_turtles dummy
+2 assert execute if block ~8 ~1 ~8 minecraft:turtle_egg[hatch=2]
+20 execute store result score n regions_turtles if entity @e[type=minecraft:turtle,distance=..32]
+20 assert execute if score n regions_turtles matches 10
+20 scoreboard objectives remove regions_turtles

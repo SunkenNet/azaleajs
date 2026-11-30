@@ -1,0 +1,28 @@
+# Fuel buys cooking ticks: a bamboo's 50 ticks finish an iron ore from 150 of 200 and leave one from 149 at 199, cooling by 2 a tick once out; a cooking_fuel component makes anything fuel, its speed rescaling the progress on lighting, and a burn time of 0 never lights.
+size 8
+ticks 53
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:iron_ore",count:1},{Slot:1b,id:"minecraft:bamboo",count:1}],cooking_time_spent:150,cooking_total_time:200}
+0 setblock ~3 ~1 ~1 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:iron_ore",count:1},{Slot:1b,id:"minecraft:bamboo",count:1}],cooking_time_spent:149,cooking_total_time:200}
+0 setblock ~5 ~1 ~1 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:iron_ore",count:1},{Slot:1b,id:"minecraft:dirt",count:1,components:{"minecraft:cooking_fuel":{burn_time:30,speed_multiplier:2.0f}}}],cooking_time_spent:100,cooking_total_time:200}
+0 setblock ~1 ~1 ~4 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:iron_ore",count:1},{Slot:1b,id:"minecraft:dirt",count:1,components:{"minecraft:cooking_fuel":{burn_time:0,speed_multiplier:1.0f}}}],cooking_time_spent:10,cooking_total_time:200}
+1 assert execute if data block ~1 ~1 ~1 {lit_total_time:50,cooking_time_spent:151}
+1 assert execute unless data block ~1 ~1 ~1 Items[{Slot:1b}]
+1 assert execute if data block ~5 ~1 ~1 {lit_total_time:30,speed_multiplier:2.0f,cooking_total_time:100,cooking_time_spent:51}
+1 assert execute unless data block ~5 ~1 ~1 Items[{Slot:1b}]
+1 assert execute if data block ~1 ~1 ~4 {lit_time_remaining:0,cooking_time_spent:0}
+1 assert execute if data block ~1 ~1 ~4 Items[{Slot:1b,id:"minecraft:dirt",count:1}]
+2 assert execute if block ~1 ~1 ~4 minecraft:furnace[lit=false]
+2 assert execute if block ~5 ~1 ~1 minecraft:furnace[lit=true]
+30 assert execute if data block ~5 ~1 ~1 {cooking_time_spent:80,lit_time_remaining:1}
+32 assert execute if data block ~5 ~1 ~1 {cooking_time_spent:76,lit_time_remaining:0}
+32 assert execute if block ~5 ~1 ~1 minecraft:furnace[lit=false]
+49 assert execute if data block ~1 ~1 ~1 {cooking_time_spent:199}
+49 assert execute unless data block ~1 ~1 ~1 Items[{Slot:2b}]
+50 assert execute if data block ~1 ~1 ~1 Items[{Slot:2b,id:"minecraft:iron_ingot",count:1}]
+50 assert execute if data block ~1 ~1 ~1 {lit_time_remaining:1}
+50 assert execute if data block ~3 ~1 ~1 {cooking_time_spent:199,lit_time_remaining:1}
+52 assert execute if data block ~3 ~1 ~1 {cooking_time_spent:195,lit_time_remaining:0}
+52 assert execute if block ~3 ~1 ~1 minecraft:furnace[lit=false]
+52 assert execute unless data block ~3 ~1 ~1 Items[{Slot:2b}]
+52 assert execute if data block ~1 ~1 ~4 Items[{Slot:1b,id:"minecraft:dirt",count:1}]

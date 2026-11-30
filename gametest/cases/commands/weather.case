@@ -1,0 +1,18 @@
+# weather: each kind with and without a duration and the result each returns; the level's rain and thunder then fade in and out at 0.01 a tick, so the weather check lags the command.
+size 8
+ticks 205
+0 weather rain
+0 weather thunder
+0 weather clear 10t
+0 weather clear 1d
+0 weather rain 1s
+0 weather thunder 0.5s
+0 assert weather thunder 6s
+0 assert execute unless predicate {type:"minecraft:weather_check",raining:true}
+15 assert execute unless predicate {type:"minecraft:weather_check",raining:true}
+30 assert execute if predicate {type:"minecraft:weather_check",raining:true,thundering:false}
+100 assert execute if predicate {type:"minecraft:weather_check",raining:true,thundering:true}
+100 weather clear 10m
+110 assert execute if predicate {type:"minecraft:weather_check",raining:true}
+205 assert execute unless predicate {type:"minecraft:weather_check",raining:true}
+205 execute if predicate {type:"minecraft:weather_check",thundering:false}

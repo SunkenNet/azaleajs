@@ -1,0 +1,17 @@
+# Hoppers use a furnace's faces: from above into the input slot, from the side into the fuel slot only if the item burns, and from below they take only the result.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~2 ~3 minecraft:furnace[facing=north]{Items:[{Slot:2b,id:"minecraft:iron_ingot",count:2}]}
+0 setblock ~3 ~3 ~3 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:raw_gold",count:2}]}
+0 setblock ~2 ~2 ~3 minecraft:hopper[facing=east]{Items:[{Slot:0b,id:"minecraft:coal",count:2}]}
+0 setblock ~4 ~2 ~3 minecraft:hopper[facing=west]{Items:[{Slot:0b,id:"minecraft:dirt",count:2}]}
+0 setblock ~3 ~1 ~3 minecraft:hopper[facing=south]
+0 setblock ~3 ~1 ~4 minecraft:chest[facing=north]
+2 assert execute if data block ~3 ~1 ~3 Items[{id:"minecraft:iron_ingot",count:1}]
+2 assert execute if data block ~4 ~2 ~3 Items[{id:"minecraft:dirt",count:2}]
+2 assert execute unless data block ~3 ~1 ~3 Items[{id:"minecraft:raw_gold"}]
+2 assert execute unless data block ~3 ~1 ~3 Items[{id:"minecraft:coal"}]
+2 dump
+10 assert execute if data block ~4 ~2 ~3 Items[{id:"minecraft:dirt",count:2}]
+10 assert execute if data block ~3 ~1 ~4 Items[{id:"minecraft:iron_ingot"}]

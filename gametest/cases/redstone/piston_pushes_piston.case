@@ -1,0 +1,19 @@
+# A piston pushes a retracted piston like any block, but not an extended one; a sticky piston pulls a retracted piston back.
+size 16
+ticks 18
+0 fill ~ ~ ~ ~15 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~2 minecraft:sticky_piston[facing=east]
+0 setblock ~2 ~1 ~2 minecraft:piston[facing=east]
+0 setblock ~1 ~1 ~5 minecraft:piston[facing=east]
+0 setblock ~2 ~1 ~5 minecraft:piston[facing=east]
+2 setblock ~2 ~2 ~5 minecraft:redstone_block
+6 assert execute if block ~2 ~1 ~5 minecraft:piston[extended=true]
+7 setblock ~ ~1 ~2 minecraft:redstone_block
+7 setblock ~ ~1 ~5 minecraft:redstone_block
+11 assert execute if block ~3 ~1 ~2 minecraft:piston[extended=false]
+11 assert execute if block ~2 ~1 ~2 minecraft:piston_head[type=sticky]
+11 assert execute if block ~1 ~1 ~5 minecraft:piston[extended=false]
+11 assert execute if block ~2 ~1 ~5 minecraft:piston[extended=true]
+12 setblock ~ ~1 ~2 minecraft:air
+16 assert execute if block ~2 ~1 ~2 minecraft:piston[extended=false]
+16 assert execute if block ~1 ~1 ~2 minecraft:sticky_piston[extended=false]

@@ -1,0 +1,121 @@
+# The death message of every damage type with no attacker, as the dying player hears it (one death, respawn, next), then with a named attacker, with a separate direct source, and with only a recent attacker to credit ("while trying to escape").
+size 8
+ticks 112
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 scoreboard objectives add dm_d deathCount
+0 summon minecraft:pig ~1.5 ~1 ~6.5 {NoAI:1b,CustomName:"Robin",Tags:["dm_robin"]}
+0 summon minecraft:pig ~5.5 ~1 ~6.5 {NoAI:1b,CustomName:"Merlin",Tags:["dm_merlin"]}
+0 player dm join 3.5 1 3.5
+1 gamemode survival dm
+2 damage dm 1000 minecraft:arrow
+3 player dm respawn
+4 damage dm 1000 minecraft:bad_respawn_point
+5 player dm respawn
+6 damage dm 1000 minecraft:cactus
+7 player dm respawn
+8 damage dm 1000 minecraft:campfire
+9 player dm respawn
+10 damage dm 1000 minecraft:cramming
+11 player dm respawn
+12 damage dm 1000 minecraft:dragon_breath
+13 player dm respawn
+14 damage dm 1000 minecraft:drown
+15 player dm respawn
+16 damage dm 1000 minecraft:dry_out
+17 player dm respawn
+18 damage dm 1000 minecraft:ender_pearl
+19 player dm respawn
+20 damage dm 1000 minecraft:explosion
+21 player dm respawn
+22 damage dm 1000 minecraft:fall
+23 player dm respawn
+24 damage dm 1000 minecraft:falling_anvil
+25 player dm respawn
+26 damage dm 1000 minecraft:falling_block
+27 player dm respawn
+28 damage dm 1000 minecraft:falling_stalactite
+29 player dm respawn
+30 damage dm 1000 minecraft:fireball
+31 player dm respawn
+32 damage dm 1000 minecraft:fireworks
+33 player dm respawn
+34 damage dm 1000 minecraft:fly_into_wall
+35 player dm respawn
+36 damage dm 1000 minecraft:freeze
+37 player dm respawn
+38 damage dm 1000 minecraft:generic
+39 player dm respawn
+40 damage dm 1000 minecraft:generic_kill
+41 player dm respawn
+42 damage dm 1000 minecraft:hot_floor
+43 player dm respawn
+44 damage dm 1000 minecraft:in_fire
+45 player dm respawn
+46 damage dm 1000 minecraft:in_wall
+47 player dm respawn
+48 damage dm 1000 minecraft:indirect_magic
+49 player dm respawn
+50 damage dm 1000 minecraft:lava
+51 player dm respawn
+52 damage dm 1000 minecraft:lightning_bolt
+53 player dm respawn
+54 damage dm 1000 minecraft:mace_smash
+55 player dm respawn
+56 damage dm 1000 minecraft:magic
+57 player dm respawn
+58 damage dm 1000 minecraft:mob_attack
+59 player dm respawn
+60 damage dm 1000 minecraft:mob_attack_no_aggro
+61 player dm respawn
+62 damage dm 1000 minecraft:mob_projectile
+63 player dm respawn
+64 damage dm 1000 minecraft:on_fire
+65 player dm respawn
+66 damage dm 1000 minecraft:out_of_world
+67 player dm respawn
+68 damage dm 1000 minecraft:outside_border
+69 player dm respawn
+70 damage dm 1000 minecraft:player_attack
+71 player dm respawn
+72 damage dm 1000 minecraft:player_explosion
+73 player dm respawn
+74 damage dm 1000 minecraft:sonic_boom
+75 player dm respawn
+76 damage dm 1000 minecraft:spear
+77 player dm respawn
+78 damage dm 1000 minecraft:spit
+79 player dm respawn
+80 damage dm 1000 minecraft:stalagmite
+81 player dm respawn
+82 damage dm 1000 minecraft:starve
+83 player dm respawn
+84 damage dm 1000 minecraft:sting
+85 player dm respawn
+86 damage dm 1000 minecraft:sulfur_cube_hot
+87 player dm respawn
+88 damage dm 1000 minecraft:sweet_berry_bush
+89 player dm respawn
+90 damage dm 1000 minecraft:thorns
+91 player dm respawn
+92 damage dm 1000 minecraft:thrown
+93 player dm respawn
+94 damage dm 1000 minecraft:trident
+95 player dm respawn
+96 damage dm 1000 minecraft:unattributed_fireball
+97 player dm respawn
+98 damage dm 1000 minecraft:wind_charge
+99 player dm respawn
+100 damage dm 1000 minecraft:wither
+101 player dm respawn
+102 damage dm 1000 minecraft:wither_skull
+103 player dm respawn
+104 damage dm 1000 minecraft:mob_attack by @e[tag=dm_robin,limit=1]
+105 player dm respawn
+106 damage dm 1000 minecraft:indirect_magic by @e[tag=dm_merlin,limit=1] from @e[tag=dm_robin,limit=1]
+107 player dm respawn
+108 damage dm 1000 minecraft:arrow by @e[tag=dm_robin,limit=1]
+109 player dm respawn
+110 damage dm 1 minecraft:mob_attack by @e[tag=dm_robin,limit=1]
+110 damage dm 1000 minecraft:fall
+110 assert execute if score dm dm_d matches 55
+112 scoreboard objectives remove dm_d

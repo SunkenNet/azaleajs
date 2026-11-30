@@ -1,0 +1,7 @@
+# Generated: place template of bastion/hoglin_stable/rampart_plates/rampart_plate_1, bastion/hoglin_stable/ramparts/ramparts_1, bastion/hoglin_stable/small_stables/inner_0, bastion/hoglin_stable/stairs/stairs_1_0, each turned and mirrored in its own way with its own seed, every third at integrity 0.75; blocks, block entities and entities.
+size 32
+ticks 1
+0 assert place template minecraft:bastion/hoglin_stable/rampart_plates/rampart_plate_1 ~ ~ ~15 none left_right 1 365
+0 assert place template minecraft:bastion/hoglin_stable/ramparts/ramparts_1 ~3 ~ ~ clockwise_90 left_right 0.75 372
+0 assert place template minecraft:bastion/hoglin_stable/small_stables/inner_0 ~31 ~ ~ 180 left_right 1 379
+0 assert place template minecraft:bastion/hoglin_stable/stairs/stairs_1_0 ~15 ~ ~30 counterclockwise_90 left_right 1 386

@@ -1,0 +1,26 @@
+# An item's block_state component sets the placed block's properties: a top slab, three lit candles, a waterlogged-less open trapdoor; a value the block does not have, or a property it lacks, is ignored and placement goes on as usual.
+size 8
+ticks 6
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 3.5 1 3.5
+0 gamemode survival gt
+0 give gt minecraft:oak_slab[minecraft:block_state={type:"top"}]
+0 give gt minecraft:candle[minecraft:block_state={candles:"3",lit:"true"}]
+0 give gt minecraft:oak_trapdoor[minecraft:block_state={open:"true",half:"top"}]
+0 give gt minecraft:stone_slab[minecraft:block_state={type:"sideways",no_such:"1"}]
+0 give gt minecraft:dirt[minecraft:block_state={snowy:"true"}]
+2 player gt use 1 0 1 up
+2 player gt select 1
+2 player gt use 5 0 1 up
+2 player gt select 2
+2 player gt use 1 0 5 up
+2 player gt select 3
+2 player gt use 5 0 5 up
+2 player gt select 4
+2 player gt use 3 0 6 up
+3 assert execute if block ~1 ~1 ~1 minecraft:oak_slab[type=top]
+3 assert execute if block ~5 ~1 ~1 minecraft:candle[candles=3,lit=true]
+3 assert execute if block ~1 ~1 ~5 minecraft:oak_trapdoor[open=true,half=top]
+3 assert execute if block ~5 ~1 ~5 minecraft:stone_slab[type=bottom]
+3 assert execute if block ~3 ~1 ~6 minecraft:dirt
+4 dump

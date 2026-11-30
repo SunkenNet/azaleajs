@@ -1,0 +1,11 @@
+# A giant is a zombie twelve blocks tall with no goals: it never turns on a survival player standing at its feet.
+size 16
+ticks 100
+dump-every 20
+0 time set 14000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player gt join 10.5 1 8.5
+0 summon minecraft:giant ~6 ~1 ~8 {PersistenceRequired:1b}
+1 gamemode survival gt
+90 assert execute unless entity @e[type=giant,predicate=gametest:entities/has_target]
+90 assert execute if data entity gt {Health:20.0f}

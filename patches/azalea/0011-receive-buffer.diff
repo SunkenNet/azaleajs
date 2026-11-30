@@ -1,0 +1,35 @@
+# Why: azaleajs' --rcvbuf sets SO_RCVBUF on every bot socket before it connects. azalea opened its sockets with TcpStream::connect and offered no way to set it. This adds a
+# process-wide RECEIVE_BUFFER (0: the system's default) and connect_stream(), which sets it on the socket before
+# connecting; Connection::new uses it.
+# Test: crates/azaleajs-engine/tests/rcvbuf.rs.
+# Applied by scripts/sync-azalea.sh with `git apply` from the repo root.
+diff --git a/vendor/azalea/azalea-protocol/src/connect.rs b/vendor/azalea/azalea-protocol/src/connect.rs
+index 23c415ff..02178b31 100644
+--- a/vendor/azalea/azalea-protocol/src/connect.rs
++++ b/vendor/azalea/azalea-protocol/src/connect.rs
+@@ -344,10 +344,24 @@ impl From<Proxy> for reqwest::Proxy {
+     }
+ }
+ 
++/// The receive buffer (SO_RCVBUF, in bytes) for connections made from now on; 0 keeps the system's default.
++pub static RECEIVE_BUFFER: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
++
++/// Opens a TCP stream to `address`, with [`RECEIVE_BUFFER`] set on the socket before it connects when it is not 0.
++pub async fn connect_stream(address: &SocketAddr) -> io::Result<TcpStream> {
++    let size = RECEIVE_BUFFER.load(std::sync::atomic::Ordering::Relaxed);
++    if size == 0 {
++        return TcpStream::connect(address).await;
++    }
++    let socket = if address.is_ipv4() { tokio::net::TcpSocket::new_v4()? } else { tokio::net::TcpSocket::new_v6()? };
++    socket.set_recv_buffer_size(size)?;
++    socket.connect(*address).await
++}
++
+ impl Connection<ClientboundHandshakePacket, ServerboundHandshakePacket> {
+     /// Create a new connection to the given address.
+     pub async fn new(address: &SocketAddr) -> Result<Self, ConnectionError> {
+-        let stream = TcpStream::connect(address).await?;
++        let stream = connect_stream(address).await?;
+ 
+         // enable tcp_nodelay
+         stream.set_nodelay(true)?;

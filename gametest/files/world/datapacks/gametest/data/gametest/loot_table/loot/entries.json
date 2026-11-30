@@ -1,0 +1,336 @@
+{
+  "type": "minecraft:generic",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:stone",
+              "condition": {
+                "type": "minecraft:random_chance",
+                "chance": 0.0
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:dirt",
+              "condition": {
+                "type": "minecraft:random_chance",
+                "chance": 1.0
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:sand"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:gravel",
+              "condition": {
+                "type": "minecraft:random_chance",
+                "chance": 0.0
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:clay_ball",
+              "condition": {
+                "type": "minecraft:random_chance",
+                "chance": 0.0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:sequence",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:oak_log"
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:birch_log",
+              "condition": {
+                "type": "minecraft:random_chance",
+                "chance": 0.0
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:spruce_log"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:sequence",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:acacia_log",
+              "condition": {
+                "type": "minecraft:random_chance",
+                "chance": 0.0
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:jungle_log"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:group",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:bread"
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:cookie"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 3,
+      "entries": [
+        {
+          "type": "minecraft:group",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:apple"
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:golden_apple",
+              "condition": {
+                "type": "minecraft:random_chance",
+                "chance": 0.0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:group",
+          "condition": {
+            "type": "minecraft:random_chance",
+            "chance": 0.0
+          },
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:melon_slice"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:pumpkin_seeds",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 0
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:wheat_seeds",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:tag",
+          "items": "#gametest:loot/pair",
+          "expand": false
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:tag",
+          "items": "#gametest:loot/pair_b",
+          "expand": true
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "gametest:loot/nested",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 1,
+            "add": true
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": {
+            "pools": [
+              {
+                "rolls": 1,
+                "entries": [
+                  {
+                    "type": "minecraft:item",
+                    "name": "minecraft:lapis_lazuli"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": [
+            "gametest:loot/nested",
+            {
+              "pools": [
+                {
+                  "rolls": 1,
+                  "entries": [
+                    {
+                      "type": "minecraft:item",
+                      "name": "minecraft:quartz"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": [
+            {
+              "pools": [
+                {
+                  "rolls": 1,
+                  "entries": [
+                    {
+                      "type": "minecraft:item",
+                      "name": "minecraft:redstone"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "pools": [
+                {
+                  "rolls": 1,
+                  "entries": [
+                    {
+                      "type": "minecraft:item",
+                      "name": "minecraft:glowstone_dust"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "expand": true
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:dynamic",
+          "name": "minecraft:contents"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:arrow",
+          "weight": 0
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bone",
+          "weight": 3,
+          "quality": -5
+        }
+      ]
+    }
+  ]
+}

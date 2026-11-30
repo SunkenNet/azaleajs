@@ -1,0 +1,34 @@
+# One bottle through every stage, water to awkward to swiftness to long, then splash and lingering, while a bottle with no recipe for a reagent waits it out.
+size 8
+ticks 13
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment").
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:brewing_stand{Fuel:20,Items:[{Slot:0b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:water"}}},{Slot:1b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:thick"}}},{Slot:3b,id:"minecraft:nether_wart",count:1}]}
+0 setblock ~5 ~1 ~5 minecraft:brewing_stand{Fuel:1,Items:[{Slot:2b,id:"minecraft:splash_potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:water"}}},{Slot:3b,id:"minecraft:dragon_breath",count:1}]}
+1 data merge block ~3 ~1 ~3 {BrewTime:1}
+1 data merge block ~5 ~1 ~5 {BrewTime:1}
+2 assert execute if data block ~3 ~1 ~3 Items[{Slot:0b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:awkward"}}}]
+2 assert execute if data block ~3 ~1 ~3 Items[{Slot:1b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:thick"}}}]
+2 assert execute unless data block ~3 ~1 ~3 Items[{Slot:3b}]
+2 assert execute if data block ~5 ~1 ~5 Items[{Slot:2b,id:"minecraft:lingering_potion",components:{"minecraft:potion_contents":{potion:"minecraft:water"}}}]
+2 assert execute if data block ~5 ~1 ~5 Items[{Slot:3b,id:"minecraft:glass_bottle",count:1}]
+2 item replace block ~3 ~1 ~3 container.3 with minecraft:sugar
+3 data merge block ~3 ~1 ~3 {BrewTime:1}
+4 assert execute if data block ~3 ~1 ~3 Items[{Slot:0b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:swiftness"}}}]
+4 assert execute if data block ~3 ~1 ~3 Items[{Slot:1b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:thick"}}}]
+4 item replace block ~3 ~1 ~3 container.3 with minecraft:redstone
+5 data merge block ~3 ~1 ~3 {BrewTime:1}
+6 assert execute if data block ~3 ~1 ~3 Items[{Slot:0b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:long_swiftness"}}}]
+6 item replace block ~3 ~1 ~3 container.3 with minecraft:gunpowder
+7 data merge block ~3 ~1 ~3 {BrewTime:1}
+8 assert execute if data block ~3 ~1 ~3 Items[{Slot:0b,id:"minecraft:splash_potion",components:{"minecraft:potion_contents":{potion:"minecraft:long_swiftness"}}}]
+8 assert execute if data block ~3 ~1 ~3 Items[{Slot:1b,id:"minecraft:splash_potion",components:{"minecraft:potion_contents":{potion:"minecraft:thick"}}}]
+8 item replace block ~3 ~1 ~3 container.3 with minecraft:dragon_breath 2
+9 data merge block ~3 ~1 ~3 {BrewTime:1}
+10 assert execute if data block ~3 ~1 ~3 Items[{Slot:0b,id:"minecraft:lingering_potion",components:{"minecraft:potion_contents":{potion:"minecraft:long_swiftness"}}}]
+10 assert execute if data block ~3 ~1 ~3 Items[{Slot:1b,id:"minecraft:lingering_potion",components:{"minecraft:potion_contents":{potion:"minecraft:thick"}}}]
+10 assert execute if data block ~3 ~1 ~3 Items[{Slot:3b,id:"minecraft:dragon_breath",count:1}]
+10 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:glass_bottle"}},dx=7,dy=7,dz=7]
+11 assert execute if data block ~3 ~1 ~3 {BrewTime:0,Fuel:15}

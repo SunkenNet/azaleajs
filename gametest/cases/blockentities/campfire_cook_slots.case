@@ -1,0 +1,31 @@
+# A campfire takes four foods one per use into its first free slot, refuses a fifth and anything uncookable, drops each when done, and spills the rest when broken.
+size 8
+ticks 18
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:campfire
+0 player gt join 3.5 1 1.5 0 0
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:beef 5
+1 item replace entity gt hotbar.1 with minecraft:diamond
+2 player gt use 3 1 3 up
+3 player gt use 3 1 3 up
+4 player gt use 3 1 3 up
+5 player gt use 3 1 3 up
+6 player gt use 3 1 3 up
+7 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:beef",count:1}]
+7 assert execute if data block ~3 ~1 ~3 Items[{Slot:3b,id:"minecraft:beef",count:1}]
+7 assert execute if data block ~3 ~1 ~3 {CookingTotalTimes:[I;600,600,600,600]}
+8 player gt select 1
+9 player gt use 3 1 3 up
+9 assert execute if items entity gt hotbar.1 minecraft:diamond
+9 data merge block ~3 ~1 ~3 {CookingTimes:[I;598,0,300,0]}
+11 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:cooked_beef"}},dx=7,dy=7,dz=7]
+11 assert execute unless data block ~3 ~1 ~3 Items[{Slot:0b}]
+11 assert execute if data block ~3 ~1 ~3 {CookingTimes:[I;600,2,302,2]}
+12 player gt select 0
+13 player gt use 3 1 3 up
+14 assert execute if data block ~3 ~1 ~3 Items[{Slot:0b,id:"minecraft:beef"}]
+14 assert execute unless data entity gt Inventory[{id:"minecraft:beef"}]
+15 setblock ~3 ~1 ~3 minecraft:air destroy
+16 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:charcoal",count:2}},dx=7,dy=7,dz=7]
+16 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:beef"}},dx=7,dy=7,dz=7]

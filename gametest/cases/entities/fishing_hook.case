@@ -1,0 +1,14 @@
+# A fishing rod casts a bobber owned by the player, and using the rod again reels it in.
+size 16
+ticks 40
+dump-every 2
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~6 ~1 ~ ~15 ~2 ~15 minecraft:water
+0 player gt join 3.5 1 8.5 -90 20
+0 gamemode survival gt
+1 give gt minecraft:fishing_rod
+2 player gt useitem
+10 assert execute if entity @e[type=fishing_bobber]
+10 assert execute as @e[type=fishing_bobber,limit=1] on origin if entity @s[name=gt]
+30 player gt useitem
+31 assert execute unless entity @e[type=fishing_bobber]

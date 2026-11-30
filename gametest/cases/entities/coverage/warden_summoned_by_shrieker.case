@@ -1,0 +1,32 @@
+# A survival player stepping on a summoning sculk shrieker over and over raises their warning level, gets Darkness, and on the fourth warning a warden digs its way out of the ground.
+size 16
+ticks 1420
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~8 ~1 ~8 minecraft:sculk_shrieker[can_summon=true]
+0 player gt join 6.5 1 8.5
+1 gamemode survival gt
+10 player gt move 7.2 1 8.5
+11 player gt move 8.5 1.5 8.5
+12 player gt move 8.5 1.5 8.5
+30 player gt move 6.5 1 8.5
+270 player gt move 7.2 1 8.5
+271 player gt move 8.5 1.5 8.5
+272 player gt move 8.5 1.5 8.5
+290 player gt move 6.5 1 8.5
+530 player gt move 7.2 1 8.5
+531 player gt move 8.5 1.5 8.5
+532 player gt move 8.5 1.5 8.5
+550 player gt move 6.5 1 8.5
+790 player gt move 7.2 1 8.5
+791 player gt move 8.5 1.5 8.5
+792 player gt move 8.5 1.5 8.5
+810 player gt move 6.5 1 8.5
+1050 player gt move 7.2 1 8.5
+1051 player gt move 8.5 1.5 8.5
+1052 player gt move 8.5 1.5 8.5
+1070 player gt move 6.5 1 8.5
+120 assert execute if data entity gt active_effects[{id:"minecraft:darkness"}]
+1390 assert execute if entity @e[type=warden]
+1395 gamerule mob_drops false
+1395 kill @e[type=warden]

@@ -1,0 +1,18 @@
+# transfer: the hostname-only and port forms as an op player, many targets, an empty selector, the console needing a player, and the port range.
+size 8
+ticks 1
+0 player gt_tra join 2 1 2
+0 player gt_trb join 4 1 4
+0 transfer localhost
+0 assert transfer example.invalid 25566 gt_tra
+0 transfer "with space" 1 @a
+0 transfer h 65535 @a[tag=gt_none]
+0 transfer h 0 gt_tra
+0 transfer h 65536 gt_tra
+0 transfer h 25565 @e[type=minecraft:pig]
+0 transfer
+0 op gt_tra
+0 player gt_tra command transfer localhost
+0 player gt_tra command transfer localhost 25570
+0 player gt_trb command transfer localhost
+0 deop gt_tra

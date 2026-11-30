@@ -1,0 +1,23 @@
+# start_fall_flying needs an elytra and air below; gliding wears the elytra by 1 at its 20th tick, a firework rocket is used only while gliding, and landing ends the glide.
+size 8
+ticks 35
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 5 2.5 0 0
+1 gamemode survival gt
+1 give gt minecraft:firework_rocket 2
+2 player gt act start_fall_flying
+3 assert execute if data entity gt {FallFlying:0b}
+4 player gt useitem
+5 assert execute if data entity gt Inventory[{Slot:0b,count:2}]
+5 assert execute unless entity @e[type=firework_rocket,dx=7,dy=7,dz=7]
+5 item replace entity gt armor.chest with minecraft:elytra
+6 player gt act start_fall_flying
+7 assert execute if data entity gt {FallFlying:1b}
+10 player gt useitem
+11 assert execute if data entity gt Inventory[{Slot:0b,count:1}]
+11 assert execute if entity @e[type=firework_rocket,dx=7,dy=7,dz=7]
+25 assert execute if items entity gt armor.chest minecraft:elytra[damage=0]
+26 assert execute if items entity gt armor.chest minecraft:elytra[damage=1]
+30 player gt move 2.5 1 2.5
+32 assert execute if data entity gt {FallFlying:0b}
+32 data get entity gt Health

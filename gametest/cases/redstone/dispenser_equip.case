@@ -1,0 +1,33 @@
+# A dispenser equips an armor stand, a zombie that can pick up loot, a pig with a saddle and a tamed horse; a zombie that cannot pick up loot gets nothing, and a second chestplate or armor with no mob in front is thrown out.
+size 16
+ticks 18
+0 fill ~ ~ ~ ~15 ~ ~11 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:iron_chestplate",count:2}]}
+0 summon minecraft:armor_stand ~2.5 ~1 ~1.5 {Tags:["stand"]}
+0 setblock ~1 ~1 ~3 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:iron_helmet",count:1}]}
+0 summon minecraft:zombie ~2.5 ~1 ~3.5 {NoAI:1b,Silent:1b,CanPickUpLoot:1b}
+0 setblock ~1 ~1 ~5 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:saddle",count:1}]}
+0 summon minecraft:pig ~2.5 ~1 ~5.5 {NoAI:1b}
+0 setblock ~1 ~1 ~7 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:iron_horse_armor",count:1}]}
+0 summon minecraft:horse ~2.5 ~1 ~7.5 {NoAI:1b,Tame:1b}
+0 setblock ~1 ~1 ~11 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:golden_helmet",count:1}]}
+0 summon minecraft:zombie ~2.5 ~1 ~11.5 {NoAI:1b,Silent:1b,CanPickUpLoot:0b,Tags:["noloot"]}
+0 setblock ~1 ~1 ~9 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:iron_boots",count:1}]}
+2 setblock ~ ~1 ~1 minecraft:redstone_block
+2 setblock ~ ~1 ~3 minecraft:redstone_block
+2 setblock ~ ~1 ~5 minecraft:redstone_block
+2 setblock ~ ~1 ~7 minecraft:redstone_block
+2 setblock ~ ~1 ~9 minecraft:redstone_block
+2 setblock ~ ~1 ~11 minecraft:redstone_block
+6 assert execute if entity @e[type=minecraft:armor_stand,nbt={equipment:{chest:{id:"minecraft:iron_chestplate"}}}]
+6 assert execute if entity @e[type=minecraft:zombie,nbt={equipment:{head:{id:"minecraft:iron_helmet"}},PersistenceRequired:1b}]
+6 assert execute if entity @e[type=minecraft:pig,nbt={equipment:{saddle:{id:"minecraft:saddle"}}}]
+6 assert execute unless entity @e[type=minecraft:zombie,tag=noloot,nbt={equipment:{head:{}}}]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:golden_helmet"}}]
+6 assert execute if entity @e[type=minecraft:horse,nbt={equipment:{body:{id:"minecraft:iron_horse_armor"}}}]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:iron_boots"}}]
+7 setblock ~ ~1 ~1 minecraft:air
+8 setblock ~ ~1 ~1 minecraft:redstone_block
+12 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:iron_chestplate"}}]
+12 assert execute unless data block ~1 ~1 ~1 Items[0]
+12 dump

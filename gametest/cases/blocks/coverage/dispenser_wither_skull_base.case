@@ -1,0 +1,17 @@
+# A dispenser facing the top of a soul sand T places a wither skeleton skull there because a wither could stand there, but no wither comes of one skull; facing an empty floor it does not place the skull.
+size 8
+ticks 20
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:soul_sand
+0 setblock ~3 ~2 ~3 minecraft:soul_sand
+0 setblock ~2 ~2 ~3 minecraft:soul_sand
+0 setblock ~4 ~2 ~3 minecraft:soul_sand
+0 setblock ~3 ~3 ~2 minecraft:dispenser[facing=south]{Items:[{Slot:0b,id:"minecraft:wither_skeleton_skull",count:1}]}
+0 setblock ~6 ~1 ~5 minecraft:dispenser[facing=west]{Items:[{Slot:0b,id:"minecraft:wither_skeleton_skull",count:1}]}
+1 setblock ~3 ~4 ~2 minecraft:redstone_block
+1 setblock ~6 ~2 ~5 minecraft:redstone_block
+8 assert execute if block ~3 ~3 ~3 minecraft:wither_skeleton_skull
+8 assert execute unless block ~5 ~1 ~5 minecraft:wither_skeleton_skull
+8 assert execute unless entity @e[type=minecraft:wither,distance=..20]
+18 kill @e[type=minecraft:item,distance=..20]

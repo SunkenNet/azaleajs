@@ -1,0 +1,25 @@
+# Two hooks facing each other across tripwire attach; any entity on the wire, an item included, powers both hooks until the wire's 10-tick check finds it gone.
+size 8
+ticks 40
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~0 ~1 ~3 minecraft:stone
+0 setblock ~6 ~1 ~3 minecraft:stone
+0 setblock ~1 ~1 ~3 minecraft:tripwire_hook[facing=east]
+0 setblock ~5 ~1 ~3 minecraft:tripwire_hook[facing=west]
+0 setblock ~0 ~1 ~4 minecraft:redstone_wire
+0 setblock ~1 ~1 ~2 minecraft:redstone_lamp
+1 fill ~2 ~1 ~3 ~4 ~1 ~3 minecraft:tripwire
+2 assert execute if block ~1 ~1 ~3 minecraft:tripwire_hook[attached=true,powered=false]
+2 assert execute if block ~5 ~1 ~3 minecraft:tripwire_hook[attached=true,powered=false]
+2 assert execute if block ~3 ~1 ~3 minecraft:tripwire[attached=true,powered=false]
+4 summon minecraft:item ~3.5 ~1.05 ~3.5 {Item:{id:"minecraft:dirt",count:1},PickupDelay:32767s}
+6 assert execute if block ~3 ~1 ~3 minecraft:tripwire[powered=true]
+6 assert execute if block ~1 ~1 ~3 minecraft:tripwire_hook[powered=true]
+6 assert execute if block ~5 ~1 ~3 minecraft:tripwire_hook[powered=true]
+6 assert execute if block ~0 ~1 ~4 minecraft:redstone_wire[power=15]
+6 assert execute if block ~1 ~1 ~2 minecraft:redstone_lamp[lit=true]
+6 dump
+8 kill @e[type=minecraft:item]
+30 assert execute if block ~3 ~1 ~3 minecraft:tripwire[powered=false]
+30 assert execute if block ~1 ~1 ~3 minecraft:tripwire_hook[powered=false,attached=true]
+30 assert execute if block ~0 ~1 ~4 minecraft:redstone_wire[power=0]

@@ -1,0 +1,36 @@
+# Recipe book in the 2x2 grid: one set per click, a second click adds one to each slot, max fills to the most craftable, a full grid stays as it is, named items are never used, too few ingredients empties the grid back into the inventory.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:oak_planks 7
+1 item replace entity gt inventory.0 with minecraft:oak_planks[custom_name="Named"] 5
+1 recipe give gt minecraft:stick
+1 recipe give gt minecraft:crafting_table
+2 player gt recipe minecraft:stick
+2 assert execute if items entity gt player.crafting.0 minecraft:oak_planks[count=1]
+2 assert execute if items entity gt player.crafting.2 minecraft:oak_planks[count=1]
+2 assert execute unless items entity gt player.crafting.1 *
+2 assert execute if items entity gt hotbar.0 minecraft:oak_planks[count=5]
+3 player gt recipe minecraft:stick
+3 assert execute if items entity gt player.crafting.0 minecraft:oak_planks[count=2]
+3 assert execute if items entity gt player.crafting.2 minecraft:oak_planks[count=2]
+3 assert execute if items entity gt hotbar.0 minecraft:oak_planks[count=3]
+4 player gt recipe minecraft:stick max
+4 assert execute if items entity gt player.crafting.0 minecraft:oak_planks[count=3]
+4 assert execute if items entity gt hotbar.0 minecraft:oak_planks[count=1]
+4 player gt recipe minecraft:stick
+4 assert execute if items entity gt player.crafting.2 minecraft:oak_planks[count=3]
+4 assert execute if items entity gt hotbar.0 minecraft:oak_planks[count=1]
+5 player gt click 0 0 quick_move
+5 assert execute if items entity gt hotbar.8 minecraft:stick[count=12]
+5 assert execute unless items entity gt player.crafting.* *
+6 player gt click 36 0 pickup
+6 player gt click 4 0 pickup
+6 assert execute if items entity gt player.crafting.3 minecraft:oak_planks[count=1]
+6 player gt recipe minecraft:crafting_table
+6 assert execute unless items entity gt player.crafting.* *
+6 assert execute if items entity gt hotbar.0 minecraft:oak_planks[count=1]
+6 assert execute if items entity gt inventory.0 minecraft:oak_planks[custom_name="Named",count=5]
+7 data get entity gt Inventory

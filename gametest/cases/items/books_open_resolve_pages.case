@@ -1,0 +1,17 @@
+# Opening a written book resolves its pages once, for the reader: selectors and scores become text and the book is marked resolved; a book and quill opens without changing.
+size 8
+ticks 6
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 3.5 1 3.5
+0 scoreboard objectives add gt_book dummy
+0 scoreboard players set gt gt_book 42
+0 give gt minecraft:written_book[minecraft:written_book_content={title:"T",author:"A",pages:[{raw:{selector:"@p"}},{raw:{score:{name:"@p",objective:"gt_book"}}},{raw:"plain"}]}]
+0 give gt minecraft:writable_book[minecraft:writable_book_content={pages:["one","two"]}]
+0 assert execute if items entity gt hotbar.0 minecraft:written_book[minecraft:written_book_content~{resolved:false}]
+2 player gt useitem
+3 assert execute if items entity gt hotbar.0 minecraft:written_book[minecraft:written_book_content~{resolved:true}]
+3 data get entity gt Inventory[0].components
+3 player gt select 1
+3 player gt useitem
+4 data get entity gt Inventory[1].components
+5 scoreboard objectives remove gt_book

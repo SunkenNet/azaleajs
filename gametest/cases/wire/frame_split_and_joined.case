@@ -1,0 +1,16 @@
+# Frames do not follow writes: two frames in one write are both taken, half a frame waits for its other half in a later write, and a length longer than what follows swallows the next frame's bytes (here the runner's own tick end, at the next tick).
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player two join 1.5 1 1.5
+0 player half join 3.5 1 1.5
+0 player long join 5.5 1 1.5
+2 player two rawframe 03 36 00 02 03 36 00 05
+2 player half rawframe 03 36
+2 assert execute if data entity half {SelectedItemSlot:0}
+2 player half rawframe 00 08
+2 player long rawframe 05 36 00 07
+2 assert execute if data entity long {SelectedItemSlot:0}
+3 assert execute if data entity two {SelectedItemSlot:5}
+3 assert execute if data entity half {SelectedItemSlot:8}
+3 assert execute unless entity @a[name=long]

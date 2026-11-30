@@ -1,0 +1,32 @@
+# Flint and steel lights fire on top of a block, soul fire on soul sand, and lights an unlit campfire, candle and candle cake in place, each for one durability; a face with no room costs nothing, and the last durability point breaks it after the fire is lit.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~ ~3 minecraft:soul_sand
+0 setblock ~3 ~1 ~3 minecraft:campfire[lit=false]
+0 setblock ~1 ~1 ~2 minecraft:candle[candles=2,lit=false]
+0 setblock ~4 ~1 ~2 minecraft:candle_cake[lit=false]
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 give gt minecraft:flint_and_steel
+0 give gt minecraft:flint_and_steel[damage=63]
+2 player gt use 3 0 2 up
+3 assert execute if block ~3 ~1 ~2 minecraft:fire
+3 assert execute if items entity gt weapon.mainhand minecraft:flint_and_steel[damage=1]
+3 player gt use 1 0 2 up
+4 assert execute if block ~1 ~1 ~2 minecraft:candle[candles=2,lit=false]
+4 assert execute if items entity gt weapon.mainhand minecraft:flint_and_steel[damage=1]
+4 player gt use 1 0 3 up
+5 assert execute if block ~1 ~1 ~3 minecraft:soul_fire
+5 player gt use 3 1 3 up
+6 assert execute if block ~3 ~1 ~3 minecraft:campfire[lit=true]
+6 player gt use 1 1 2 up
+7 assert execute if block ~1 ~1 ~2 minecraft:candle[candles=2,lit=true]
+7 player gt use 4 1 2 up
+8 assert execute if block ~4 ~1 ~2 minecraft:candle_cake[lit=true]
+8 assert execute if items entity gt weapon.mainhand minecraft:flint_and_steel[damage=5]
+8 player gt select 1
+8 player gt use 5 0 5 up
+9 assert execute if block ~5 ~1 ~5 minecraft:fire
+9 assert execute unless data entity gt Inventory[{Slot:1b}]
+9 dump

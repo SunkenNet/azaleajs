@@ -1,0 +1,88 @@
+# Neighbour shapes of redstone wire, chorus plants, glow lichen, vines, multifaces, mushroom blocks, pale moss carpet and tripwire (1/1): the dump records the connection state each one takes from its neighbours.
+size 32
+ticks 2
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:brown_mushroom_block
+0 setblock ~2 ~1 ~1 minecraft:brown_mushroom_block
+0 setblock ~1 ~2 ~1 minecraft:brown_mushroom_block
+0 setblock ~3 ~1 ~3 minecraft:brown_mushroom_block
+0 setblock ~5 ~1 ~1 minecraft:end_stone
+0 setblock ~5 ~2 ~1 minecraft:chorus_plant
+0 setblock ~5 ~3 ~1 minecraft:chorus_plant
+0 setblock ~6 ~3 ~1 minecraft:chorus_plant
+0 setblock ~6 ~4 ~1 minecraft:chorus_plant
+0 setblock ~5 ~4 ~1 minecraft:chorus_flower
+0 setblock ~7 ~1 ~3 minecraft:end_stone
+0 setblock ~7 ~2 ~3 minecraft:chorus_plant
+0 setblock ~10 ~1 ~2 minecraft:stone
+0 setblock ~10 ~2 ~2 minecraft:stone
+0 setblock ~10 ~1 ~1 minecraft:glow_lichen[south=true]
+0 setblock ~9 ~1 ~2 minecraft:glow_lichen[east=true,down=true]
+0 setblock ~11 ~1 ~2 minecraft:glow_lichen[west=true,up=true]
+0 setblock ~10 ~3 ~2 minecraft:glow_lichen[down=true]
+0 setblock ~10 ~1 ~3 minecraft:glow_lichen[north=true]
+0 setblock ~10 ~2 ~1 minecraft:glow_lichen[south=true]
+0 setblock ~13 ~1 ~1 minecraft:mushroom_stem
+0 setblock ~14 ~1 ~1 minecraft:mushroom_stem
+0 setblock ~13 ~2 ~1 minecraft:mushroom_stem
+0 setblock ~15 ~1 ~3 minecraft:mushroom_stem
+0 setblock ~18 ~1 ~2 minecraft:stone
+0 setblock ~18 ~2 ~2 minecraft:stone
+0 setblock ~18 ~1 ~1 minecraft:pale_moss_carpet
+0 setblock ~17 ~1 ~2 minecraft:pale_moss_carpet
+0 setblock ~17 ~1 ~1 minecraft:pale_moss_carpet
+0 setblock ~19 ~1 ~3 minecraft:pale_moss_carpet
+0 setblock ~19 ~2 ~3 minecraft:pale_moss_carpet
+0 setblock ~21 ~1 ~1 minecraft:red_mushroom_block
+0 setblock ~22 ~1 ~1 minecraft:red_mushroom_block
+0 setblock ~21 ~2 ~1 minecraft:red_mushroom_block
+0 setblock ~23 ~1 ~3 minecraft:red_mushroom_block
+0 setblock ~25 ~1 ~1 minecraft:redstone_wire
+0 setblock ~26 ~1 ~1 minecraft:redstone_wire
+0 setblock ~27 ~1 ~1 minecraft:redstone_wire
+0 setblock ~26 ~1 ~2 minecraft:redstone_wire
+0 setblock ~26 ~1 ~3 minecraft:redstone_wire
+0 setblock ~25 ~1 ~3 minecraft:redstone_block
+0 setblock ~27 ~1 ~3 minecraft:stone
+0 setblock ~27 ~2 ~3 minecraft:redstone_wire
+0 setblock ~30 ~1 ~2 minecraft:stone
+0 setblock ~30 ~2 ~2 minecraft:stone
+0 setblock ~30 ~1 ~1 minecraft:resin_clump[south=true]
+0 setblock ~29 ~1 ~2 minecraft:resin_clump[east=true,down=true]
+0 setblock ~31 ~1 ~2 minecraft:resin_clump[west=true,up=true]
+0 setblock ~30 ~3 ~2 minecraft:resin_clump[down=true]
+0 setblock ~30 ~1 ~3 minecraft:resin_clump[north=true]
+0 setblock ~30 ~2 ~1 minecraft:resin_clump[south=true]
+0 setblock ~2 ~1 ~6 minecraft:stone
+0 setblock ~2 ~2 ~6 minecraft:stone
+0 setblock ~2 ~1 ~5 minecraft:sculk_vein[south=true]
+0 setblock ~1 ~1 ~6 minecraft:sculk_vein[east=true,down=true]
+0 setblock ~3 ~1 ~6 minecraft:sculk_vein[west=true,up=true]
+0 setblock ~2 ~3 ~6 minecraft:sculk_vein[down=true]
+0 setblock ~2 ~1 ~7 minecraft:sculk_vein[north=true]
+0 setblock ~2 ~2 ~5 minecraft:sculk_vein[south=true]
+0 setblock ~5 ~1 ~5 minecraft:tripwire
+0 setblock ~6 ~1 ~5 minecraft:tripwire
+0 setblock ~7 ~1 ~5 minecraft:tripwire
+0 setblock ~6 ~1 ~6 minecraft:tripwire
+0 setblock ~7 ~1 ~7 minecraft:tripwire
+0 setblock ~10 ~1 ~6 minecraft:stone
+0 setblock ~10 ~2 ~6 minecraft:stone
+0 setblock ~10 ~1 ~5 minecraft:vine[south=true]
+0 setblock ~9 ~1 ~6 minecraft:vine[east=true]
+0 setblock ~11 ~1 ~6 minecraft:vine[west=true,up=true]
+0 setblock ~10 ~3 ~6 minecraft:vine
+0 setblock ~10 ~1 ~7 minecraft:vine[north=true]
+0 setblock ~10 ~2 ~5 minecraft:vine[south=true]
+1 assert execute if block ~1 ~1 ~1 minecraft:brown_mushroom_block
+1 assert execute if block ~5 ~2 ~1 minecraft:chorus_plant
+1 assert execute if block ~10 ~1 ~1 minecraft:glow_lichen
+1 assert execute if block ~13 ~1 ~1 minecraft:mushroom_stem
+1 assert execute if block ~18 ~1 ~1 minecraft:pale_moss_carpet
+1 assert execute if block ~21 ~1 ~1 minecraft:red_mushroom_block
+1 assert execute if block ~25 ~1 ~1 minecraft:redstone_wire
+1 assert execute if block ~30 ~1 ~1 minecraft:resin_clump
+1 assert execute if block ~2 ~1 ~5 minecraft:sculk_vein
+1 assert execute if block ~5 ~1 ~5 minecraft:tripwire
+1 assert execute if block ~10 ~1 ~5 minecraft:vine
+2 dump

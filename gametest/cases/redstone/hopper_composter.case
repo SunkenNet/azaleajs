@@ -1,0 +1,16 @@
+# A hopper above a composter feeds it compostables only; at level 7 it ripens to 8 after 20 ticks, and a hopper below takes the bone meal and empties it in that same tick.
+size 8
+ticks 32
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~2 ~3 minecraft:composter[level=6]
+0 setblock ~3 ~3 ~3 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:dirt",count:1},{Slot:1b,id:"minecraft:pumpkin_pie",count:2}]}
+0 setblock ~3 ~1 ~3 minecraft:hopper[facing=south]
+0 setblock ~3 ~1 ~4 minecraft:barrel
+2 assert execute if block ~3 ~2 ~3 minecraft:composter[level=7]
+2 assert execute if data block ~3 ~3 ~3 Items[{id:"minecraft:dirt",count:1}]
+2 assert execute if data block ~3 ~3 ~3 Items[{id:"minecraft:pumpkin_pie",count:1}]
+20 assert execute if block ~3 ~2 ~3 minecraft:composter[level=7]
+21 assert execute if block ~3 ~2 ~3 minecraft:composter[level=0]
+21 assert execute if data block ~3 ~1 ~3 Items[{id:"minecraft:bone_meal",count:1}]
+30 assert execute if data block ~3 ~3 ~3 Items[{id:"minecraft:dirt",count:1}]
+30 dump

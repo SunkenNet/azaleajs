@@ -1,0 +1,27 @@
+# A knowledge book teaches the recipes it lists and is used up; one listing no recipe, or a recipe that does not exist, is used up and teaches nothing; in creative the book stays.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 3.5 1 3.5
+0 gamemode survival gt
+0 give gt minecraft:knowledge_book[minecraft:recipes=["minecraft:diamond_pickaxe","minecraft:bookshelf"]]
+0 give gt minecraft:knowledge_book
+0 give gt minecraft:knowledge_book[minecraft:recipes=["minecraft:no_such_recipe","minecraft:lectern"]]
+0 give gt minecraft:knowledge_book[minecraft:recipes=["minecraft:jukebox"]]
+0 assert execute as gt unless predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:type_specific/player":{recipes:{"minecraft:diamond_pickaxe":true}}}}
+2 player gt useitem
+3 assert execute unless data entity gt Inventory[{Slot:0b}]
+3 assert execute as gt if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:type_specific/player":{recipes:{"minecraft:diamond_pickaxe":true,"minecraft:bookshelf":true}}}}
+3 player gt select 1
+3 player gt useitem
+4 assert execute unless data entity gt Inventory[{Slot:1b}]
+4 player gt select 2
+4 player gt useitem
+5 assert execute unless data entity gt Inventory[{Slot:2b}]
+5 assert execute as gt if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:type_specific/player":{recipes:{"minecraft:lectern":false}}}}
+5 gamemode creative gt
+5 player gt select 3
+5 player gt useitem
+6 assert execute if data entity gt Inventory[{Slot:3b}]
+6 assert execute as gt if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:type_specific/player":{recipes:{"minecraft:jukebox":true}}}}
+6 data get entity gt Inventory

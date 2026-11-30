@@ -1,0 +1,18 @@
+# Over 128 blocks from the nearest player a plain zombie, a zombie that only has a name, and a camel husk vanish at once; a persistent zombie and a cow stay.
+size 16
+ticks 20
+dump-every 5
+0 time set 14000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:zombie ~2.5 ~1 ~2.5 {Tags:["plain"]}
+0 summon minecraft:camel_husk ~8.5 ~1 ~2.5 {Tags:["husk"]}
+0 summon minecraft:zombie ~2.5 ~1 ~8.5 {CustomName:"Bob",Tags:["named"]}
+0 summon minecraft:zombie ~8.5 ~1 ~8.5 {PersistenceRequired:1b,Tags:["kept"]}
+0 summon minecraft:cow ~12.5 ~1 ~12.5 {Tags:["cow"]}
+3 assert execute if entity @e[tag=plain]
+4 player gt join 200 1 8
+10 assert execute unless entity @e[tag=plain]
+10 assert execute unless entity @e[tag=husk]
+10 assert execute unless entity @e[tag=named]
+10 assert execute if entity @e[tag=kept]
+10 assert execute if entity @e[tag=cow]

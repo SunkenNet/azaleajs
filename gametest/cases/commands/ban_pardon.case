@@ -1,0 +1,36 @@
+# ban, ban-ip, banlist, pardon and pardon-ip: names longer than a real player name (so no profile lookup), addresses (an IPv6 one does not parse as a word), reasons, the failures, an online player kicked by a ban, all removed again.
+size 8
+ticks 2
+0 player gt_bna join 2 1 2
+0 player gt_bnb join 4 1 4
+0 banlist
+0 assert ban gt_offline_banned_first
+0 ban gt_offline_banned_first
+0 ban gt_offline_banned_second Some reason here
+0 ban-ip 203.0.113.7
+0 ban-ip 203.0.113.7
+0 ban-ip 203.0.113.8 Because of tests
+0 ban-ip 2001:db8::1
+0 ban-ip not_an_address_or_player
+0 ban-ip 999.1.1.1
+0 banlist
+0 banlist players
+0 banlist ips
+0 ban @e
+0 ban @a[tag=gt_none]
+0 player gt_bna command banlist
+0 player gt_bna command ban gt_bnb
+0 ban gt_bnb Behave
+1 list
+1 banlist players
+1 pardon gt_bnb
+1 pardon gt_offline_banned_first
+1 pardon gt_offline_banned_first
+1 pardon gt_offline_banned_second
+1 pardon-ip 203.0.113.7
+1 pardon-ip 203.0.113.7
+1 pardon-ip 203.0.113.8
+1 pardon-ip 2001:db8::1
+1 pardon-ip not_an_address
+1 pardon-ip 198.51.100.1
+2 banlist

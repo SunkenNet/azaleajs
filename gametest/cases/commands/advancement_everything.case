@@ -1,0 +1,12 @@
+# advancement grant and revoke everything: the count, nothing left to grant, the recipes that came as rewards, and nothing left to revoke.
+size 8
+ticks 1
+0 player gt_ade join 2 1 2
+0 gamerule show_advancement_messages false
+0 assert advancement grant gt_ade everything
+0 advancement grant gt_ade everything
+0 recipe take gt_ade *
+0 xp query gt_ade levels
+0 advancement revoke gt_ade everything
+0 advancement revoke gt_ade everything
+0 gamerule show_advancement_messages true

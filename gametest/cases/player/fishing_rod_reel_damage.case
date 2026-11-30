@@ -1,0 +1,24 @@
+# Reeling in: a bobber resting on a block costs 2 durability, one still in the air costs nothing, and selecting another slot removes the bobber.
+size 8
+ticks 35
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5 0 90
+1 gamemode survival gt
+1 give gt minecraft:fishing_rod
+1 give gt minecraft:stick
+3 player gt useitem
+19 assert execute if entity @e[type=fishing_bobber,dx=7,dy=7,dz=7]
+19 data get entity @e[type=fishing_bobber,dx=7,dy=7,dz=7,limit=1] OnGround
+20 player gt useitem
+21 assert execute if items entity gt container.0 minecraft:fishing_rod[damage=2]
+21 assert execute unless entity @e[type=fishing_bobber,dx=7,dy=7,dz=7]
+22 player gt look 0 -60
+23 player gt useitem
+24 player gt useitem
+25 assert execute if items entity gt container.0 minecraft:fishing_rod[damage=2]
+25 assert execute unless entity @e[type=fishing_bobber,dx=7,dy=7,dz=7]
+26 player gt useitem
+27 assert execute if entity @e[type=fishing_bobber,dx=7,dy=7,dz=7]
+27 player gt select 1
+29 assert execute unless entity @e[type=fishing_bobber,dx=7,dy=7,dz=7]
+29 assert execute if items entity gt container.0 minecraft:fishing_rod[damage=2]

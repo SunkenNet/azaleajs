@@ -1,0 +1,28 @@
+# respawn_radius: a player without a spawnpoint respawns at the world spawn itself at radius 0, within the 3x3 around it at 1, and within 10 blocks at the default 10, on the highest block there (the box's barrier roof); a player with a spawnpoint respawns at it whatever the radius. Where in the radius comes from a JDK random (the spawn finder's offset), so only the radius is asserted.
+# The spot within the radius comes from PlayerSpawnFinder's thread-local random, so the bytes of what says where the
+# player respawned differ from one vanilla run to the next: player_position, respawn (the last death location),
+# set_chunk_cache_center.
+volatile-packets 49 54 60
+size 8
+ticks 14
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setworldspawn ~4 ~1 ~4
+0 player gt join 2.5 1 2.5
+0 gamerule respawn_radius 0
+1 kill gt
+2 player gt respawn
+3 assert execute positioned ~4.5 ~9 ~4.5 if entity @a[name=gt,distance=..0.01]
+3 gamerule respawn_radius 1
+4 kill gt
+5 player gt respawn
+6 assert execute positioned ~3 ~9 ~3 if entity @a[name=gt,dx=2,dy=0,dz=2]
+6 gamerule respawn_radius 10
+7 kill gt
+8 player gt respawn
+9 assert execute positioned ~-6 ~-80 ~-6 if entity @a[name=gt,dx=20,dy=100,dz=20]
+9 spawnpoint gt ~6 ~1 ~6
+10 kill gt
+11 player gt respawn
+12 assert execute positioned ~6.5 ~1 ~6.5 if entity @a[name=gt,distance=..0.2]
+14 setworldspawn 0 -60 0
+14 gamerule respawn_radius 10

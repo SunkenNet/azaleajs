@@ -1,0 +1,42 @@
+# data on blocks and entities: merging, unchanged merges, the UUID and position keys an entity ignores, non block entities and the player refusal.
+size 8
+ticks 1
+0 setblock ~1 ~1 ~1 minecraft:chest[facing=north]
+0 data get block ~1 ~1 ~1
+0 assert data merge block ~1 ~1 ~1 {Items:[{Slot:0b,id:"minecraft:stone",count:3}],CustomName:"Box"}
+0 data merge block ~1 ~1 ~1 {Items:[{Slot:0b,id:"minecraft:stone",count:3}],CustomName:"Box"}
+0 data get block ~1 ~1 ~1 Items[0].count
+0 data get block ~1 ~1 ~1 Items[0].count 10
+0 data modify block ~1 ~1 ~1 Items[0].count set value 64
+0 data merge block ~1 ~1 ~1 {x:0,y:0,z:0,id:"minecraft:furnace"}
+0 data get block ~1 ~1 ~1
+0 data get block ~2 ~1 ~1
+0 data merge block ~2 ~1 ~1 {}
+0 data modify block ~2 ~1 ~1 a set value 1
+0 setblock ~3 ~1 ~1 minecraft:oak_sign
+0 data merge block ~3 ~1 ~1 {front_text:{messages:["a","b","c","d"]}}
+0 data get block ~3 ~1 ~1 front_text
+0 data modify block ~3 ~1 ~1 front_text.messages[1] set value {text:"red",color:"red"}
+0 data get block ~3 ~1 ~1 front_text.messages
+0 summon minecraft:armor_stand ~5 ~1 ~5 {NoGravity:1b,Tags:["gt_dt"]}
+0 assert data merge entity @e[tag=gt_dt,limit=1] {Invisible:1b,ShowArms:1b}
+0 data merge entity @e[tag=gt_dt,limit=1] {Invisible:1b}
+0 data get entity @e[tag=gt_dt,limit=1] UUID
+0 data modify entity @e[tag=gt_dt,limit=1] UUID set value [I;1,2,3,4]
+0 data get entity @e[tag=gt_dt,limit=1] UUID
+0 data modify entity @e[tag=gt_dt,limit=1] Tags append value "gt_dt2"
+0 data remove entity @e[tag=gt_dt,limit=1] Tags[0]
+0 data get entity @e[tag=gt_dt2,limit=1] Tags
+0 data merge entity @e[tag=gt_dt2,limit=1] {Pose:{Head:[1f,2f,3f]}}
+0 data get entity @e[tag=gt_dt2,limit=1] Pose
+0 data modify entity @e[tag=gt_dt2,limit=1] Pos[1] set from entity @e[tag=gt_dt2,limit=1] Pos[1]
+0 player gt_dp join 4 1 1
+0 data get entity gt_dp SelectedItemSlot
+0 data merge entity gt_dp {XpLevel:5}
+0 data modify entity gt_dp Tags append value "x"
+0 data remove entity gt_dp SelectedItemSlot
+0 execute store result entity gt_dp XpLevel int 1 run seed
+0 data get entity gt_dp XpLevel
+0 tag gt_dp add gt_dp_tag
+0 data get entity gt_dp Tags
+0 kill @e[tag=gt_dt2]

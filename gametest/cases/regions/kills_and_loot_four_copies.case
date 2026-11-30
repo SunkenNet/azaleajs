@@ -1,0 +1,11 @@
+# Four copies, which a server that ticks regions in parallel may tick at once on different threads: in each, an arrow whose owner is one skeleton (it stands in the first copy, the other copies' summons of it fail on its UUID) kills a zombie, crediting a shooter three dozen regions away, and a second zombie falls to its death. Their rotten flesh is drawn from the loot table's one random sequence, in copy order.
+size 8
+ticks 30
+dump-every 2
+copies 4
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:skeleton ~1.5 ~1 ~5.5 {NoAI:1b,UUID:[I;1,2,3,4],Tags:["regions_shooter"]}
+0 summon minecraft:zombie ~5.5 ~1 ~1.5 {NoAI:1b,Health:1.0f,Tags:["regions_victim"]}
+0 summon minecraft:zombie ~5.5 ~6 ~5.5 {Health:1.0f,Tags:["regions_victim"]}
+2 summon minecraft:arrow ~2.5 ~1.4 ~1.5 {Motion:[1.0d,0.0d,0.0d],damage:20.0d,Owner:[I;1,2,3,4],pickup:0b}
+20 assert execute unless entity @e[tag=regions_victim,distance=..12]

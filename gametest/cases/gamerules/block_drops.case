@@ -1,0 +1,40 @@
+# block_drops: off, blocks broken with setblock destroy drop no item and no experience and an infested block lets out no silverfish, but a broken chest still spills what it held and a killed pig still drops its loot; on, every block drops.
+size 16
+ticks 15
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment").
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 gamerule block_drops false
+0 setblock ~2 ~1 ~2 minecraft:dirt
+0 setblock ~2 ~1 ~5 minecraft:diamond_ore
+0 setblock ~2 ~1 ~8 minecraft:infested_stone
+0 setblock ~2 ~1 ~11 minecraft:chest{Items:[{Slot:0b,id:"minecraft:emerald",count:3}]}
+0 summon minecraft:pig ~5.5 ~1 ~2.5 {NoAI:1b,Tags:["gr_bd_pig"]}
+1 setblock ~2 ~1 ~2 minecraft:air destroy
+1 setblock ~2 ~1 ~5 minecraft:air destroy
+1 setblock ~2 ~1 ~8 minecraft:air destroy
+1 setblock ~2 ~1 ~11 minecraft:air destroy
+1 kill @e[tag=gr_bd_pig]
+3 assert execute unless entity @e[type=item,dx=7,dy=7,dz=15,nbt={Item:{id:"minecraft:dirt"}}]
+3 assert execute unless entity @e[type=item,dx=7,dy=7,dz=15,nbt={Item:{id:"minecraft:diamond"}}]
+3 assert execute unless entity @e[type=experience_orb,dx=7,dy=7,dz=15]
+3 assert execute unless entity @e[type=silverfish,dx=7,dy=7,dz=15]
+3 assert execute unless entity @e[type=item,dx=7,dy=7,dz=15,nbt={Item:{id:"minecraft:chest"}}]
+3 assert execute if entity @e[type=item,dx=7,dy=7,dz=15,nbt={Item:{id:"minecraft:emerald",count:3}}]
+3 assert execute if entity @e[type=item,dx=7,dy=7,dz=15,nbt={Item:{id:"minecraft:porkchop"}}]
+5 gamerule block_drops true
+5 setblock ~10 ~1 ~2 minecraft:dirt
+5 setblock ~10 ~1 ~5 minecraft:diamond_ore
+5 setblock ~10 ~1 ~8 minecraft:infested_stone
+5 setblock ~10 ~1 ~11 minecraft:chest{Items:[{Slot:0b,id:"minecraft:emerald",count:3}]}
+6 setblock ~10 ~1 ~2 minecraft:air destroy
+6 setblock ~10 ~1 ~5 minecraft:air destroy
+6 setblock ~10 ~1 ~8 minecraft:air destroy
+6 setblock ~10 ~1 ~11 minecraft:air destroy
+8 assert execute positioned ~8 ~ ~ if entity @e[type=item,dx=7,dy=7,dz=15,nbt={Item:{id:"minecraft:dirt"}}]
+8 assert execute positioned ~8 ~ ~ if entity @e[type=item,dx=7,dy=7,dz=15,nbt={Item:{id:"minecraft:diamond"}}]
+8 assert execute positioned ~8 ~ ~ if entity @e[type=experience_orb,dx=7,dy=7,dz=15]
+8 assert execute positioned ~8 ~ ~ if entity @e[type=silverfish,dx=7,dy=7,dz=15]
+8 assert execute positioned ~8 ~ ~ if entity @e[type=item,dx=7,dy=7,dz=15,nbt={Item:{id:"minecraft:chest"}}]
+8 assert execute positioned ~8 ~ ~ if entity @e[type=item,dx=7,dy=7,dz=15,nbt={Item:{id:"minecraft:emerald",count:3}}]

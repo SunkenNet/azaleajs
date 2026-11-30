@@ -1,0 +1,33 @@
+# summoned_entity goes to every player near the new mob, builder or not: a snow golem is no Hired Help, an iron golem is for a player within 5 blocks of it and not one across the box, and a wither built from a placed skull is Withering Heights for everyone within 50.
+size 16
+ticks 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~8 ~1 ~4 minecraft:snow_block
+0 setblock ~8 ~2 ~4 minecraft:snow_block
+0 setblock ~3 ~1 ~4 minecraft:iron_block
+0 fill ~2 ~2 ~4 ~4 ~2 ~4 minecraft:iron_block
+0 setblock ~12 ~1 ~8 minecraft:soul_sand
+0 fill ~11 ~2 ~8 ~13 ~2 ~8 minecraft:soul_sand
+0 setblock ~11 ~3 ~8 minecraft:wither_skeleton_skull
+0 setblock ~13 ~3 ~8 minecraft:wither_skeleton_skull
+0 player a join 7.5 1 2.5
+0 player b join 13.5 1 13.5
+0 gamemode survival @a
+1 item replace entity a hotbar.0 with minecraft:carved_pumpkin 2
+1 item replace entity a hotbar.1 with minecraft:wither_skeleton_skull
+2 player a use 8 2 4 up
+3 assert execute if entity @e[type=minecraft:snow_golem,distance=..32]
+3 assert execute if entity @a[name=a,advancements={minecraft:adventure/summon_iron_golem=false}]
+3 player a use 3 2 4 up
+4 assert execute if entity @e[type=minecraft:iron_golem,distance=..32]
+4 assert execute if entity @a[name=a,advancements={minecraft:adventure/summon_iron_golem=true}]
+4 assert execute if entity @a[name=b,advancements={minecraft:adventure/summon_iron_golem=false,minecraft:nether/summon_wither=false}]
+4 player a select 1
+4 player a move 11.5 1 5.5
+5 player a use 12 2 8 up
+6 assert execute if entity @e[type=minecraft:wither,distance=..32]
+6 assert execute if entity @a[advancements={minecraft:nether/summon_wither=true}]
+6 assert execute unless entity @a[advancements={minecraft:nether/summon_wither=false}]
+6 kill @e[type=minecraft:wither,distance=..32]
+7 kill @e[type=minecraft:item,distance=..32]
+7 dump

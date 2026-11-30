@@ -1,0 +1,27 @@
+# placed_block conditions that look at neighbours: a creaking heart placed between two upright pale oak logs comes out dormant by day and is Heart Transplanter, with one log it stays uprooted and is not; a comparator reading a chiseled bookshelf is The Power of Books, one reading a plain bookshelf is not.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~5 minecraft:pale_oak_log[axis=y]
+0 setblock ~5 ~1 ~5 minecraft:pale_oak_log[axis=y]
+0 setblock ~5 ~3 ~5 minecraft:pale_oak_log[axis=y]
+0 setblock ~1 ~1 ~2 minecraft:bookshelf
+0 setblock ~5 ~1 ~2 minecraft:chiseled_bookshelf
+0 player gt join 3.5 1 0.5 0 0
+0 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:creaking_heart 2
+1 item replace entity gt hotbar.1 with minecraft:comparator 2
+2 player gt use 1 1 5 up
+3 assert execute if block ~1 ~2 ~5 minecraft:creaking_heart[axis=y,creaking_heart_state=uprooted]
+3 assert execute if entity @a[name=gt,advancements={minecraft:adventure/heart_transplanter=false}]
+3 player gt use 5 1 5 up
+4 assert execute if block ~5 ~2 ~5 minecraft:creaking_heart[axis=y,creaking_heart_state=dormant]
+4 assert execute if entity @a[name=gt,advancements={minecraft:adventure/heart_transplanter={place_creaking_heart_dormant=true,place_creaking_heart_awake=false}}]
+4 player gt select 1
+4 player gt use 1 0 3 up
+5 assert execute if block ~1 ~1 ~3 minecraft:comparator[facing=north]
+5 assert execute if entity @a[name=gt,advancements={minecraft:adventure/read_power_of_chiseled_bookshelf=false}]
+5 player gt use 5 0 3 up
+6 assert execute if block ~5 ~1 ~3 minecraft:comparator[facing=north]
+6 assert execute if entity @a[name=gt,advancements={minecraft:adventure/read_power_of_chiseled_bookshelf={comparator=true,chiseled_bookshelf=false}}]
+6 dump

@@ -1,0 +1,45 @@
+# Arrows carry their bow's enchantments: Power adds 1 + 0.5 per level above the first to the base 2 before the speed multiplies (speed 3: 6, 9, 15, and Power X 23), Punch II pushes 0.6 x 2 on top of the hit's 0.4, and a Flame bow shoots an arrow burning for 100 seconds that sets its target alight for 5.
+size 16
+ticks 32
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:iron_golem ~1.5 ~1 ~4 {NoAI:1b,Tags:["pp_0"]}
+0 summon minecraft:iron_golem ~4.5 ~1 ~4 {NoAI:1b,Tags:["pp_1"]}
+0 summon minecraft:iron_golem ~7.5 ~1 ~4 {NoAI:1b,Tags:["pp_5"]}
+0 summon minecraft:iron_golem ~10.5 ~1 ~4 {NoAI:1b,Tags:["pp_x"]}
+0 summon minecraft:pig ~1.5 ~1 ~10 {NoAI:1b,Tags:["pp_k0"]}
+0 summon minecraft:pig ~4.5 ~1 ~10 {NoAI:1b,Tags:["pp_k2"]}
+0 summon minecraft:iron_golem ~7.5 ~1 ~10 {NoAI:1b,Tags:["pp_f"]}
+0 scoreboard objectives add pp_v dummy
+0 player pf join 13.5 1 8.5 0 0
+1 summon minecraft:arrow ~1.5 ~2.3 ~2 {Motion:[0.0d,0.0d,3.0d]}
+1 summon minecraft:arrow ~4.5 ~2.3 ~2 {Motion:[0.0d,0.0d,3.0d],weapon:{id:"minecraft:bow",count:1,components:{"minecraft:enchantments":{"minecraft:power":1}}}}
+1 summon minecraft:arrow ~7.5 ~2.3 ~2 {Motion:[0.0d,0.0d,3.0d],weapon:{id:"minecraft:bow",count:1,components:{"minecraft:enchantments":{"minecraft:power":5}}}}
+1 summon minecraft:arrow ~10.5 ~2.3 ~2 {Motion:[0.0d,0.0d,3.0d],weapon:{id:"minecraft:bow",count:1,components:{"minecraft:enchantments":{"minecraft:power":10}}}}
+1 summon minecraft:arrow ~1.5 ~1.4 ~8 {Motion:[0.0d,0.0d,3.0d]}
+1 summon minecraft:arrow ~4.5 ~1.4 ~8 {Motion:[0.0d,0.0d,3.0d],weapon:{id:"minecraft:bow",count:1,components:{"minecraft:enchantments":{"minecraft:punch":2}}}}
+1 gamemode survival pf
+1 give pf minecraft:bow[minecraft:enchantments={flame:1}]
+1 give pf minecraft:arrow 4
+2 assert execute if entity @e[tag=pp_0,nbt={Health:94.0f}]
+2 assert execute if entity @e[tag=pp_1,nbt={Health:91.0f}]
+2 assert execute if entity @e[tag=pp_5,nbt={Health:85.0f}]
+2 assert execute if entity @e[tag=pp_x,nbt={Health:77.0f}]
+2 assert execute if entity @e[tag=pp_k0,nbt={Health:4.0f}]
+2 data get entity @e[tag=pp_k0,limit=1] Motion
+2 data get entity @e[tag=pp_k2,limit=1] Motion
+2 execute store result score #z pp_v run data get entity @e[tag=pp_k0,limit=1] Motion[2] 1000
+2 assert execute if score #z pp_v matches 399..401
+2 execute store result score #z pp_v run data get entity @e[tag=pp_k2,limit=1] Motion[2] 1000
+2 assert execute if score #z pp_v matches 1599..1601
+2 execute store result score #y pp_v run data get entity @e[tag=pp_k2,limit=1] Motion[1] 1000
+2 assert execute if score #y pp_v matches 99..101
+3 player pf useitem
+26 player pf release
+26 execute store result score #f pp_v run data get entity @e[type=minecraft:arrow,dx=15,dy=7,dz=15,limit=1] Fire
+26 assert execute if score #f pp_v matches 1999..2000
+27 tp @e[type=minecraft:arrow,dx=15,dy=7,dz=15,limit=1] ~7.5 ~1.4 ~8 0 0
+27 data merge entity @e[type=minecraft:arrow,dx=15,dy=7,dz=15,limit=1] {Motion:[0.0d,0.0d,3.0d]}
+28 execute store result score #f pp_v run data get entity @e[tag=pp_f,limit=1] Fire
+28 assert execute if score #f pp_v matches 98..100
+28 kill @e[type=minecraft:arrow,dx=15,dy=7,dz=15]
+32 scoreboard objectives remove pp_v

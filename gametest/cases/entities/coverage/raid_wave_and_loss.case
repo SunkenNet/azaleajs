@@ -1,0 +1,56 @@
+# A Bad Omen player brings a raid on a village of beds and a bell, a village because a villager has claimed them (it is then frozen, made invulnerable and put in place, so its brain decides nothing more): the first wave with a banner captain spawns out on the walled plain over the chunks only this case's slot forces (raiders and their arrows stay there; the edge chunks it shares with the next slots get a barrier floor so no raider spawns on them) and marches in, a raider fetches the captain's dropped banner; wiping out a wave brings the next after the cooldown, the third with vindicators, and once the beds and bell are gone the raid is lost and the raiders celebrate; peaceful ends it. At the end a command block outside the box clears every entity the case made, so nothing is left in loaded chunks for the next case (whose pinned UUIDs would clash) and the varying count stays out of the trace.
+size 32
+ticks 2750
+0 gamerule random_tick_speed 0
+0 fill ~-48 ~ ~-33 ~79 ~ ~78 minecraft:stone
+0 fill ~-48 ~ ~79 ~79 ~ ~94 minecraft:barrier
+0 fill ~-48 ~ ~-49 ~79 ~ ~-34 minecraft:barrier
+0 fill ~-48 ~1 ~-33 ~-48 ~3 ~78 minecraft:barrier
+0 fill ~79 ~1 ~-33 ~79 ~3 ~78 minecraft:barrier
+0 fill ~-48 ~1 ~-33 ~79 ~3 ~-33 minecraft:barrier
+0 fill ~-48 ~1 ~78 ~79 ~3 ~78 minecraft:barrier
+0 fill ~-1 ~1 ~-1 ~-1 ~3 ~32 minecraft:air
+0 fill ~32 ~1 ~-1 ~32 ~3 ~32 minecraft:air
+0 fill ~-1 ~1 ~-1 ~32 ~3 ~-1 minecraft:air
+0 fill ~-1 ~1 ~32 ~32 ~3 ~32 minecraft:air
+0 setblock ~16 ~1 ~16 minecraft:bell[attachment=floor]
+0 setblock ~12 ~1 ~12 minecraft:white_bed[part=foot,facing=south]
+0 setblock ~12 ~1 ~13 minecraft:white_bed[part=head,facing=south]
+0 setblock ~20 ~1 ~20 minecraft:white_bed[part=foot,facing=south]
+0 setblock ~20 ~1 ~21 minecraft:white_bed[part=head,facing=south]
+0 summon minecraft:villager ~16.5 ~1 ~13.5 {Tags:["rv"],VillagerData:{profession:"minecraft:none",level:1,type:"minecraft:plains"}}
+0 player gt join 15.5 1 15.5
+0 gamemode survival gt
+0 effect give gt minecraft:resistance 10000 4 true
+280 assert execute if data entity @e[tag=rv,limit=1] Brain.memories."minecraft:meeting_point"
+280 assert execute if data entity @e[tag=rv,limit=1] Brain.memories."minecraft:home"
+281 data merge entity @e[tag=rv,limit=1] {NoAI:1b,Invulnerable:1b}
+281 tp @e[tag=rv] ~16.5 ~1 ~13.5 0 0
+300 effect give gt minecraft:bad_omen 60
+# Bad Omen stays the tick it turns into Raid Omen (its removal throws in the effect walk); its next tick, re-adding Raid
+# Omen with an update packet or not, runs in the effect map's identity-hash order, so it is cleared first.
+301 assert execute if data entity gt active_effects[{id:"minecraft:raid_omen"}]
+301 effect clear gt minecraft:bad_omen
+302 assert execute if data entity gt active_effects[{id:"minecraft:raid_omen"}]
+302 effect clear gt minecraft:raid_omen
+302 effect give gt minecraft:raid_omen 1
+800 assert execute if entity @e[type=#minecraft:raiders,distance=..160,nbt={PatrolLeader:1b}]
+800 kill @e[type=#minecraft:raiders,distance=..160,nbt={PatrolLeader:1b}]
+1000 kill @e[type=#minecraft:raiders,distance=..200]
+1340 assert execute if entity @e[type=#minecraft:raiders,distance=..200]
+1340 kill @e[type=#minecraft:raiders,distance=..200]
+1700 assert execute if entity @e[type=vindicator,distance=..200]
+2200 assert execute if entity @e[type=#minecraft:raiders,distance=..32]
+2300 setblock ~16 ~1 ~16 minecraft:air
+2300 setblock ~12 ~1 ~12 minecraft:air
+2300 setblock ~20 ~1 ~20 minecraft:air
+2700 difficulty peaceful
+2710 assert execute unless entity @e[type=#minecraft:raiders,distance=..200]
+# The mock leaves before the clean-up: a server that ticks its levels on threads of their own may run a command block's
+# command a tick after vanilla does, which only the clean-up's packets would show.
+2720 player gt leave
+2720 gamerule mob_drops false
+2720 kill @e[tag=rv]
+2720 gamerule mob_drops false
+2720 setblock ~16 ~-3 ~22 minecraft:command_block{Command:"kill @e[type=!player,distance=..130]",auto:1b}
+2722 setblock ~16 ~-3 ~22 minecraft:air

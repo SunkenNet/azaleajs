@@ -1,0 +1,27 @@
+# Golden apples are eaten at full hunger with their effects; saturation stops at the food level; creative eats without using the item up.
+size 8
+ticks 110
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 give gt minecraft:golden_apple
+1 give gt minecraft:enchanted_golden_apple
+1 give gt minecraft:bread
+2 player gt useitem
+33 assert execute if data entity gt Inventory[{Slot:0b}]
+34 assert execute unless data entity gt Inventory[{Slot:0b}]
+34 assert execute if data entity gt {foodLevel:20,foodSaturationLevel:14.6f,AbsorptionAmount:4.0f}
+34 assert execute if data entity gt active_effects[{id:"minecraft:regeneration",amplifier:1b}]
+34 assert execute if data entity gt active_effects[{id:"minecraft:absorption"}]
+34 assert execute unless data entity gt active_effects[{id:"minecraft:absorption"}].amplifier
+35 player gt select 1
+36 player gt useitem
+68 assert execute if data entity gt {foodLevel:20,foodSaturationLevel:20.0f,AbsorptionAmount:16.0f}
+68 assert execute if data entity gt active_effects[{id:"minecraft:absorption",amplifier:3b}]
+68 assert execute if data entity gt active_effects[{id:"minecraft:resistance"}]
+68 assert execute if data entity gt active_effects[{id:"minecraft:fire_resistance"}]
+68 data get entity gt active_effects
+69 gamemode creative gt
+70 player gt select 2
+71 player gt useitem
+104 assert execute if data entity gt Inventory[{Slot:2b,id:"minecraft:bread",count:1}]

@@ -1,0 +1,37 @@
+# placed_block reads the block that was placed: wheat seeds on farmland are A Seedy Place, torchflower seeds make a torchflower_crop for both that and Planting the Past, a dried ghast set into water is waterlogged for Stay Hydrated!; a torchflower and a dried ghast on dry stone earn nothing.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~1 ~ ~2 ~5 ~ ~2 minecraft:farmland
+0 setblock ~5 ~1 ~5 minecraft:water
+0 setblock ~4 ~1 ~5 minecraft:stone
+0 setblock ~6 ~1 ~5 minecraft:stone
+0 setblock ~5 ~1 ~4 minecraft:stone
+0 setblock ~5 ~1 ~6 minecraft:stone
+0 player a join 2.5 1 0.5 0 0
+0 player b join 4.5 1 0.5 0 0
+0 gamemode survival a
+0 gamemode survival b
+1 item replace entity a hotbar.0 with minecraft:torchflower
+1 item replace entity a hotbar.1 with minecraft:wheat_seeds
+1 item replace entity b hotbar.0 with minecraft:dried_ghast 2
+1 item replace entity b hotbar.1 with minecraft:torchflower_seeds
+2 player a use 1 0 2 up
+2 player b use 3 0 5 up
+3 assert execute if block ~1 ~1 ~2 minecraft:torchflower
+3 assert execute if block ~3 ~1 ~5 minecraft:dried_ghast[waterlogged=false]
+3 assert execute if entity @a[name=a,advancements={minecraft:husbandry/plant_seed=false,minecraft:husbandry/plant_any_sniffer_seed=false}]
+3 assert execute if entity @a[name=b,advancements={minecraft:husbandry/place_dried_ghast_in_water=false}]
+3 player a select 1
+3 player a use 2 0 2 up
+3 player b use 5 0 5 up
+4 assert execute if block ~2 ~1 ~2 minecraft:wheat[age=0]
+4 assert execute if block ~5 ~1 ~5 minecraft:dried_ghast[waterlogged=true]
+4 assert execute if entity @a[name=a,advancements={minecraft:husbandry/plant_seed={wheat=true,torchflower=false},minecraft:husbandry/plant_any_sniffer_seed=false}]
+4 assert execute if entity @a[name=b,advancements={minecraft:husbandry/place_dried_ghast_in_water=true,minecraft:husbandry/plant_seed=false}]
+4 player b select 1
+4 player b use 4 0 2 up
+5 assert execute if block ~4 ~1 ~2 minecraft:torchflower_crop
+5 assert execute if entity @a[name=b,advancements={minecraft:husbandry/plant_seed={torchflower=true,wheat=false},minecraft:husbandry/plant_any_sniffer_seed={torchflower=true,pitcher_pod=false}}]
+5 assert execute if entity @a[name=b,advancements={minecraft:husbandry/plant_any_sniffer_seed=true}]
+5 dump

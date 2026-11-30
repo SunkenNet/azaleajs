@@ -1,0 +1,6 @@
+# A bastion stage unit two deep: the housing rule processor cracks and swaps blackstone at random, the fillers, edges and gold block pools attach, and piglins come from the mob pool.
+size 32
+# At a slot's corner (`place slot`), where this case was checked against vanilla.
+place slot
+ticks 1
+0 assert place jigsaw minecraft:bastion/units/stages/stage_0 minecraft:stage_0_entry 2 ~16 ~8 ~16

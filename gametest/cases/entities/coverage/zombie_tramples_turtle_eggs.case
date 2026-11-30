@@ -1,0 +1,12 @@
+# A zombie at night seeks out turtle eggs on the sand nearby, jumps on them and cracks them one by one until the block is gone.
+size 16
+ticks 1200
+dump-every 50
+0 gamerule random_tick_speed 0
+0 time set 18000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:sand
+0 setblock ~12 ~1 ~12 minecraft:turtle_egg[eggs=2]
+0 setblock ~3 ~1 ~12 minecraft:turtle_egg[eggs=1]
+0 summon minecraft:zombie ~4.5 ~1 ~3.5 {PersistenceRequired:1b,Tags:["z"]}
+0 summon minecraft:husk ~11.5 ~1 ~3.5 {PersistenceRequired:1b,Tags:["z"]}
+1190 assert execute unless block ~12 ~1 ~12 minecraft:turtle_egg[eggs=2]

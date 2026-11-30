@@ -1,0 +1,6 @@
+# Generated: place structure shipwreck_beached with the roof open: its pieces read the level's heightmaps and settle on the sand built in the box; processors, loot and entities.
+size 32
+ticks 1
+0 fill ~-1 ~32 ~-1 ~32 ~32 ~32 minecraft:air
+0 fill ~ ~ ~ ~31 ~3 ~31 minecraft:sand
+0 assert place structure minecraft:shipwreck_beached ~16 ~ ~17

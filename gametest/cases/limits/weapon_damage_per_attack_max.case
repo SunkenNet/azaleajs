@@ -1,0 +1,13 @@
+# A sword at damage 5 whose weapon component costs 2147483647 per attack: hurtAndBreak adds the two as ints, the sum wraps negative and clamps to 0, so the attack repairs the sword; at damage 2147483646 of 2147483647 one point breaks it.
+size 8
+ticks 60
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:pig ~4.5 ~1 ~2.5 {NoAI:1b,Invulnerable:0b}
+0 player gt join 2.5 1 2.5 -90 0
+1 gamemode survival gt
+1 item replace entity gt weapon.mainhand with minecraft:iron_sword[weapon={item_damage_per_attack:2147483647},damage=5]
+25 player gt attack @e[type=minecraft:pig,limit=1]
+26 assert execute if items entity gt weapon.mainhand minecraft:iron_sword[damage=0]
+27 item replace entity gt weapon.mainhand with minecraft:iron_sword[max_damage=2147483647,damage=2147483646]
+55 player gt attack @e[type=minecraft:pig,limit=1]
+56 assert execute unless items entity gt weapon.mainhand minecraft:iron_sword

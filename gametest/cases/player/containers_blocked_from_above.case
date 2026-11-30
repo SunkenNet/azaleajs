@@ -1,0 +1,43 @@
+# A solid block above stops a chest, an ender chest and a shulker box from opening, but not a barrel; glass does not block a chest, a sitting cat does.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~2 minecraft:chest
+0 setblock ~1 ~2 ~2 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:ender_chest
+0 setblock ~3 ~2 ~2 minecraft:stone
+0 setblock ~5 ~1 ~2 minecraft:barrel[facing=up]
+0 setblock ~5 ~2 ~2 minecraft:stone
+0 setblock ~1 ~1 ~6 minecraft:shulker_box[facing=up]
+0 setblock ~1 ~2 ~6 minecraft:stone
+0 setblock ~3 ~1 ~6 minecraft:chest
+0 setblock ~3 ~2 ~6 minecraft:glass
+0 setblock ~5 ~1 ~6 minecraft:chest
+0 summon minecraft:cat ~5.5 ~2 ~6.5 {NoAI:1b,Sitting:1b}
+0 scoreboard objectives add gt_blk_chest minecraft.custom:minecraft.open_chest
+0 scoreboard objectives add gt_blk_ender minecraft.custom:minecraft.open_enderchest
+0 scoreboard objectives add gt_blk_barrel minecraft.custom:minecraft.open_barrel
+0 scoreboard objectives add gt_blk_shulker minecraft.custom:minecraft.open_shulker_box
+0 player gt join 3.5 1 4.5
+1 gamemode survival gt
+2 player gt use 1 1 2 south
+3 player gt close
+3 player gt use 3 1 2 south
+4 player gt close
+4 player gt use 5 1 2 south
+5 player gt close
+5 player gt use 1 1 6 north
+6 player gt close
+6 player gt use 3 1 6 north
+7 player gt close
+7 player gt use 5 1 6 north
+8 player gt close
+9 assert execute if score gt gt_blk_chest matches 1
+9 assert execute unless score gt gt_blk_ender matches 1..
+9 assert execute if score gt gt_blk_barrel matches 1
+9 assert execute unless score gt gt_blk_shulker matches 1..
+9 assert execute if block ~5 ~1 ~2 minecraft:barrel[open=false]
+12 scoreboard objectives remove gt_blk_chest
+12 scoreboard objectives remove gt_blk_ender
+12 scoreboard objectives remove gt_blk_barrel
+12 scoreboard objectives remove gt_blk_shulker

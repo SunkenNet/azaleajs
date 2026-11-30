@@ -1,0 +1,31 @@
+# Each furnace takes only its recipe type: no fuel is spent on a wrong input, and blasting and smoking finish in 100 ticks where smelting takes 200.
+size 8
+ticks 104
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:blast_furnace{cooking_total_time:200,Items:[{Slot:0b,id:"minecraft:beef",count:1},{Slot:1b,id:"minecraft:coal",count:1}]}
+0 setblock ~3 ~1 ~1 minecraft:smoker{cooking_total_time:200,Items:[{Slot:0b,id:"minecraft:iron_ore",count:1},{Slot:1b,id:"minecraft:coal",count:1}]}
+0 setblock ~5 ~1 ~1 minecraft:furnace{cooking_total_time:200,Items:[{Slot:0b,id:"minecraft:diamond",count:1},{Slot:1b,id:"minecraft:coal",count:1}]}
+0 setblock ~1 ~1 ~5 minecraft:furnace
+0 setblock ~3 ~1 ~5 minecraft:blast_furnace
+0 setblock ~5 ~1 ~5 minecraft:smoker
+1 item replace block ~1 ~1 ~5 container.0 with minecraft:raw_iron
+1 item replace block ~1 ~1 ~5 container.1 with minecraft:coal
+1 item replace block ~3 ~1 ~5 container.0 with minecraft:raw_iron
+1 item replace block ~3 ~1 ~5 container.1 with minecraft:coal
+1 item replace block ~5 ~1 ~5 container.0 with minecraft:potato
+1 item replace block ~5 ~1 ~5 container.1 with minecraft:coal
+1 assert execute if data block ~3 ~1 ~5 {cooking_total_time:200,cooking_time_spent:0}
+2 assert execute if data block ~3 ~1 ~5 {cooking_total_time:100,cooking_time_spent:1}
+2 assert execute if data block ~1 ~1 ~5 {cooking_total_time:200,cooking_time_spent:1}
+5 assert execute if data block ~1 ~1 ~1 Items[{Slot:1b,id:"minecraft:coal",count:1}]
+5 assert execute if data block ~3 ~1 ~1 Items[{Slot:1b,id:"minecraft:coal",count:1}]
+5 assert execute if data block ~5 ~1 ~1 Items[{Slot:1b,id:"minecraft:coal",count:1}]
+5 assert execute if block ~1 ~1 ~1 minecraft:blast_furnace[lit=false]
+5 assert execute if block ~3 ~1 ~1 minecraft:smoker[lit=false]
+5 assert execute if block ~5 ~1 ~1 minecraft:furnace[lit=false]
+100 assert execute if data block ~3 ~1 ~5 {cooking_time_spent:99}
+100 assert execute unless data block ~3 ~1 ~5 Items[{Slot:2b}]
+101 assert execute if data block ~3 ~1 ~5 Items[{Slot:2b,id:"minecraft:iron_ingot",count:1}]
+101 assert execute if data block ~5 ~1 ~5 Items[{Slot:2b,id:"minecraft:baked_potato",count:1}]
+101 assert execute if data block ~1 ~1 ~5 {cooking_time_spent:100}
+101 assert execute unless data block ~1 ~1 ~5 Items[{Slot:2b}]

@@ -1,0 +1,4 @@
+# Generated: place template of bastion/bridge/ramparts/rampart_0, each turned and mirrored in its own way with its own seed, every third at integrity 0.75; blocks, block entities and entities.
+size 32
+ticks 1
+0 assert place template minecraft:bastion/bridge/ramparts/rampart_0 ~ ~ ~15 180 front_back 1 323

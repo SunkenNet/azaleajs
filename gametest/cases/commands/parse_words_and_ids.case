@@ -1,0 +1,45 @@
+# Strings, booleans, identifiers and the enum arguments: every way a word can be wrong.
+size 8
+ticks 1
+0 gamerule keep_inventory maybe
+0 gamerule keep_inventory 1
+0 gamerule keep_inventory True
+0 team modify gt_none friendlyFire yes
+0 team add bad"name
+0 tag @a add "quoted"
+0 tag @a add has:colon
+0 bossbar add Bad:Id "x"
+0 bossbar add bad:id! "x"
+0 bossbar add a:b:c "x"
+0 stopwatch create UPPER
+0 data get storage bad id
+0 function not a function
+0 datapack enable "unterminated
+0 datapack enable "gt_no_such_pack"
+0 datapack disable "gt_no_such_pack"
+0 gamemode 0
+0 gamemode sur
+0 defaultgamemode nosuch
+0 difficulty 2
+0 execute align xx run say x
+0 execute align abc run say x
+0 execute align  run say x
+0 execute anchored head run say x
+0 execute positioned over nosuch run say x
+0 execute in minecraft:no_such_dimension run say x
+0 execute in no_such_dimension run say x
+0 teleport @e ~ ~ ~ facing entity @e nose
+0 scoreboard objectives setdisplay nosuch
+0 scoreboard objectives setdisplay sidebar.team.nosuch
+0 scoreboard objectives add gt_x nosuch_criterion
+0 scoreboard players operation a gt_none ** b gt_none
+0 scoreboard players operation a gt_none = b
+0 team modify gt_none color nosuch
+0 team modify gt_none nametagVisibility nosuch
+0 bossbar set gt:none color nosuch
+0 bossbar set gt:none style nosuch
+0 swing @a mainhand nosuch
+0 stopsound @a nosuch
+0 playsound minecraft:ui.button.click nosuch @a
+0 place template minecraft:igloo/top ~ ~ ~ nosuch
+0 place template minecraft:igloo/top ~ ~ ~ none nosuch

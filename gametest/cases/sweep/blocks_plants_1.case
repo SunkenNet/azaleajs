@@ -1,0 +1,1409 @@
+# Sweep of plants, crops and vines, each on the block it grows on (1/1): every default state placed on its support and every property value read back, the drops for an empty hand and the right tools, what pops off (or, for the blocks vanilla keeps, what stays) when the support goes, and what breaking each one drops.
+size 32
+ticks 20
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment").
+0 gamerule random_tick_speed 0
+0 setblock ~1 ~ ~1 minecraft:barrel
+0 setblock ~1 ~1 ~1 minecraft:grass_block
+0 setblock ~1 ~2 ~1 minecraft:acacia_sapling
+0 setblock ~1 ~8 ~1 minecraft:acacia_sapling[stage=1]
+0 execute if block ~1 ~8 ~1 minecraft:acacia_sapling[stage=1]
+0 setblock ~1 ~8 ~1 minecraft:air
+0 setblock ~4 ~ ~1 minecraft:barrel
+0 setblock ~4 ~1 ~1 minecraft:grass_block
+0 setblock ~4 ~2 ~1 minecraft:allium
+0 setblock ~7 ~ ~1 minecraft:barrel
+0 setblock ~7 ~1 ~1 minecraft:farmland
+0 setblock ~7 ~2 ~ minecraft:melon
+0 setblock ~7 ~2 ~1 minecraft:attached_melon_stem
+0 setblock ~7 ~8 ~1 minecraft:attached_melon_stem[facing=south]
+0 execute if block ~7 ~8 ~1 minecraft:attached_melon_stem[facing=south]
+0 setblock ~7 ~8 ~1 minecraft:attached_melon_stem[facing=west]
+0 execute if block ~7 ~8 ~1 minecraft:attached_melon_stem[facing=west]
+0 setblock ~7 ~8 ~1 minecraft:attached_melon_stem[facing=east]
+0 execute if block ~7 ~8 ~1 minecraft:attached_melon_stem[facing=east]
+0 setblock ~7 ~8 ~1 minecraft:air
+0 setblock ~10 ~ ~1 minecraft:barrel
+0 setblock ~10 ~1 ~1 minecraft:farmland
+0 setblock ~10 ~2 ~ minecraft:pumpkin
+0 setblock ~10 ~2 ~1 minecraft:attached_pumpkin_stem
+0 setblock ~10 ~8 ~1 minecraft:attached_pumpkin_stem[facing=south]
+0 execute if block ~10 ~8 ~1 minecraft:attached_pumpkin_stem[facing=south]
+0 setblock ~10 ~8 ~1 minecraft:attached_pumpkin_stem[facing=west]
+0 execute if block ~10 ~8 ~1 minecraft:attached_pumpkin_stem[facing=west]
+0 setblock ~10 ~8 ~1 minecraft:attached_pumpkin_stem[facing=east]
+0 execute if block ~10 ~8 ~1 minecraft:attached_pumpkin_stem[facing=east]
+0 setblock ~10 ~8 ~1 minecraft:air
+0 setblock ~13 ~ ~1 minecraft:barrel
+0 setblock ~13 ~1 ~1 minecraft:grass_block
+0 setblock ~13 ~2 ~1 minecraft:azalea
+0 setblock ~16 ~ ~1 minecraft:barrel
+0 setblock ~16 ~1 ~1 minecraft:grass_block
+0 setblock ~16 ~2 ~1 minecraft:azure_bluet
+0 setblock ~19 ~ ~1 minecraft:barrel
+0 setblock ~19 ~1 ~1 minecraft:grass_block
+0 setblock ~19 ~2 ~1 minecraft:bamboo
+0 setblock ~19 ~8 ~1 minecraft:bamboo[age=1]
+0 execute if block ~19 ~8 ~1 minecraft:bamboo[age=1]
+0 setblock ~19 ~8 ~1 minecraft:bamboo[leaves=small]
+0 execute if block ~19 ~8 ~1 minecraft:bamboo[leaves=small]
+0 setblock ~19 ~8 ~1 minecraft:bamboo[leaves=large]
+0 execute if block ~19 ~8 ~1 minecraft:bamboo[leaves=large]
+0 setblock ~19 ~8 ~1 minecraft:bamboo[stage=1]
+0 execute if block ~19 ~8 ~1 minecraft:bamboo[stage=1]
+0 setblock ~19 ~8 ~1 minecraft:air
+0 setblock ~22 ~ ~1 minecraft:barrel
+0 setblock ~22 ~1 ~1 minecraft:grass_block
+0 setblock ~22 ~2 ~1 minecraft:bamboo_sapling
+0 setblock ~25 ~ ~1 minecraft:barrel
+0 setblock ~25 ~1 ~1 minecraft:farmland
+0 setblock ~25 ~2 ~1 minecraft:beetroots
+0 setblock ~25 ~8 ~1 minecraft:beetroots[age=1]
+0 execute if block ~25 ~8 ~1 minecraft:beetroots[age=1]
+0 setblock ~25 ~8 ~1 minecraft:beetroots[age=2]
+0 execute if block ~25 ~8 ~1 minecraft:beetroots[age=2]
+0 setblock ~25 ~8 ~1 minecraft:beetroots[age=3]
+0 execute if block ~25 ~8 ~1 minecraft:beetroots[age=3]
+0 setblock ~25 ~8 ~1 minecraft:air
+0 setblock ~28 ~ ~1 minecraft:barrel
+0 setblock ~28 ~1 ~1 minecraft:grass_block
+0 setblock ~28 ~2 ~1 minecraft:big_dripleaf
+0 setblock ~28 ~8 ~1 minecraft:big_dripleaf[facing=south]
+0 execute if block ~28 ~8 ~1 minecraft:big_dripleaf[facing=south]
+0 setblock ~28 ~8 ~1 minecraft:big_dripleaf[facing=west]
+0 execute if block ~28 ~8 ~1 minecraft:big_dripleaf[facing=west]
+0 setblock ~28 ~8 ~1 minecraft:big_dripleaf[facing=east]
+0 execute if block ~28 ~8 ~1 minecraft:big_dripleaf[facing=east]
+0 setblock ~28 ~8 ~1 minecraft:big_dripleaf[tilt=unstable]
+0 execute if block ~28 ~8 ~1 minecraft:big_dripleaf[tilt=unstable]
+0 setblock ~28 ~8 ~1 minecraft:big_dripleaf[tilt=partial]
+0 execute if block ~28 ~8 ~1 minecraft:big_dripleaf[tilt=partial]
+0 setblock ~28 ~8 ~1 minecraft:big_dripleaf[tilt=full]
+0 execute if block ~28 ~8 ~1 minecraft:big_dripleaf[tilt=full]
+0 setblock ~28 ~8 ~1 minecraft:big_dripleaf[waterlogged=true]
+0 execute if block ~28 ~8 ~1 minecraft:big_dripleaf[waterlogged=true]
+0 setblock ~28 ~8 ~1 minecraft:air
+0 setblock ~1 ~ ~4 minecraft:barrel
+0 setblock ~1 ~1 ~4 minecraft:grass_block
+0 setblock ~1 ~3 ~4 minecraft:big_dripleaf
+0 setblock ~1 ~2 ~4 minecraft:big_dripleaf_stem
+0 setblock ~1 ~8 ~4 minecraft:big_dripleaf_stem[facing=south]
+0 execute if block ~1 ~8 ~4 minecraft:big_dripleaf_stem[facing=south]
+0 setblock ~1 ~8 ~4 minecraft:big_dripleaf_stem[facing=west]
+0 execute if block ~1 ~8 ~4 minecraft:big_dripleaf_stem[facing=west]
+0 setblock ~1 ~8 ~4 minecraft:big_dripleaf_stem[facing=east]
+0 execute if block ~1 ~8 ~4 minecraft:big_dripleaf_stem[facing=east]
+0 setblock ~1 ~8 ~4 minecraft:big_dripleaf_stem[waterlogged=true]
+0 execute if block ~1 ~8 ~4 minecraft:big_dripleaf_stem[waterlogged=true]
+0 setblock ~1 ~8 ~4 minecraft:air
+0 setblock ~4 ~ ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:grass_block
+0 setblock ~4 ~2 ~4 minecraft:birch_sapling
+0 setblock ~4 ~8 ~4 minecraft:birch_sapling[stage=1]
+0 execute if block ~4 ~8 ~4 minecraft:birch_sapling[stage=1]
+0 setblock ~4 ~8 ~4 minecraft:air
+0 setblock ~7 ~ ~4 minecraft:barrel
+0 setblock ~7 ~1 ~4 minecraft:grass_block
+0 setblock ~7 ~2 ~4 minecraft:blue_orchid
+0 setblock ~10 ~ ~4 minecraft:barrel
+0 setblock ~10 ~1 ~4 minecraft:mycelium
+0 setblock ~10 ~2 ~4 minecraft:brown_mushroom
+0 setblock ~13 ~ ~4 minecraft:barrel
+0 setblock ~13 ~1 ~4 minecraft:grass_block
+0 setblock ~13 ~2 ~4 minecraft:bush
+0 setblock ~16 ~ ~4 minecraft:barrel
+0 setblock ~16 ~1 ~4 minecraft:sand
+0 setblock ~16 ~2 ~4 minecraft:cactus
+0 setblock ~16 ~8 ~4 minecraft:cactus[age=1]
+0 execute if block ~16 ~8 ~4 minecraft:cactus[age=1]
+0 setblock ~16 ~8 ~4 minecraft:cactus[age=2]
+0 execute if block ~16 ~8 ~4 minecraft:cactus[age=2]
+0 setblock ~16 ~8 ~4 minecraft:cactus[age=3]
+0 execute if block ~16 ~8 ~4 minecraft:cactus[age=3]
+0 setblock ~16 ~8 ~4 minecraft:cactus[age=4]
+0 execute if block ~16 ~8 ~4 minecraft:cactus[age=4]
+0 setblock ~16 ~8 ~4 minecraft:cactus[age=5]
+0 execute if block ~16 ~8 ~4 minecraft:cactus[age=5]
+0 setblock ~16 ~8 ~4 minecraft:cactus[age=6]
+0 execute if block ~16 ~8 ~4 minecraft:cactus[age=6]
+0 setblock ~16 ~8 ~4 minecraft:cactus[age=7]
+0 execute if block ~16 ~8 ~4 minecraft:cactus[age=7]
+0 setblock ~16 ~8 ~4 minecraft:cactus[age=8]
+0 execute if block ~16 ~8 ~4 minecraft:cactus[age=8]
+0 setblock ~16 ~8 ~4 minecraft:cactus[age=9]
+0 execute if block ~16 ~8 ~4 minecraft:cactus[age=9]
+0 setblock ~16 ~8 ~4 minecraft:cactus[age=10]
+0 execute if block ~16 ~8 ~4 minecraft:cactus[age=10]
+0 setblock ~16 ~8 ~4 minecraft:cactus[age=11]
+0 execute if block ~16 ~8 ~4 minecraft:cactus[age=11]
+0 setblock ~16 ~8 ~4 minecraft:cactus[age=12]
+0 execute if block ~16 ~8 ~4 minecraft:cactus[age=12]
+0 setblock ~16 ~8 ~4 minecraft:cactus[age=13]
+0 execute if block ~16 ~8 ~4 minecraft:cactus[age=13]
+0 setblock ~16 ~8 ~4 minecraft:cactus[age=14]
+0 execute if block ~16 ~8 ~4 minecraft:cactus[age=14]
+0 setblock ~16 ~8 ~4 minecraft:cactus[age=15]
+0 execute if block ~16 ~8 ~4 minecraft:cactus[age=15]
+0 setblock ~16 ~8 ~4 minecraft:air
+0 setblock ~19 ~ ~4 minecraft:barrel
+0 setblock ~19 ~1 ~4 minecraft:stone
+0 setblock ~19 ~2 ~4 minecraft:cactus_flower
+0 setblock ~22 ~ ~4 minecraft:barrel
+0 setblock ~22 ~1 ~4 minecraft:farmland
+0 setblock ~22 ~2 ~4 minecraft:carrots
+0 setblock ~22 ~8 ~4 minecraft:carrots[age=1]
+0 execute if block ~22 ~8 ~4 minecraft:carrots[age=1]
+0 setblock ~22 ~8 ~4 minecraft:carrots[age=2]
+0 execute if block ~22 ~8 ~4 minecraft:carrots[age=2]
+0 setblock ~22 ~8 ~4 minecraft:carrots[age=3]
+0 execute if block ~22 ~8 ~4 minecraft:carrots[age=3]
+0 setblock ~22 ~8 ~4 minecraft:carrots[age=4]
+0 execute if block ~22 ~8 ~4 minecraft:carrots[age=4]
+0 setblock ~22 ~8 ~4 minecraft:carrots[age=5]
+0 execute if block ~22 ~8 ~4 minecraft:carrots[age=5]
+0 setblock ~22 ~8 ~4 minecraft:carrots[age=6]
+0 execute if block ~22 ~8 ~4 minecraft:carrots[age=6]
+0 setblock ~22 ~8 ~4 minecraft:carrots[age=7]
+0 execute if block ~22 ~8 ~4 minecraft:carrots[age=7]
+0 setblock ~22 ~8 ~4 minecraft:air
+0 setblock ~25 ~ ~4 minecraft:barrel
+0 setblock ~25 ~3 ~4 minecraft:stone
+0 setblock ~25 ~2 ~4 minecraft:cave_vines
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=1]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=1]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=2]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=2]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=3]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=3]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=4]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=4]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=5]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=5]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=6]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=6]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=7]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=7]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=8]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=8]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=9]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=9]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=10]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=10]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=11]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=11]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=12]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=12]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=13]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=13]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=14]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=14]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=15]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=15]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=16]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=16]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=17]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=17]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=18]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=18]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=19]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=19]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=20]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=20]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=21]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=21]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=22]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=22]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=23]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=23]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=24]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=24]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[age=25]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[age=25]
+0 setblock ~25 ~8 ~4 minecraft:cave_vines[berries=true]
+0 execute if block ~25 ~8 ~4 minecraft:cave_vines[berries=true]
+0 setblock ~25 ~8 ~4 minecraft:air
+0 setblock ~28 ~ ~4 minecraft:barrel
+0 setblock ~28 ~3 ~4 minecraft:stone
+0 setblock ~28 ~1 ~4 minecraft:cave_vines
+0 setblock ~28 ~2 ~4 minecraft:cave_vines_plant
+0 setblock ~28 ~8 ~4 minecraft:cave_vines_plant[berries=true]
+0 execute if block ~28 ~8 ~4 minecraft:cave_vines_plant[berries=true]
+0 setblock ~28 ~8 ~4 minecraft:air
+0 setblock ~1 ~ ~7 minecraft:barrel
+0 setblock ~1 ~1 ~7 minecraft:grass_block
+0 setblock ~1 ~2 ~7 minecraft:cherry_sapling
+0 setblock ~1 ~8 ~7 minecraft:cherry_sapling[stage=1]
+0 execute if block ~1 ~8 ~7 minecraft:cherry_sapling[stage=1]
+0 setblock ~1 ~8 ~7 minecraft:air
+0 setblock ~4 ~ ~7 minecraft:barrel
+0 setblock ~4 ~1 ~7 minecraft:end_stone
+0 setblock ~4 ~2 ~7 minecraft:chorus_flower
+0 setblock ~4 ~8 ~7 minecraft:chorus_flower[age=1]
+0 execute if block ~4 ~8 ~7 minecraft:chorus_flower[age=1]
+0 setblock ~4 ~8 ~7 minecraft:chorus_flower[age=2]
+0 execute if block ~4 ~8 ~7 minecraft:chorus_flower[age=2]
+0 setblock ~4 ~8 ~7 minecraft:chorus_flower[age=3]
+0 execute if block ~4 ~8 ~7 minecraft:chorus_flower[age=3]
+0 setblock ~4 ~8 ~7 minecraft:chorus_flower[age=4]
+0 execute if block ~4 ~8 ~7 minecraft:chorus_flower[age=4]
+0 setblock ~4 ~8 ~7 minecraft:chorus_flower[age=5]
+0 execute if block ~4 ~8 ~7 minecraft:chorus_flower[age=5]
+0 setblock ~4 ~8 ~7 minecraft:air
+0 setblock ~7 ~ ~7 minecraft:barrel
+0 setblock ~7 ~1 ~7 minecraft:end_stone
+0 setblock ~7 ~2 ~7 minecraft:chorus_plant
+0 setblock ~7 ~8 ~7 minecraft:chorus_plant[down=true]
+0 execute if block ~7 ~8 ~7 minecraft:chorus_plant[down=true]
+0 setblock ~7 ~8 ~7 minecraft:chorus_plant[east=true]
+0 execute if block ~7 ~8 ~7 minecraft:chorus_plant[east=true]
+0 setblock ~7 ~8 ~7 minecraft:chorus_plant[north=true]
+0 execute if block ~7 ~8 ~7 minecraft:chorus_plant[north=true]
+0 setblock ~7 ~8 ~7 minecraft:chorus_plant[south=true]
+0 execute if block ~7 ~8 ~7 minecraft:chorus_plant[south=true]
+0 setblock ~7 ~8 ~7 minecraft:chorus_plant[up=true]
+0 execute if block ~7 ~8 ~7 minecraft:chorus_plant[up=true]
+0 setblock ~7 ~8 ~7 minecraft:chorus_plant[west=true]
+0 execute if block ~7 ~8 ~7 minecraft:chorus_plant[west=true]
+0 setblock ~7 ~8 ~7 minecraft:air
+0 setblock ~10 ~ ~7 minecraft:barrel
+0 setblock ~10 ~1 ~7 minecraft:grass_block
+0 setblock ~10 ~2 ~7 minecraft:closed_eyeblossom
+0 setblock ~13 ~ ~7 minecraft:barrel
+0 setblock ~13 ~2 ~6 minecraft:jungle_log
+0 setblock ~13 ~2 ~7 minecraft:cocoa
+0 setblock ~13 ~8 ~7 minecraft:cocoa[age=1]
+0 execute if block ~13 ~8 ~7 minecraft:cocoa[age=1]
+0 setblock ~13 ~8 ~7 minecraft:cocoa[age=2]
+0 execute if block ~13 ~8 ~7 minecraft:cocoa[age=2]
+0 setblock ~13 ~8 ~7 minecraft:cocoa[facing=south]
+0 execute if block ~13 ~8 ~7 minecraft:cocoa[facing=south]
+0 setblock ~13 ~8 ~7 minecraft:cocoa[facing=west]
+0 execute if block ~13 ~8 ~7 minecraft:cocoa[facing=west]
+0 setblock ~13 ~8 ~7 minecraft:cocoa[facing=east]
+0 execute if block ~13 ~8 ~7 minecraft:cocoa[facing=east]
+0 setblock ~13 ~8 ~7 minecraft:air
+0 setblock ~16 ~ ~7 minecraft:barrel
+0 setblock ~16 ~1 ~7 minecraft:grass_block
+0 setblock ~16 ~2 ~7 minecraft:cornflower
+0 setblock ~19 ~ ~7 minecraft:barrel
+0 setblock ~19 ~1 ~7 minecraft:grass_block
+0 setblock ~19 ~2 ~7 minecraft:crimson_fungus
+0 setblock ~22 ~ ~7 minecraft:barrel
+0 setblock ~22 ~1 ~7 minecraft:grass_block
+0 setblock ~22 ~2 ~7 minecraft:crimson_roots
+0 setblock ~25 ~ ~7 minecraft:barrel
+0 setblock ~25 ~1 ~7 minecraft:grass_block
+0 setblock ~25 ~2 ~7 minecraft:dandelion
+0 setblock ~28 ~ ~7 minecraft:barrel
+0 setblock ~28 ~1 ~7 minecraft:grass_block
+0 setblock ~28 ~2 ~7 minecraft:dark_oak_sapling
+0 setblock ~28 ~8 ~7 minecraft:dark_oak_sapling[stage=1]
+0 execute if block ~28 ~8 ~7 minecraft:dark_oak_sapling[stage=1]
+0 setblock ~28 ~8 ~7 minecraft:air
+0 setblock ~1 ~ ~10 minecraft:barrel
+0 setblock ~1 ~1 ~10 minecraft:grass_block
+0 setblock ~1 ~2 ~10 minecraft:dead_bush
+0 setblock ~4 ~ ~10 minecraft:barrel
+0 setblock ~4 ~1 ~10 minecraft:grass_block
+0 setblock ~4 ~2 ~10 minecraft:fern
+0 setblock ~7 ~ ~10 minecraft:barrel
+0 setblock ~7 ~1 ~10 minecraft:grass_block
+0 setblock ~7 ~2 ~10 minecraft:firefly_bush
+0 setblock ~10 ~ ~10 minecraft:barrel
+0 setblock ~10 ~1 ~10 minecraft:grass_block
+0 setblock ~10 ~2 ~10 minecraft:flowering_azalea
+0 setblock ~13 ~ ~10 minecraft:barrel
+0 setblock ~13 ~1 ~10 minecraft:stone
+0 setblock ~13 ~2 ~10 minecraft:glow_lichen[down=true]
+0 setblock ~13 ~8 ~10 minecraft:glow_lichen[down=true]
+0 execute if block ~13 ~8 ~10 minecraft:glow_lichen[down=true]
+0 setblock ~13 ~8 ~10 minecraft:glow_lichen[east=true]
+0 execute if block ~13 ~8 ~10 minecraft:glow_lichen[east=true]
+0 setblock ~13 ~8 ~10 minecraft:glow_lichen[north=true]
+0 execute if block ~13 ~8 ~10 minecraft:glow_lichen[north=true]
+0 setblock ~13 ~8 ~10 minecraft:glow_lichen[south=true]
+0 execute if block ~13 ~8 ~10 minecraft:glow_lichen[south=true]
+0 setblock ~13 ~8 ~10 minecraft:glow_lichen[up=true]
+0 execute if block ~13 ~8 ~10 minecraft:glow_lichen[up=true]
+0 setblock ~13 ~8 ~10 minecraft:glow_lichen[waterlogged=true]
+0 execute if block ~13 ~8 ~10 minecraft:glow_lichen[waterlogged=true]
+0 setblock ~13 ~8 ~10 minecraft:glow_lichen[west=true]
+0 execute if block ~13 ~8 ~10 minecraft:glow_lichen[west=true]
+0 setblock ~13 ~8 ~10 minecraft:air
+0 setblock ~16 ~ ~10 minecraft:barrel
+0 setblock ~16 ~1 ~10 minecraft:grass_block
+0 setblock ~16 ~2 ~10 minecraft:golden_dandelion
+0 setblock ~19 ~ ~10 minecraft:barrel
+0 setblock ~19 ~3 ~10 minecraft:stone
+0 setblock ~19 ~2 ~10 minecraft:hanging_roots
+0 setblock ~19 ~8 ~10 minecraft:hanging_roots[waterlogged=true]
+0 execute if block ~19 ~8 ~10 minecraft:hanging_roots[waterlogged=true]
+0 setblock ~19 ~8 ~10 minecraft:air
+0 setblock ~22 ~ ~10 minecraft:barrel
+0 setblock ~22 ~1 ~10 minecraft:grass_block
+0 setblock ~22 ~2 ~10 minecraft:jungle_sapling
+0 setblock ~22 ~8 ~10 minecraft:jungle_sapling[stage=1]
+0 execute if block ~22 ~8 ~10 minecraft:jungle_sapling[stage=1]
+0 setblock ~22 ~8 ~10 minecraft:air
+0 setblock ~25 ~ ~10 minecraft:barrel
+0 setblock ~25 ~1 ~10 minecraft:grass_block
+0 setblock ~25 ~3 ~10 minecraft:large_fern[half=upper]
+0 setblock ~25 ~2 ~10 minecraft:large_fern
+0 setblock ~25 ~8 ~10 minecraft:large_fern[half=upper]
+0 execute if block ~25 ~8 ~10 minecraft:large_fern[half=upper]
+0 setblock ~25 ~8 ~10 minecraft:air
+0 setblock ~28 ~ ~10 minecraft:barrel
+0 setblock ~28 ~1 ~10 minecraft:stone
+0 setblock ~28 ~2 ~10 minecraft:leaf_litter
+0 setblock ~28 ~8 ~10 minecraft:leaf_litter[facing=south]
+0 execute if block ~28 ~8 ~10 minecraft:leaf_litter[facing=south]
+0 setblock ~28 ~8 ~10 minecraft:leaf_litter[facing=west]
+0 execute if block ~28 ~8 ~10 minecraft:leaf_litter[facing=west]
+0 setblock ~28 ~8 ~10 minecraft:leaf_litter[facing=east]
+0 execute if block ~28 ~8 ~10 minecraft:leaf_litter[facing=east]
+0 setblock ~28 ~8 ~10 minecraft:leaf_litter[segment_amount=2]
+0 execute if block ~28 ~8 ~10 minecraft:leaf_litter[segment_amount=2]
+0 setblock ~28 ~8 ~10 minecraft:leaf_litter[segment_amount=3]
+0 execute if block ~28 ~8 ~10 minecraft:leaf_litter[segment_amount=3]
+0 setblock ~28 ~8 ~10 minecraft:leaf_litter[segment_amount=4]
+0 execute if block ~28 ~8 ~10 minecraft:leaf_litter[segment_amount=4]
+0 setblock ~28 ~8 ~10 minecraft:air
+0 setblock ~1 ~ ~13 minecraft:barrel
+0 setblock ~1 ~1 ~13 minecraft:grass_block
+0 setblock ~1 ~3 ~13 minecraft:lilac[half=upper]
+0 setblock ~1 ~2 ~13 minecraft:lilac
+0 setblock ~1 ~8 ~13 minecraft:lilac[half=upper]
+0 execute if block ~1 ~8 ~13 minecraft:lilac[half=upper]
+0 setblock ~1 ~8 ~13 minecraft:air
+0 setblock ~4 ~ ~13 minecraft:barrel
+0 setblock ~4 ~1 ~13 minecraft:grass_block
+0 setblock ~4 ~2 ~13 minecraft:lily_of_the_valley
+0 setblock ~7 ~ ~13 minecraft:barrel
+0 setblock ~7 ~1 ~13 minecraft:ice
+0 setblock ~7 ~2 ~13 minecraft:lily_pad
+0 setblock ~10 ~ ~13 minecraft:barrel
+0 setblock ~10 ~1 ~13 minecraft:grass_block
+0 setblock ~10 ~2 ~13 minecraft:mangrove_propagule
+0 setblock ~10 ~8 ~13 minecraft:mangrove_propagule[age=1]
+0 execute if block ~10 ~8 ~13 minecraft:mangrove_propagule[age=1]
+0 setblock ~10 ~8 ~13 minecraft:mangrove_propagule[age=2]
+0 execute if block ~10 ~8 ~13 minecraft:mangrove_propagule[age=2]
+0 setblock ~10 ~8 ~13 minecraft:mangrove_propagule[age=3]
+0 execute if block ~10 ~8 ~13 minecraft:mangrove_propagule[age=3]
+0 setblock ~10 ~8 ~13 minecraft:mangrove_propagule[age=4]
+0 execute if block ~10 ~8 ~13 minecraft:mangrove_propagule[age=4]
+0 setblock ~10 ~8 ~13 minecraft:mangrove_propagule[hanging=true]
+0 execute if block ~10 ~8 ~13 minecraft:mangrove_propagule[hanging=true]
+0 setblock ~10 ~8 ~13 minecraft:mangrove_propagule[stage=1]
+0 execute if block ~10 ~8 ~13 minecraft:mangrove_propagule[stage=1]
+0 setblock ~10 ~8 ~13 minecraft:mangrove_propagule[waterlogged=true]
+0 execute if block ~10 ~8 ~13 minecraft:mangrove_propagule[waterlogged=true]
+0 setblock ~10 ~8 ~13 minecraft:air
+0 setblock ~13 ~ ~13 minecraft:barrel
+0 setblock ~13 ~1 ~13 minecraft:farmland
+0 setblock ~13 ~2 ~13 minecraft:melon_stem
+0 setblock ~13 ~8 ~13 minecraft:melon_stem[age=1]
+0 execute if block ~13 ~8 ~13 minecraft:melon_stem[age=1]
+0 setblock ~13 ~8 ~13 minecraft:melon_stem[age=2]
+0 execute if block ~13 ~8 ~13 minecraft:melon_stem[age=2]
+0 setblock ~13 ~8 ~13 minecraft:melon_stem[age=3]
+0 execute if block ~13 ~8 ~13 minecraft:melon_stem[age=3]
+0 setblock ~13 ~8 ~13 minecraft:melon_stem[age=4]
+0 execute if block ~13 ~8 ~13 minecraft:melon_stem[age=4]
+0 setblock ~13 ~8 ~13 minecraft:melon_stem[age=5]
+0 execute if block ~13 ~8 ~13 minecraft:melon_stem[age=5]
+0 setblock ~13 ~8 ~13 minecraft:melon_stem[age=6]
+0 execute if block ~13 ~8 ~13 minecraft:melon_stem[age=6]
+0 setblock ~13 ~8 ~13 minecraft:melon_stem[age=7]
+0 execute if block ~13 ~8 ~13 minecraft:melon_stem[age=7]
+0 setblock ~13 ~8 ~13 minecraft:air
+0 setblock ~16 ~ ~13 minecraft:barrel
+0 setblock ~16 ~1 ~13 minecraft:grass_block
+0 setblock ~16 ~2 ~13 minecraft:nether_sprouts
+0 setblock ~19 ~ ~13 minecraft:barrel
+0 setblock ~19 ~1 ~13 minecraft:soul_sand
+0 setblock ~19 ~2 ~13 minecraft:nether_wart
+0 setblock ~19 ~8 ~13 minecraft:nether_wart[age=1]
+0 execute if block ~19 ~8 ~13 minecraft:nether_wart[age=1]
+0 setblock ~19 ~8 ~13 minecraft:nether_wart[age=2]
+0 execute if block ~19 ~8 ~13 minecraft:nether_wart[age=2]
+0 setblock ~19 ~8 ~13 minecraft:nether_wart[age=3]
+0 execute if block ~19 ~8 ~13 minecraft:nether_wart[age=3]
+0 setblock ~19 ~8 ~13 minecraft:air
+0 setblock ~22 ~ ~13 minecraft:barrel
+0 setblock ~22 ~1 ~13 minecraft:grass_block
+0 setblock ~22 ~2 ~13 minecraft:oak_sapling
+0 setblock ~22 ~8 ~13 minecraft:oak_sapling[stage=1]
+0 execute if block ~22 ~8 ~13 minecraft:oak_sapling[stage=1]
+0 setblock ~22 ~8 ~13 minecraft:air
+0 setblock ~25 ~ ~13 minecraft:barrel
+0 setblock ~25 ~1 ~13 minecraft:grass_block
+0 setblock ~25 ~2 ~13 minecraft:open_eyeblossom
+0 setblock ~28 ~ ~13 minecraft:barrel
+0 setblock ~28 ~1 ~13 minecraft:grass_block
+0 setblock ~28 ~2 ~13 minecraft:orange_tulip
+0 setblock ~1 ~ ~16 minecraft:barrel
+0 setblock ~1 ~1 ~16 minecraft:grass_block
+0 setblock ~1 ~2 ~16 minecraft:oxeye_daisy
+0 setblock ~4 ~ ~16 minecraft:barrel
+0 setblock ~4 ~3 ~16 minecraft:stone
+0 setblock ~4 ~2 ~16 minecraft:pale_hanging_moss
+0 setblock ~4 ~8 ~16 minecraft:pale_hanging_moss[tip=false]
+0 execute if block ~4 ~8 ~16 minecraft:pale_hanging_moss[tip=false]
+0 setblock ~4 ~8 ~16 minecraft:air
+0 setblock ~7 ~ ~16 minecraft:barrel
+0 setblock ~7 ~1 ~16 minecraft:grass_block
+0 setblock ~7 ~2 ~16 minecraft:pale_oak_sapling
+0 setblock ~7 ~8 ~16 minecraft:pale_oak_sapling[stage=1]
+0 execute if block ~7 ~8 ~16 minecraft:pale_oak_sapling[stage=1]
+0 setblock ~7 ~8 ~16 minecraft:air
+0 setblock ~10 ~ ~16 minecraft:barrel
+0 setblock ~10 ~1 ~16 minecraft:grass_block
+0 setblock ~10 ~3 ~16 minecraft:peony[half=upper]
+0 setblock ~10 ~2 ~16 minecraft:peony
+0 setblock ~10 ~8 ~16 minecraft:peony[half=upper]
+0 execute if block ~10 ~8 ~16 minecraft:peony[half=upper]
+0 setblock ~10 ~8 ~16 minecraft:air
+0 setblock ~13 ~ ~16 minecraft:barrel
+0 setblock ~13 ~1 ~16 minecraft:grass_block
+0 setblock ~13 ~2 ~16 minecraft:pink_petals
+0 setblock ~13 ~8 ~16 minecraft:pink_petals[facing=south]
+0 execute if block ~13 ~8 ~16 minecraft:pink_petals[facing=south]
+0 setblock ~13 ~8 ~16 minecraft:pink_petals[facing=west]
+0 execute if block ~13 ~8 ~16 minecraft:pink_petals[facing=west]
+0 setblock ~13 ~8 ~16 minecraft:pink_petals[facing=east]
+0 execute if block ~13 ~8 ~16 minecraft:pink_petals[facing=east]
+0 setblock ~13 ~8 ~16 minecraft:pink_petals[flower_amount=2]
+0 execute if block ~13 ~8 ~16 minecraft:pink_petals[flower_amount=2]
+0 setblock ~13 ~8 ~16 minecraft:pink_petals[flower_amount=3]
+0 execute if block ~13 ~8 ~16 minecraft:pink_petals[flower_amount=3]
+0 setblock ~13 ~8 ~16 minecraft:pink_petals[flower_amount=4]
+0 execute if block ~13 ~8 ~16 minecraft:pink_petals[flower_amount=4]
+0 setblock ~13 ~8 ~16 minecraft:air
+0 setblock ~16 ~ ~16 minecraft:barrel
+0 setblock ~16 ~1 ~16 minecraft:grass_block
+0 setblock ~16 ~2 ~16 minecraft:pink_tulip
+0 setblock ~19 ~ ~16 minecraft:barrel
+0 setblock ~19 ~1 ~16 minecraft:farmland
+0 setblock ~19 ~2 ~16 minecraft:pitcher_crop
+0 setblock ~19 ~8 ~16 minecraft:pitcher_crop[age=1]
+0 execute if block ~19 ~8 ~16 minecraft:pitcher_crop[age=1]
+0 setblock ~19 ~8 ~16 minecraft:pitcher_crop[age=2]
+0 execute if block ~19 ~8 ~16 minecraft:pitcher_crop[age=2]
+0 setblock ~19 ~8 ~16 minecraft:pitcher_crop[age=3]
+0 execute if block ~19 ~8 ~16 minecraft:pitcher_crop[age=3]
+0 setblock ~19 ~8 ~16 minecraft:pitcher_crop[age=4]
+0 execute if block ~19 ~8 ~16 minecraft:pitcher_crop[age=4]
+0 setblock ~19 ~8 ~16 minecraft:pitcher_crop[half=upper]
+0 execute if block ~19 ~8 ~16 minecraft:pitcher_crop[half=upper]
+0 setblock ~19 ~8 ~16 minecraft:air
+0 setblock ~22 ~ ~16 minecraft:barrel
+0 setblock ~22 ~1 ~16 minecraft:grass_block
+0 setblock ~22 ~3 ~16 minecraft:pitcher_plant[half=upper]
+0 setblock ~22 ~2 ~16 minecraft:pitcher_plant
+0 setblock ~22 ~8 ~16 minecraft:pitcher_plant[half=upper]
+0 execute if block ~22 ~8 ~16 minecraft:pitcher_plant[half=upper]
+0 setblock ~22 ~8 ~16 minecraft:air
+0 setblock ~25 ~ ~16 minecraft:barrel
+0 setblock ~25 ~1 ~16 minecraft:grass_block
+0 setblock ~25 ~2 ~16 minecraft:poplar_sapling
+0 setblock ~25 ~8 ~16 minecraft:poplar_sapling[stage=1]
+0 execute if block ~25 ~8 ~16 minecraft:poplar_sapling[stage=1]
+0 setblock ~25 ~8 ~16 minecraft:air
+0 setblock ~28 ~ ~16 minecraft:barrel
+0 setblock ~28 ~1 ~16 minecraft:grass_block
+0 setblock ~28 ~2 ~16 minecraft:poppy
+0 setblock ~1 ~ ~19 minecraft:barrel
+0 setblock ~1 ~1 ~19 minecraft:farmland
+0 setblock ~1 ~2 ~19 minecraft:potatoes
+0 setblock ~1 ~8 ~19 minecraft:potatoes[age=1]
+0 execute if block ~1 ~8 ~19 minecraft:potatoes[age=1]
+0 setblock ~1 ~8 ~19 minecraft:potatoes[age=2]
+0 execute if block ~1 ~8 ~19 minecraft:potatoes[age=2]
+0 setblock ~1 ~8 ~19 minecraft:potatoes[age=3]
+0 execute if block ~1 ~8 ~19 minecraft:potatoes[age=3]
+0 setblock ~1 ~8 ~19 minecraft:potatoes[age=4]
+0 execute if block ~1 ~8 ~19 minecraft:potatoes[age=4]
+0 setblock ~1 ~8 ~19 minecraft:potatoes[age=5]
+0 execute if block ~1 ~8 ~19 minecraft:potatoes[age=5]
+0 setblock ~1 ~8 ~19 minecraft:potatoes[age=6]
+0 execute if block ~1 ~8 ~19 minecraft:potatoes[age=6]
+0 setblock ~1 ~8 ~19 minecraft:potatoes[age=7]
+0 execute if block ~1 ~8 ~19 minecraft:potatoes[age=7]
+0 setblock ~1 ~8 ~19 minecraft:air
+0 setblock ~4 ~ ~19 minecraft:barrel
+0 setblock ~4 ~1 ~19 minecraft:farmland
+0 setblock ~4 ~2 ~19 minecraft:pumpkin_stem
+0 setblock ~4 ~8 ~19 minecraft:pumpkin_stem[age=1]
+0 execute if block ~4 ~8 ~19 minecraft:pumpkin_stem[age=1]
+0 setblock ~4 ~8 ~19 minecraft:pumpkin_stem[age=2]
+0 execute if block ~4 ~8 ~19 minecraft:pumpkin_stem[age=2]
+0 setblock ~4 ~8 ~19 minecraft:pumpkin_stem[age=3]
+0 execute if block ~4 ~8 ~19 minecraft:pumpkin_stem[age=3]
+0 setblock ~4 ~8 ~19 minecraft:pumpkin_stem[age=4]
+0 execute if block ~4 ~8 ~19 minecraft:pumpkin_stem[age=4]
+0 setblock ~4 ~8 ~19 minecraft:pumpkin_stem[age=5]
+0 execute if block ~4 ~8 ~19 minecraft:pumpkin_stem[age=5]
+0 setblock ~4 ~8 ~19 minecraft:pumpkin_stem[age=6]
+0 execute if block ~4 ~8 ~19 minecraft:pumpkin_stem[age=6]
+0 setblock ~4 ~8 ~19 minecraft:pumpkin_stem[age=7]
+0 execute if block ~4 ~8 ~19 minecraft:pumpkin_stem[age=7]
+0 setblock ~4 ~8 ~19 minecraft:air
+0 setblock ~7 ~ ~19 minecraft:barrel
+0 setblock ~7 ~1 ~19 minecraft:mycelium
+0 setblock ~7 ~2 ~19 minecraft:red_mushroom
+0 setblock ~10 ~ ~19 minecraft:barrel
+0 setblock ~10 ~1 ~19 minecraft:grass_block
+0 setblock ~10 ~2 ~19 minecraft:red_shrub
+0 setblock ~13 ~ ~19 minecraft:barrel
+0 setblock ~13 ~1 ~19 minecraft:grass_block
+0 setblock ~13 ~2 ~19 minecraft:red_tulip
+0 setblock ~16 ~ ~19 minecraft:barrel
+0 setblock ~16 ~1 ~19 minecraft:stone
+0 setblock ~16 ~2 ~19 minecraft:resin_clump[down=true]
+0 setblock ~16 ~8 ~19 minecraft:resin_clump[down=true]
+0 execute if block ~16 ~8 ~19 minecraft:resin_clump[down=true]
+0 setblock ~16 ~8 ~19 minecraft:resin_clump[east=true]
+0 execute if block ~16 ~8 ~19 minecraft:resin_clump[east=true]
+0 setblock ~16 ~8 ~19 minecraft:resin_clump[north=true]
+0 execute if block ~16 ~8 ~19 minecraft:resin_clump[north=true]
+0 setblock ~16 ~8 ~19 minecraft:resin_clump[south=true]
+0 execute if block ~16 ~8 ~19 minecraft:resin_clump[south=true]
+0 setblock ~16 ~8 ~19 minecraft:resin_clump[up=true]
+0 execute if block ~16 ~8 ~19 minecraft:resin_clump[up=true]
+0 setblock ~16 ~8 ~19 minecraft:resin_clump[waterlogged=true]
+0 execute if block ~16 ~8 ~19 minecraft:resin_clump[waterlogged=true]
+0 setblock ~16 ~8 ~19 minecraft:resin_clump[west=true]
+0 execute if block ~16 ~8 ~19 minecraft:resin_clump[west=true]
+0 setblock ~16 ~8 ~19 minecraft:air
+0 setblock ~19 ~ ~19 minecraft:barrel
+0 setblock ~19 ~1 ~19 minecraft:grass_block
+0 setblock ~19 ~3 ~19 minecraft:rose_bush[half=upper]
+0 setblock ~19 ~2 ~19 minecraft:rose_bush
+0 setblock ~19 ~8 ~19 minecraft:rose_bush[half=upper]
+0 execute if block ~19 ~8 ~19 minecraft:rose_bush[half=upper]
+0 setblock ~19 ~8 ~19 minecraft:air
+0 setblock ~22 ~ ~19 minecraft:barrel
+0 setblock ~22 ~1 ~19 minecraft:stone
+0 setblock ~22 ~2 ~19 minecraft:sculk_vein[down=true]
+0 setblock ~22 ~8 ~19 minecraft:sculk_vein[down=true]
+0 execute if block ~22 ~8 ~19 minecraft:sculk_vein[down=true]
+0 setblock ~22 ~8 ~19 minecraft:sculk_vein[east=true]
+0 execute if block ~22 ~8 ~19 minecraft:sculk_vein[east=true]
+0 setblock ~22 ~8 ~19 minecraft:sculk_vein[north=true]
+0 execute if block ~22 ~8 ~19 minecraft:sculk_vein[north=true]
+0 setblock ~22 ~8 ~19 minecraft:sculk_vein[south=true]
+0 execute if block ~22 ~8 ~19 minecraft:sculk_vein[south=true]
+0 setblock ~22 ~8 ~19 minecraft:sculk_vein[up=true]
+0 execute if block ~22 ~8 ~19 minecraft:sculk_vein[up=true]
+0 setblock ~22 ~8 ~19 minecraft:sculk_vein[waterlogged=true]
+0 execute if block ~22 ~8 ~19 minecraft:sculk_vein[waterlogged=true]
+0 setblock ~22 ~8 ~19 minecraft:sculk_vein[west=true]
+0 execute if block ~22 ~8 ~19 minecraft:sculk_vein[west=true]
+0 setblock ~22 ~8 ~19 minecraft:air
+0 setblock ~25 ~ ~19 minecraft:barrel
+0 setblock ~25 ~2 ~20 minecraft:stone
+0 setblock ~25 ~2 ~19 minecraft:shelf_mushroom
+0 setblock ~25 ~8 ~19 minecraft:shelf_mushroom[age=1]
+0 execute if block ~25 ~8 ~19 minecraft:shelf_mushroom[age=1]
+0 setblock ~25 ~8 ~19 minecraft:shelf_mushroom[facing=south]
+0 execute if block ~25 ~8 ~19 minecraft:shelf_mushroom[facing=south]
+0 setblock ~25 ~8 ~19 minecraft:shelf_mushroom[facing=west]
+0 execute if block ~25 ~8 ~19 minecraft:shelf_mushroom[facing=west]
+0 setblock ~25 ~8 ~19 minecraft:shelf_mushroom[facing=east]
+0 execute if block ~25 ~8 ~19 minecraft:shelf_mushroom[facing=east]
+0 setblock ~25 ~8 ~19 minecraft:air
+0 setblock ~28 ~ ~19 minecraft:barrel
+0 setblock ~28 ~1 ~19 minecraft:grass_block
+0 setblock ~28 ~2 ~19 minecraft:short_dry_grass
+0 setblock ~1 ~ ~22 minecraft:barrel
+0 setblock ~1 ~1 ~22 minecraft:grass_block
+0 setblock ~1 ~2 ~22 minecraft:short_grass
+0 setblock ~4 ~ ~22 minecraft:barrel
+0 setblock ~4 ~1 ~22 minecraft:moss_block
+0 setblock ~4 ~3 ~22 minecraft:small_dripleaf[half=upper]
+0 setblock ~4 ~2 ~22 minecraft:small_dripleaf
+0 setblock ~4 ~8 ~22 minecraft:small_dripleaf[facing=south]
+0 execute if block ~4 ~8 ~22 minecraft:small_dripleaf[facing=south]
+0 setblock ~4 ~8 ~22 minecraft:small_dripleaf[facing=west]
+0 execute if block ~4 ~8 ~22 minecraft:small_dripleaf[facing=west]
+0 setblock ~4 ~8 ~22 minecraft:small_dripleaf[facing=east]
+0 execute if block ~4 ~8 ~22 minecraft:small_dripleaf[facing=east]
+0 setblock ~4 ~8 ~22 minecraft:small_dripleaf[half=upper]
+0 execute if block ~4 ~8 ~22 minecraft:small_dripleaf[half=upper]
+0 setblock ~4 ~8 ~22 minecraft:small_dripleaf[waterlogged=true]
+0 execute if block ~4 ~8 ~22 minecraft:small_dripleaf[waterlogged=true]
+0 setblock ~4 ~8 ~22 minecraft:air
+0 setblock ~7 ~ ~22 minecraft:barrel
+0 setblock ~7 ~3 ~22 minecraft:stone
+0 setblock ~7 ~2 ~22 minecraft:spore_blossom
+0 setblock ~10 ~ ~22 minecraft:barrel
+0 setblock ~10 ~1 ~22 minecraft:grass_block
+0 setblock ~10 ~2 ~22 minecraft:spruce_sapling
+0 setblock ~10 ~8 ~22 minecraft:spruce_sapling[stage=1]
+0 execute if block ~10 ~8 ~22 minecraft:spruce_sapling[stage=1]
+0 setblock ~10 ~8 ~22 minecraft:air
+0 setblock ~13 ~ ~22 minecraft:barrel
+0 setblock ~14 ~1 ~22 minecraft:water
+0 setblock ~15 ~1 ~22 minecraft:stone
+0 setblock ~14 ~1 ~21 minecraft:stone
+0 setblock ~14 ~1 ~23 minecraft:stone
+0 setblock ~14 ~ ~22 minecraft:stone
+0 setblock ~13 ~1 ~22 minecraft:sand
+0 setblock ~13 ~2 ~22 minecraft:sugar_cane
+0 setblock ~13 ~8 ~22 minecraft:sugar_cane[age=1]
+0 execute if block ~13 ~8 ~22 minecraft:sugar_cane[age=1]
+0 setblock ~13 ~8 ~22 minecraft:sugar_cane[age=2]
+0 execute if block ~13 ~8 ~22 minecraft:sugar_cane[age=2]
+0 setblock ~13 ~8 ~22 minecraft:sugar_cane[age=3]
+0 execute if block ~13 ~8 ~22 minecraft:sugar_cane[age=3]
+0 setblock ~13 ~8 ~22 minecraft:sugar_cane[age=4]
+0 execute if block ~13 ~8 ~22 minecraft:sugar_cane[age=4]
+0 setblock ~13 ~8 ~22 minecraft:sugar_cane[age=5]
+0 execute if block ~13 ~8 ~22 minecraft:sugar_cane[age=5]
+0 setblock ~13 ~8 ~22 minecraft:sugar_cane[age=6]
+0 execute if block ~13 ~8 ~22 minecraft:sugar_cane[age=6]
+0 setblock ~13 ~8 ~22 minecraft:sugar_cane[age=7]
+0 execute if block ~13 ~8 ~22 minecraft:sugar_cane[age=7]
+0 setblock ~13 ~8 ~22 minecraft:sugar_cane[age=8]
+0 execute if block ~13 ~8 ~22 minecraft:sugar_cane[age=8]
+0 setblock ~13 ~8 ~22 minecraft:sugar_cane[age=9]
+0 execute if block ~13 ~8 ~22 minecraft:sugar_cane[age=9]
+0 setblock ~13 ~8 ~22 minecraft:sugar_cane[age=10]
+0 execute if block ~13 ~8 ~22 minecraft:sugar_cane[age=10]
+0 setblock ~13 ~8 ~22 minecraft:sugar_cane[age=11]
+0 execute if block ~13 ~8 ~22 minecraft:sugar_cane[age=11]
+0 setblock ~13 ~8 ~22 minecraft:sugar_cane[age=12]
+0 execute if block ~13 ~8 ~22 minecraft:sugar_cane[age=12]
+0 setblock ~13 ~8 ~22 minecraft:sugar_cane[age=13]
+0 execute if block ~13 ~8 ~22 minecraft:sugar_cane[age=13]
+0 setblock ~13 ~8 ~22 minecraft:sugar_cane[age=14]
+0 execute if block ~13 ~8 ~22 minecraft:sugar_cane[age=14]
+0 setblock ~13 ~8 ~22 minecraft:sugar_cane[age=15]
+0 execute if block ~13 ~8 ~22 minecraft:sugar_cane[age=15]
+0 setblock ~13 ~8 ~22 minecraft:air
+0 setblock ~16 ~ ~22 minecraft:barrel
+0 setblock ~16 ~1 ~22 minecraft:grass_block
+0 setblock ~16 ~3 ~22 minecraft:sunflower[half=upper]
+0 setblock ~16 ~2 ~22 minecraft:sunflower
+0 setblock ~16 ~8 ~22 minecraft:sunflower[half=upper]
+0 execute if block ~16 ~8 ~22 minecraft:sunflower[half=upper]
+0 setblock ~16 ~8 ~22 minecraft:air
+0 setblock ~19 ~ ~22 minecraft:barrel
+0 setblock ~19 ~1 ~22 minecraft:grass_block
+0 setblock ~19 ~2 ~22 minecraft:sweet_berry_bush
+0 setblock ~19 ~8 ~22 minecraft:sweet_berry_bush[age=1]
+0 execute if block ~19 ~8 ~22 minecraft:sweet_berry_bush[age=1]
+0 setblock ~19 ~8 ~22 minecraft:sweet_berry_bush[age=2]
+0 execute if block ~19 ~8 ~22 minecraft:sweet_berry_bush[age=2]
+0 setblock ~19 ~8 ~22 minecraft:sweet_berry_bush[age=3]
+0 execute if block ~19 ~8 ~22 minecraft:sweet_berry_bush[age=3]
+0 setblock ~19 ~8 ~22 minecraft:air
+0 setblock ~22 ~ ~22 minecraft:barrel
+0 setblock ~22 ~1 ~22 minecraft:grass_block
+0 setblock ~22 ~2 ~22 minecraft:tall_dry_grass
+0 setblock ~25 ~ ~22 minecraft:barrel
+0 setblock ~25 ~1 ~22 minecraft:grass_block
+0 setblock ~25 ~3 ~22 minecraft:tall_grass[half=upper]
+0 setblock ~25 ~2 ~22 minecraft:tall_grass
+0 setblock ~25 ~8 ~22 minecraft:tall_grass[half=upper]
+0 execute if block ~25 ~8 ~22 minecraft:tall_grass[half=upper]
+0 setblock ~25 ~8 ~22 minecraft:air
+0 setblock ~28 ~ ~22 minecraft:barrel
+0 setblock ~28 ~1 ~22 minecraft:grass_block
+0 setblock ~28 ~2 ~22 minecraft:torchflower
+0 setblock ~1 ~ ~25 minecraft:barrel
+0 setblock ~1 ~1 ~25 minecraft:farmland
+0 setblock ~1 ~2 ~25 minecraft:torchflower_crop
+0 setblock ~1 ~8 ~25 minecraft:torchflower_crop[age=1]
+0 execute if block ~1 ~8 ~25 minecraft:torchflower_crop[age=1]
+0 setblock ~1 ~8 ~25 minecraft:air
+0 setblock ~4 ~ ~25 minecraft:barrel
+0 setblock ~4 ~1 ~25 minecraft:netherrack
+0 setblock ~4 ~2 ~25 minecraft:twisting_vines
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=1]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=1]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=2]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=2]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=3]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=3]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=4]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=4]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=5]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=5]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=6]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=6]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=7]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=7]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=8]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=8]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=9]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=9]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=10]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=10]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=11]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=11]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=12]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=12]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=13]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=13]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=14]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=14]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=15]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=15]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=16]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=16]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=17]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=17]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=18]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=18]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=19]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=19]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=20]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=20]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=21]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=21]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=22]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=22]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=23]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=23]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=24]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=24]
+0 setblock ~4 ~8 ~25 minecraft:twisting_vines[age=25]
+0 execute if block ~4 ~8 ~25 minecraft:twisting_vines[age=25]
+0 setblock ~4 ~8 ~25 minecraft:air
+0 setblock ~7 ~ ~25 minecraft:barrel
+0 setblock ~7 ~1 ~25 minecraft:netherrack
+0 setblock ~7 ~3 ~25 minecraft:twisting_vines
+0 setblock ~7 ~2 ~25 minecraft:twisting_vines_plant
+0 setblock ~10 ~ ~25 minecraft:barrel
+0 setblock ~10 ~2 ~24 minecraft:stone
+0 setblock ~10 ~2 ~25 minecraft:vine[north=true]
+0 setblock ~10 ~8 ~25 minecraft:vine[east=true]
+0 execute if block ~10 ~8 ~25 minecraft:vine[east=true]
+0 setblock ~10 ~8 ~25 minecraft:vine[north=true]
+0 execute if block ~10 ~8 ~25 minecraft:vine[north=true]
+0 setblock ~10 ~8 ~25 minecraft:vine[south=true]
+0 execute if block ~10 ~8 ~25 minecraft:vine[south=true]
+0 setblock ~10 ~8 ~25 minecraft:vine[up=true]
+0 execute if block ~10 ~8 ~25 minecraft:vine[up=true]
+0 setblock ~10 ~8 ~25 minecraft:vine[west=true]
+0 execute if block ~10 ~8 ~25 minecraft:vine[west=true]
+0 setblock ~10 ~8 ~25 minecraft:air
+0 setblock ~13 ~ ~25 minecraft:barrel
+0 setblock ~13 ~1 ~25 minecraft:grass_block
+0 setblock ~13 ~2 ~25 minecraft:warped_fungus
+0 setblock ~16 ~ ~25 minecraft:barrel
+0 setblock ~16 ~1 ~25 minecraft:grass_block
+0 setblock ~16 ~2 ~25 minecraft:warped_roots
+0 setblock ~19 ~ ~25 minecraft:barrel
+0 setblock ~19 ~3 ~25 minecraft:netherrack
+0 setblock ~19 ~2 ~25 minecraft:weeping_vines
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=1]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=1]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=2]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=2]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=3]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=3]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=4]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=4]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=5]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=5]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=6]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=6]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=7]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=7]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=8]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=8]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=9]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=9]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=10]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=10]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=11]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=11]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=12]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=12]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=13]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=13]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=14]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=14]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=15]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=15]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=16]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=16]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=17]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=17]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=18]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=18]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=19]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=19]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=20]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=20]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=21]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=21]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=22]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=22]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=23]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=23]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=24]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=24]
+0 setblock ~19 ~8 ~25 minecraft:weeping_vines[age=25]
+0 execute if block ~19 ~8 ~25 minecraft:weeping_vines[age=25]
+0 setblock ~19 ~8 ~25 minecraft:air
+0 setblock ~22 ~ ~25 minecraft:barrel
+0 setblock ~22 ~3 ~25 minecraft:netherrack
+0 setblock ~22 ~1 ~25 minecraft:weeping_vines
+0 setblock ~22 ~2 ~25 minecraft:weeping_vines_plant
+0 setblock ~25 ~ ~25 minecraft:barrel
+0 setblock ~25 ~1 ~25 minecraft:farmland
+0 setblock ~25 ~2 ~25 minecraft:wheat
+0 setblock ~25 ~8 ~25 minecraft:wheat[age=1]
+0 execute if block ~25 ~8 ~25 minecraft:wheat[age=1]
+0 setblock ~25 ~8 ~25 minecraft:wheat[age=2]
+0 execute if block ~25 ~8 ~25 minecraft:wheat[age=2]
+0 setblock ~25 ~8 ~25 minecraft:wheat[age=3]
+0 execute if block ~25 ~8 ~25 minecraft:wheat[age=3]
+0 setblock ~25 ~8 ~25 minecraft:wheat[age=4]
+0 execute if block ~25 ~8 ~25 minecraft:wheat[age=4]
+0 setblock ~25 ~8 ~25 minecraft:wheat[age=5]
+0 execute if block ~25 ~8 ~25 minecraft:wheat[age=5]
+0 setblock ~25 ~8 ~25 minecraft:wheat[age=6]
+0 execute if block ~25 ~8 ~25 minecraft:wheat[age=6]
+0 setblock ~25 ~8 ~25 minecraft:wheat[age=7]
+0 execute if block ~25 ~8 ~25 minecraft:wheat[age=7]
+0 setblock ~25 ~8 ~25 minecraft:air
+0 setblock ~28 ~ ~25 minecraft:barrel
+0 setblock ~28 ~1 ~25 minecraft:grass_block
+0 setblock ~28 ~2 ~25 minecraft:white_tulip
+0 setblock ~1 ~ ~28 minecraft:barrel
+0 setblock ~1 ~1 ~28 minecraft:grass_block
+0 setblock ~1 ~2 ~28 minecraft:wildflowers
+0 setblock ~1 ~8 ~28 minecraft:wildflowers[facing=south]
+0 execute if block ~1 ~8 ~28 minecraft:wildflowers[facing=south]
+0 setblock ~1 ~8 ~28 minecraft:wildflowers[facing=west]
+0 execute if block ~1 ~8 ~28 minecraft:wildflowers[facing=west]
+0 setblock ~1 ~8 ~28 minecraft:wildflowers[facing=east]
+0 execute if block ~1 ~8 ~28 minecraft:wildflowers[facing=east]
+0 setblock ~1 ~8 ~28 minecraft:wildflowers[flower_amount=2]
+0 execute if block ~1 ~8 ~28 minecraft:wildflowers[flower_amount=2]
+0 setblock ~1 ~8 ~28 minecraft:wildflowers[flower_amount=3]
+0 execute if block ~1 ~8 ~28 minecraft:wildflowers[flower_amount=3]
+0 setblock ~1 ~8 ~28 minecraft:wildflowers[flower_amount=4]
+0 execute if block ~1 ~8 ~28 minecraft:wildflowers[flower_amount=4]
+0 setblock ~1 ~8 ~28 minecraft:air
+0 setblock ~4 ~ ~28 minecraft:barrel
+0 setblock ~4 ~1 ~28 minecraft:grass_block
+0 setblock ~4 ~2 ~28 minecraft:wither_rose
+1 assert execute if block ~1 ~2 ~1 minecraft:acacia_sapling
+1 loot replace block ~1 ~ ~1 container.0 5 mine ~1 ~2 ~1
+1 assert execute if block ~4 ~2 ~1 minecraft:allium
+1 loot replace block ~4 ~ ~1 container.0 5 mine ~4 ~2 ~1
+1 assert execute if block ~7 ~2 ~1 minecraft:attached_melon_stem
+1 loot replace block ~7 ~ ~1 container.0 5 mine ~7 ~2 ~1
+1 assert execute if block ~10 ~2 ~1 minecraft:attached_pumpkin_stem
+1 loot replace block ~10 ~ ~1 container.0 5 mine ~10 ~2 ~1
+1 assert execute if block ~13 ~2 ~1 minecraft:azalea
+1 loot replace block ~13 ~ ~1 container.0 5 mine ~13 ~2 ~1
+1 assert execute if block ~16 ~2 ~1 minecraft:azure_bluet
+1 loot replace block ~16 ~ ~1 container.0 5 mine ~16 ~2 ~1
+1 assert execute if block ~19 ~2 ~1 minecraft:bamboo
+1 loot replace block ~19 ~ ~1 container.0 5 mine ~19 ~2 ~1
+1 loot replace block ~19 ~ ~1 container.5 5 mine ~19 ~2 ~1 minecraft:netherite_axe
+1 assert execute if block ~22 ~2 ~1 minecraft:bamboo_sapling
+1 loot replace block ~22 ~ ~1 container.0 5 mine ~22 ~2 ~1
+1 assert execute if block ~25 ~2 ~1 minecraft:beetroots
+1 loot replace block ~25 ~ ~1 container.0 5 mine ~25 ~2 ~1
+1 loot replace block ~25 ~ ~1 container.5 5 mine ~25 ~2 ~1 minecraft:netherite_pickaxe[enchantments={"minecraft:fortune":3}]
+1 assert execute if block ~28 ~2 ~1 minecraft:big_dripleaf
+1 loot replace block ~28 ~ ~1 container.0 5 mine ~28 ~2 ~1
+1 loot replace block ~28 ~ ~1 container.5 5 mine ~28 ~2 ~1 minecraft:netherite_axe
+1 assert execute if block ~1 ~2 ~4 minecraft:big_dripleaf_stem
+1 loot replace block ~1 ~ ~4 container.0 5 mine ~1 ~2 ~4
+1 loot replace block ~1 ~ ~4 container.5 5 mine ~1 ~2 ~4 minecraft:netherite_axe
+1 assert execute if block ~4 ~2 ~4 minecraft:birch_sapling
+1 loot replace block ~4 ~ ~4 container.0 5 mine ~4 ~2 ~4
+1 assert execute if block ~7 ~2 ~4 minecraft:blue_orchid
+1 loot replace block ~7 ~ ~4 container.0 5 mine ~7 ~2 ~4
+1 assert execute if block ~10 ~2 ~4 minecraft:brown_mushroom
+1 loot replace block ~10 ~ ~4 container.0 5 mine ~10 ~2 ~4
+1 assert execute if block ~13 ~2 ~4 minecraft:bush
+1 loot replace block ~13 ~ ~4 container.0 5 mine ~13 ~2 ~4
+1 loot replace block ~13 ~ ~4 container.5 5 mine ~13 ~2 ~4 minecraft:shears
+1 loot replace block ~13 ~ ~4 container.10 5 mine ~13 ~2 ~4 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~16 ~2 ~4 minecraft:cactus
+1 loot replace block ~16 ~ ~4 container.0 5 mine ~16 ~2 ~4
+1 assert execute if block ~19 ~2 ~4 minecraft:cactus_flower
+1 loot replace block ~19 ~ ~4 container.0 5 mine ~19 ~2 ~4
+1 assert execute if block ~22 ~2 ~4 minecraft:carrots
+1 loot replace block ~22 ~ ~4 container.0 5 mine ~22 ~2 ~4
+1 loot replace block ~22 ~ ~4 container.5 5 mine ~22 ~2 ~4 minecraft:netherite_pickaxe[enchantments={"minecraft:fortune":3}]
+1 assert execute if block ~25 ~2 ~4 minecraft:cave_vines
+1 loot replace block ~25 ~ ~4 container.0 5 mine ~25 ~2 ~4
+1 assert execute if block ~28 ~2 ~4 minecraft:cave_vines_plant
+1 loot replace block ~28 ~ ~4 container.0 5 mine ~28 ~2 ~4
+1 assert execute if block ~1 ~2 ~7 minecraft:cherry_sapling
+1 loot replace block ~1 ~ ~7 container.0 5 mine ~1 ~2 ~7
+1 assert execute if block ~4 ~2 ~7 minecraft:chorus_flower
+1 loot replace block ~4 ~ ~7 container.0 5 mine ~4 ~2 ~7
+1 loot replace block ~4 ~ ~7 container.5 5 mine ~4 ~2 ~7 minecraft:netherite_axe
+1 assert execute if block ~7 ~2 ~7 minecraft:chorus_plant
+1 loot replace block ~7 ~ ~7 container.0 5 mine ~7 ~2 ~7
+1 loot replace block ~7 ~ ~7 container.5 5 mine ~7 ~2 ~7 minecraft:netherite_axe
+1 assert execute if block ~10 ~2 ~7 minecraft:closed_eyeblossom
+1 loot replace block ~10 ~ ~7 container.0 5 mine ~10 ~2 ~7
+1 assert execute if block ~13 ~2 ~7 minecraft:cocoa
+1 loot replace block ~13 ~ ~7 container.0 5 mine ~13 ~2 ~7
+1 loot replace block ~13 ~ ~7 container.5 5 mine ~13 ~2 ~7 minecraft:netherite_axe
+1 assert execute if block ~16 ~2 ~7 minecraft:cornflower
+1 loot replace block ~16 ~ ~7 container.0 5 mine ~16 ~2 ~7
+1 assert execute if block ~19 ~2 ~7 minecraft:crimson_fungus
+1 loot replace block ~19 ~ ~7 container.0 5 mine ~19 ~2 ~7
+1 assert execute if block ~22 ~2 ~7 minecraft:crimson_roots
+1 loot replace block ~22 ~ ~7 container.0 5 mine ~22 ~2 ~7
+1 assert execute if block ~25 ~2 ~7 minecraft:dandelion
+1 loot replace block ~25 ~ ~7 container.0 5 mine ~25 ~2 ~7
+1 assert execute if block ~28 ~2 ~7 minecraft:dark_oak_sapling
+1 loot replace block ~28 ~ ~7 container.0 5 mine ~28 ~2 ~7
+1 assert execute if block ~1 ~2 ~10 minecraft:dead_bush
+1 loot replace block ~1 ~ ~10 container.0 5 mine ~1 ~2 ~10
+1 loot replace block ~1 ~ ~10 container.5 5 mine ~1 ~2 ~10 minecraft:shears
+1 assert execute if block ~4 ~2 ~10 minecraft:fern
+1 loot replace block ~4 ~ ~10 container.0 5 mine ~4 ~2 ~10
+1 loot replace block ~4 ~ ~10 container.5 5 mine ~4 ~2 ~10 minecraft:shears
+1 loot replace block ~4 ~ ~10 container.10 5 mine ~4 ~2 ~10 minecraft:netherite_pickaxe[enchantments={"minecraft:fortune":3}]
+1 assert execute if block ~7 ~2 ~10 minecraft:firefly_bush
+1 loot replace block ~7 ~ ~10 container.0 5 mine ~7 ~2 ~10
+1 assert execute if block ~10 ~2 ~10 minecraft:flowering_azalea
+1 loot replace block ~10 ~ ~10 container.0 5 mine ~10 ~2 ~10
+1 assert execute if block ~13 ~2 ~10 minecraft:glow_lichen
+1 loot replace block ~13 ~ ~10 container.0 5 mine ~13 ~2 ~10
+1 loot replace block ~13 ~ ~10 container.5 5 mine ~13 ~2 ~10 minecraft:netherite_axe
+1 loot replace block ~13 ~ ~10 container.10 5 mine ~13 ~2 ~10 minecraft:shears
+1 assert execute if block ~16 ~2 ~10 minecraft:golden_dandelion
+1 loot replace block ~16 ~ ~10 container.0 5 mine ~16 ~2 ~10
+1 assert execute if block ~19 ~2 ~10 minecraft:hanging_roots
+1 loot replace block ~19 ~ ~10 container.0 5 mine ~19 ~2 ~10
+1 loot replace block ~19 ~ ~10 container.5 5 mine ~19 ~2 ~10 minecraft:shears
+1 assert execute if block ~22 ~2 ~10 minecraft:jungle_sapling
+1 loot replace block ~22 ~ ~10 container.0 5 mine ~22 ~2 ~10
+1 assert execute if block ~25 ~2 ~10 minecraft:large_fern
+1 loot replace block ~25 ~ ~10 container.0 5 mine ~25 ~2 ~10
+1 loot replace block ~25 ~ ~10 container.5 5 mine ~25 ~2 ~10 minecraft:shears
+1 assert execute if block ~28 ~2 ~10 minecraft:leaf_litter
+1 loot replace block ~28 ~ ~10 container.0 5 mine ~28 ~2 ~10
+1 assert execute if block ~1 ~2 ~13 minecraft:lilac
+1 loot replace block ~1 ~ ~13 container.0 5 mine ~1 ~2 ~13
+1 assert execute if block ~4 ~2 ~13 minecraft:lily_of_the_valley
+1 loot replace block ~4 ~ ~13 container.0 5 mine ~4 ~2 ~13
+1 assert execute if block ~7 ~2 ~13 minecraft:lily_pad
+1 loot replace block ~7 ~ ~13 container.0 5 mine ~7 ~2 ~13
+1 assert execute if block ~10 ~2 ~13 minecraft:mangrove_propagule
+1 loot replace block ~10 ~ ~13 container.0 5 mine ~10 ~2 ~13
+1 assert execute if block ~13 ~2 ~13 minecraft:melon_stem
+1 loot replace block ~13 ~ ~13 container.0 5 mine ~13 ~2 ~13
+1 assert execute if block ~16 ~2 ~13 minecraft:nether_sprouts
+1 loot replace block ~16 ~ ~13 container.0 5 mine ~16 ~2 ~13
+1 loot replace block ~16 ~ ~13 container.5 5 mine ~16 ~2 ~13 minecraft:shears
+1 assert execute if block ~19 ~2 ~13 minecraft:nether_wart
+1 loot replace block ~19 ~ ~13 container.0 5 mine ~19 ~2 ~13
+1 loot replace block ~19 ~ ~13 container.5 5 mine ~19 ~2 ~13 minecraft:netherite_pickaxe[enchantments={"minecraft:fortune":3}]
+1 assert execute if block ~22 ~2 ~13 minecraft:oak_sapling
+1 loot replace block ~22 ~ ~13 container.0 5 mine ~22 ~2 ~13
+1 assert execute if block ~25 ~2 ~13 minecraft:open_eyeblossom
+1 loot replace block ~25 ~ ~13 container.0 5 mine ~25 ~2 ~13
+1 assert execute if block ~28 ~2 ~13 minecraft:orange_tulip
+1 loot replace block ~28 ~ ~13 container.0 5 mine ~28 ~2 ~13
+1 assert execute if block ~1 ~2 ~16 minecraft:oxeye_daisy
+1 loot replace block ~1 ~ ~16 container.0 5 mine ~1 ~2 ~16
+1 assert execute if block ~4 ~2 ~16 minecraft:pale_hanging_moss
+1 loot replace block ~4 ~ ~16 container.0 5 mine ~4 ~2 ~16
+1 loot replace block ~4 ~ ~16 container.5 5 mine ~4 ~2 ~16 minecraft:shears
+1 loot replace block ~4 ~ ~16 container.10 5 mine ~4 ~2 ~16 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~7 ~2 ~16 minecraft:pale_oak_sapling
+1 loot replace block ~7 ~ ~16 container.0 5 mine ~7 ~2 ~16
+1 assert execute if block ~10 ~2 ~16 minecraft:peony
+1 loot replace block ~10 ~ ~16 container.0 5 mine ~10 ~2 ~16
+1 assert execute if block ~13 ~2 ~16 minecraft:pink_petals
+1 loot replace block ~13 ~ ~16 container.0 5 mine ~13 ~2 ~16
+1 assert execute if block ~16 ~2 ~16 minecraft:pink_tulip
+1 loot replace block ~16 ~ ~16 container.0 5 mine ~16 ~2 ~16
+1 assert execute if block ~19 ~2 ~16 minecraft:pitcher_crop
+1 loot replace block ~19 ~ ~16 container.0 5 mine ~19 ~2 ~16
+1 assert execute if block ~22 ~2 ~16 minecraft:pitcher_plant
+1 loot replace block ~22 ~ ~16 container.0 5 mine ~22 ~2 ~16
+1 assert execute if block ~25 ~2 ~16 minecraft:poplar_sapling
+1 loot replace block ~25 ~ ~16 container.0 5 mine ~25 ~2 ~16
+1 assert execute if block ~28 ~2 ~16 minecraft:poppy
+1 loot replace block ~28 ~ ~16 container.0 5 mine ~28 ~2 ~16
+1 assert execute if block ~1 ~2 ~19 minecraft:potatoes
+1 loot replace block ~1 ~ ~19 container.0 5 mine ~1 ~2 ~19
+1 loot replace block ~1 ~ ~19 container.5 5 mine ~1 ~2 ~19 minecraft:netherite_pickaxe[enchantments={"minecraft:fortune":3}]
+1 assert execute if block ~4 ~2 ~19 minecraft:pumpkin_stem
+1 loot replace block ~4 ~ ~19 container.0 5 mine ~4 ~2 ~19
+1 assert execute if block ~7 ~2 ~19 minecraft:red_mushroom
+1 loot replace block ~7 ~ ~19 container.0 5 mine ~7 ~2 ~19
+1 assert execute if block ~10 ~2 ~19 minecraft:red_shrub
+1 loot replace block ~10 ~ ~19 container.0 5 mine ~10 ~2 ~19
+1 assert execute if block ~13 ~2 ~19 minecraft:red_tulip
+1 loot replace block ~13 ~ ~19 container.0 5 mine ~13 ~2 ~19
+1 assert execute if block ~16 ~2 ~19 minecraft:resin_clump
+1 loot replace block ~16 ~ ~19 container.0 5 mine ~16 ~2 ~19
+1 assert execute if block ~19 ~2 ~19 minecraft:rose_bush
+1 loot replace block ~19 ~ ~19 container.0 5 mine ~19 ~2 ~19
+1 assert execute if block ~22 ~2 ~19 minecraft:sculk_vein
+1 loot replace block ~22 ~ ~19 container.0 5 mine ~22 ~2 ~19
+1 loot replace block ~22 ~ ~19 container.5 5 mine ~22 ~2 ~19 minecraft:netherite_hoe
+1 loot replace block ~22 ~ ~19 container.10 5 mine ~22 ~2 ~19 minecraft:netherite_hoe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~25 ~2 ~19 minecraft:shelf_mushroom
+1 loot replace block ~25 ~ ~19 container.0 5 mine ~25 ~2 ~19
+1 assert execute if block ~28 ~2 ~19 minecraft:short_dry_grass
+1 loot replace block ~28 ~ ~19 container.0 5 mine ~28 ~2 ~19
+1 loot replace block ~28 ~ ~19 container.5 5 mine ~28 ~2 ~19 minecraft:shears
+1 loot replace block ~28 ~ ~19 container.10 5 mine ~28 ~2 ~19 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~1 ~2 ~22 minecraft:short_grass
+1 loot replace block ~1 ~ ~22 container.0 5 mine ~1 ~2 ~22
+1 loot replace block ~1 ~ ~22 container.5 5 mine ~1 ~2 ~22 minecraft:shears
+1 loot replace block ~1 ~ ~22 container.10 5 mine ~1 ~2 ~22 minecraft:netherite_pickaxe[enchantments={"minecraft:fortune":3}]
+1 assert execute if block ~4 ~2 ~22 minecraft:small_dripleaf
+1 loot replace block ~4 ~ ~22 container.0 5 mine ~4 ~2 ~22
+1 loot replace block ~4 ~ ~22 container.5 5 mine ~4 ~2 ~22 minecraft:shears
+1 assert execute if block ~7 ~2 ~22 minecraft:spore_blossom
+1 loot replace block ~7 ~ ~22 container.0 5 mine ~7 ~2 ~22
+1 assert execute if block ~10 ~2 ~22 minecraft:spruce_sapling
+1 loot replace block ~10 ~ ~22 container.0 5 mine ~10 ~2 ~22
+1 assert execute if block ~13 ~2 ~22 minecraft:sugar_cane
+1 loot replace block ~13 ~ ~22 container.0 5 mine ~13 ~2 ~22
+1 assert execute if block ~16 ~2 ~22 minecraft:sunflower
+1 loot replace block ~16 ~ ~22 container.0 5 mine ~16 ~2 ~22
+1 assert execute if block ~19 ~2 ~22 minecraft:sweet_berry_bush
+1 loot replace block ~19 ~ ~22 container.0 5 mine ~19 ~2 ~22
+1 loot replace block ~19 ~ ~22 container.5 5 mine ~19 ~2 ~22 minecraft:netherite_pickaxe[enchantments={"minecraft:fortune":3}]
+1 assert execute if block ~22 ~2 ~22 minecraft:tall_dry_grass
+1 loot replace block ~22 ~ ~22 container.0 5 mine ~22 ~2 ~22
+1 loot replace block ~22 ~ ~22 container.5 5 mine ~22 ~2 ~22 minecraft:shears
+1 loot replace block ~22 ~ ~22 container.10 5 mine ~22 ~2 ~22 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~25 ~2 ~22 minecraft:tall_grass
+1 loot replace block ~25 ~ ~22 container.0 5 mine ~25 ~2 ~22
+1 loot replace block ~25 ~ ~22 container.5 5 mine ~25 ~2 ~22 minecraft:shears
+1 assert execute if block ~28 ~2 ~22 minecraft:torchflower
+1 loot replace block ~28 ~ ~22 container.0 5 mine ~28 ~2 ~22
+1 assert execute if block ~1 ~2 ~25 minecraft:torchflower_crop
+1 loot replace block ~1 ~ ~25 container.0 5 mine ~1 ~2 ~25
+1 assert execute if block ~4 ~2 ~25 minecraft:twisting_vines
+1 loot replace block ~4 ~ ~25 container.0 5 mine ~4 ~2 ~25
+1 loot replace block ~4 ~ ~25 container.5 5 mine ~4 ~2 ~25 minecraft:shears
+1 loot replace block ~4 ~ ~25 container.10 5 mine ~4 ~2 ~25 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 loot replace block ~4 ~ ~25 container.15 5 mine ~4 ~2 ~25 minecraft:netherite_pickaxe[enchantments={"minecraft:fortune":3}]
+1 assert execute if block ~7 ~2 ~25 minecraft:twisting_vines_plant
+1 loot replace block ~7 ~ ~25 container.0 5 mine ~7 ~2 ~25
+1 loot replace block ~7 ~ ~25 container.5 5 mine ~7 ~2 ~25 minecraft:shears
+1 loot replace block ~7 ~ ~25 container.10 5 mine ~7 ~2 ~25 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 loot replace block ~7 ~ ~25 container.15 5 mine ~7 ~2 ~25 minecraft:netherite_pickaxe[enchantments={"minecraft:fortune":3}]
+1 assert execute if block ~10 ~2 ~25 minecraft:vine
+1 loot replace block ~10 ~ ~25 container.0 5 mine ~10 ~2 ~25
+1 loot replace block ~10 ~ ~25 container.5 5 mine ~10 ~2 ~25 minecraft:netherite_axe
+1 loot replace block ~10 ~ ~25 container.10 5 mine ~10 ~2 ~25 minecraft:shears
+1 assert execute if block ~13 ~2 ~25 minecraft:warped_fungus
+1 loot replace block ~13 ~ ~25 container.0 5 mine ~13 ~2 ~25
+1 assert execute if block ~16 ~2 ~25 minecraft:warped_roots
+1 loot replace block ~16 ~ ~25 container.0 5 mine ~16 ~2 ~25
+1 assert execute if block ~19 ~2 ~25 minecraft:weeping_vines
+1 loot replace block ~19 ~ ~25 container.0 5 mine ~19 ~2 ~25
+1 loot replace block ~19 ~ ~25 container.5 5 mine ~19 ~2 ~25 minecraft:shears
+1 loot replace block ~19 ~ ~25 container.10 5 mine ~19 ~2 ~25 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 loot replace block ~19 ~ ~25 container.15 5 mine ~19 ~2 ~25 minecraft:netherite_pickaxe[enchantments={"minecraft:fortune":3}]
+1 assert execute if block ~22 ~2 ~25 minecraft:weeping_vines_plant
+1 loot replace block ~22 ~ ~25 container.0 5 mine ~22 ~2 ~25
+1 loot replace block ~22 ~ ~25 container.5 5 mine ~22 ~2 ~25 minecraft:shears
+1 loot replace block ~22 ~ ~25 container.10 5 mine ~22 ~2 ~25 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 loot replace block ~22 ~ ~25 container.15 5 mine ~22 ~2 ~25 minecraft:netherite_pickaxe[enchantments={"minecraft:fortune":3}]
+1 assert execute if block ~25 ~2 ~25 minecraft:wheat
+1 loot replace block ~25 ~ ~25 container.0 5 mine ~25 ~2 ~25
+1 loot replace block ~25 ~ ~25 container.5 5 mine ~25 ~2 ~25 minecraft:netherite_pickaxe[enchantments={"minecraft:fortune":3}]
+1 assert execute if block ~28 ~2 ~25 minecraft:white_tulip
+1 loot replace block ~28 ~ ~25 container.0 5 mine ~28 ~2 ~25
+1 assert execute if block ~1 ~2 ~28 minecraft:wildflowers
+1 loot replace block ~1 ~ ~28 container.0 5 mine ~1 ~2 ~28
+1 assert execute if block ~4 ~2 ~28 minecraft:wither_rose
+1 loot replace block ~4 ~ ~28 container.0 5 mine ~4 ~2 ~28
+2 dump
+3 assert execute if block ~1 ~2 ~1 minecraft:acacia_sapling
+3 assert execute if block ~4 ~2 ~1 minecraft:allium
+3 assert execute if block ~7 ~2 ~1 minecraft:attached_melon_stem
+3 assert execute if block ~10 ~2 ~1 minecraft:attached_pumpkin_stem
+3 assert execute if block ~13 ~2 ~1 minecraft:azalea
+3 assert execute if block ~16 ~2 ~1 minecraft:azure_bluet
+3 assert execute if block ~19 ~2 ~1 minecraft:bamboo
+3 assert execute if block ~22 ~2 ~1 minecraft:bamboo_sapling
+3 assert execute if block ~25 ~2 ~1 minecraft:beetroots
+3 assert execute if block ~28 ~2 ~1 minecraft:big_dripleaf
+3 assert execute if block ~1 ~2 ~4 minecraft:big_dripleaf_stem
+3 assert execute if block ~4 ~2 ~4 minecraft:birch_sapling
+3 assert execute if block ~7 ~2 ~4 minecraft:blue_orchid
+3 assert execute if block ~10 ~2 ~4 minecraft:brown_mushroom
+3 assert execute if block ~13 ~2 ~4 minecraft:bush
+3 assert execute if block ~16 ~2 ~4 minecraft:cactus
+3 assert execute if block ~19 ~2 ~4 minecraft:cactus_flower
+3 assert execute if block ~22 ~2 ~4 minecraft:carrots
+3 assert execute if block ~25 ~2 ~4 minecraft:cave_vines
+3 assert execute if block ~28 ~2 ~4 minecraft:cave_vines_plant
+3 assert execute if block ~1 ~2 ~7 minecraft:cherry_sapling
+3 assert execute if block ~4 ~2 ~7 minecraft:chorus_flower
+3 assert execute if block ~7 ~2 ~7 minecraft:chorus_plant
+3 assert execute if block ~10 ~2 ~7 minecraft:closed_eyeblossom
+3 assert execute if block ~13 ~2 ~7 minecraft:cocoa
+3 assert execute if block ~16 ~2 ~7 minecraft:cornflower
+3 assert execute if block ~19 ~2 ~7 minecraft:crimson_fungus
+3 assert execute if block ~22 ~2 ~7 minecraft:crimson_roots
+3 assert execute if block ~25 ~2 ~7 minecraft:dandelion
+3 assert execute if block ~28 ~2 ~7 minecraft:dark_oak_sapling
+3 assert execute if block ~1 ~2 ~10 minecraft:dead_bush
+3 assert execute if block ~4 ~2 ~10 minecraft:fern
+3 assert execute if block ~7 ~2 ~10 minecraft:firefly_bush
+3 assert execute if block ~10 ~2 ~10 minecraft:flowering_azalea
+3 assert execute if block ~13 ~2 ~10 minecraft:glow_lichen
+3 assert execute if block ~16 ~2 ~10 minecraft:golden_dandelion
+3 assert execute if block ~19 ~2 ~10 minecraft:hanging_roots
+3 assert execute if block ~22 ~2 ~10 minecraft:jungle_sapling
+3 assert execute if block ~25 ~2 ~10 minecraft:large_fern
+3 assert execute if block ~28 ~2 ~10 minecraft:leaf_litter
+3 assert execute if block ~1 ~2 ~13 minecraft:lilac
+3 assert execute if block ~4 ~2 ~13 minecraft:lily_of_the_valley
+3 assert execute if block ~7 ~2 ~13 minecraft:lily_pad
+3 assert execute if block ~10 ~2 ~13 minecraft:mangrove_propagule
+3 assert execute if block ~13 ~2 ~13 minecraft:melon_stem
+3 assert execute if block ~16 ~2 ~13 minecraft:nether_sprouts
+3 assert execute if block ~19 ~2 ~13 minecraft:nether_wart
+3 assert execute if block ~22 ~2 ~13 minecraft:oak_sapling
+3 assert execute if block ~25 ~2 ~13 minecraft:open_eyeblossom
+3 assert execute if block ~28 ~2 ~13 minecraft:orange_tulip
+3 assert execute if block ~1 ~2 ~16 minecraft:oxeye_daisy
+3 assert execute if block ~4 ~2 ~16 minecraft:pale_hanging_moss
+3 assert execute if block ~7 ~2 ~16 minecraft:pale_oak_sapling
+3 assert execute if block ~10 ~2 ~16 minecraft:peony
+3 assert execute if block ~13 ~2 ~16 minecraft:pink_petals
+3 assert execute if block ~16 ~2 ~16 minecraft:pink_tulip
+3 assert execute if block ~19 ~2 ~16 minecraft:pitcher_crop
+3 assert execute if block ~22 ~2 ~16 minecraft:pitcher_plant
+3 assert execute if block ~25 ~2 ~16 minecraft:poplar_sapling
+3 assert execute if block ~28 ~2 ~16 minecraft:poppy
+3 assert execute if block ~1 ~2 ~19 minecraft:potatoes
+3 assert execute if block ~4 ~2 ~19 minecraft:pumpkin_stem
+3 assert execute if block ~7 ~2 ~19 minecraft:red_mushroom
+3 assert execute if block ~10 ~2 ~19 minecraft:red_shrub
+3 assert execute if block ~13 ~2 ~19 minecraft:red_tulip
+3 assert execute if block ~16 ~2 ~19 minecraft:resin_clump
+3 assert execute if block ~19 ~2 ~19 minecraft:rose_bush
+3 assert execute if block ~22 ~2 ~19 minecraft:sculk_vein
+3 assert execute if block ~25 ~2 ~19 minecraft:shelf_mushroom
+3 assert execute if block ~28 ~2 ~19 minecraft:short_dry_grass
+3 assert execute if block ~1 ~2 ~22 minecraft:short_grass
+3 assert execute if block ~4 ~2 ~22 minecraft:small_dripleaf
+3 assert execute if block ~7 ~2 ~22 minecraft:spore_blossom
+3 assert execute if block ~10 ~2 ~22 minecraft:spruce_sapling
+3 assert execute if block ~13 ~2 ~22 minecraft:sugar_cane
+3 assert execute if block ~16 ~2 ~22 minecraft:sunflower
+3 assert execute if block ~19 ~2 ~22 minecraft:sweet_berry_bush
+3 assert execute if block ~22 ~2 ~22 minecraft:tall_dry_grass
+3 assert execute if block ~25 ~2 ~22 minecraft:tall_grass
+3 assert execute if block ~28 ~2 ~22 minecraft:torchflower
+3 assert execute if block ~1 ~2 ~25 minecraft:torchflower_crop
+3 assert execute if block ~4 ~2 ~25 minecraft:twisting_vines
+3 assert execute if block ~7 ~2 ~25 minecraft:twisting_vines_plant
+3 assert execute if block ~10 ~2 ~25 minecraft:vine
+3 assert execute if block ~13 ~2 ~25 minecraft:warped_fungus
+3 assert execute if block ~16 ~2 ~25 minecraft:warped_roots
+3 assert execute if block ~19 ~2 ~25 minecraft:weeping_vines
+3 assert execute if block ~22 ~2 ~25 minecraft:weeping_vines_plant
+3 assert execute if block ~25 ~2 ~25 minecraft:wheat
+3 assert execute if block ~28 ~2 ~25 minecraft:white_tulip
+3 assert execute if block ~1 ~2 ~28 minecraft:wildflowers
+3 assert execute if block ~4 ~2 ~28 minecraft:wither_rose
+3 setblock ~1 ~1 ~1 minecraft:air
+3 setblock ~4 ~1 ~1 minecraft:air
+3 setblock ~7 ~1 ~1 minecraft:air
+3 setblock ~10 ~1 ~1 minecraft:air
+3 setblock ~13 ~1 ~1 minecraft:air
+3 setblock ~16 ~1 ~1 minecraft:air
+3 setblock ~19 ~1 ~1 minecraft:air
+3 setblock ~22 ~1 ~1 minecraft:air
+3 setblock ~25 ~1 ~1 minecraft:air
+3 setblock ~28 ~1 ~1 minecraft:air
+3 setblock ~1 ~1 ~4 minecraft:air
+3 setblock ~4 ~1 ~4 minecraft:air
+3 setblock ~7 ~1 ~4 minecraft:air
+3 setblock ~10 ~1 ~4 minecraft:air
+3 setblock ~13 ~1 ~4 minecraft:air
+3 setblock ~16 ~1 ~4 minecraft:air
+3 setblock ~19 ~1 ~4 minecraft:air
+3 setblock ~22 ~1 ~4 minecraft:air
+3 setblock ~25 ~3 ~4 minecraft:air
+3 setblock ~28 ~3 ~4 minecraft:air
+3 setblock ~1 ~1 ~7 minecraft:air
+3 setblock ~4 ~1 ~7 minecraft:air
+3 setblock ~7 ~1 ~7 minecraft:air
+3 setblock ~10 ~1 ~7 minecraft:air
+3 setblock ~13 ~2 ~6 minecraft:air
+3 setblock ~16 ~1 ~7 minecraft:air
+3 setblock ~19 ~1 ~7 minecraft:air
+3 setblock ~22 ~1 ~7 minecraft:air
+3 setblock ~25 ~1 ~7 minecraft:air
+3 setblock ~28 ~1 ~7 minecraft:air
+3 setblock ~1 ~1 ~10 minecraft:air
+3 setblock ~4 ~1 ~10 minecraft:air
+3 setblock ~7 ~1 ~10 minecraft:air
+3 setblock ~10 ~1 ~10 minecraft:air
+3 setblock ~13 ~1 ~10 minecraft:air
+3 setblock ~16 ~1 ~10 minecraft:air
+3 setblock ~19 ~3 ~10 minecraft:air
+3 setblock ~22 ~1 ~10 minecraft:air
+3 setblock ~25 ~1 ~10 minecraft:air
+3 setblock ~28 ~1 ~10 minecraft:air
+3 setblock ~1 ~1 ~13 minecraft:air
+3 setblock ~4 ~1 ~13 minecraft:air
+3 setblock ~7 ~1 ~13 minecraft:air
+3 setblock ~10 ~1 ~13 minecraft:air
+3 setblock ~13 ~1 ~13 minecraft:air
+3 setblock ~16 ~1 ~13 minecraft:air
+3 setblock ~19 ~1 ~13 minecraft:air
+3 setblock ~22 ~1 ~13 minecraft:air
+3 setblock ~25 ~1 ~13 minecraft:air
+3 setblock ~28 ~1 ~13 minecraft:air
+3 setblock ~1 ~1 ~16 minecraft:air
+3 setblock ~4 ~3 ~16 minecraft:air
+3 setblock ~7 ~1 ~16 minecraft:air
+3 setblock ~10 ~1 ~16 minecraft:air
+3 setblock ~13 ~1 ~16 minecraft:air
+3 setblock ~16 ~1 ~16 minecraft:air
+3 setblock ~19 ~1 ~16 minecraft:air
+3 setblock ~22 ~1 ~16 minecraft:air
+3 setblock ~25 ~1 ~16 minecraft:air
+3 setblock ~28 ~1 ~16 minecraft:air
+3 setblock ~1 ~1 ~19 minecraft:air
+3 setblock ~4 ~1 ~19 minecraft:air
+3 setblock ~7 ~1 ~19 minecraft:air
+3 setblock ~10 ~1 ~19 minecraft:air
+3 setblock ~13 ~1 ~19 minecraft:air
+3 setblock ~16 ~1 ~19 minecraft:air
+3 setblock ~19 ~1 ~19 minecraft:air
+3 setblock ~22 ~1 ~19 minecraft:air
+3 setblock ~25 ~2 ~20 minecraft:air
+3 setblock ~28 ~1 ~19 minecraft:air
+3 setblock ~1 ~1 ~22 minecraft:air
+3 setblock ~4 ~1 ~22 minecraft:air
+3 setblock ~7 ~3 ~22 minecraft:air
+3 setblock ~10 ~1 ~22 minecraft:air
+3 setblock ~14 ~1 ~22 minecraft:air
+3 setblock ~13 ~1 ~22 minecraft:air
+3 setblock ~16 ~1 ~22 minecraft:air
+3 setblock ~19 ~1 ~22 minecraft:air
+3 setblock ~22 ~1 ~22 minecraft:air
+3 setblock ~25 ~1 ~22 minecraft:air
+3 setblock ~28 ~1 ~22 minecraft:air
+3 setblock ~1 ~1 ~25 minecraft:air
+3 setblock ~4 ~1 ~25 minecraft:air
+3 setblock ~7 ~1 ~25 minecraft:air
+3 setblock ~10 ~2 ~24 minecraft:air
+3 setblock ~13 ~1 ~25 minecraft:air
+3 setblock ~16 ~1 ~25 minecraft:air
+3 setblock ~19 ~3 ~25 minecraft:air
+3 setblock ~22 ~3 ~25 minecraft:air
+3 setblock ~25 ~1 ~25 minecraft:air
+3 setblock ~28 ~1 ~25 minecraft:air
+3 setblock ~1 ~1 ~28 minecraft:air
+3 setblock ~4 ~1 ~28 minecraft:air
+8 assert execute if block ~1 ~2 ~1 minecraft:air
+8 assert execute if block ~4 ~2 ~1 minecraft:air
+8 assert execute if block ~7 ~2 ~1 minecraft:air
+8 assert execute if block ~10 ~2 ~1 minecraft:air
+8 assert execute if block ~13 ~2 ~1 minecraft:air
+8 assert execute if block ~16 ~2 ~1 minecraft:air
+8 assert execute if block ~19 ~2 ~1 minecraft:air
+8 assert execute if block ~22 ~2 ~1 minecraft:air
+8 assert execute if block ~25 ~2 ~1 minecraft:air
+8 assert execute if block ~28 ~2 ~1 minecraft:air
+8 assert execute if block ~1 ~2 ~4 minecraft:air
+8 assert execute if block ~4 ~2 ~4 minecraft:air
+8 assert execute if block ~7 ~2 ~4 minecraft:air
+8 assert execute if block ~10 ~2 ~4 minecraft:air
+8 assert execute if block ~13 ~2 ~4 minecraft:air
+8 assert execute if block ~16 ~2 ~4 minecraft:air
+8 assert execute if block ~19 ~2 ~4 minecraft:air
+8 assert execute if block ~22 ~2 ~4 minecraft:air
+8 assert execute if block ~25 ~2 ~4 minecraft:air
+8 assert execute if block ~28 ~2 ~4 minecraft:air
+8 assert execute if block ~1 ~2 ~7 minecraft:air
+8 assert execute if block ~4 ~2 ~7 minecraft:air
+8 assert execute if block ~7 ~2 ~7 minecraft:air
+8 assert execute if block ~10 ~2 ~7 minecraft:air
+8 assert execute if block ~13 ~2 ~7 minecraft:air
+8 assert execute if block ~16 ~2 ~7 minecraft:air
+8 assert execute if block ~19 ~2 ~7 minecraft:air
+8 assert execute if block ~22 ~2 ~7 minecraft:air
+8 assert execute if block ~25 ~2 ~7 minecraft:air
+8 assert execute if block ~28 ~2 ~7 minecraft:air
+8 assert execute if block ~1 ~2 ~10 minecraft:air
+8 assert execute if block ~4 ~2 ~10 minecraft:air
+8 assert execute if block ~7 ~2 ~10 minecraft:air
+8 assert execute if block ~10 ~2 ~10 minecraft:air
+8 assert execute if block ~13 ~2 ~10 minecraft:air
+8 assert execute if block ~16 ~2 ~10 minecraft:air
+8 assert execute if block ~19 ~2 ~10 minecraft:air
+8 assert execute if block ~22 ~2 ~10 minecraft:air
+8 assert execute if block ~25 ~2 ~10 minecraft:air
+8 assert execute if block ~28 ~2 ~10 minecraft:air
+8 assert execute if block ~1 ~2 ~13 minecraft:air
+8 assert execute if block ~4 ~2 ~13 minecraft:air
+8 assert execute if block ~7 ~2 ~13 minecraft:air
+8 assert execute if block ~10 ~2 ~13 minecraft:air
+8 assert execute if block ~13 ~2 ~13 minecraft:air
+8 assert execute if block ~16 ~2 ~13 minecraft:air
+8 assert execute if block ~19 ~2 ~13 minecraft:air
+8 assert execute if block ~22 ~2 ~13 minecraft:air
+8 assert execute if block ~25 ~2 ~13 minecraft:air
+8 assert execute if block ~28 ~2 ~13 minecraft:air
+8 assert execute if block ~1 ~2 ~16 minecraft:air
+8 assert execute if block ~4 ~2 ~16 minecraft:air
+8 assert execute if block ~7 ~2 ~16 minecraft:air
+8 assert execute if block ~10 ~2 ~16 minecraft:air
+8 assert execute if block ~13 ~2 ~16 minecraft:air
+8 assert execute if block ~16 ~2 ~16 minecraft:air
+8 assert execute if block ~19 ~2 ~16 minecraft:air
+8 assert execute if block ~22 ~2 ~16 minecraft:air
+8 assert execute if block ~25 ~2 ~16 minecraft:air
+8 assert execute if block ~28 ~2 ~16 minecraft:air
+8 assert execute if block ~1 ~2 ~19 minecraft:air
+8 assert execute if block ~4 ~2 ~19 minecraft:air
+8 assert execute if block ~7 ~2 ~19 minecraft:air
+8 assert execute if block ~10 ~2 ~19 minecraft:air
+8 assert execute if block ~13 ~2 ~19 minecraft:air
+8 assert execute if block ~16 ~2 ~19 minecraft:air
+8 assert execute if block ~19 ~2 ~19 minecraft:air
+8 assert execute if block ~22 ~2 ~19 minecraft:air
+8 assert execute if block ~25 ~2 ~19 minecraft:air
+8 assert execute if block ~28 ~2 ~19 minecraft:air
+8 assert execute if block ~1 ~2 ~22 minecraft:air
+8 assert execute if block ~4 ~2 ~22 minecraft:air
+8 assert execute if block ~7 ~2 ~22 minecraft:air
+8 assert execute if block ~10 ~2 ~22 minecraft:air
+8 assert execute if block ~13 ~2 ~22 minecraft:air
+8 assert execute if block ~16 ~2 ~22 minecraft:air
+8 assert execute if block ~19 ~2 ~22 minecraft:air
+8 assert execute if block ~22 ~2 ~22 minecraft:air
+8 assert execute if block ~25 ~2 ~22 minecraft:air
+8 assert execute if block ~28 ~2 ~22 minecraft:air
+8 assert execute if block ~1 ~2 ~25 minecraft:air
+8 assert execute if block ~4 ~2 ~25 minecraft:air
+8 assert execute if block ~7 ~2 ~25 minecraft:air
+8 assert execute if block ~10 ~2 ~25 minecraft:air
+8 assert execute if block ~13 ~2 ~25 minecraft:air
+8 assert execute if block ~16 ~2 ~25 minecraft:air
+8 assert execute if block ~19 ~2 ~25 minecraft:air
+8 assert execute if block ~22 ~2 ~25 minecraft:air
+8 assert execute if block ~25 ~2 ~25 minecraft:air
+8 assert execute if block ~28 ~2 ~25 minecraft:air
+8 assert execute if block ~1 ~2 ~28 minecraft:air
+8 assert execute if block ~4 ~2 ~28 minecraft:air
+9 dump
+20 dump

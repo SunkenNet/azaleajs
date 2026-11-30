@@ -1,0 +1,31 @@
+# A mock player reading a written book and opening a command block, farmland drying under a player pushing it up, and a rainy night slept through, which wakes everyone and clears the weather.
+size 8
+ticks 112
+random-ticks 1
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~ ~1 minecraft:farmland[moisture=0]
+0 setblock ~3 ~1 ~3 minecraft:red_bed[part=foot,facing=east]
+0 setblock ~4 ~1 ~3 minecraft:red_bed[part=head,facing=east]
+0 setblock ~6 ~1 ~6 minecraft:command_block{Command:"say hi"}
+0 player gt_pwa join 2.5 1 2.5
+0 player gt_pwb join 1.5 0.9375 1.5
+0 op gt_pwa
+0 item replace entity gt_pwa weapon.mainhand with minecraft:written_book[written_book_content={title:"T",author:"A",pages:[{text:"Page one"},[{selector:"@p"}," and ",{score:{name:"@s",objective:"gt_pwh"}}]]}]
+0 scoreboard objectives add gt_pwh dummy
+0 scoreboard players set gt_pwa gt_pwh 7
+2 player gt_pwa useitem
+2 data get entity gt_pwa SelectedItem.components
+2 player gt_pwa use 6 1 6 up
+2 data get entity gt_pwb Pos
+3 assert execute if block ~1 ~ ~1 minecraft:dirt
+3 data get entity gt_pwb Pos
+4 time set 18000
+4 weather rain
+4 deop gt_pwa
+4 player gt_pwb leave
+4 gamemode survival gt_pwa
+6 player gt_pwa use 3 1 3 up
+7 assert execute if data entity gt_pwa sleeping_pos
+110 assert execute unless data entity gt_pwa sleeping_pos
+111 scoreboard players reset gt_pwa
+111 scoreboard objectives remove gt_pwh

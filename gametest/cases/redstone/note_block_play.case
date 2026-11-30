@@ -1,0 +1,16 @@
+# A note block plays on a rising signal only, which a sculk sensor hears as frequency 10; with a solid block on top it changes to powered but plays nothing.
+size 8
+ticks 40
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:note_block
+0 setblock ~2 ~1 ~5 minecraft:note_block
+0 setblock ~2 ~2 ~5 minecraft:stone
+0 setblock ~5 ~1 ~2 minecraft:sculk_sensor
+2 setblock ~1 ~1 ~5 minecraft:redstone_block
+3 assert execute if block ~2 ~1 ~5 minecraft:note_block[powered=true]
+9 assert execute if block ~5 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=inactive]
+10 setblock ~1 ~1 ~2 minecraft:redstone_block
+10 assert execute if block ~2 ~1 ~2 minecraft:note_block[powered=true]
+12 assert execute if block ~5 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=inactive]
+13 assert execute if block ~5 ~1 ~2 minecraft:sculk_sensor[sculk_sensor_phase=active,power=10]
+13 assert execute if data block ~5 ~1 ~2 {last_vibration_frequency:10}

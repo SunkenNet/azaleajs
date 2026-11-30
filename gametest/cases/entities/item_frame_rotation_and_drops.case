@@ -1,0 +1,29 @@
+# An item frame placed by a player takes an item, turns it a step per use, drops the item on the first punch and itself on the second; a fixed frame does neither.
+size 8
+ticks 20
+dump-every 2
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~1 ~6 ~7 ~3 ~6 minecraft:stone
+0 player gt join 3.5 1 4.5
+1 gamemode survival gt
+1 give gt minecraft:item_frame
+1 give gt minecraft:compass
+1 give gt minecraft:glow_item_frame
+2 player gt use 3 2 6 north
+3 assert execute if entity @e[type=item_frame,nbt={Facing:2b}]
+3 player gt select 1
+4 player gt interact @e[type=item_frame,limit=1]
+5 assert execute if entity @e[type=item_frame,nbt={Item:{id:"minecraft:compass"},ItemRotation:0b}]
+6 player gt interact @e[type=item_frame,limit=1]
+7 assert execute if entity @e[type=item_frame,nbt={ItemRotation:1b}]
+8 player gt attack @e[type=item_frame,limit=1]
+9 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:compass"}}]
+9 assert execute unless data entity @e[type=item_frame,limit=1] Item
+10 player gt attack @e[type=item_frame,limit=1]
+11 assert execute unless entity @e[type=item_frame]
+11 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:item_frame"}}]
+12 player gt select 2
+13 player gt use 5 2 6 north
+14 data merge entity @e[type=glow_item_frame,limit=1] {Fixed:1b}
+15 player gt attack @e[type=glow_item_frame,limit=1]
+16 assert execute if entity @e[type=glow_item_frame]

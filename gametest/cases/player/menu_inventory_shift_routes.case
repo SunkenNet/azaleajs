@@ -1,0 +1,34 @@
+# Shift click in the player inventory: armor to its empty armor slot, a shield to the empty offhand, otherwise main to hotbar and back, partial stacks first; armor and offhand out go to the first empty slot.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 item replace entity gt inventory.0 with minecraft:iron_helmet
+1 item replace entity gt inventory.1 with minecraft:iron_helmet
+1 item replace entity gt hotbar.0 with minecraft:shield
+1 item replace entity gt hotbar.1 with minecraft:shield
+1 item replace entity gt inventory.2 with minecraft:stone 40
+1 item replace entity gt hotbar.5 with minecraft:stone 60
+2 player gt click 9 0 quick_move
+2 assert execute if items entity gt armor.head minecraft:iron_helmet
+2 assert execute unless items entity gt inventory.0 *
+3 player gt click 10 0 quick_move
+3 assert execute if items entity gt hotbar.2 minecraft:iron_helmet
+4 player gt click 36 0 quick_move
+4 assert execute if items entity gt weapon.offhand minecraft:shield
+4 assert execute unless items entity gt hotbar.0 *
+5 player gt click 37 0 quick_move
+5 assert execute if items entity gt inventory.0 minecraft:shield
+6 player gt click 11 0 quick_move
+6 assert execute if items entity gt hotbar.5 minecraft:stone[count=64]
+6 assert execute if items entity gt hotbar.0 minecraft:stone[count=36]
+6 assert execute unless items entity gt inventory.2 *
+7 player gt click 5 0 quick_move
+7 assert execute if items entity gt inventory.1 minecraft:iron_helmet
+7 assert execute unless items entity gt armor.head *
+8 player gt click 45 0 quick_move
+8 assert execute if items entity gt inventory.2 minecraft:shield
+8 assert execute unless items entity gt weapon.offhand *
+9 data get entity gt Inventory
+9 data get entity gt equipment

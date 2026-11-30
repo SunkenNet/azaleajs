@@ -1,0 +1,71 @@
+# Creative breaks anything at START with no drops and no wear, except with a sword, mace or trident, and game master blocks need op; containers still spill
+size 8
+ticks 14
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~0 ~1 ~0 minecraft:obsidian
+0 setblock ~2 ~1 ~0 minecraft:stone
+0 setblock ~5 ~1 ~0 minecraft:stone
+0 setblock ~7 ~1 ~0 minecraft:stone
+0 setblock ~0 ~1 ~2 minecraft:bedrock
+0 setblock ~2 ~1 ~2 minecraft:command_block
+0 setblock ~5 ~1 ~2 minecraft:chest{Items:[{Slot:0b,id:"minecraft:apple",count:3}]}
+0 setblock ~7 ~1 ~2 minecraft:shulker_box{Items:[{Slot:0b,id:"minecraft:apple",count:2}]}
+0 setblock ~0 ~1 ~5 minecraft:shulker_box
+0 setblock ~2 ~1 ~5 minecraft:oak_door[half=lower,facing=north]
+0 setblock ~2 ~2 ~5 minecraft:oak_door[half=upper,facing=north]
+0 player hand join 3.5 1 3.5
+0 player pick join 3.5 1 3.5
+0 player sword join 3.5 1 3.5
+0 player mace join 3.5 1 3.5
+0 player cmd join 3.5 1 3.5
+0 player place join 3.5 1 3.5
+1 gamemode creative @a
+1 give pick minecraft:diamond_pickaxe
+1 give sword minecraft:iron_sword
+1 give mace minecraft:mace
+1 item replace entity mace hotbar.1 with minecraft:trident
+1 give cmd minecraft:command_block
+1 give place minecraft:stone
+3 player hand mine 0 1 0 up
+3 assert execute if block ~0 ~1 ~0 minecraft:air
+3 player pick mine 2 1 0 up
+3 assert execute if block ~2 ~1 ~0 minecraft:air
+3 assert execute if items entity pick weapon.mainhand minecraft:diamond_pickaxe[minecraft:damage=0]
+3 player sword mine 5 1 0 up
+3 assert execute if block ~5 ~1 ~0 minecraft:stone
+3 player mace mine 7 1 0 up
+3 assert execute if block ~7 ~1 ~0 minecraft:stone
+4 player mace select 1
+5 player mace mine 7 1 0 up
+5 assert execute if block ~7 ~1 ~0 minecraft:stone
+5 player hand mine 0 1 2 up
+5 assert execute if block ~0 ~1 ~2 minecraft:air
+5 player cmd mine 2 1 2 up
+5 assert execute if block ~2 ~1 ~2 minecraft:command_block
+5 player cmd use 5 0 5 up
+5 assert execute if block ~5 ~1 ~5 minecraft:air
+6 op cmd
+7 player cmd mine 2 1 2 up
+7 assert execute if block ~2 ~1 ~2 minecraft:air
+7 player cmd use 5 0 5 up
+7 assert execute if block ~5 ~1 ~5 minecraft:command_block
+7 assert execute if items entity cmd weapon.mainhand minecraft:command_block[count=1]
+7 player hand mine 5 1 2 up
+7 assert execute positioned ~5.5 ~1.5 ~2.5 if items entity @e[type=minecraft:item,distance=..1.2] contents minecraft:apple[count=3]
+7 assert execute positioned ~5.5 ~1.5 ~2.5 unless items entity @e[type=minecraft:item,distance=..1.2] contents minecraft:chest
+8 player hand mine 7 1 2 up
+8 assert execute positioned ~7.5 ~1.5 ~2.5 if items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:shulker_box[minecraft:container]
+8 assert execute positioned ~7.5 ~1.5 ~2.5 unless items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:apple
+9 player hand mine 0 1 5 up
+9 assert execute if block ~0 ~1 ~5 minecraft:air
+9 assert execute positioned ~0.5 ~1.5 ~5.5 unless entity @e[type=minecraft:item,distance=..0.9]
+10 player hand mine 2 2 5 up
+10 assert execute if block ~2 ~1 ~5 minecraft:air
+10 assert execute positioned ~2.5 ~1.5 ~5.5 unless entity @e[type=minecraft:item,distance=..1.5]
+10 player place use 7 0 5 up
+10 assert execute if block ~7 ~1 ~5 minecraft:stone
+10 assert execute if items entity place weapon.mainhand minecraft:stone[count=1]
+12 player place use 7 1 5 up
+12 assert execute if block ~7 ~2 ~5 minecraft:stone
+14 deop cmd
+14 assert execute unless entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:obsidian"}},distance=..16]

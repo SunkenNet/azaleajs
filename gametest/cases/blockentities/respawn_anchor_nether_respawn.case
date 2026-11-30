@@ -1,0 +1,24 @@
+# In the nether a charged respawn anchor sets the spawn point without exploding, and respawning brings the player back beside it and spends one charge.
+size 8
+ticks 122
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:marker ~ ~ ~ {Tags:["bec_anchor"]}
+0 execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_anchor,limit=1] run forceload add ~-1 ~-1 ~8 ~8
+0 player gt join 3.5 1 1.5 0 0
+100 execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_anchor,limit=1] run fill ~-1 ~-1 ~-1 ~8 ~8 ~8 minecraft:obsidian hollow
+100 execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_anchor,limit=1] run setblock ~5 ~ ~5 minecraft:respawn_anchor[charges=2]
+100 assert execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_anchor,limit=1] if block ~5 ~ ~5 minecraft:respawn_anchor[charges=2]
+101 execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_anchor,limit=1] run spawnpoint gt ~1 ~ ~1
+102 kill gt
+104 player gt respawn
+106 assert execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_anchor,limit=1] positioned ~1.5 ~ ~1.5 if entity @a[name=gt,distance=..1]
+107 player gt move 4.5 0 3.5
+108 player gt use 5 0 5 north
+109 assert execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_anchor,limit=1] if block ~5 ~ ~5 minecraft:respawn_anchor[charges=2]
+110 kill gt
+112 player gt respawn
+115 assert execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_anchor,limit=1] positioned ~5.5 ~ ~5.5 if entity @a[name=gt,distance=..2]
+115 assert execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_anchor,limit=1] if block ~5 ~ ~5 minecraft:respawn_anchor[charges=1]
+116 player gt leave
+119 execute in minecraft:the_nether positioned as @e[type=minecraft:marker,tag=bec_anchor,limit=1] run forceload remove ~-1 ~-1 ~8 ~8
+119 kill @e[type=minecraft:marker,tag=bec_anchor]

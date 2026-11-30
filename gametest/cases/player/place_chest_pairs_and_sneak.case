@@ -1,0 +1,48 @@
+# A chest placed beside a single chest facing the same way joins it (never a third); sneaking keeps it single, or joins the clicked chest's side; sneaking with an item in hand places onto a chest instead of opening it
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~5 ~1 ~4 minecraft:chest[facing=north]
+0 setblock ~1 ~1 ~6 minecraft:chest[facing=north]
+0 setblock ~6 ~1 ~6 minecraft:chest[facing=north]
+0 scoreboard objectives add gt_pcs_open minecraft.custom:minecraft.open_chest
+0 player gt join 3.5 1 3.5
+0 player bare join 3.5 1 4.5
+0 player off join 2.5 1 4.5
+1 gamemode survival @a
+1 give gt minecraft:chest 8
+1 item replace entity off weapon.offhand with minecraft:torch 2
+3 player gt use 1 0 1 up
+3 assert execute if block ~1 ~1 ~1 minecraft:chest[facing=north,type=single]
+3 player gt use 2 0 1 up
+3 assert execute if block ~1 ~1 ~1 minecraft:chest[facing=north,type=left]
+3 assert execute if block ~2 ~1 ~1 minecraft:chest[facing=north,type=right]
+3 player gt use 0 0 1 up
+3 assert execute if block ~0 ~1 ~1 minecraft:chest[facing=north,type=single]
+3 player gt use 5 0 1 up
+4 player gt input sneak
+5 player gt use 6 0 1 up
+5 assert execute if block ~5 ~1 ~1 minecraft:chest[type=single]
+5 assert execute if block ~6 ~1 ~1 minecraft:chest[type=single]
+5 player gt use 5 1 4 east
+5 assert execute if block ~5 ~1 ~4 minecraft:chest[facing=north,type=left]
+5 assert execute if block ~6 ~1 ~4 minecraft:chest[facing=north,type=right]
+# Sneaking with a chest in hand on a chest: placed on top, not opened.
+5 player gt use 1 1 6 up
+5 assert execute if block ~1 ~2 ~6 minecraft:chest
+5 assert execute unless score gt gt_pcs_open matches 1..
+6 player gt input
+7 player gt use 6 1 6 up
+7 assert execute if score gt gt_pcs_open matches 1
+7 assert execute if block ~6 ~2 ~6 minecraft:air
+7 player gt close
+# Sneaking with empty hands still opens it.
+8 player bare input sneak
+9 player bare use 6 1 6 up
+9 assert execute if score bare gt_pcs_open matches 1
+9 player bare close
+# The off hand places too, when the main hand is empty.
+9 player off use 2 0 3 up off
+9 assert execute if block ~2 ~1 ~3 minecraft:torch
+9 assert execute if items entity off weapon.offhand minecraft:torch[count=1]
+12 scoreboard objectives remove gt_pcs_open

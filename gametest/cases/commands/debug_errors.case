@@ -1,0 +1,11 @@
+# debug: stopping a profiler that never started, tracing a function under return run, and the parse errors; nothing that writes a timing or a file.
+size 8
+ticks 1
+0 debug stop
+0 debug function gametest:commands/no_such
+0 return run debug function gametest:commands/ret_value
+0 debug function
+0 debug nosuch
+0 debug
+0 player gt_dba join 2 1 2
+0 player gt_dba command debug stop

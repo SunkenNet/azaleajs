@@ -1,0 +1,17 @@
+# Mending repairs 2 durability per XP point from a picked-up orb and passes only the unspent points on: 3 XP repairs 6, 7 XP repairs the last 4 and gives 5, then all XP goes to the player.
+size 8
+ticks 20
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+1 give gt minecraft:iron_sword[minecraft:damage=10,minecraft:enchantments={mending:1}]
+4 summon minecraft:experience_orb ~2.5 ~1 ~2.5 {Value:3s}
+7 assert execute unless entity @e[type=minecraft:experience_orb,distance=..16]
+7 assert execute if items entity gt weapon.mainhand minecraft:iron_sword[minecraft:damage=4]
+7 assert execute if data entity gt {XpTotal:0}
+8 summon minecraft:experience_orb ~2.5 ~1 ~2.5 {Value:7s}
+11 assert execute if items entity gt weapon.mainhand minecraft:iron_sword[minecraft:damage=0]
+11 assert execute if data entity gt {XpTotal:5}
+12 summon minecraft:experience_orb ~2.5 ~1 ~2.5 {Value:2s}
+15 assert execute if data entity gt {XpTotal:7}
+15 data get entity gt SelectedItem

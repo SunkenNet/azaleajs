@@ -1,0 +1,9 @@
+# Generated: blue_ice, which needs water at or under sea level beside packed ice: set up in the bedrock layer at y -64 under the box and cloned up into it.
+size 32
+ticks 1
+0 setblock ~16 -64 ~16 minecraft:water
+0 setblock ~17 -64 ~16 minecraft:packed_ice
+0 place feature minecraft:blue_ice ~16 ~10 ~16
+0 assert place feature minecraft:blue_ice ~16 -64 ~16
+0 clone ~ -64 ~ ~31 -33 ~31 ~ ~ ~
+0 assert execute if block ~16 ~ ~16 minecraft:blue_ice

@@ -1,0 +1,20 @@
+# With keep_inventory, nothing drops (not even XP), vanishing items stay, and the respawned player has the same items, armor and levels.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 gamerule keep_inventory true
+0 player gt join 3.5 1 3.5
+0 gamemode survival gt
+1 give gt minecraft:iron_sword[minecraft:enchantments={vanishing_curse:1}]
+1 give gt minecraft:diamond 5
+1 item replace entity gt armor.chest with minecraft:leather_chestplate[minecraft:enchantments={vanishing_curse:1}]
+1 xp add gt 5 levels
+3 kill gt
+3 assert execute unless entity @e[type=item,distance=..16]
+3 assert execute unless entity @e[type=experience_orb,distance=..16]
+4 player gt respawn
+5 assert execute if data entity gt {XpLevel:5,Health:20.0f}
+5 assert execute if items entity gt hotbar.0 minecraft:iron_sword
+5 assert execute if items entity gt hotbar.1 minecraft:diamond
+5 assert execute if items entity gt armor.chest minecraft:leather_chestplate
+5 data get entity gt Inventory

@@ -1,0 +1,25 @@
+# A loot reward that does not fit: a survival player gets it dropped at its feet with no pickup delay and picks it up once a slot frees; a creative player's full inventory swallows it.
+size 8
+ticks 30
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5 0 90
+0 player cr join 5.5 1 5.5 0 90
+0 gamemode survival gt
+0 scoreboard objectives add padv_fn dummy
+1 give gt minecraft:dirt 2304
+1 give cr minecraft:dirt 2304
+2 assert execute if items entity gt container.35 minecraft:dirt
+2 assert execute if items entity cr container.35 minecraft:dirt
+2 advancement grant gt only gametest:player/reward_chain
+2 advancement grant cr only gametest:player/reward_chain
+3 assert execute positioned ~2.5 ~1 ~2.5 if entity @e[type=minecraft:item,distance=..2,nbt={PickupDelay:0s,Item:{id:"minecraft:diamond",count:2}}]
+3 assert execute positioned ~5.5 ~1 ~5.5 unless entity @e[type=minecraft:item,distance=..3]
+3 assert execute unless items entity gt container.* minecraft:diamond
+3 assert execute unless items entity cr container.* minecraft:diamond
+3 assert execute if entity @a[name=cr,tag=pc_reward]
+10 assert execute positioned ~2.5 ~1 ~2.5 if entity @e[type=minecraft:item,distance=..2]
+10 clear gt minecraft:dirt 64
+12 assert execute if items entity gt container.0 minecraft:diamond
+12 assert execute unless entity @e[type=minecraft:item]
+12 data get entity gt Inventory[0]
+30 scoreboard objectives remove padv_fn

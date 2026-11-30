@@ -1,0 +1,9 @@
+# A powered door opens both halves; removing the lower half takes the upper with it.
+size 8
+ticks 10
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~2 minecraft:stone
+0 setblock ~2 ~1 ~1 minecraft:oak_door[half=lower]
+0 setblock ~2 ~2 ~1 minecraft:oak_door[half=upper]
+2 setblock ~3 ~1 ~1 minecraft:redstone_block
+6 setblock ~2 ~1 ~1 minecraft:air

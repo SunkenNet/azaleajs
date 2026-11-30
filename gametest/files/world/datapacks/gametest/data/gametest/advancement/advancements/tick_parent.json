@@ -1,0 +1,33 @@
+{
+  "criteria": {
+    "tagged": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_tags": {
+              "any_of": ["adv_tick"]
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:clock"
+    },
+    "title": "Tick parent",
+    "description": "Used by advancements/tick_rewards_parents_messages",
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": true,
+    "background": "minecraft:gui/advancements/backgrounds/stone"
+  },
+  "rewards": {
+    "experience": 5,
+    "function": "gametest:advancements/tick_reward"
+  }
+}

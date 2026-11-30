@@ -1,0 +1,21 @@
+# Ported from azalea-graphics (https://github.com/urisinger/azalea-graphics, MIT).
+#
+# rust-gpu shader crate. It is NOT a member of the root workspace: it is
+# compiled to SPIR-V by azaleajs-render's build.rs (feature `render`) through
+# cargo-gpu-install, which installs and uses its own pinned toolchain.
+[package]
+name = "azaleajs-shaders"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+spirv-std = { git = "https://github.com/rust-gpu/rust-gpu.git", rev = "25efe1209e2dfbfc14cedeaff1a7e77c79b58114" }
+
+[lints.rust]
+unexpected_cfgs = { level = "allow", check-cfg = ['cfg(target_arch, values("spirv"))'] }
+
+[workspace]

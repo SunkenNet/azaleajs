@@ -1,0 +1,14 @@
+# Hunger 256 drains saturation then food to 0; at 0 food a starving player on normal loses 1 health per 80 ticks but never below 1.
+size 8
+ticks 250
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 gamerule natural_health_regeneration false
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+1 damage gt 18 minecraft:generic
+1 effect give gt minecraft:hunger 30 255
+40 data get entity gt foodLevel
+90 assert execute if data entity gt {foodLevel:0,foodSaturationLevel:0.0f,Health:2.0f}
+150 assert execute if data entity gt {Health:2.0f}
+170 assert execute if data entity gt {Health:1.0f}
+250 assert execute if data entity gt {Health:1.0f}

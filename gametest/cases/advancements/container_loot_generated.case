@@ -1,0 +1,26 @@
+# player_generates_container_loot fires when a player's opening or brushing rolls a loot table: a dungeon chest is no bastion, a bastion bridge chest is War Pigs; a sherd in hand fills half of Respecting the Remnants and the first brush on desert pyramid sand completes it.
+size 8
+ticks 30
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~4 ~1 ~4 minecraft:chest[facing=north]{LootTable:"minecraft:chests/simple_dungeon"}
+0 setblock ~6 ~1 ~4 minecraft:chest[facing=north]{LootTable:"minecraft:chests/bastion_bridge"}
+0 setblock ~2 ~ ~4 minecraft:suspicious_sand{LootTable:"minecraft:archaeology/desert_pyramid"}
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:brush
+2 player gt use 4 1 4 north
+3 assert execute unless data block ~4 ~1 ~4 LootTable
+3 assert execute if entity @a[name=gt,advancements={minecraft:nether/loot_bastion=false}]
+3 player gt close
+4 player gt use 6 1 4 north
+5 assert execute unless data block ~6 ~1 ~4 LootTable
+5 assert execute if entity @a[name=gt,advancements={minecraft:nether/loot_bastion=true}]
+5 player gt close
+6 give gt minecraft:prize_pottery_sherd
+7 assert execute if entity @a[name=gt,advancements={minecraft:adventure/salvage_sherd={has_sherd=true,desert_pyramid=false}}]
+7 player gt look 0 39
+8 player gt use 2 0 4 up
+25 assert execute unless data block ~2 ~ ~4 LootTable
+25 assert execute if entity @a[name=gt,advancements={minecraft:adventure/salvage_sherd=true}]
+26 player gt look 0 0
+27 dump

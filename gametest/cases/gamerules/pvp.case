@@ -1,0 +1,30 @@
+# pvp: off, a player's punch and an arrow it owns leave another player unhurt and damage sourced to it is refused, while a zombie's hit on that player and its own punch on a pig still land; on, its next arrow hurts.
+size 8
+ticks 32
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 gamerule natural_health_regeneration false
+0 gamerule pvp false
+0 scoreboard objectives add gr_pvp dummy
+0 player pa join 1.5 1 3.5 -90 0
+0 player pb join 3.5 1 3.5 90 0
+0 summon minecraft:pig ~1.5 ~1 ~5.5 {NoAI:1b,Tags:["gr_pvp_pig"]}
+0 summon minecraft:zombie ~6.5 ~1 ~6.5 {NoAI:1b,Tags:["gr_pvp_z"]}
+1 gamemode survival @a[distance=..16]
+3 player pa attack pb
+4 assert execute if data entity pb {Health:20.0f}
+5 execute store success score #s gr_pvp run damage pb 2 minecraft:player_attack by pa
+5 assert execute if score #s gr_pvp matches 0
+6 summon minecraft:arrow ~3.5 ~3 ~3.5 {pickup:0b,Motion:[0.0d,-1.0d,0.0d],Tags:["gr_pvp_ar"]}
+6 data modify entity @e[tag=gr_pvp_ar,limit=1] Owner set from entity pa UUID
+10 assert execute if data entity pb {Health:20.0f}
+10 kill @e[type=arrow,dx=7,dy=7,dz=7]
+12 assert damage pb 2 minecraft:mob_attack by @e[tag=gr_pvp_z,limit=1]
+13 assert execute if data entity pb {Health:18.0f}
+14 player pa attack @e[tag=gr_pvp_pig,limit=1]
+15 assert execute if entity @e[tag=gr_pvp_pig,nbt=!{Health:10.0f}]
+20 gamerule pvp true
+25 summon minecraft:arrow ~3.5 ~3 ~3.5 {pickup:0b,Motion:[0.0d,-1.0d,0.0d],Tags:["gr_pvp_ar2"]}
+25 data modify entity @e[tag=gr_pvp_ar2,limit=1] Owner set from entity pa UUID
+29 assert execute if data entity pb {Health:16.0f}
+30 kill @e[type=arrow,dx=7,dy=7,dz=7]
+32 scoreboard objectives remove gr_pvp

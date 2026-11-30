@@ -1,0 +1,32 @@
+# A pack advancement on the tick trigger, gated on a tag: it lands on the player's next tick with its XP and reward function and an announcement; a child is earned without its parent; show_advancement_messages false mutes the announcement but not the rewards; a revoke lets the still-tagged player earn it and its rewards again.
+size 8
+ticks 14
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 scoreboard objectives add adv_tickfn dummy
+0 player a join 1.5 1 1.5
+0 player b join 4.5 1 1.5
+0 player c join 1.5 1 4.5
+0 player d join 4.5 1 4.5
+1 tag a add adv_tick
+1 tag b add adv_tick_child
+1 assert execute if entity @a[name=a,advancements={gametest:advancements/tick_parent=false}]
+3 assert execute if entity @a[name=a,tag=adv_rewarded,level=0,advancements={gametest:advancements/tick_parent=true,gametest:advancements/tick_child=false}]
+3 assert execute if score a adv_tickfn matches 1
+3 assert execute if data entity a {XpTotal:5}
+3 assert execute if entity @a[name=b,level=1,advancements={gametest:advancements/tick_child=true,gametest:advancements/tick_parent=false}]
+3 assert execute unless entity @a[name=b,tag=adv_rewarded]
+3 assert execute if entity @a[name=d,advancements={gametest:advancements/tick_parent=false,gametest:advancements/tick_child=false}]
+3 gamerule show_advancement_messages false
+3 tag c add adv_tick
+5 assert execute if entity @a[name=c,tag=adv_rewarded,advancements={gametest:advancements/tick_parent=true}]
+5 assert execute if score c adv_tickfn matches 1
+5 gamerule show_advancement_messages true
+5 advancement revoke a only gametest:advancements/tick_parent
+5 assert execute if entity @a[name=a,advancements={gametest:advancements/tick_parent=false}]
+7 assert execute if entity @a[name=a,advancements={gametest:advancements/tick_parent=true}]
+7 assert execute if score a adv_tickfn matches 2
+7 assert execute if data entity a {XpTotal:10}
+7 tag @a remove adv_tick
+7 tag @a remove adv_tick_child
+7 tag @a remove adv_rewarded
+12 scoreboard objectives remove adv_tickfn

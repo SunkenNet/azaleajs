@@ -1,0 +1,26 @@
+# A fall built from one position per tick charges a mace smash (6 blocks: (6+18)*1.5=36), and the smash resets the fall so landing 5 blocks lower costs 2; the same fall without a smash costs 8.
+size 16
+ticks 50
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player m join 3.5 12 2.5 0 0
+0 player c join 10.5 12 2.5 0 0
+0 summon minecraft:iron_golem ~3.5 ~1 ~4.5 {NoAI:1b,Tags:["golem"]}
+1 gamemode survival @a
+1 gamerule natural_health_regeneration false
+1 give m minecraft:mace
+# The mace needs 34 ticks to charge. Then three falling packets of 2 blocks each, one per tick; the smash comes in the same tick as the last, before the server steps the player.
+40 player m air 3.5 10 2.5
+40 player c air 10.5 10 2.5
+41 player m air 3.5 8 2.5
+41 player c air 10.5 8 2.5
+42 player m air 3.5 6 2.5
+42 player c air 10.5 6 2.5
+42 assert execute if data entity m {fall_distance:6.0d}
+42 player m attack @e[tag=golem,limit=1]
+44 assert execute if entity @e[tag=golem,nbt={Health:64.0f}]
+44 assert execute if data entity m {fall_distance:0.0d}
+44 player m move 3.5 1 2.5
+44 player c move 10.5 1 2.5
+45 assert execute if data entity m {Health:18.0f}
+45 assert execute if data entity c {Health:12.0f}
+45 data get entity m fall_distance

@@ -1,0 +1,15 @@
+# A powder snow bucket places its block on the clicked face like a block item and leaves an empty bucket; an empty bucket aimed at the block takes it back.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 give gt minecraft:powder_snow_bucket
+2 player gt use 3 0 2 up
+3 assert execute if block ~3 ~1 ~2 minecraft:powder_snow
+3 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:bucket",count:1}]
+3 player gt look -90 50
+4 player gt useitem
+5 assert execute if block ~3 ~1 ~2 minecraft:air
+5 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:powder_snow_bucket"}]
+5 dump

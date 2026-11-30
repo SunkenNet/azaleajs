@@ -1,0 +1,72 @@
+# Adventure mode breaks only what the held tool's can_break matches (block, state, tag or a list), checked at START and again when the block breaks
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~0 ~1 ~0 minecraft:stone
+0 setblock ~2 ~1 ~0 minecraft:cobblestone
+0 setblock ~5 ~1 ~0 minecraft:stone
+0 setblock ~7 ~1 ~0 minecraft:slime_block
+0 setblock ~0 ~1 ~2 minecraft:oak_log[axis=y]
+0 setblock ~2 ~1 ~2 minecraft:oak_log[axis=x]
+0 setblock ~5 ~1 ~2 minecraft:dirt
+0 setblock ~7 ~1 ~2 minecraft:stone
+0 setblock ~0 ~1 ~5 minecraft:stone
+0 player cb join 3.5 1 3.5
+0 player cb2 join 3.5 1 3.5
+0 player plain join 3.5 1 3.5
+0 player hand join 3.5 1 3.5
+0 player state join 3.5 1 3.5
+0 player state2 join 3.5 1 3.5
+0 player tag join 3.5 1 3.5
+0 player swap join 3.5 1 3.5
+0 player list join 3.5 1 3.5
+1 gamemode adventure @a
+1 give cb minecraft:iron_pickaxe[minecraft:can_break={blocks:"minecraft:stone"}]
+1 give cb2 minecraft:iron_pickaxe[minecraft:can_break={blocks:"minecraft:stone"}]
+1 give plain minecraft:iron_pickaxe
+1 give state minecraft:iron_axe[minecraft:can_break={blocks:"minecraft:oak_log",state:{axis:"y"}}]
+1 give state2 minecraft:iron_axe[minecraft:can_break={blocks:"minecraft:oak_log",state:{axis:"y"}}]
+1 give tag minecraft:iron_shovel[minecraft:can_break={blocks:"#minecraft:mineable/shovel"}]
+1 give swap minecraft:iron_pickaxe[minecraft:can_break={blocks:"minecraft:stone"}]
+1 item replace entity swap hotbar.1 with minecraft:iron_pickaxe
+1 give list minecraft:iron_pickaxe[minecraft:can_break=[{blocks:"minecraft:dirt"},{blocks:"minecraft:stone"}]]
+2 player cb move 3.5 1 3.5
+2 player cb2 move 3.5 1 3.5
+2 player plain move 3.5 1 3.5
+2 player hand move 3.5 1 3.5
+2 player state move 3.5 1 3.5
+2 player state2 move 3.5 1 3.5
+2 player tag move 3.5 1 3.5
+2 player swap move 3.5 1 3.5
+2 player list move 3.5 1 3.5
+# Iron pickaxe on stone: STOP 5 ticks after START; iron axe on a log: 6; iron shovel on dirt: 1.
+4 player state mine 0 1 2 up
+4 player state2 mine 2 1 2 up
+5 player cb mine 0 1 0 up
+5 player cb2 mine 2 1 0 up
+5 player plain mine 5 1 0 up
+5 player swap mine 7 1 2 up
+5 player list mine 0 1 5 up
+9 player tag mine 5 1 2 up
+10 player hand mine 7 1 0 up
+10 player cb stopmine 0 1 0 up
+10 player cb2 stopmine 2 1 0 up
+10 player plain stopmine 5 1 0 up
+10 player state stopmine 0 1 2 up
+10 player state2 stopmine 2 1 2 up
+10 player tag stopmine 5 1 2 up
+10 player swap select 1
+10 player swap stopmine 7 1 2 up
+10 player list stopmine 0 1 5 up
+10 assert execute if block ~0 ~1 ~0 minecraft:air
+10 assert execute if block ~2 ~1 ~0 minecraft:cobblestone
+10 assert execute if block ~5 ~1 ~0 minecraft:stone
+10 assert execute if block ~7 ~1 ~0 minecraft:slime_block
+10 assert execute if block ~0 ~1 ~2 minecraft:air
+10 assert execute if block ~2 ~1 ~2 minecraft:oak_log
+10 assert execute if block ~5 ~1 ~2 minecraft:air
+10 assert execute if block ~7 ~1 ~2 minecraft:stone
+10 assert execute if block ~0 ~1 ~5 minecraft:air
+10 assert execute if items entity cb weapon.mainhand minecraft:iron_pickaxe[minecraft:damage=1]
+10 assert execute if items entity cb2 weapon.mainhand minecraft:iron_pickaxe[minecraft:damage=0]
+12 assert execute positioned ~0.5 ~1.5 ~0.5 if entity @e[type=minecraft:item,distance=..1,nbt={Item:{id:"minecraft:cobblestone"}}]

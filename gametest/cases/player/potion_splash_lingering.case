@@ -1,0 +1,20 @@
+# Thrown potions: a splash potion is used up and reaches the thrower and a mob two blocks off but not one eight blocks off; a lingering potion leaves an effect cloud.
+size 16
+ticks 45
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player gt join 7.5 1 7.5 0 90
+0 summon minecraft:villager ~9.5 ~1 ~7.5 {NoAI:1b,Tags:["near"]}
+0 summon minecraft:villager ~7.5 ~1 ~15.0 {NoAI:1b,Tags:["far"]}
+1 gamemode survival gt
+1 give gt minecraft:splash_potion[potion_contents={potion:"minecraft:strength"}]
+1 give gt minecraft:lingering_potion[potion_contents={potion:"minecraft:regeneration"}]
+3 player gt useitem
+4 assert execute unless data entity gt Inventory[{Slot:0b}]
+20 assert execute if data entity gt active_effects[{id:"minecraft:strength"}]
+20 assert execute if data entity @e[tag=near,limit=1] active_effects[{id:"minecraft:strength"}]
+20 assert execute unless data entity @e[tag=far,limit=1] active_effects[0]
+20 data get entity @e[tag=near,limit=1] active_effects
+21 player gt select 1
+22 player gt useitem
+40 assert execute if entity @e[type=area_effect_cloud,dx=15,dy=15,dz=15]
+40 assert execute unless data entity gt Inventory[{Slot:1b}]

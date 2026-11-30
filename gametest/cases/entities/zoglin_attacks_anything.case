@@ -1,0 +1,10 @@
+# A zoglin goes for any living thing near it, here a cow, but not a creeper.
+size 16
+ticks 120
+dump-every 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:zoglin ~3 ~1 ~8 {PersistenceRequired:1b}
+0 summon minecraft:cow ~12 ~1 ~8 {NoAI:1b}
+0 summon minecraft:creeper ~8 ~1 ~13 {NoAI:1b,PersistenceRequired:1b}
+110 assert execute unless entity @e[type=cow,nbt={Health:10.0f}]
+110 assert execute if entity @e[type=creeper,nbt={Health:20.0f}]

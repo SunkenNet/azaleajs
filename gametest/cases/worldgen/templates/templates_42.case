@@ -1,0 +1,6 @@
+# Generated: place template of village/taiga/town_centers/taiga_meeting_point_1, village/taiga/villagers/baby, village/taiga/zombie/houses/taiga_cartographer_house_1, each turned and mirrored in its own way with its own seed, every third at integrity 0.75; blocks, block entities and entities.
+size 32
+ticks 1
+0 assert place template minecraft:village/taiga/town_centers/taiga_meeting_point_1 ~17 ~ ~ clockwise_90 none 1 1184
+0 assert place template minecraft:village/taiga/villagers/baby ~19 ~ ~ 180 none 0.75 1191
+0 assert place template minecraft:village/taiga/zombie/houses/taiga_cartographer_house_1 ~21 ~ ~6 counterclockwise_90 none 1 1198

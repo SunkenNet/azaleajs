@@ -1,0 +1,17 @@
+# Why: azaleajs-render (ported from azalea-graphics) keys its section meshes and
+# its dirty-section set by ChunkSectionPos (HashMap/HashSet), so the type needs
+# Hash. azalea-graphics made the same one-line change to azalea-core.
+# Applied by scripts/sync-azalea.sh with `git apply` from the repo root.
+diff --git a/vendor/azalea/azalea-core/src/position.rs b/vendor/azalea/azalea-core/src/position.rs
+index 316edbfa..3e0aba4a 100644
+--- a/vendor/azalea/azalea-core/src/position.rs
++++ b/vendor/azalea/azalea-core/src/position.rs
+@@ -596,7 +596,7 @@ impl Hash for ChunkPos {
+ impl nohash_hasher::IsEnabled for ChunkPos {}
+ 
+ /// The coordinates of a chunk section in the world.
+-#[derive(Clone, Copy, Debug, Default, Eq, Ord, PartialEq, PartialOrd)]
++#[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+ pub struct ChunkSectionPos {
+     pub x: i32,
+     pub y: i32,

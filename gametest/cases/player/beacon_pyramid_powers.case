@@ -1,0 +1,34 @@
+# Beacon on a full 4-level pyramid: the payment slot takes a single item only, primary plus secondary give two effects, the same power twice gives amplifier 1, applied on the 80-tick pulse.
+size 16
+ticks 250
+0 fill ~ ~ ~ ~8 ~ ~8 minecraft:iron_block
+0 fill ~1 ~1 ~1 ~7 ~1 ~7 minecraft:iron_block
+0 fill ~2 ~2 ~2 ~6 ~2 ~6 minecraft:iron_block
+0 fill ~3 ~3 ~3 ~5 ~3 ~5 minecraft:iron_block
+0 setblock ~4 ~4 ~4 minecraft:beacon
+0 player gt join 5.5 4 4.5 90 0
+1 gamemode survival gt
+1 give gt minecraft:iron_ingot 2
+1 give gt minecraft:emerald 1
+85 data get block ~4 ~4 ~4
+85 assert execute if data block ~4 ~4 ~4 {Levels:4}
+86 player gt use 4 4 4 up
+# Beacon slots: 0 payment; player main 1..27, hotbar 28..36. Two ingots are not a payment and go to the main inventory.
+87 player gt click 28 0 quick_move
+87 player gt click 29 0 quick_move
+88 player gt beacon minecraft:speed minecraft:regeneration
+89 player gt close
+89 assert execute if data block ~4 ~4 ~4 {primary_effect:"minecraft:speed",secondary_effect:"minecraft:regeneration"}
+89 assert execute if data entity gt Inventory[{Slot:9b,id:"minecraft:iron_ingot",count:2}]
+89 assert execute unless data entity gt Inventory[{id:"minecraft:emerald"}]
+165 data get entity gt active_effects
+165 assert execute if data entity gt active_effects[{id:"minecraft:speed"}]
+165 assert execute if data entity gt active_effects[{id:"minecraft:regeneration"}]
+170 give gt minecraft:diamond 1
+171 player gt use 4 4 4 up
+172 player gt click 28 0 quick_move
+173 player gt beacon minecraft:haste minecraft:haste
+174 player gt close
+174 assert execute if data block ~4 ~4 ~4 {primary_effect:"minecraft:haste",secondary_effect:"minecraft:haste"}
+245 data get entity gt active_effects
+245 assert execute if data entity gt active_effects[{id:"minecraft:haste",amplifier:1b}]

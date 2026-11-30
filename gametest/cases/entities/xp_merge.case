@@ -1,0 +1,7 @@
+# Experience orbs drift and merge.
+size 8
+ticks 40
+dump-every 5
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:experience_orb ~3 ~1 ~3 {Value:5s}
+0 summon minecraft:experience_orb ~3.2 ~1 ~3 {Value:5s}

@@ -1,0 +1,17 @@
+# A glow squid goes dark for 100 ticks only when a mob hurts it, not from damage with no attacker; a squid on land runs out of air and drowns.
+size 8
+ticks 60
+dump-every 5
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~1 ~ ~7 ~3 ~3 minecraft:water
+0 fill ~ ~1 ~4 ~7 ~3 ~4 minecraft:stone
+0 summon minecraft:glow_squid ~3.5 ~2 ~1.5 {NoAI:1b}
+0 summon minecraft:squid ~3.5 ~1 ~6.5 {Air:5s}
+0 summon minecraft:armor_stand ~0.5 ~4 ~0.5 {NoGravity:1b,Tags:["src"]}
+3 assert execute if entity @e[type=glow_squid,nbt={DarkTicksRemaining:0}]
+4 damage @e[type=glow_squid,limit=1] 1 minecraft:generic
+5 assert execute if entity @e[type=glow_squid,nbt={DarkTicksRemaining:0}]
+5 assert execute unless entity @e[type=glow_squid,nbt={Health:10.0f}]
+15 damage @e[type=glow_squid,limit=1] 1 minecraft:mob_attack by @e[tag=src,limit=1]
+16 assert execute unless entity @e[type=glow_squid,nbt={DarkTicksRemaining:0}]
+50 assert execute unless entity @e[type=squid,nbt={Health:10.0f}]

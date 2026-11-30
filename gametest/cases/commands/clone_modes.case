@@ -1,0 +1,28 @@
+# clone: replace, masked and filtered, normal, force and move, strict, block entities carried over, the overlap and size errors, and other dimensions.
+size 8
+ticks 1
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:oak_planks
+0 setblock ~2 ~1 ~1 minecraft:chest{Items:[{Slot:0b,id:"minecraft:stone",count:5}],CustomName:"Cloned"}
+0 setblock ~1 ~2 ~1 minecraft:torch
+0 setblock ~4 ~2 ~1 minecraft:glass
+0 assert clone ~1 ~1 ~1 ~2 ~2 ~2 ~4 ~1 ~1
+0 execute if block ~4 ~2 ~1 minecraft:torch
+0 clone ~1 ~1 ~1 ~2 ~2 ~2 ~4 ~1 ~4 masked
+0 clone ~1 ~1 ~1 ~2 ~2 ~2 ~1 ~1 ~4 filtered minecraft:chest
+0 clone ~1 ~1 ~1 ~2 ~2 ~2 ~1 ~1 ~4 filtered #minecraft:planks force
+0 dump
+0 clone ~1 ~1 ~1 ~2 ~2 ~2 ~2 ~1 ~1
+0 clone ~1 ~1 ~1 ~2 ~2 ~2 ~2 ~1 ~1 replace normal
+0 clone ~1 ~1 ~1 ~2 ~2 ~2 ~2 ~1 ~1 replace force
+0 dump
+0 clone ~4 ~1 ~1 ~5 ~2 ~2 ~4 ~4 ~4 replace move
+0 clone ~4 ~1 ~4 ~5 ~2 ~5 ~1 ~4 ~1 masked move
+0 clone ~1 ~1 ~4 ~2 ~2 ~5 ~6 ~5 ~6 strict
+0 clone ~1 ~6 ~1 ~2 ~7 ~2 ~4 ~6 ~4
+0 clone ~ -64 ~ ~15 319 ~14 ~ -64 ~ replace force
+0 clone from minecraft:the_nether ~ ~ ~ ~ ~ ~ ~ ~ ~
+0 clone ~1 ~1 ~1 ~1 ~1 ~1 to minecraft:the_nether ~ ~ ~
+0 clone from minecraft:overworld ~1 ~1 ~1 ~1 ~1 ~1 to minecraft:overworld ~6 ~1 ~1
+0 clone ~1 ~1 ~1 ~1 ~1 ~1 ~6 ~1 ~1 replace nosuch
+0 kill @e[type=item,distance=..16]

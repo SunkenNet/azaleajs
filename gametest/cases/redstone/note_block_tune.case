@@ -1,0 +1,16 @@
+# Each click raises a note block one step and plays it; a click at 24 wraps it back to 0.
+size 8
+ticks 34
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:note_block[note=20]
+0 player gt join 3.5 1 5.5 180 30
+2 player gt use 3 1 3 up
+2 assert execute if block ~3 ~1 ~3 minecraft:note_block[note=21]
+3 player gt use 3 1 3 up
+4 player gt use 3 1 3 up
+5 player gt use 3 1 3 up
+5 assert execute if block ~3 ~1 ~3 minecraft:note_block[note=24]
+6 player gt use 3 1 3 up
+6 assert execute if block ~3 ~1 ~3 minecraft:note_block[note=0]
+7 player gt use 3 1 3 up
+7 assert execute if block ~3 ~1 ~3 minecraft:note_block[note=1,powered=false]

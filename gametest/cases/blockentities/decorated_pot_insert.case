@@ -1,0 +1,22 @@
+# A decorated pot takes one item per use while it matches and has room, refuses anything else, and a hopper below empties it.
+size 8
+ticks 18
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~2 ~3 minecraft:decorated_pot{sherds:{back:"minecraft:brick",left:"minecraft:arms_up_pottery_sherd",right:"minecraft:brick",front:"minecraft:skull_pottery_sherd"}}
+0 setblock ~3 ~1 ~3 minecraft:stone
+0 player gt join 3.5 1 0.5 0 0
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:diamond 3
+1 item replace entity gt hotbar.1 with minecraft:emerald
+2 player gt use 3 2 3 north
+3 player gt use 3 2 3 north
+4 assert execute if data block ~3 ~2 ~3 {item:{id:"minecraft:diamond",count:2}}
+4 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:diamond",count:1}]
+4 player gt select 1
+5 player gt use 3 2 3 north
+6 assert execute if items entity gt hotbar.1 minecraft:emerald
+6 assert execute if data block ~3 ~2 ~3 {item:{id:"minecraft:diamond",count:2}}
+6 assert execute if data block ~3 ~2 ~3 {sherds:{left:{id:"minecraft:arms_up_pottery_sherd"},front:{id:"minecraft:skull_pottery_sherd"},back:{id:"minecraft:brick"}}}
+7 setblock ~3 ~1 ~3 minecraft:hopper
+17 assert execute unless data block ~3 ~2 ~3 item
+17 assert execute if data block ~3 ~1 ~3 Items[{id:"minecraft:diamond",count:2}]

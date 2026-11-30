@@ -1,0 +1,26 @@
+# Pistons and droppers also take power from the block above them, but only notice it on an update: a redstone block two above does nothing until a neighbour changes, and likewise when it goes.
+size 8
+ticks 26
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:piston[facing=east]
+0 setblock ~3 ~1 ~2 minecraft:oak_planks
+0 setblock ~2 ~1 ~5 minecraft:dropper[facing=east]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:5}]}
+2 setblock ~2 ~3 ~2 minecraft:redstone_block
+2 setblock ~2 ~3 ~5 minecraft:redstone_block
+7 assert execute if block ~2 ~1 ~2 minecraft:piston[extended=false]
+7 assert execute if block ~2 ~1 ~5 minecraft:dropper[triggered=false]
+7 assert execute if data block ~2 ~1 ~5 Items[{count:5}]
+8 setblock ~1 ~1 ~2 minecraft:stone
+8 setblock ~1 ~1 ~5 minecraft:stone
+11 assert execute if block ~2 ~1 ~2 minecraft:piston[extended=true]
+11 assert execute if block ~4 ~1 ~2 minecraft:oak_planks
+12 assert execute if data block ~2 ~1 ~5 Items[{count:4}]
+12 assert execute if block ~2 ~1 ~5 minecraft:dropper[triggered=true]
+14 setblock ~2 ~3 ~2 minecraft:air
+14 setblock ~2 ~3 ~5 minecraft:air
+18 assert execute if block ~2 ~1 ~2 minecraft:piston[extended=true]
+18 assert execute if block ~2 ~1 ~5 minecraft:dropper[triggered=true]
+19 setblock ~1 ~1 ~2 minecraft:air
+19 setblock ~1 ~1 ~5 minecraft:air
+23 assert execute if block ~2 ~1 ~2 minecraft:piston[extended=false]
+23 assert execute if block ~2 ~1 ~5 minecraft:dropper[triggered=false]

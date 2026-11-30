@@ -1,0 +1,25 @@
+# summon: the default position, positions and NBT, passengers, the errors for an unknown or unsummonable entity, a duplicate UUID and a position out of bounds.
+size 8
+ticks 1
+0 summon minecraft:armor_stand
+0 kill @e[type=armor_stand,distance=..0.1]
+0 assert summon minecraft:armor_stand ~1 ~1 ~1 {NoGravity:1b,Tags:["gt_sm"],CustomName:"Named"}
+0 summon minecraft:pig ~3.5 ~1 ~1.5 {NoAI:1b,NoGravity:1b,Tags:["gt_sm"],Passengers:[{id:"minecraft:armor_stand",Tags:["gt_sm"],Small:1b,Passengers:[{id:"minecraft:marker",Tags:["gt_sm"]}]}]}
+0 summon minecraft:armor_stand ~5 ~1 ~5 {NoGravity:1b,Tags:["gt_sm"],UUID:[I;7107,1,2,3]}
+0 summon minecraft:armor_stand ~5 ~1 ~6 {NoGravity:1b,Tags:["gt_sm"],UUID:[I;7107,1,2,3]}
+0 summon minecraft:pig ~5 ~1 ~1 {NoAI:1b,NoGravity:1b,Tags:["gt_sm"],Passengers:[{id:"minecraft:armor_stand",UUID:[I;7107,1,2,3]}]}
+0 summon minecraft:player
+0 summon minecraft:fishing_bobber
+0 summon minecraft:no_such
+0 summon pig ~1 ~1 ~3 {NoAI:1b,NoGravity:1b,Tags:["gt_sm"]}
+0 summon minecraft:pig ~1 ~ 30000000
+0 summon minecraft:pig ~ -20000000 ~
+0 summon minecraft:pig ~1 ~1 ~5 {id:"minecraft:cow",NoAI:1b,NoGravity:1b,Tags:["gt_sm"]}
+0 summon minecraft:pig ~1 ~1 ~5 {NoAI:1b,NoGravity:1b,Tags:["gt_sm"],Health:3f,Motion:[0d,0d,0d]}
+0 summon minecraft:area_effect_cloud ~6 ~1 ~3 {Tags:["gt_sm"],Duration:100}
+0 summon minecraft:block_display ~6 ~1 ~1 {Tags:["gt_sm"],block_state:{Name:"minecraft:stone"}}
+0 summon minecraft:text_display ~6 ~2 ~1 {Tags:["gt_sm"],text:"hi"}
+0 summon minecraft:lightning_bolt ~2 ~1 ~6 {Tags:["gt_sm"]}
+0 execute as @e[tag=gt_sm] run data get entity @s id
+0 kill @e[tag=gt_sm]
+0 kill @e[type=item,distance=..20]

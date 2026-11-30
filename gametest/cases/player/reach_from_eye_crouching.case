@@ -1,0 +1,17 @@
+# Reach is measured from the eyes: standing (1.62) reaches a block 5.38 above them, crouching (1.27) does not
+size 16
+ticks 5
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~8 ~2 minecraft:slime_block
+0 setblock ~5 ~8 ~2 minecraft:slime_block
+0 player stand join 5.5 1 2.5
+0 player crouch join 2.5 1 2.5
+1 gamemode survival @a
+2 player crouch input sneak
+4 player stand mine 5 8 2 down
+4 player crouch mine 2 8 2 down
+4 assert execute if block ~5 ~8 ~2 minecraft:air
+4 assert execute if block ~2 ~8 ~2 minecraft:slime_block
+5 player crouch input
+5 player crouch mine 2 8 2 down
+5 assert execute if block ~2 ~8 ~2 minecraft:slime_block

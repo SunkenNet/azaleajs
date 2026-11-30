@@ -1,0 +1,32 @@
+# Smithing upgrade: shift click routes template, base and material to their slots and refuses others, the netherite sword keeps the diamond sword's damage, enchantments, name and repair cost, one template is used, no material means no result.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:smithing_table
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:netherite_upgrade_smithing_template 2
+1 item replace entity gt hotbar.1 with minecraft:diamond_sword[damage=50,enchantments={"minecraft:sharpness":2},custom_name="Edge",repair_cost=3]
+1 item replace entity gt hotbar.2 with minecraft:netherite_ingot
+1 item replace entity gt hotbar.3 with minecraft:iron_sword
+1 item replace entity gt hotbar.4 with minecraft:dirt
+1 item replace entity gt hotbar.5 with minecraft:diamond_sword
+2 player gt use 3 1 2 up
+3 player gt click 35 0 quick_move
+3 player gt click 34 0 quick_move
+3 assert execute if items entity gt inventory.0 minecraft:dirt
+3 assert execute if items entity gt inventory.1 minecraft:iron_sword
+3 player gt click 31 0 quick_move
+3 player gt click 32 0 quick_move
+3 player gt click 33 0 quick_move
+3 player gt click 3 0 pickup
+3 assert execute if items entity gt player.cursor minecraft:netherite_sword[damage=50,enchantments={"minecraft:sharpness":2},custom_name="Edge",repair_cost=3]
+3 assert execute unless items entity gt hotbar.2 *
+4 player gt click 39 0 pickup
+4 player gt click 36 0 quick_move
+4 player gt click 3 0 pickup
+4 assert execute unless items entity gt player.cursor *
+5 player gt close
+5 assert execute if items entity gt hotbar.0 minecraft:netherite_upgrade_smithing_template[count=1]
+5 assert execute if items entity gt hotbar.1 minecraft:diamond_sword
+6 data get entity gt Inventory

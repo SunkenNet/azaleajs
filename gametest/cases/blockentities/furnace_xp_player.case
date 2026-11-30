@@ -1,0 +1,19 @@
+# Taking part of a furnace's output pays out all its stored experience at the player at once; the rest of the stack pays nothing.
+size 8
+ticks 30
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:furnace{Items:[{Slot:2b,id:"minecraft:iron_ingot",count:3}],RecipesUsed:{"minecraft:iron_ingot_from_smelting_iron_ore":3}}
+0 player gt join 3.5 1 1.5 0 0
+1 player gt move 3.5 1 1.5
+1 gamemode survival gt
+2 player gt use 3 1 3 north
+3 player gt click 2 1 pickup
+4 assert execute unless data block ~3 ~1 ~3 RecipesUsed."minecraft:iron_ingot_from_smelting_iron_ore"
+4 assert execute if data block ~3 ~1 ~3 Items[{Slot:2b,count:1}]
+5 player gt click 3 0 pickup
+6 player gt click 2 0 quick_move
+7 assert execute unless data block ~3 ~1 ~3 Items[{Slot:2b}]
+7 assert execute if items entity gt container.* minecraft:iron_ingot
+8 player gt close
+25 assert data get entity gt XpTotal
+25 assert execute unless entity @e[type=minecraft:experience_orb,dx=7,dy=7,dz=7]

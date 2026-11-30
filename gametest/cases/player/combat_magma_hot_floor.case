@@ -1,0 +1,21 @@
+# Magma hurts a player standing on it 1 every 10 ticks (the damage cooldown); a player sneaking from the start and one in Frost Walker boots take nothing.
+size 8
+ticks 33
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~ ~1 minecraft:magma_block
+0 setblock ~4 ~ ~1 minecraft:magma_block
+0 setblock ~1 ~ ~5 minecraft:magma_block
+0 gamerule natural_health_regeneration false
+0 player plain join 1.5 1 1.5
+0 player sneak join 4.5 1 1.5
+0 player frost join 1.5 1 5.5
+0 player sneak input sneak
+0 gamemode survival @a[distance=..16]
+0 item replace entity frost armor.feet with minecraft:leather_boots[minecraft:enchantments={frost_walker:1}]
+3 assert execute if data entity plain {Health:19.0f}
+10 assert execute if data entity plain {Health:19.0f}
+12 assert execute if data entity plain {Health:18.0f}
+22 assert execute if data entity plain {Health:17.0f}
+32 assert execute if data entity plain {Health:16.0f}
+32 assert execute if data entity sneak {Health:20.0f}
+32 assert execute if data entity frost {Health:20.0f}

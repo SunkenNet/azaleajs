@@ -1,0 +1,11 @@
+# Fire beside TNT burns it: the block goes and a primed TNT takes its place.
+size 8
+ticks 500
+dump-every 50
+0 gamerule fire_spread_radius_around_player -1
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~4 ~1 ~3 minecraft:tnt
+0 setblock ~3 ~1 ~3 minecraft:fire
+29 assert execute if block ~4 ~1 ~3 minecraft:tnt
+500 assert execute unless block ~4 ~1 ~3 minecraft:tnt
+500 gamerule fire_spread_radius_around_player 128

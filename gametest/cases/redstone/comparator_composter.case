@@ -1,0 +1,17 @@
+# A comparator reads a composter's level directly, 0 through 7, and 8 when it is ready.
+size 8
+ticks 22
+0 fill ~ ~ ~ ~7 ~ ~4 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:comparator[facing=west]
+0 setblock ~4 ~1 ~2 minecraft:redstone_wire
+1 setblock ~2 ~1 ~2 minecraft:composter[level=1]
+4 assert execute if data block ~3 ~1 ~2 {OutputSignal:1}
+5 setblock ~2 ~1 ~2 minecraft:composter[level=4]
+8 assert execute if data block ~3 ~1 ~2 {OutputSignal:4}
+9 setblock ~2 ~1 ~2 minecraft:composter[level=7]
+12 assert execute if data block ~3 ~1 ~2 {OutputSignal:7}
+13 setblock ~2 ~1 ~2 minecraft:composter[level=8]
+16 assert execute if data block ~3 ~1 ~2 {OutputSignal:8}
+16 assert execute if block ~4 ~1 ~2 minecraft:redstone_wire[power=8]
+17 setblock ~2 ~1 ~2 minecraft:composter[level=0]
+20 assert execute if data block ~3 ~1 ~2 {OutputSignal:0}

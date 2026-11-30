@@ -1,0 +1,13 @@
+# A worried panda in a thunderstorm stays put and panics instead of wandering; it rolls when hit and the aggressive one fights back.
+size 16
+ticks 300
+dump-every 20
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:grass_block
+0 weather thunder
+0 summon minecraft:panda ~4 ~1 ~4 {MainGene:"worried",HiddenGene:"worried",Tags:["w"]}
+0 summon minecraft:panda ~12 ~1 ~12 {MainGene:"normal",HiddenGene:"normal",Tags:["n"]}
+0 summon minecraft:pig ~10 ~1 ~12 {NoAI:1b,Tags:["pig"]}
+10 damage @e[tag=n,limit=1] 1 minecraft:mob_attack by @e[tag=pig,limit=1]
+10 damage @e[tag=w,limit=1] 1 minecraft:generic
+290 weather clear

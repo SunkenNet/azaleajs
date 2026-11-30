@@ -1,0 +1,17 @@
+# A current carries an item and an armor stand downstream along a channel, while an item in still water stays where it was put.
+size 16
+ticks 100
+dump-every 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~1 ~7 ~15 ~1 ~7 minecraft:stone
+0 fill ~ ~1 ~9 ~15 ~1 ~9 minecraft:stone
+0 fill ~ ~1 ~11 ~15 ~1 ~11 minecraft:stone
+0 fill ~ ~1 ~13 ~15 ~1 ~13 minecraft:stone
+0 fill ~ ~1 ~12 ~15 ~1 ~12 minecraft:water
+0 setblock ~1 ~1 ~8 minecraft:water
+20 summon minecraft:item ~2.5 ~1.2 ~8.5 {Item:{id:"minecraft:stick",count:1}}
+20 summon minecraft:armor_stand ~3.5 ~1 ~8.5
+20 summon minecraft:item ~5.5 ~1.2 ~12.5 {Item:{id:"minecraft:stick",count:1}}
+100 assert execute positioned ~5.5 ~ ~8 if entity @e[type=item,dx=10,dy=3,dz=0]
+100 assert execute positioned ~4.6 ~ ~8 if entity @e[type=armor_stand,dx=10,dy=3,dz=0]
+100 assert execute positioned ~5 ~ ~12 if entity @e[type=item,dx=0,dy=3,dz=0]

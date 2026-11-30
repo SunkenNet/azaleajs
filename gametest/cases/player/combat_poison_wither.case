@@ -1,0 +1,18 @@
+# Poison stops at 1 health and cannot kill; Wither keeps going and kills, with its own death message.
+size 8
+ticks 90
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 gamerule natural_health_regeneration false
+0 scoreboard objectives add cmb_pw deathCount
+0 player pois join 2.5 1 2.5
+0 player with join 5.5 1 5.5
+0 gamemode survival @a[distance=..16]
+1 damage pois 17 minecraft:generic
+1 damage with 17 minecraft:generic
+2 effect give pois minecraft:poison 30 1
+2 effect give with minecraft:wither 30 1
+60 assert execute if data entity pois {Health:1.0f}
+85 assert execute if data entity pois {Health:1.0f}
+85 assert execute unless score pois cmb_pw matches 1..
+85 assert execute if score with cmb_pw matches 1
+90 scoreboard objectives remove cmb_pw

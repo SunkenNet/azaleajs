@@ -1,0 +1,22 @@
+# A lamp lights at once and goes dark 4 ticks after losing power, so a gap shorter than that never shows; one set beside power stays dark until something updates it, one placed by a player starts lit.
+size 8
+ticks 30
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:redstone_lamp
+0 setblock ~5 ~1 ~5 minecraft:redstone_block
+0 setblock ~5 ~1 ~4 minecraft:redstone_lamp
+0 player gt join 3.5 1 6.5 0 30
+1 give gt minecraft:redstone_lamp
+2 setblock ~1 ~1 ~2 minecraft:redstone_block
+2 assert execute if block ~2 ~1 ~2 minecraft:redstone_lamp[lit=true]
+5 setblock ~1 ~1 ~2 minecraft:air
+7 setblock ~1 ~1 ~2 minecraft:redstone_block
+9 assert execute if block ~2 ~1 ~2 minecraft:redstone_lamp[lit=true]
+12 setblock ~1 ~1 ~2 minecraft:air
+15 assert execute if block ~2 ~1 ~2 minecraft:redstone_lamp[lit=true]
+16 assert execute if block ~2 ~1 ~2 minecraft:redstone_lamp[lit=false]
+16 assert execute if block ~5 ~1 ~4 minecraft:redstone_lamp[lit=false]
+17 player gt use 4 0 5 up
+17 assert execute if block ~4 ~1 ~5 minecraft:redstone_lamp[lit=true]
+18 setblock ~5 ~2 ~4 minecraft:stone
+18 assert execute if block ~5 ~1 ~4 minecraft:redstone_lamp[lit=true]

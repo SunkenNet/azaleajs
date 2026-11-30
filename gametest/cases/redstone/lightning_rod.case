@@ -1,0 +1,17 @@
+# Lightning striking a rod powers it for 8 ticks, strongly powering the block it stands on; a bolt that lands beside the rod does nothing to it.
+size 16
+ticks 20
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~4 ~1 ~4 minecraft:lightning_rod
+0 setblock ~5 ~1 ~4 minecraft:redstone_lamp
+0 setblock ~4 ~ ~5 minecraft:redstone_lamp
+0 setblock ~10 ~1 ~10 minecraft:lightning_rod
+2 summon minecraft:lightning_bolt ~4.5 ~2 ~4.5
+2 summon minecraft:lightning_bolt ~12.5 ~1 ~10.5
+3 assert execute if block ~4 ~1 ~4 minecraft:lightning_rod[powered=true]
+3 assert execute if block ~5 ~1 ~4 minecraft:redstone_lamp[lit=true]
+3 assert execute if block ~4 ~ ~5 minecraft:redstone_lamp[lit=true]
+3 assert execute if block ~10 ~1 ~10 minecraft:lightning_rod[powered=false]
+10 assert execute if block ~4 ~1 ~4 minecraft:lightning_rod[powered=true]
+11 assert execute if block ~4 ~1 ~4 minecraft:lightning_rod[powered=false]
+11 dump

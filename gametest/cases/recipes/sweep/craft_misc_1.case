@@ -1,0 +1,427 @@
+# 53 misc recipes, each crafted once by its own crafter firing down into a barrel.
+size 16
+ticks 9
+# minecraft:activator_rail
+0 setblock ~0 ~0 ~0 minecraft:barrel
+0 setblock ~0 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:iron_ingot",count:1},{Slot:1b,id:"minecraft:stick",count:1},{Slot:2b,id:"minecraft:iron_ingot",count:1},{Slot:3b,id:"minecraft:iron_ingot",count:1},{Slot:4b,id:"minecraft:redstone_torch",count:1},{Slot:5b,id:"minecraft:iron_ingot",count:1},{Slot:6b,id:"minecraft:iron_ingot",count:1},{Slot:7b,id:"minecraft:stick",count:1},{Slot:8b,id:"minecraft:iron_ingot",count:1}]}
+# minecraft:anvil
+0 setblock ~2 ~0 ~0 minecraft:barrel
+0 setblock ~2 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:iron_block",count:1},{Slot:1b,id:"minecraft:iron_block",count:1},{Slot:2b,id:"minecraft:iron_block",count:1},{Slot:4b,id:"minecraft:iron_ingot",count:1},{Slot:6b,id:"minecraft:iron_ingot",count:1},{Slot:7b,id:"minecraft:iron_ingot",count:1},{Slot:8b,id:"minecraft:iron_ingot",count:1}]}
+# minecraft:armor_stand
+0 setblock ~4 ~0 ~0 minecraft:barrel
+0 setblock ~4 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:stick",count:1},{Slot:1b,id:"minecraft:stick",count:1},{Slot:2b,id:"minecraft:stick",count:1},{Slot:4b,id:"minecraft:stick",count:1},{Slot:6b,id:"minecraft:stick",count:1},{Slot:7b,id:"minecraft:smooth_stone_slab",count:1},{Slot:8b,id:"minecraft:stick",count:1}]}
+# minecraft:barrel
+0 setblock ~6 ~0 ~0 minecraft:barrel
+0 setblock ~6 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:oak_planks",count:1},{Slot:1b,id:"minecraft:oak_slab",count:1},{Slot:2b,id:"minecraft:oak_planks",count:1},{Slot:3b,id:"minecraft:oak_planks",count:1},{Slot:5b,id:"minecraft:oak_planks",count:1},{Slot:6b,id:"minecraft:oak_planks",count:1},{Slot:7b,id:"minecraft:oak_slab",count:1},{Slot:8b,id:"minecraft:oak_planks",count:1}]}
+# minecraft:beacon
+0 setblock ~8 ~0 ~0 minecraft:barrel
+0 setblock ~8 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:glass",count:1},{Slot:1b,id:"minecraft:glass",count:1},{Slot:2b,id:"minecraft:glass",count:1},{Slot:3b,id:"minecraft:glass",count:1},{Slot:4b,id:"minecraft:nether_star",count:1},{Slot:5b,id:"minecraft:glass",count:1},{Slot:6b,id:"minecraft:obsidian",count:1},{Slot:7b,id:"minecraft:obsidian",count:1},{Slot:8b,id:"minecraft:obsidian",count:1}]}
+# minecraft:beehive
+0 setblock ~10 ~0 ~0 minecraft:barrel
+0 setblock ~10 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:oak_planks",count:1},{Slot:1b,id:"minecraft:oak_planks",count:1},{Slot:2b,id:"minecraft:oak_planks",count:1},{Slot:3b,id:"minecraft:honeycomb",count:1},{Slot:4b,id:"minecraft:honeycomb",count:1},{Slot:5b,id:"minecraft:honeycomb",count:1},{Slot:6b,id:"minecraft:oak_planks",count:1},{Slot:7b,id:"minecraft:oak_planks",count:1},{Slot:8b,id:"minecraft:oak_planks",count:1}]}
+# minecraft:beetroot_soup
+0 setblock ~12 ~0 ~0 minecraft:barrel
+0 setblock ~12 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:bowl",count:1},{Slot:1b,id:"minecraft:beetroot",count:1},{Slot:2b,id:"minecraft:beetroot",count:1},{Slot:3b,id:"minecraft:beetroot",count:1},{Slot:4b,id:"minecraft:beetroot",count:1},{Slot:5b,id:"minecraft:beetroot",count:1},{Slot:6b,id:"minecraft:beetroot",count:1}]}
+# minecraft:blast_furnace
+0 setblock ~14 ~0 ~0 minecraft:barrel
+0 setblock ~14 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:iron_ingot",count:1},{Slot:1b,id:"minecraft:iron_ingot",count:1},{Slot:2b,id:"minecraft:iron_ingot",count:1},{Slot:3b,id:"minecraft:iron_ingot",count:1},{Slot:4b,id:"minecraft:furnace",count:1},{Slot:5b,id:"minecraft:iron_ingot",count:1},{Slot:6b,id:"minecraft:smooth_stone",count:1},{Slot:7b,id:"minecraft:smooth_stone",count:1},{Slot:8b,id:"minecraft:smooth_stone",count:1}]}
+# minecraft:blaze_powder
+0 setblock ~0 ~0 ~2 minecraft:barrel
+0 setblock ~0 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:blaze_rod",count:1}]}
+# minecraft:bolt_armor_trim_smithing_template
+0 setblock ~2 ~0 ~2 minecraft:barrel
+0 setblock ~2 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:diamond",count:1},{Slot:1b,id:"minecraft:bolt_armor_trim_smithing_template",count:1},{Slot:2b,id:"minecraft:diamond",count:1},{Slot:3b,id:"minecraft:diamond",count:1},{Slot:4b,id:"minecraft:copper_block",count:1},{Slot:5b,id:"minecraft:diamond",count:1},{Slot:6b,id:"minecraft:diamond",count:1},{Slot:7b,id:"minecraft:diamond",count:1},{Slot:8b,id:"minecraft:diamond",count:1}]}
+# minecraft:bone_meal
+0 setblock ~4 ~0 ~2 minecraft:barrel
+0 setblock ~4 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:bone",count:1}]}
+# minecraft:bone_meal_from_bone_block
+0 setblock ~6 ~0 ~2 minecraft:barrel
+0 setblock ~6 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:bone_block",count:1}]}
+# minecraft:book
+0 setblock ~8 ~0 ~2 minecraft:barrel
+0 setblock ~8 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:paper",count:1},{Slot:1b,id:"minecraft:paper",count:1},{Slot:2b,id:"minecraft:paper",count:1},{Slot:3b,id:"minecraft:leather",count:1}]}
+# minecraft:bordure_indented_banner_pattern
+0 setblock ~10 ~0 ~2 minecraft:barrel
+0 setblock ~10 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:paper",count:1},{Slot:1b,id:"minecraft:vine",count:1}]}
+# minecraft:bowl
+0 setblock ~12 ~0 ~2 minecraft:barrel
+0 setblock ~12 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:oak_planks",count:1},{Slot:2b,id:"minecraft:oak_planks",count:1},{Slot:4b,id:"minecraft:oak_planks",count:1}]}
+# minecraft:bread
+0 setblock ~14 ~0 ~2 minecraft:barrel
+0 setblock ~14 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:wheat",count:1},{Slot:1b,id:"minecraft:wheat",count:1},{Slot:2b,id:"minecraft:wheat",count:1}]}
+# minecraft:brewing_stand
+0 setblock ~0 ~0 ~4 minecraft:barrel
+0 setblock ~0 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~4 {Items:[{Slot:1b,id:"minecraft:blaze_rod",count:1},{Slot:3b,id:"minecraft:cobblestone",count:1},{Slot:4b,id:"minecraft:cobblestone",count:1},{Slot:5b,id:"minecraft:cobblestone",count:1}]}
+# minecraft:bucket
+0 setblock ~2 ~0 ~4 minecraft:barrel
+0 setblock ~2 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:iron_ingot",count:1},{Slot:2b,id:"minecraft:iron_ingot",count:1},{Slot:4b,id:"minecraft:iron_ingot",count:1}]}
+# minecraft:cake
+0 setblock ~4 ~0 ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:milk_bucket",count:1},{Slot:1b,id:"minecraft:milk_bucket",count:1},{Slot:2b,id:"minecraft:milk_bucket",count:1},{Slot:3b,id:"minecraft:sugar",count:1},{Slot:4b,id:"minecraft:egg",count:1},{Slot:5b,id:"minecraft:sugar",count:1},{Slot:6b,id:"minecraft:wheat",count:1},{Slot:7b,id:"minecraft:wheat",count:1},{Slot:8b,id:"minecraft:wheat",count:1}]}
+# minecraft:campfire
+0 setblock ~6 ~0 ~4 minecraft:barrel
+0 setblock ~6 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~4 {Items:[{Slot:1b,id:"minecraft:stick",count:1},{Slot:3b,id:"minecraft:stick",count:1},{Slot:4b,id:"minecraft:coal",count:1},{Slot:5b,id:"minecraft:stick",count:1},{Slot:6b,id:"minecraft:dark_oak_log",count:1},{Slot:7b,id:"minecraft:dark_oak_log",count:1},{Slot:8b,id:"minecraft:dark_oak_log",count:1}]}
+# minecraft:candle
+0 setblock ~8 ~0 ~4 minecraft:barrel
+0 setblock ~8 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:string",count:1},{Slot:3b,id:"minecraft:honeycomb",count:1}]}
+# minecraft:carrot_on_a_stick
+0 setblock ~10 ~0 ~4 minecraft:barrel
+0 setblock ~10 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:fishing_rod",count:1},{Slot:4b,id:"minecraft:carrot",count:1}]}
+# minecraft:cartography_table
+0 setblock ~12 ~0 ~4 minecraft:barrel
+0 setblock ~12 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:paper",count:1},{Slot:1b,id:"minecraft:paper",count:1},{Slot:3b,id:"minecraft:oak_planks",count:1},{Slot:4b,id:"minecraft:oak_planks",count:1},{Slot:6b,id:"minecraft:oak_planks",count:1},{Slot:7b,id:"minecraft:oak_planks",count:1}]}
+# minecraft:cauldron
+0 setblock ~14 ~0 ~4 minecraft:barrel
+0 setblock ~14 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:iron_ingot",count:1},{Slot:2b,id:"minecraft:iron_ingot",count:1},{Slot:3b,id:"minecraft:iron_ingot",count:1},{Slot:5b,id:"minecraft:iron_ingot",count:1},{Slot:6b,id:"minecraft:iron_ingot",count:1},{Slot:7b,id:"minecraft:iron_ingot",count:1},{Slot:8b,id:"minecraft:iron_ingot",count:1}]}
+# minecraft:chest
+0 setblock ~0 ~0 ~6 minecraft:barrel
+0 setblock ~0 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:oak_planks",count:1},{Slot:1b,id:"minecraft:oak_planks",count:1},{Slot:2b,id:"minecraft:oak_planks",count:1},{Slot:3b,id:"minecraft:oak_planks",count:1},{Slot:5b,id:"minecraft:oak_planks",count:1},{Slot:6b,id:"minecraft:oak_planks",count:1},{Slot:7b,id:"minecraft:oak_planks",count:1},{Slot:8b,id:"minecraft:oak_planks",count:1}]}
+# minecraft:chest_minecart
+0 setblock ~2 ~0 ~6 minecraft:barrel
+0 setblock ~2 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:chest",count:1},{Slot:1b,id:"minecraft:minecart",count:1}]}
+# minecraft:coal
+0 setblock ~4 ~0 ~6 minecraft:barrel
+0 setblock ~4 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:coal_block",count:1}]}
+# minecraft:coast_armor_trim_smithing_template
+0 setblock ~6 ~0 ~6 minecraft:barrel
+0 setblock ~6 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:diamond",count:1},{Slot:1b,id:"minecraft:coast_armor_trim_smithing_template",count:1},{Slot:2b,id:"minecraft:diamond",count:1},{Slot:3b,id:"minecraft:diamond",count:1},{Slot:4b,id:"minecraft:cobblestone",count:1},{Slot:5b,id:"minecraft:diamond",count:1},{Slot:6b,id:"minecraft:diamond",count:1},{Slot:7b,id:"minecraft:diamond",count:1},{Slot:8b,id:"minecraft:diamond",count:1}]}
+# minecraft:composter
+0 setblock ~8 ~0 ~6 minecraft:barrel
+0 setblock ~8 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:oak_slab",count:1},{Slot:2b,id:"minecraft:oak_slab",count:1},{Slot:3b,id:"minecraft:oak_slab",count:1},{Slot:5b,id:"minecraft:oak_slab",count:1},{Slot:6b,id:"minecraft:oak_slab",count:1},{Slot:7b,id:"minecraft:oak_slab",count:1},{Slot:8b,id:"minecraft:oak_slab",count:1}]}
+# minecraft:conduit
+0 setblock ~10 ~0 ~6 minecraft:barrel
+0 setblock ~10 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:nautilus_shell",count:1},{Slot:1b,id:"minecraft:nautilus_shell",count:1},{Slot:2b,id:"minecraft:nautilus_shell",count:1},{Slot:3b,id:"minecraft:nautilus_shell",count:1},{Slot:4b,id:"minecraft:heart_of_the_sea",count:1},{Slot:5b,id:"minecraft:nautilus_shell",count:1},{Slot:6b,id:"minecraft:nautilus_shell",count:1},{Slot:7b,id:"minecraft:nautilus_shell",count:1},{Slot:8b,id:"minecraft:nautilus_shell",count:1}]}
+# minecraft:cookie
+0 setblock ~12 ~0 ~6 minecraft:barrel
+0 setblock ~12 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:wheat",count:1},{Slot:1b,id:"minecraft:cocoa_beans",count:1},{Slot:2b,id:"minecraft:wheat",count:1}]}
+# minecraft:crafting_table
+0 setblock ~14 ~0 ~6 minecraft:barrel
+0 setblock ~14 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:oak_planks",count:1},{Slot:1b,id:"minecraft:oak_planks",count:1},{Slot:3b,id:"minecraft:oak_planks",count:1},{Slot:4b,id:"minecraft:oak_planks",count:1}]}
+# minecraft:creaking_heart
+0 setblock ~0 ~0 ~8 minecraft:barrel
+0 setblock ~0 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:pale_oak_log",count:1},{Slot:3b,id:"minecraft:resin_block",count:1},{Slot:6b,id:"minecraft:pale_oak_log",count:1}]}
+# minecraft:creeper_banner_pattern
+0 setblock ~2 ~0 ~8 minecraft:barrel
+0 setblock ~2 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:paper",count:1},{Slot:1b,id:"minecraft:creeper_head",count:1}]}
+# minecraft:decorated_pot_simple
+0 setblock ~4 ~0 ~8 minecraft:barrel
+0 setblock ~4 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~8 {Items:[{Slot:1b,id:"minecraft:brick",count:1},{Slot:3b,id:"minecraft:brick",count:1},{Slot:5b,id:"minecraft:brick",count:1},{Slot:7b,id:"minecraft:brick",count:1}]}
+# minecraft:detector_rail
+0 setblock ~6 ~0 ~8 minecraft:barrel
+0 setblock ~6 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:iron_ingot",count:1},{Slot:2b,id:"minecraft:iron_ingot",count:1},{Slot:3b,id:"minecraft:iron_ingot",count:1},{Slot:4b,id:"minecraft:stone_pressure_plate",count:1},{Slot:5b,id:"minecraft:iron_ingot",count:1},{Slot:6b,id:"minecraft:iron_ingot",count:1},{Slot:7b,id:"minecraft:redstone",count:1},{Slot:8b,id:"minecraft:iron_ingot",count:1}]}
+# minecraft:diamond
+0 setblock ~8 ~0 ~8 minecraft:barrel
+0 setblock ~8 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:diamond_block",count:1}]}
+# minecraft:dried_kelp
+0 setblock ~10 ~0 ~8 minecraft:barrel
+0 setblock ~10 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:dried_kelp_block",count:1}]}
+# minecraft:dune_armor_trim_smithing_template
+0 setblock ~12 ~0 ~8 minecraft:barrel
+0 setblock ~12 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:diamond",count:1},{Slot:1b,id:"minecraft:dune_armor_trim_smithing_template",count:1},{Slot:2b,id:"minecraft:diamond",count:1},{Slot:3b,id:"minecraft:diamond",count:1},{Slot:4b,id:"minecraft:sandstone",count:1},{Slot:5b,id:"minecraft:diamond",count:1},{Slot:6b,id:"minecraft:diamond",count:1},{Slot:7b,id:"minecraft:diamond",count:1},{Slot:8b,id:"minecraft:diamond",count:1}]}
+# minecraft:emerald
+0 setblock ~14 ~0 ~8 minecraft:barrel
+0 setblock ~14 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:emerald_block",count:1}]}
+# minecraft:enchanting_table
+0 setblock ~0 ~0 ~10 minecraft:barrel
+0 setblock ~0 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~10 {Items:[{Slot:1b,id:"minecraft:book",count:1},{Slot:3b,id:"minecraft:diamond",count:1},{Slot:4b,id:"minecraft:obsidian",count:1},{Slot:5b,id:"minecraft:diamond",count:1},{Slot:6b,id:"minecraft:obsidian",count:1},{Slot:7b,id:"minecraft:obsidian",count:1},{Slot:8b,id:"minecraft:obsidian",count:1}]}
+# minecraft:end_crystal
+0 setblock ~2 ~0 ~10 minecraft:barrel
+0 setblock ~2 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:glass",count:1},{Slot:1b,id:"minecraft:glass",count:1},{Slot:2b,id:"minecraft:glass",count:1},{Slot:3b,id:"minecraft:glass",count:1},{Slot:4b,id:"minecraft:ender_eye",count:1},{Slot:5b,id:"minecraft:glass",count:1},{Slot:6b,id:"minecraft:glass",count:1},{Slot:7b,id:"minecraft:ghast_tear",count:1},{Slot:8b,id:"minecraft:glass",count:1}]}
+# minecraft:end_rod
+0 setblock ~4 ~0 ~10 minecraft:barrel
+0 setblock ~4 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:blaze_rod",count:1},{Slot:3b,id:"minecraft:popped_chorus_fruit",count:1}]}
+# minecraft:ender_chest
+0 setblock ~6 ~0 ~10 minecraft:barrel
+0 setblock ~6 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:obsidian",count:1},{Slot:1b,id:"minecraft:obsidian",count:1},{Slot:2b,id:"minecraft:obsidian",count:1},{Slot:3b,id:"minecraft:obsidian",count:1},{Slot:4b,id:"minecraft:ender_eye",count:1},{Slot:5b,id:"minecraft:obsidian",count:1},{Slot:6b,id:"minecraft:obsidian",count:1},{Slot:7b,id:"minecraft:obsidian",count:1},{Slot:8b,id:"minecraft:obsidian",count:1}]}
+# minecraft:ender_eye
+0 setblock ~8 ~0 ~10 minecraft:barrel
+0 setblock ~8 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:ender_pearl",count:1},{Slot:1b,id:"minecraft:blaze_powder",count:1}]}
+# minecraft:eye_armor_trim_smithing_template
+0 setblock ~10 ~0 ~10 minecraft:barrel
+0 setblock ~10 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:diamond",count:1},{Slot:1b,id:"minecraft:eye_armor_trim_smithing_template",count:1},{Slot:2b,id:"minecraft:diamond",count:1},{Slot:3b,id:"minecraft:diamond",count:1},{Slot:4b,id:"minecraft:end_stone",count:1},{Slot:5b,id:"minecraft:diamond",count:1},{Slot:6b,id:"minecraft:diamond",count:1},{Slot:7b,id:"minecraft:diamond",count:1},{Slot:8b,id:"minecraft:diamond",count:1}]}
+# minecraft:fermented_spider_eye
+0 setblock ~12 ~0 ~10 minecraft:barrel
+0 setblock ~12 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:spider_eye",count:1},{Slot:1b,id:"minecraft:brown_mushroom",count:1},{Slot:2b,id:"minecraft:sugar",count:1}]}
+# minecraft:field_masoned_banner_pattern
+0 setblock ~14 ~0 ~10 minecraft:barrel
+0 setblock ~14 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:paper",count:1},{Slot:1b,id:"minecraft:bricks",count:1}]}
+# minecraft:fire_charge
+0 setblock ~0 ~0 ~12 minecraft:barrel
+0 setblock ~0 ~1 ~12 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~12 {Items:[{Slot:0b,id:"minecraft:gunpowder",count:1},{Slot:1b,id:"minecraft:blaze_powder",count:1},{Slot:2b,id:"minecraft:coal",count:1}]}
+# minecraft:firework_rocket_simple
+0 setblock ~2 ~0 ~12 minecraft:barrel
+0 setblock ~2 ~1 ~12 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~12 {Items:[{Slot:0b,id:"minecraft:gunpowder",count:1},{Slot:1b,id:"minecraft:paper",count:1}]}
+# minecraft:fletching_table
+0 setblock ~4 ~0 ~12 minecraft:barrel
+0 setblock ~4 ~1 ~12 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~12 {Items:[{Slot:0b,id:"minecraft:flint",count:1},{Slot:1b,id:"minecraft:flint",count:1},{Slot:3b,id:"minecraft:oak_planks",count:1},{Slot:4b,id:"minecraft:oak_planks",count:1},{Slot:6b,id:"minecraft:oak_planks",count:1},{Slot:7b,id:"minecraft:oak_planks",count:1}]}
+# minecraft:flow_armor_trim_smithing_template
+0 setblock ~6 ~0 ~12 minecraft:barrel
+0 setblock ~6 ~1 ~12 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~12 {Items:[{Slot:0b,id:"minecraft:diamond",count:1},{Slot:1b,id:"minecraft:flow_armor_trim_smithing_template",count:1},{Slot:2b,id:"minecraft:diamond",count:1},{Slot:3b,id:"minecraft:diamond",count:1},{Slot:4b,id:"minecraft:breeze_rod",count:1},{Slot:5b,id:"minecraft:diamond",count:1},{Slot:6b,id:"minecraft:diamond",count:1},{Slot:7b,id:"minecraft:diamond",count:1},{Slot:8b,id:"minecraft:diamond",count:1}]}
+# minecraft:flower_banner_pattern
+0 setblock ~8 ~0 ~12 minecraft:barrel
+0 setblock ~8 ~1 ~12 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~12 {Items:[{Slot:0b,id:"minecraft:paper",count:1},{Slot:1b,id:"minecraft:oxeye_daisy",count:1}]}
+1 fill ~0 ~2 ~0 ~15 ~2 ~15 minecraft:redstone_block
+7 assert execute if items block ~0 ~0 ~0 container.0 minecraft:activator_rail[count=6]
+7 assert execute unless data block ~0 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~0 container.1 *
+7 assert execute unless data block ~0 ~1 ~0 Items[0]
+7 assert execute if items block ~2 ~0 ~0 container.0 minecraft:anvil[count=1]
+7 assert execute unless data block ~2 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~0 container.1 *
+7 assert execute unless data block ~2 ~1 ~0 Items[0]
+7 assert execute if items block ~4 ~0 ~0 container.0 minecraft:armor_stand[count=1]
+7 assert execute unless data block ~4 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~0 container.1 *
+7 assert execute unless data block ~4 ~1 ~0 Items[0]
+7 assert execute if items block ~6 ~0 ~0 container.0 minecraft:barrel[count=1]
+7 assert execute unless data block ~6 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~0 container.1 *
+7 assert execute unless data block ~6 ~1 ~0 Items[0]
+7 assert execute if items block ~8 ~0 ~0 container.0 minecraft:beacon[count=1]
+7 assert execute unless data block ~8 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~0 container.1 *
+7 assert execute unless data block ~8 ~1 ~0 Items[0]
+7 assert execute if items block ~10 ~0 ~0 container.0 minecraft:beehive[count=1]
+7 assert execute unless data block ~10 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~0 container.1 *
+7 assert execute unless data block ~10 ~1 ~0 Items[0]
+7 assert execute if items block ~12 ~0 ~0 container.0 minecraft:beetroot_soup[count=1]
+7 assert execute unless data block ~12 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~0 container.1 *
+7 assert execute unless data block ~12 ~1 ~0 Items[0]
+7 assert execute if items block ~14 ~0 ~0 container.0 minecraft:blast_furnace[count=1]
+7 assert execute unless data block ~14 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~0 container.1 *
+7 assert execute unless data block ~14 ~1 ~0 Items[0]
+7 assert execute if items block ~0 ~0 ~2 container.0 minecraft:blaze_powder[count=2]
+7 assert execute unless data block ~0 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~2 container.1 *
+7 assert execute unless data block ~0 ~1 ~2 Items[0]
+7 assert execute if items block ~2 ~0 ~2 container.0 minecraft:bolt_armor_trim_smithing_template[count=2]
+7 assert execute unless data block ~2 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~2 container.1 *
+7 assert execute unless data block ~2 ~1 ~2 Items[0]
+7 assert execute if items block ~4 ~0 ~2 container.0 minecraft:bone_meal[count=3]
+7 assert execute unless data block ~4 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~2 container.1 *
+7 assert execute unless data block ~4 ~1 ~2 Items[0]
+7 assert execute if items block ~6 ~0 ~2 container.0 minecraft:bone_meal[count=9]
+7 assert execute unless data block ~6 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~2 container.1 *
+7 assert execute unless data block ~6 ~1 ~2 Items[0]
+7 assert execute if items block ~8 ~0 ~2 container.0 minecraft:book[count=1]
+7 assert execute unless data block ~8 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~2 container.1 *
+7 assert execute unless data block ~8 ~1 ~2 Items[0]
+7 assert execute if items block ~10 ~0 ~2 container.0 minecraft:bordure_indented_banner_pattern[count=1]
+7 assert execute unless data block ~10 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~2 container.1 *
+7 assert execute unless data block ~10 ~1 ~2 Items[0]
+7 assert execute if items block ~12 ~0 ~2 container.0 minecraft:bowl[count=4]
+7 assert execute unless data block ~12 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~2 container.1 *
+7 assert execute unless data block ~12 ~1 ~2 Items[0]
+7 assert execute if items block ~14 ~0 ~2 container.0 minecraft:bread[count=1]
+7 assert execute unless data block ~14 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~2 container.1 *
+7 assert execute unless data block ~14 ~1 ~2 Items[0]
+7 assert execute if items block ~0 ~0 ~4 container.0 minecraft:brewing_stand[count=1]
+7 assert execute unless data block ~0 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~4 container.1 *
+7 assert execute unless data block ~0 ~1 ~4 Items[0]
+7 assert execute if items block ~2 ~0 ~4 container.0 minecraft:bucket[count=1]
+7 assert execute unless data block ~2 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~4 container.1 *
+7 assert execute unless data block ~2 ~1 ~4 Items[0]
+7 assert execute if items block ~4 ~0 ~4 container.0 minecraft:cake[count=1]
+7 assert execute unless data block ~4 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute if items block ~4 ~0 ~4 container.1 minecraft:bucket[count=3]
+7 assert execute unless items block ~4 ~0 ~4 container.2 *
+7 assert execute unless data block ~4 ~1 ~4 Items[0]
+7 assert execute if items block ~6 ~0 ~4 container.0 minecraft:campfire[count=1]
+7 assert execute unless data block ~6 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~4 container.1 *
+7 assert execute unless data block ~6 ~1 ~4 Items[0]
+7 assert execute if items block ~8 ~0 ~4 container.0 minecraft:candle[count=1]
+7 assert execute unless data block ~8 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~4 container.1 *
+7 assert execute unless data block ~8 ~1 ~4 Items[0]
+7 assert execute if items block ~10 ~0 ~4 container.0 minecraft:carrot_on_a_stick[count=1]
+7 assert execute unless data block ~10 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~4 container.1 *
+7 assert execute unless data block ~10 ~1 ~4 Items[0]
+7 assert execute if items block ~12 ~0 ~4 container.0 minecraft:cartography_table[count=1]
+7 assert execute unless data block ~12 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~4 container.1 *
+7 assert execute unless data block ~12 ~1 ~4 Items[0]
+7 assert execute if items block ~14 ~0 ~4 container.0 minecraft:cauldron[count=1]
+7 assert execute unless data block ~14 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~4 container.1 *
+7 assert execute unless data block ~14 ~1 ~4 Items[0]
+7 assert execute if items block ~0 ~0 ~6 container.0 minecraft:chest[count=1]
+7 assert execute unless data block ~0 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~6 container.1 *
+7 assert execute unless data block ~0 ~1 ~6 Items[0]
+7 assert execute if items block ~2 ~0 ~6 container.0 minecraft:chest_minecart[count=1]
+7 assert execute unless data block ~2 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~6 container.1 *
+7 assert execute unless data block ~2 ~1 ~6 Items[0]
+7 assert execute if items block ~4 ~0 ~6 container.0 minecraft:coal[count=9]
+7 assert execute unless data block ~4 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~6 container.1 *
+7 assert execute unless data block ~4 ~1 ~6 Items[0]
+7 assert execute if items block ~6 ~0 ~6 container.0 minecraft:coast_armor_trim_smithing_template[count=2]
+7 assert execute unless data block ~6 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~6 container.1 *
+7 assert execute unless data block ~6 ~1 ~6 Items[0]
+7 assert execute if items block ~8 ~0 ~6 container.0 minecraft:composter[count=1]
+7 assert execute unless data block ~8 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~6 container.1 *
+7 assert execute unless data block ~8 ~1 ~6 Items[0]
+7 assert execute if items block ~10 ~0 ~6 container.0 minecraft:conduit[count=1]
+7 assert execute unless data block ~10 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~6 container.1 *
+7 assert execute unless data block ~10 ~1 ~6 Items[0]
+7 assert execute if items block ~12 ~0 ~6 container.0 minecraft:cookie[count=8]
+7 assert execute unless data block ~12 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~6 container.1 *
+7 assert execute unless data block ~12 ~1 ~6 Items[0]
+7 assert execute if items block ~14 ~0 ~6 container.0 minecraft:crafting_table[count=1]
+7 assert execute unless data block ~14 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~6 container.1 *
+7 assert execute unless data block ~14 ~1 ~6 Items[0]
+7 assert execute if items block ~0 ~0 ~8 container.0 minecraft:creaking_heart[count=1]
+7 assert execute unless data block ~0 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~8 container.1 *
+7 assert execute unless data block ~0 ~1 ~8 Items[0]
+7 assert execute if items block ~2 ~0 ~8 container.0 minecraft:creeper_banner_pattern[count=1]
+7 assert execute unless data block ~2 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~8 container.1 *
+7 assert execute unless data block ~2 ~1 ~8 Items[0]
+7 assert execute if items block ~4 ~0 ~8 container.0 minecraft:decorated_pot[count=1]
+7 assert execute unless items block ~4 ~0 ~8 container.1 *
+7 assert execute unless data block ~4 ~1 ~8 Items[0]
+7 assert execute if items block ~6 ~0 ~8 container.0 minecraft:detector_rail[count=6]
+7 assert execute unless data block ~6 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~8 container.1 *
+7 assert execute unless data block ~6 ~1 ~8 Items[0]
+7 assert execute if items block ~8 ~0 ~8 container.0 minecraft:diamond[count=9]
+7 assert execute unless data block ~8 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~8 container.1 *
+7 assert execute unless data block ~8 ~1 ~8 Items[0]
+7 assert execute if items block ~10 ~0 ~8 container.0 minecraft:dried_kelp[count=9]
+7 assert execute unless data block ~10 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~8 container.1 *
+7 assert execute unless data block ~10 ~1 ~8 Items[0]
+7 assert execute if items block ~12 ~0 ~8 container.0 minecraft:dune_armor_trim_smithing_template[count=2]
+7 assert execute unless data block ~12 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~8 container.1 *
+7 assert execute unless data block ~12 ~1 ~8 Items[0]
+7 assert execute if items block ~14 ~0 ~8 container.0 minecraft:emerald[count=9]
+7 assert execute unless data block ~14 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~8 container.1 *
+7 assert execute unless data block ~14 ~1 ~8 Items[0]
+7 assert execute if items block ~0 ~0 ~10 container.0 minecraft:enchanting_table[count=1]
+7 assert execute unless data block ~0 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~10 container.1 *
+7 assert execute unless data block ~0 ~1 ~10 Items[0]
+7 assert execute if items block ~2 ~0 ~10 container.0 minecraft:end_crystal[count=1]
+7 assert execute unless data block ~2 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~10 container.1 *
+7 assert execute unless data block ~2 ~1 ~10 Items[0]
+7 assert execute if items block ~4 ~0 ~10 container.0 minecraft:end_rod[count=4]
+7 assert execute unless data block ~4 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~10 container.1 *
+7 assert execute unless data block ~4 ~1 ~10 Items[0]
+7 assert execute if items block ~6 ~0 ~10 container.0 minecraft:ender_chest[count=1]
+7 assert execute unless data block ~6 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~10 container.1 *
+7 assert execute unless data block ~6 ~1 ~10 Items[0]
+7 assert execute if items block ~8 ~0 ~10 container.0 minecraft:ender_eye[count=1]
+7 assert execute unless data block ~8 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~10 container.1 *
+7 assert execute unless data block ~8 ~1 ~10 Items[0]
+7 assert execute if items block ~10 ~0 ~10 container.0 minecraft:eye_armor_trim_smithing_template[count=2]
+7 assert execute unless data block ~10 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~10 container.1 *
+7 assert execute unless data block ~10 ~1 ~10 Items[0]
+7 assert execute if items block ~12 ~0 ~10 container.0 minecraft:fermented_spider_eye[count=1]
+7 assert execute unless data block ~12 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~10 container.1 *
+7 assert execute unless data block ~12 ~1 ~10 Items[0]
+7 assert execute if items block ~14 ~0 ~10 container.0 minecraft:field_masoned_banner_pattern[count=1]
+7 assert execute unless data block ~14 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~10 container.1 *
+7 assert execute unless data block ~14 ~1 ~10 Items[0]
+7 assert execute if items block ~0 ~0 ~12 container.0 minecraft:fire_charge[count=3]
+7 assert execute unless data block ~0 ~0 ~12 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~12 container.1 *
+7 assert execute unless data block ~0 ~1 ~12 Items[0]
+7 assert execute if items block ~2 ~0 ~12 container.0 minecraft:firework_rocket[count=3]
+7 assert execute unless items block ~2 ~0 ~12 container.1 *
+7 assert execute unless data block ~2 ~1 ~12 Items[0]
+7 assert execute if items block ~4 ~0 ~12 container.0 minecraft:fletching_table[count=1]
+7 assert execute unless data block ~4 ~0 ~12 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~12 container.1 *
+7 assert execute unless data block ~4 ~1 ~12 Items[0]
+7 assert execute if items block ~6 ~0 ~12 container.0 minecraft:flow_armor_trim_smithing_template[count=2]
+7 assert execute unless data block ~6 ~0 ~12 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~12 container.1 *
+7 assert execute unless data block ~6 ~1 ~12 Items[0]
+7 assert execute if items block ~8 ~0 ~12 container.0 minecraft:flower_banner_pattern[count=1]
+7 assert execute unless data block ~8 ~0 ~12 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~12 container.1 *
+7 assert execute unless data block ~8 ~1 ~12 Items[0]

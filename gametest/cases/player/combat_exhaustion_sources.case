@@ -1,0 +1,24 @@
+# Exhaustion adds 0.005 for a broken block, 0.1 for a landed hit (even a weak one), 0.1 for in_fire damage and 0.1 per sprinted block.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:torch
+0 summon minecraft:pig ~2.5 ~1 ~4.5 {NoAI:1b,Tags:["ex_pig"]}
+0 gamerule natural_health_regeneration false
+0 scoreboard objectives add cmb_ex dummy
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+2 player gt mine 3 1 2 up
+3 assert execute if block ~3 ~1 ~2 minecraft:air
+3 execute store result score #e cmb_ex run data get entity gt foodExhaustionLevel 100000
+3 assert execute if score #e cmb_ex matches 499..501
+4 player gt attack @e[tag=ex_pig,limit=1]
+5 execute store result score #e cmb_ex run data get entity gt foodExhaustionLevel 100000
+5 assert execute if score #e cmb_ex matches 10499..10501
+5 damage gt 1 minecraft:in_fire
+6 player gt act start_sprinting
+6 player gt move 3.5 1 2.5
+7 execute store result score #e cmb_ex run data get entity gt foodExhaustionLevel 100000
+7 assert execute if score #e cmb_ex matches 30499..30501
+7 data get entity gt foodExhaustionLevel
+10 scoreboard objectives remove cmb_ex

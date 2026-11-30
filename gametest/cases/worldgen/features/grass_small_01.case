@@ -1,0 +1,161 @@
+# Generated: berry_bush, bush, firefly_bush, flower_cherry, flower_default, flower_flower_forest, flower_meadow, flower_plain, flower_swamp, forest_rock, grass, grass_jungle, large_fern, leaf_litter, melon, pile_hay placed on grass over dirt (one per 8 cell); every block they leave is compared.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:dirt
+0 fill ~ ~1 ~ ~31 ~1 ~31 minecraft:grass_block
+0 assert place feature minecraft:berry_bush ~1 ~2 ~1
+0 place feature minecraft:berry_bush ~3 ~2 ~1
+0 place feature minecraft:berry_bush ~5 ~2 ~1
+0 place feature minecraft:berry_bush ~1 ~2 ~3
+0 place feature minecraft:berry_bush ~3 ~2 ~3
+0 place feature minecraft:berry_bush ~5 ~2 ~3
+0 place feature minecraft:berry_bush ~1 ~2 ~5
+0 place feature minecraft:berry_bush ~3 ~2 ~5
+0 place feature minecraft:berry_bush ~5 ~2 ~5
+0 setblock ~7 ~1 ~7 minecraft:stone
+0 place feature minecraft:berry_bush ~7 ~2 ~7
+0 assert place feature minecraft:bush ~9 ~2 ~1
+0 place feature minecraft:bush ~11 ~2 ~1
+0 place feature minecraft:bush ~13 ~2 ~1
+0 place feature minecraft:bush ~9 ~2 ~3
+0 place feature minecraft:bush ~11 ~2 ~3
+0 place feature minecraft:bush ~13 ~2 ~3
+0 place feature minecraft:bush ~9 ~2 ~5
+0 place feature minecraft:bush ~11 ~2 ~5
+0 place feature minecraft:bush ~13 ~2 ~5
+0 setblock ~15 ~1 ~7 minecraft:stone
+0 place feature minecraft:bush ~15 ~2 ~7
+0 assert place feature minecraft:firefly_bush ~17 ~2 ~1
+0 place feature minecraft:firefly_bush ~19 ~2 ~1
+0 place feature minecraft:firefly_bush ~21 ~2 ~1
+0 place feature minecraft:firefly_bush ~17 ~2 ~3
+0 place feature minecraft:firefly_bush ~19 ~2 ~3
+0 place feature minecraft:firefly_bush ~21 ~2 ~3
+0 place feature minecraft:firefly_bush ~17 ~2 ~5
+0 place feature minecraft:firefly_bush ~19 ~2 ~5
+0 place feature minecraft:firefly_bush ~21 ~2 ~5
+0 setblock ~23 ~1 ~7 minecraft:stone
+0 place feature minecraft:firefly_bush ~23 ~2 ~7
+0 assert place feature minecraft:flower_cherry ~25 ~2 ~1
+0 place feature minecraft:flower_cherry ~27 ~2 ~1
+0 place feature minecraft:flower_cherry ~29 ~2 ~1
+0 place feature minecraft:flower_cherry ~25 ~2 ~3
+0 place feature minecraft:flower_cherry ~27 ~2 ~3
+0 place feature minecraft:flower_cherry ~29 ~2 ~3
+0 place feature minecraft:flower_cherry ~25 ~2 ~5
+0 place feature minecraft:flower_cherry ~27 ~2 ~5
+0 place feature minecraft:flower_cherry ~29 ~2 ~5
+0 setblock ~31 ~1 ~7 minecraft:stone
+0 place feature minecraft:flower_cherry ~31 ~2 ~7
+0 assert place feature minecraft:flower_default ~1 ~2 ~9
+0 place feature minecraft:flower_default ~3 ~2 ~9
+0 place feature minecraft:flower_default ~5 ~2 ~9
+0 place feature minecraft:flower_default ~1 ~2 ~11
+0 place feature minecraft:flower_default ~3 ~2 ~11
+0 place feature minecraft:flower_default ~5 ~2 ~11
+0 place feature minecraft:flower_default ~1 ~2 ~13
+0 place feature minecraft:flower_default ~3 ~2 ~13
+0 place feature minecraft:flower_default ~5 ~2 ~13
+0 setblock ~7 ~1 ~15 minecraft:stone
+0 place feature minecraft:flower_default ~7 ~2 ~15
+0 assert place feature minecraft:flower_flower_forest ~9 ~2 ~9
+0 place feature minecraft:flower_flower_forest ~11 ~2 ~9
+0 place feature minecraft:flower_flower_forest ~13 ~2 ~9
+0 place feature minecraft:flower_flower_forest ~9 ~2 ~11
+0 place feature minecraft:flower_flower_forest ~11 ~2 ~11
+0 place feature minecraft:flower_flower_forest ~13 ~2 ~11
+0 place feature minecraft:flower_flower_forest ~9 ~2 ~13
+0 place feature minecraft:flower_flower_forest ~11 ~2 ~13
+0 place feature minecraft:flower_flower_forest ~13 ~2 ~13
+0 setblock ~15 ~1 ~15 minecraft:stone
+0 place feature minecraft:flower_flower_forest ~15 ~2 ~15
+0 assert place feature minecraft:flower_meadow ~17 ~2 ~9
+0 place feature minecraft:flower_meadow ~19 ~2 ~9
+0 place feature minecraft:flower_meadow ~21 ~2 ~9
+0 place feature minecraft:flower_meadow ~17 ~2 ~11
+0 place feature minecraft:flower_meadow ~19 ~2 ~11
+0 place feature minecraft:flower_meadow ~21 ~2 ~11
+0 place feature minecraft:flower_meadow ~17 ~2 ~13
+0 place feature minecraft:flower_meadow ~19 ~2 ~13
+0 place feature minecraft:flower_meadow ~21 ~2 ~13
+0 setblock ~23 ~1 ~15 minecraft:stone
+0 place feature minecraft:flower_meadow ~23 ~2 ~15
+0 assert place feature minecraft:flower_plain ~25 ~2 ~9
+0 place feature minecraft:flower_plain ~27 ~2 ~9
+0 place feature minecraft:flower_plain ~29 ~2 ~9
+0 place feature minecraft:flower_plain ~25 ~2 ~11
+0 place feature minecraft:flower_plain ~27 ~2 ~11
+0 place feature minecraft:flower_plain ~29 ~2 ~11
+0 place feature minecraft:flower_plain ~25 ~2 ~13
+0 place feature minecraft:flower_plain ~27 ~2 ~13
+0 place feature minecraft:flower_plain ~29 ~2 ~13
+0 setblock ~31 ~1 ~15 minecraft:stone
+0 place feature minecraft:flower_plain ~31 ~2 ~15
+0 assert place feature minecraft:flower_swamp ~1 ~2 ~17
+0 place feature minecraft:flower_swamp ~3 ~2 ~17
+0 place feature minecraft:flower_swamp ~5 ~2 ~17
+0 place feature minecraft:flower_swamp ~1 ~2 ~19
+0 place feature minecraft:flower_swamp ~3 ~2 ~19
+0 place feature minecraft:flower_swamp ~5 ~2 ~19
+0 place feature minecraft:flower_swamp ~1 ~2 ~21
+0 place feature minecraft:flower_swamp ~3 ~2 ~21
+0 place feature minecraft:flower_swamp ~5 ~2 ~21
+0 setblock ~7 ~1 ~23 minecraft:stone
+0 place feature minecraft:flower_swamp ~7 ~2 ~23
+0 assert place feature minecraft:forest_rock ~12 ~2 ~20
+0 assert place feature minecraft:grass ~17 ~2 ~17
+0 place feature minecraft:grass ~19 ~2 ~17
+0 place feature minecraft:grass ~21 ~2 ~17
+0 place feature minecraft:grass ~17 ~2 ~19
+0 place feature minecraft:grass ~19 ~2 ~19
+0 place feature minecraft:grass ~21 ~2 ~19
+0 place feature minecraft:grass ~17 ~2 ~21
+0 place feature minecraft:grass ~19 ~2 ~21
+0 place feature minecraft:grass ~21 ~2 ~21
+0 setblock ~23 ~1 ~23 minecraft:stone
+0 place feature minecraft:grass ~23 ~2 ~23
+0 assert place feature minecraft:grass_jungle ~25 ~2 ~17
+0 place feature minecraft:grass_jungle ~27 ~2 ~17
+0 place feature minecraft:grass_jungle ~29 ~2 ~17
+0 place feature minecraft:grass_jungle ~25 ~2 ~19
+0 place feature minecraft:grass_jungle ~27 ~2 ~19
+0 place feature minecraft:grass_jungle ~29 ~2 ~19
+0 place feature minecraft:grass_jungle ~25 ~2 ~21
+0 place feature minecraft:grass_jungle ~27 ~2 ~21
+0 place feature minecraft:grass_jungle ~29 ~2 ~21
+0 setblock ~31 ~1 ~23 minecraft:stone
+0 place feature minecraft:grass_jungle ~31 ~2 ~23
+0 assert place feature minecraft:large_fern ~1 ~2 ~25
+0 place feature minecraft:large_fern ~3 ~2 ~25
+0 place feature minecraft:large_fern ~5 ~2 ~25
+0 place feature minecraft:large_fern ~1 ~2 ~27
+0 place feature minecraft:large_fern ~3 ~2 ~27
+0 place feature minecraft:large_fern ~5 ~2 ~27
+0 place feature minecraft:large_fern ~1 ~2 ~29
+0 place feature minecraft:large_fern ~3 ~2 ~29
+0 place feature minecraft:large_fern ~5 ~2 ~29
+0 setblock ~7 ~1 ~31 minecraft:stone
+0 place feature minecraft:large_fern ~7 ~2 ~31
+0 assert place feature minecraft:leaf_litter ~9 ~2 ~25
+0 place feature minecraft:leaf_litter ~11 ~2 ~25
+0 place feature minecraft:leaf_litter ~13 ~2 ~25
+0 place feature minecraft:leaf_litter ~9 ~2 ~27
+0 place feature minecraft:leaf_litter ~11 ~2 ~27
+0 place feature minecraft:leaf_litter ~13 ~2 ~27
+0 place feature minecraft:leaf_litter ~9 ~2 ~29
+0 place feature minecraft:leaf_litter ~11 ~2 ~29
+0 place feature minecraft:leaf_litter ~13 ~2 ~29
+0 setblock ~15 ~1 ~31 minecraft:stone
+0 place feature minecraft:leaf_litter ~15 ~2 ~31
+0 assert place feature minecraft:melon ~17 ~2 ~25
+0 place feature minecraft:melon ~19 ~2 ~25
+0 place feature minecraft:melon ~21 ~2 ~25
+0 place feature minecraft:melon ~17 ~2 ~27
+0 place feature minecraft:melon ~19 ~2 ~27
+0 place feature minecraft:melon ~21 ~2 ~27
+0 place feature minecraft:melon ~17 ~2 ~29
+0 place feature minecraft:melon ~19 ~2 ~29
+0 place feature minecraft:melon ~21 ~2 ~29
+0 setblock ~23 ~1 ~31 minecraft:stone
+0 place feature minecraft:melon ~23 ~2 ~31
+0 assert place feature minecraft:pile_hay ~28 ~2 ~28

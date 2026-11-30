@@ -1,0 +1,27 @@
+# Fall damage is floor((fall - safe_fall_distance) x fall_damage_multiplier): 7 blocks costs 4, jump boost adds n+1 to the safe distance (3, 2, then 0 at amplifier 3), safe distance 10 none and -1 costs 8, multiplier 0.5 costs 2 and 2.4 floors 9.6 to 9; lower gravity lands later but no softer. (The pigs keep their AI at speed 0: a NoAI mob does not fall.)
+size 16
+ticks 80
+dump-every 20
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:pig ~1.5 ~8 ~2.5 {Tags:["fd_plain"],attributes:[{id:"minecraft:movement_speed",base:0.0d}]}
+0 summon minecraft:pig ~4.5 ~8 ~2.5 {Tags:["fd_jb0"],attributes:[{id:"minecraft:movement_speed",base:0.0d}]}
+0 effect give @e[tag=fd_jb0] minecraft:jump_boost 10 0
+0 summon minecraft:pig ~7.5 ~8 ~2.5 {Tags:["fd_jb1"],attributes:[{id:"minecraft:movement_speed",base:0.0d}]}
+0 effect give @e[tag=fd_jb1] minecraft:jump_boost 10 1
+0 summon minecraft:pig ~10.5 ~8 ~2.5 {Tags:["fd_jb3"],attributes:[{id:"minecraft:movement_speed",base:0.0d}]}
+0 effect give @e[tag=fd_jb3] minecraft:jump_boost 10 3
+0 summon minecraft:pig ~13.5 ~8 ~2.5 {Tags:["fd_safe10"],attributes:[{id:"minecraft:movement_speed",base:0.0d},{id:"minecraft:safe_fall_distance",base:10.0d}]}
+0 summon minecraft:pig ~1.5 ~8 ~8.5 {Tags:["fd_half"],attributes:[{id:"minecraft:movement_speed",base:0.0d},{id:"minecraft:fall_damage_multiplier",base:0.5d}]}
+0 summon minecraft:pig ~4.5 ~8 ~8.5 {Tags:["fd_x24"],attributes:[{id:"minecraft:movement_speed",base:0.0d},{id:"minecraft:fall_damage_multiplier",base:2.4d}]}
+0 summon minecraft:pig ~7.5 ~8 ~8.5 {Tags:["fd_safem1"],attributes:[{id:"minecraft:movement_speed",base:0.0d},{id:"minecraft:safe_fall_distance",base:-1.0d}]}
+0 summon minecraft:pig ~10.5 ~8 ~8.5 {Tags:["fd_grav"],attributes:[{id:"minecraft:movement_speed",base:0.0d},{id:"minecraft:gravity",base:0.02d}]}
+15 assert execute if entity @e[tag=fd_grav,nbt={Health:10.0f}]
+70 assert execute if entity @e[tag=fd_plain,nbt={Health:6.0f}]
+70 assert execute if entity @e[tag=fd_jb0,nbt={Health:7.0f}]
+70 assert execute if entity @e[tag=fd_jb1,nbt={Health:8.0f}]
+70 assert execute if entity @e[tag=fd_jb3,nbt={Health:10.0f}]
+70 assert execute if entity @e[tag=fd_safe10,nbt={Health:10.0f}]
+70 assert execute if entity @e[tag=fd_half,nbt={Health:8.0f}]
+70 assert execute if entity @e[tag=fd_x24,nbt={Health:1.0f}]
+70 assert execute if entity @e[tag=fd_safem1,nbt={Health:2.0f}]
+70 assert execute if entity @e[tag=fd_grav,nbt={Health:6.0f}]

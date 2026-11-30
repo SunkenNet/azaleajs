@@ -1,0 +1,32 @@
+# Position arguments: too few, mixed notations, fractions in block positions, and positions outside the world.
+size 8
+ticks 1
+0 setblock ~ ~ minecraft:stone
+0 setblock ~
+0 setblock ^ ~ ~ minecraft:stone
+0 setblock ^ ^ ~ minecraft:stone
+0 setblock 1.5 1 1 minecraft:stone
+0 setblock ~a ~ ~ minecraft:stone
+0 tp @e[tag=gt_nobody] ~ ~
+0 tp @e[tag=gt_nobody] ^ ~ ^
+0 tp @e[tag=gt_nobody] ~ ~ ~ ~
+0 tp @e[tag=gt_nobody] ~ ~ ~ ^ ^
+0 forceload add ~
+0 worldborder center ~
+0 spreadplayers ~ 0 1 false @e
+0 setblock ~ 320 ~ minecraft:stone
+0 setblock ~ -65 ~ minecraft:stone
+0 setblock 30000000 64 0 minecraft:stone
+0 setblock 0 64 30000000 minecraft:stone
+0 setblock -30000001 64 0 minecraft:stone
+0 fill ~ ~ ~ ~ 320 ~ minecraft:stone
+0 clone ~ ~ ~ ~ ~ ~ ~ 320 ~
+0 data get block ~ 320 ~
+0 execute if block ~ 320 ~ minecraft:air
+0 execute if block 30000000 64 0 minecraft:air
+0 execute if loaded ~ 320 ~
+0 summon minecraft:pig 30000000 64 0
+0 summon minecraft:pig 0 30000000 0
+0 tp @e[tag=gt_nobody] 30000000 64 0
+0 setworldspawn ~ 320 ~
+0 spawnpoint @a ~ 320 ~

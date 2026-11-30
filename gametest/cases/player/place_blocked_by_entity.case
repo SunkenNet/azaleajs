@@ -1,0 +1,40 @@
+# A block cannot be placed where its collision box meets a mob, an armor stand or a player (its placer too), but can over an item, a marker, a spectator, or when it has no collision
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:pig ~1.5 ~1 ~1.5 {NoAI:1b}
+0 summon minecraft:armor_stand ~5.5 ~1 ~1.5
+0 summon minecraft:armor_stand ~6.5 ~1 ~3.5 {Marker:1b}
+0 summon minecraft:item ~1.5 ~1 ~5.5 {Item:{id:"minecraft:apple",count:1},PickupDelay:200s,NoGravity:1b}
+0 player gt join 3.5 1 3.5
+0 player other join 5.5 1 5.5
+0 player spec join 6.5 1 6.5
+1 gamemode survival gt
+1 gamemode spectator spec
+1 give gt minecraft:stone 8
+1 item replace entity gt hotbar.1 with minecraft:torch 2
+1 item replace entity gt hotbar.2 with minecraft:white_carpet 2
+3 player gt use 1 0 1 up
+3 assert execute if block ~1 ~1 ~1 minecraft:air
+3 player gt use 5 0 1 up
+3 assert execute if block ~5 ~1 ~1 minecraft:air
+3 player gt use 6 0 3 up
+3 assert execute if block ~6 ~1 ~3 minecraft:stone
+3 player gt use 1 0 5 up
+3 assert execute if block ~1 ~1 ~5 minecraft:stone
+3 player gt use 3 0 3 up
+3 assert execute if block ~3 ~1 ~3 minecraft:air
+3 player gt use 5 0 5 up
+3 assert execute if block ~5 ~1 ~5 minecraft:air
+3 player gt use 6 0 6 up
+3 assert execute if block ~6 ~1 ~6 minecraft:stone
+3 assert execute if items entity gt hotbar.0 minecraft:stone[count=5]
+4 player gt select 1
+5 player gt use 3 0 3 up
+5 assert execute if block ~3 ~1 ~3 minecraft:torch
+5 player gt select 2
+6 player gt use 5 0 5 up
+6 assert execute if block ~5 ~1 ~5 minecraft:air
+6 player gt use 1 0 1 up
+6 assert execute if block ~1 ~1 ~1 minecraft:air
+6 assert execute if items entity gt hotbar.2 minecraft:white_carpet[count=2]

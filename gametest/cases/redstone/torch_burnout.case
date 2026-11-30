@@ -1,0 +1,44 @@
+# A torch switched off 8 times inside 60 ticks burns out: it stays dark with its input off, and relights only 160 ticks after the 8th turn-off.
+size 8
+ticks 210
+0 fill ~ ~ ~ ~7 ~ ~4 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:stone
+0 setblock ~2 ~2 ~2 minecraft:redstone_torch
+0 setblock ~1 ~1 ~2 minecraft:redstone_wire
+2 setblock ~ ~1 ~2 minecraft:redstone_block
+4 assert execute if block ~2 ~2 ~2 minecraft:redstone_torch[lit=false]
+5 setblock ~ ~1 ~2 minecraft:air
+7 assert execute if block ~2 ~2 ~2 minecraft:redstone_torch[lit=true]
+8 setblock ~ ~1 ~2 minecraft:redstone_block
+10 assert execute if block ~2 ~2 ~2 minecraft:redstone_torch[lit=false]
+11 setblock ~ ~1 ~2 minecraft:air
+13 assert execute if block ~2 ~2 ~2 minecraft:redstone_torch[lit=true]
+14 setblock ~ ~1 ~2 minecraft:redstone_block
+16 assert execute if block ~2 ~2 ~2 minecraft:redstone_torch[lit=false]
+17 setblock ~ ~1 ~2 minecraft:air
+19 assert execute if block ~2 ~2 ~2 minecraft:redstone_torch[lit=true]
+20 setblock ~ ~1 ~2 minecraft:redstone_block
+22 assert execute if block ~2 ~2 ~2 minecraft:redstone_torch[lit=false]
+23 setblock ~ ~1 ~2 minecraft:air
+25 assert execute if block ~2 ~2 ~2 minecraft:redstone_torch[lit=true]
+26 setblock ~ ~1 ~2 minecraft:redstone_block
+28 assert execute if block ~2 ~2 ~2 minecraft:redstone_torch[lit=false]
+29 setblock ~ ~1 ~2 minecraft:air
+31 assert execute if block ~2 ~2 ~2 minecraft:redstone_torch[lit=true]
+32 setblock ~ ~1 ~2 minecraft:redstone_block
+34 assert execute if block ~2 ~2 ~2 minecraft:redstone_torch[lit=false]
+35 setblock ~ ~1 ~2 minecraft:air
+37 assert execute if block ~2 ~2 ~2 minecraft:redstone_torch[lit=true]
+38 setblock ~ ~1 ~2 minecraft:redstone_block
+40 assert execute if block ~2 ~2 ~2 minecraft:redstone_torch[lit=false]
+41 setblock ~ ~1 ~2 minecraft:air
+43 assert execute if block ~2 ~2 ~2 minecraft:redstone_torch[lit=true]
+44 setblock ~ ~1 ~2 minecraft:redstone_block
+47 setblock ~ ~1 ~2 minecraft:air
+46 assert execute if block ~2 ~2 ~2 minecraft:redstone_torch[lit=false]
+46 dump
+52 assert execute if block ~2 ~2 ~2 minecraft:redstone_torch[lit=false]
+52 assert execute if block ~1 ~1 ~2 minecraft:redstone_wire[power=0]
+120 assert execute if block ~2 ~2 ~2 minecraft:redstone_torch[lit=false]
+205 assert execute if block ~2 ~2 ~2 minecraft:redstone_torch[lit=false]
+206 assert execute if block ~2 ~2 ~2 minecraft:redstone_torch[lit=true]

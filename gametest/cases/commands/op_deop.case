@@ -1,0 +1,24 @@
+# op and deop: a mock player gains and loses its commands, an op opping another, the admin broadcast, and the already-op and not-op failures.
+size 8
+ticks 1
+0 player gt_opa join 2 1 2
+0 player gt_opb join 4 1 4
+0 player gt_opa command seed
+0 assert op gt_opa
+0 op gt_opa
+0 player gt_opa command seed
+0 player gt_opa command gamemode survival
+0 player gt_opa command op gt_opb
+0 player gt_opb command xp add gt_opa 1
+0 deop gt_opb
+0 deop gt_opb
+0 player gt_opb command seed
+0 player gt_opa command deop gt_opa
+0 player gt_opa command seed
+0 op @a
+0 deop @a
+0 deop @a
+0 op gt_offline_operator_x
+0 deop gt_offline_operator_x
+0 op @e
+0 deop @a[tag=gt_none]

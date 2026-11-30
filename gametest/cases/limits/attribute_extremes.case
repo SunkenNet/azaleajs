@@ -1,0 +1,17 @@
+# Attribute values at huge magnitudes clamp to the attribute's range, an infinite sum times zero (NaN) sanitises to the minimum, and attribute get with a huge scale saturates the int result both ways.
+size 8
+ticks 4
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:pig ~2.5 ~1 ~2.5 {NoAI:1b,Tags:["lim_a"]}
+0 summon minecraft:pig ~5.5 ~1 ~5.5 {NoAI:1b,Tags:["lim_b"]}
+1 attribute @e[tag=lim_a,limit=1] minecraft:max_health base set 1000000000000000000
+1 attribute @e[tag=lim_a,limit=1] minecraft:movement_speed base set -1000000000000000000
+1 assert attribute @e[tag=lim_a,limit=1] minecraft:max_health get 1000000000000000000
+1 assert attribute @e[tag=lim_a,limit=1] minecraft:max_health get -1000000000000000000
+1 attribute @e[tag=lim_a,limit=1] minecraft:movement_speed get
+1 attribute @e[tag=lim_b,limit=1] minecraft:max_health modifier add gametest:lim_1 170000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 add_value
+1 attribute @e[tag=lim_b,limit=1] minecraft:max_health modifier add gametest:lim_2 170000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 add_value
+1 attribute @e[tag=lim_b,limit=1] minecraft:max_health modifier add gametest:lim_3 -1 add_multiplied_total
+1 attribute @e[tag=lim_b,limit=1] minecraft:max_health get
+3 assert execute if entity @e[tag=lim_b,nbt={Health:1.0f},dx=7,dy=7,dz=7]

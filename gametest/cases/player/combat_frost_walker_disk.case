@@ -1,0 +1,20 @@
+# Frost Walker II freezes source water under a grounded player within a disk of radius 4 (strictly inside), only once the player changes block; boots alone or no boots do nothing.
+size 16
+ticks 6
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:water
+0 player fw join 2.5 1 2.5
+0 player none join 11.5 1 10.5
+0 gamemode survival @a[distance=..32]
+0 item replace entity fw armor.feet with minecraft:leather_boots[minecraft:enchantments={frost_walker:2}]
+2 assert execute if block ~2 ~ ~2 minecraft:water
+2 player fw move 3.5 1 2.5
+2 player none move 12.5 1 10.5
+4 assert execute if block ~3 ~ ~2 minecraft:frosted_ice[age=0]
+4 assert execute if block ~6 ~ ~2 minecraft:frosted_ice
+4 assert execute if block ~5 ~ ~5 minecraft:frosted_ice
+4 assert execute if block ~0 ~ ~0 minecraft:frosted_ice
+4 assert execute if block ~7 ~ ~2 minecraft:water
+4 assert execute if block ~3 ~ ~6 minecraft:water
+4 assert execute if block ~6 ~ ~5 minecraft:water
+4 assert execute if block ~12 ~ ~10 minecraft:water
+4 dump

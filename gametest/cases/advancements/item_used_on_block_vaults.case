@@ -1,0 +1,23 @@
+# A trial key opening a vault is Under Lock and Key, an ominous key opening an ominous vault is Revaulting; an ominous key refused by a plain vault earns neither.
+size 8
+ticks 36
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~4 minecraft:vault
+0 setblock ~5 ~1 ~4 minecraft:vault[ominous=true]{config:{loot_table:"minecraft:chests/trial_chambers/reward_ominous",key_item:{id:"minecraft:ominous_trial_key",count:1}}}
+0 player gt join 3.5 1 1.5 0 0
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:ominous_trial_key
+1 item replace entity gt hotbar.1 with minecraft:trial_key
+30 assert execute if block ~2 ~1 ~4 minecraft:vault[vault_state=active]
+30 assert execute if block ~5 ~1 ~4 minecraft:vault[vault_state=active,ominous=true]
+30 player gt use 2 1 4 north
+31 assert execute if items entity gt hotbar.0 minecraft:ominous_trial_key
+31 assert execute if entity @a[name=gt,advancements={minecraft:adventure/under_lock_and_key=false,minecraft:adventure/revaulting=false}]
+31 player gt select 1
+31 player gt use 2 1 4 north
+32 assert execute unless items entity gt hotbar.1 *
+32 assert execute if entity @a[name=gt,advancements={minecraft:adventure/under_lock_and_key=true,minecraft:adventure/revaulting=false}]
+32 player gt select 0
+32 player gt use 5 1 4 north
+33 assert execute unless items entity gt hotbar.0 *
+33 assert execute if entity @a[name=gt,advancements={minecraft:adventure/revaulting=true}]

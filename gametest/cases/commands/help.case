@@ -1,0 +1,24 @@
+# help: the whole list for an owner and for a non-op mock, one command's usage, nested usages, and an unknown command.
+size 8
+ticks 1
+0 help gamemode
+0 help time
+0 help time of
+0 help scoreboard players
+0 help execute if
+0 help execute store result
+0 help nosuch
+0 help gamemode nosuch extra
+0 help stop
+0 help perf
+0 help jfr
+0 help transfer
+0 help fetchprofile
+0 help save-off
+0 help tick
+0 help test
+0 assert help
+0 player gt_hpa join 2 1 2
+0 player gt_hpa command help
+0 player gt_hpa command help gamemode
+0 player gt_hpa command help list

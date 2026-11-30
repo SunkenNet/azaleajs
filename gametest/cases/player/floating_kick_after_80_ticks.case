@@ -1,0 +1,22 @@
+# A survival player hovering in open air is kicked once its above-ground count passes 80 ticks; creative, levitation and a block within reach below are not floating.
+size 8
+ticks 88
+0 fill ~6 ~ ~6 ~6 ~ ~6 minecraft:stone
+0 player gt join 2.5 4 2.5
+0 player cr join 4.5 4 2.5
+0 player lv join 2.5 4 5.5
+0 player nb join 6.5 1.5 6.5
+0 player ob join 4.5 4 5.5
+0 effect give lv minecraft:levitation 30 0 true
+2 gamemode survival gt
+2 gamemode survival lv
+2 gamemode survival nb
+3 player gt air 2.5 4 2.5
+3 player cr air 4.5 4 2.5
+3 player lv air 2.5 4 5.5
+3 player nb air 6.5 1.5 6.5
+83 assert execute if entity gt
+84 assert execute unless entity gt
+84 assert execute if entity cr
+84 assert execute if entity lv
+84 assert execute if entity nb

@@ -1,0 +1,297 @@
+# Sweep of sand, gravel, concrete powder, anvils and the other blocks that fall (1/1): every default state placed on its support and every property value read back, the drops for an empty hand and the right tools, what pops off (or, for the blocks vanilla keeps, what stays) when the support goes, and what breaking each one drops.
+size 32
+ticks 20
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment").
+0 gamerule random_tick_speed 0
+0 setblock ~1 ~ ~1 minecraft:barrel
+0 setblock ~1 ~1 ~1 minecraft:stone
+0 setblock ~1 ~2 ~1 minecraft:anvil
+0 setblock ~1 ~8 ~1 minecraft:anvil[facing=south]
+0 execute if block ~1 ~8 ~1 minecraft:anvil[facing=south]
+0 setblock ~1 ~8 ~1 minecraft:anvil[facing=west]
+0 execute if block ~1 ~8 ~1 minecraft:anvil[facing=west]
+0 setblock ~1 ~8 ~1 minecraft:anvil[facing=east]
+0 execute if block ~1 ~8 ~1 minecraft:anvil[facing=east]
+0 setblock ~1 ~8 ~1 minecraft:air
+0 setblock ~4 ~ ~1 minecraft:barrel
+0 setblock ~4 ~1 ~1 minecraft:stone
+0 setblock ~4 ~2 ~1 minecraft:black_concrete_powder
+0 setblock ~7 ~ ~1 minecraft:barrel
+0 setblock ~7 ~1 ~1 minecraft:stone
+0 setblock ~7 ~2 ~1 minecraft:blue_concrete_powder
+0 setblock ~10 ~ ~1 minecraft:barrel
+0 setblock ~10 ~1 ~1 minecraft:stone
+0 setblock ~10 ~2 ~1 minecraft:brown_concrete_powder
+0 setblock ~13 ~ ~1 minecraft:barrel
+0 setblock ~13 ~1 ~1 minecraft:stone
+0 setblock ~13 ~2 ~1 minecraft:chipped_anvil
+0 setblock ~13 ~8 ~1 minecraft:chipped_anvil[facing=south]
+0 execute if block ~13 ~8 ~1 minecraft:chipped_anvil[facing=south]
+0 setblock ~13 ~8 ~1 minecraft:chipped_anvil[facing=west]
+0 execute if block ~13 ~8 ~1 minecraft:chipped_anvil[facing=west]
+0 setblock ~13 ~8 ~1 minecraft:chipped_anvil[facing=east]
+0 execute if block ~13 ~8 ~1 minecraft:chipped_anvil[facing=east]
+0 setblock ~13 ~8 ~1 minecraft:air
+0 setblock ~16 ~ ~1 minecraft:barrel
+0 setblock ~16 ~1 ~1 minecraft:stone
+0 setblock ~16 ~2 ~1 minecraft:cyan_concrete_powder
+0 setblock ~19 ~ ~1 minecraft:barrel
+0 setblock ~19 ~1 ~1 minecraft:stone
+0 setblock ~19 ~2 ~1 minecraft:damaged_anvil
+0 setblock ~19 ~8 ~1 minecraft:damaged_anvil[facing=south]
+0 execute if block ~19 ~8 ~1 minecraft:damaged_anvil[facing=south]
+0 setblock ~19 ~8 ~1 minecraft:damaged_anvil[facing=west]
+0 execute if block ~19 ~8 ~1 minecraft:damaged_anvil[facing=west]
+0 setblock ~19 ~8 ~1 minecraft:damaged_anvil[facing=east]
+0 execute if block ~19 ~8 ~1 minecraft:damaged_anvil[facing=east]
+0 setblock ~19 ~8 ~1 minecraft:air
+0 setblock ~22 ~ ~1 minecraft:barrel
+0 setblock ~22 ~1 ~1 minecraft:stone
+0 setblock ~22 ~2 ~1 minecraft:dragon_egg
+0 setblock ~25 ~ ~1 minecraft:barrel
+0 setblock ~25 ~1 ~1 minecraft:stone
+0 setblock ~25 ~2 ~1 minecraft:gravel
+0 setblock ~28 ~ ~1 minecraft:barrel
+0 setblock ~28 ~1 ~1 minecraft:stone
+0 setblock ~28 ~2 ~1 minecraft:gray_concrete_powder
+0 setblock ~1 ~ ~4 minecraft:barrel
+0 setblock ~1 ~1 ~4 minecraft:stone
+0 setblock ~1 ~2 ~4 minecraft:green_concrete_powder
+0 setblock ~4 ~ ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:stone
+0 setblock ~4 ~2 ~4 minecraft:light_blue_concrete_powder
+0 setblock ~7 ~ ~4 minecraft:barrel
+0 setblock ~7 ~1 ~4 minecraft:stone
+0 setblock ~7 ~2 ~4 minecraft:light_gray_concrete_powder
+0 setblock ~10 ~ ~4 minecraft:barrel
+0 setblock ~10 ~1 ~4 minecraft:stone
+0 setblock ~10 ~2 ~4 minecraft:lime_concrete_powder
+0 setblock ~13 ~ ~4 minecraft:barrel
+0 setblock ~13 ~1 ~4 minecraft:stone
+0 setblock ~13 ~2 ~4 minecraft:magenta_concrete_powder
+0 setblock ~16 ~ ~4 minecraft:barrel
+0 setblock ~16 ~1 ~4 minecraft:stone
+0 setblock ~16 ~2 ~4 minecraft:orange_concrete_powder
+0 setblock ~19 ~ ~4 minecraft:barrel
+0 setblock ~19 ~1 ~4 minecraft:stone
+0 setblock ~19 ~2 ~4 minecraft:pink_concrete_powder
+0 setblock ~22 ~ ~4 minecraft:barrel
+0 setblock ~22 ~1 ~4 minecraft:stone
+0 setblock ~22 ~2 ~4 minecraft:purple_concrete_powder
+0 setblock ~25 ~ ~4 minecraft:barrel
+0 setblock ~25 ~1 ~4 minecraft:stone
+0 setblock ~25 ~2 ~4 minecraft:red_concrete_powder
+0 setblock ~28 ~ ~4 minecraft:barrel
+0 setblock ~28 ~1 ~4 minecraft:stone
+0 setblock ~28 ~2 ~4 minecraft:red_sand
+0 setblock ~1 ~ ~7 minecraft:barrel
+0 setblock ~1 ~1 ~7 minecraft:stone
+0 setblock ~1 ~2 ~7 minecraft:sand
+0 setblock ~4 ~ ~7 minecraft:barrel
+0 setblock ~4 ~1 ~7 minecraft:stone
+0 setblock ~4 ~2 ~7 minecraft:scaffolding
+0 setblock ~4 ~8 ~7 minecraft:scaffolding[bottom=true]
+0 execute if block ~4 ~8 ~7 minecraft:scaffolding[bottom=true]
+0 setblock ~4 ~8 ~7 minecraft:scaffolding[distance=0]
+0 execute if block ~4 ~8 ~7 minecraft:scaffolding[distance=0]
+0 setblock ~4 ~8 ~7 minecraft:scaffolding[distance=1]
+0 execute if block ~4 ~8 ~7 minecraft:scaffolding[distance=1]
+0 setblock ~4 ~8 ~7 minecraft:scaffolding[distance=2]
+0 execute if block ~4 ~8 ~7 minecraft:scaffolding[distance=2]
+0 setblock ~4 ~8 ~7 minecraft:scaffolding[distance=3]
+0 execute if block ~4 ~8 ~7 minecraft:scaffolding[distance=3]
+0 setblock ~4 ~8 ~7 minecraft:scaffolding[distance=4]
+0 execute if block ~4 ~8 ~7 minecraft:scaffolding[distance=4]
+0 setblock ~4 ~8 ~7 minecraft:scaffolding[distance=5]
+0 execute if block ~4 ~8 ~7 minecraft:scaffolding[distance=5]
+0 setblock ~4 ~8 ~7 minecraft:scaffolding[distance=6]
+0 execute if block ~4 ~8 ~7 minecraft:scaffolding[distance=6]
+0 setblock ~4 ~8 ~7 minecraft:scaffolding[waterlogged=true]
+0 execute if block ~4 ~8 ~7 minecraft:scaffolding[waterlogged=true]
+0 setblock ~4 ~8 ~7 minecraft:air
+0 setblock ~7 ~ ~7 minecraft:barrel
+0 setblock ~7 ~1 ~7 minecraft:stone
+0 setblock ~7 ~2 ~7 minecraft:suspicious_gravel
+0 setblock ~7 ~8 ~7 minecraft:suspicious_gravel[dusted=1]
+0 execute if block ~7 ~8 ~7 minecraft:suspicious_gravel[dusted=1]
+0 setblock ~7 ~8 ~7 minecraft:suspicious_gravel[dusted=2]
+0 execute if block ~7 ~8 ~7 minecraft:suspicious_gravel[dusted=2]
+0 setblock ~7 ~8 ~7 minecraft:suspicious_gravel[dusted=3]
+0 execute if block ~7 ~8 ~7 minecraft:suspicious_gravel[dusted=3]
+0 setblock ~7 ~8 ~7 minecraft:air
+0 setblock ~10 ~ ~7 minecraft:barrel
+0 setblock ~10 ~1 ~7 minecraft:stone
+0 setblock ~10 ~2 ~7 minecraft:suspicious_sand
+0 setblock ~10 ~8 ~7 minecraft:suspicious_sand[dusted=1]
+0 execute if block ~10 ~8 ~7 minecraft:suspicious_sand[dusted=1]
+0 setblock ~10 ~8 ~7 minecraft:suspicious_sand[dusted=2]
+0 execute if block ~10 ~8 ~7 minecraft:suspicious_sand[dusted=2]
+0 setblock ~10 ~8 ~7 minecraft:suspicious_sand[dusted=3]
+0 execute if block ~10 ~8 ~7 minecraft:suspicious_sand[dusted=3]
+0 setblock ~10 ~8 ~7 minecraft:air
+0 setblock ~13 ~ ~7 minecraft:barrel
+0 setblock ~13 ~1 ~7 minecraft:stone
+0 setblock ~13 ~2 ~7 minecraft:white_concrete_powder
+0 setblock ~16 ~ ~7 minecraft:barrel
+0 setblock ~16 ~1 ~7 minecraft:stone
+0 setblock ~16 ~2 ~7 minecraft:yellow_concrete_powder
+1 assert execute if block ~1 ~2 ~1 minecraft:anvil
+1 loot replace block ~1 ~ ~1 container.0 5 mine ~1 ~2 ~1
+1 loot replace block ~1 ~ ~1 container.5 5 mine ~1 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~4 ~2 ~1 minecraft:black_concrete_powder
+1 loot replace block ~4 ~ ~1 container.0 5 mine ~4 ~2 ~1
+1 loot replace block ~4 ~ ~1 container.5 5 mine ~4 ~2 ~1 minecraft:netherite_shovel
+1 assert execute if block ~7 ~2 ~1 minecraft:blue_concrete_powder
+1 loot replace block ~7 ~ ~1 container.0 5 mine ~7 ~2 ~1
+1 loot replace block ~7 ~ ~1 container.5 5 mine ~7 ~2 ~1 minecraft:netherite_shovel
+1 assert execute if block ~10 ~2 ~1 minecraft:brown_concrete_powder
+1 loot replace block ~10 ~ ~1 container.0 5 mine ~10 ~2 ~1
+1 loot replace block ~10 ~ ~1 container.5 5 mine ~10 ~2 ~1 minecraft:netherite_shovel
+1 assert execute if block ~13 ~2 ~1 minecraft:chipped_anvil
+1 loot replace block ~13 ~ ~1 container.0 5 mine ~13 ~2 ~1
+1 loot replace block ~13 ~ ~1 container.5 5 mine ~13 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~16 ~2 ~1 minecraft:cyan_concrete_powder
+1 loot replace block ~16 ~ ~1 container.0 5 mine ~16 ~2 ~1
+1 loot replace block ~16 ~ ~1 container.5 5 mine ~16 ~2 ~1 minecraft:netherite_shovel
+1 assert execute if block ~19 ~2 ~1 minecraft:damaged_anvil
+1 loot replace block ~19 ~ ~1 container.0 5 mine ~19 ~2 ~1
+1 loot replace block ~19 ~ ~1 container.5 5 mine ~19 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~22 ~2 ~1 minecraft:dragon_egg
+1 loot replace block ~22 ~ ~1 container.0 5 mine ~22 ~2 ~1
+1 assert execute if block ~25 ~2 ~1 minecraft:gravel
+1 loot replace block ~25 ~ ~1 container.0 5 mine ~25 ~2 ~1
+1 loot replace block ~25 ~ ~1 container.5 5 mine ~25 ~2 ~1 minecraft:netherite_shovel
+1 loot replace block ~25 ~ ~1 container.10 5 mine ~25 ~2 ~1 minecraft:netherite_shovel[enchantments={"minecraft:silk_touch":1}]
+1 loot replace block ~25 ~ ~1 container.15 5 mine ~25 ~2 ~1 minecraft:netherite_shovel[enchantments={"minecraft:fortune":3}]
+1 assert execute if block ~28 ~2 ~1 minecraft:gray_concrete_powder
+1 loot replace block ~28 ~ ~1 container.0 5 mine ~28 ~2 ~1
+1 loot replace block ~28 ~ ~1 container.5 5 mine ~28 ~2 ~1 minecraft:netherite_shovel
+1 assert execute if block ~1 ~2 ~4 minecraft:green_concrete_powder
+1 loot replace block ~1 ~ ~4 container.0 5 mine ~1 ~2 ~4
+1 loot replace block ~1 ~ ~4 container.5 5 mine ~1 ~2 ~4 minecraft:netherite_shovel
+1 assert execute if block ~4 ~2 ~4 minecraft:light_blue_concrete_powder
+1 loot replace block ~4 ~ ~4 container.0 5 mine ~4 ~2 ~4
+1 loot replace block ~4 ~ ~4 container.5 5 mine ~4 ~2 ~4 minecraft:netherite_shovel
+1 assert execute if block ~7 ~2 ~4 minecraft:light_gray_concrete_powder
+1 loot replace block ~7 ~ ~4 container.0 5 mine ~7 ~2 ~4
+1 loot replace block ~7 ~ ~4 container.5 5 mine ~7 ~2 ~4 minecraft:netherite_shovel
+1 assert execute if block ~10 ~2 ~4 minecraft:lime_concrete_powder
+1 loot replace block ~10 ~ ~4 container.0 5 mine ~10 ~2 ~4
+1 loot replace block ~10 ~ ~4 container.5 5 mine ~10 ~2 ~4 minecraft:netherite_shovel
+1 assert execute if block ~13 ~2 ~4 minecraft:magenta_concrete_powder
+1 loot replace block ~13 ~ ~4 container.0 5 mine ~13 ~2 ~4
+1 loot replace block ~13 ~ ~4 container.5 5 mine ~13 ~2 ~4 minecraft:netherite_shovel
+1 assert execute if block ~16 ~2 ~4 minecraft:orange_concrete_powder
+1 loot replace block ~16 ~ ~4 container.0 5 mine ~16 ~2 ~4
+1 loot replace block ~16 ~ ~4 container.5 5 mine ~16 ~2 ~4 minecraft:netherite_shovel
+1 assert execute if block ~19 ~2 ~4 minecraft:pink_concrete_powder
+1 loot replace block ~19 ~ ~4 container.0 5 mine ~19 ~2 ~4
+1 loot replace block ~19 ~ ~4 container.5 5 mine ~19 ~2 ~4 minecraft:netherite_shovel
+1 assert execute if block ~22 ~2 ~4 minecraft:purple_concrete_powder
+1 loot replace block ~22 ~ ~4 container.0 5 mine ~22 ~2 ~4
+1 loot replace block ~22 ~ ~4 container.5 5 mine ~22 ~2 ~4 minecraft:netherite_shovel
+1 assert execute if block ~25 ~2 ~4 minecraft:red_concrete_powder
+1 loot replace block ~25 ~ ~4 container.0 5 mine ~25 ~2 ~4
+1 loot replace block ~25 ~ ~4 container.5 5 mine ~25 ~2 ~4 minecraft:netherite_shovel
+1 assert execute if block ~28 ~2 ~4 minecraft:red_sand
+1 loot replace block ~28 ~ ~4 container.0 5 mine ~28 ~2 ~4
+1 loot replace block ~28 ~ ~4 container.5 5 mine ~28 ~2 ~4 minecraft:netherite_shovel
+1 assert execute if block ~1 ~2 ~7 minecraft:sand
+1 loot replace block ~1 ~ ~7 container.0 5 mine ~1 ~2 ~7
+1 loot replace block ~1 ~ ~7 container.5 5 mine ~1 ~2 ~7 minecraft:netherite_shovel
+1 assert execute if block ~4 ~2 ~7 minecraft:scaffolding
+1 loot replace block ~4 ~ ~7 container.0 5 mine ~4 ~2 ~7
+1 assert execute if block ~7 ~2 ~7 minecraft:suspicious_gravel
+1 loot replace block ~7 ~ ~7 container.0 5 mine ~7 ~2 ~7
+1 loot replace block ~7 ~ ~7 container.5 5 mine ~7 ~2 ~7 minecraft:netherite_shovel
+1 assert execute if block ~10 ~2 ~7 minecraft:suspicious_sand
+1 loot replace block ~10 ~ ~7 container.0 5 mine ~10 ~2 ~7
+1 loot replace block ~10 ~ ~7 container.5 5 mine ~10 ~2 ~7 minecraft:netherite_shovel
+1 assert execute if block ~13 ~2 ~7 minecraft:white_concrete_powder
+1 loot replace block ~13 ~ ~7 container.0 5 mine ~13 ~2 ~7
+1 loot replace block ~13 ~ ~7 container.5 5 mine ~13 ~2 ~7 minecraft:netherite_shovel
+1 assert execute if block ~16 ~2 ~7 minecraft:yellow_concrete_powder
+1 loot replace block ~16 ~ ~7 container.0 5 mine ~16 ~2 ~7
+1 loot replace block ~16 ~ ~7 container.5 5 mine ~16 ~2 ~7 minecraft:netherite_shovel
+2 dump
+3 assert execute if block ~1 ~2 ~1 minecraft:anvil
+3 assert execute if block ~4 ~2 ~1 minecraft:black_concrete_powder
+3 assert execute if block ~7 ~2 ~1 minecraft:blue_concrete_powder
+3 assert execute if block ~10 ~2 ~1 minecraft:brown_concrete_powder
+3 assert execute if block ~13 ~2 ~1 minecraft:chipped_anvil
+3 assert execute if block ~16 ~2 ~1 minecraft:cyan_concrete_powder
+3 assert execute if block ~19 ~2 ~1 minecraft:damaged_anvil
+3 assert execute if block ~22 ~2 ~1 minecraft:dragon_egg
+3 assert execute if block ~25 ~2 ~1 minecraft:gravel
+3 assert execute if block ~28 ~2 ~1 minecraft:gray_concrete_powder
+3 assert execute if block ~1 ~2 ~4 minecraft:green_concrete_powder
+3 assert execute if block ~4 ~2 ~4 minecraft:light_blue_concrete_powder
+3 assert execute if block ~7 ~2 ~4 minecraft:light_gray_concrete_powder
+3 assert execute if block ~10 ~2 ~4 minecraft:lime_concrete_powder
+3 assert execute if block ~13 ~2 ~4 minecraft:magenta_concrete_powder
+3 assert execute if block ~16 ~2 ~4 minecraft:orange_concrete_powder
+3 assert execute if block ~19 ~2 ~4 minecraft:pink_concrete_powder
+3 assert execute if block ~22 ~2 ~4 minecraft:purple_concrete_powder
+3 assert execute if block ~25 ~2 ~4 minecraft:red_concrete_powder
+3 assert execute if block ~28 ~2 ~4 minecraft:red_sand
+3 assert execute if block ~1 ~2 ~7 minecraft:sand
+3 assert execute if block ~4 ~2 ~7 minecraft:scaffolding
+3 assert execute if block ~7 ~2 ~7 minecraft:suspicious_gravel
+3 assert execute if block ~10 ~2 ~7 minecraft:suspicious_sand
+3 assert execute if block ~13 ~2 ~7 minecraft:white_concrete_powder
+3 assert execute if block ~16 ~2 ~7 minecraft:yellow_concrete_powder
+3 setblock ~1 ~1 ~1 minecraft:air
+3 setblock ~4 ~1 ~1 minecraft:air
+3 setblock ~7 ~1 ~1 minecraft:air
+3 setblock ~10 ~1 ~1 minecraft:air
+3 setblock ~13 ~1 ~1 minecraft:air
+3 setblock ~16 ~1 ~1 minecraft:air
+3 setblock ~19 ~1 ~1 minecraft:air
+3 setblock ~22 ~1 ~1 minecraft:air
+3 setblock ~25 ~1 ~1 minecraft:air
+3 setblock ~28 ~1 ~1 minecraft:air
+3 setblock ~1 ~1 ~4 minecraft:air
+3 setblock ~4 ~1 ~4 minecraft:air
+3 setblock ~7 ~1 ~4 minecraft:air
+3 setblock ~10 ~1 ~4 minecraft:air
+3 setblock ~13 ~1 ~4 minecraft:air
+3 setblock ~16 ~1 ~4 minecraft:air
+3 setblock ~19 ~1 ~4 minecraft:air
+3 setblock ~22 ~1 ~4 minecraft:air
+3 setblock ~25 ~1 ~4 minecraft:air
+3 setblock ~28 ~1 ~4 minecraft:air
+3 setblock ~1 ~1 ~7 minecraft:air
+3 setblock ~4 ~1 ~7 minecraft:air
+3 setblock ~7 ~1 ~7 minecraft:air
+3 setblock ~10 ~1 ~7 minecraft:air
+3 setblock ~13 ~1 ~7 minecraft:air
+3 setblock ~16 ~1 ~7 minecraft:air
+8 assert execute if block ~1 ~2 ~1 minecraft:air
+8 assert execute if block ~4 ~2 ~1 minecraft:air
+8 assert execute if block ~7 ~2 ~1 minecraft:air
+8 assert execute if block ~10 ~2 ~1 minecraft:air
+8 assert execute if block ~13 ~2 ~1 minecraft:air
+8 assert execute if block ~16 ~2 ~1 minecraft:air
+8 assert execute if block ~19 ~2 ~1 minecraft:air
+8 assert execute if block ~22 ~2 ~1 minecraft:air
+8 assert execute if block ~25 ~2 ~1 minecraft:air
+8 assert execute if block ~28 ~2 ~1 minecraft:air
+8 assert execute if block ~1 ~2 ~4 minecraft:air
+8 assert execute if block ~4 ~2 ~4 minecraft:air
+8 assert execute if block ~7 ~2 ~4 minecraft:air
+8 assert execute if block ~10 ~2 ~4 minecraft:air
+8 assert execute if block ~13 ~2 ~4 minecraft:air
+8 assert execute if block ~16 ~2 ~4 minecraft:air
+8 assert execute if block ~19 ~2 ~4 minecraft:air
+8 assert execute if block ~22 ~2 ~4 minecraft:air
+8 assert execute if block ~25 ~2 ~4 minecraft:air
+8 assert execute if block ~28 ~2 ~4 minecraft:air
+8 assert execute if block ~1 ~2 ~7 minecraft:air
+8 assert execute if block ~4 ~2 ~7 minecraft:air
+8 assert execute if block ~7 ~2 ~7 minecraft:air
+8 assert execute if block ~10 ~2 ~7 minecraft:air
+8 assert execute if block ~13 ~2 ~7 minecraft:air
+8 assert execute if block ~16 ~2 ~7 minecraft:air
+9 dump
+20 dump

@@ -1,0 +1,14 @@
+# A dragon set sitting and scanning with a survival player in range turns to face them, roars, then breathes fire, leaving a cloud of dragon's breath; it is sent below the world before it takes off.
+size 32
+ticks 355
+dump-every 20
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:end_stone
+0 player gt join 16.5 1 24.5
+0 summon minecraft:ender_dragon ~16.5 ~1 ~8.5 {DragonPhase:6,Rotation:[90f,0f],Tags:["d"]}
+1 gamemode survival gt
+1 effect give gt minecraft:resistance 1000 4 true
+100 assert execute if entity @e[tag=d,nbt={DragonPhase:5}]
+200 assert execute if entity @e[type=area_effect_cloud]
+330 gamerule mob_drops false
+330 kill @e[tag=d]

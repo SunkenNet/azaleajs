@@ -1,0 +1,16 @@
+# Fullness counts each stack against its own limit: 2 swords outweigh 2 cobblestone, 16 ender pearls fill a slot, and a stone limited to 1 per stack counts as full.
+size 8
+ticks 24
+0 fill ~ ~ ~ ~7 ~ ~4 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:comparator[facing=west]
+0 setblock ~2 ~1 ~2 minecraft:barrel
+2 data modify block ~2 ~1 ~2 Items set value [{Slot:0b,id:"minecraft:cobblestone",count:2}]
+5 assert execute if data block ~3 ~1 ~2 {OutputSignal:1}
+6 data modify block ~2 ~1 ~2 Items set value [{Slot:0b,id:"minecraft:iron_sword",count:1},{Slot:1b,id:"minecraft:iron_sword",count:1}]
+9 assert execute if data block ~3 ~1 ~2 {OutputSignal:2}
+10 data modify block ~2 ~1 ~2 Items set value [{Slot:0b,id:"minecraft:ender_pearl",count:16},{Slot:1b,id:"minecraft:ender_pearl",count:16}]
+13 assert execute if data block ~3 ~1 ~2 {OutputSignal:2}
+14 data modify block ~2 ~1 ~2 Items set value [{Slot:0b,id:"minecraft:stone",count:1,components:{"minecraft:max_stack_size":1}},{Slot:1b,id:"minecraft:stone",count:1,components:{"minecraft:max_stack_size":1}}]
+17 assert execute if data block ~3 ~1 ~2 {OutputSignal:2}
+18 data modify block ~2 ~1 ~2 Items set value [{Slot:0b,id:"minecraft:ender_pearl",count:8}]
+21 assert execute if data block ~3 ~1 ~2 {OutputSignal:1}

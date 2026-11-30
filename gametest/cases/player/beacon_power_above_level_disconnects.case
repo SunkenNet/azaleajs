@@ -1,0 +1,22 @@
+# Beacon on a 1-level base: speed is accepted and takes the payment; strength needs level 3, so the handler rejects the packet and disconnects the player, leaving the beacon as it was.
+size 8
+ticks 100
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~2 ~ ~2 ~4 ~ ~4 minecraft:iron_block
+0 setblock ~3 ~1 ~3 minecraft:beacon
+0 player gt join 1.5 1 3.5
+1 gamemode survival gt
+1 give gt minecraft:emerald 1
+1 give gt minecraft:gold_ingot 1
+85 assert execute if data block ~3 ~1 ~3 {Levels:1}
+86 player gt use 3 1 3 up
+87 player gt click 28 0 quick_move
+88 player gt beacon minecraft:speed none
+89 assert execute if data block ~3 ~1 ~3 {primary_effect:"minecraft:speed"}
+89 assert execute unless data entity gt Inventory[{id:"minecraft:emerald"}]
+89 player gt click 29 0 quick_move
+90 player gt beacon minecraft:strength none
+91 assert execute unless entity @a[name=gt]
+91 data get block ~3 ~1 ~3
+91 assert execute if data block ~3 ~1 ~3 {primary_effect:"minecraft:speed"}
+91 assert execute unless data block ~3 ~1 ~3 secondary_effect

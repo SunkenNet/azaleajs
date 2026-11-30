@@ -1,0 +1,17 @@
+# Fall damage is floor(distance - 3): three blocks costs nothing, four costs 1, six costs 3; hay cuts it to a fifth, rounded down, and water to nothing.
+size 16
+ticks 40
+dump-every 5
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~10 ~1 ~2 minecraft:hay_block
+0 fill ~12 ~1 ~10 ~14 ~1 ~12 minecraft:water
+0 summon minecraft:pig ~2.5 ~4 ~2.5 {Tags:["f3"]}
+0 summon minecraft:pig ~5.5 ~5 ~2.5 {Tags:["f4"]}
+0 summon minecraft:pig ~7.5 ~7 ~2.5 {Tags:["f6"]}
+0 summon minecraft:pig ~10.5 ~8 ~2.5 {Tags:["hay"]}
+0 summon minecraft:pig ~13.5 ~8 ~11.5 {Tags:["water"]}
+30 assert execute if entity @e[tag=f3,nbt={Health:10.0f}]
+30 assert execute if entity @e[tag=f4,nbt={Health:9.0f}]
+30 assert execute if entity @e[tag=f6,nbt={Health:7.0f}]
+30 assert execute if entity @e[tag=hay,nbt={Health:10.0f}]
+30 assert execute if entity @e[tag=water,nbt={Health:10.0f}]

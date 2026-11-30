@@ -1,0 +1,13 @@
+# An armadillo near a zombie rolls up, takes (damage - 1) / 2 while rolled, and unrolls once the danger is gone; its scute timer drops a scute.
+size 8
+ticks 280
+dump-every 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:armadillo ~2.5 ~1 ~3.5 {scute_time:5}
+0 summon minecraft:zombie ~6.5 ~1 ~3.5 {NoAI:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:leather_helmet",count:1}}}
+10 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:armadillo_scute"}}]
+40 assert execute unless entity @e[type=armadillo,nbt={state:"idle"}]
+41 damage @e[type=armadillo,limit=1] 5 minecraft:generic
+42 assert execute if entity @e[type=armadillo,nbt={Health:10.0f}]
+50 kill @e[type=zombie]
+270 assert execute if entity @e[type=armadillo,nbt={state:"idle"}]

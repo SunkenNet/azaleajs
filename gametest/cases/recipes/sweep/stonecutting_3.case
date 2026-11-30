@@ -1,0 +1,359 @@
+# 58 stonecutting recipes from 17 inputs; each input is cut once per button, every result reaches the inventory.
+size 8
+ticks 22
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:stonecutter
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+2 player gt use 3 1 2 up
+# minecraft:deepslate_bricks: minecraft:deepslate_brick_slab_from_deepslate_bricks_stonecutting, minecraft:deepslate_brick_stairs_from_deepslate_bricks_stonecutting, minecraft:deepslate_brick_wall_from_deepslate_bricks_stonecutting, minecraft:deepslate_tile_slab_from_deepslate_bricks_stonecutting, minecraft:deepslate_tile_stairs_from_deepslate_bricks_stonecutting, minecraft:deepslate_tile_wall_from_deepslate_bricks_stonecutting, minecraft:deepslate_tiles_from_deepslate_bricks_stonecutting
+3 item replace entity gt hotbar.0 with minecraft:deepslate_bricks 7
+3 player gt click 29 0 pickup
+3 player gt click 0 1 pickup
+3 player gt button 0
+3 player gt click 1 0 quick_move
+3 player gt click 0 1 pickup
+3 player gt button 1
+3 player gt click 1 0 quick_move
+3 player gt click 0 1 pickup
+3 player gt button 2
+3 player gt click 1 0 quick_move
+3 player gt click 0 1 pickup
+3 player gt button 3
+3 player gt click 1 0 quick_move
+3 player gt click 0 1 pickup
+3 player gt button 4
+3 player gt click 1 0 quick_move
+3 player gt click 0 1 pickup
+3 player gt button 5
+3 player gt click 1 0 quick_move
+3 player gt click 0 1 pickup
+3 player gt button 6
+3 player gt click 1 0 quick_move
+3 assert execute if items entity gt container.* minecraft:deepslate_brick_slab[count=2]
+3 assert execute if items entity gt container.* minecraft:deepslate_brick_stairs[count=1]
+3 assert execute if items entity gt container.* minecraft:deepslate_brick_wall[count=1]
+3 assert execute if items entity gt container.* minecraft:deepslate_tile_slab[count=2]
+3 assert execute if items entity gt container.* minecraft:deepslate_tile_stairs[count=1]
+3 assert execute if items entity gt container.* minecraft:deepslate_tile_wall[count=1]
+3 assert execute if items entity gt container.* minecraft:deepslate_tiles[count=1]
+3 assert execute unless items entity gt player.cursor *
+3 assert execute unless data entity gt Inventory[{components:{}}]
+3 assert execute unless items entity gt container.* minecraft:deepslate_bricks
+3 clear gt
+# minecraft:deepslate_tiles: minecraft:deepslate_tile_slab_from_deepslate_tiles_stonecutting, minecraft:deepslate_tile_stairs_from_deepslate_tiles_stonecutting, minecraft:deepslate_tile_wall_from_deepslate_tiles_stonecutting
+4 item replace entity gt hotbar.0 with minecraft:deepslate_tiles 3
+4 player gt click 29 0 pickup
+4 player gt click 0 1 pickup
+4 player gt button 0
+4 player gt click 1 0 quick_move
+4 player gt click 0 1 pickup
+4 player gt button 1
+4 player gt click 1 0 quick_move
+4 player gt click 0 1 pickup
+4 player gt button 2
+4 player gt click 1 0 quick_move
+4 assert execute if items entity gt container.* minecraft:deepslate_tile_slab[count=2]
+4 assert execute if items entity gt container.* minecraft:deepslate_tile_stairs[count=1]
+4 assert execute if items entity gt container.* minecraft:deepslate_tile_wall[count=1]
+4 assert execute unless items entity gt player.cursor *
+4 assert execute unless data entity gt Inventory[{components:{}}]
+4 assert execute unless items entity gt container.* minecraft:deepslate_tiles
+4 clear gt
+# minecraft:diorite: minecraft:diorite_slab_from_diorite_stonecutting, minecraft:diorite_stairs_from_diorite_stonecutting, minecraft:diorite_wall_from_diorite_stonecutting, minecraft:polished_diorite_from_diorite_stonecutting, minecraft:polished_diorite_slab_from_diorite_stonecutting, minecraft:polished_diorite_stairs_from_diorite_stonecutting
+5 item replace entity gt hotbar.0 with minecraft:diorite 6
+5 player gt click 29 0 pickup
+5 player gt click 0 1 pickup
+5 player gt button 0
+5 player gt click 1 0 quick_move
+5 player gt click 0 1 pickup
+5 player gt button 1
+5 player gt click 1 0 quick_move
+5 player gt click 0 1 pickup
+5 player gt button 2
+5 player gt click 1 0 quick_move
+5 player gt click 0 1 pickup
+5 player gt button 3
+5 player gt click 1 0 quick_move
+5 player gt click 0 1 pickup
+5 player gt button 4
+5 player gt click 1 0 quick_move
+5 player gt click 0 1 pickup
+5 player gt button 5
+5 player gt click 1 0 quick_move
+5 assert execute if items entity gt container.* minecraft:diorite_slab[count=2]
+5 assert execute if items entity gt container.* minecraft:diorite_stairs[count=1]
+5 assert execute if items entity gt container.* minecraft:diorite_wall[count=1]
+5 assert execute if items entity gt container.* minecraft:polished_diorite[count=1]
+5 assert execute if items entity gt container.* minecraft:polished_diorite_slab[count=2]
+5 assert execute if items entity gt container.* minecraft:polished_diorite_stairs[count=1]
+5 assert execute unless items entity gt player.cursor *
+5 assert execute unless data entity gt Inventory[{components:{}}]
+5 assert execute unless items entity gt container.* minecraft:diorite
+5 clear gt
+# minecraft:end_stone: minecraft:end_stone_brick_slab_from_end_stone_stonecutting, minecraft:end_stone_brick_stairs_from_end_stone_stonecutting, minecraft:end_stone_brick_wall_from_end_stone_stonecutting, minecraft:end_stone_bricks_from_end_stone_stonecutting
+6 item replace entity gt hotbar.0 with minecraft:end_stone 4
+6 player gt click 29 0 pickup
+6 player gt click 0 1 pickup
+6 player gt button 0
+6 player gt click 1 0 quick_move
+6 player gt click 0 1 pickup
+6 player gt button 1
+6 player gt click 1 0 quick_move
+6 player gt click 0 1 pickup
+6 player gt button 2
+6 player gt click 1 0 quick_move
+6 player gt click 0 1 pickup
+6 player gt button 3
+6 player gt click 1 0 quick_move
+6 assert execute if items entity gt container.* minecraft:end_stone_brick_slab[count=2]
+6 assert execute if items entity gt container.* minecraft:end_stone_brick_stairs[count=1]
+6 assert execute if items entity gt container.* minecraft:end_stone_brick_wall[count=1]
+6 assert execute if items entity gt container.* minecraft:end_stone_bricks[count=1]
+6 assert execute unless items entity gt player.cursor *
+6 assert execute unless data entity gt Inventory[{components:{}}]
+6 assert execute unless items entity gt container.* minecraft:end_stone
+6 clear gt
+# minecraft:end_stone_bricks: minecraft:end_stone_brick_slab_from_end_stone_bricks_stonecutting, minecraft:end_stone_brick_stairs_from_end_stone_bricks_stonecutting, minecraft:end_stone_brick_wall_from_end_stone_bricks_stonecutting
+7 item replace entity gt hotbar.0 with minecraft:end_stone_bricks 3
+7 player gt click 29 0 pickup
+7 player gt click 0 1 pickup
+7 player gt button 0
+7 player gt click 1 0 quick_move
+7 player gt click 0 1 pickup
+7 player gt button 1
+7 player gt click 1 0 quick_move
+7 player gt click 0 1 pickup
+7 player gt button 2
+7 player gt click 1 0 quick_move
+7 assert execute if items entity gt container.* minecraft:end_stone_brick_slab[count=2]
+7 assert execute if items entity gt container.* minecraft:end_stone_brick_stairs[count=1]
+7 assert execute if items entity gt container.* minecraft:end_stone_brick_wall[count=1]
+7 assert execute unless items entity gt player.cursor *
+7 assert execute unless data entity gt Inventory[{components:{}}]
+7 assert execute unless items entity gt container.* minecraft:end_stone_bricks
+7 clear gt
+# minecraft:exposed_copper: minecraft:exposed_chiseled_copper_from_exposed_copper_stonecutting, minecraft:exposed_copper_grate_from_exposed_copper_stonecutting, minecraft:exposed_cut_copper_from_exposed_copper_stonecutting, minecraft:exposed_cut_copper_slab_from_exposed_copper_stonecutting, minecraft:exposed_cut_copper_stairs_from_exposed_copper_stonecutting
+8 item replace entity gt hotbar.0 with minecraft:exposed_copper 5
+8 player gt click 29 0 pickup
+8 player gt click 0 1 pickup
+8 player gt button 0
+8 player gt click 1 0 quick_move
+8 player gt click 0 1 pickup
+8 player gt button 1
+8 player gt click 1 0 quick_move
+8 player gt click 0 1 pickup
+8 player gt button 2
+8 player gt click 1 0 quick_move
+8 player gt click 0 1 pickup
+8 player gt button 3
+8 player gt click 1 0 quick_move
+8 player gt click 0 1 pickup
+8 player gt button 4
+8 player gt click 1 0 quick_move
+8 assert execute if items entity gt container.* minecraft:exposed_chiseled_copper[count=4]
+8 assert execute if items entity gt container.* minecraft:exposed_copper_grate[count=4]
+8 assert execute if items entity gt container.* minecraft:exposed_cut_copper[count=4]
+8 assert execute if items entity gt container.* minecraft:exposed_cut_copper_slab[count=8]
+8 assert execute if items entity gt container.* minecraft:exposed_cut_copper_stairs[count=4]
+8 assert execute unless items entity gt player.cursor *
+8 assert execute unless data entity gt Inventory[{components:{}}]
+8 assert execute unless items entity gt container.* minecraft:exposed_copper
+8 clear gt
+# minecraft:exposed_cut_copper: minecraft:exposed_chiseled_copper_from_exposed_cut_copper_stonecutting, minecraft:exposed_cut_copper_slab_from_exposed_cut_copper_stonecutting, minecraft:exposed_cut_copper_stairs_from_exposed_cut_copper_stonecutting
+9 item replace entity gt hotbar.0 with minecraft:exposed_cut_copper 3
+9 player gt click 29 0 pickup
+9 player gt click 0 1 pickup
+9 player gt button 0
+9 player gt click 1 0 quick_move
+9 player gt click 0 1 pickup
+9 player gt button 1
+9 player gt click 1 0 quick_move
+9 player gt click 0 1 pickup
+9 player gt button 2
+9 player gt click 1 0 quick_move
+9 assert execute if items entity gt container.* minecraft:exposed_chiseled_copper[count=1]
+9 assert execute if items entity gt container.* minecraft:exposed_cut_copper_slab[count=2]
+9 assert execute if items entity gt container.* minecraft:exposed_cut_copper_stairs[count=1]
+9 assert execute unless items entity gt player.cursor *
+9 assert execute unless data entity gt Inventory[{components:{}}]
+9 assert execute unless items entity gt container.* minecraft:exposed_cut_copper
+9 clear gt
+# minecraft:granite: minecraft:granite_slab_from_granite_stonecutting, minecraft:granite_stairs_from_granite_stonecutting, minecraft:granite_wall_from_granite_stonecutting, minecraft:polished_granite_from_granite_stonecutting, minecraft:polished_granite_slab_from_granite_stonecutting, minecraft:polished_granite_stairs_from_granite_stonecutting
+10 item replace entity gt hotbar.0 with minecraft:granite 6
+10 player gt click 29 0 pickup
+10 player gt click 0 1 pickup
+10 player gt button 0
+10 player gt click 1 0 quick_move
+10 player gt click 0 1 pickup
+10 player gt button 1
+10 player gt click 1 0 quick_move
+10 player gt click 0 1 pickup
+10 player gt button 2
+10 player gt click 1 0 quick_move
+10 player gt click 0 1 pickup
+10 player gt button 3
+10 player gt click 1 0 quick_move
+10 player gt click 0 1 pickup
+10 player gt button 4
+10 player gt click 1 0 quick_move
+10 player gt click 0 1 pickup
+10 player gt button 5
+10 player gt click 1 0 quick_move
+10 assert execute if items entity gt container.* minecraft:granite_slab[count=2]
+10 assert execute if items entity gt container.* minecraft:granite_stairs[count=1]
+10 assert execute if items entity gt container.* minecraft:granite_wall[count=1]
+10 assert execute if items entity gt container.* minecraft:polished_granite[count=1]
+10 assert execute if items entity gt container.* minecraft:polished_granite_slab[count=2]
+10 assert execute if items entity gt container.* minecraft:polished_granite_stairs[count=1]
+10 assert execute unless items entity gt player.cursor *
+10 assert execute unless data entity gt Inventory[{components:{}}]
+10 assert execute unless items entity gt container.* minecraft:granite
+10 clear gt
+# minecraft:gray_concrete: minecraft:gray_concrete_slab_from_gray_concrete_stonecutting, minecraft:gray_concrete_stairs_from_gray_concrete_stonecutting
+11 item replace entity gt hotbar.0 with minecraft:gray_concrete 2
+11 player gt click 29 0 pickup
+11 player gt click 0 1 pickup
+11 player gt button 0
+11 player gt click 1 0 quick_move
+11 player gt click 0 1 pickup
+11 player gt button 1
+11 player gt click 1 0 quick_move
+11 assert execute if items entity gt container.* minecraft:gray_concrete_slab[count=2]
+11 assert execute if items entity gt container.* minecraft:gray_concrete_stairs[count=1]
+11 assert execute unless items entity gt player.cursor *
+11 assert execute unless data entity gt Inventory[{components:{}}]
+11 assert execute unless items entity gt container.* minecraft:gray_concrete
+11 clear gt
+# minecraft:green_concrete: minecraft:green_concrete_slab_from_green_concrete_stonecutting, minecraft:green_concrete_stairs_from_green_concrete_stonecutting
+12 item replace entity gt hotbar.0 with minecraft:green_concrete 2
+12 player gt click 29 0 pickup
+12 player gt click 0 1 pickup
+12 player gt button 0
+12 player gt click 1 0 quick_move
+12 player gt click 0 1 pickup
+12 player gt button 1
+12 player gt click 1 0 quick_move
+12 assert execute if items entity gt container.* minecraft:green_concrete_slab[count=2]
+12 assert execute if items entity gt container.* minecraft:green_concrete_stairs[count=1]
+12 assert execute unless items entity gt player.cursor *
+12 assert execute unless data entity gt Inventory[{components:{}}]
+12 assert execute unless items entity gt container.* minecraft:green_concrete
+12 clear gt
+# minecraft:light_blue_concrete: minecraft:light_blue_concrete_slab_from_light_blue_concrete_stonecutting, minecraft:light_blue_concrete_stairs_from_light_blue_concrete_stonecutting
+13 item replace entity gt hotbar.0 with minecraft:light_blue_concrete 2
+13 player gt click 29 0 pickup
+13 player gt click 0 1 pickup
+13 player gt button 0
+13 player gt click 1 0 quick_move
+13 player gt click 0 1 pickup
+13 player gt button 1
+13 player gt click 1 0 quick_move
+13 assert execute if items entity gt container.* minecraft:light_blue_concrete_slab[count=2]
+13 assert execute if items entity gt container.* minecraft:light_blue_concrete_stairs[count=1]
+13 assert execute unless items entity gt player.cursor *
+13 assert execute unless data entity gt Inventory[{components:{}}]
+13 assert execute unless items entity gt container.* minecraft:light_blue_concrete
+13 clear gt
+# minecraft:light_gray_concrete: minecraft:light_gray_concrete_slab_from_light_gray_concrete_stonecutting, minecraft:light_gray_concrete_stairs_from_light_gray_concrete_stonecutting
+14 item replace entity gt hotbar.0 with minecraft:light_gray_concrete 2
+14 player gt click 29 0 pickup
+14 player gt click 0 1 pickup
+14 player gt button 0
+14 player gt click 1 0 quick_move
+14 player gt click 0 1 pickup
+14 player gt button 1
+14 player gt click 1 0 quick_move
+14 assert execute if items entity gt container.* minecraft:light_gray_concrete_slab[count=2]
+14 assert execute if items entity gt container.* minecraft:light_gray_concrete_stairs[count=1]
+14 assert execute unless items entity gt player.cursor *
+14 assert execute unless data entity gt Inventory[{components:{}}]
+14 assert execute unless items entity gt container.* minecraft:light_gray_concrete
+14 clear gt
+# minecraft:lime_concrete: minecraft:lime_concrete_slab_from_lime_concrete_stonecutting, minecraft:lime_concrete_stairs_from_lime_concrete_stonecutting
+15 item replace entity gt hotbar.0 with minecraft:lime_concrete 2
+15 player gt click 29 0 pickup
+15 player gt click 0 1 pickup
+15 player gt button 0
+15 player gt click 1 0 quick_move
+15 player gt click 0 1 pickup
+15 player gt button 1
+15 player gt click 1 0 quick_move
+15 assert execute if items entity gt container.* minecraft:lime_concrete_slab[count=2]
+15 assert execute if items entity gt container.* minecraft:lime_concrete_stairs[count=1]
+15 assert execute unless items entity gt player.cursor *
+15 assert execute unless data entity gt Inventory[{components:{}}]
+15 assert execute unless items entity gt container.* minecraft:lime_concrete
+15 clear gt
+# minecraft:magenta_concrete: minecraft:magenta_concrete_slab_from_magenta_concrete_stonecutting, minecraft:magenta_concrete_stairs_from_magenta_concrete_stonecutting
+16 item replace entity gt hotbar.0 with minecraft:magenta_concrete 2
+16 player gt click 29 0 pickup
+16 player gt click 0 1 pickup
+16 player gt button 0
+16 player gt click 1 0 quick_move
+16 player gt click 0 1 pickup
+16 player gt button 1
+16 player gt click 1 0 quick_move
+16 assert execute if items entity gt container.* minecraft:magenta_concrete_slab[count=2]
+16 assert execute if items entity gt container.* minecraft:magenta_concrete_stairs[count=1]
+16 assert execute unless items entity gt player.cursor *
+16 assert execute unless data entity gt Inventory[{components:{}}]
+16 assert execute unless items entity gt container.* minecraft:magenta_concrete
+16 clear gt
+# minecraft:mossy_cobblestone: minecraft:mossy_cobblestone_slab_from_mossy_cobblestone_stonecutting, minecraft:mossy_cobblestone_stairs_from_mossy_cobblestone_stonecutting, minecraft:mossy_cobblestone_wall_from_mossy_cobblestone_stonecutting
+17 item replace entity gt hotbar.0 with minecraft:mossy_cobblestone 3
+17 player gt click 29 0 pickup
+17 player gt click 0 1 pickup
+17 player gt button 0
+17 player gt click 1 0 quick_move
+17 player gt click 0 1 pickup
+17 player gt button 1
+17 player gt click 1 0 quick_move
+17 player gt click 0 1 pickup
+17 player gt button 2
+17 player gt click 1 0 quick_move
+17 assert execute if items entity gt container.* minecraft:mossy_cobblestone_slab[count=2]
+17 assert execute if items entity gt container.* minecraft:mossy_cobblestone_stairs[count=1]
+17 assert execute if items entity gt container.* minecraft:mossy_cobblestone_wall[count=1]
+17 assert execute unless items entity gt player.cursor *
+17 assert execute unless data entity gt Inventory[{components:{}}]
+17 assert execute unless items entity gt container.* minecraft:mossy_cobblestone
+17 clear gt
+# minecraft:mossy_stone_bricks: minecraft:mossy_stone_brick_slab_from_mossy_stone_bricks_stonecutting, minecraft:mossy_stone_brick_stairs_from_mossy_stone_bricks_stonecutting, minecraft:mossy_stone_brick_wall_from_mossy_stone_bricks_stonecutting
+18 item replace entity gt hotbar.0 with minecraft:mossy_stone_bricks 3
+18 player gt click 29 0 pickup
+18 player gt click 0 1 pickup
+18 player gt button 0
+18 player gt click 1 0 quick_move
+18 player gt click 0 1 pickup
+18 player gt button 1
+18 player gt click 1 0 quick_move
+18 player gt click 0 1 pickup
+18 player gt button 2
+18 player gt click 1 0 quick_move
+18 assert execute if items entity gt container.* minecraft:mossy_stone_brick_slab[count=2]
+18 assert execute if items entity gt container.* minecraft:mossy_stone_brick_stairs[count=1]
+18 assert execute if items entity gt container.* minecraft:mossy_stone_brick_wall[count=1]
+18 assert execute unless items entity gt player.cursor *
+18 assert execute unless data entity gt Inventory[{components:{}}]
+18 assert execute unless items entity gt container.* minecraft:mossy_stone_bricks
+18 clear gt
+# minecraft:mud_bricks: minecraft:mud_brick_slab_from_mud_bricks_stonecutting, minecraft:mud_brick_stairs_from_mud_bricks_stonecutting, minecraft:mud_brick_wall_from_mud_bricks_stonecutting
+19 item replace entity gt hotbar.0 with minecraft:mud_bricks 3
+19 player gt click 29 0 pickup
+19 player gt click 0 1 pickup
+19 player gt button 0
+19 player gt click 1 0 quick_move
+19 player gt click 0 1 pickup
+19 player gt button 1
+19 player gt click 1 0 quick_move
+19 player gt click 0 1 pickup
+19 player gt button 2
+19 player gt click 1 0 quick_move
+19 assert execute if items entity gt container.* minecraft:mud_brick_slab[count=2]
+19 assert execute if items entity gt container.* minecraft:mud_brick_stairs[count=1]
+19 assert execute if items entity gt container.* minecraft:mud_brick_wall[count=1]
+19 assert execute unless items entity gt player.cursor *
+19 assert execute unless data entity gt Inventory[{components:{}}]
+19 assert execute unless items entity gt container.* minecraft:mud_bricks
+19 clear gt

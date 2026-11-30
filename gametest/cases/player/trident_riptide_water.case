@@ -1,0 +1,21 @@
+# Riptide is refused on dry land; in water it keeps the trident, spends one durability, lifts a grounded player 1.2 blocks and spin-hits the mob it overlaps for 8.
+size 8
+ticks 35
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5 0 0
+0 summon minecraft:villager ~2.5 ~1 ~2.5 {NoAI:1b,Tags:["spun"]}
+1 gamemode survival gt
+1 give gt minecraft:trident[enchantments={"minecraft:riptide":1}]
+3 player gt useitem
+14 player gt release
+15 assert execute if items entity gt container.0 minecraft:trident[damage=0]
+15 assert execute if entity @e[tag=spun,nbt={Health:20.0f}]
+15 fill ~ ~1 ~ ~7 ~1 ~7 minecraft:water
+16 player gt move 2.5 1 2.5
+18 player gt useitem
+29 player gt release
+29 assert execute positioned ~2.5 ~2.2 ~2.5 if entity @a[name=gt,distance=..0.01]
+29 assert execute if items entity gt container.0 minecraft:trident[damage=1]
+30 assert execute if entity @e[tag=spun,nbt={Health:12.0f}]
+30 assert execute if items entity gt container.0 minecraft:trident[damage=2]
+30 data get entity gt Pos

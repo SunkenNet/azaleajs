@@ -1,0 +1,24 @@
+# Barrels face where they are placed looking, open under a solid block, and hold open=true until the last viewer has closed or walked off.
+size 8
+ticks 34
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player a join 2.5 1 1.5 0 90
+0 player b join 4.5 1 1.5 0 0
+1 give a minecraft:barrel
+2 player a use 2 0 3 up
+3 assert execute if block ~2 ~1 ~3 minecraft:barrel[facing=up,open=false]
+4 player a look 0 0
+5 player a use 2 0 4 up
+6 assert execute if block ~2 ~1 ~4 minecraft:barrel[facing=north,open=false]
+7 clear a
+8 setblock ~2 ~2 ~3 minecraft:stone
+9 data merge block ~2 ~1 ~3 {Items:[{Slot:13b,id:"minecraft:diamond",count:7}]}
+10 player a use 2 1 3 north
+11 assert execute if block ~2 ~1 ~3 minecraft:barrel[open=true]
+12 player b use 2 1 3 north
+13 player a click 13 0 quick_move
+14 assert execute if items entity a container.* minecraft:diamond
+14 player a close
+16 assert execute if block ~2 ~1 ~3 minecraft:barrel[open=true]
+17 tp b ~4.5 ~1 ~24.5
+28 assert execute if block ~2 ~1 ~3 minecraft:barrel[open=false]

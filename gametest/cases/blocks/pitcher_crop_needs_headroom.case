@@ -1,0 +1,20 @@
+# A pitcher crop grows its upper half at age 3 only with air above, so a capped one stays at age 2; the whole plant goes with its farmland.
+size 8
+ticks 160
+dump-every 20
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~ ~3 minecraft:farmland[moisture=7]
+0 setblock ~5 ~ ~3 minecraft:farmland[moisture=7]
+0 setblock ~3 ~ ~5 minecraft:water
+0 setblock ~2 ~1 ~3 minecraft:pitcher_crop
+0 setblock ~5 ~1 ~3 minecraft:pitcher_crop
+0 setblock ~5 ~2 ~3 minecraft:stone
+1 gamerule random_tick_speed 4096
+150 assert execute if block ~2 ~1 ~3 minecraft:pitcher_crop[age=4,half=lower]
+150 assert execute if block ~2 ~2 ~3 minecraft:pitcher_crop[age=4,half=upper]
+150 assert execute if block ~5 ~1 ~3 minecraft:pitcher_crop[age=2,half=lower]
+151 gamerule random_tick_speed 0
+155 setblock ~2 ~ ~3 minecraft:stone
+157 assert execute if block ~2 ~1 ~3 minecraft:air
+157 assert execute if block ~2 ~2 ~3 minecraft:air

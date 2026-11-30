@@ -1,0 +1,22 @@
+# A stone button stays pressed 20 ticks and a wooden one 30; pressing a pressed button does not restart its time.
+size 8
+ticks 40
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:stone_button[face=floor,facing=north]
+0 setblock ~4 ~1 ~2 minecraft:oak_button[face=floor,facing=north]
+0 setblock ~6 ~1 ~2 minecraft:polished_blackstone_button[face=floor,facing=north]
+0 setblock ~4 ~1 ~1 minecraft:redstone_lamp
+0 player gt join 4.5 1 4.5 180 40
+2 player gt use 2 1 2 up
+2 player gt use 4 1 2 up
+2 player gt use 6 1 2 up
+2 assert execute if block ~2 ~1 ~2 minecraft:stone_button[powered=true]
+2 assert execute if block ~4 ~1 ~1 minecraft:redstone_lamp[lit=true]
+12 player gt use 2 1 2 up
+21 assert execute if block ~2 ~1 ~2 minecraft:stone_button[powered=true]
+22 assert execute if block ~2 ~1 ~2 minecraft:stone_button[powered=false]
+22 assert execute if block ~6 ~1 ~2 minecraft:polished_blackstone_button[powered=false]
+31 assert execute if block ~4 ~1 ~2 minecraft:oak_button[powered=true]
+32 assert execute if block ~4 ~1 ~2 minecraft:oak_button[powered=false]
+35 assert execute if block ~4 ~1 ~1 minecraft:redstone_lamp[lit=true]
+36 assert execute if block ~4 ~1 ~1 minecraft:redstone_lamp[lit=false]

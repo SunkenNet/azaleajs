@@ -1,0 +1,6 @@
+# place jigsaw from a trail ruins tower, two deep: the tower, its capped tower top and roads, the archaeology rule processors turning gravel suspicious with loot, and the jigsaw blocks replaced.
+size 32
+# At a slot's corner (`place slot`), where this case was checked against vanilla.
+place slot
+ticks 1
+0 assert place jigsaw minecraft:trail_ruins/tower minecraft:road_anchor 2 ~16 ~2 ~16

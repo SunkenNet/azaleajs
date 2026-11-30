@@ -1,0 +1,36 @@
+# Open shulkers hit by a shulker bullet teleport away and sometimes leave a new shulker behind, less often the more shulkers are near; a closed one shrugs off an arrow.
+size 32
+ticks 80
+dump-every 5
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:purpur_block
+0 summon minecraft:shulker ~4 ~1 ~4 {Peek:100b,Tags:["s"]}
+3 summon minecraft:shulker_bullet ~4.5 ~3 ~4.5 {Motion:[0.0d,-0.4d,0.0d]}
+0 summon minecraft:shulker ~4 ~1 ~14 {Peek:100b,Tags:["s"]}
+3 summon minecraft:shulker_bullet ~4.5 ~3 ~14.5 {Motion:[0.0d,-0.4d,0.0d]}
+0 summon minecraft:shulker ~4 ~1 ~24 {Peek:100b,Tags:["s"]}
+3 summon minecraft:shulker_bullet ~4.5 ~3 ~24.5 {Motion:[0.0d,-0.4d,0.0d]}
+0 summon minecraft:shulker ~12 ~1 ~4 {Peek:100b,Tags:["s"]}
+3 summon minecraft:shulker_bullet ~12.5 ~3 ~4.5 {Motion:[0.0d,-0.4d,0.0d]}
+0 summon minecraft:shulker ~12 ~1 ~14 {Peek:100b,Tags:["s"]}
+3 summon minecraft:shulker_bullet ~12.5 ~3 ~14.5 {Motion:[0.0d,-0.4d,0.0d]}
+0 summon minecraft:shulker ~12 ~1 ~24 {Peek:100b,Tags:["s"]}
+3 summon minecraft:shulker_bullet ~12.5 ~3 ~24.5 {Motion:[0.0d,-0.4d,0.0d]}
+0 summon minecraft:shulker ~20 ~1 ~4 {Peek:100b,Tags:["s"]}
+3 summon minecraft:shulker_bullet ~20.5 ~3 ~4.5 {Motion:[0.0d,-0.4d,0.0d]}
+0 summon minecraft:shulker ~20 ~1 ~14 {Peek:100b,Tags:["s"]}
+3 summon minecraft:shulker_bullet ~20.5 ~3 ~14.5 {Motion:[0.0d,-0.4d,0.0d]}
+0 summon minecraft:shulker ~20 ~1 ~24 {Peek:100b,Tags:["s"]}
+3 summon minecraft:shulker_bullet ~20.5 ~3 ~24.5 {Motion:[0.0d,-0.4d,0.0d]}
+0 summon minecraft:shulker ~28 ~1 ~4 {Peek:100b,Tags:["s"]}
+3 summon minecraft:shulker_bullet ~28.5 ~3 ~4.5 {Motion:[0.0d,-0.4d,0.0d]}
+0 summon minecraft:shulker ~28 ~1 ~14 {Peek:100b,Tags:["s"]}
+3 summon minecraft:shulker_bullet ~28.5 ~3 ~14.5 {Motion:[0.0d,-0.4d,0.0d]}
+0 summon minecraft:shulker ~28 ~1 ~24 {Peek:100b,Tags:["s"]}
+3 summon minecraft:shulker_bullet ~28.5 ~3 ~24.5 {Motion:[0.0d,-0.4d,0.0d]}
+0 summon minecraft:shulker ~16 ~1 ~30 {NoAI:1b,Peek:0b,Tags:["closed"]}
+3 summon minecraft:arrow ~16.5 ~3 ~30.5 {Motion:[0.0d,-1.0d,0.0d]}
+50 assert execute if entity @e[type=shulker,tag=!s,tag=!closed]
+50 assert execute if entity @e[tag=closed,nbt={Health:30.0f}]
+51 gamerule mob_drops false
+51 kill @e[type=shulker,distance=..80]

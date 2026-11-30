@@ -1,0 +1,28 @@
+# spawnpoint and setworldspawn: positions, rotations wrapped and clamped, many players, the respawn that uses them, and the world spawn put back.
+size 8
+ticks 3
+0 player gt_spw join 2 1 2
+0 player gt_spx join 4 1 4
+0 assert spawnpoint gt_spw ~1 ~1 ~1
+0 spawnpoint gt_spw ~1 ~1 ~1 270 100
+0 data get entity gt_spw respawn
+0 spawnpoint @a ~5 ~1 ~5 -90 -30
+0 spawnpoint gt_spw
+0 spawnpoint
+0 execute as gt_spx run spawnpoint
+0 execute as gt_spx at @s run spawnpoint @s ~ ~ ~ ~ ~
+0 data get entity gt_spx respawn
+0 spawnpoint gt_spw ~ 400 ~
+0 spawnpoint @e[type=pig] ~ ~ ~
+0 assert setworldspawn ~3 ~1 ~3
+0 setworldspawn ~3 ~1 ~3 45 10
+0 setworldspawn ~3 ~1 ~3 400 -100
+0 setworldspawn
+0 setworldspawn ~ 400 ~
+0 spawnpoint gt_spw ~6 ~1 ~6 90 0
+0 gamemode survival gt_spw
+0 kill gt_spw
+1 player gt_spw respawn
+2 data get entity gt_spw Pos
+2 data get entity gt_spw Rotation
+3 setworldspawn 0 -60 0

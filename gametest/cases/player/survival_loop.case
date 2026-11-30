@@ -1,0 +1,23 @@
+# A mock player's whole loop: place, mine in survival, attack a mob, die and respawn.
+size 8
+ticks 60
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 data get entity gt Pos
+1 give gt minecraft:oak_planks 4
+1 give gt minecraft:iron_pickaxe
+2 player gt use 3 0 2 up
+3 assert execute if block ~3 ~1 ~2 minecraft:oak_planks
+3 gamemode survival gt
+3 player gt select 1
+4 player gt mine 3 1 2 up
+40 player gt stopmine 3 1 2 up
+41 data get entity gt Inventory
+42 summon minecraft:pig ~4 ~1 ~2 {NoAI:1b}
+43 player gt attack @e[type=pig,limit=1]
+44 data get entity @e[type=pig,limit=1] Health
+45 player gt move 2.5 1 3.5 90 0
+46 data get entity gt Pos
+50 kill gt
+51 player gt respawn
+55 data get entity gt Health

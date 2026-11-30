@@ -1,0 +1,33 @@
+# Crossbow loading: multishot takes one arrow for three shots (side arrows creative-only, 3 durability), a firework is loaded only from a hand and costs 3 durability, and a firework in the inventory does not load.
+size 8
+ticks 105
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 0.5 0 0
+1 gamemode survival gt
+1 give gt minecraft:crossbow[enchantments={"minecraft:multishot":1}]
+1 give gt minecraft:crossbow
+1 give gt minecraft:arrow 2
+3 player gt useitem
+29 assert execute if data entity gt Inventory[{Slot:0b}].components."minecraft:charged_projectiles"[2]
+29 assert execute if data entity gt Inventory[{Slot:2b,count:1}]
+30 player gt release
+32 player gt useitem
+33 assert execute if entity @e[type=arrow,dx=7,dy=7,dz=7,nbt={pickup:1b}]
+33 assert execute if entity @e[type=arrow,dx=7,dy=7,dz=7,nbt={pickup:2b}]
+33 assert execute if items entity gt container.0 minecraft:crossbow[damage=3]
+35 player gt select 1
+35 item replace entity gt weapon.offhand with minecraft:firework_rocket 2
+36 player gt useitem
+62 player gt release
+63 assert execute if data entity gt Inventory[{Slot:1b}].components."minecraft:charged_projectiles"[{id:"minecraft:firework_rocket"}]
+63 assert execute if data entity gt equipment.offhand{count:1}
+63 assert execute if data entity gt Inventory[{Slot:2b,id:"minecraft:arrow",count:1}]
+64 player gt useitem
+65 assert execute if entity @e[type=firework_rocket,dx=7,dy=7,dz=7,nbt={ShotAtAngle:1b}]
+65 assert execute if items entity gt container.1 minecraft:crossbow[damage=3]
+66 item replace entity gt weapon.offhand with minecraft:air
+66 clear gt minecraft:arrow
+66 give gt minecraft:firework_rocket
+68 player gt useitem
+100 assert execute unless data entity gt Inventory[{Slot:1b}].components."minecraft:charged_projectiles"[0]
+100 assert execute if data entity gt Inventory[{Slot:2b,id:"minecraft:firework_rocket",count:1}]

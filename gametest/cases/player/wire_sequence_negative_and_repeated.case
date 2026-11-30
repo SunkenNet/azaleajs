@@ -1,0 +1,21 @@
+# Block change sequences a client would not send: on a use, -1 is refused by ackBlockChangesUpTo before anything happens (vanilla's IllegalArgumentException is logged and suppressed, the player stays); a repeated number is taken twice; a drop reads no sequence; a creative break with -2 breaks first and is refused after.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player s join 1.5 1 1.5
+1 item replace entity s hotbar.0 with minecraft:oak_planks 16
+2 player s use 3 0 3 up seq=-1
+3 assert execute if block ~3 ~1 ~3 minecraft:air
+3 assert execute if entity @a[name=s]
+3 player s use 3 0 3 up seq=5
+3 player s use 4 0 3 up seq=5
+4 assert execute if block ~3 ~1 ~3 minecraft:oak_planks
+4 assert execute if block ~4 ~1 ~3 minecraft:oak_planks
+4 player s drop seq=-7
+4 player s mine 3 1 3 up seq=-2
+5 assert execute if entity @a[name=s]
+5 assert execute if block ~3 ~1 ~3 minecraft:air
+5 assert execute if entity @e[type=item,distance=..8]
+5 kill @e[type=item,distance=..8]
+5 player s useitem seq=-3
+6 assert execute if entity @a[name=s]

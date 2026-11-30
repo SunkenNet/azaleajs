@@ -1,0 +1,22 @@
+# Broken with a tool a decorated pot cracks into its sherds; broken by hand it drops whole with its sherds; either way its contents spill.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~3 minecraft:decorated_pot{sherds:{back:"minecraft:brick",left:"minecraft:arms_up_pottery_sherd",right:"minecraft:brick",front:"minecraft:skull_pottery_sherd"},item:{id:"minecraft:diamond",count:4}}
+0 setblock ~5 ~1 ~3 minecraft:decorated_pot{sherds:{left:"minecraft:heart_pottery_sherd"},item:{id:"minecraft:emerald",count:2}}
+0 player gt join 3.5 1 1.5 0 0
+1 player gt move 3.5 1 1.5
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:iron_pickaxe
+2 player gt mine 2 1 3 north
+3 assert execute if block ~2 ~1 ~3 minecraft:air
+3 player gt select 1
+4 player gt mine 5 1 3 north
+5 assert execute if block ~5 ~1 ~3 minecraft:air
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:arms_up_pottery_sherd"}}]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:skull_pottery_sherd"}}]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:diamond",count:4}}]
+6 assert execute unless entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:decorated_pot",components:{"minecraft:pot_decorations":{left:{id:"minecraft:arms_up_pottery_sherd"}}}}}]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:decorated_pot",components:{"minecraft:pot_decorations":{left:{id:"minecraft:heart_pottery_sherd"}}}}}]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:emerald",count:2}}]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:brick"}}]

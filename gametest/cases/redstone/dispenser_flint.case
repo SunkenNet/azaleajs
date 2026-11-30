@@ -1,0 +1,24 @@
+# Flint and steel in a dispenser sets fire to air over a solid floor, primes TNT and lights a campfire and a candle, each costing 1 durability; pointed at stone it lights nothing.
+size 16
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~10 minecraft:stone
+0 setblock ~1 ~1 ~0 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:flint_and_steel",count:1}]}
+0 setblock ~1 ~1 ~2 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:flint_and_steel",count:1}]}
+0 setblock ~2 ~1 ~2 minecraft:tnt
+0 setblock ~1 ~1 ~4 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:flint_and_steel",count:1}]}
+0 setblock ~2 ~1 ~4 minecraft:campfire[lit=false]
+0 setblock ~1 ~1 ~6 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:flint_and_steel",count:1}]}
+0 setblock ~2 ~1 ~6 minecraft:candle[lit=false]
+0 setblock ~1 ~1 ~8 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:flint_and_steel",count:1}]}
+0 setblock ~2 ~1 ~8 minecraft:stone
+2 fill ~1 ~2 ~0 ~1 ~2 ~8 minecraft:redstone_block
+6 assert execute if block ~2 ~1 ~0 minecraft:fire
+6 assert execute if block ~2 ~1 ~2 minecraft:air
+6 assert execute if entity @e[type=minecraft:tnt]
+6 assert execute if block ~2 ~1 ~4 minecraft:campfire[lit=true]
+6 assert execute if block ~2 ~1 ~6 minecraft:candle[lit=true]
+6 assert execute if block ~2 ~1 ~8 minecraft:stone
+6 assert execute if data block ~1 ~1 ~0 Items[{components:{"minecraft:damage":1}}]
+6 assert execute if data block ~1 ~1 ~4 Items[{components:{"minecraft:damage":1}}]
+6 dump
+8 kill @e[type=minecraft:tnt]

@@ -1,0 +1,23 @@
+# Bone meal on a red mushroom on mycelium fails sometimes and in the end grows a huge red mushroom from the spot.
+size 16
+ticks 30
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~8 ~ ~8 minecraft:mycelium
+0 setblock ~8 ~1 ~8 minecraft:red_mushroom
+0 player gt join 5.5 1 8.5 -90 20
+1 give gt minecraft:bone_meal 16
+3 player gt use 8 1 8 up
+5 player gt use 8 1 8 up
+7 player gt use 8 1 8 up
+9 player gt use 8 1 8 up
+11 player gt use 8 1 8 up
+13 player gt use 8 1 8 up
+15 player gt use 8 1 8 up
+17 player gt use 8 1 8 up
+19 player gt use 8 1 8 up
+21 player gt use 8 1 8 up
+23 player gt use 8 1 8 up
+25 player gt use 8 1 8 up
+28 assert execute if block ~8 ~1 ~8 minecraft:mushroom_stem
+28 dump

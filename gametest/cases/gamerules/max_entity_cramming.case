@@ -1,0 +1,81 @@
+# max_entity_cramming: an entity is hurt for 6 when it overlaps at least the limit of others: at 4, four pigs in one block are fine and five are hurt; at 1, two pigs are hurt and a lone one is not; at 0 eight pigs are fine. Oozing makes at most limit minus nearby slimes: 1 at 1, 2 at 24 and at 0, and 1 at 2 with a slime already there.
+size 16
+ticks 232
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 scoreboard objectives add gr_mec dummy
+0 fill ~1 ~1 ~1 ~3 ~2 ~3 minecraft:glass
+0 fill ~2 ~1 ~2 ~2 ~2 ~2 minecraft:air
+0 fill ~4 ~1 ~1 ~6 ~2 ~3 minecraft:glass
+0 fill ~5 ~1 ~2 ~5 ~2 ~2 minecraft:air
+0 fill ~7 ~1 ~1 ~9 ~2 ~3 minecraft:glass
+0 fill ~8 ~1 ~2 ~8 ~2 ~2 minecraft:air
+0 fill ~10 ~1 ~1 ~12 ~2 ~3 minecraft:glass
+0 fill ~11 ~1 ~2 ~11 ~2 ~2 minecraft:air
+0 fill ~1 ~1 ~5 ~3 ~2 ~7 minecraft:glass
+0 fill ~2 ~1 ~6 ~2 ~2 ~6 minecraft:air
+0 fill ~5 ~1 ~10 ~9 ~3 ~14 minecraft:glass
+0 fill ~6 ~1 ~11 ~8 ~2 ~13 minecraft:air
+0 gamerule max_entity_cramming 4
+0 summon minecraft:pig ~2.5 ~1 ~2.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_a"]}
+0 summon minecraft:pig ~2.5 ~1 ~2.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_a"]}
+0 summon minecraft:pig ~2.5 ~1 ~2.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_a"]}
+0 summon minecraft:pig ~2.5 ~1 ~2.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_a"]}
+0 summon minecraft:pig ~5.5 ~1 ~2.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_b"]}
+0 summon minecraft:pig ~5.5 ~1 ~2.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_b"]}
+0 summon minecraft:pig ~5.5 ~1 ~2.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_b"]}
+0 summon minecraft:pig ~5.5 ~1 ~2.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_b"]}
+0 summon minecraft:pig ~5.5 ~1 ~2.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_b"]}
+40 assert execute if entity @e[tag=gr_mec_a]
+40 assert execute unless entity @e[tag=gr_mec_a,nbt=!{Health:100.0f}]
+40 assert execute if entity @e[tag=gr_mec_b]
+40 assert execute unless entity @e[tag=gr_mec_b,nbt={Health:100.0f}]
+40 kill @e[tag=gr_mec_a]
+40 kill @e[tag=gr_mec_b]
+41 gamerule max_entity_cramming 1
+41 summon minecraft:pig ~8.5 ~1 ~2.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_c"]}
+41 summon minecraft:pig ~8.5 ~1 ~2.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_c"]}
+41 summon minecraft:pig ~11.5 ~1 ~2.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_d"]}
+80 assert execute if entity @e[tag=gr_mec_c]
+80 assert execute unless entity @e[tag=gr_mec_c,nbt={Health:100.0f}]
+80 assert execute if entity @e[tag=gr_mec_d,nbt={Health:100.0f}]
+80 kill @e[tag=gr_mec_c]
+80 kill @e[tag=gr_mec_d]
+81 gamerule max_entity_cramming 0
+81 summon minecraft:pig ~2.5 ~1 ~6.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_e"]}
+81 summon minecraft:pig ~2.5 ~1 ~6.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_e"]}
+81 summon minecraft:pig ~2.5 ~1 ~6.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_e"]}
+81 summon minecraft:pig ~2.5 ~1 ~6.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_e"]}
+81 summon minecraft:pig ~2.5 ~1 ~6.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_e"]}
+81 summon minecraft:pig ~2.5 ~1 ~6.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_e"]}
+81 summon minecraft:pig ~2.5 ~1 ~6.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_e"]}
+81 summon minecraft:pig ~2.5 ~1 ~6.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mec_e"]}
+120 assert execute if entity @e[tag=gr_mec_e]
+120 assert execute unless entity @e[tag=gr_mec_e,nbt=!{Health:100.0f}]
+120 kill @e[tag=gr_mec_e]
+121 gamerule max_entity_cramming 1
+121 summon minecraft:pig ~7.5 ~1 ~12.5 {NoAI:1b,active_effects:[{id:"minecraft:oozing",duration:2000}],Tags:["gr_mec_ooze"]}
+122 kill @e[tag=gr_mec_ooze]
+146 execute store result score #s gr_mec positioned ~6 ~1 ~11 if entity @e[type=minecraft:slime,dx=2,dy=1,dz=2]
+146 assert execute if score #s gr_mec matches 1
+146 tp @e[type=minecraft:slime,dx=15,dy=15,dz=15] ~ -400 ~
+148 gamerule max_entity_cramming 24
+148 summon minecraft:pig ~7.5 ~1 ~12.5 {NoAI:1b,active_effects:[{id:"minecraft:oozing",duration:2000}],Tags:["gr_mec_ooze"]}
+149 kill @e[tag=gr_mec_ooze]
+173 execute store result score #s gr_mec positioned ~6 ~1 ~11 if entity @e[type=minecraft:slime,dx=2,dy=1,dz=2]
+173 assert execute if score #s gr_mec matches 2
+173 tp @e[type=minecraft:slime,dx=15,dy=15,dz=15] ~ -400 ~
+175 gamerule max_entity_cramming 0
+175 summon minecraft:pig ~7.5 ~1 ~12.5 {NoAI:1b,active_effects:[{id:"minecraft:oozing",duration:2000}],Tags:["gr_mec_ooze"]}
+176 kill @e[tag=gr_mec_ooze]
+200 execute store result score #s gr_mec positioned ~6 ~1 ~11 if entity @e[type=minecraft:slime,dx=2,dy=1,dz=2]
+200 assert execute if score #s gr_mec matches 2
+200 tp @e[type=minecraft:slime,dx=15,dy=15,dz=15] ~ -400 ~
+202 gamerule max_entity_cramming 2
+202 summon minecraft:slime ~7.5 ~1 ~11.5 {Size:0,NoAI:1b}
+202 summon minecraft:pig ~7.5 ~1 ~12.5 {NoAI:1b,active_effects:[{id:"minecraft:oozing",duration:2000}],Tags:["gr_mec_ooze"]}
+203 kill @e[tag=gr_mec_ooze]
+227 execute store result score #s gr_mec positioned ~6 ~1 ~11 if entity @e[type=minecraft:slime,dx=2,dy=1,dz=2]
+227 assert execute if score #s gr_mec matches 2
+227 tp @e[type=minecraft:slime,dx=15,dy=15,dz=15] ~ -400 ~
+230 gamerule max_entity_cramming 24
+232 scoreboard objectives remove gr_mec

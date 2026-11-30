@@ -1,0 +1,31 @@
+# At night a player's hit on a creaking bound to an awake natural heart between pale oak logs spreads resin clumps onto the logs, and a comparator beside the heart reads how near its creaking is.
+size 16
+ticks 160
+seed 2
+0 gamerule random_tick_speed 0
+0 time set 18000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~8 ~1 ~8 ~8 ~6 ~8 minecraft:pale_oak_log
+0 setblock ~8 ~2 ~8 minecraft:creaking_heart[axis=y,natural=true,creaking_heart_state=awake]
+0 fill ~7 ~2 ~8 ~7 ~4 ~8 minecraft:pale_oak_log
+0 setblock ~9 ~2 ~8 minecraft:comparator[facing=west]
+0 setblock ~9 ~1 ~8 minecraft:stone
+0 setblock ~10 ~2 ~8 minecraft:redstone_wire
+0 summon minecraft:marker ~8 ~2 ~8 {Tags:["heart"]}
+0 summon minecraft:creaking ~6.5 ~1 ~12.5 {NoAI:1b,Tags:["bound"]}
+0 player gt join 4.5 1 12.5 270 0
+0 gamemode survival gt
+1 data merge entity @e[tag=bound,limit=1,distance=..30] {home_pos:[I;0,0,0]}
+1 execute store result entity @e[tag=bound,limit=1,distance=..30] home_pos[0] int 1 run data get entity @e[tag=heart,limit=1,distance=..30] Pos[0]
+1 execute store result entity @e[tag=bound,limit=1,distance=..30] home_pos[1] int 1 run data get entity @e[tag=heart,limit=1,distance=..30] Pos[1]
+1 execute store result entity @e[tag=bound,limit=1,distance=..30] home_pos[2] int 1 run data get entity @e[tag=heart,limit=1,distance=..30] Pos[2]
+1 data modify block ~8 ~2 ~8 creaking set from entity @e[tag=bound,limit=1,distance=..30] UUID
+1 gamerule mob_drops false
+1 kill @e[tag=heart,distance=..30]
+30 data get block ~9 ~2 ~8 OutputSignal
+31 player gt attack @e[tag=bound,limit=1]
+32 assert execute if entity @e[tag=bound,distance=..30]
+32 data get block ~8 ~2 ~8
+60 player gt attack @e[tag=bound,limit=1]
+140 kill @e[tag=bound,distance=..30]
+150 dump

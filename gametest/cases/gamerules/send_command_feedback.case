@@ -1,0 +1,21 @@
+# send_command_feedback: on, an op player's command answers it and is broadcast to the other op, and gamemode tells its target; off, none of those messages go out though the commands still run, and a failing command still reports its error.
+size 8
+ticks 1
+0 scoreboard objectives add gr_scf dummy
+0 player gt join 2.5 1 2.5
+0 player ob join 5.5 1 5.5
+0 op gt
+0 op ob
+0 player gt command scoreboard players add #a gr_scf 1
+0 gamemode adventure ob
+0 player gt command data get entity @e[tag=gr_scf_nobody,limit=1]
+0 gamerule send_command_feedback false
+0 player gt command scoreboard players add #a gr_scf 1
+0 gamemode creative ob
+0 player gt command data get entity @e[tag=gr_scf_nobody,limit=1]
+0 assert execute if score #a gr_scf matches 2
+0 assert execute if entity @a[name=ob,gamemode=creative]
+1 gamerule send_command_feedback true
+1 deop gt
+1 deop ob
+1 scoreboard objectives remove gr_scf

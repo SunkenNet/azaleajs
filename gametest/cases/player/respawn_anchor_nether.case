@@ -1,0 +1,36 @@
+# In the nether a charged anchor sets the spawn when used and each respawn there costs one charge; once empty it is no spawn at all, the player respawns in the overworld and the spawn is forgotten.
+# The anchor's place is kept by a marker, not a second mock: two players arriving in a Nether chunk forced at tick 0 see
+# each other or not as that chunk was ready to send or not (ChunkMap.isChunkTracked), which is the wall clock's. A
+# marker is never sent. It stands in the box, where gt joined: an entity in that Nether chunk is not found by a selector
+# until the chunk's entities are visible, again the wall clock's; `in the_nether positioned as` it is gt's old spot there.
+size 8
+ticks 16
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 execute as gt in minecraft:the_nether positioned as @s run forceload add ~ ~
+0 execute as gt in minecraft:the_nether positioned as @s run fill ~-2 ~-1 ~-2 ~2 ~3 ~2 minecraft:obsidian
+0 execute as gt in minecraft:the_nether positioned as @s run fill ~-1 ~ ~-1 ~1 ~2 ~1 minecraft:air
+0 execute as gt in minecraft:the_nether positioned as @s run setblock ~1 ~ ~ minecraft:respawn_anchor[charges=2]
+0 summon minecraft:marker ~2.5 ~1 ~2.5 {Tags:["ran_ref"]}
+1 execute as gt in minecraft:the_nether positioned as @s run tp @s ~ ~ ~
+3 assert execute if data entity gt {Dimension:"minecraft:the_nether"}
+3 player gt use 3 1 2 up
+4 assert execute if data entity gt respawn{dimension:"minecraft:the_nether"}
+4 assert execute as @e[type=minecraft:marker,tag=ran_ref] in minecraft:the_nether positioned as @s if block ~1 ~ ~ minecraft:respawn_anchor[charges=2]
+5 kill gt
+6 player gt respawn
+7 assert execute if data entity gt {Dimension:"minecraft:the_nether"}
+7 assert execute as @e[type=minecraft:marker,tag=ran_ref] in minecraft:the_nether positioned as @s if block ~1 ~ ~ minecraft:respawn_anchor[charges=1]
+7 data get entity gt Pos
+8 kill gt
+9 player gt respawn
+10 assert execute if data entity gt {Dimension:"minecraft:the_nether"}
+10 assert execute as @e[type=minecraft:marker,tag=ran_ref] in minecraft:the_nether positioned as @s if block ~1 ~ ~ minecraft:respawn_anchor[charges=0]
+11 kill gt
+12 player gt respawn
+13 assert execute if data entity gt {Dimension:"minecraft:overworld"}
+13 assert execute unless data entity gt respawn
+13 assert execute as @e[type=minecraft:marker,tag=ran_ref] in minecraft:the_nether positioned as @s if block ~1 ~ ~ minecraft:respawn_anchor[charges=0]
+16 execute as @e[type=minecraft:marker,tag=ran_ref] in minecraft:the_nether positioned as @s run forceload remove ~ ~
+16 kill @e[type=minecraft:marker,tag=ran_ref]

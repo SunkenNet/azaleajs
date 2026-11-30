@@ -1,0 +1,21 @@
+# Generated: ocean_ruin_cold at x 2336, z -2048, away from every slot: a large ruin with its cluster of small ones around it, on the flat ground, with its drowned. A 32 cube window of it is cloned into the box and dumped, then the area is put back.
+# How many entities the clearing kill finds varies on vanilla itself from run to run (15, 17, 18, 23 or 26 over the
+# same commands and slot, the blocks and every loot seed the same in each), so the kill runs in a function, whose
+# output is not recorded, and the case asserts that the ruin's drowned are there.
+size 32
+ticks 61
+0 tick rate 20
+0 gamerule random_tick_speed 0
+0 gamerule max_block_modifications 2000000
+0 gamerule entity_drops false
+0 gamerule mob_drops false
+0 execute in minecraft:overworld run forceload add 2304 -2080 2383 -2001
+60 assert execute in minecraft:overworld run place structure minecraft:ocean_ruin_cold 2336 64 -2048
+60 assert execute in minecraft:overworld if entity @e[type=minecraft:drowned,x=2304,y=-68,z=-2080,dx=80,dy=46,dz=80,limit=1]
+60 function gametest:worldgen/ocean_ruin_cold_clear
+60 clone 2328 -62 -2056 2359 -31 -2025 ~ ~ ~ strict
+60 execute in minecraft:overworld run fill 2304 -60 -2080 2383 -30 -2001 minecraft:air strict
+60 execute in minecraft:overworld run fill 2304 -64 -2080 2383 -64 -2001 minecraft:bedrock strict
+60 execute in minecraft:overworld run fill 2304 -63 -2080 2383 -62 -2001 minecraft:dirt strict
+60 execute in minecraft:overworld run fill 2304 -61 -2080 2383 -61 -2001 minecraft:grass_block strict
+60 execute in minecraft:overworld run forceload remove 2304 -2080 2383 -2001

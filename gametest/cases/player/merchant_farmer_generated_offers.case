@@ -1,0 +1,27 @@
+# A novice farmer without stored offers draws two from its level-1 trade set when first opened; both can be bought from goods the player holds.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:villager ~4.5 ~1 ~3.5 {NoAI:1b,VillagerData:{profession:"minecraft:farmer",level:1,type:"minecraft:plains"}}
+0 player gt join 2.5 1 3.5 -90 0
+0 scoreboard objectives add gt_farm_trades minecraft.custom:minecraft.traded_with_villager
+1 gamemode survival gt
+1 give gt minecraft:wheat 64
+1 give gt minecraft:potato 64
+1 give gt minecraft:carrot 64
+1 give gt minecraft:beetroot 64
+1 give gt minecraft:emerald 3
+2 assert execute unless data entity @e[type=minecraft:villager,distance=..16,limit=1] Offers.Recipes[0]
+2 player gt interact @e[type=minecraft:villager,distance=..16,limit=1]
+3 data get entity @e[type=minecraft:villager,distance=..16,limit=1] Offers
+3 assert execute if data entity @e[type=minecraft:villager,distance=..16,limit=1] Offers.Recipes[1]
+3 assert execute unless data entity @e[type=minecraft:villager,distance=..16,limit=1] Offers.Recipes[2]
+4 player gt trade 0
+4 player gt click 2 0 quick_move
+5 player gt trade 1
+5 player gt click 2 0 quick_move
+6 player gt close
+7 data get entity gt Inventory
+7 data get entity @e[type=minecraft:villager,distance=..16,limit=1] Offers
+7 assert execute if score gt gt_farm_trades matches 2..
+10 scoreboard objectives remove gt_farm_trades

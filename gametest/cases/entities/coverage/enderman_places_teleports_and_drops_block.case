@@ -1,0 +1,27 @@
+# Endermen in the dark put down the blocks they carry sooner or later; an angry one far from the player that hit it teleports towards them; one killed by the player drops the block it held.
+size 32
+ticks 4030
+dump-every 400
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:grass_block
+0 fill ~ ~5 ~ ~31 ~5 ~31 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 summon minecraft:enderman ~28.5 ~1 ~28.5 {Tags:["angry"]}
+0 summon minecraft:enderman ~8.5 ~1 ~20.5 {Tags:["c"],carriedBlockState:"minecraft:dirt"}
+0 summon minecraft:enderman ~12.5 ~1 ~20.5 {Tags:["c"],carriedBlockState:"minecraft:sand"}
+0 summon minecraft:enderman ~16.5 ~1 ~20.5 {Tags:["c"],carriedBlockState:"minecraft:gravel"}
+0 summon minecraft:enderman ~20.5 ~1 ~20.5 {Tags:["c"],carriedBlockState:"minecraft:clay"}
+0 summon minecraft:enderman ~24.5 ~1 ~16.5 {Tags:["c"],carriedBlockState:"minecraft:melon"}
+0 summon minecraft:enderman ~6.5 ~1 ~10.5 {Tags:["kill"],carriedBlockState:"minecraft:pumpkin"}
+1 gamemode survival gt
+1 effect give gt minecraft:resistance 10000 4 true
+2 damage @e[tag=angry,limit=1] 1 minecraft:player_attack by gt
+3 damage @e[tag=kill,limit=1] 100 minecraft:player_attack by gt
+6 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:pumpkin"}}]
+0 scoreboard objectives add em_carry dummy
+3990 scoreboard players set all em_carry 0
+3990 execute store success score all em_carry if entity @e[tag=c,nbt={carriedBlockState:"minecraft:dirt"}] if entity @e[tag=c,nbt={carriedBlockState:"minecraft:sand"}] if entity @e[tag=c,nbt={carriedBlockState:"minecraft:gravel"}] if entity @e[tag=c,nbt={carriedBlockState:"minecraft:clay"}] if entity @e[tag=c,nbt={carriedBlockState:"minecraft:melon"}]
+3990 assert execute if score all em_carry matches 0
+4030 scoreboard objectives remove em_carry
+4000 gamerule mob_drops false
+4000 kill @e[type=enderman,distance=..120]

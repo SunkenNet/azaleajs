@@ -1,0 +1,49 @@
+{
+  "realHost": "play.example.net",
+  "maxAgeMillis": 30000,
+  "signed": [
+    {"secret": "00112233445566778899aabbccddeeff", "username": "bot_1", "millis": 1750000000000, "host": "play.example.net\u0001djF8Ym90XzF8MTc1MDAwMDAwMDAwMHwyZGY3MTk5OGRiYTAyNDVmYzM5NDdkNjE5ZTQ2NmI3NzQwNzI3MjFjYmY3Y2ZiMjAxZDc2NDM4ZGFlZWIzYjk4"},
+    {"secret": "00112233445566778899aabbccddeeff", "username": "bot_1", "millis": 1, "host": "play.example.net\u0001djF8Ym90XzF8MXw5Njc1MjcyYTNkZGYyMDQ5YzIxODczNjMyYmQ5Mjg5YjQzZmE2YWM3YTc2YWU1ZTNlZTdlNTI4OGJiZGI3NmVm"},
+    {"secret": "00112233445566778899aabbccddeeff", "username": "Steve", "millis": 1750000000000, "host": "play.example.net\u0001djF8U3RldmV8MTc1MDAwMDAwMDAwMHxjMzhjMWRlZTNiNDcwNjQ0OTE4M2Y5MTQ3MWQwZTQwMmQzNzU3YWVkZWJmZWM3MjgxZjVhOTE0ZWI0MWMyOWNk"},
+    {"secret": "00112233445566778899aabbccddeeff", "username": "Steve", "millis": 1, "host": "play.example.net\u0001djF8U3RldmV8MXxlZjZkOGFmNjhmNzhlYWI2YmY1YjdkYmNjMTI3ZGMxMmI5ZTNjZmUzNTU1N2U0OGMxNDY0YjEwMTk1NmM4YmI4"},
+    {"secret": "00112233445566778899aabbccddeeff", "username": "Sixteen_Chars_16", "millis": 1750000000000, "host": "play.example.net\u0001djF8U2l4dGVlbl9DaGFyc18xNnwxNzUwMDAwMDAwMDAwfGU5ODcyN2NhMzA5ZGRlNDVjYTEzOTRlMTQ1YzcyZTNhNDZlM2JhZGMyODhhZGRkYzUxZDQxYjI2N2UxMTk5Y2I"},
+    {"secret": "00112233445566778899aabbccddeeff", "username": "Sixteen_Chars_16", "millis": 1, "host": "play.example.net\u0001djF8U2l4dGVlbl9DaGFyc18xNnwxfGJiMjdlNzRjZmU4NzQ3ZGE0ZDA5MTM1N2Y4NTJjZWQ4NzQzYTg2ZDU1NWE4OWU3NTBmZWVjOTkwYmQwYTMyNWY"},
+    {"secret": "c2VjcmV0LWtleS1ieXRlcw==", "username": "bot_1", "millis": 1750000000000, "host": "play.example.net\u0001djF8Ym90XzF8MTc1MDAwMDAwMDAwMHxlMGE3NjA2OTMzYTEwNGE4ZTk1NmJiYjAyZGJlYTAwMTE5ZTBhMDE2YzBiM2VhYTFhYjhiMmViODE0NDQzNzY2"},
+    {"secret": "c2VjcmV0LWtleS1ieXRlcw==", "username": "bot_1", "millis": 1, "host": "play.example.net\u0001djF8Ym90XzF8MXw2ZGFlZThkN2VhM2FmZmNkNzM3MjU4N2M5YjM1OWRkZGRmMmQzZGUzMmVhNDg1OWM5OWExNzdiYWM1YWE3NTRi"},
+    {"secret": "c2VjcmV0LWtleS1ieXRlcw==", "username": "Steve", "millis": 1750000000000, "host": "play.example.net\u0001djF8U3RldmV8MTc1MDAwMDAwMDAwMHwwNThkMjI2ZWI1ZmZhYjZjNWNiNDA4NjI5Y2ZiZGVkZGVlYmU4NjNhNzM2YWRhNjgyMWUyNjljOWQ2NTcxZmEw"},
+    {"secret": "c2VjcmV0LWtleS1ieXRlcw==", "username": "Steve", "millis": 1, "host": "play.example.net\u0001djF8U3RldmV8MXwyYjU1YTJjNWZlZmNiM2E1NGIwMGQzMzI0ZjQwMmI0N2I4NmYwY2IyMmU3MDY5MTViODJlNTBiN2FlMWNjZDI0"},
+    {"secret": "c2VjcmV0LWtleS1ieXRlcw==", "username": "Sixteen_Chars_16", "millis": 1750000000000, "host": "play.example.net\u0001djF8U2l4dGVlbl9DaGFyc18xNnwxNzUwMDAwMDAwMDAwfDY0YmY4MWU3ZjNhODgyMGMxM2NhYmI0ZjM3YzEyMzlkZTk0Mjg0NTM5N2YxMGM1Nzc2NjI4M2RlYzU2MzgzOTQ"},
+    {"secret": "c2VjcmV0LWtleS1ieXRlcw==", "username": "Sixteen_Chars_16", "millis": 1, "host": "play.example.net\u0001djF8U2l4dGVlbl9DaGFyc18xNnwxfDZhMDZhMGEzNzhhOGNiNmRkN2ZkZWRiNDgzNmM3N2JiMjMwZGFkZDJhZTU0Yjk5NGFiMDgzNDY1MGM2MTMxN2Q"},
+    {"secret": "deadbeef", "username": "bot_1", "millis": 1750000000000, "host": "play.example.net\u0001djF8Ym90XzF8MTc1MDAwMDAwMDAwMHxkNDE3YzYzMDNiMDdkYmQ5NTdmZWMzYjQ5MTE4N2I3YmNjZWRhNDk0MjA5YTE4ZTMwZTY5YTU3ZTE2NTMxYWQ5"},
+    {"secret": "deadbeef", "username": "bot_1", "millis": 1, "host": "play.example.net\u0001djF8Ym90XzF8MXw2MjVkOTg2NjVhMGNmNmY0MWQxOWJkYzUwY2E4Y2U2ZmFkNzZlZTEyZGU5ZGYwY2E3MDhjYzNlODBmZjhmOWQ3"},
+    {"secret": "deadbeef", "username": "Steve", "millis": 1750000000000, "host": "play.example.net\u0001djF8U3RldmV8MTc1MDAwMDAwMDAwMHw2OTJiMWFlYzY5ZDUzMTMzNTE4YTQzZTdjODhiMzMyYWExMGM5OTA1NzlkY2NjYjJiZWU3MzI0NzZiYTZjNGU5"},
+    {"secret": "deadbeef", "username": "Steve", "millis": 1, "host": "play.example.net\u0001djF8U3RldmV8MXwxMmY2MmE0ZGI3ODUwMTdkOWI5NjQ0YzNkZDU0NjRkYmQ2OGI4YmQyNGRjMzNjZmYxZTgwMzdjYTQ0MGNlOTBm"},
+    {"secret": "deadbeef", "username": "Sixteen_Chars_16", "millis": 1750000000000, "host": "play.example.net\u0001djF8U2l4dGVlbl9DaGFyc18xNnwxNzUwMDAwMDAwMDAwfDQyODQ1ODM4NjQ4OTEzOGRlMjA3YTRjNmQ1OTA2YWExZDM2ZDIzZTI0MTJkMjdjNmYzY2I3MWM5ZjU0YjQ1MzM"},
+    {"secret": "deadbeef", "username": "Sixteen_Chars_16", "millis": 1, "host": "play.example.net\u0001djF8U2l4dGVlbl9DaGFyc18xNnwxfGFkY2MxMDllNDM0Y2JiZTNmM2U4NjgyYWZmOWQzMmI1M2E3ZmI4YzQ1ODRiZDM0MzM5ODE1N2M5MTE3ODQxZjA"}
+  ],
+  "plain": ["play.example.net", "", "10.0.0.1"],
+  "malformed": [
+    {"host": "play.example.net\u0001!!!", "reason": "payload is not valid base64url"},
+    {"host": "play.example.net\u0001abcde", "reason": "payload is not valid base64url"},
+    {"host": "play.example.net\u0001", "reason": "expected 4 fields, got 1"},
+    {"host": "play.example.net\u0001djF8Ym90XzF8MQ", "reason": "expected 4 fields, got 3"},
+    {"host": "play.example.net\u0001djF8Ym90XzF8MXxhYnxjZA", "reason": "expected 4 fields, got 5"},
+    {"host": "play.example.net\u0001djF8Ym90XzF8MTJ4fGFiY2Q", "reason": "timestamp is not a number: 12x"},
+    {"host": "play.example.net\u0001djF8Ym90XzF8KzV8YWJjZA", "reason": "timestamp is not a number: +5"},
+    {"host": "play.example.net\u0001djF8Ym90XzF8LTV8YWJjZA", "reason": "timestamp is not a number: -5"},
+    {"host": "play.example.net\u0001djF8Ym90XzF8fGFiY2Q", "reason": "timestamp is not a number: "},
+    {"host": "play.example.net\u0001djF8Ym90XzF8OTk5OTk5OTk5OTk5OTk5OTk5OTl8YWJjZA", "reason": "timestamp is not a number: 99999999999999999999"},
+    {"host": "play.example.net\u0001djF8Ym90XzF8MXx4eXo", "reason": "signature is not valid hex"},
+    {"host": "play.example.net\u0001djF8Ym90XzF8MXxhYmM", "reason": "signature is not valid hex"},
+    {"host": "play.example.net\u0001djF8Ym90XzF8MXw", "reason": "signature is empty"}
+  ],
+  "rejected": [
+    {"secret": "00112233445566778899aabbccddeeff", "host": "play.example.net\u0001djJ8Ym90XzF8MTc1MDAwMDAwMDAwMHw1MTJhMDAyNDcwZGQ3NzMyYWUxZmY3MDgwOWYzMTNhMThmYTE5N2ExMWIxYzBlMTM0ZmFjMzY2MjhlNGIwYTc0", "nowMillis": 1750000000000, "reason": "unsupported handshake version: v2"},
+    {"secret": "00112233445566778899aabbccddeeff", "host": "play.example.net\u0001djF8Ym90XzF8MTc1MDAwMDAwMDAwMHwyY2Y3MTk5OGRiYTAyNDVmYzM5NDdkNjE5ZTQ2NmI3NzQwNzI3MjFjYmY3Y2ZiMjAxZDc2NDM4ZGFlZWIzYjk4", "nowMillis": 1750000000000, "reason": "bad signature"},
+    {"secret": "00112233445566778899aabbccddeeff", "host": "play.example.net\u0001djF8Ym90XzJ8MTc1MDAwMDAwMDAwMHwyZGY3MTk5OGRiYTAyNDVmYzM5NDdkNjE5ZTQ2NmI3NzQwNzI3MjFjYmY3Y2ZiMjAxZDc2NDM4ZGFlZWIzYjk4", "nowMillis": 1750000000000, "reason": "bad signature"},
+    {"secret": "00112233445566778899aabbccddeeff", "host": "play.example.net\u0001djF8Ym90XzF8MTc1MDAwMDAwMDAwMXwyZGY3MTk5OGRiYTAyNDVmYzM5NDdkNjE5ZTQ2NmI3NzQwNzI3MjFjYmY3Y2ZiMjAxZDc2NDM4ZGFlZWIzYjk4", "nowMillis": 1750000000000, "reason": "bad signature"},
+    {"secret": "deadbeef", "host": "play.example.net\u0001djF8Ym90XzF8MTc1MDAwMDAwMDAwMHwyZGY3MTk5OGRiYTAyNDVmYzM5NDdkNjE5ZTQ2NmI3NzQwNzI3MjFjYmY3Y2ZiMjAxZDc2NDM4ZGFlZWIzYjk4", "nowMillis": 1750000000000, "reason": "bad signature"},
+    {"secret": "00112233445566778899aabbccddeeff", "host": "play.example.net\u0001djF8Ym90XzF8MTc1MDAwMDAwMDAwMHwyZGY3MTk5OGRiYTAyNDVmYzM5NDdkNjE5ZTQ2NmI3NzQwNzI3MjFjYmY3Y2ZiMjAxZDc2NDM4ZGFlZWIzYjk4", "nowMillis": 1750000030001, "reason": "token expired by 1ms"},
+    {"secret": "00112233445566778899aabbccddeeff", "host": "play.example.net\u0001djF8Ym90XzF8MTc1MDAwMDAwMDAwMHwyZGY3MTk5OGRiYTAyNDVmYzM5NDdkNjE5ZTQ2NmI3NzQwNzI3MjFjYmY3Y2ZiMjAxZDc2NDM4ZGFlZWIzYjk4", "nowMillis": 1749999969999, "reason": "token timestamp is in the future by 30001ms"}
+  ]
+}

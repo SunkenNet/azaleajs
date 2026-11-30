@@ -1,0 +1,42 @@
+# Identifiers that parse but name nothing: one error per registry a command reads, with a mock player so player targets resolve first.
+size 8
+ticks 1
+0 player gt_pri join 2 1 2
+0 give @a minecraft:no_such_item
+0 summon minecraft:no_such_entity
+0 effect give @a minecraft:no_such_effect
+0 enchant @a minecraft:no_such_enchantment
+0 attribute @s minecraft:no_such_attribute get
+0 damage @s 1 minecraft:no_such_damage
+0 fillbiome ~ ~ ~ ~ ~ ~ minecraft:no_such_biome
+0 locate biome minecraft:no_such_biome
+0 locate biome #minecraft:no_such_tag
+0 locate poi minecraft:no_such_poi
+0 locate poi #minecraft:no_such_tag
+0 locate structure minecraft:no_such_structure
+0 locate structure #minecraft:no_such_tag
+0 place feature minecraft:no_such_feature
+0 place structure minecraft:no_such_structure
+0 place jigsaw minecraft:no_such_pool minecraft:bottom 1
+0 place template minecraft:no_such_template
+0 advancement grant @a only minecraft:no_such
+0 recipe give @a minecraft:no_such
+0 recipe give @a minecraft:stone[no]
+0 loot give @a loot minecraft:no_such
+0 execute if predicate minecraft:no_such
+0 execute if predicate gametest:commands/no_such
+0 dialog show @a minecraft:no_such
+0 item modify entity @a weapon minecraft:no_such
+0 particle minecraft:no_such
+0 time of minecraft:no_such query time
+0 time query minecraft:no_such
+0 compute default integer minecraft:no_such
+0 compute default float minecraft:no_such
+0 function minecraft:no_such
+0 function #minecraft:no_such
+0 function gametest:commands/no_such
+0 schedule function gametest:commands/no_such 1t
+0 execute if function gametest:commands/no_such run say x
+0 scoreboard players get a gt_no_such
+0 team join gt_no_such
+0 bossbar get gametest:gt_no_such value

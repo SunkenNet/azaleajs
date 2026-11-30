@@ -1,0 +1,29 @@
+# fall_after_explosion compares where a wind charge's blast hit the player with where the player starts to fall: thrown at the feet, risen and falling from 7.5 blocks above the blast is Who Needs Rockets?, falling from 5.5 above is not.
+size 16
+ticks 30
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player r join 3.5 1 3.5 0 90
+0 player q join 10.5 1 3.5 0 90
+0 gamemode survival @a
+1 give @a minecraft:wind_charge
+1 player r move 3.5 1 3.5
+1 player q move 10.5 1 3.5
+3 player r useitem
+3 player q useitem
+5 assert execute unless entity @e[type=minecraft:wind_charge,distance=..32]
+5 player r air 3.5 3 3.5
+5 player q air 10.5 3 3.5
+6 player r air 3.5 5 3.5
+6 player q air 10.5 5 3.5
+7 player r air 3.5 7 3.5
+7 player q air 10.5 7 3.5
+8 player r air 3.5 9 3.5
+8 player q air 10.5 6.5 3.5
+9 player r air 3.5 8.5 3.5
+9 player q air 10.5 6 3.5
+11 assert execute if entity @a[name=r,advancements={minecraft:adventure/who_needs_rockets=true}]
+11 assert execute if entity @a[name=q,advancements={minecraft:adventure/who_needs_rockets=false}]
+12 player r move 3.5 1 3.5
+12 player q move 10.5 1 3.5
+14 data get entity r Health
+14 data get entity q Health

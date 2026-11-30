@@ -1,0 +1,32 @@
+# Forced random ticks at midnight: closed eyeblossoms open, planted or potted, open ones stay; lit redstone ore goes dark; a copper chest and a copper golem statue age; cave and weeping vines grow down; a stalactite under water drips into a cauldron.
+size 8
+ticks 60
+random-ticks 1
+dump-every 10
+0 time set 18000
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~ ~1 minecraft:grass_block
+0 setblock ~1 ~1 ~1 minecraft:closed_eyeblossom
+0 setblock ~3 ~ ~1 minecraft:grass_block
+0 setblock ~2 ~ ~1 minecraft:grass_block
+0 setblock ~2 ~1 ~1 minecraft:closed_eyeblossom
+0 fill ~5 ~5 ~1 ~7 ~5 ~3 minecraft:stone
+0 setblock ~6 ~5 ~2 minecraft:water
+0 setblock ~6 ~4 ~2 minecraft:stone
+0 setblock ~6 ~3 ~2 minecraft:pointed_dripstone[vertical_direction=down,thickness=tip]
+0 setblock ~6 ~1 ~2 minecraft:cauldron
+0 setblock ~3 ~1 ~1 minecraft:open_eyeblossom
+0 setblock ~5 ~1 ~1 minecraft:potted_closed_eyeblossom
+0 setblock ~1 ~1 ~4 minecraft:redstone_ore[lit=true]
+0 setblock ~3 ~1 ~4 minecraft:deepslate_redstone_ore[lit=true]
+0 setblock ~5 ~1 ~4 minecraft:copper_chest[facing=north]
+0 setblock ~1 ~1 ~6 minecraft:copper_golem_statue
+0 setblock ~3 ~1 ~6 minecraft:exposed_copper_golem_statue
+0 setblock ~5 ~1 ~6 minecraft:weathered_copper_chest[facing=north]
+0 setblock ~7 ~6 ~7 minecraft:stone
+0 setblock ~7 ~5 ~7 minecraft:cave_vines[age=0]
+0 setblock ~6 ~6 ~7 minecraft:stone
+0 setblock ~6 ~5 ~7 minecraft:weeping_vines[age=0]
+59 assert execute if block ~1 ~1 ~1 minecraft:open_eyeblossom
+59 assert execute if block ~5 ~1 ~1 minecraft:potted_open_eyeblossom
+59 assert execute if block ~1 ~1 ~4 minecraft:redstone_ore[lit=false]

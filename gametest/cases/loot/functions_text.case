@@ -1,0 +1,43 @@
+# Names, lore and data: set_name to custom_name or item_name and resolved against "this", set_lore append, insert, replace_section and replace_all (an insert past the end changes nothing), copy_name from an entity and from a block entity that is not there, custom data set and copied from storage and from the entity, components set and removed, book contents and custom model data.
+size 8
+ticks 2
+seed 6
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:barrel
+0 setblock ~4 ~1 ~2 minecraft:barrel
+0 summon minecraft:pig ~5.5 ~1 ~5.5 {NoAI:1b,Silent:1b,CustomName:"Wilbur",Tags:["loot_text"]}
+0 data modify storage gametest:loot v set value "hello"
+1 assert execute as @e[tag=loot_text,limit=1] run loot insert ~2 ~1 ~2 loot gametest:loot/text
+1 loot insert ~4 ~1 ~2 loot gametest:loot/text
+1 data get block ~2 ~1 ~2 Items
+1 data get block ~4 ~1 ~2 Items
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:paper[custom_name="Named"]
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:map[item_name="Item named"]
+1 assert execute if data block ~2 ~1 ~2 Items[{id:"minecraft:name_tag"}].components."minecraft:custom_name"
+1 data modify storage gametest:loot lore set from block ~2 ~1 ~2 Items[{id:"minecraft:book"}].components."minecraft:lore"
+1 assert execute if data storage gametest:loot {lore:["Z","X","B"]}
+1 assert execute if data storage gametest:loot lore[2]
+1 assert execute unless data storage gametest:loot lore[3]
+1 data modify storage gametest:loot first set from storage gametest:loot lore[0]
+1 assert execute if data storage gametest:loot {first:"Z"}
+1 data modify storage gametest:loot second set from storage gametest:loot lore[1]
+1 assert execute if data storage gametest:loot {second:"X"}
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:feather[lore=["Only"]]
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:string[lore=["a","b"]]
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:bone[custom_name="Wilbur"]
+1 assert execute if items block ~4 ~1 ~2 container.* minecraft:bone
+1 assert execute unless data block ~4 ~1 ~2 Items[{id:"minecraft:bone"}].components."minecraft:custom_name"
+1 assert execute unless data block ~2 ~1 ~2 Items[{id:"minecraft:flint"}].components
+1 assert execute if data block ~2 ~1 ~2 Items[{id:"minecraft:iron_ingot"}].components."minecraft:tooltip_display"
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:gold_ingot[custom_data={a:1b,from_storage:"hello",tags:["loot_text"]}]
+1 assert execute if items block ~4 ~1 ~2 container.* minecraft:gold_ingot[custom_data={a:1b,from_storage:"hello"}]
+1 assert execute if items block ~2 ~1 ~2 container.* minecraft:emerald[rarity="epic",max_stack_size=7]
+1 assert execute if data block ~2 ~1 ~2 Items[{id:"minecraft:apple"}].components."!minecraft:food"
+1 assert execute if data block ~2 ~1 ~2 Items[{id:"minecraft:written_book",components:{"minecraft:written_book_content":{author:"A",generation:2}}}]
+1 assert execute if data block ~2 ~1 ~2 Items[{id:"minecraft:written_book"}].components."minecraft:written_book_content".pages[1]
+1 assert execute if data block ~2 ~1 ~2 Items[{id:"minecraft:writable_book"}].components."minecraft:writable_book_content".pages[0]
+1 assert execute if data block ~2 ~1 ~2 Items[{id:"minecraft:stick",components:{"minecraft:custom_model_data":{floats:[1.5f],flags:[1b],strings:["s"],colors:[16711680]}}}]
+1 data remove storage gametest:loot v
+1 data remove storage gametest:loot lore
+1 data remove storage gametest:loot first
+1 data remove storage gametest:loot second

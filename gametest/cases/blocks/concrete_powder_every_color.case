@@ -1,0 +1,40 @@
+# Concrete powder of every colour falling into water hardens into concrete of the same colour where it lands.
+size 16
+ticks 40
+dump-every 4
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~1 ~7 ~15 ~1 ~7 minecraft:stone
+0 fill ~ ~1 ~9 ~15 ~1 ~9 minecraft:stone
+0 fill ~ ~1 ~8 ~15 ~1 ~8 minecraft:water
+1 setblock ~0 ~5 ~8 minecraft:white_concrete_powder
+1 setblock ~1 ~5 ~8 minecraft:orange_concrete_powder
+1 setblock ~2 ~5 ~8 minecraft:magenta_concrete_powder
+1 setblock ~3 ~5 ~8 minecraft:light_blue_concrete_powder
+1 setblock ~4 ~5 ~8 minecraft:yellow_concrete_powder
+1 setblock ~5 ~5 ~8 minecraft:lime_concrete_powder
+1 setblock ~6 ~5 ~8 minecraft:pink_concrete_powder
+1 setblock ~7 ~5 ~8 minecraft:gray_concrete_powder
+1 setblock ~8 ~5 ~8 minecraft:light_gray_concrete_powder
+1 setblock ~9 ~5 ~8 minecraft:cyan_concrete_powder
+1 setblock ~10 ~5 ~8 minecraft:purple_concrete_powder
+1 setblock ~11 ~5 ~8 minecraft:blue_concrete_powder
+1 setblock ~12 ~5 ~8 minecraft:brown_concrete_powder
+1 setblock ~13 ~5 ~8 minecraft:green_concrete_powder
+1 setblock ~14 ~5 ~8 minecraft:red_concrete_powder
+1 setblock ~15 ~5 ~8 minecraft:black_concrete_powder
+40 assert execute if block ~0 ~1 ~8 minecraft:white_concrete
+40 assert execute if block ~1 ~1 ~8 minecraft:orange_concrete
+40 assert execute if block ~2 ~1 ~8 minecraft:magenta_concrete
+40 assert execute if block ~3 ~1 ~8 minecraft:light_blue_concrete
+40 assert execute if block ~4 ~1 ~8 minecraft:yellow_concrete
+40 assert execute if block ~5 ~1 ~8 minecraft:lime_concrete
+40 assert execute if block ~6 ~1 ~8 minecraft:pink_concrete
+40 assert execute if block ~7 ~1 ~8 minecraft:gray_concrete
+40 assert execute if block ~8 ~1 ~8 minecraft:light_gray_concrete
+40 assert execute if block ~9 ~1 ~8 minecraft:cyan_concrete
+40 assert execute if block ~10 ~1 ~8 minecraft:purple_concrete
+40 assert execute if block ~11 ~1 ~8 minecraft:blue_concrete
+40 assert execute if block ~12 ~1 ~8 minecraft:brown_concrete
+40 assert execute if block ~13 ~1 ~8 minecraft:green_concrete
+40 assert execute if block ~14 ~1 ~8 minecraft:red_concrete
+40 assert execute if block ~15 ~1 ~8 minecraft:black_concrete

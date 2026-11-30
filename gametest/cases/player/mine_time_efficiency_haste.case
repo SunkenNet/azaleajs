@@ -1,0 +1,111 @@
+# Efficiency adds level squared plus one to a tool faster than 1 (not on a block it is slow on); with haste a progress of 1 breaks at START
+size 8
+ticks 13
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~0 ~1 ~0 minecraft:stone
+0 setblock ~2 ~1 ~0 minecraft:stone
+0 setblock ~5 ~1 ~0 minecraft:stone
+0 setblock ~7 ~1 ~0 minecraft:stone
+0 setblock ~0 ~1 ~2 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:stone
+0 setblock ~5 ~1 ~2 minecraft:stone
+0 setblock ~7 ~1 ~2 minecraft:stone
+0 setblock ~0 ~1 ~5 minecraft:stone
+0 setblock ~2 ~1 ~5 minecraft:dirt
+0 setblock ~5 ~1 ~5 minecraft:dirt
+0 setblock ~7 ~1 ~5 minecraft:stone
+0 setblock ~0 ~1 ~7 minecraft:stone
+0 setblock ~2 ~1 ~7 minecraft:stone
+0 setblock ~5 ~1 ~7 minecraft:stone
+0 player eff1_in join 3.5 1 3.5
+0 player eff1_out join 3.5 1 3.5
+0 player eff2_in join 3.5 1 3.5
+0 player eff2_out join 3.5 1 3.5
+0 player eff3_in join 3.5 1 3.5
+0 player eff3_out join 3.5 1 3.5
+0 player eff4_in join 3.5 1 3.5
+0 player eff4_out join 3.5 1 3.5
+0 player eff5_in join 3.5 1 3.5
+0 player eff5dirt_in join 3.5 1 3.5
+0 player eff5dirt_out join 3.5 1 3.5
+0 player dia5h2 join 3.5 1 3.5
+0 player dia5h1 join 3.5 1 3.5
+0 player dia5h1_stop join 3.5 1 3.5
+0 player gold5h1 join 3.5 1 3.5
+1 gamemode survival @a
+1 give eff1_in minecraft:iron_pickaxe[minecraft:enchantments={"minecraft:efficiency":1}]
+1 give eff1_out minecraft:iron_pickaxe[minecraft:enchantments={"minecraft:efficiency":1}]
+1 give eff2_in minecraft:iron_pickaxe[minecraft:enchantments={"minecraft:efficiency":2}]
+1 give eff2_out minecraft:iron_pickaxe[minecraft:enchantments={"minecraft:efficiency":2}]
+1 give eff3_in minecraft:iron_pickaxe[minecraft:enchantments={"minecraft:efficiency":3}]
+1 give eff3_out minecraft:iron_pickaxe[minecraft:enchantments={"minecraft:efficiency":3}]
+1 give eff4_in minecraft:iron_pickaxe[minecraft:enchantments={"minecraft:efficiency":4}]
+1 give eff4_out minecraft:iron_pickaxe[minecraft:enchantments={"minecraft:efficiency":4}]
+1 give eff5_in minecraft:iron_pickaxe[minecraft:enchantments={"minecraft:efficiency":5}]
+1 give eff5dirt_in minecraft:iron_pickaxe[minecraft:enchantments={"minecraft:efficiency":5}]
+1 give eff5dirt_out minecraft:iron_pickaxe[minecraft:enchantments={"minecraft:efficiency":5}]
+1 give dia5h2 minecraft:diamond_pickaxe[minecraft:enchantments={"minecraft:efficiency":5}]
+1 effect give dia5h2 minecraft:haste 30 1 true
+1 give dia5h1 minecraft:diamond_pickaxe[minecraft:enchantments={"minecraft:efficiency":5}]
+1 effect give dia5h1 minecraft:haste 30 0 true
+1 give dia5h1_stop minecraft:diamond_pickaxe[minecraft:enchantments={"minecraft:efficiency":5}]
+1 effect give dia5h1_stop minecraft:haste 30 0 true
+1 give gold5h1 minecraft:golden_pickaxe[minecraft:enchantments={"minecraft:efficiency":5}]
+1 effect give gold5h1 minecraft:haste 30 0 true
+2 player eff1_in move 3.5 1 3.5
+2 player eff1_out move 3.5 1 3.5
+2 player eff2_in move 3.5 1 3.5
+2 player eff2_out move 3.5 1 3.5
+2 player eff3_in move 3.5 1 3.5
+2 player eff3_out move 3.5 1 3.5
+2 player eff4_in move 3.5 1 3.5
+2 player eff4_out move 3.5 1 3.5
+2 player eff5_in move 3.5 1 3.5
+2 player eff5dirt_in move 3.5 1 3.5
+2 player eff5dirt_out move 3.5 1 3.5
+2 player dia5h2 move 3.5 1 3.5
+2 player dia5h1 move 3.5 1 3.5
+2 player dia5h1_stop move 3.5 1 3.5
+2 player gold5h1 move 3.5 1 3.5
+3 player eff5dirt_in mine 2 1 5 up
+4 player eff5dirt_out mine 5 1 5 up
+10 player eff1_in mine 0 1 0 up
+11 player eff1_out mine 2 1 0 up
+11 player eff2_in mine 5 1 0 up
+12 player eff2_out mine 7 1 0 up
+12 player eff3_in mine 0 1 2 up
+12 player eff4_in mine 5 1 2 up
+13 player eff1_in stopmine 0 1 0 up
+13 player eff1_out stopmine 2 1 0 up
+13 player eff2_in stopmine 5 1 0 up
+13 player eff2_out stopmine 7 1 0 up
+13 player eff3_in stopmine 0 1 2 up
+13 player eff3_out mine 2 1 2 up
+13 player eff3_out stopmine 2 1 2 up
+13 player eff4_in stopmine 5 1 2 up
+13 player eff4_out mine 7 1 2 up
+13 player eff4_out stopmine 7 1 2 up
+13 player eff5_in mine 0 1 5 up
+13 player eff5_in stopmine 0 1 5 up
+13 player eff5dirt_in stopmine 2 1 5 up
+13 player eff5dirt_out stopmine 5 1 5 up
+13 player dia5h2 mine 7 1 5 up
+13 player dia5h1 mine 0 1 7 up
+13 player dia5h1_stop mine 2 1 7 up
+13 player dia5h1_stop stopmine 2 1 7 up
+13 player gold5h1 mine 5 1 7 up
+13 assert execute if block ~0 ~1 ~0 minecraft:air
+13 assert execute unless block ~2 ~1 ~0 minecraft:air
+13 assert execute if block ~5 ~1 ~0 minecraft:air
+13 assert execute unless block ~7 ~1 ~0 minecraft:air
+13 assert execute if block ~0 ~1 ~2 minecraft:air
+13 assert execute unless block ~2 ~1 ~2 minecraft:air
+13 assert execute if block ~5 ~1 ~2 minecraft:air
+13 assert execute unless block ~7 ~1 ~2 minecraft:air
+13 assert execute if block ~0 ~1 ~5 minecraft:air
+13 assert execute if block ~2 ~1 ~5 minecraft:air
+13 assert execute unless block ~5 ~1 ~5 minecraft:air
+13 assert execute if block ~7 ~1 ~5 minecraft:air
+13 assert execute unless block ~0 ~1 ~7 minecraft:air
+13 assert execute if block ~2 ~1 ~7 minecraft:air
+13 assert execute if block ~5 ~1 ~7 minecraft:air

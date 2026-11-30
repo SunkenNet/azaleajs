@@ -1,0 +1,22 @@
+# fire_spread_radius_around_player: fire only ages and burns out when a player stands closer than the radius to the corner of its block: at the default 128 a fire 8.5 away burns out; at 4 one 3 away does and one exactly 4 away does not, until the radius is 5; at 0 not even one 1 away does; at -1 fires burn out with no player at all.
+size 8
+ticks 206
+dump-every 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 1 1 1
+0 setblock ~7 ~1 ~7 minecraft:fire[age=4]
+41 assert execute if block ~7 ~1 ~7 minecraft:air
+41 gamerule fire_spread_radius_around_player 4
+41 setblock ~4 ~1 ~1 minecraft:fire[age=4]
+41 setblock ~5 ~1 ~1 minecraft:fire[age=4]
+82 assert execute if block ~4 ~1 ~1 minecraft:air
+82 assert execute if block ~5 ~1 ~1 minecraft:fire
+82 gamerule fire_spread_radius_around_player 5
+123 assert execute if block ~5 ~1 ~1 minecraft:air
+123 gamerule fire_spread_radius_around_player 0
+123 setblock ~2 ~1 ~1 minecraft:fire[age=4]
+164 assert execute if block ~2 ~1 ~1 minecraft:fire
+164 gamerule fire_spread_radius_around_player -1
+164 player gt leave
+205 assert execute if block ~2 ~1 ~1 minecraft:air
+206 gamerule fire_spread_radius_around_player 128

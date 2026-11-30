@@ -1,0 +1,17 @@
+# Generated: dripleaf, moss_vegetation placed on moss blocks (one per 8 cell); every block they leave is compared.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 fill ~ ~1 ~ ~31 ~1 ~31 minecraft:moss_block
+0 assert place feature minecraft:dripleaf ~4 ~2 ~4
+0 assert place feature minecraft:moss_vegetation ~9 ~2 ~1
+0 place feature minecraft:moss_vegetation ~11 ~2 ~1
+0 place feature minecraft:moss_vegetation ~13 ~2 ~1
+0 place feature minecraft:moss_vegetation ~9 ~2 ~3
+0 place feature minecraft:moss_vegetation ~11 ~2 ~3
+0 place feature minecraft:moss_vegetation ~13 ~2 ~3
+0 place feature minecraft:moss_vegetation ~9 ~2 ~5
+0 place feature minecraft:moss_vegetation ~11 ~2 ~5
+0 place feature minecraft:moss_vegetation ~13 ~2 ~5
+0 setblock ~15 ~1 ~7 minecraft:stone
+0 place feature minecraft:moss_vegetation ~15 ~2 ~7

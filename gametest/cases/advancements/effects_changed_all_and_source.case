@@ -1,0 +1,57 @@
+# effects_changed checks every active effect at once: sixteen of A Furious Cocktail's seventeen are not enough and the seventeenth earns it, How Did We Get Here? then waits for its last of 34; its source is the effect's giver, so a splash potion owned by an axolotl is The Healing Power of Friendship! and one owned by a pig is not.
+size 16
+ticks 24
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 player ax join 12.5 1 12.5
+0 summon minecraft:axolotl ~10.5 ~1 ~12.5 {NoAI:1b,Tags:["adv_ax"]}
+0 summon minecraft:pig ~14.5 ~1 ~12.5 {NoAI:1b,Tags:["adv_pig"]}
+1 effect give gt minecraft:fire_resistance 60
+1 effect give gt minecraft:infested 60
+1 effect give gt minecraft:invisibility 60
+1 effect give gt minecraft:jump_boost 60
+1 effect give gt minecraft:night_vision 60
+1 effect give gt minecraft:oozing 60
+1 effect give gt minecraft:poison 60
+1 effect give gt minecraft:regeneration 60
+1 effect give gt minecraft:resistance 60
+1 effect give gt minecraft:slow_falling 60
+1 effect give gt minecraft:slowness 60
+1 effect give gt minecraft:speed 60
+1 effect give gt minecraft:strength 60
+1 effect give gt minecraft:water_breathing 60
+1 effect give gt minecraft:weakness 60
+1 effect give gt minecraft:weaving 60
+2 assert execute if entity @a[name=gt,advancements={minecraft:nether/all_potions=false}]
+2 effect give gt minecraft:wind_charged 60
+3 assert execute if entity @a[name=gt,advancements={minecraft:nether/all_potions=true,minecraft:nether/all_effects=false}]
+3 effect give gt minecraft:absorption 60
+3 effect give gt minecraft:bad_omen 60
+3 effect give gt minecraft:blindness 60
+3 effect give gt minecraft:breath_of_the_nautilus 60
+3 effect give gt minecraft:conduit_power 60
+3 effect give gt minecraft:darkness 60
+3 effect give gt minecraft:dolphins_grace 60
+3 effect give gt minecraft:glowing 60
+3 effect give gt minecraft:haste 60
+3 effect give gt minecraft:hero_of_the_village 60
+3 effect give gt minecraft:hunger 60
+3 effect give gt minecraft:levitation 60
+3 effect give gt minecraft:mining_fatigue 60
+3 effect give gt minecraft:nausea 60
+3 effect give gt minecraft:raid_omen 60
+3 effect give gt minecraft:trial_omen 60
+4 assert execute if entity @a[name=gt,advancements={minecraft:nether/all_effects=false}]
+4 effect give gt minecraft:wither 60
+5 assert execute if entity @a[name=gt,advancements={minecraft:nether/all_effects=true}]
+5 assert execute if entity @a[name=gt,level=27]
+5 effect clear gt
+6 summon minecraft:splash_potion ~12.5 ~3.5 ~12.5 {Motion:[0.0d,-0.5d,0.0d],Item:{id:"minecraft:splash_potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:swiftness"}}}}
+6 data modify entity @e[type=minecraft:splash_potion,limit=1] Owner set from entity @e[tag=adv_pig,limit=1] UUID
+12 assert execute if data entity ax active_effects[{id:"minecraft:speed"}]
+12 assert execute if entity @a[name=ax,advancements={minecraft:husbandry/kill_axolotl_target=false}]
+13 summon minecraft:splash_potion ~12.5 ~3.5 ~12.5 {Motion:[0.0d,-0.5d,0.0d],Item:{id:"minecraft:splash_potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:regeneration"}}}}
+13 data modify entity @e[type=minecraft:splash_potion,limit=1] Owner set from entity @e[tag=adv_ax,limit=1] UUID
+19 assert execute if data entity ax active_effects[{id:"minecraft:regeneration"}]
+19 assert execute if entity @a[name=ax,advancements={minecraft:husbandry/kill_axolotl_target=true}]
+19 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/kill_axolotl_target=false}]

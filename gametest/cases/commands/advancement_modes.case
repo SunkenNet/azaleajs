@@ -1,0 +1,35 @@
+# advancement grant and revoke with only, a criterion, until, from and through over a pack tree, for one player and many, and every failure message.
+size 8
+ticks 1
+0 player gt_ada join 2 1 2
+0 player gt_adb join 4 1 4
+0 assert advancement grant gt_ada only gametest:commands/adv_root a
+0 advancement grant gt_ada only gametest:commands/adv_root a
+0 advancement grant gt_ada only gametest:commands/adv_root nosuch
+0 advancement grant gt_ada only gametest:commands/adv_root
+0 advancement grant gt_ada only gametest:commands/adv_root
+0 advancement grant gt_ada until gametest:commands/adv_child
+0 advancement grant gt_ada from gametest:commands/adv_root
+0 advancement grant gt_ada through gametest:commands/adv_child
+0 execute if entity @a[advancements={gametest:commands/adv_leaf=true}]
+0 advancement revoke gt_ada only gametest:commands/adv_leaf
+0 advancement revoke gt_ada only gametest:commands/adv_leaf
+0 advancement revoke gt_ada through gametest:commands/adv_child
+0 advancement revoke gt_ada through gametest:commands/adv_child
+0 advancement grant @a only gametest:commands/adv_root
+0 advancement grant @a only gametest:commands/adv_root a
+0 advancement revoke @a only gametest:commands/adv_root b
+0 advancement revoke @a only gametest:commands/adv_root b
+0 execute if entity @a[advancements={gametest:commands/adv_root={a=true,b=false}}]
+0 advancement grant @a from gametest:commands/adv_root
+0 advancement revoke @a from gametest:commands/adv_root
+0 advancement revoke @a from gametest:commands/adv_root
+0 advancement grant gt_ada until gametest:commands/adv_leaf
+0 advancement revoke gt_ada until gametest:commands/adv_root
+0 advancement revoke gt_ada until gametest:commands/adv_leaf
+0 advancement grant @a[tag=gt_none] only gametest:commands/adv_root
+0 advancement grant @e only gametest:commands/adv_root
+0 advancement grant gt_ada only gametest:commands/no_such
+0 advancement grant gt_ada
+0 advancement revoke gt_ada only
+0 player gt_ada command advancement grant @s only gametest:commands/adv_root

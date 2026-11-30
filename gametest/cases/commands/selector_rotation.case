@@ -1,0 +1,20 @@
+# x_rotation and y_rotation: plain values, ranges, and a yaw range that wraps past 180.
+size 8
+ticks 1
+0 summon minecraft:armor_stand ~1 ~1 ~1 {NoGravity:1b,Tags:["gt_sr"],CustomName:"east",Rotation:[-90f,0f]}
+0 summon minecraft:armor_stand ~2 ~1 ~1 {NoGravity:1b,Tags:["gt_sr"],CustomName:"north",Rotation:[180f,30f]}
+0 summon minecraft:armor_stand ~3 ~1 ~1 {NoGravity:1b,Tags:["gt_sr"],CustomName:"west",Rotation:[90f,-45f]}
+0 summon minecraft:armor_stand ~4 ~1 ~1 {NoGravity:1b,Tags:["gt_sr"],CustomName:"south",Rotation:[0f,90f]}
+0 execute as @e[tag=gt_sr,y_rotation=90] run data get entity @s CustomName
+0 execute as @e[tag=gt_sr,y_rotation=-90..0] run data get entity @s CustomName
+0 execute as @e[tag=gt_sr,y_rotation=170..-170] run data get entity @s CustomName
+0 execute as @e[tag=gt_sr,y_rotation=-180] run data get entity @s CustomName
+0 execute as @e[tag=gt_sr,y_rotation=270] run data get entity @s CustomName
+0 execute as @e[tag=gt_sr,x_rotation=..0] run data get entity @s CustomName
+0 execute as @e[tag=gt_sr,x_rotation=1..] run data get entity @s CustomName
+0 execute as @e[tag=gt_sr,x_rotation=90] run data get entity @s CustomName
+0 execute as @e[tag=gt_sr,x_rotation=-45,y_rotation=90] run data get entity @s CustomName
+0 assert execute if entity @e[tag=gt_sr,y_rotation=-180..180]
+0 execute if entity @e[tag=gt_sr,x_rotation=1,x_rotation=2]
+0 execute if entity @e[tag=gt_sr,y_rotation=a]
+0 kill @e[tag=gt_sr]

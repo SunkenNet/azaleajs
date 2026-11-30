@@ -1,0 +1,26 @@
+# Dolphins in a deep pool: one fed raw cod looks for treasure and finds none, one picks up an item in the water and plays with it, one swims beside a sprinting swimmer and gives Dolphin's Grace, and they leap and come up for air.
+size 32
+ticks 1200
+dump-every 100
+0 gamerule random_tick_speed 0
+0 time set 1000
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:sand
+0 fill ~ ~1 ~ ~31 ~8 ~31 minecraft:water
+0 player gt join 16.5 4 16.5
+0 summon minecraft:dolphin ~8.5 ~4 ~8.5 {Tags:["fed"],CanPickUpLoot:1b}
+0 summon minecraft:dolphin ~20.5 ~4 ~20.5 {Tags:["swim"],CanPickUpLoot:1b}
+0 summon minecraft:dolphin ~8.5 ~4 ~24.5 {Tags:["play"],CanPickUpLoot:1b,Air:100}
+0 summon minecraft:dolphin ~24.5 ~4 ~8.5 {Tags:["air"],Air:10}
+1 gamemode survival gt
+1 effect give gt minecraft:water_breathing 1000 0 true
+1 give gt minecraft:cod 2
+5 tp gt ~8.5 ~4 ~10.5
+6 player gt move 8.5 4 10.5
+7 player gt interact @e[tag=fed,limit=1]
+8 assert execute if entity @e[tag=fed,nbt={GotFish:1b}]
+20 summon minecraft:item ~9.5 ~3 ~22.5 {Item:{id:"minecraft:kelp",count:1},PickupDelay:0s}
+30 player gt act start_sprinting
+30 player gt move 16.5 4 16.5
+31 player gt move 16.8 4 16.5
+32 player gt move 17.1 4 16.5
+200 assert execute if data entity gt active_effects[{id:"minecraft:dolphins_grace"}]

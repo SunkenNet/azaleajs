@@ -1,0 +1,19 @@
+# fillbiome works in 4 cubed cells anchored to world coordinates; this box starts 1 past a cell edge in y and z, so one block reaches a whole cell and two neighbours make two. Counts, replace by id and by tag, no change, the size limit on the quantised volume, and locate biome reading the flat generator, not the chunks.
+size 16
+ticks 1
+0 assert fillbiome ~2 ~2 ~2 ~2 ~2 ~2 minecraft:desert
+0 fillbiome ~1 ~ ~1 ~3 ~2 ~2 minecraft:desert
+0 assert fillbiome ~3 ~3 ~3 ~4 ~4 ~4 minecraft:badlands
+0 assert fillbiome ~ ~ ~ ~15 ~15 ~15 minecraft:snowy_plains replace minecraft:desert
+0 assert fillbiome ~ ~ ~ ~15 ~15 ~15 minecraft:snowy_plains replace #minecraft:is_badlands
+0 fillbiome ~ ~ ~ ~15 ~15 ~15 minecraft:snowy_plains replace minecraft:desert
+0 gamerule max_block_modifications 64
+0 assert fillbiome ~ ~ ~ ~1 ~1 ~1 minecraft:desert
+0 fillbiome ~ ~ ~ ~4 ~1 ~1 minecraft:desert
+0 gamerule max_block_modifications 32768
+0 assert fillbiome ~ ~ ~ ~15 ~15 ~15 minecraft:desert
+0 assert execute if biome ~8 ~8 ~8 minecraft:desert
+0 locate biome minecraft:desert
+0 locate biome minecraft:plains
+0 fillbiome ~ ~ ~ ~ ~ ~ minecraft:no_such_biome
+0 assert fillbiome ~ ~ ~ ~15 ~15 ~15 minecraft:plains

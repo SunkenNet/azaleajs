@@ -1,0 +1,25 @@
+# waypoint list and modify: colours by name and hex, style, reset, an entity that is not a waypoint, and the list with the locator bar off.
+size 8
+ticks 1
+0 waypoint list
+0 player gt_wpa join 2 1 2
+0 assert waypoint list
+0 waypoint modify gt_wpa color red
+0 waypoint modify gt_wpa color hex FF8000
+0 waypoint modify gt_wpa color hex 12345
+0 waypoint modify gt_wpa color hex zzzzzz
+0 waypoint modify gt_wpa color reset
+0 waypoint modify gt_wpa color nosuch
+0 waypoint modify gt_wpa style set minecraft:bowtie
+0 waypoint modify gt_wpa style reset
+0 waypoint list
+0 summon minecraft:marker ~ ~ ~ {Tags:["gt_wp"]}
+0 summon minecraft:pig ~1 ~1 ~1 {NoAI:1b,NoGravity:1b,Tags:["gt_wp","gt_wp_pig"]}
+0 waypoint modify @e[tag=gt_wp,type=marker,limit=1] color red
+0 waypoint modify @e[tag=gt_wp_pig,limit=1] color blue
+0 waypoint modify @e[tag=gt_wp] color blue
+0 gamerule locator_bar false
+0 waypoint list
+0 gamerule locator_bar true
+0 kill @e[tag=gt_wp]
+0 kill @e[type=item,distance=..20]

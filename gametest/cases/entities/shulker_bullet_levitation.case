@@ -1,0 +1,12 @@
+# A shulker opens, fires a homing bullet at a survival player, and the hit lifts them with levitation; a shulker_bullet with no target drops onto a pig and does the same.
+size 16
+ticks 200
+dump-every 20
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player gt join 12.5 1 8.5
+0 summon minecraft:shulker ~3 ~1 ~8 {PersistenceRequired:1b}
+1 gamemode survival gt
+0 summon minecraft:pig ~3.5 ~1 ~14.5 {NoAI:1b,Tags:["pig"]}
+1 summon minecraft:shulker_bullet ~3.5 ~3.5 ~14.5 {}
+40 assert execute if data entity @e[tag=pig,limit=1] active_effects[{id:"minecraft:levitation"}]
+190 assert execute if data entity gt active_effects[{id:"minecraft:levitation"}]

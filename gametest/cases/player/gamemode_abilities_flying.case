@@ -1,0 +1,30 @@
+# Game mode switches set the abilities and the flight toggle is honoured only with mayfly: spectator flies, leaving it for creative keeps flying only away from the ground, survival and adventure never fly, adventure may not build, and the previous mode is kept.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player lo join 2.5 1.25 2.5
+0 player hi join 5.5 4 5.5
+0 player cf join 2.5 1 5.5
+1 gamemode spectator lo
+1 gamemode spectator hi
+2 assert execute if data entity lo {playerGameType:3,previousPlayerGameType:1,abilities:{flying:1b,mayfly:1b,invulnerable:1b,instabuild:0b,mayBuild:0b}}
+2 assert execute as hi if predicate {type:"entity_properties",entity:"this",predicate:{flags:{is_flying:true}}}
+2 gamemode creative lo
+2 gamemode creative hi
+3 assert execute if data entity lo {playerGameType:1,previousPlayerGameType:3,abilities:{flying:0b,mayfly:1b,instabuild:1b,mayBuild:1b}}
+3 assert execute if data entity hi {playerGameType:1,abilities:{flying:1b,mayfly:1b,instabuild:1b}}
+3 gamemode creative hi
+3 gamemode adventure hi
+3 gamemode survival lo
+4 assert execute if data entity hi {playerGameType:2,previousPlayerGameType:1,abilities:{flying:0b,mayfly:0b,invulnerable:0b,instabuild:0b,mayBuild:0b}}
+4 assert execute if data entity lo {playerGameType:0,abilities:{flying:0b,mayfly:0b,invulnerable:0b,mayBuild:1b}}
+4 data get entity hi abilities
+4 player lo fly on
+4 player cf fly on
+5 assert execute if data entity lo {abilities:{flying:0b}}
+5 assert execute as cf if predicate {type:"entity_properties",entity:"this",predicate:{flags:{is_flying:true}}}
+5 player cf fly off
+6 assert execute if data entity cf {abilities:{flying:0b,mayfly:1b}}
+6 player cf fly on
+7 gamemode survival cf
+8 assert execute if data entity cf {abilities:{flying:0b,mayfly:0b}}

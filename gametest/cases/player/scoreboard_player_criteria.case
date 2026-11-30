@@ -1,0 +1,47 @@
+# Player criteria objectives: health counts absorption and rounds up, armor and level follow at the next tick, xp is total points not levels, and a death bumps deathCount and sets time_since_death back to 0.
+size 8
+ticks 40
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 gamerule natural_health_regeneration false
+0 scoreboard objectives add pcr_hp health
+0 scoreboard objectives add pcr_food food
+0 scoreboard objectives add pcr_armor armor
+0 scoreboard objectives add pcr_lvl level
+0 scoreboard objectives add pcr_xp xp
+0 scoreboard objectives add pcr_dc deathCount
+0 scoreboard objectives add pcr_deaths minecraft.custom:minecraft.deaths
+0 scoreboard objectives add pcr_tsd minecraft.custom:minecraft.time_since_death
+2 assert execute if score gt pcr_hp matches 20
+2 assert execute if score gt pcr_food matches 20
+2 assert execute if score gt pcr_armor matches 0
+2 assert execute if score gt pcr_tsd matches 2
+2 damage gt 5.5 minecraft:generic
+2 effect give gt minecraft:absorption 30 0 true
+2 item replace entity gt armor.chest with minecraft:iron_chestplate
+2 xp add gt 10 levels
+2 xp add gt 5 points
+3 assert execute if score gt pcr_hp matches 19
+3 assert execute if score gt pcr_armor matches 6
+3 assert execute if score gt pcr_lvl matches 10
+3 assert execute if score gt pcr_xp matches 5
+3 data get entity gt Health
+3 data get entity gt AbsorptionAmount
+4 kill gt
+5 assert execute if score gt pcr_dc matches 1
+5 assert execute if score gt pcr_deaths matches 1
+5 assert execute if score gt pcr_tsd matches 0
+6 player gt respawn
+16 assert execute if score gt pcr_tsd matches 10
+16 assert execute if score gt pcr_lvl matches 0
+16 assert execute if score gt pcr_armor matches 0
+16 assert execute if score gt pcr_hp matches 20
+40 scoreboard objectives remove pcr_hp
+40 scoreboard objectives remove pcr_food
+40 scoreboard objectives remove pcr_armor
+40 scoreboard objectives remove pcr_lvl
+40 scoreboard objectives remove pcr_xp
+40 scoreboard objectives remove pcr_dc
+40 scoreboard objectives remove pcr_deaths
+40 scoreboard objectives remove pcr_tsd

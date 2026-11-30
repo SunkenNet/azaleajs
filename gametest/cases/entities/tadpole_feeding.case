@@ -1,0 +1,19 @@
+# A slimeball takes a tenth off a tadpole's time to grow, and a tadpole stranded on land dries out.
+size 8
+ticks 60
+dump-every 5
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~1 ~ ~7 ~1 ~3 minecraft:water
+0 fill ~ ~1 ~4 ~7 ~1 ~4 minecraft:stone
+0 player gt join 3.5 2 4.5
+0 scoreboard objectives add tadpole_feed dummy
+0 summon minecraft:tadpole ~3.5 ~1 ~2.5 {NoAI:1b,Tags:["w"]}
+0 summon minecraft:tadpole ~1.5 ~1 ~6.5 {Air:5s,Tags:["d"]}
+1 gamemode survival gt
+1 give gt minecraft:slime_ball 2
+2 player gt interact @e[tag=w,limit=1]
+3 assert execute if items entity gt weapon.mainhand minecraft:slime_ball[count=1]
+3 execute store result score age tadpole_feed run data get entity @e[tag=w,limit=1] Age
+3 assert execute if score age tadpole_feed matches 2380..2410
+50 assert execute unless entity @e[tag=d,nbt={Health:6.0f}]
+60 scoreboard objectives remove tadpole_feed

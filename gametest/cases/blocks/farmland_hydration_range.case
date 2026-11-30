@@ -1,0 +1,39 @@
+# Farmland is wet with water up to four blocks away on its own level or one up, not five away or one down; dry bare farmland turns to dirt, a fence gate or crop keeps it, a solid block on it does not.
+size 16
+ticks 70
+dump-every 10
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~8 ~1 ~8 minecraft:water
+0 setblock ~7 ~1 ~8 minecraft:stone
+0 setblock ~9 ~1 ~8 minecraft:stone
+0 setblock ~8 ~1 ~7 minecraft:stone
+0 setblock ~8 ~1 ~9 minecraft:stone
+0 setblock ~12 ~1 ~8 minecraft:farmland[moisture=3]
+0 setblock ~12 ~2 ~8 minecraft:wheat
+0 setblock ~13 ~1 ~8 minecraft:farmland[moisture=3]
+0 setblock ~13 ~2 ~8 minecraft:wheat
+0 setblock ~12 ~1 ~12 minecraft:farmland[moisture=3]
+0 setblock ~12 ~2 ~12 minecraft:wheat
+0 setblock ~8 ~1 ~3 minecraft:farmland[moisture=3]
+0 setblock ~8 ~2 ~3 minecraft:wheat
+0 setblock ~4 ~ ~8 minecraft:farmland[moisture=3]
+0 setblock ~4 ~1 ~8 minecraft:wheat
+0 setblock ~8 ~2 ~11 minecraft:farmland[moisture=3]
+0 setblock ~8 ~3 ~11 minecraft:wheat
+0 setblock ~8 ~1 ~12 minecraft:farmland[moisture=3]
+0 setblock ~8 ~2 ~12 minecraft:wheat
+0 setblock ~2 ~1 ~2 minecraft:farmland[moisture=2]
+0 setblock ~2 ~1 ~13 minecraft:farmland[moisture=0]
+0 setblock ~2 ~2 ~13 minecraft:oak_fence_gate
+1 gamerule random_tick_speed 4096
+60 assert execute if block ~12 ~1 ~8 minecraft:farmland[moisture=7]
+60 assert execute if block ~13 ~1 ~8 minecraft:farmland[moisture=0]
+60 assert execute if block ~12 ~1 ~12 minecraft:farmland[moisture=7]
+60 assert execute if block ~8 ~1 ~3 minecraft:farmland[moisture=0]
+60 assert execute if block ~4 ~ ~8 minecraft:farmland[moisture=7]
+60 assert execute if block ~8 ~2 ~11 minecraft:farmland[moisture=0]
+60 assert execute if block ~2 ~1 ~2 minecraft:dirt
+60 assert execute if block ~2 ~1 ~13 minecraft:farmland[moisture=0]
+62 setblock ~8 ~2 ~12 minecraft:stone
+64 assert execute if block ~8 ~1 ~12 minecraft:dirt

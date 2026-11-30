@@ -1,0 +1,252 @@
+# Sweep of block items (1/12): each one given to a player and put in a barrel; the barrels show the maximum stack size (count 99, capped) and half the durability (damage 0.5), and `execute if items` which default components each has.
+size 32
+ticks 3
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 player gt_sweep join 16 1 16
+0 setblock ~1 ~1 ~1 minecraft:barrel
+0 setblock ~3 ~1 ~1 minecraft:barrel
+0 setblock ~5 ~1 ~1 minecraft:barrel
+0 setblock ~7 ~1 ~1 minecraft:barrel
+0 assert item replace block ~1 ~1 ~1 container.0 with minecraft:acacia_button
+0 assert item replace block ~1 ~1 ~1 container.1 with minecraft:acacia_door
+0 assert item replace block ~1 ~1 ~1 container.2 with minecraft:acacia_fence
+0 assert item replace block ~1 ~1 ~1 container.3 with minecraft:acacia_fence_gate
+0 assert item replace block ~1 ~1 ~1 container.4 with minecraft:acacia_hanging_sign
+0 assert item replace block ~1 ~1 ~1 container.5 with minecraft:acacia_leaves
+0 assert item replace block ~1 ~1 ~1 container.6 with minecraft:acacia_log
+0 assert item replace block ~1 ~1 ~1 container.7 with minecraft:acacia_planks
+0 assert item replace block ~1 ~1 ~1 container.8 with minecraft:acacia_pressure_plate
+0 assert item replace block ~1 ~1 ~1 container.9 with minecraft:acacia_sapling
+0 assert item replace block ~1 ~1 ~1 container.10 with minecraft:acacia_shelf
+0 assert item replace block ~1 ~1 ~1 container.11 with minecraft:acacia_sign
+0 assert item replace block ~1 ~1 ~1 container.12 with minecraft:acacia_slab
+0 assert item replace block ~1 ~1 ~1 container.13 with minecraft:acacia_stairs
+0 assert item replace block ~1 ~1 ~1 container.14 with minecraft:acacia_trapdoor
+0 assert item replace block ~1 ~1 ~1 container.15 with minecraft:acacia_wood
+0 assert item replace block ~1 ~1 ~1 container.16 with minecraft:activator_rail
+0 assert item replace block ~1 ~1 ~1 container.17 with minecraft:allium
+0 assert item replace block ~1 ~1 ~1 container.18 with minecraft:amethyst_block
+0 assert item replace block ~1 ~1 ~1 container.19 with minecraft:amethyst_cluster
+0 assert item replace block ~1 ~1 ~1 container.20 with minecraft:ancient_debris
+0 assert item replace block ~1 ~1 ~1 container.21 with minecraft:andesite
+0 assert item replace block ~1 ~1 ~1 container.22 with minecraft:andesite_slab
+0 assert item replace block ~1 ~1 ~1 container.23 with minecraft:andesite_stairs
+0 assert item replace block ~1 ~1 ~1 container.24 with minecraft:andesite_wall
+0 assert item replace block ~1 ~1 ~1 container.25 with minecraft:anvil
+0 assert item replace block ~1 ~1 ~1 container.26 with minecraft:azalea
+0 assert item replace block ~3 ~1 ~1 container.0 with minecraft:azalea_leaves
+0 assert item replace block ~3 ~1 ~1 container.1 with minecraft:azure_bluet
+0 assert item replace block ~3 ~1 ~1 container.2 with minecraft:bamboo
+0 assert item replace block ~3 ~1 ~1 container.3 with minecraft:bamboo_block
+0 assert item replace block ~3 ~1 ~1 container.4 with minecraft:bamboo_button
+0 assert item replace block ~3 ~1 ~1 container.5 with minecraft:bamboo_door
+0 assert item replace block ~3 ~1 ~1 container.6 with minecraft:bamboo_fence
+0 assert item replace block ~3 ~1 ~1 container.7 with minecraft:bamboo_fence_gate
+0 assert item replace block ~3 ~1 ~1 container.8 with minecraft:bamboo_hanging_sign
+0 assert item replace block ~3 ~1 ~1 container.9 with minecraft:bamboo_mosaic
+0 assert item replace block ~3 ~1 ~1 container.10 with minecraft:bamboo_mosaic_slab
+0 assert item replace block ~3 ~1 ~1 container.11 with minecraft:bamboo_mosaic_stairs
+0 assert item replace block ~3 ~1 ~1 container.12 with minecraft:bamboo_planks
+0 assert item replace block ~3 ~1 ~1 container.13 with minecraft:bamboo_pressure_plate
+0 assert item replace block ~3 ~1 ~1 container.14 with minecraft:bamboo_shelf
+0 assert item replace block ~3 ~1 ~1 container.15 with minecraft:bamboo_sign
+0 assert item replace block ~3 ~1 ~1 container.16 with minecraft:bamboo_slab
+0 assert item replace block ~3 ~1 ~1 container.17 with minecraft:bamboo_stairs
+0 assert item replace block ~3 ~1 ~1 container.18 with minecraft:bamboo_trapdoor
+0 assert item replace block ~3 ~1 ~1 container.19 with minecraft:barrel
+0 assert item replace block ~3 ~1 ~1 container.20 with minecraft:barrier
+0 assert item replace block ~3 ~1 ~1 container.21 with minecraft:basalt
+0 assert item replace block ~3 ~1 ~1 container.22 with minecraft:beacon
+0 assert item replace block ~3 ~1 ~1 container.23 with minecraft:bedrock
+0 assert item replace block ~3 ~1 ~1 container.24 with minecraft:bee_nest
+0 assert item replace block ~3 ~1 ~1 container.25 with minecraft:beehive
+0 assert item replace block ~3 ~1 ~1 container.26 with minecraft:bell
+0 assert item replace block ~5 ~1 ~1 container.0 with minecraft:big_dripleaf
+0 assert item replace block ~5 ~1 ~1 container.1 with minecraft:birch_button
+0 assert item replace block ~5 ~1 ~1 container.2 with minecraft:birch_door
+0 assert item replace block ~5 ~1 ~1 container.3 with minecraft:birch_fence
+0 assert item replace block ~5 ~1 ~1 container.4 with minecraft:birch_fence_gate
+0 assert item replace block ~5 ~1 ~1 container.5 with minecraft:birch_hanging_sign
+0 assert item replace block ~5 ~1 ~1 container.6 with minecraft:birch_leaves
+0 assert item replace block ~5 ~1 ~1 container.7 with minecraft:birch_log
+0 assert item replace block ~5 ~1 ~1 container.8 with minecraft:birch_planks
+0 assert item replace block ~5 ~1 ~1 container.9 with minecraft:birch_pressure_plate
+0 assert item replace block ~5 ~1 ~1 container.10 with minecraft:birch_sapling
+0 assert item replace block ~5 ~1 ~1 container.11 with minecraft:birch_shelf
+0 assert item replace block ~5 ~1 ~1 container.12 with minecraft:birch_sign
+0 assert item replace block ~5 ~1 ~1 container.13 with minecraft:birch_slab
+0 assert item replace block ~5 ~1 ~1 container.14 with minecraft:birch_stairs
+0 assert item replace block ~5 ~1 ~1 container.15 with minecraft:birch_trapdoor
+0 assert item replace block ~5 ~1 ~1 container.16 with minecraft:birch_wood
+0 assert item replace block ~5 ~1 ~1 container.17 with minecraft:black_banner
+0 assert item replace block ~5 ~1 ~1 container.18 with minecraft:black_bed
+0 assert item replace block ~5 ~1 ~1 container.19 with minecraft:black_candle
+0 assert item replace block ~5 ~1 ~1 container.20 with minecraft:black_carpet
+0 assert item replace block ~5 ~1 ~1 container.21 with minecraft:black_concrete
+0 assert item replace block ~5 ~1 ~1 container.22 with minecraft:black_concrete_powder
+0 assert item replace block ~5 ~1 ~1 container.23 with minecraft:black_concrete_slab
+0 assert item replace block ~5 ~1 ~1 container.24 with minecraft:black_concrete_stairs
+0 assert item replace block ~5 ~1 ~1 container.25 with minecraft:black_glazed_terracotta
+0 assert item replace block ~5 ~1 ~1 container.26 with minecraft:black_shulker_box
+0 assert item replace block ~7 ~1 ~1 container.0 with minecraft:black_stained_glass
+0 assert item replace block ~7 ~1 ~1 container.1 with minecraft:black_stained_glass_pane
+0 assert item replace block ~7 ~1 ~1 container.2 with minecraft:black_terracotta
+0 assert item replace block ~7 ~1 ~1 container.3 with minecraft:black_wool
+0 assert item replace block ~7 ~1 ~1 container.4 with minecraft:black_wool_slab
+0 assert item replace block ~7 ~1 ~1 container.5 with minecraft:black_wool_stairs
+0 assert item replace block ~7 ~1 ~1 container.6 with minecraft:blackstone
+0 assert item replace block ~7 ~1 ~1 container.7 with minecraft:blackstone_slab
+0 assert item replace block ~7 ~1 ~1 container.8 with minecraft:blackstone_stairs
+0 assert item replace block ~7 ~1 ~1 container.9 with minecraft:blackstone_wall
+0 assert item replace block ~7 ~1 ~1 container.10 with minecraft:blast_furnace
+0 assert item replace block ~7 ~1 ~1 container.11 with minecraft:blue_banner
+0 assert item replace block ~7 ~1 ~1 container.12 with minecraft:blue_bed
+1 give gt_sweep minecraft:acacia_button
+1 give gt_sweep minecraft:acacia_door
+1 give gt_sweep minecraft:acacia_fence
+1 give gt_sweep minecraft:acacia_fence_gate
+1 give gt_sweep minecraft:acacia_hanging_sign
+1 give gt_sweep minecraft:acacia_leaves
+1 give gt_sweep minecraft:acacia_log
+1 give gt_sweep minecraft:acacia_planks
+1 give gt_sweep minecraft:acacia_pressure_plate
+1 give gt_sweep minecraft:acacia_sapling
+1 give gt_sweep minecraft:acacia_shelf
+1 give gt_sweep minecraft:acacia_sign
+1 give gt_sweep minecraft:acacia_slab
+1 give gt_sweep minecraft:acacia_stairs
+1 give gt_sweep minecraft:acacia_trapdoor
+1 give gt_sweep minecraft:acacia_wood
+1 give gt_sweep minecraft:activator_rail
+1 give gt_sweep minecraft:allium
+1 give gt_sweep minecraft:amethyst_block
+1 give gt_sweep minecraft:amethyst_cluster
+1 give gt_sweep minecraft:ancient_debris
+1 give gt_sweep minecraft:andesite
+1 give gt_sweep minecraft:andesite_slab
+1 give gt_sweep minecraft:andesite_stairs
+1 give gt_sweep minecraft:andesite_wall
+1 give gt_sweep minecraft:anvil
+1 give gt_sweep minecraft:azalea
+1 give gt_sweep minecraft:azalea_leaves
+1 give gt_sweep minecraft:azure_bluet
+1 give gt_sweep minecraft:bamboo
+1 give gt_sweep minecraft:bamboo_block
+1 give gt_sweep minecraft:bamboo_button
+1 give gt_sweep minecraft:bamboo_door
+1 give gt_sweep minecraft:bamboo_fence
+1 give gt_sweep minecraft:bamboo_fence_gate
+1 give gt_sweep minecraft:bamboo_hanging_sign
+1 data get entity gt_sweep Inventory
+1 clear gt_sweep
+1 give gt_sweep minecraft:bamboo_mosaic
+1 give gt_sweep minecraft:bamboo_mosaic_slab
+1 give gt_sweep minecraft:bamboo_mosaic_stairs
+1 give gt_sweep minecraft:bamboo_planks
+1 give gt_sweep minecraft:bamboo_pressure_plate
+1 give gt_sweep minecraft:bamboo_shelf
+1 give gt_sweep minecraft:bamboo_sign
+1 give gt_sweep minecraft:bamboo_slab
+1 give gt_sweep minecraft:bamboo_stairs
+1 give gt_sweep minecraft:bamboo_trapdoor
+1 give gt_sweep minecraft:barrel
+1 give gt_sweep minecraft:barrier
+1 give gt_sweep minecraft:basalt
+1 give gt_sweep minecraft:beacon
+1 give gt_sweep minecraft:bedrock
+1 give gt_sweep minecraft:bee_nest
+1 give gt_sweep minecraft:beehive
+1 give gt_sweep minecraft:bell
+1 give gt_sweep minecraft:big_dripleaf
+1 give gt_sweep minecraft:birch_button
+1 give gt_sweep minecraft:birch_door
+1 give gt_sweep minecraft:birch_fence
+1 give gt_sweep minecraft:birch_fence_gate
+1 give gt_sweep minecraft:birch_hanging_sign
+1 give gt_sweep minecraft:birch_leaves
+1 give gt_sweep minecraft:birch_log
+1 give gt_sweep minecraft:birch_planks
+1 give gt_sweep minecraft:birch_pressure_plate
+1 give gt_sweep minecraft:birch_sapling
+1 give gt_sweep minecraft:birch_shelf
+1 give gt_sweep minecraft:birch_sign
+1 give gt_sweep minecraft:birch_slab
+1 give gt_sweep minecraft:birch_stairs
+1 give gt_sweep minecraft:birch_trapdoor
+1 give gt_sweep minecraft:birch_wood
+1 give gt_sweep minecraft:black_banner
+1 data get entity gt_sweep Inventory
+1 clear gt_sweep
+1 give gt_sweep minecraft:black_bed
+1 give gt_sweep minecraft:black_candle
+1 give gt_sweep minecraft:black_carpet
+1 give gt_sweep minecraft:black_concrete
+1 give gt_sweep minecraft:black_concrete_powder
+1 give gt_sweep minecraft:black_concrete_slab
+1 give gt_sweep minecraft:black_concrete_stairs
+1 give gt_sweep minecraft:black_glazed_terracotta
+1 give gt_sweep minecraft:black_shulker_box
+1 give gt_sweep minecraft:black_stained_glass
+1 give gt_sweep minecraft:black_stained_glass_pane
+1 give gt_sweep minecraft:black_terracotta
+1 give gt_sweep minecraft:black_wool
+1 give gt_sweep minecraft:black_wool_slab
+1 give gt_sweep minecraft:black_wool_stairs
+1 give gt_sweep minecraft:blackstone
+1 give gt_sweep minecraft:blackstone_slab
+1 give gt_sweep minecraft:blackstone_stairs
+1 give gt_sweep minecraft:blackstone_wall
+1 give gt_sweep minecraft:blast_furnace
+1 give gt_sweep minecraft:blue_banner
+1 give gt_sweep minecraft:blue_bed
+1 data get entity gt_sweep Inventory
+1 clear gt_sweep
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:food]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:consumable]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:tool]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:weapon]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:equippable]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:enchantable]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:repairable]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:attribute_modifiers]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:use_cooldown]
+1 execute if items block ~1 ~1 ~1 container.* *[minecraft:use_remainder]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:food]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:consumable]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:tool]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:weapon]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:equippable]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:enchantable]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:repairable]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:attribute_modifiers]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:use_cooldown]
+1 execute if items block ~3 ~1 ~1 container.* *[minecraft:use_remainder]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:food]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:consumable]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:tool]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:weapon]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:equippable]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:enchantable]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:repairable]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:attribute_modifiers]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:use_cooldown]
+1 execute if items block ~5 ~1 ~1 container.* *[minecraft:use_remainder]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:food]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:consumable]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:tool]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:weapon]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:equippable]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:enchantable]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:repairable]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:attribute_modifiers]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:use_cooldown]
+1 execute if items block ~7 ~1 ~1 container.* *[minecraft:use_remainder]
+2 item modify block ~1 ~1 ~1 container.* {type:"minecraft:set_count",count:99}
+2 item modify block ~1 ~1 ~1 container.* {type:"minecraft:set_damage",damage:0.5}
+2 item modify block ~3 ~1 ~1 container.* {type:"minecraft:set_count",count:99}
+2 item modify block ~3 ~1 ~1 container.* {type:"minecraft:set_damage",damage:0.5}
+2 item modify block ~5 ~1 ~1 container.* {type:"minecraft:set_count",count:99}
+2 item modify block ~5 ~1 ~1 container.* {type:"minecraft:set_damage",damage:0.5}
+2 item modify block ~7 ~1 ~1 container.* {type:"minecraft:set_count",count:99}
+2 item modify block ~7 ~1 ~1 container.* {type:"minecraft:set_damage",damage:0.5}
+3 dump

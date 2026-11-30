@@ -1,0 +1,46 @@
+# fire_damage: off, a survival player standing in soul fire still catches fire but loses no health and every #is_fire damage type is refused, while generic damage lands and a pig in soul fire burns; on again, the fire the player still carries hurts it.
+size 8
+ticks 62
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~ ~2 minecraft:soul_sand
+0 setblock ~2 ~1 ~2 minecraft:soul_fire
+0 setblock ~5 ~ ~5 minecraft:soul_sand
+0 setblock ~5 ~1 ~5 minecraft:soul_fire
+0 gamerule natural_health_regeneration false
+0 gamerule fire_damage false
+0 scoreboard objectives add gr_fid dummy
+0 summon minecraft:pig ~5.5 ~1 ~5.5 {NoAI:1b,Tags:["gr_fid_pig"]}
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+10 assert execute if data entity gt {Health:20.0f}
+10 execute store result score #f gr_fid run data get entity gt Fire
+10 assert execute if score #f gr_fid matches 100..
+10 assert execute if entity @e[tag=gr_fid_pig,nbt=!{Health:10.0f}]
+10 setblock ~5 ~1 ~5 minecraft:air
+11 scoreboard players set #sum gr_fid 0
+11 execute store success score #s gr_fid run damage gt 2 minecraft:in_fire
+11 scoreboard players operation #sum gr_fid += #s gr_fid
+11 execute store success score #s gr_fid run damage gt 2 minecraft:campfire
+11 scoreboard players operation #sum gr_fid += #s gr_fid
+11 execute store success score #s gr_fid run damage gt 2 minecraft:on_fire
+11 scoreboard players operation #sum gr_fid += #s gr_fid
+11 execute store success score #s gr_fid run damage gt 2 minecraft:lava
+11 scoreboard players operation #sum gr_fid += #s gr_fid
+11 execute store success score #s gr_fid run damage gt 2 minecraft:hot_floor
+11 scoreboard players operation #sum gr_fid += #s gr_fid
+11 execute store success score #s gr_fid run damage gt 2 minecraft:sulfur_cube_hot
+11 scoreboard players operation #sum gr_fid += #s gr_fid
+11 execute store success score #s gr_fid run damage gt 2 minecraft:fireball
+11 scoreboard players operation #sum gr_fid += #s gr_fid
+11 execute store success score #s gr_fid run damage gt 2 minecraft:unattributed_fireball
+11 scoreboard players operation #sum gr_fid += #s gr_fid
+11 assert execute if score #sum gr_fid matches 0
+11 assert damage gt 1 minecraft:generic
+12 assert execute if data entity gt {Health:19.0f}
+12 setblock ~2 ~1 ~2 minecraft:air
+13 gamerule fire_damage true
+60 execute store result score #h gr_fid run data get entity gt Health
+60 assert execute if score #h gr_fid matches 16..18
+60 execute store result score #f gr_fid run data get entity gt Fire
+60 assert execute if score #f gr_fid matches 1..
+62 scoreboard objectives remove gr_fid

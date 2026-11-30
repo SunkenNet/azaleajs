@@ -1,0 +1,25 @@
+# A torch goes on the clicked face if that holds it, else on the first face in look order that does: a wall torch beside a ceiling block with a wall, a floor torch from a fence's side, nothing under a bare ceiling
+size 8
+ticks 6
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~0 minecraft:stone
+0 setblock ~1 ~3 ~5 minecraft:stone
+0 setblock ~5 ~3 ~5 minecraft:stone
+0 setblock ~6 ~2 ~5 minecraft:stone
+0 setblock ~6 ~1 ~2 minecraft:oak_fence
+0 player gt join 3.5 1 3.5
+1 gamemode survival gt
+1 give gt minecraft:torch 8
+3 player gt use 0 0 0 up
+3 assert execute if block ~0 ~1 ~0 minecraft:torch
+3 player gt use 2 1 0 south
+3 assert execute if block ~2 ~1 ~1 minecraft:wall_torch[facing=south]
+3 player gt use 1 3 5 down
+3 assert execute if block ~1 ~2 ~5 minecraft:air
+3 player gt use 5 3 5 down
+3 assert execute if block ~5 ~2 ~5 minecraft:wall_torch[facing=west]
+4 player gt use 6 1 2 up
+4 assert execute if block ~6 ~2 ~2 minecraft:torch
+4 player gt use 6 1 2 west
+4 assert execute if block ~5 ~1 ~2 minecraft:torch
+4 assert execute if items entity gt weapon.mainhand minecraft:torch[count=3]

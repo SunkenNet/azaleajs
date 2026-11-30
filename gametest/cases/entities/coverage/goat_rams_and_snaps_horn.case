@@ -1,0 +1,50 @@
+# Goats ram the nearest mob 4 to 7 blocks off after a 20 tick wind-up and knock it back; when the sheep turns invulnerable mid-charge the goat runs on into the log wall behind it and snaps a horn off. Lanes make the switch at different ticks.
+size 32
+ticks 620
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 fill ~ ~1 ~3 ~31 ~3 ~3 minecraft:barrier
+0 fill ~13 ~1 ~0 ~13 ~3 ~2 minecraft:oak_log
+0 summon minecraft:goat ~6.5 ~1 ~1.5 {Tags:["g0"],IsScreamingGoat:0b}
+0 summon minecraft:sheep ~12.5 ~1 ~1.5 {NoAI:1b,Tags:["s0"],Rotation:[90f,0f]}
+0 fill ~ ~1 ~7 ~31 ~3 ~7 minecraft:barrier
+0 fill ~13 ~1 ~4 ~13 ~3 ~6 minecraft:oak_log
+0 summon minecraft:goat ~6.5 ~1 ~5.5 {Tags:["g1"],IsScreamingGoat:1b}
+0 summon minecraft:sheep ~12.5 ~1 ~5.5 {NoAI:1b,Tags:["s1"],Rotation:[90f,0f]}
+0 fill ~ ~1 ~11 ~31 ~3 ~11 minecraft:barrier
+0 fill ~13 ~1 ~8 ~13 ~3 ~10 minecraft:oak_log
+0 summon minecraft:goat ~6.5 ~1 ~9.5 {Tags:["g2"],IsScreamingGoat:0b}
+0 summon minecraft:sheep ~12.5 ~1 ~9.5 {NoAI:1b,Tags:["s2"],Rotation:[90f,0f]}
+0 fill ~ ~1 ~15 ~31 ~3 ~15 minecraft:barrier
+0 fill ~13 ~1 ~12 ~13 ~3 ~14 minecraft:oak_log
+0 summon minecraft:goat ~6.5 ~1 ~13.5 {Tags:["g3"],IsScreamingGoat:1b}
+0 summon minecraft:sheep ~12.5 ~1 ~13.5 {NoAI:1b,Tags:["s3"],Rotation:[90f,0f]}
+0 fill ~ ~1 ~19 ~31 ~3 ~19 minecraft:barrier
+0 fill ~13 ~1 ~16 ~13 ~3 ~18 minecraft:oak_log
+0 summon minecraft:goat ~6.5 ~1 ~17.5 {Tags:["g4"],IsScreamingGoat:0b}
+0 summon minecraft:sheep ~12.5 ~1 ~17.5 {NoAI:1b,Tags:["s4"],Rotation:[90f,0f]}
+0 fill ~ ~1 ~23 ~31 ~3 ~23 minecraft:barrier
+0 fill ~13 ~1 ~20 ~13 ~3 ~22 minecraft:oak_log
+0 summon minecraft:goat ~6.5 ~1 ~21.5 {Tags:["g5"],IsScreamingGoat:1b}
+0 summon minecraft:sheep ~12.5 ~1 ~21.5 {NoAI:1b,Tags:["s5"],Rotation:[90f,0f]}
+0 fill ~ ~1 ~27 ~31 ~3 ~27 minecraft:barrier
+0 fill ~13 ~1 ~24 ~13 ~3 ~26 minecraft:oak_log
+0 summon minecraft:goat ~6.5 ~1 ~25.5 {Tags:["g6"],IsScreamingGoat:0b}
+0 summon minecraft:sheep ~12.5 ~1 ~25.5 {NoAI:1b,Tags:["s6"],Rotation:[90f,0f]}
+0 fill ~ ~1 ~31 ~31 ~3 ~31 minecraft:barrier
+0 fill ~13 ~1 ~28 ~13 ~3 ~30 minecraft:oak_log
+0 summon minecraft:goat ~6.5 ~1 ~29.5 {Tags:["g7"],IsScreamingGoat:1b}
+0 summon minecraft:sheep ~12.5 ~1 ~29.5 {NoAI:1b,Tags:["s7"],Rotation:[90f,0f]}
+10 data merge entity @e[tag=s0,limit=1] {Invulnerable:1b}
+16 data merge entity @e[tag=s1,limit=1] {Invulnerable:1b}
+22 data merge entity @e[tag=s2,limit=1] {Invulnerable:1b}
+28 data merge entity @e[tag=s3,limit=1] {Invulnerable:1b}
+34 data merge entity @e[tag=s4,limit=1] {Invulnerable:1b}
+40 data merge entity @e[tag=s5,limit=1] {Invulnerable:1b}
+46 data merge entity @e[tag=s6,limit=1] {Invulnerable:1b}
+52 data merge entity @e[tag=s7,limit=1] {Invulnerable:1b}
+590 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:goat_horn"}}]
+591 gamerule mob_drops false
+591 kill @e[type=goat]
+591 kill @e[type=sheep]
+591 kill @e[type=item]

@@ -1,0 +1,10 @@
+# A frame of length zero: Varint21FrameDecoder refuses it ("Frame length cannot be zero"), a fault and a kick, even with a whole frame before it in the same write.
+size 8
+ticks 6
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player z join 1.5 1 1.5
+0 player after join 5.5 1 1.5
+2 player z rawframe 00
+2 player after rawframe 03 36 00 06 00 03 36 00 02
+3 assert execute unless entity @a[name=z]
+3 assert execute unless entity @a[name=after]

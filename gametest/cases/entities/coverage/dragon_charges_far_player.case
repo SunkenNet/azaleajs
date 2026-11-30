@@ -1,0 +1,13 @@
+# A sitting dragon that finds nobody within 20 blocks for 100 ticks charges the nearest player within 150; it is sent below the world before it flies off.
+size 32
+ticks 200
+dump-every 10
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:end_stone
+0 player gt join 28.5 1 28.5
+0 summon minecraft:ender_dragon ~4.5 ~1 ~4.5 {DragonPhase:6,Tags:["d"]}
+1 gamemode survival gt
+1 effect give gt minecraft:resistance 1000 4 true
+110 assert execute if entity @e[tag=d,nbt={DragonPhase:8}]
+150 gamerule mob_drops false
+150 kill @e[tag=d]

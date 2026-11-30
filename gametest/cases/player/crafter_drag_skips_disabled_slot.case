@@ -1,0 +1,40 @@
+# Crafter: a slot switched off from the menu refuses clicks and drags, the result slot cannot be taken, and a redstone pulse crafts a chest around the disabled middle slot, which stays disabled.
+size 8
+ticks 16
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:crafter[orientation=north_up]
+0 player gt join 1.5 1 3.5
+1 gamemode survival gt
+1 give gt minecraft:oak_planks 8
+1 give gt minecraft:stone 1
+2 player gt use 3 1 3 up
+3 player gt slotstate 4 off
+4 assert execute if data block ~3 ~1 ~3 {disabled_slots:[I;4]}
+# Crafter slots 0..8, player main 9..35, hotbar 36..44, result 45.
+4 player gt click 37 0 pickup
+4 player gt click 4 0 pickup
+4 player gt click 37 0 pickup
+4 player gt click 36 0 pickup
+4 player gt click -999 0 quick_craft
+4 player gt click 0 1 quick_craft
+4 player gt click 1 1 quick_craft
+4 player gt click 2 1 quick_craft
+4 player gt click 3 1 quick_craft
+4 player gt click 4 1 quick_craft
+4 player gt click 5 1 quick_craft
+4 player gt click 6 1 quick_craft
+4 player gt click 7 1 quick_craft
+4 player gt click 8 1 quick_craft
+4 player gt click -999 2 quick_craft
+5 data get block ~3 ~1 ~3
+5 assert execute if data block ~3 ~1 ~3 Items[{Slot:0b,id:"minecraft:oak_planks",count:1}]
+5 assert execute if data block ~3 ~1 ~3 Items[{Slot:8b,id:"minecraft:oak_planks",count:1}]
+5 assert execute unless data block ~3 ~1 ~3 Items[{Slot:4b}]
+5 player gt click 45 0 pickup
+5 player gt close
+6 assert execute unless data entity gt Inventory[{Slot:0b}]
+6 assert execute if data entity gt Inventory[{Slot:1b,id:"minecraft:stone"}]
+6 setblock ~4 ~1 ~3 minecraft:redstone_block
+14 assert execute if entity @e[type=minecraft:item,distance=..16,nbt={Item:{id:"minecraft:chest",count:1}}]
+14 assert execute unless data block ~3 ~1 ~3 Items[0]
+14 assert execute if data block ~3 ~1 ~3 {disabled_slots:[I;4]}

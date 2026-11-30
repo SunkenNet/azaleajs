@@ -1,0 +1,58 @@
+# execute store into every target: score, bossbar value and max, block, entity and storage with each type and scale, result against success.
+size 8
+ticks 1
+0 scoreboard objectives add gt_est dummy
+0 scoreboard players set gt_src gt_est 300
+0 setblock ~1 ~1 ~1 minecraft:chest
+0 summon minecraft:armor_stand ~3 ~1 ~3 {NoGravity:1b,Tags:["gt_est"]}
+0 bossbar add gametest:gt_est "Store"
+0 assert execute store result score gt_dst gt_est run scoreboard players get gt_src gt_est
+0 execute store success score gt_ok gt_est run scoreboard players get gt_src gt_est
+0 execute store success score gt_ok2 gt_est run scoreboard players get gt_missing gt_est
+0 execute store result score gt_res2 gt_est run scoreboard players get gt_missing gt_est
+0 execute store result score gt_both gt_est store success score gt_both2 gt_est run scoreboard players get gt_src gt_est
+0 execute store result score gt_cond gt_est if entity @e[tag=gt_est]
+0 execute store result score gt_cond2 gt_est unless entity @e[tag=gt_est]
+0 scoreboard players get gt_dst gt_est
+0 scoreboard players get gt_ok gt_est
+0 scoreboard players get gt_ok2 gt_est
+0 scoreboard players get gt_res2 gt_est
+0 scoreboard players get gt_both gt_est
+0 scoreboard players get gt_both2 gt_est
+0 scoreboard players get gt_cond gt_est
+0 scoreboard players get gt_cond2 gt_est
+0 execute store result bossbar gametest:gt_est max run scoreboard players get gt_src gt_est
+0 execute store result bossbar gametest:gt_est value run scoreboard players add gt_src gt_est 1
+0 bossbar get gametest:gt_est value
+0 bossbar get gametest:gt_est max
+0 execute store success bossbar gametest:gt_est value run kill @e[tag=gt_nobody]
+0 bossbar get gametest:gt_est value
+0 execute store result bossbar gametest:gt_none value run seed
+0 scoreboard players set gt_src gt_est 300
+0 execute store result storage gametest:gt_est t.i int 1 run scoreboard players get gt_src gt_est
+0 execute store result storage gametest:gt_est t.f float 0.5 run scoreboard players get gt_src gt_est
+0 execute store result storage gametest:gt_est t.s short 200 run scoreboard players get gt_src gt_est
+0 execute store result storage gametest:gt_est t.l long 10000000 run scoreboard players get gt_src gt_est
+0 execute store result storage gametest:gt_est t.d double -0.25 run scoreboard players get gt_src gt_est
+0 execute store result storage gametest:gt_est t.b byte 1 run scoreboard players get gt_src gt_est
+0 execute store result storage gametest:gt_est t.i2 int 0.999 run scoreboard players get gt_src gt_est
+0 execute store result storage gametest:gt_est t.neg int -0.5 run scoreboard players get gt_src gt_est
+0 execute store result storage gametest:gt_est t.deep.er.path int 1 run scoreboard players get gt_src gt_est
+0 execute store result storage gametest:gt_est t.list[0] int 1 run scoreboard players get gt_src gt_est
+0 execute store success storage gametest:gt_est t.ok byte 1 run scoreboard players get gt_missing gt_est
+0 execute store result storage gametest:gt_est t.i int 2 run scoreboard players get gt_src gt_est
+0 data get storage gametest:gt_est t
+0 execute store result block ~1 ~1 ~1 Items[0].count byte 1 run scoreboard players get gt_src gt_est
+0 data modify block ~1 ~1 ~1 Items append value {Slot:0b,id:"minecraft:stone",count:1}
+0 execute store result block ~1 ~1 ~1 Items[0].count byte 0.1 run scoreboard players get gt_src gt_est
+0 data get block ~1 ~1 ~1 Items
+0 execute store result block ~2 ~1 ~1 Items[0].count byte 1 run seed
+0 execute store result entity @e[tag=gt_est,limit=1] Rotation[0] float 0.1 run scoreboard players get gt_src gt_est
+0 execute store success entity @e[tag=gt_est,limit=1] Invisible byte 1 run scoreboard players get gt_src gt_est
+0 data get entity @e[tag=gt_est,limit=1] Rotation
+0 data get entity @e[tag=gt_est,limit=1] Invisible
+0 execute store result entity @e[tag=gt_est] Invisible byte 1 run seed
+0 bossbar remove gametest:gt_est
+0 kill @e[tag=gt_est]
+1 scoreboard objectives remove gt_est
+1 data remove storage gametest:gt_est t

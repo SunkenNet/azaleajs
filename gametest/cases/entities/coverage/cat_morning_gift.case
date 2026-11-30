@@ -1,0 +1,17 @@
+# A tamed cat whose owner goes to bed at night climbs onto the bed and lies with them; when everyone sleeping skips the night and the owner wakes, the cat may leave a morning gift beside the bed.
+size 16
+ticks 400
+dump-every 20
+0 gamerule random_tick_speed 0
+0 time set 14000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~8 ~1 ~8 minecraft:red_bed[part=foot,facing=south]
+0 setblock ~8 ~1 ~9 minecraft:red_bed[part=head,facing=south]
+0 player gt join 7.5 1 7.5
+0 summon minecraft:cat ~5.5 ~1 ~5.5 {Tags:["c"]}
+0 summon minecraft:cat ~10.5 ~1 ~5.5 {Tags:["c"]}
+1 gamemode survival gt
+1 execute as @e[tag=c] run data modify entity @s Owner set from entity gt UUID
+5 player gt use 8 1 9 up
+6 assert execute if data entity gt sleeping_pos
+300 assert execute unless data entity gt sleeping_pos

@@ -1,0 +1,21 @@
+# Power runs along a line of powered rails up to 8 rails past the one beside the source, so the 10th rail stays off; removing the source switches the whole line off at once.
+size 16
+ticks 10
+0 fill ~ ~ ~ ~15 ~ ~4 minecraft:stone
+0 fill ~1 ~1 ~2 ~12 ~1 ~2 minecraft:powered_rail[shape=east_west]
+2 setblock ~1 ~1 ~1 minecraft:redstone_block
+3 assert execute if block ~1 ~1 ~2 minecraft:powered_rail[powered=true]
+3 assert execute if block ~2 ~1 ~2 minecraft:powered_rail[powered=true]
+3 assert execute if block ~3 ~1 ~2 minecraft:powered_rail[powered=true]
+3 assert execute if block ~4 ~1 ~2 minecraft:powered_rail[powered=true]
+3 assert execute if block ~5 ~1 ~2 minecraft:powered_rail[powered=true]
+3 assert execute if block ~6 ~1 ~2 minecraft:powered_rail[powered=true]
+3 assert execute if block ~7 ~1 ~2 minecraft:powered_rail[powered=true]
+3 assert execute if block ~8 ~1 ~2 minecraft:powered_rail[powered=true]
+3 assert execute if block ~9 ~1 ~2 minecraft:powered_rail[powered=true]
+3 assert execute if block ~10 ~1 ~2 minecraft:powered_rail[powered=false]
+3 dump
+5 setblock ~1 ~1 ~1 minecraft:air
+6 assert execute if block ~1 ~1 ~2 minecraft:powered_rail[powered=false]
+6 assert execute if block ~5 ~1 ~2 minecraft:powered_rail[powered=false]
+6 assert execute if block ~9 ~1 ~2 minecraft:powered_rail[powered=false]

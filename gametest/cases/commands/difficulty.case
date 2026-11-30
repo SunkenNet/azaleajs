@@ -1,0 +1,20 @@
+# difficulty: the query and its result, each level, the unchanged error, and peaceful refusing a hostile summon.
+size 8
+ticks 1
+0 assert difficulty
+0 difficulty normal
+0 difficulty easy
+0 difficulty
+0 difficulty hard
+0 difficulty
+0 difficulty peaceful
+0 difficulty
+0 summon minecraft:zombie ~1 ~1 ~1 {NoAI:1b}
+0 summon minecraft:pig ~1 ~1 ~1 {NoAI:1b,NoGravity:1b,Tags:["gt_diff"]}
+0 execute summon minecraft:creeper run say never
+0 difficulty normal
+0 kill @e[tag=gt_diff]
+0 kill @e[type=item,distance=..20]
+0 player gt_dfa join 2 1 2
+0 player gt_dfa command difficulty
+0 player gt_dfa command difficulty hard

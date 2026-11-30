@@ -1,0 +1,19 @@
+# Generated: fortress at x 0, z -2048, away from every slot: its bridges and castle on a stone floor at y 40, which the pillars under them stop at. Two 32 cube windows of it are cloned into the box and dumped, then the area is put back.
+size 32
+ticks 61
+0 tick rate 20
+0 gamerule random_tick_speed 0
+0 gamerule max_block_modifications 2000000
+0 gamerule entity_drops false
+0 gamerule mob_drops false
+0 execute in minecraft:overworld run forceload add -16 -2144 127 -1985
+60 execute in minecraft:overworld run fill -16 40 -2144 127 40 -1985 minecraft:stone strict
+60 assert execute in minecraft:overworld run place structure minecraft:fortress 0 64 -2048
+60 execute in minecraft:overworld run kill @e[type=!player,x=-16,y=33,z=-2144,dx=144,dy=65,dz=160]
+60 clone 89 42 -2063 120 73 -2032 ~ ~ ~ strict
+60 dump
+60 fill ~ ~ ~ ~31 ~31 ~31 minecraft:air strict
+60 clone 64 44 -2032 95 75 -2001 ~ ~ ~ strict
+60 execute in minecraft:overworld run fill -16 41 -2144 127 90 -1985 minecraft:air strict
+60 execute in minecraft:overworld run fill -16 40 -2144 127 40 -1985 minecraft:air strict
+60 execute in minecraft:overworld run forceload remove -16 -2144 127 -1985

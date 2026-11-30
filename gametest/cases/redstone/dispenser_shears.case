@@ -1,0 +1,28 @@
+# Shears in a dispenser shear a sheep and a full beehive, taking 1 durability each; a sheared sheep and a part-full hive are left alone and cost nothing.
+size 8
+ticks 22
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment").
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:shears",count:1}]}
+0 summon minecraft:sheep ~2.5 ~1 ~1.5 {NoAI:1b,Color:0b}
+0 setblock ~1 ~1 ~4 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:shears",count:1}]}
+0 setblock ~2 ~1 ~4 minecraft:beehive[facing=north,honey_level=5]
+0 setblock ~1 ~1 ~6 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:shears",count:1}]}
+0 setblock ~2 ~1 ~6 minecraft:beehive[facing=north,honey_level=4]
+2 setblock ~1 ~2 ~1 minecraft:redstone_block
+2 setblock ~1 ~2 ~4 minecraft:redstone_block
+2 setblock ~1 ~2 ~6 minecraft:redstone_block
+6 assert execute if entity @e[type=minecraft:sheep,nbt={Sheared:1b}]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:white_wool"}}]
+6 assert execute if data block ~1 ~1 ~1 Items[{components:{"minecraft:damage":1}}]
+6 assert execute if block ~2 ~1 ~4 minecraft:beehive[honey_level=0]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:honeycomb"}}]
+6 assert execute if data block ~1 ~1 ~4 Items[{components:{"minecraft:damage":1}}]
+6 assert execute if block ~2 ~1 ~6 minecraft:beehive[honey_level=4]
+6 assert execute unless data block ~1 ~1 ~6 Items[{components:{"minecraft:damage":1}}]
+8 setblock ~1 ~2 ~1 minecraft:air
+10 setblock ~1 ~2 ~1 minecraft:redstone_block
+14 assert execute if data block ~1 ~1 ~1 Items[{components:{"minecraft:damage":1}}]
+14 dump

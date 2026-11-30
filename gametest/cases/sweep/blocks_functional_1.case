@@ -1,0 +1,1250 @@
+# Sweep of containers, workstations and other block-entity and technical blocks (1/1): every default state placed on its support and every property value read back, the drops for an empty hand and the right tools, what pops off (or, for the blocks vanilla keeps, what stays) when the support goes, and what breaking each one drops.
+size 32
+ticks 20
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment").
+0 gamerule random_tick_speed 0
+0 setblock ~1 ~ ~1 minecraft:barrel
+0 setblock ~1 ~1 ~1 minecraft:stone
+0 setblock ~1 ~2 ~1 minecraft:acacia_shelf
+0 setblock ~1 ~8 ~1 minecraft:acacia_shelf[facing=south]
+0 execute if block ~1 ~8 ~1 minecraft:acacia_shelf[facing=south]
+0 setblock ~1 ~8 ~1 minecraft:acacia_shelf[facing=west]
+0 execute if block ~1 ~8 ~1 minecraft:acacia_shelf[facing=west]
+0 setblock ~1 ~8 ~1 minecraft:acacia_shelf[facing=east]
+0 execute if block ~1 ~8 ~1 minecraft:acacia_shelf[facing=east]
+0 setblock ~1 ~8 ~1 minecraft:acacia_shelf[powered=true]
+0 execute if block ~1 ~8 ~1 minecraft:acacia_shelf[powered=true]
+0 setblock ~1 ~8 ~1 minecraft:acacia_shelf[side_chain=right]
+0 execute if block ~1 ~8 ~1 minecraft:acacia_shelf[side_chain=right]
+0 setblock ~1 ~8 ~1 minecraft:acacia_shelf[side_chain=center]
+0 execute if block ~1 ~8 ~1 minecraft:acacia_shelf[side_chain=center]
+0 setblock ~1 ~8 ~1 minecraft:acacia_shelf[side_chain=left]
+0 execute if block ~1 ~8 ~1 minecraft:acacia_shelf[side_chain=left]
+0 setblock ~1 ~8 ~1 minecraft:acacia_shelf[waterlogged=true]
+0 execute if block ~1 ~8 ~1 minecraft:acacia_shelf[waterlogged=true]
+0 setblock ~1 ~8 ~1 minecraft:air
+0 setblock ~4 ~ ~1 minecraft:barrel
+0 setblock ~4 ~1 ~1 minecraft:stone
+0 setblock ~4 ~2 ~1 minecraft:bamboo_shelf
+0 setblock ~4 ~8 ~1 minecraft:bamboo_shelf[facing=south]
+0 execute if block ~4 ~8 ~1 minecraft:bamboo_shelf[facing=south]
+0 setblock ~4 ~8 ~1 minecraft:bamboo_shelf[facing=west]
+0 execute if block ~4 ~8 ~1 minecraft:bamboo_shelf[facing=west]
+0 setblock ~4 ~8 ~1 minecraft:bamboo_shelf[facing=east]
+0 execute if block ~4 ~8 ~1 minecraft:bamboo_shelf[facing=east]
+0 setblock ~4 ~8 ~1 minecraft:bamboo_shelf[powered=true]
+0 execute if block ~4 ~8 ~1 minecraft:bamboo_shelf[powered=true]
+0 setblock ~4 ~8 ~1 minecraft:bamboo_shelf[side_chain=right]
+0 execute if block ~4 ~8 ~1 minecraft:bamboo_shelf[side_chain=right]
+0 setblock ~4 ~8 ~1 minecraft:bamboo_shelf[side_chain=center]
+0 execute if block ~4 ~8 ~1 minecraft:bamboo_shelf[side_chain=center]
+0 setblock ~4 ~8 ~1 minecraft:bamboo_shelf[side_chain=left]
+0 execute if block ~4 ~8 ~1 minecraft:bamboo_shelf[side_chain=left]
+0 setblock ~4 ~8 ~1 minecraft:bamboo_shelf[waterlogged=true]
+0 execute if block ~4 ~8 ~1 minecraft:bamboo_shelf[waterlogged=true]
+0 setblock ~4 ~8 ~1 minecraft:air
+0 setblock ~7 ~ ~1 minecraft:barrel
+0 setblock ~7 ~1 ~1 minecraft:stone
+0 setblock ~7 ~2 ~1 minecraft:barrel
+0 setblock ~7 ~8 ~1 minecraft:barrel[facing=east]
+0 execute if block ~7 ~8 ~1 minecraft:barrel[facing=east]
+0 setblock ~7 ~8 ~1 minecraft:barrel[facing=south]
+0 execute if block ~7 ~8 ~1 minecraft:barrel[facing=south]
+0 setblock ~7 ~8 ~1 minecraft:barrel[facing=west]
+0 execute if block ~7 ~8 ~1 minecraft:barrel[facing=west]
+0 setblock ~7 ~8 ~1 minecraft:barrel[facing=up]
+0 execute if block ~7 ~8 ~1 minecraft:barrel[facing=up]
+0 setblock ~7 ~8 ~1 minecraft:barrel[facing=down]
+0 execute if block ~7 ~8 ~1 minecraft:barrel[facing=down]
+0 setblock ~7 ~8 ~1 minecraft:barrel[open=true]
+0 execute if block ~7 ~8 ~1 minecraft:barrel[open=true]
+0 setblock ~7 ~8 ~1 minecraft:air
+0 setblock ~10 ~1 ~1 minecraft:stone
+0 setblock ~10 ~2 ~1 minecraft:barrier
+0 setblock ~10 ~8 ~1 minecraft:barrier[waterlogged=true]
+0 execute if block ~10 ~8 ~1 minecraft:barrier[waterlogged=true]
+0 setblock ~10 ~8 ~1 minecraft:air
+0 setblock ~13 ~ ~1 minecraft:barrel
+0 setblock ~13 ~1 ~1 minecraft:stone
+0 setblock ~13 ~2 ~1 minecraft:beacon
+0 setblock ~16 ~1 ~1 minecraft:stone
+0 setblock ~16 ~2 ~1 minecraft:bedrock
+0 setblock ~19 ~ ~1 minecraft:barrel
+0 setblock ~19 ~1 ~1 minecraft:stone
+0 setblock ~19 ~2 ~1 minecraft:bee_nest
+0 setblock ~19 ~8 ~1 minecraft:bee_nest[facing=south]
+0 execute if block ~19 ~8 ~1 minecraft:bee_nest[facing=south]
+0 setblock ~19 ~8 ~1 minecraft:bee_nest[facing=west]
+0 execute if block ~19 ~8 ~1 minecraft:bee_nest[facing=west]
+0 setblock ~19 ~8 ~1 minecraft:bee_nest[facing=east]
+0 execute if block ~19 ~8 ~1 minecraft:bee_nest[facing=east]
+0 setblock ~19 ~8 ~1 minecraft:bee_nest[honey_level=1]
+0 execute if block ~19 ~8 ~1 minecraft:bee_nest[honey_level=1]
+0 setblock ~19 ~8 ~1 minecraft:bee_nest[honey_level=2]
+0 execute if block ~19 ~8 ~1 minecraft:bee_nest[honey_level=2]
+0 setblock ~19 ~8 ~1 minecraft:bee_nest[honey_level=3]
+0 execute if block ~19 ~8 ~1 minecraft:bee_nest[honey_level=3]
+0 setblock ~19 ~8 ~1 minecraft:bee_nest[honey_level=4]
+0 execute if block ~19 ~8 ~1 minecraft:bee_nest[honey_level=4]
+0 setblock ~19 ~8 ~1 minecraft:bee_nest[honey_level=5]
+0 execute if block ~19 ~8 ~1 minecraft:bee_nest[honey_level=5]
+0 setblock ~19 ~8 ~1 minecraft:air
+0 setblock ~22 ~ ~1 minecraft:barrel
+0 setblock ~22 ~1 ~1 minecraft:stone
+0 setblock ~22 ~2 ~1 minecraft:beehive
+0 setblock ~22 ~8 ~1 minecraft:beehive[facing=south]
+0 execute if block ~22 ~8 ~1 minecraft:beehive[facing=south]
+0 setblock ~22 ~8 ~1 minecraft:beehive[facing=west]
+0 execute if block ~22 ~8 ~1 minecraft:beehive[facing=west]
+0 setblock ~22 ~8 ~1 minecraft:beehive[facing=east]
+0 execute if block ~22 ~8 ~1 minecraft:beehive[facing=east]
+0 setblock ~22 ~8 ~1 minecraft:beehive[honey_level=1]
+0 execute if block ~22 ~8 ~1 minecraft:beehive[honey_level=1]
+0 setblock ~22 ~8 ~1 minecraft:beehive[honey_level=2]
+0 execute if block ~22 ~8 ~1 minecraft:beehive[honey_level=2]
+0 setblock ~22 ~8 ~1 minecraft:beehive[honey_level=3]
+0 execute if block ~22 ~8 ~1 minecraft:beehive[honey_level=3]
+0 setblock ~22 ~8 ~1 minecraft:beehive[honey_level=4]
+0 execute if block ~22 ~8 ~1 minecraft:beehive[honey_level=4]
+0 setblock ~22 ~8 ~1 minecraft:beehive[honey_level=5]
+0 execute if block ~22 ~8 ~1 minecraft:beehive[honey_level=5]
+0 setblock ~22 ~8 ~1 minecraft:air
+0 setblock ~25 ~ ~1 minecraft:barrel
+0 setblock ~25 ~1 ~1 minecraft:stone
+0 setblock ~25 ~2 ~1 minecraft:birch_shelf
+0 setblock ~25 ~8 ~1 minecraft:birch_shelf[facing=south]
+0 execute if block ~25 ~8 ~1 minecraft:birch_shelf[facing=south]
+0 setblock ~25 ~8 ~1 minecraft:birch_shelf[facing=west]
+0 execute if block ~25 ~8 ~1 minecraft:birch_shelf[facing=west]
+0 setblock ~25 ~8 ~1 minecraft:birch_shelf[facing=east]
+0 execute if block ~25 ~8 ~1 minecraft:birch_shelf[facing=east]
+0 setblock ~25 ~8 ~1 minecraft:birch_shelf[powered=true]
+0 execute if block ~25 ~8 ~1 minecraft:birch_shelf[powered=true]
+0 setblock ~25 ~8 ~1 minecraft:birch_shelf[side_chain=right]
+0 execute if block ~25 ~8 ~1 minecraft:birch_shelf[side_chain=right]
+0 setblock ~25 ~8 ~1 minecraft:birch_shelf[side_chain=center]
+0 execute if block ~25 ~8 ~1 minecraft:birch_shelf[side_chain=center]
+0 setblock ~25 ~8 ~1 minecraft:birch_shelf[side_chain=left]
+0 execute if block ~25 ~8 ~1 minecraft:birch_shelf[side_chain=left]
+0 setblock ~25 ~8 ~1 minecraft:birch_shelf[waterlogged=true]
+0 execute if block ~25 ~8 ~1 minecraft:birch_shelf[waterlogged=true]
+0 setblock ~25 ~8 ~1 minecraft:air
+0 setblock ~28 ~ ~1 minecraft:barrel
+0 setblock ~28 ~1 ~1 minecraft:stone
+0 setblock ~28 ~2 ~1 minecraft:blast_furnace
+0 setblock ~28 ~8 ~1 minecraft:blast_furnace[facing=south]
+0 execute if block ~28 ~8 ~1 minecraft:blast_furnace[facing=south]
+0 setblock ~28 ~8 ~1 minecraft:blast_furnace[facing=west]
+0 execute if block ~28 ~8 ~1 minecraft:blast_furnace[facing=west]
+0 setblock ~28 ~8 ~1 minecraft:blast_furnace[facing=east]
+0 execute if block ~28 ~8 ~1 minecraft:blast_furnace[facing=east]
+0 setblock ~28 ~8 ~1 minecraft:blast_furnace[lit=true]
+0 execute if block ~28 ~8 ~1 minecraft:blast_furnace[lit=true]
+0 setblock ~28 ~8 ~1 minecraft:air
+0 setblock ~1 ~ ~4 minecraft:barrel
+0 setblock ~1 ~1 ~4 minecraft:stone
+0 setblock ~1 ~2 ~4 minecraft:bookshelf
+0 setblock ~4 ~ ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:stone
+0 setblock ~4 ~2 ~4 minecraft:brewing_stand
+0 setblock ~4 ~8 ~4 minecraft:brewing_stand[has_bottle_0=true]
+0 execute if block ~4 ~8 ~4 minecraft:brewing_stand[has_bottle_0=true]
+0 setblock ~4 ~8 ~4 minecraft:brewing_stand[has_bottle_1=true]
+0 execute if block ~4 ~8 ~4 minecraft:brewing_stand[has_bottle_1=true]
+0 setblock ~4 ~8 ~4 minecraft:brewing_stand[has_bottle_2=true]
+0 execute if block ~4 ~8 ~4 minecraft:brewing_stand[has_bottle_2=true]
+0 setblock ~4 ~8 ~4 minecraft:air
+0 setblock ~7 ~ ~4 minecraft:barrel
+0 setblock ~7 ~1 ~4 minecraft:stone
+0 setblock ~7 ~2 ~4 minecraft:budding_amethyst
+0 setblock ~10 ~ ~4 minecraft:barrel
+0 setblock ~10 ~1 ~4 minecraft:stone
+0 setblock ~10 ~2 ~4 minecraft:cake
+0 setblock ~10 ~8 ~4 minecraft:cake[bites=1]
+0 execute if block ~10 ~8 ~4 minecraft:cake[bites=1]
+0 setblock ~10 ~8 ~4 minecraft:cake[bites=2]
+0 execute if block ~10 ~8 ~4 minecraft:cake[bites=2]
+0 setblock ~10 ~8 ~4 minecraft:cake[bites=3]
+0 execute if block ~10 ~8 ~4 minecraft:cake[bites=3]
+0 setblock ~10 ~8 ~4 minecraft:cake[bites=4]
+0 execute if block ~10 ~8 ~4 minecraft:cake[bites=4]
+0 setblock ~10 ~8 ~4 minecraft:cake[bites=5]
+0 execute if block ~10 ~8 ~4 minecraft:cake[bites=5]
+0 setblock ~10 ~8 ~4 minecraft:cake[bites=6]
+0 execute if block ~10 ~8 ~4 minecraft:cake[bites=6]
+0 setblock ~10 ~8 ~4 minecraft:air
+0 setblock ~13 ~ ~4 minecraft:barrel
+0 setblock ~13 ~1 ~4 minecraft:stone
+0 setblock ~13 ~2 ~4 minecraft:cartography_table
+0 setblock ~16 ~ ~4 minecraft:barrel
+0 setblock ~16 ~1 ~4 minecraft:stone
+0 setblock ~16 ~2 ~4 minecraft:carved_pumpkin
+0 setblock ~16 ~8 ~4 minecraft:carved_pumpkin[facing=south]
+0 execute if block ~16 ~8 ~4 minecraft:carved_pumpkin[facing=south]
+0 setblock ~16 ~8 ~4 minecraft:carved_pumpkin[facing=west]
+0 execute if block ~16 ~8 ~4 minecraft:carved_pumpkin[facing=west]
+0 setblock ~16 ~8 ~4 minecraft:carved_pumpkin[facing=east]
+0 execute if block ~16 ~8 ~4 minecraft:carved_pumpkin[facing=east]
+0 setblock ~16 ~8 ~4 minecraft:air
+0 setblock ~19 ~ ~4 minecraft:barrel
+0 setblock ~19 ~1 ~4 minecraft:stone
+0 setblock ~19 ~2 ~4 minecraft:cauldron
+0 setblock ~22 ~1 ~4 minecraft:stone
+0 setblock ~22 ~2 ~4 minecraft:chain_command_block
+0 setblock ~22 ~8 ~4 minecraft:chain_command_block[conditional=true]
+0 execute if block ~22 ~8 ~4 minecraft:chain_command_block[conditional=true]
+0 setblock ~22 ~8 ~4 minecraft:chain_command_block[facing=east]
+0 execute if block ~22 ~8 ~4 minecraft:chain_command_block[facing=east]
+0 setblock ~22 ~8 ~4 minecraft:chain_command_block[facing=south]
+0 execute if block ~22 ~8 ~4 minecraft:chain_command_block[facing=south]
+0 setblock ~22 ~8 ~4 minecraft:chain_command_block[facing=west]
+0 execute if block ~22 ~8 ~4 minecraft:chain_command_block[facing=west]
+0 setblock ~22 ~8 ~4 minecraft:chain_command_block[facing=up]
+0 execute if block ~22 ~8 ~4 minecraft:chain_command_block[facing=up]
+0 setblock ~22 ~8 ~4 minecraft:chain_command_block[facing=down]
+0 execute if block ~22 ~8 ~4 minecraft:chain_command_block[facing=down]
+0 setblock ~22 ~8 ~4 minecraft:air
+0 setblock ~25 ~ ~4 minecraft:barrel
+0 setblock ~25 ~1 ~4 minecraft:stone
+0 setblock ~25 ~2 ~4 minecraft:cherry_shelf
+0 setblock ~25 ~8 ~4 minecraft:cherry_shelf[facing=south]
+0 execute if block ~25 ~8 ~4 minecraft:cherry_shelf[facing=south]
+0 setblock ~25 ~8 ~4 minecraft:cherry_shelf[facing=west]
+0 execute if block ~25 ~8 ~4 minecraft:cherry_shelf[facing=west]
+0 setblock ~25 ~8 ~4 minecraft:cherry_shelf[facing=east]
+0 execute if block ~25 ~8 ~4 minecraft:cherry_shelf[facing=east]
+0 setblock ~25 ~8 ~4 minecraft:cherry_shelf[powered=true]
+0 execute if block ~25 ~8 ~4 minecraft:cherry_shelf[powered=true]
+0 setblock ~25 ~8 ~4 minecraft:cherry_shelf[side_chain=right]
+0 execute if block ~25 ~8 ~4 minecraft:cherry_shelf[side_chain=right]
+0 setblock ~25 ~8 ~4 minecraft:cherry_shelf[side_chain=center]
+0 execute if block ~25 ~8 ~4 minecraft:cherry_shelf[side_chain=center]
+0 setblock ~25 ~8 ~4 minecraft:cherry_shelf[side_chain=left]
+0 execute if block ~25 ~8 ~4 minecraft:cherry_shelf[side_chain=left]
+0 setblock ~25 ~8 ~4 minecraft:cherry_shelf[waterlogged=true]
+0 execute if block ~25 ~8 ~4 minecraft:cherry_shelf[waterlogged=true]
+0 setblock ~25 ~8 ~4 minecraft:air
+0 setblock ~28 ~ ~4 minecraft:barrel
+0 setblock ~28 ~1 ~4 minecraft:stone
+0 setblock ~28 ~2 ~4 minecraft:chest
+0 setblock ~28 ~8 ~4 minecraft:chest[facing=south]
+0 execute if block ~28 ~8 ~4 minecraft:chest[facing=south]
+0 setblock ~28 ~8 ~4 minecraft:chest[facing=west]
+0 execute if block ~28 ~8 ~4 minecraft:chest[facing=west]
+0 setblock ~28 ~8 ~4 minecraft:chest[facing=east]
+0 execute if block ~28 ~8 ~4 minecraft:chest[facing=east]
+0 setblock ~28 ~8 ~4 minecraft:chest[type=left]
+0 execute if block ~28 ~8 ~4 minecraft:chest[type=left]
+0 setblock ~28 ~8 ~4 minecraft:chest[type=right]
+0 execute if block ~28 ~8 ~4 minecraft:chest[type=right]
+0 setblock ~28 ~8 ~4 minecraft:chest[waterlogged=true]
+0 execute if block ~28 ~8 ~4 minecraft:chest[waterlogged=true]
+0 setblock ~28 ~8 ~4 minecraft:air
+0 setblock ~1 ~ ~7 minecraft:barrel
+0 setblock ~1 ~1 ~7 minecraft:stone
+0 setblock ~1 ~2 ~7 minecraft:chiseled_bookshelf
+0 setblock ~1 ~8 ~7 minecraft:chiseled_bookshelf[facing=south]
+0 execute if block ~1 ~8 ~7 minecraft:chiseled_bookshelf[facing=south]
+0 setblock ~1 ~8 ~7 minecraft:chiseled_bookshelf[facing=west]
+0 execute if block ~1 ~8 ~7 minecraft:chiseled_bookshelf[facing=west]
+0 setblock ~1 ~8 ~7 minecraft:chiseled_bookshelf[facing=east]
+0 execute if block ~1 ~8 ~7 minecraft:chiseled_bookshelf[facing=east]
+0 setblock ~1 ~8 ~7 minecraft:chiseled_bookshelf[slot_0_occupied=true]
+0 execute if block ~1 ~8 ~7 minecraft:chiseled_bookshelf[slot_0_occupied=true]
+0 setblock ~1 ~8 ~7 minecraft:chiseled_bookshelf[slot_1_occupied=true]
+0 execute if block ~1 ~8 ~7 minecraft:chiseled_bookshelf[slot_1_occupied=true]
+0 setblock ~1 ~8 ~7 minecraft:chiseled_bookshelf[slot_2_occupied=true]
+0 execute if block ~1 ~8 ~7 minecraft:chiseled_bookshelf[slot_2_occupied=true]
+0 setblock ~1 ~8 ~7 minecraft:chiseled_bookshelf[slot_3_occupied=true]
+0 execute if block ~1 ~8 ~7 minecraft:chiseled_bookshelf[slot_3_occupied=true]
+0 setblock ~1 ~8 ~7 minecraft:chiseled_bookshelf[slot_4_occupied=true]
+0 execute if block ~1 ~8 ~7 minecraft:chiseled_bookshelf[slot_4_occupied=true]
+0 setblock ~1 ~8 ~7 minecraft:chiseled_bookshelf[slot_5_occupied=true]
+0 execute if block ~1 ~8 ~7 minecraft:chiseled_bookshelf[slot_5_occupied=true]
+0 setblock ~1 ~8 ~7 minecraft:air
+0 setblock ~4 ~ ~7 minecraft:barrel
+0 setblock ~4 ~1 ~7 minecraft:stone
+0 setblock ~4 ~2 ~7 minecraft:cobweb
+0 setblock ~7 ~1 ~7 minecraft:stone
+0 setblock ~7 ~2 ~7 minecraft:command_block
+0 setblock ~7 ~8 ~7 minecraft:command_block[conditional=true]
+0 execute if block ~7 ~8 ~7 minecraft:command_block[conditional=true]
+0 setblock ~7 ~8 ~7 minecraft:command_block[facing=east]
+0 execute if block ~7 ~8 ~7 minecraft:command_block[facing=east]
+0 setblock ~7 ~8 ~7 minecraft:command_block[facing=south]
+0 execute if block ~7 ~8 ~7 minecraft:command_block[facing=south]
+0 setblock ~7 ~8 ~7 minecraft:command_block[facing=west]
+0 execute if block ~7 ~8 ~7 minecraft:command_block[facing=west]
+0 setblock ~7 ~8 ~7 minecraft:command_block[facing=up]
+0 execute if block ~7 ~8 ~7 minecraft:command_block[facing=up]
+0 setblock ~7 ~8 ~7 minecraft:command_block[facing=down]
+0 execute if block ~7 ~8 ~7 minecraft:command_block[facing=down]
+0 setblock ~7 ~8 ~7 minecraft:air
+0 setblock ~10 ~ ~7 minecraft:barrel
+0 setblock ~10 ~1 ~7 minecraft:stone
+0 setblock ~10 ~2 ~7 minecraft:composter
+0 setblock ~10 ~8 ~7 minecraft:composter[level=1]
+0 execute if block ~10 ~8 ~7 minecraft:composter[level=1]
+0 setblock ~10 ~8 ~7 minecraft:composter[level=2]
+0 execute if block ~10 ~8 ~7 minecraft:composter[level=2]
+0 setblock ~10 ~8 ~7 minecraft:composter[level=3]
+0 execute if block ~10 ~8 ~7 minecraft:composter[level=3]
+0 setblock ~10 ~8 ~7 minecraft:composter[level=4]
+0 execute if block ~10 ~8 ~7 minecraft:composter[level=4]
+0 setblock ~10 ~8 ~7 minecraft:composter[level=5]
+0 execute if block ~10 ~8 ~7 minecraft:composter[level=5]
+0 setblock ~10 ~8 ~7 minecraft:composter[level=6]
+0 execute if block ~10 ~8 ~7 minecraft:composter[level=6]
+0 setblock ~10 ~8 ~7 minecraft:composter[level=7]
+0 execute if block ~10 ~8 ~7 minecraft:composter[level=7]
+0 setblock ~10 ~8 ~7 minecraft:composter[level=8]
+0 execute if block ~10 ~8 ~7 minecraft:composter[level=8]
+0 setblock ~10 ~8 ~7 minecraft:air
+0 setblock ~13 ~ ~7 minecraft:barrel
+0 setblock ~13 ~1 ~7 minecraft:stone
+0 setblock ~13 ~2 ~7 minecraft:crafting_table
+0 setblock ~16 ~ ~7 minecraft:barrel
+0 setblock ~16 ~1 ~7 minecraft:stone
+0 setblock ~16 ~2 ~7 minecraft:creaking_heart
+0 setblock ~16 ~8 ~7 minecraft:creaking_heart[axis=x]
+0 execute if block ~16 ~8 ~7 minecraft:creaking_heart[axis=x]
+0 setblock ~16 ~8 ~7 minecraft:creaking_heart[axis=z]
+0 execute if block ~16 ~8 ~7 minecraft:creaking_heart[axis=z]
+0 setblock ~16 ~8 ~7 minecraft:creaking_heart[creaking_heart_state=dormant]
+0 execute if block ~16 ~8 ~7 minecraft:creaking_heart[creaking_heart_state=dormant]
+0 setblock ~16 ~8 ~7 minecraft:creaking_heart[creaking_heart_state=awake]
+0 execute if block ~16 ~8 ~7 minecraft:creaking_heart[creaking_heart_state=awake]
+0 setblock ~16 ~8 ~7 minecraft:creaking_heart[natural=true]
+0 execute if block ~16 ~8 ~7 minecraft:creaking_heart[natural=true]
+0 setblock ~16 ~8 ~7 minecraft:air
+0 setblock ~19 ~ ~7 minecraft:barrel
+0 setblock ~19 ~1 ~7 minecraft:stone
+0 setblock ~19 ~2 ~7 minecraft:crimson_shelf
+0 setblock ~19 ~8 ~7 minecraft:crimson_shelf[facing=south]
+0 execute if block ~19 ~8 ~7 minecraft:crimson_shelf[facing=south]
+0 setblock ~19 ~8 ~7 minecraft:crimson_shelf[facing=west]
+0 execute if block ~19 ~8 ~7 minecraft:crimson_shelf[facing=west]
+0 setblock ~19 ~8 ~7 minecraft:crimson_shelf[facing=east]
+0 execute if block ~19 ~8 ~7 minecraft:crimson_shelf[facing=east]
+0 setblock ~19 ~8 ~7 minecraft:crimson_shelf[powered=true]
+0 execute if block ~19 ~8 ~7 minecraft:crimson_shelf[powered=true]
+0 setblock ~19 ~8 ~7 minecraft:crimson_shelf[side_chain=right]
+0 execute if block ~19 ~8 ~7 minecraft:crimson_shelf[side_chain=right]
+0 setblock ~19 ~8 ~7 minecraft:crimson_shelf[side_chain=center]
+0 execute if block ~19 ~8 ~7 minecraft:crimson_shelf[side_chain=center]
+0 setblock ~19 ~8 ~7 minecraft:crimson_shelf[side_chain=left]
+0 execute if block ~19 ~8 ~7 minecraft:crimson_shelf[side_chain=left]
+0 setblock ~19 ~8 ~7 minecraft:crimson_shelf[waterlogged=true]
+0 execute if block ~19 ~8 ~7 minecraft:crimson_shelf[waterlogged=true]
+0 setblock ~19 ~8 ~7 minecraft:air
+0 setblock ~22 ~ ~7 minecraft:barrel
+0 setblock ~22 ~1 ~7 minecraft:stone
+0 setblock ~22 ~2 ~7 minecraft:dark_oak_shelf
+0 setblock ~22 ~8 ~7 minecraft:dark_oak_shelf[facing=south]
+0 execute if block ~22 ~8 ~7 minecraft:dark_oak_shelf[facing=south]
+0 setblock ~22 ~8 ~7 minecraft:dark_oak_shelf[facing=west]
+0 execute if block ~22 ~8 ~7 minecraft:dark_oak_shelf[facing=west]
+0 setblock ~22 ~8 ~7 minecraft:dark_oak_shelf[facing=east]
+0 execute if block ~22 ~8 ~7 minecraft:dark_oak_shelf[facing=east]
+0 setblock ~22 ~8 ~7 minecraft:dark_oak_shelf[powered=true]
+0 execute if block ~22 ~8 ~7 minecraft:dark_oak_shelf[powered=true]
+0 setblock ~22 ~8 ~7 minecraft:dark_oak_shelf[side_chain=right]
+0 execute if block ~22 ~8 ~7 minecraft:dark_oak_shelf[side_chain=right]
+0 setblock ~22 ~8 ~7 minecraft:dark_oak_shelf[side_chain=center]
+0 execute if block ~22 ~8 ~7 minecraft:dark_oak_shelf[side_chain=center]
+0 setblock ~22 ~8 ~7 minecraft:dark_oak_shelf[side_chain=left]
+0 execute if block ~22 ~8 ~7 minecraft:dark_oak_shelf[side_chain=left]
+0 setblock ~22 ~8 ~7 minecraft:dark_oak_shelf[waterlogged=true]
+0 execute if block ~22 ~8 ~7 minecraft:dark_oak_shelf[waterlogged=true]
+0 setblock ~22 ~8 ~7 minecraft:air
+0 setblock ~25 ~ ~7 minecraft:barrel
+0 setblock ~25 ~1 ~7 minecraft:stone
+0 setblock ~25 ~2 ~7 minecraft:decorated_pot
+0 setblock ~25 ~8 ~7 minecraft:decorated_pot[cracked=true]
+0 execute if block ~25 ~8 ~7 minecraft:decorated_pot[cracked=true]
+0 setblock ~25 ~8 ~7 minecraft:decorated_pot[facing=south]
+0 execute if block ~25 ~8 ~7 minecraft:decorated_pot[facing=south]
+0 setblock ~25 ~8 ~7 minecraft:decorated_pot[facing=west]
+0 execute if block ~25 ~8 ~7 minecraft:decorated_pot[facing=west]
+0 setblock ~25 ~8 ~7 minecraft:decorated_pot[facing=east]
+0 execute if block ~25 ~8 ~7 minecraft:decorated_pot[facing=east]
+0 setblock ~25 ~8 ~7 minecraft:decorated_pot[waterlogged=true]
+0 execute if block ~25 ~8 ~7 minecraft:decorated_pot[waterlogged=true]
+0 setblock ~25 ~8 ~7 minecraft:air
+0 setblock ~28 ~ ~7 minecraft:barrel
+0 setblock ~28 ~1 ~7 minecraft:stone
+0 setblock ~28 ~2 ~7 minecraft:dirt_path
+0 setblock ~1 ~ ~10 minecraft:barrel
+0 setblock ~1 ~1 ~10 minecraft:stone
+0 setblock ~1 ~2 ~10 minecraft:dried_ghast
+0 setblock ~1 ~8 ~10 minecraft:dried_ghast[facing=south]
+0 execute if block ~1 ~8 ~10 minecraft:dried_ghast[facing=south]
+0 setblock ~1 ~8 ~10 minecraft:dried_ghast[facing=west]
+0 execute if block ~1 ~8 ~10 minecraft:dried_ghast[facing=west]
+0 setblock ~1 ~8 ~10 minecraft:dried_ghast[facing=east]
+0 execute if block ~1 ~8 ~10 minecraft:dried_ghast[facing=east]
+0 setblock ~1 ~8 ~10 minecraft:dried_ghast[hydration=1]
+0 execute if block ~1 ~8 ~10 minecraft:dried_ghast[hydration=1]
+0 setblock ~1 ~8 ~10 minecraft:dried_ghast[hydration=2]
+0 execute if block ~1 ~8 ~10 minecraft:dried_ghast[hydration=2]
+0 setblock ~1 ~8 ~10 minecraft:dried_ghast[hydration=3]
+0 execute if block ~1 ~8 ~10 minecraft:dried_ghast[hydration=3]
+0 setblock ~1 ~8 ~10 minecraft:dried_ghast[waterlogged=true]
+0 execute if block ~1 ~8 ~10 minecraft:dried_ghast[waterlogged=true]
+0 setblock ~1 ~8 ~10 minecraft:air
+0 setblock ~4 ~ ~10 minecraft:barrel
+0 setblock ~4 ~1 ~10 minecraft:stone
+0 setblock ~4 ~2 ~10 minecraft:dried_kelp_block
+0 setblock ~7 ~ ~10 minecraft:barrel
+0 setblock ~7 ~1 ~10 minecraft:stone
+0 setblock ~7 ~2 ~10 minecraft:enchanting_table
+0 setblock ~10 ~ ~10 minecraft:barrel
+0 setblock ~10 ~1 ~10 minecraft:stone
+0 setblock ~10 ~2 ~10 minecraft:ender_chest
+0 setblock ~10 ~8 ~10 minecraft:ender_chest[facing=south]
+0 execute if block ~10 ~8 ~10 minecraft:ender_chest[facing=south]
+0 setblock ~10 ~8 ~10 minecraft:ender_chest[facing=west]
+0 execute if block ~10 ~8 ~10 minecraft:ender_chest[facing=west]
+0 setblock ~10 ~8 ~10 minecraft:ender_chest[facing=east]
+0 execute if block ~10 ~8 ~10 minecraft:ender_chest[facing=east]
+0 setblock ~10 ~8 ~10 minecraft:ender_chest[waterlogged=true]
+0 execute if block ~10 ~8 ~10 minecraft:ender_chest[waterlogged=true]
+0 setblock ~10 ~8 ~10 minecraft:air
+0 setblock ~13 ~ ~10 minecraft:barrel
+0 setblock ~13 ~1 ~10 minecraft:stone
+0 setblock ~13 ~2 ~10 minecraft:farmland
+0 setblock ~13 ~8 ~10 minecraft:farmland[moisture=1]
+0 execute if block ~13 ~8 ~10 minecraft:farmland[moisture=1]
+0 setblock ~13 ~8 ~10 minecraft:farmland[moisture=2]
+0 execute if block ~13 ~8 ~10 minecraft:farmland[moisture=2]
+0 setblock ~13 ~8 ~10 minecraft:farmland[moisture=3]
+0 execute if block ~13 ~8 ~10 minecraft:farmland[moisture=3]
+0 setblock ~13 ~8 ~10 minecraft:farmland[moisture=4]
+0 execute if block ~13 ~8 ~10 minecraft:farmland[moisture=4]
+0 setblock ~13 ~8 ~10 minecraft:farmland[moisture=5]
+0 execute if block ~13 ~8 ~10 minecraft:farmland[moisture=5]
+0 setblock ~13 ~8 ~10 minecraft:farmland[moisture=6]
+0 execute if block ~13 ~8 ~10 minecraft:farmland[moisture=6]
+0 setblock ~13 ~8 ~10 minecraft:farmland[moisture=7]
+0 execute if block ~13 ~8 ~10 minecraft:farmland[moisture=7]
+0 setblock ~13 ~8 ~10 minecraft:air
+0 setblock ~16 ~ ~10 minecraft:barrel
+0 setblock ~16 ~1 ~10 minecraft:stone
+0 setblock ~16 ~2 ~10 minecraft:fletching_table
+0 setblock ~19 ~ ~10 minecraft:barrel
+0 setblock ~19 ~1 ~10 minecraft:stone
+0 setblock ~19 ~2 ~10 minecraft:frosted_ice
+0 setblock ~19 ~8 ~10 minecraft:frosted_ice[age=1]
+0 execute if block ~19 ~8 ~10 minecraft:frosted_ice[age=1]
+0 setblock ~19 ~8 ~10 minecraft:frosted_ice[age=2]
+0 execute if block ~19 ~8 ~10 minecraft:frosted_ice[age=2]
+0 setblock ~19 ~8 ~10 minecraft:frosted_ice[age=3]
+0 execute if block ~19 ~8 ~10 minecraft:frosted_ice[age=3]
+0 setblock ~19 ~8 ~10 minecraft:air
+0 setblock ~22 ~ ~10 minecraft:barrel
+0 setblock ~22 ~1 ~10 minecraft:stone
+0 setblock ~22 ~2 ~10 minecraft:furnace
+0 setblock ~22 ~8 ~10 minecraft:furnace[facing=south]
+0 execute if block ~22 ~8 ~10 minecraft:furnace[facing=south]
+0 setblock ~22 ~8 ~10 minecraft:furnace[facing=west]
+0 execute if block ~22 ~8 ~10 minecraft:furnace[facing=west]
+0 setblock ~22 ~8 ~10 minecraft:furnace[facing=east]
+0 execute if block ~22 ~8 ~10 minecraft:furnace[facing=east]
+0 setblock ~22 ~8 ~10 minecraft:furnace[lit=true]
+0 execute if block ~22 ~8 ~10 minecraft:furnace[lit=true]
+0 setblock ~22 ~8 ~10 minecraft:air
+0 setblock ~25 ~ ~10 minecraft:barrel
+0 setblock ~25 ~2 ~11 minecraft:stone
+0 setblock ~25 ~2 ~10 minecraft:grindstone
+0 setblock ~25 ~8 ~10 minecraft:grindstone[face=floor]
+0 execute if block ~25 ~8 ~10 minecraft:grindstone[face=floor]
+0 setblock ~25 ~8 ~10 minecraft:grindstone[face=ceiling]
+0 execute if block ~25 ~8 ~10 minecraft:grindstone[face=ceiling]
+0 setblock ~25 ~8 ~10 minecraft:grindstone[facing=south]
+0 execute if block ~25 ~8 ~10 minecraft:grindstone[facing=south]
+0 setblock ~25 ~8 ~10 minecraft:grindstone[facing=west]
+0 execute if block ~25 ~8 ~10 minecraft:grindstone[facing=west]
+0 setblock ~25 ~8 ~10 minecraft:grindstone[facing=east]
+0 execute if block ~25 ~8 ~10 minecraft:grindstone[facing=east]
+0 setblock ~25 ~8 ~10 minecraft:air
+0 setblock ~28 ~ ~10 minecraft:barrel
+0 setblock ~28 ~1 ~10 minecraft:stone
+0 setblock ~28 ~2 ~10 minecraft:hay_block
+0 setblock ~28 ~8 ~10 minecraft:hay_block[axis=x]
+0 execute if block ~28 ~8 ~10 minecraft:hay_block[axis=x]
+0 setblock ~28 ~8 ~10 minecraft:hay_block[axis=z]
+0 execute if block ~28 ~8 ~10 minecraft:hay_block[axis=z]
+0 setblock ~28 ~8 ~10 minecraft:air
+0 setblock ~1 ~ ~13 minecraft:barrel
+0 setblock ~1 ~1 ~13 minecraft:stone
+0 setblock ~1 ~2 ~13 minecraft:heavy_core
+0 setblock ~1 ~8 ~13 minecraft:heavy_core[waterlogged=true]
+0 execute if block ~1 ~8 ~13 minecraft:heavy_core[waterlogged=true]
+0 setblock ~1 ~8 ~13 minecraft:air
+0 setblock ~4 ~ ~13 minecraft:barrel
+0 setblock ~4 ~1 ~13 minecraft:stone
+0 setblock ~4 ~2 ~13 minecraft:honey_block
+0 setblock ~7 ~1 ~13 minecraft:stone
+0 setblock ~7 ~2 ~13 minecraft:jigsaw
+0 setblock ~7 ~8 ~13 minecraft:jigsaw[orientation=down_east]
+0 execute if block ~7 ~8 ~13 minecraft:jigsaw[orientation=down_east]
+0 setblock ~7 ~8 ~13 minecraft:jigsaw[orientation=down_north]
+0 execute if block ~7 ~8 ~13 minecraft:jigsaw[orientation=down_north]
+0 setblock ~7 ~8 ~13 minecraft:jigsaw[orientation=down_south]
+0 execute if block ~7 ~8 ~13 minecraft:jigsaw[orientation=down_south]
+0 setblock ~7 ~8 ~13 minecraft:jigsaw[orientation=down_west]
+0 execute if block ~7 ~8 ~13 minecraft:jigsaw[orientation=down_west]
+0 setblock ~7 ~8 ~13 minecraft:jigsaw[orientation=up_east]
+0 execute if block ~7 ~8 ~13 minecraft:jigsaw[orientation=up_east]
+0 setblock ~7 ~8 ~13 minecraft:jigsaw[orientation=up_north]
+0 execute if block ~7 ~8 ~13 minecraft:jigsaw[orientation=up_north]
+0 setblock ~7 ~8 ~13 minecraft:jigsaw[orientation=up_south]
+0 execute if block ~7 ~8 ~13 minecraft:jigsaw[orientation=up_south]
+0 setblock ~7 ~8 ~13 minecraft:jigsaw[orientation=up_west]
+0 execute if block ~7 ~8 ~13 minecraft:jigsaw[orientation=up_west]
+0 setblock ~7 ~8 ~13 minecraft:jigsaw[orientation=west_up]
+0 execute if block ~7 ~8 ~13 minecraft:jigsaw[orientation=west_up]
+0 setblock ~7 ~8 ~13 minecraft:jigsaw[orientation=east_up]
+0 execute if block ~7 ~8 ~13 minecraft:jigsaw[orientation=east_up]
+0 setblock ~7 ~8 ~13 minecraft:jigsaw[orientation=south_up]
+0 execute if block ~7 ~8 ~13 minecraft:jigsaw[orientation=south_up]
+0 setblock ~7 ~8 ~13 minecraft:air
+0 setblock ~10 ~ ~13 minecraft:barrel
+0 setblock ~10 ~1 ~13 minecraft:stone
+0 setblock ~10 ~2 ~13 minecraft:jukebox
+0 setblock ~10 ~8 ~13 minecraft:jukebox[has_record=true]
+0 execute if block ~10 ~8 ~13 minecraft:jukebox[has_record=true]
+0 setblock ~10 ~8 ~13 minecraft:air
+0 setblock ~13 ~ ~13 minecraft:barrel
+0 setblock ~13 ~1 ~13 minecraft:stone
+0 setblock ~13 ~2 ~13 minecraft:jungle_shelf
+0 setblock ~13 ~8 ~13 minecraft:jungle_shelf[facing=south]
+0 execute if block ~13 ~8 ~13 minecraft:jungle_shelf[facing=south]
+0 setblock ~13 ~8 ~13 minecraft:jungle_shelf[facing=west]
+0 execute if block ~13 ~8 ~13 minecraft:jungle_shelf[facing=west]
+0 setblock ~13 ~8 ~13 minecraft:jungle_shelf[facing=east]
+0 execute if block ~13 ~8 ~13 minecraft:jungle_shelf[facing=east]
+0 setblock ~13 ~8 ~13 minecraft:jungle_shelf[powered=true]
+0 execute if block ~13 ~8 ~13 minecraft:jungle_shelf[powered=true]
+0 setblock ~13 ~8 ~13 minecraft:jungle_shelf[side_chain=right]
+0 execute if block ~13 ~8 ~13 minecraft:jungle_shelf[side_chain=right]
+0 setblock ~13 ~8 ~13 minecraft:jungle_shelf[side_chain=center]
+0 execute if block ~13 ~8 ~13 minecraft:jungle_shelf[side_chain=center]
+0 setblock ~13 ~8 ~13 minecraft:jungle_shelf[side_chain=left]
+0 execute if block ~13 ~8 ~13 minecraft:jungle_shelf[side_chain=left]
+0 setblock ~13 ~8 ~13 minecraft:jungle_shelf[waterlogged=true]
+0 execute if block ~13 ~8 ~13 minecraft:jungle_shelf[waterlogged=true]
+0 setblock ~13 ~8 ~13 minecraft:air
+0 setblock ~16 ~ ~13 minecraft:barrel
+0 setblock ~16 ~1 ~13 minecraft:stone
+0 setblock ~16 ~2 ~13 minecraft:lava_cauldron
+0 setblock ~19 ~ ~13 minecraft:barrel
+0 setblock ~19 ~1 ~13 minecraft:stone
+0 setblock ~19 ~2 ~13 minecraft:lectern
+0 setblock ~19 ~8 ~13 minecraft:lectern[facing=south]
+0 execute if block ~19 ~8 ~13 minecraft:lectern[facing=south]
+0 setblock ~19 ~8 ~13 minecraft:lectern[facing=west]
+0 execute if block ~19 ~8 ~13 minecraft:lectern[facing=west]
+0 setblock ~19 ~8 ~13 minecraft:lectern[facing=east]
+0 execute if block ~19 ~8 ~13 minecraft:lectern[facing=east]
+0 setblock ~19 ~8 ~13 minecraft:lectern[has_book=true]
+0 execute if block ~19 ~8 ~13 minecraft:lectern[has_book=true]
+0 setblock ~19 ~8 ~13 minecraft:lectern[powered=true]
+0 execute if block ~19 ~8 ~13 minecraft:lectern[powered=true]
+0 setblock ~19 ~8 ~13 minecraft:air
+0 setblock ~22 ~1 ~13 minecraft:stone
+0 setblock ~22 ~2 ~13 minecraft:light
+0 setblock ~22 ~8 ~13 minecraft:light[level=0]
+0 execute if block ~22 ~8 ~13 minecraft:light[level=0]
+0 setblock ~22 ~8 ~13 minecraft:light[level=1]
+0 execute if block ~22 ~8 ~13 minecraft:light[level=1]
+0 setblock ~22 ~8 ~13 minecraft:light[level=2]
+0 execute if block ~22 ~8 ~13 minecraft:light[level=2]
+0 setblock ~22 ~8 ~13 minecraft:light[level=3]
+0 execute if block ~22 ~8 ~13 minecraft:light[level=3]
+0 setblock ~22 ~8 ~13 minecraft:light[level=4]
+0 execute if block ~22 ~8 ~13 minecraft:light[level=4]
+0 setblock ~22 ~8 ~13 minecraft:light[level=5]
+0 execute if block ~22 ~8 ~13 minecraft:light[level=5]
+0 setblock ~22 ~8 ~13 minecraft:light[level=6]
+0 execute if block ~22 ~8 ~13 minecraft:light[level=6]
+0 setblock ~22 ~8 ~13 minecraft:light[level=7]
+0 execute if block ~22 ~8 ~13 minecraft:light[level=7]
+0 setblock ~22 ~8 ~13 minecraft:light[level=8]
+0 execute if block ~22 ~8 ~13 minecraft:light[level=8]
+0 setblock ~22 ~8 ~13 minecraft:light[level=9]
+0 execute if block ~22 ~8 ~13 minecraft:light[level=9]
+0 setblock ~22 ~8 ~13 minecraft:light[level=10]
+0 execute if block ~22 ~8 ~13 minecraft:light[level=10]
+0 setblock ~22 ~8 ~13 minecraft:light[level=11]
+0 execute if block ~22 ~8 ~13 minecraft:light[level=11]
+0 setblock ~22 ~8 ~13 minecraft:light[level=12]
+0 execute if block ~22 ~8 ~13 minecraft:light[level=12]
+0 setblock ~22 ~8 ~13 minecraft:light[level=13]
+0 execute if block ~22 ~8 ~13 minecraft:light[level=13]
+0 setblock ~22 ~8 ~13 minecraft:light[level=14]
+0 execute if block ~22 ~8 ~13 minecraft:light[level=14]
+0 setblock ~22 ~8 ~13 minecraft:light[waterlogged=true]
+0 execute if block ~22 ~8 ~13 minecraft:light[waterlogged=true]
+0 setblock ~22 ~8 ~13 minecraft:air
+0 setblock ~25 ~ ~13 minecraft:barrel
+0 setblock ~25 ~1 ~13 minecraft:stone
+0 setblock ~25 ~2 ~13 minecraft:lodestone
+0 setblock ~28 ~ ~13 minecraft:barrel
+0 setblock ~28 ~1 ~13 minecraft:stone
+0 setblock ~28 ~2 ~13 minecraft:loom
+0 setblock ~28 ~8 ~13 minecraft:loom[facing=south]
+0 execute if block ~28 ~8 ~13 minecraft:loom[facing=south]
+0 setblock ~28 ~8 ~13 minecraft:loom[facing=west]
+0 execute if block ~28 ~8 ~13 minecraft:loom[facing=west]
+0 setblock ~28 ~8 ~13 minecraft:loom[facing=east]
+0 execute if block ~28 ~8 ~13 minecraft:loom[facing=east]
+0 setblock ~28 ~8 ~13 minecraft:air
+0 setblock ~1 ~ ~16 minecraft:barrel
+0 setblock ~1 ~1 ~16 minecraft:stone
+0 setblock ~1 ~2 ~16 minecraft:magma_block
+0 setblock ~4 ~ ~16 minecraft:barrel
+0 setblock ~4 ~1 ~16 minecraft:stone
+0 setblock ~4 ~2 ~16 minecraft:mangrove_shelf
+0 setblock ~4 ~8 ~16 minecraft:mangrove_shelf[facing=south]
+0 execute if block ~4 ~8 ~16 minecraft:mangrove_shelf[facing=south]
+0 setblock ~4 ~8 ~16 minecraft:mangrove_shelf[facing=west]
+0 execute if block ~4 ~8 ~16 minecraft:mangrove_shelf[facing=west]
+0 setblock ~4 ~8 ~16 minecraft:mangrove_shelf[facing=east]
+0 execute if block ~4 ~8 ~16 minecraft:mangrove_shelf[facing=east]
+0 setblock ~4 ~8 ~16 minecraft:mangrove_shelf[powered=true]
+0 execute if block ~4 ~8 ~16 minecraft:mangrove_shelf[powered=true]
+0 setblock ~4 ~8 ~16 minecraft:mangrove_shelf[side_chain=right]
+0 execute if block ~4 ~8 ~16 minecraft:mangrove_shelf[side_chain=right]
+0 setblock ~4 ~8 ~16 minecraft:mangrove_shelf[side_chain=center]
+0 execute if block ~4 ~8 ~16 minecraft:mangrove_shelf[side_chain=center]
+0 setblock ~4 ~8 ~16 minecraft:mangrove_shelf[side_chain=left]
+0 execute if block ~4 ~8 ~16 minecraft:mangrove_shelf[side_chain=left]
+0 setblock ~4 ~8 ~16 minecraft:mangrove_shelf[waterlogged=true]
+0 execute if block ~4 ~8 ~16 minecraft:mangrove_shelf[waterlogged=true]
+0 setblock ~4 ~8 ~16 minecraft:air
+0 setblock ~7 ~ ~16 minecraft:barrel
+0 setblock ~7 ~1 ~16 minecraft:stone
+0 setblock ~7 ~2 ~16 minecraft:melon
+0 setblock ~10 ~ ~16 minecraft:barrel
+0 setblock ~10 ~1 ~16 minecraft:stone
+0 setblock ~10 ~2 ~16 minecraft:oak_shelf
+0 setblock ~10 ~8 ~16 minecraft:oak_shelf[facing=south]
+0 execute if block ~10 ~8 ~16 minecraft:oak_shelf[facing=south]
+0 setblock ~10 ~8 ~16 minecraft:oak_shelf[facing=west]
+0 execute if block ~10 ~8 ~16 minecraft:oak_shelf[facing=west]
+0 setblock ~10 ~8 ~16 minecraft:oak_shelf[facing=east]
+0 execute if block ~10 ~8 ~16 minecraft:oak_shelf[facing=east]
+0 setblock ~10 ~8 ~16 minecraft:oak_shelf[powered=true]
+0 execute if block ~10 ~8 ~16 minecraft:oak_shelf[powered=true]
+0 setblock ~10 ~8 ~16 minecraft:oak_shelf[side_chain=right]
+0 execute if block ~10 ~8 ~16 minecraft:oak_shelf[side_chain=right]
+0 setblock ~10 ~8 ~16 minecraft:oak_shelf[side_chain=center]
+0 execute if block ~10 ~8 ~16 minecraft:oak_shelf[side_chain=center]
+0 setblock ~10 ~8 ~16 minecraft:oak_shelf[side_chain=left]
+0 execute if block ~10 ~8 ~16 minecraft:oak_shelf[side_chain=left]
+0 setblock ~10 ~8 ~16 minecraft:oak_shelf[waterlogged=true]
+0 execute if block ~10 ~8 ~16 minecraft:oak_shelf[waterlogged=true]
+0 setblock ~10 ~8 ~16 minecraft:air
+0 setblock ~13 ~ ~16 minecraft:barrel
+0 setblock ~13 ~1 ~16 minecraft:stone
+0 setblock ~13 ~2 ~16 minecraft:pale_oak_shelf
+0 setblock ~13 ~8 ~16 minecraft:pale_oak_shelf[facing=south]
+0 execute if block ~13 ~8 ~16 minecraft:pale_oak_shelf[facing=south]
+0 setblock ~13 ~8 ~16 minecraft:pale_oak_shelf[facing=west]
+0 execute if block ~13 ~8 ~16 minecraft:pale_oak_shelf[facing=west]
+0 setblock ~13 ~8 ~16 minecraft:pale_oak_shelf[facing=east]
+0 execute if block ~13 ~8 ~16 minecraft:pale_oak_shelf[facing=east]
+0 setblock ~13 ~8 ~16 minecraft:pale_oak_shelf[powered=true]
+0 execute if block ~13 ~8 ~16 minecraft:pale_oak_shelf[powered=true]
+0 setblock ~13 ~8 ~16 minecraft:pale_oak_shelf[side_chain=right]
+0 execute if block ~13 ~8 ~16 minecraft:pale_oak_shelf[side_chain=right]
+0 setblock ~13 ~8 ~16 minecraft:pale_oak_shelf[side_chain=center]
+0 execute if block ~13 ~8 ~16 minecraft:pale_oak_shelf[side_chain=center]
+0 setblock ~13 ~8 ~16 minecraft:pale_oak_shelf[side_chain=left]
+0 execute if block ~13 ~8 ~16 minecraft:pale_oak_shelf[side_chain=left]
+0 setblock ~13 ~8 ~16 minecraft:pale_oak_shelf[waterlogged=true]
+0 execute if block ~13 ~8 ~16 minecraft:pale_oak_shelf[waterlogged=true]
+0 setblock ~13 ~8 ~16 minecraft:air
+0 setblock ~16 ~ ~16 minecraft:barrel
+0 setblock ~16 ~1 ~16 minecraft:stone
+0 setblock ~16 ~2 ~16 minecraft:poplar_shelf
+0 setblock ~16 ~8 ~16 minecraft:poplar_shelf[facing=south]
+0 execute if block ~16 ~8 ~16 minecraft:poplar_shelf[facing=south]
+0 setblock ~16 ~8 ~16 minecraft:poplar_shelf[facing=west]
+0 execute if block ~16 ~8 ~16 minecraft:poplar_shelf[facing=west]
+0 setblock ~16 ~8 ~16 minecraft:poplar_shelf[facing=east]
+0 execute if block ~16 ~8 ~16 minecraft:poplar_shelf[facing=east]
+0 setblock ~16 ~8 ~16 minecraft:poplar_shelf[powered=true]
+0 execute if block ~16 ~8 ~16 minecraft:poplar_shelf[powered=true]
+0 setblock ~16 ~8 ~16 minecraft:poplar_shelf[side_chain=right]
+0 execute if block ~16 ~8 ~16 minecraft:poplar_shelf[side_chain=right]
+0 setblock ~16 ~8 ~16 minecraft:poplar_shelf[side_chain=center]
+0 execute if block ~16 ~8 ~16 minecraft:poplar_shelf[side_chain=center]
+0 setblock ~16 ~8 ~16 minecraft:poplar_shelf[side_chain=left]
+0 execute if block ~16 ~8 ~16 minecraft:poplar_shelf[side_chain=left]
+0 setblock ~16 ~8 ~16 minecraft:poplar_shelf[waterlogged=true]
+0 execute if block ~16 ~8 ~16 minecraft:poplar_shelf[waterlogged=true]
+0 setblock ~16 ~8 ~16 minecraft:air
+0 setblock ~19 ~ ~16 minecraft:barrel
+0 setblock ~19 ~1 ~16 minecraft:stone
+0 setblock ~19 ~2 ~16 minecraft:powder_snow
+0 setblock ~22 ~ ~16 minecraft:barrel
+0 setblock ~22 ~1 ~16 minecraft:stone
+0 setblock ~22 ~2 ~16 minecraft:powder_snow_cauldron
+0 setblock ~22 ~8 ~16 minecraft:powder_snow_cauldron[level=2]
+0 execute if block ~22 ~8 ~16 minecraft:powder_snow_cauldron[level=2]
+0 setblock ~22 ~8 ~16 minecraft:powder_snow_cauldron[level=3]
+0 execute if block ~22 ~8 ~16 minecraft:powder_snow_cauldron[level=3]
+0 setblock ~22 ~8 ~16 minecraft:air
+0 setblock ~25 ~ ~16 minecraft:barrel
+0 setblock ~25 ~1 ~16 minecraft:stone
+0 setblock ~25 ~2 ~16 minecraft:pumpkin
+0 setblock ~28 ~ ~16 minecraft:barrel
+0 setblock ~28 ~1 ~16 minecraft:stone
+0 setblock ~28 ~2 ~16 minecraft:reinforced_deepslate
+0 setblock ~1 ~1 ~19 minecraft:stone
+0 setblock ~1 ~2 ~19 minecraft:repeating_command_block
+0 setblock ~1 ~8 ~19 minecraft:repeating_command_block[conditional=true]
+0 execute if block ~1 ~8 ~19 minecraft:repeating_command_block[conditional=true]
+0 setblock ~1 ~8 ~19 minecraft:repeating_command_block[facing=east]
+0 execute if block ~1 ~8 ~19 minecraft:repeating_command_block[facing=east]
+0 setblock ~1 ~8 ~19 minecraft:repeating_command_block[facing=south]
+0 execute if block ~1 ~8 ~19 minecraft:repeating_command_block[facing=south]
+0 setblock ~1 ~8 ~19 minecraft:repeating_command_block[facing=west]
+0 execute if block ~1 ~8 ~19 minecraft:repeating_command_block[facing=west]
+0 setblock ~1 ~8 ~19 minecraft:repeating_command_block[facing=up]
+0 execute if block ~1 ~8 ~19 minecraft:repeating_command_block[facing=up]
+0 setblock ~1 ~8 ~19 minecraft:repeating_command_block[facing=down]
+0 execute if block ~1 ~8 ~19 minecraft:repeating_command_block[facing=down]
+0 setblock ~1 ~8 ~19 minecraft:air
+0 setblock ~4 ~ ~19 minecraft:barrel
+0 setblock ~4 ~1 ~19 minecraft:stone
+0 setblock ~4 ~2 ~19 minecraft:respawn_anchor
+0 setblock ~4 ~8 ~19 minecraft:respawn_anchor[charges=1]
+0 execute if block ~4 ~8 ~19 minecraft:respawn_anchor[charges=1]
+0 setblock ~4 ~8 ~19 minecraft:respawn_anchor[charges=2]
+0 execute if block ~4 ~8 ~19 minecraft:respawn_anchor[charges=2]
+0 setblock ~4 ~8 ~19 minecraft:respawn_anchor[charges=3]
+0 execute if block ~4 ~8 ~19 minecraft:respawn_anchor[charges=3]
+0 setblock ~4 ~8 ~19 minecraft:respawn_anchor[charges=4]
+0 execute if block ~4 ~8 ~19 minecraft:respawn_anchor[charges=4]
+0 setblock ~4 ~8 ~19 minecraft:air
+0 setblock ~7 ~ ~19 minecraft:barrel
+0 setblock ~7 ~1 ~19 minecraft:stone
+0 setblock ~7 ~2 ~19 minecraft:sculk_catalyst
+0 setblock ~7 ~8 ~19 minecraft:sculk_catalyst[bloom=true]
+0 execute if block ~7 ~8 ~19 minecraft:sculk_catalyst[bloom=true]
+0 setblock ~7 ~8 ~19 minecraft:air
+0 setblock ~10 ~ ~19 minecraft:barrel
+0 setblock ~10 ~1 ~19 minecraft:stone
+0 setblock ~10 ~2 ~19 minecraft:sculk_shrieker
+0 setblock ~10 ~8 ~19 minecraft:sculk_shrieker[can_summon=true]
+0 execute if block ~10 ~8 ~19 minecraft:sculk_shrieker[can_summon=true]
+0 setblock ~10 ~8 ~19 minecraft:sculk_shrieker[shrieking=true]
+0 execute if block ~10 ~8 ~19 minecraft:sculk_shrieker[shrieking=true]
+0 setblock ~10 ~8 ~19 minecraft:sculk_shrieker[waterlogged=true]
+0 execute if block ~10 ~8 ~19 minecraft:sculk_shrieker[waterlogged=true]
+0 setblock ~10 ~8 ~19 minecraft:air
+0 setblock ~13 ~ ~19 minecraft:barrel
+0 setblock ~13 ~1 ~19 minecraft:stone
+0 setblock ~13 ~2 ~19 minecraft:shulker_box
+0 setblock ~13 ~8 ~19 minecraft:shulker_box[facing=north]
+0 execute if block ~13 ~8 ~19 minecraft:shulker_box[facing=north]
+0 setblock ~13 ~8 ~19 minecraft:shulker_box[facing=east]
+0 execute if block ~13 ~8 ~19 minecraft:shulker_box[facing=east]
+0 setblock ~13 ~8 ~19 minecraft:shulker_box[facing=south]
+0 execute if block ~13 ~8 ~19 minecraft:shulker_box[facing=south]
+0 setblock ~13 ~8 ~19 minecraft:shulker_box[facing=west]
+0 execute if block ~13 ~8 ~19 minecraft:shulker_box[facing=west]
+0 setblock ~13 ~8 ~19 minecraft:shulker_box[facing=down]
+0 execute if block ~13 ~8 ~19 minecraft:shulker_box[facing=down]
+0 setblock ~13 ~8 ~19 minecraft:air
+0 setblock ~16 ~ ~19 minecraft:barrel
+0 setblock ~16 ~1 ~19 minecraft:stone
+0 setblock ~16 ~2 ~19 minecraft:slime_block
+0 setblock ~19 ~ ~19 minecraft:barrel
+0 setblock ~19 ~1 ~19 minecraft:stone
+0 setblock ~19 ~2 ~19 minecraft:smithing_table
+0 setblock ~22 ~ ~19 minecraft:barrel
+0 setblock ~22 ~1 ~19 minecraft:stone
+0 setblock ~22 ~2 ~19 minecraft:smoker
+0 setblock ~22 ~8 ~19 minecraft:smoker[facing=south]
+0 execute if block ~22 ~8 ~19 minecraft:smoker[facing=south]
+0 setblock ~22 ~8 ~19 minecraft:smoker[facing=west]
+0 execute if block ~22 ~8 ~19 minecraft:smoker[facing=west]
+0 setblock ~22 ~8 ~19 minecraft:smoker[facing=east]
+0 execute if block ~22 ~8 ~19 minecraft:smoker[facing=east]
+0 setblock ~22 ~8 ~19 minecraft:smoker[lit=true]
+0 execute if block ~22 ~8 ~19 minecraft:smoker[lit=true]
+0 setblock ~22 ~8 ~19 minecraft:air
+0 setblock ~25 ~ ~19 minecraft:barrel
+0 setblock ~25 ~1 ~19 minecraft:stone
+0 setblock ~25 ~2 ~19 minecraft:sniffer_egg
+0 setblock ~25 ~8 ~19 minecraft:sniffer_egg[hatch=1]
+0 execute if block ~25 ~8 ~19 minecraft:sniffer_egg[hatch=1]
+0 setblock ~25 ~8 ~19 minecraft:sniffer_egg[hatch=2]
+0 execute if block ~25 ~8 ~19 minecraft:sniffer_egg[hatch=2]
+0 setblock ~25 ~8 ~19 minecraft:air
+0 setblock ~28 ~ ~19 minecraft:barrel
+0 setblock ~28 ~1 ~19 minecraft:stone
+0 setblock ~28 ~2 ~19 minecraft:spawner
+0 setblock ~1 ~ ~22 minecraft:barrel
+0 setblock ~1 ~1 ~22 minecraft:stone
+0 setblock ~1 ~2 ~22 minecraft:sponge
+0 setblock ~4 ~ ~22 minecraft:barrel
+0 setblock ~4 ~1 ~22 minecraft:stone
+0 setblock ~4 ~2 ~22 minecraft:spruce_shelf
+0 setblock ~4 ~8 ~22 minecraft:spruce_shelf[facing=south]
+0 execute if block ~4 ~8 ~22 minecraft:spruce_shelf[facing=south]
+0 setblock ~4 ~8 ~22 minecraft:spruce_shelf[facing=west]
+0 execute if block ~4 ~8 ~22 minecraft:spruce_shelf[facing=west]
+0 setblock ~4 ~8 ~22 minecraft:spruce_shelf[facing=east]
+0 execute if block ~4 ~8 ~22 minecraft:spruce_shelf[facing=east]
+0 setblock ~4 ~8 ~22 minecraft:spruce_shelf[powered=true]
+0 execute if block ~4 ~8 ~22 minecraft:spruce_shelf[powered=true]
+0 setblock ~4 ~8 ~22 minecraft:spruce_shelf[side_chain=right]
+0 execute if block ~4 ~8 ~22 minecraft:spruce_shelf[side_chain=right]
+0 setblock ~4 ~8 ~22 minecraft:spruce_shelf[side_chain=center]
+0 execute if block ~4 ~8 ~22 minecraft:spruce_shelf[side_chain=center]
+0 setblock ~4 ~8 ~22 minecraft:spruce_shelf[side_chain=left]
+0 execute if block ~4 ~8 ~22 minecraft:spruce_shelf[side_chain=left]
+0 setblock ~4 ~8 ~22 minecraft:spruce_shelf[waterlogged=true]
+0 execute if block ~4 ~8 ~22 minecraft:spruce_shelf[waterlogged=true]
+0 setblock ~4 ~8 ~22 minecraft:air
+0 setblock ~7 ~ ~22 minecraft:barrel
+0 setblock ~7 ~1 ~22 minecraft:stone
+0 setblock ~7 ~2 ~22 minecraft:stonecutter
+0 setblock ~7 ~8 ~22 minecraft:stonecutter[facing=south]
+0 execute if block ~7 ~8 ~22 minecraft:stonecutter[facing=south]
+0 setblock ~7 ~8 ~22 minecraft:stonecutter[facing=west]
+0 execute if block ~7 ~8 ~22 minecraft:stonecutter[facing=west]
+0 setblock ~7 ~8 ~22 minecraft:stonecutter[facing=east]
+0 execute if block ~7 ~8 ~22 minecraft:stonecutter[facing=east]
+0 setblock ~7 ~8 ~22 minecraft:air
+0 setblock ~10 ~1 ~22 minecraft:stone
+0 setblock ~10 ~2 ~22 minecraft:structure_block
+0 setblock ~10 ~8 ~22 minecraft:structure_block[mode=save]
+0 execute if block ~10 ~8 ~22 minecraft:structure_block[mode=save]
+0 setblock ~10 ~8 ~22 minecraft:structure_block[mode=corner]
+0 execute if block ~10 ~8 ~22 minecraft:structure_block[mode=corner]
+0 setblock ~10 ~8 ~22 minecraft:structure_block[mode=data]
+0 execute if block ~10 ~8 ~22 minecraft:structure_block[mode=data]
+0 setblock ~10 ~8 ~22 minecraft:air
+0 setblock ~13 ~1 ~22 minecraft:stone
+0 setblock ~13 ~2 ~22 minecraft:structure_void
+0 setblock ~16 ~1 ~22 minecraft:stone
+0 setblock ~16 ~2 ~22 minecraft:test_block
+0 setblock ~16 ~8 ~22 minecraft:test_block[mode=log]
+0 execute if block ~16 ~8 ~22 minecraft:test_block[mode=log]
+0 setblock ~16 ~8 ~22 minecraft:test_block[mode=fail]
+0 execute if block ~16 ~8 ~22 minecraft:test_block[mode=fail]
+0 setblock ~16 ~8 ~22 minecraft:test_block[mode=accept]
+0 execute if block ~16 ~8 ~22 minecraft:test_block[mode=accept]
+0 setblock ~16 ~8 ~22 minecraft:air
+0 setblock ~19 ~1 ~22 minecraft:stone
+0 setblock ~19 ~2 ~22 minecraft:test_instance_block
+0 setblock ~22 ~ ~22 minecraft:barrel
+0 setblock ~22 ~1 ~22 minecraft:stone
+0 setblock ~22 ~2 ~22 minecraft:trapped_chest
+0 setblock ~22 ~8 ~22 minecraft:trapped_chest[facing=south]
+0 execute if block ~22 ~8 ~22 minecraft:trapped_chest[facing=south]
+0 setblock ~22 ~8 ~22 minecraft:trapped_chest[facing=west]
+0 execute if block ~22 ~8 ~22 minecraft:trapped_chest[facing=west]
+0 setblock ~22 ~8 ~22 minecraft:trapped_chest[facing=east]
+0 execute if block ~22 ~8 ~22 minecraft:trapped_chest[facing=east]
+0 setblock ~22 ~8 ~22 minecraft:trapped_chest[type=left]
+0 execute if block ~22 ~8 ~22 minecraft:trapped_chest[type=left]
+0 setblock ~22 ~8 ~22 minecraft:trapped_chest[type=right]
+0 execute if block ~22 ~8 ~22 minecraft:trapped_chest[type=right]
+0 setblock ~22 ~8 ~22 minecraft:trapped_chest[waterlogged=true]
+0 execute if block ~22 ~8 ~22 minecraft:trapped_chest[waterlogged=true]
+0 setblock ~22 ~8 ~22 minecraft:air
+0 setblock ~25 ~ ~22 minecraft:barrel
+0 setblock ~25 ~1 ~22 minecraft:stone
+0 setblock ~25 ~2 ~22 minecraft:trial_spawner
+0 setblock ~25 ~8 ~22 minecraft:trial_spawner[ominous=true]
+0 execute if block ~25 ~8 ~22 minecraft:trial_spawner[ominous=true]
+0 setblock ~25 ~8 ~22 minecraft:trial_spawner[trial_spawner_state=waiting_for_players]
+0 execute if block ~25 ~8 ~22 minecraft:trial_spawner[trial_spawner_state=waiting_for_players]
+0 setblock ~25 ~8 ~22 minecraft:trial_spawner[trial_spawner_state=active]
+0 execute if block ~25 ~8 ~22 minecraft:trial_spawner[trial_spawner_state=active]
+0 setblock ~25 ~8 ~22 minecraft:trial_spawner[trial_spawner_state=waiting_for_reward_ejection]
+0 execute if block ~25 ~8 ~22 minecraft:trial_spawner[trial_spawner_state=waiting_for_reward_ejection]
+0 setblock ~25 ~8 ~22 minecraft:trial_spawner[trial_spawner_state=ejecting_reward]
+0 execute if block ~25 ~8 ~22 minecraft:trial_spawner[trial_spawner_state=ejecting_reward]
+0 setblock ~25 ~8 ~22 minecraft:trial_spawner[trial_spawner_state=cooldown]
+0 execute if block ~25 ~8 ~22 minecraft:trial_spawner[trial_spawner_state=cooldown]
+0 setblock ~25 ~8 ~22 minecraft:air
+0 setblock ~28 ~ ~22 minecraft:barrel
+0 setblock ~28 ~1 ~22 minecraft:stone
+0 setblock ~28 ~2 ~22 minecraft:turtle_egg
+0 setblock ~28 ~8 ~22 minecraft:turtle_egg[eggs=2]
+0 execute if block ~28 ~8 ~22 minecraft:turtle_egg[eggs=2]
+0 setblock ~28 ~8 ~22 minecraft:turtle_egg[eggs=3]
+0 execute if block ~28 ~8 ~22 minecraft:turtle_egg[eggs=3]
+0 setblock ~28 ~8 ~22 minecraft:turtle_egg[eggs=4]
+0 execute if block ~28 ~8 ~22 minecraft:turtle_egg[eggs=4]
+0 setblock ~28 ~8 ~22 minecraft:turtle_egg[hatch=1]
+0 execute if block ~28 ~8 ~22 minecraft:turtle_egg[hatch=1]
+0 setblock ~28 ~8 ~22 minecraft:turtle_egg[hatch=2]
+0 execute if block ~28 ~8 ~22 minecraft:turtle_egg[hatch=2]
+0 setblock ~28 ~8 ~22 minecraft:air
+0 setblock ~1 ~ ~25 minecraft:barrel
+0 setblock ~1 ~1 ~25 minecraft:stone
+0 setblock ~1 ~2 ~25 minecraft:vault
+0 setblock ~1 ~8 ~25 minecraft:vault[facing=south]
+0 execute if block ~1 ~8 ~25 minecraft:vault[facing=south]
+0 setblock ~1 ~8 ~25 minecraft:vault[facing=west]
+0 execute if block ~1 ~8 ~25 minecraft:vault[facing=west]
+0 setblock ~1 ~8 ~25 minecraft:vault[facing=east]
+0 execute if block ~1 ~8 ~25 minecraft:vault[facing=east]
+0 setblock ~1 ~8 ~25 minecraft:vault[ominous=true]
+0 execute if block ~1 ~8 ~25 minecraft:vault[ominous=true]
+0 setblock ~1 ~8 ~25 minecraft:vault[vault_state=active]
+0 execute if block ~1 ~8 ~25 minecraft:vault[vault_state=active]
+0 setblock ~1 ~8 ~25 minecraft:vault[vault_state=unlocking]
+0 execute if block ~1 ~8 ~25 minecraft:vault[vault_state=unlocking]
+0 setblock ~1 ~8 ~25 minecraft:vault[vault_state=ejecting]
+0 execute if block ~1 ~8 ~25 minecraft:vault[vault_state=ejecting]
+0 setblock ~1 ~8 ~25 minecraft:air
+0 setblock ~4 ~ ~25 minecraft:barrel
+0 setblock ~4 ~1 ~25 minecraft:stone
+0 setblock ~4 ~2 ~25 minecraft:warped_shelf
+0 setblock ~4 ~8 ~25 minecraft:warped_shelf[facing=south]
+0 execute if block ~4 ~8 ~25 minecraft:warped_shelf[facing=south]
+0 setblock ~4 ~8 ~25 minecraft:warped_shelf[facing=west]
+0 execute if block ~4 ~8 ~25 minecraft:warped_shelf[facing=west]
+0 setblock ~4 ~8 ~25 minecraft:warped_shelf[facing=east]
+0 execute if block ~4 ~8 ~25 minecraft:warped_shelf[facing=east]
+0 setblock ~4 ~8 ~25 minecraft:warped_shelf[powered=true]
+0 execute if block ~4 ~8 ~25 minecraft:warped_shelf[powered=true]
+0 setblock ~4 ~8 ~25 minecraft:warped_shelf[side_chain=right]
+0 execute if block ~4 ~8 ~25 minecraft:warped_shelf[side_chain=right]
+0 setblock ~4 ~8 ~25 minecraft:warped_shelf[side_chain=center]
+0 execute if block ~4 ~8 ~25 minecraft:warped_shelf[side_chain=center]
+0 setblock ~4 ~8 ~25 minecraft:warped_shelf[side_chain=left]
+0 execute if block ~4 ~8 ~25 minecraft:warped_shelf[side_chain=left]
+0 setblock ~4 ~8 ~25 minecraft:warped_shelf[waterlogged=true]
+0 execute if block ~4 ~8 ~25 minecraft:warped_shelf[waterlogged=true]
+0 setblock ~4 ~8 ~25 minecraft:air
+0 setblock ~7 ~ ~25 minecraft:barrel
+0 setblock ~7 ~1 ~25 minecraft:stone
+0 setblock ~7 ~2 ~25 minecraft:water_cauldron
+0 setblock ~7 ~8 ~25 minecraft:water_cauldron[level=2]
+0 execute if block ~7 ~8 ~25 minecraft:water_cauldron[level=2]
+0 setblock ~7 ~8 ~25 minecraft:water_cauldron[level=3]
+0 execute if block ~7 ~8 ~25 minecraft:water_cauldron[level=3]
+0 setblock ~7 ~8 ~25 minecraft:air
+0 setblock ~10 ~ ~25 minecraft:barrel
+0 setblock ~10 ~1 ~25 minecraft:stone
+0 setblock ~10 ~2 ~25 minecraft:wet_sponge
+1 assert execute if block ~1 ~2 ~1 minecraft:acacia_shelf
+1 loot replace block ~1 ~ ~1 container.0 5 mine ~1 ~2 ~1
+1 loot replace block ~1 ~ ~1 container.5 5 mine ~1 ~2 ~1 minecraft:netherite_axe
+1 assert execute if block ~4 ~2 ~1 minecraft:bamboo_shelf
+1 loot replace block ~4 ~ ~1 container.0 5 mine ~4 ~2 ~1
+1 loot replace block ~4 ~ ~1 container.5 5 mine ~4 ~2 ~1 minecraft:netherite_axe
+1 assert execute if block ~7 ~2 ~1 minecraft:barrel
+1 loot replace block ~7 ~ ~1 container.0 5 mine ~7 ~2 ~1
+1 loot replace block ~7 ~ ~1 container.5 5 mine ~7 ~2 ~1 minecraft:netherite_axe
+1 assert execute if block ~10 ~2 ~1 minecraft:barrier
+1 assert execute if block ~13 ~2 ~1 minecraft:beacon
+1 loot replace block ~13 ~ ~1 container.0 5 mine ~13 ~2 ~1
+1 assert execute if block ~16 ~2 ~1 minecraft:bedrock
+1 assert execute if block ~19 ~2 ~1 minecraft:bee_nest
+1 loot replace block ~19 ~ ~1 container.0 5 mine ~19 ~2 ~1
+1 loot replace block ~19 ~ ~1 container.5 5 mine ~19 ~2 ~1 minecraft:netherite_axe
+1 loot replace block ~19 ~ ~1 container.10 5 mine ~19 ~2 ~1 minecraft:netherite_axe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~22 ~2 ~1 minecraft:beehive
+1 loot replace block ~22 ~ ~1 container.0 5 mine ~22 ~2 ~1
+1 loot replace block ~22 ~ ~1 container.5 5 mine ~22 ~2 ~1 minecraft:netherite_axe
+1 loot replace block ~22 ~ ~1 container.10 5 mine ~22 ~2 ~1 minecraft:netherite_axe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~25 ~2 ~1 minecraft:birch_shelf
+1 loot replace block ~25 ~ ~1 container.0 5 mine ~25 ~2 ~1
+1 loot replace block ~25 ~ ~1 container.5 5 mine ~25 ~2 ~1 minecraft:netherite_axe
+1 assert execute if block ~28 ~2 ~1 minecraft:blast_furnace
+1 loot replace block ~28 ~ ~1 container.0 5 mine ~28 ~2 ~1
+1 loot replace block ~28 ~ ~1 container.5 5 mine ~28 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~1 ~2 ~4 minecraft:bookshelf
+1 loot replace block ~1 ~ ~4 container.0 5 mine ~1 ~2 ~4
+1 loot replace block ~1 ~ ~4 container.5 5 mine ~1 ~2 ~4 minecraft:netherite_axe
+1 loot replace block ~1 ~ ~4 container.10 5 mine ~1 ~2 ~4 minecraft:netherite_axe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~4 ~2 ~4 minecraft:brewing_stand
+1 loot replace block ~4 ~ ~4 container.0 5 mine ~4 ~2 ~4
+1 loot replace block ~4 ~ ~4 container.5 5 mine ~4 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~7 ~2 ~4 minecraft:budding_amethyst
+1 loot replace block ~7 ~ ~4 container.0 5 mine ~7 ~2 ~4
+1 loot replace block ~7 ~ ~4 container.5 5 mine ~7 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~10 ~2 ~4 minecraft:cake
+1 loot replace block ~10 ~ ~4 container.0 5 mine ~10 ~2 ~4
+1 assert execute if block ~13 ~2 ~4 minecraft:cartography_table
+1 loot replace block ~13 ~ ~4 container.0 5 mine ~13 ~2 ~4
+1 loot replace block ~13 ~ ~4 container.5 5 mine ~13 ~2 ~4 minecraft:netherite_axe
+1 assert execute if block ~16 ~2 ~4 minecraft:carved_pumpkin
+1 loot replace block ~16 ~ ~4 container.0 5 mine ~16 ~2 ~4
+1 loot replace block ~16 ~ ~4 container.5 5 mine ~16 ~2 ~4 minecraft:netherite_axe
+1 assert execute if block ~19 ~2 ~4 minecraft:cauldron
+1 loot replace block ~19 ~ ~4 container.0 5 mine ~19 ~2 ~4
+1 loot replace block ~19 ~ ~4 container.5 5 mine ~19 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~22 ~2 ~4 minecraft:chain_command_block
+1 assert execute if block ~25 ~2 ~4 minecraft:cherry_shelf
+1 loot replace block ~25 ~ ~4 container.0 5 mine ~25 ~2 ~4
+1 loot replace block ~25 ~ ~4 container.5 5 mine ~25 ~2 ~4 minecraft:netherite_axe
+1 assert execute if block ~28 ~2 ~4 minecraft:chest
+1 loot replace block ~28 ~ ~4 container.0 5 mine ~28 ~2 ~4
+1 loot replace block ~28 ~ ~4 container.5 5 mine ~28 ~2 ~4 minecraft:netherite_axe
+1 assert execute if block ~1 ~2 ~7 minecraft:chiseled_bookshelf
+1 loot replace block ~1 ~ ~7 container.0 5 mine ~1 ~2 ~7
+1 loot replace block ~1 ~ ~7 container.5 5 mine ~1 ~2 ~7 minecraft:netherite_axe
+1 loot replace block ~1 ~ ~7 container.10 5 mine ~1 ~2 ~7 minecraft:netherite_axe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~4 ~2 ~7 minecraft:cobweb
+1 loot replace block ~4 ~ ~7 container.0 5 mine ~4 ~2 ~7
+1 loot replace block ~4 ~ ~7 container.5 5 mine ~4 ~2 ~7 minecraft:shears
+1 loot replace block ~4 ~ ~7 container.10 5 mine ~4 ~2 ~7 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~7 ~2 ~7 minecraft:command_block
+1 assert execute if block ~10 ~2 ~7 minecraft:composter
+1 loot replace block ~10 ~ ~7 container.0 5 mine ~10 ~2 ~7
+1 loot replace block ~10 ~ ~7 container.5 5 mine ~10 ~2 ~7 minecraft:netherite_axe
+1 assert execute if block ~13 ~2 ~7 minecraft:crafting_table
+1 loot replace block ~13 ~ ~7 container.0 5 mine ~13 ~2 ~7
+1 loot replace block ~13 ~ ~7 container.5 5 mine ~13 ~2 ~7 minecraft:netherite_axe
+1 assert execute if block ~16 ~2 ~7 minecraft:creaking_heart
+1 loot replace block ~16 ~ ~7 container.0 5 mine ~16 ~2 ~7
+1 loot replace block ~16 ~ ~7 container.5 5 mine ~16 ~2 ~7 minecraft:netherite_axe
+1 loot replace block ~16 ~ ~7 container.10 5 mine ~16 ~2 ~7 minecraft:netherite_axe[enchantments={"minecraft:silk_touch":1}]
+1 loot replace block ~16 ~ ~7 container.15 5 mine ~16 ~2 ~7 minecraft:netherite_axe[enchantments={"minecraft:fortune":3}]
+1 assert execute if block ~19 ~2 ~7 minecraft:crimson_shelf
+1 loot replace block ~19 ~ ~7 container.0 5 mine ~19 ~2 ~7
+1 loot replace block ~19 ~ ~7 container.5 5 mine ~19 ~2 ~7 minecraft:netherite_axe
+1 assert execute if block ~22 ~2 ~7 minecraft:dark_oak_shelf
+1 loot replace block ~22 ~ ~7 container.0 5 mine ~22 ~2 ~7
+1 loot replace block ~22 ~ ~7 container.5 5 mine ~22 ~2 ~7 minecraft:netherite_axe
+1 assert execute if block ~25 ~2 ~7 minecraft:decorated_pot
+1 loot replace block ~25 ~ ~7 container.0 5 mine ~25 ~2 ~7
+1 assert execute if block ~28 ~2 ~7 minecraft:dirt_path
+1 loot replace block ~28 ~ ~7 container.0 5 mine ~28 ~2 ~7
+1 loot replace block ~28 ~ ~7 container.5 5 mine ~28 ~2 ~7 minecraft:netherite_shovel
+1 assert execute if block ~1 ~2 ~10 minecraft:dried_ghast
+1 loot replace block ~1 ~ ~10 container.0 5 mine ~1 ~2 ~10
+1 assert execute if block ~4 ~2 ~10 minecraft:dried_kelp_block
+1 loot replace block ~4 ~ ~10 container.0 5 mine ~4 ~2 ~10
+1 loot replace block ~4 ~ ~10 container.5 5 mine ~4 ~2 ~10 minecraft:netherite_hoe
+1 assert execute if block ~7 ~2 ~10 minecraft:enchanting_table
+1 loot replace block ~7 ~ ~10 container.0 5 mine ~7 ~2 ~10
+1 loot replace block ~7 ~ ~10 container.5 5 mine ~7 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~10 ~2 ~10 minecraft:ender_chest
+1 loot replace block ~10 ~ ~10 container.0 5 mine ~10 ~2 ~10
+1 loot replace block ~10 ~ ~10 container.5 5 mine ~10 ~2 ~10 minecraft:netherite_pickaxe
+1 loot replace block ~10 ~ ~10 container.10 5 mine ~10 ~2 ~10 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~13 ~2 ~10 minecraft:farmland
+1 loot replace block ~13 ~ ~10 container.0 5 mine ~13 ~2 ~10
+1 loot replace block ~13 ~ ~10 container.5 5 mine ~13 ~2 ~10 minecraft:netherite_shovel
+1 assert execute if block ~16 ~2 ~10 minecraft:fletching_table
+1 loot replace block ~16 ~ ~10 container.0 5 mine ~16 ~2 ~10
+1 loot replace block ~16 ~ ~10 container.5 5 mine ~16 ~2 ~10 minecraft:netherite_axe
+1 assert execute if block ~19 ~2 ~10 minecraft:frosted_ice
+1 loot replace block ~19 ~ ~10 container.0 5 mine ~19 ~2 ~10
+1 assert execute if block ~22 ~2 ~10 minecraft:furnace
+1 loot replace block ~22 ~ ~10 container.0 5 mine ~22 ~2 ~10
+1 loot replace block ~22 ~ ~10 container.5 5 mine ~22 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~25 ~2 ~10 minecraft:grindstone
+1 loot replace block ~25 ~ ~10 container.0 5 mine ~25 ~2 ~10
+1 loot replace block ~25 ~ ~10 container.5 5 mine ~25 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~28 ~2 ~10 minecraft:hay_block
+1 loot replace block ~28 ~ ~10 container.0 5 mine ~28 ~2 ~10
+1 loot replace block ~28 ~ ~10 container.5 5 mine ~28 ~2 ~10 minecraft:netherite_hoe
+1 assert execute if block ~1 ~2 ~13 minecraft:heavy_core
+1 loot replace block ~1 ~ ~13 container.0 5 mine ~1 ~2 ~13
+1 loot replace block ~1 ~ ~13 container.5 5 mine ~1 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~4 ~2 ~13 minecraft:honey_block
+1 loot replace block ~4 ~ ~13 container.0 5 mine ~4 ~2 ~13
+1 assert execute if block ~7 ~2 ~13 minecraft:jigsaw
+1 assert execute if block ~10 ~2 ~13 minecraft:jukebox
+1 loot replace block ~10 ~ ~13 container.0 5 mine ~10 ~2 ~13
+1 loot replace block ~10 ~ ~13 container.5 5 mine ~10 ~2 ~13 minecraft:netherite_axe
+1 assert execute if block ~13 ~2 ~13 minecraft:jungle_shelf
+1 loot replace block ~13 ~ ~13 container.0 5 mine ~13 ~2 ~13
+1 loot replace block ~13 ~ ~13 container.5 5 mine ~13 ~2 ~13 minecraft:netherite_axe
+1 assert execute if block ~16 ~2 ~13 minecraft:lava_cauldron
+1 loot replace block ~16 ~ ~13 container.0 5 mine ~16 ~2 ~13
+1 loot replace block ~16 ~ ~13 container.5 5 mine ~16 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~19 ~2 ~13 minecraft:lectern
+1 loot replace block ~19 ~ ~13 container.0 5 mine ~19 ~2 ~13
+1 loot replace block ~19 ~ ~13 container.5 5 mine ~19 ~2 ~13 minecraft:netherite_axe
+1 assert execute if block ~22 ~2 ~13 minecraft:light
+1 assert execute if block ~25 ~2 ~13 minecraft:lodestone
+1 loot replace block ~25 ~ ~13 container.0 5 mine ~25 ~2 ~13
+1 loot replace block ~25 ~ ~13 container.5 5 mine ~25 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~28 ~2 ~13 minecraft:loom
+1 loot replace block ~28 ~ ~13 container.0 5 mine ~28 ~2 ~13
+1 loot replace block ~28 ~ ~13 container.5 5 mine ~28 ~2 ~13 minecraft:netherite_axe
+1 assert execute if block ~1 ~2 ~16 minecraft:magma_block
+1 loot replace block ~1 ~ ~16 container.0 5 mine ~1 ~2 ~16
+1 loot replace block ~1 ~ ~16 container.5 5 mine ~1 ~2 ~16 minecraft:netherite_pickaxe
+1 assert execute if block ~4 ~2 ~16 minecraft:mangrove_shelf
+1 loot replace block ~4 ~ ~16 container.0 5 mine ~4 ~2 ~16
+1 loot replace block ~4 ~ ~16 container.5 5 mine ~4 ~2 ~16 minecraft:netherite_axe
+1 assert execute if block ~7 ~2 ~16 minecraft:melon
+1 loot replace block ~7 ~ ~16 container.0 5 mine ~7 ~2 ~16
+1 loot replace block ~7 ~ ~16 container.5 5 mine ~7 ~2 ~16 minecraft:netherite_axe
+1 loot replace block ~7 ~ ~16 container.10 5 mine ~7 ~2 ~16 minecraft:netherite_axe[enchantments={"minecraft:silk_touch":1}]
+1 loot replace block ~7 ~ ~16 container.15 5 mine ~7 ~2 ~16 minecraft:netherite_axe[enchantments={"minecraft:fortune":3}]
+1 assert execute if block ~10 ~2 ~16 minecraft:oak_shelf
+1 loot replace block ~10 ~ ~16 container.0 5 mine ~10 ~2 ~16
+1 loot replace block ~10 ~ ~16 container.5 5 mine ~10 ~2 ~16 minecraft:netherite_axe
+1 assert execute if block ~13 ~2 ~16 minecraft:pale_oak_shelf
+1 loot replace block ~13 ~ ~16 container.0 5 mine ~13 ~2 ~16
+1 loot replace block ~13 ~ ~16 container.5 5 mine ~13 ~2 ~16 minecraft:netherite_axe
+1 assert execute if block ~16 ~2 ~16 minecraft:poplar_shelf
+1 loot replace block ~16 ~ ~16 container.0 5 mine ~16 ~2 ~16
+1 loot replace block ~16 ~ ~16 container.5 5 mine ~16 ~2 ~16 minecraft:netherite_axe
+1 assert execute if block ~19 ~2 ~16 minecraft:powder_snow
+1 loot replace block ~19 ~ ~16 container.0 5 mine ~19 ~2 ~16
+1 assert execute if block ~22 ~2 ~16 minecraft:powder_snow_cauldron
+1 loot replace block ~22 ~ ~16 container.0 5 mine ~22 ~2 ~16
+1 loot replace block ~22 ~ ~16 container.5 5 mine ~22 ~2 ~16 minecraft:netherite_pickaxe
+1 assert execute if block ~25 ~2 ~16 minecraft:pumpkin
+1 loot replace block ~25 ~ ~16 container.0 5 mine ~25 ~2 ~16
+1 loot replace block ~25 ~ ~16 container.5 5 mine ~25 ~2 ~16 minecraft:netherite_axe
+1 assert execute if block ~28 ~2 ~16 minecraft:reinforced_deepslate
+1 loot replace block ~28 ~ ~16 container.0 5 mine ~28 ~2 ~16
+1 assert execute if block ~1 ~2 ~19 minecraft:repeating_command_block
+1 assert execute if block ~4 ~2 ~19 minecraft:respawn_anchor
+1 loot replace block ~4 ~ ~19 container.0 5 mine ~4 ~2 ~19
+1 loot replace block ~4 ~ ~19 container.5 5 mine ~4 ~2 ~19 minecraft:netherite_pickaxe
+1 assert execute if block ~7 ~2 ~19 minecraft:sculk_catalyst
+1 loot replace block ~7 ~ ~19 container.0 5 mine ~7 ~2 ~19
+1 loot replace block ~7 ~ ~19 container.5 5 mine ~7 ~2 ~19 minecraft:netherite_hoe
+1 loot replace block ~7 ~ ~19 container.10 5 mine ~7 ~2 ~19 minecraft:netherite_hoe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~10 ~2 ~19 minecraft:sculk_shrieker
+1 loot replace block ~10 ~ ~19 container.0 5 mine ~10 ~2 ~19
+1 loot replace block ~10 ~ ~19 container.5 5 mine ~10 ~2 ~19 minecraft:netherite_hoe
+1 loot replace block ~10 ~ ~19 container.10 5 mine ~10 ~2 ~19 minecraft:netherite_hoe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~13 ~2 ~19 minecraft:shulker_box
+1 loot replace block ~13 ~ ~19 container.0 5 mine ~13 ~2 ~19
+1 loot replace block ~13 ~ ~19 container.5 5 mine ~13 ~2 ~19 minecraft:netherite_pickaxe
+1 assert execute if block ~16 ~2 ~19 minecraft:slime_block
+1 loot replace block ~16 ~ ~19 container.0 5 mine ~16 ~2 ~19
+1 assert execute if block ~19 ~2 ~19 minecraft:smithing_table
+1 loot replace block ~19 ~ ~19 container.0 5 mine ~19 ~2 ~19
+1 loot replace block ~19 ~ ~19 container.5 5 mine ~19 ~2 ~19 minecraft:netherite_axe
+1 assert execute if block ~22 ~2 ~19 minecraft:smoker
+1 loot replace block ~22 ~ ~19 container.0 5 mine ~22 ~2 ~19
+1 loot replace block ~22 ~ ~19 container.5 5 mine ~22 ~2 ~19 minecraft:netherite_pickaxe
+1 assert execute if block ~25 ~2 ~19 minecraft:sniffer_egg
+1 loot replace block ~25 ~ ~19 container.0 5 mine ~25 ~2 ~19
+1 assert execute if block ~28 ~2 ~19 minecraft:spawner
+1 loot replace block ~28 ~ ~19 container.0 5 mine ~28 ~2 ~19
+1 loot replace block ~28 ~ ~19 container.5 5 mine ~28 ~2 ~19 minecraft:netherite_pickaxe
+1 assert execute if block ~1 ~2 ~22 minecraft:sponge
+1 loot replace block ~1 ~ ~22 container.0 5 mine ~1 ~2 ~22
+1 loot replace block ~1 ~ ~22 container.5 5 mine ~1 ~2 ~22 minecraft:netherite_hoe
+1 assert execute if block ~4 ~2 ~22 minecraft:spruce_shelf
+1 loot replace block ~4 ~ ~22 container.0 5 mine ~4 ~2 ~22
+1 loot replace block ~4 ~ ~22 container.5 5 mine ~4 ~2 ~22 minecraft:netherite_axe
+1 assert execute if block ~7 ~2 ~22 minecraft:stonecutter
+1 loot replace block ~7 ~ ~22 container.0 5 mine ~7 ~2 ~22
+1 loot replace block ~7 ~ ~22 container.5 5 mine ~7 ~2 ~22 minecraft:netherite_pickaxe
+1 assert execute if block ~10 ~2 ~22 minecraft:structure_block
+1 assert execute if block ~13 ~2 ~22 minecraft:structure_void
+1 assert execute if block ~16 ~2 ~22 minecraft:test_block
+1 assert execute if block ~19 ~2 ~22 minecraft:test_instance_block
+1 assert execute if block ~22 ~2 ~22 minecraft:trapped_chest
+1 loot replace block ~22 ~ ~22 container.0 5 mine ~22 ~2 ~22
+1 loot replace block ~22 ~ ~22 container.5 5 mine ~22 ~2 ~22 minecraft:netherite_axe
+1 assert execute if block ~25 ~2 ~22 minecraft:trial_spawner
+1 loot replace block ~25 ~ ~22 container.0 5 mine ~25 ~2 ~22
+1 assert execute if block ~28 ~2 ~22 minecraft:turtle_egg
+1 loot replace block ~28 ~ ~22 container.0 5 mine ~28 ~2 ~22
+1 loot replace block ~28 ~ ~22 container.5 5 mine ~28 ~2 ~22 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~1 ~2 ~25 minecraft:vault
+1 loot replace block ~1 ~ ~25 container.0 5 mine ~1 ~2 ~25
+1 assert execute if block ~4 ~2 ~25 minecraft:warped_shelf
+1 loot replace block ~4 ~ ~25 container.0 5 mine ~4 ~2 ~25
+1 loot replace block ~4 ~ ~25 container.5 5 mine ~4 ~2 ~25 minecraft:netherite_axe
+1 assert execute if block ~7 ~2 ~25 minecraft:water_cauldron
+1 loot replace block ~7 ~ ~25 container.0 5 mine ~7 ~2 ~25
+1 loot replace block ~7 ~ ~25 container.5 5 mine ~7 ~2 ~25 minecraft:netherite_pickaxe
+1 assert execute if block ~10 ~2 ~25 minecraft:wet_sponge
+1 loot replace block ~10 ~ ~25 container.0 5 mine ~10 ~2 ~25
+1 loot replace block ~10 ~ ~25 container.5 5 mine ~10 ~2 ~25 minecraft:netherite_hoe
+2 dump
+3 assert execute if block ~10 ~2 ~4 minecraft:cake
+3 setblock ~10 ~1 ~4 minecraft:air
+8 assert execute if block ~10 ~2 ~4 minecraft:air
+9 dump
+10 setblock ~1 ~2 ~1 minecraft:air destroy
+10 setblock ~4 ~2 ~1 minecraft:air destroy
+10 setblock ~7 ~2 ~1 minecraft:air destroy
+10 setblock ~13 ~2 ~1 minecraft:air destroy
+10 setblock ~19 ~2 ~1 minecraft:air destroy
+10 setblock ~22 ~2 ~1 minecraft:air destroy
+10 setblock ~25 ~2 ~1 minecraft:air destroy
+10 setblock ~28 ~2 ~1 minecraft:air destroy
+10 setblock ~1 ~2 ~4 minecraft:air destroy
+10 setblock ~4 ~2 ~4 minecraft:air destroy
+10 setblock ~7 ~2 ~4 minecraft:air destroy
+10 setblock ~13 ~2 ~4 minecraft:air destroy
+10 setblock ~16 ~2 ~4 minecraft:air destroy
+10 setblock ~19 ~2 ~4 minecraft:air destroy
+10 setblock ~25 ~2 ~4 minecraft:air destroy
+10 setblock ~28 ~2 ~4 minecraft:air destroy
+10 setblock ~1 ~2 ~7 minecraft:air destroy
+10 setblock ~4 ~2 ~7 minecraft:air destroy
+10 setblock ~10 ~2 ~7 minecraft:air destroy
+10 setblock ~13 ~2 ~7 minecraft:air destroy
+10 setblock ~16 ~2 ~7 minecraft:air destroy
+10 setblock ~19 ~2 ~7 minecraft:air destroy
+10 setblock ~22 ~2 ~7 minecraft:air destroy
+10 setblock ~25 ~2 ~7 minecraft:air destroy
+10 setblock ~28 ~2 ~7 minecraft:air destroy
+10 setblock ~1 ~2 ~10 minecraft:air destroy
+10 setblock ~4 ~2 ~10 minecraft:air destroy
+10 setblock ~7 ~2 ~10 minecraft:air destroy
+10 setblock ~10 ~2 ~10 minecraft:air destroy
+10 setblock ~13 ~2 ~10 minecraft:air destroy
+10 setblock ~16 ~2 ~10 minecraft:air destroy
+10 setblock ~19 ~2 ~10 minecraft:air destroy
+10 setblock ~22 ~2 ~10 minecraft:air destroy
+10 setblock ~25 ~2 ~10 minecraft:air destroy
+10 setblock ~28 ~2 ~10 minecraft:air destroy
+10 setblock ~1 ~2 ~13 minecraft:air destroy
+10 setblock ~4 ~2 ~13 minecraft:air destroy
+10 setblock ~10 ~2 ~13 minecraft:air destroy
+10 setblock ~13 ~2 ~13 minecraft:air destroy
+10 setblock ~16 ~2 ~13 minecraft:air destroy
+10 setblock ~19 ~2 ~13 minecraft:air destroy
+10 setblock ~25 ~2 ~13 minecraft:air destroy
+10 setblock ~28 ~2 ~13 minecraft:air destroy
+10 setblock ~1 ~2 ~16 minecraft:air destroy
+10 setblock ~4 ~2 ~16 minecraft:air destroy
+10 setblock ~7 ~2 ~16 minecraft:air destroy
+10 setblock ~10 ~2 ~16 minecraft:air destroy
+10 setblock ~13 ~2 ~16 minecraft:air destroy
+10 setblock ~16 ~2 ~16 minecraft:air destroy
+10 setblock ~19 ~2 ~16 minecraft:air destroy
+10 setblock ~22 ~2 ~16 minecraft:air destroy
+10 setblock ~25 ~2 ~16 minecraft:air destroy
+10 setblock ~28 ~2 ~16 minecraft:air destroy
+10 setblock ~4 ~2 ~19 minecraft:air destroy
+10 setblock ~7 ~2 ~19 minecraft:air destroy
+10 setblock ~10 ~2 ~19 minecraft:air destroy
+10 setblock ~13 ~2 ~19 minecraft:air destroy
+10 setblock ~16 ~2 ~19 minecraft:air destroy
+10 setblock ~19 ~2 ~19 minecraft:air destroy
+10 setblock ~22 ~2 ~19 minecraft:air destroy
+10 setblock ~25 ~2 ~19 minecraft:air destroy
+10 setblock ~28 ~2 ~19 minecraft:air destroy
+10 setblock ~1 ~2 ~22 minecraft:air destroy
+10 setblock ~4 ~2 ~22 minecraft:air destroy
+10 setblock ~7 ~2 ~22 minecraft:air destroy
+10 setblock ~22 ~2 ~22 minecraft:air destroy
+10 setblock ~25 ~2 ~22 minecraft:air destroy
+10 setblock ~28 ~2 ~22 minecraft:air destroy
+10 setblock ~1 ~2 ~25 minecraft:air destroy
+10 setblock ~4 ~2 ~25 minecraft:air destroy
+10 setblock ~7 ~2 ~25 minecraft:air destroy
+10 setblock ~10 ~2 ~25 minecraft:air destroy
+20 dump

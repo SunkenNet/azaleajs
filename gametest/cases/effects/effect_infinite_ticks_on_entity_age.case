@@ -1,0 +1,25 @@
+# An infinite periodic effect has no countdown to time it, so it ticks on the entity's own age: infinite poison hurts at age 25, 50, 75 however late it was given, while a finite one hurts at once; duration stays -1.
+size 8
+ticks 80
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:pig ~1.5 ~1 ~1.5 {NoAI:1b,Tags:["ei_a"]}
+0 summon minecraft:pig ~5.5 ~1 ~1.5 {NoAI:1b,Tags:["ei_f"]}
+0 summon minecraft:pig ~5.5 ~1 ~5.5 {NoAI:1b,Tags:["ei_w"]}
+0 effect give @e[tag=ei_a] minecraft:poison infinite 0
+0 effect give @e[tag=ei_f] minecraft:poison 30 0
+0 effect give @e[tag=ei_w] minecraft:wither infinite 1
+1 assert execute if entity @e[tag=ei_f,nbt={Health:9.0f}]
+1 assert execute if entity @e[tag=ei_a,nbt={Health:10.0f}]
+1 assert execute if data entity @e[tag=ei_a,limit=1] active_effects[{id:"minecraft:poison",duration:-1}]
+5 summon minecraft:pig ~1.5 ~1 ~5.5 {NoAI:1b,Tags:["ei_b"]}
+12 effect give @e[tag=ei_b] minecraft:poison infinite 0
+19 assert execute if entity @e[tag=ei_w,nbt={Health:10.0f}]
+20 assert execute if entity @e[tag=ei_w,nbt={Health:9.0f}]
+24 assert execute if entity @e[tag=ei_a,nbt={Health:10.0f}]
+25 assert execute if entity @e[tag=ei_a,nbt={Health:9.0f}]
+29 assert execute if entity @e[tag=ei_b,nbt={Health:10.0f}]
+30 assert execute if entity @e[tag=ei_b,nbt={Health:9.0f}]
+40 assert execute if entity @e[tag=ei_w,nbt={Health:8.0f}]
+75 assert execute if entity @e[tag=ei_a,nbt={Health:7.0f}]
+75 assert execute if data entity @e[tag=ei_a,limit=1] active_effects[{id:"minecraft:poison",duration:-1}]
+80 assert execute if entity @e[tag=ei_b,nbt={Health:7.0f}]

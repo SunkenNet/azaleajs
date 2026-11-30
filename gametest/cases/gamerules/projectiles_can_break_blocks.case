@@ -1,0 +1,25 @@
+# projectiles_can_break_blocks: off, arrows falling on a decorated pot and on a chorus flower leave both standing, while an arrow on a target still powers it; on, arrows break the next pot and flower.
+size 8
+ticks 20
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 gamerule random_tick_speed 0
+0 gamerule projectiles_can_break_blocks false
+0 setblock ~1 ~1 ~1 minecraft:decorated_pot
+0 setblock ~3 ~ ~1 minecraft:end_stone
+0 setblock ~3 ~1 ~1 minecraft:chorus_flower[age=5]
+0 setblock ~5 ~1 ~1 minecraft:target
+1 summon minecraft:arrow ~1.5 ~3.5 ~1.5 {pickup:0b,Motion:[0.0d,-1.0d,0.0d]}
+1 summon minecraft:arrow ~3.5 ~3.5 ~1.5 {pickup:0b,Motion:[0.0d,-1.0d,0.0d]}
+1 summon minecraft:arrow ~5.5 ~3.5 ~1.5 {pickup:0b,Motion:[0.0d,-1.0d,0.0d]}
+6 assert execute if block ~1 ~1 ~1 minecraft:decorated_pot
+6 assert execute if block ~3 ~1 ~1 minecraft:chorus_flower
+6 assert execute unless block ~5 ~1 ~1 minecraft:target[power=0]
+8 gamerule projectiles_can_break_blocks true
+8 setblock ~1 ~1 ~5 minecraft:decorated_pot
+8 setblock ~3 ~ ~5 minecraft:end_stone
+8 setblock ~3 ~1 ~5 minecraft:chorus_flower[age=5]
+9 summon minecraft:arrow ~1.5 ~3.5 ~5.5 {pickup:0b,Motion:[0.0d,-1.0d,0.0d]}
+9 summon minecraft:arrow ~3.5 ~3.5 ~5.5 {pickup:0b,Motion:[0.0d,-1.0d,0.0d]}
+14 assert execute if block ~1 ~1 ~5 minecraft:air
+14 assert execute if block ~3 ~1 ~5 minecraft:air
+14 assert execute if block ~1 ~1 ~1 minecraft:decorated_pot

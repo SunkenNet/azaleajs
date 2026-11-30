@@ -1,0 +1,15 @@
+# using_item checks the player's view every tick a spyglass is up: looking at a ghast without one is nothing, with one it is Is It a Balloon?, turning to an ender dragon is Is It a Plane?.
+size 32
+ticks 16
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 summon minecraft:ghast ~6.5 ~4 ~16 {NoAI:1b,Tags:["adv_gh"]}
+0 summon minecraft:ender_dragon ~22.5 ~4 ~20 {NoAI:1b,Tags:["adv_dr"]}
+0 player gt join 16.5 1 2.5 36.5 -11.4
+2 give gt minecraft:spyglass
+4 assert execute if entity @a[name=gt,advancements={minecraft:adventure/spyglass_at_ghast=false}]
+4 player gt useitem
+6 assert execute if entity @a[name=gt,advancements={minecraft:adventure/spyglass_at_ghast=true,minecraft:adventure/spyglass_at_dragon=false}]
+6 player gt look -18.9 -16.2
+8 assert execute if entity @a[name=gt,advancements={minecraft:adventure/spyglass_at_dragon=true}]
+8 player gt release
+9 kill @e[tag=adv_dr]

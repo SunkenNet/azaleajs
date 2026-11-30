@@ -1,0 +1,33 @@
+# A lock turns away everyone but the matching key, a stick without the name included, and on a double chest one locked half holds both.
+size 8
+ticks 30
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:barrel{lock:{items:"minecraft:stick",components:{"minecraft:custom_name":"key"}},Items:[{Slot:0b,id:"minecraft:diamond",count:1}]}
+0 setblock ~1 ~1 ~5 minecraft:chest[facing=north]{lock:{items:"minecraft:stick"},Items:[{Slot:0b,id:"minecraft:emerald",count:1}]}
+0 setblock ~2 ~1 ~5 minecraft:chest[facing=north,type=right]{Items:[{Slot:0b,id:"minecraft:gold_ingot",count:1}]}
+0 player gt join 2.5 1 3.5 0 0
+1 data get block ~3 ~1 ~3 lock
+2 player gt use 3 1 3 up
+3 player gt click 0 0 quick_move
+4 player gt close
+5 assert execute unless items entity gt container.* minecraft:diamond
+6 give gt minecraft:stick
+7 player gt use 3 1 3 up
+8 player gt click 0 0 quick_move
+9 player gt close
+10 assert execute unless items entity gt container.* minecraft:diamond
+11 item replace entity gt hotbar.0 with minecraft:stick[custom_name="key"]
+12 player gt use 3 1 3 up
+13 player gt click 0 0 quick_move
+14 player gt close
+15 assert execute if items entity gt container.* minecraft:diamond
+16 item replace entity gt hotbar.0 with minecraft:air
+17 player gt use 2 1 5 up
+18 player gt click 0 0 quick_move
+19 player gt close
+20 assert execute unless items entity gt container.* minecraft:gold_ingot
+21 item replace entity gt hotbar.0 with minecraft:stick
+22 player gt use 2 1 5 up
+23 player gt click 0 0 quick_move
+24 player gt close
+25 assert execute if items entity gt container.* minecraft:gold_ingot

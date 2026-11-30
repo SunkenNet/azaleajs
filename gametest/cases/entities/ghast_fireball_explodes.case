@@ -1,0 +1,9 @@
+# A ghast's fireball flies straight on and explodes on a dirt wall, blowing a hole and lighting fires.
+size 16
+ticks 40
+dump-every 2
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~12 ~1 ~4 ~12 ~6 ~12 minecraft:dirt
+0 summon minecraft:fireball ~3 ~4 ~8 {ExplosionPower:1b,Motion:[0.5d,0.0d,0.0d],acceleration_power:0.1d}
+30 assert execute unless entity @e[type=fireball]
+30 assert execute if block ~12 ~4 ~8 minecraft:air

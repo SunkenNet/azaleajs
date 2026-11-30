@@ -1,0 +1,16 @@
+# Two tame wolves of one owner in love breed a puppy that is tame to the same owner; wild wolves will not breed with a tame one.
+size 16
+ticks 200
+dump-every 20
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:grass_block
+0 player gt join 8.5 1 2.5
+0 summon minecraft:wolf ~6.5 ~1 ~8.5 {Tags:["t"],InLove:600}
+0 summon minecraft:wolf ~9.5 ~1 ~8.5 {Tags:["t"],InLove:600,variant:"minecraft:snowy"}
+0 summon minecraft:cat ~3.5 ~1 ~12.5 {Tags:["c"],InLove:600}
+0 summon minecraft:cat ~5.5 ~1 ~12.5 {Tags:["c"],InLove:600,variant:"minecraft:jellie"}
+1 execute as @e[tag=t] run data modify entity @s Owner set from entity gt UUID
+1 execute as @e[tag=c] run data modify entity @s Owner set from entity gt UUID
+150 assert execute if entity @e[type=wolf,predicate=gametest:entities/baby]
+150 assert execute if data entity @e[type=wolf,predicate=gametest:entities/baby,limit=1] Owner
+150 assert execute if entity @e[type=cat,predicate=gametest:entities/baby]

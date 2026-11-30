@@ -1,0 +1,21 @@
+# Ice melts once the block light in it passes 10, never from daylight; packed and blue ice ignore light entirely.
+size 8
+ticks 82
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~1 ~7 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:ice
+0 setblock ~2 ~1 ~1 minecraft:light[level=11]
+0 setblock ~1 ~1 ~4 minecraft:ice
+0 setblock ~2 ~1 ~4 minecraft:light[level=12]
+0 setblock ~5 ~1 ~1 minecraft:packed_ice
+0 setblock ~6 ~1 ~1 minecraft:light[level=15]
+0 setblock ~5 ~1 ~4 minecraft:blue_ice
+0 setblock ~6 ~1 ~4 minecraft:light[level=15]
+0 setblock ~3 ~2 ~6 minecraft:ice
+2 gamerule random_tick_speed 4096
+82 assert execute if block ~1 ~1 ~1 minecraft:ice
+82 assert execute if block ~1 ~1 ~4 minecraft:water
+82 assert execute if block ~5 ~1 ~1 minecraft:packed_ice
+82 assert execute if block ~5 ~1 ~4 minecraft:blue_ice
+82 assert execute if block ~3 ~2 ~6 minecraft:ice
+82 dump

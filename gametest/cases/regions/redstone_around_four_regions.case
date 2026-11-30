@@ -1,0 +1,17 @@
+# A redstone line runs around a region corner through all four regions, wire then repeaters then a comparator, and lights a lamp at the end on a known tick.
+size 16
+ticks 30
+dump-every 1
+place corner
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~4 ~1 ~6 ~10 ~1 ~6 minecraft:redstone_wire
+0 setblock ~11 ~1 ~6 minecraft:repeater[facing=west,delay=1]
+0 fill ~12 ~1 ~6 ~12 ~1 ~6 minecraft:redstone_wire
+0 setblock ~12 ~1 ~7 minecraft:repeater[facing=north,delay=2]
+0 setblock ~12 ~1 ~8 minecraft:repeater[facing=north,delay=1]
+0 fill ~12 ~1 ~9 ~12 ~1 ~10 minecraft:redstone_wire
+0 setblock ~11 ~1 ~10 minecraft:comparator[facing=east]
+0 fill ~5 ~1 ~10 ~10 ~1 ~10 minecraft:redstone_wire
+0 setblock ~4 ~1 ~10 minecraft:redstone_lamp
+2 setblock ~3 ~1 ~6 minecraft:redstone_block
+30 assert execute if block ~4 ~1 ~10 minecraft:redstone_lamp[lit=true]

@@ -1,0 +1,10 @@
+# A pig dropping two and a half blocks onto stone takes no damage; dropping onto a stalagmite tip it does.
+size 8
+ticks 40
+dump-every 4
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:pointed_dripstone[vertical_direction=up,thickness=tip]
+1 summon minecraft:pig ~2.5 ~3.5 ~2.5 {attributes:[{id:"minecraft:movement_speed",base:0.0d}]}
+1 summon minecraft:pig ~5.5 ~3.5 ~2.5 {attributes:[{id:"minecraft:movement_speed",base:0.0d}]}
+40 assert execute positioned ~5 ~1 ~2 if entity @e[type=pig,dx=0,dy=1,dz=0,nbt={Health:10.0f}]
+40 assert execute positioned ~2 ~1 ~2 if entity @e[type=pig,dx=0,dy=1,dz=0,nbt=!{Health:10.0f}]

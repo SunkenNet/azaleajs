@@ -1,0 +1,18 @@
+# A furnace minecart with fuel pushes itself along the rails and burns its fuel down; a hopper minecart pulls in an item resting over it; a chest minecart spills its contents when broken.
+size 16
+ticks 60
+dump-every 5
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~1 ~1 ~2 ~14 ~1 ~2 minecraft:rail
+0 setblock ~4 ~1 ~8 minecraft:rail
+0 summon minecraft:furnace_minecart ~1.5 ~1 ~2.5 {Fuel:100s,PushX:1.0d,PushZ:0.0d}
+0 summon minecraft:hopper_minecart ~4.5 ~1 ~8.5 {}
+0 summon minecraft:item ~4.5 ~1.8 ~8.5 {Item:{id:"minecraft:apple",count:5}}
+0 summon minecraft:chest_minecart ~10.5 ~1 ~12.5 {Items:[{Slot:3b,id:"minecraft:emerald",count:7}]}
+5 assert execute unless entity @e[type=furnace_minecart,nbt={Fuel:100s}]
+5 assert execute unless entity @e[type=furnace_minecart,nbt={Fuel:0s}]
+20 assert execute positioned ~3 ~1 ~2 if entity @e[type=furnace_minecart,dx=12,dy=1,dz=1]
+20 assert execute if data entity @e[type=hopper_minecart,limit=1] Items[{id:"minecraft:apple"}]
+21 damage @e[type=chest_minecart,limit=1] 10 minecraft:generic
+22 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:emerald",count:7}}]
+22 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:chest_minecart"}}]

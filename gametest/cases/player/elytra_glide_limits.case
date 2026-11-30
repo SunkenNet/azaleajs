@@ -1,0 +1,22 @@
+# An elytra one point from breaking ends the glide instead of breaking and cannot start another; levitation also refuses start_fall_flying.
+size 8
+ticks 36
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 5 2.5 0 0
+1 gamemode survival gt
+1 item replace entity gt armor.chest with minecraft:elytra[damage=430]
+3 player gt act start_fall_flying
+4 assert execute if data entity gt {FallFlying:1b}
+23 assert execute if items entity gt armor.chest minecraft:elytra[damage=431]
+23 assert execute if data entity gt {FallFlying:1b}
+24 assert execute if data entity gt {FallFlying:0b}
+24 assert execute if items entity gt armor.chest minecraft:elytra[damage=431]
+25 player gt act start_fall_flying
+26 assert execute if data entity gt {FallFlying:0b}
+27 item replace entity gt armor.chest with minecraft:elytra
+27 effect give gt minecraft:levitation 5 0 true
+29 player gt act start_fall_flying
+30 assert execute if data entity gt {FallFlying:0b}
+31 effect clear gt minecraft:levitation
+32 player gt act start_fall_flying
+33 assert execute if data entity gt {FallFlying:1b}

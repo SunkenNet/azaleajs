@@ -1,0 +1,26 @@
+# Soul fire hurts 2 and sets 160 fire ticks; the next hit waits for the cooldown; fire resistance blocks burning, which resumes once it ends; water puts the fire out.
+size 8
+ticks 54
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~ ~2 minecraft:soul_sand
+0 setblock ~2 ~1 ~2 minecraft:soul_fire
+0 gamerule natural_health_regeneration false
+0 scoreboard objectives add cmb_fi dummy
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+1 assert execute if data entity gt {Health:18.0f}
+1 execute store result score #f cmb_fi run data get entity gt Fire
+1 assert execute if score #f cmb_fi matches 159..163
+10 assert execute if data entity gt {Health:18.0f}
+12 assert execute if data entity gt {Health:16.0f}
+12 setblock ~2 ~1 ~2 minecraft:air
+12 effect give gt minecraft:fire_resistance 10
+30 assert execute if data entity gt {Health:16.0f}
+30 execute store result score #f cmb_fi run data get entity gt Fire
+30 assert execute if score #f cmb_fi matches 100..
+30 effect clear gt minecraft:fire_resistance
+50 assert execute if data entity gt {Health:15.0f}
+50 setblock ~2 ~1 ~2 minecraft:water
+52 execute store result score #f cmb_fi run data get entity gt Fire
+52 assert execute if score #f cmb_fi matches ..0
+54 scoreboard objectives remove cmb_fi

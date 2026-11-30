@@ -1,0 +1,18 @@
+# A daylight detector updates every 20 game ticks: 15 at noon and 0 at midnight; inverted it gives 0 at noon and 11 at midnight, and a click inverts it at once.
+size 8
+ticks 70
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:daylight_detector
+0 setblock ~3 ~1 ~2 minecraft:redstone_wire
+0 setblock ~2 ~1 ~5 minecraft:daylight_detector[inverted=true]
+0 time set 6000
+0 player gt join 4.5 1 4.5
+21 assert execute if block ~2 ~1 ~2 minecraft:daylight_detector[power=15]
+21 assert execute if block ~3 ~1 ~2 minecraft:redstone_wire[power=15]
+21 assert execute if block ~2 ~1 ~5 minecraft:daylight_detector[power=0]
+22 time set 18000
+43 assert execute if block ~2 ~1 ~2 minecraft:daylight_detector[power=0]
+43 assert execute if block ~2 ~1 ~5 minecraft:daylight_detector[power=11]
+44 player gt use 2 1 2 up
+44 assert execute if block ~2 ~1 ~2 minecraft:daylight_detector[inverted=true,power=11]
+44 assert execute if block ~3 ~1 ~2 minecraft:redstone_wire[power=11]

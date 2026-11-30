@@ -1,0 +1,18 @@
+# A powered hopper stops pulling and pushing at once, still takes items another hopper pushes into it, and moves again on the tick after its power goes.
+size 8
+ticks 34
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~2 ~3 minecraft:chest[facing=north]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:10}]}
+0 setblock ~3 ~1 ~3 minecraft:hopper[facing=east]
+0 setblock ~4 ~1 ~3 minecraft:barrel
+0 setblock ~2 ~1 ~3 minecraft:hopper[facing=east]{Items:[{Slot:0b,id:"minecraft:dirt",count:4}]}
+2 setblock ~3 ~1 ~4 minecraft:redstone_block
+2 assert execute if block ~3 ~1 ~3 minecraft:hopper[enabled=false]
+12 assert execute unless data block ~4 ~1 ~3 Items[0]
+12 assert execute if data block ~3 ~2 ~3 Items[{count:9}]
+12 assert execute if data block ~3 ~1 ~3 Items[{id:"minecraft:dirt",count:2}]
+20 setblock ~3 ~1 ~4 minecraft:air
+20 assert execute if block ~3 ~1 ~3 minecraft:hopper[enabled=true]
+21 assert execute if data block ~4 ~1 ~3 Items[{Slot:0b,id:"minecraft:cobblestone",count:1}]
+21 assert execute unless data block ~4 ~1 ~3 Items[{id:"minecraft:dirt"}]
+21 assert execute if data block ~3 ~2 ~3 Items[{count:8}]

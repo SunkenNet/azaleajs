@@ -1,0 +1,21 @@
+# Story advancements from inventory changes: the root is silent, the rule mutes the rest, revoke `from` takes the children, and a single-item criterion only looks at the stack that changed.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+1 give gt minecraft:crafting_table
+2 assert execute if entity @a[name=gt,advancements={minecraft:story/root=true}]
+2 give gt minecraft:cobblestone
+3 assert execute if entity @a[name=gt,advancements={minecraft:story/mine_stone=true}]
+3 gamerule show_advancement_messages false
+3 give gt minecraft:stone_pickaxe
+4 assert execute if entity @a[name=gt,advancements={minecraft:story/upgrade_tools=true}]
+4 advancement revoke gt from minecraft:story/mine_stone
+4 gamerule show_advancement_messages true
+5 assert execute if entity @a[name=gt,advancements={minecraft:story/mine_stone=false,minecraft:story/upgrade_tools=false,minecraft:story/root=true}]
+5 give gt minecraft:cobblestone
+6 assert execute if entity @a[name=gt,advancements={minecraft:story/mine_stone=true}]
+6 assert execute if entity @a[name=gt,advancements={minecraft:story/upgrade_tools=false}]
+6 give gt minecraft:stone_pickaxe
+7 assert execute if entity @a[name=gt,advancements={minecraft:story/upgrade_tools=true}]
+7 data get entity gt Inventory

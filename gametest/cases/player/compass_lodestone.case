@@ -1,0 +1,23 @@
+# A compass does nothing on an ordinary block; on a lodestone one compass from a stack becomes a lodestone compass in a free slot while a single compass turns in place, and once the lodestone is gone they keep the tracker but lose the target.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:lodestone
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 give gt minecraft:compass 2
+2 player gt use 3 0 3 up
+3 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:compass",count:2}]
+3 assert execute unless data entity gt Inventory[{Slot:0b}].components
+3 player gt use 3 1 2 up
+4 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:compass",count:1}]
+4 assert execute unless data entity gt Inventory[{Slot:0b}].components
+4 assert execute if data entity gt Inventory[{Slot:1b,id:"minecraft:compass",count:1}].components."minecraft:lodestone_tracker".target
+4 player gt use 3 1 2 up
+5 assert execute if data entity gt Inventory[{Slot:0b}].components."minecraft:lodestone_tracker".target
+5 assert execute unless data entity gt Inventory[{Slot:2b}]
+5 setblock ~3 ~1 ~2 minecraft:air
+9 assert execute unless data entity gt Inventory[{Slot:0b}].components."minecraft:lodestone_tracker".target
+9 assert execute unless data entity gt Inventory[{Slot:1b}].components."minecraft:lodestone_tracker".target
+9 assert execute if data entity gt Inventory[{Slot:1b}].components."minecraft:lodestone_tracker"
+9 data get entity gt Inventory

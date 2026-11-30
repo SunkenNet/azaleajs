@@ -1,0 +1,13 @@
+# A cactus at age 15 grows a block beside a wall, which pops the next tick and drops; the cactus never flowers there.
+size 8
+ticks 61
+dump-every 10
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:sand
+0 setblock ~3 ~1 ~3 minecraft:cactus[age=15]
+0 setblock ~4 ~2 ~3 minecraft:stone
+1 gamerule random_tick_speed 4096
+57 gamerule random_tick_speed 0
+60 assert execute if block ~3 ~2 ~3 minecraft:air
+60 assert execute if block ~3 ~1 ~3 minecraft:cactus
+60 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:cactus"}}]

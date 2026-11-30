@@ -1,0 +1,35 @@
+# Thrown from the hand: an egg and a bottle o' enchanting each leave the stack one smaller and fly, the bottle breaking into experience on the floor; an eye of ender with no stronghold to find is neither thrown nor consumed; a bow looses a spectral arrow as a spectral arrow.
+size 8
+ticks 24
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 1.5 1 1.5 -45 -10
+0 gamemode survival gt
+0 give gt minecraft:egg 3
+0 give gt minecraft:experience_bottle 2
+0 give gt minecraft:ender_eye 2
+0 give gt minecraft:bow
+0 give gt minecraft:spectral_arrow 2
+2 player gt useitem
+3 assert execute if entity @e[type=minecraft:egg,distance=..16]
+3 assert execute if data entity gt Inventory[{Slot:0b,count:2}]
+3 player gt select 1
+3 player gt look -45 60
+3 player gt useitem
+4 assert execute if entity @e[type=minecraft:experience_bottle,distance=..16]
+4 assert execute if data entity gt Inventory[{Slot:1b,count:1}]
+4 player gt select 2
+4 player gt useitem
+5 assert execute unless entity @e[type=minecraft:eye_of_ender,distance=..32]
+5 assert execute if data entity gt Inventory[{Slot:2b,count:2}]
+5 player gt release
+6 player gt select 3
+6 player gt look -45 -5
+6 player gt useitem
+12 player gt release
+12 assert execute unless entity @e[type=minecraft:experience_bottle,distance=..16]
+13 assert execute if entity @e[type=minecraft:spectral_arrow,distance=..32]
+13 assert execute if items entity gt container.* minecraft:spectral_arrow[count=1]
+22 assert execute unless data entity gt {XpTotal:0}
+22 data get entity gt XpTotal
+22 dump
+23 kill @e[type=!minecraft:player,distance=..32]

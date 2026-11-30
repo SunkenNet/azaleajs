@@ -1,0 +1,60 @@
+# Damage type tags against the targets they name: creative players and Invulnerable mobs take only #bypasses_invulnerability (and an Invulnerable mob takes a creative player's hit), blazes ignore #is_fire and take freeze x5, chickens ignore all of #is_fall, witches take #witch_resistant_to at 15%, #damages_helmet hits are cut to 75% by anything worn on the head, #bypasses_enchantments (sonic_boom) ignores Protection that takes 16% off magic, and #bypasses_effects (starve) ignores the Resistance V that stops magic entirely.
+size 16
+ticks 4
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 scoreboard objectives add dt_v dummy
+0 summon minecraft:pig ~1.5 ~1 ~1.5 {NoAI:1b,Invulnerable:1b,Tags:["dt_inv"]}
+0 summon minecraft:blaze ~4.5 ~1 ~1.5 {NoAI:1b,PersistenceRequired:1b,Tags:["dt_blaze"]}
+0 summon minecraft:chicken ~7.5 ~1 ~1.5 {NoAI:1b,Tags:["dt_chick"]}
+0 summon minecraft:witch ~10.5 ~1 ~1.5 {NoAI:1b,PersistenceRequired:1b,Tags:["dt_witch"]}
+0 summon minecraft:pig ~1.5 ~1 ~5.5 {NoAI:1b,Tags:["dt_hat"],equipment:{head:{id:"minecraft:carved_pumpkin",count:1}}}
+0 summon minecraft:pig ~4.5 ~1 ~5.5 {NoAI:1b,Tags:["dt_bare"]}
+0 summon minecraft:iron_golem ~8.5 ~1 ~6.5 {NoAI:1b,Tags:["dt_pm"],equipment:{chest:{id:"minecraft:leather_chestplate",count:1,components:{"minecraft:attribute_modifiers":[],"minecraft:enchantments":{"minecraft:protection":4}}}}}
+0 summon minecraft:iron_golem ~11 ~1 ~6.5 {NoAI:1b,Tags:["dt_ps"],equipment:{chest:{id:"minecraft:leather_chestplate",count:1,components:{"minecraft:attribute_modifiers":[],"minecraft:enchantments":{"minecraft:protection":4}}}}}
+0 summon minecraft:iron_golem ~13.5 ~1 ~6.5 {NoAI:1b,Tags:["dt_rm"]}
+0 summon minecraft:iron_golem ~13.5 ~1 ~10.5 {NoAI:1b,Tags:["dt_rs"]}
+0 effect give @e[tag=dt_rm] minecraft:resistance 10 4
+0 effect give @e[tag=dt_rs] minecraft:resistance 10 4
+0 player dt_c join 7.5 1 10.5
+0 player dt_s join 10.5 1 10.5
+1 gamemode creative dt_c
+1 gamemode survival dt_s
+2 damage dt_c 5 minecraft:generic
+2 damage dt_c 5 minecraft:magic
+2 assert execute if data entity dt_c {Health:20.0f}
+2 damage dt_c 5 minecraft:out_of_world
+2 assert execute if data entity dt_c {Health:15.0f}
+2 damage @e[tag=dt_inv,limit=1] 2 minecraft:generic
+2 damage @e[tag=dt_inv,limit=1] 2 minecraft:player_attack by dt_s
+2 assert execute if entity @e[tag=dt_inv,nbt={Health:10.0f}]
+2 damage @e[tag=dt_inv,limit=1] 2 minecraft:player_attack by dt_c
+2 assert execute if entity @e[tag=dt_inv,nbt={Health:8.0f}]
+2 damage @e[tag=dt_blaze,limit=1] 5 minecraft:in_fire
+2 damage @e[tag=dt_blaze,limit=1] 5 minecraft:lava
+2 damage @e[tag=dt_blaze,limit=1] 5 minecraft:fireball
+2 damage @e[tag=dt_blaze,limit=1] 5 minecraft:hot_floor
+2 assert execute if entity @e[tag=dt_blaze,nbt={Health:20.0f}]
+2 damage @e[tag=dt_blaze,limit=1] 1 minecraft:freeze
+2 assert execute if entity @e[tag=dt_blaze,nbt={Health:15.0f}]
+2 damage @e[tag=dt_chick,limit=1] 2 minecraft:fall
+2 damage @e[tag=dt_chick,limit=1] 2 minecraft:ender_pearl
+2 damage @e[tag=dt_chick,limit=1] 2 minecraft:stalagmite
+2 assert execute if entity @e[tag=dt_chick,nbt={Health:4.0f}]
+2 damage @e[tag=dt_chick,limit=1] 2 minecraft:fly_into_wall
+2 assert execute if entity @e[tag=dt_chick,nbt={Health:2.0f}]
+2 damage @e[tag=dt_witch,limit=1] 10 minecraft:magic
+2 assert execute if entity @e[tag=dt_witch,nbt={Health:24.5f}]
+2 damage @e[tag=dt_hat,limit=1] 4 minecraft:falling_block
+2 assert execute if entity @e[tag=dt_hat,nbt={Health:7.0f}]
+2 damage @e[tag=dt_bare,limit=1] 4 minecraft:falling_block
+2 assert execute if entity @e[tag=dt_bare,nbt={Health:6.0f}]
+2 damage @e[tag=dt_pm,limit=1] 10 minecraft:magic
+2 execute store result score #p dt_v run data get entity @e[tag=dt_pm,limit=1] Health 100
+2 assert execute if score #p dt_v matches 9159..9160
+2 damage @e[tag=dt_ps,limit=1] 10 minecraft:sonic_boom
+2 assert execute if entity @e[tag=dt_ps,nbt={Health:90.0f}]
+2 damage @e[tag=dt_rm,limit=1] 10 minecraft:magic
+2 assert execute if entity @e[tag=dt_rm,nbt={Health:100.0f}]
+2 damage @e[tag=dt_rs,limit=1] 10 minecraft:starve
+2 assert execute if entity @e[tag=dt_rs,nbt={Health:90.0f}]
+4 scoreboard objectives remove dt_v

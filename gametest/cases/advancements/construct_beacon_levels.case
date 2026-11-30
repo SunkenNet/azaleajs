@@ -1,0 +1,20 @@
+# construct_beacon fires once, when a beacon first lights, for players within 10 blocks around and 5 above or below its base: a one-level beacon is Bring Home the Beacon, a full pyramid also Beaconator, and a player just out of both ranges gets neither. The beacons sit high so a beam scan ends every tick and the 80-tick level update always meets one.
+size 32
+ticks 170
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 fill ~ ~20 ~ ~8 ~20 ~8 minecraft:iron_block
+0 fill ~1 ~21 ~1 ~7 ~21 ~7 minecraft:iron_block
+0 fill ~2 ~22 ~2 ~6 ~22 ~6 minecraft:iron_block
+0 fill ~3 ~23 ~3 ~5 ~23 ~5 minecraft:iron_block
+0 fill ~24 ~23 ~24 ~26 ~23 ~26 minecraft:gold_block
+0 player a join 10.5 20 4.5
+0 player b join 25.5 20 22.5
+0 player c join 14.5 20 14.5
+1 setblock ~4 ~24 ~4 minecraft:beacon
+1 setblock ~25 ~24 ~25 minecraft:beacon
+2 assert execute unless entity @a[advancements={minecraft:nether/create_beacon=true}]
+165 assert execute if data block ~4 ~24 ~4 {Levels:4}
+165 assert execute if data block ~25 ~24 ~25 {Levels:1}
+165 assert execute if entity @a[name=a,advancements={minecraft:nether/create_beacon=true,minecraft:nether/create_full_beacon=true}]
+165 assert execute if entity @a[name=b,advancements={minecraft:nether/create_beacon=true,minecraft:nether/create_full_beacon=false}]
+165 assert execute if entity @a[name=c,advancements={minecraft:nether/create_beacon=false}]

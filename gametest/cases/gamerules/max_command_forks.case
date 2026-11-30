@@ -1,0 +1,34 @@
+# max_command_forks: an execute stage may hold fewer contexts than the limit: three entities fork at 4 but not at 3, the nine contexts of as-as at 10 but not at 9, a single context fails at 1 and passes at 2, and at 0 even positioned fails while a plain command still runs.
+size 8
+ticks 1
+0 scoreboard objectives add gr_mcf dummy
+0 summon minecraft:marker ~1 ~1 ~1 {Tags:["gr_mcf"]}
+0 summon minecraft:marker ~2 ~1 ~1 {Tags:["gr_mcf"]}
+0 summon minecraft:marker ~3 ~1 ~1 {Tags:["gr_mcf"]}
+0 scoreboard players set #n gr_mcf 0
+0 execute as @e[tag=gr_mcf] run scoreboard players add #n gr_mcf 1
+0 assert execute if score #n gr_mcf matches 3
+0 gamerule max_command_forks 4
+0 execute as @e[tag=gr_mcf] run scoreboard players add #n gr_mcf 1
+0 gamerule max_command_forks 3
+0 execute as @e[tag=gr_mcf] run scoreboard players add #n gr_mcf 1
+0 gamerule max_command_forks 65536
+0 assert execute if score #n gr_mcf matches 6
+0 gamerule max_command_forks 10
+0 execute as @e[tag=gr_mcf] as @e[tag=gr_mcf] run scoreboard players add #n gr_mcf 1
+0 gamerule max_command_forks 9
+0 execute as @e[tag=gr_mcf] as @e[tag=gr_mcf] run scoreboard players add #n gr_mcf 1
+0 gamerule max_command_forks 65536
+0 assert execute if score #n gr_mcf matches 15
+0 gamerule max_command_forks 2
+0 execute as @e[tag=gr_mcf,limit=1] run scoreboard players add #n gr_mcf 1
+0 gamerule max_command_forks 1
+0 execute as @e[tag=gr_mcf,limit=1] run scoreboard players add #n gr_mcf 1
+0 gamerule max_command_forks 0
+0 execute positioned ~ ~ ~ run scoreboard players add #n gr_mcf 1
+0 scoreboard players add #n gr_mcf 100
+0 gamerule max_command_forks 65536
+0 assert execute if score #n gr_mcf matches 116
+1 kill @e[tag=gr_mcf]
+1 scoreboard objectives remove gr_mcf
+1 gamerule max_command_forks 65536

@@ -1,0 +1,19 @@
+# A compass used on a lodestone tracks it, split off a stack or changed in place when single, and loses its target once the lodestone is gone.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:lodestone
+0 player gt join 3.5 1 1.5 0 0
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:compass 2
+2 player gt use 3 1 3 north
+3 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:compass",count:1}]
+3 assert execute unless data entity gt Inventory[{Slot:0b}].components."minecraft:lodestone_tracker"
+3 assert execute if data entity gt Inventory[{Slot:1b,id:"minecraft:compass",count:1}].components."minecraft:lodestone_tracker".target
+4 player gt use 3 1 3 north
+5 assert execute if data entity gt Inventory[{Slot:0b,count:1}].components."minecraft:lodestone_tracker".target
+5 assert execute unless data entity gt Inventory[{Slot:2b}]
+6 setblock ~3 ~1 ~3 minecraft:stone
+8 assert execute unless data entity gt Inventory[{Slot:0b}].components."minecraft:lodestone_tracker".target
+8 assert execute unless data entity gt Inventory[{Slot:1b}].components."minecraft:lodestone_tracker".target
+8 assert execute if data entity gt Inventory[{Slot:1b}].components."minecraft:lodestone_tracker"

@@ -1,0 +1,20 @@
+# universal_anger: a zombified piglin that is angry at no one leaves a survival player alone while the rule is off; on, it attacks the player and takes it as its target, and with forgive_dead_players on it calms down when that player dies and leaves the respawned player alone.
+size 8
+ticks 196
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 gamerule natural_health_regeneration false
+0 player gt join 1.5 1 1.5
+0 gamemode survival gt
+0 spawnpoint gt ~1 ~1 ~1
+0 effect give gt minecraft:resistance 1000 3 true
+0 summon minecraft:zombified_piglin ~5.5 ~1 ~5.5 {PersistenceRequired:1b,anger_end_time:2000000L,Tags:["gr_ua"]}
+60 assert execute if data entity gt {Health:20.0f}
+60 assert execute unless data entity @e[tag=gr_ua,limit=1] angry_at
+60 gamerule universal_anger true
+140 assert execute unless data entity gt {Health:20.0f}
+140 assert execute if data entity @e[tag=gr_ua,limit=1] angry_at
+140 kill gt
+141 assert execute if data entity @e[tag=gr_ua,limit=1] {anger_end_time:-1L}
+141 assert execute unless data entity @e[tag=gr_ua,limit=1] angry_at
+142 player gt respawn
+195 assert execute if data entity gt {Health:20.0f}

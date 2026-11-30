@@ -1,0 +1,78 @@
+# A block that needs the right tool: mining it with the wrong one takes x100/30 longer, drops nothing, costs no hunger or stat, but wears the tool
+size 8
+ticks 134
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 scoreboard objectives add gt_mine_obs minecraft.mined:minecraft.obsidian
+0 scoreboard objectives add gt_mine_stn minecraft.mined:minecraft.stone
+0 setblock ~0 ~1 ~0 minecraft:stone
+0 setblock ~2 ~1 ~0 minecraft:stone
+0 setblock ~5 ~1 ~0 minecraft:stone
+0 setblock ~7 ~1 ~0 minecraft:stone
+0 setblock ~0 ~1 ~2 minecraft:iron_ore
+0 setblock ~2 ~1 ~2 minecraft:iron_ore
+0 setblock ~5 ~1 ~2 minecraft:obsidian
+0 setblock ~7 ~1 ~2 minecraft:obsidian
+0 player hand_stone_in join 3.5 1 3.5
+0 player hand_stone_out join 3.5 1 3.5
+0 player shovel_stone_in join 3.5 1 3.5
+0 player shovel_stone_out join 3.5 1 3.5
+0 player wood_iron_in join 3.5 1 3.5
+0 player wood_iron_out join 3.5 1 3.5
+0 player dia_obsid_in join 3.5 1 3.5
+0 player dia_obsid_out join 3.5 1 3.5
+1 gamemode survival @a
+1 give shovel_stone_in minecraft:iron_shovel
+1 give shovel_stone_out minecraft:iron_shovel
+1 give wood_iron_in minecraft:wooden_pickaxe
+1 give wood_iron_out minecraft:wooden_pickaxe
+1 give dia_obsid_in minecraft:diamond_pickaxe
+1 give dia_obsid_out minecraft:diamond_pickaxe
+2 player hand_stone_in move 3.5 1 3.5
+2 player hand_stone_out move 3.5 1 3.5
+2 player shovel_stone_in move 3.5 1 3.5
+2 player shovel_stone_out move 3.5 1 3.5
+2 player wood_iron_in move 3.5 1 3.5
+2 player wood_iron_out move 3.5 1 3.5
+2 player dia_obsid_in move 3.5 1 3.5
+2 player dia_obsid_out move 3.5 1 3.5
+3 player dia_obsid_in mine 5 1 2 up
+4 player dia_obsid_out mine 7 1 2 up
+30 player hand_stone_in mine 0 1 0 up
+30 player shovel_stone_in mine 5 1 0 up
+30 player wood_iron_in mine 0 1 2 up
+31 player hand_stone_out mine 2 1 0 up
+31 player shovel_stone_out mine 7 1 0 up
+31 player wood_iron_out mine 2 1 2 up
+134 player hand_stone_in stopmine 0 1 0 up
+134 player hand_stone_out stopmine 2 1 0 up
+134 player shovel_stone_in stopmine 5 1 0 up
+134 player shovel_stone_out stopmine 7 1 0 up
+134 player wood_iron_in stopmine 0 1 2 up
+134 player wood_iron_out stopmine 2 1 2 up
+134 player dia_obsid_in stopmine 5 1 2 up
+134 player dia_obsid_out stopmine 7 1 2 up
+134 assert execute if block ~0 ~1 ~0 minecraft:air
+134 assert execute positioned ~0.5 ~1.5 ~0.5 unless entity @e[type=minecraft:item,distance=..0.9]
+134 assert execute if data entity hand_stone_in {foodExhaustionLevel:0.0f}
+134 assert execute unless score hand_stone_in gt_mine_stn matches 1..
+134 assert execute unless block ~2 ~1 ~0 minecraft:air
+134 assert execute if block ~5 ~1 ~0 minecraft:air
+134 assert execute positioned ~5.5 ~1.5 ~0.5 unless entity @e[type=minecraft:item,distance=..0.9]
+134 assert execute if items entity shovel_stone_in weapon.mainhand minecraft:iron_shovel[minecraft:damage=1]
+134 assert execute if data entity shovel_stone_in {foodExhaustionLevel:0.0f}
+134 assert execute unless score shovel_stone_in gt_mine_stn matches 1..
+134 assert execute unless block ~7 ~1 ~0 minecraft:air
+134 assert execute if block ~0 ~1 ~2 minecraft:air
+134 assert execute positioned ~0.5 ~1.5 ~2.5 unless entity @e[type=minecraft:item,distance=..0.9]
+134 assert execute if items entity wood_iron_in weapon.mainhand minecraft:wooden_pickaxe[minecraft:damage=1]
+134 assert execute if data entity wood_iron_in {foodExhaustionLevel:0.0f}
+134 assert execute unless score wood_iron_in gt_mine_stn matches 1..
+134 assert execute unless block ~2 ~1 ~2 minecraft:air
+134 assert execute if block ~5 ~1 ~2 minecraft:air
+134 assert execute positioned ~5.5 ~1.5 ~2.5 if entity @e[type=minecraft:item,distance=..0.9,nbt={Item:{id:"minecraft:obsidian"}}]
+134 assert execute if items entity dia_obsid_in weapon.mainhand minecraft:diamond_pickaxe[minecraft:damage=1]
+134 assert execute if data entity dia_obsid_in {foodExhaustionLevel:0.005f}
+134 assert execute if score dia_obsid_in gt_mine_obs matches 1
+134 assert execute unless block ~7 ~1 ~2 minecraft:air
+134 scoreboard objectives remove gt_mine_obs
+134 scoreboard objectives remove gt_mine_stn

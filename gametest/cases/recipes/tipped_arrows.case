@@ -1,0 +1,34 @@
+# Tipped arrows from a crafter: eight arrows around a lingering potion make eight arrows with its contents and leave no bottle; a splash potion, a missing arrow, the potion off centre or a tipped arrow in the ring craft nothing.
+size 8
+ticks 9
+# poison
+0 setblock ~0 ~0 ~0 minecraft:barrel
+0 setblock ~0 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:arrow",count:1},{Slot:1b,id:"minecraft:arrow",count:1},{Slot:2b,id:"minecraft:arrow",count:1},{Slot:3b,id:"minecraft:arrow",count:1},{Slot:4b,id:"minecraft:lingering_potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:poison"}}},{Slot:5b,id:"minecraft:arrow",count:1},{Slot:6b,id:"minecraft:arrow",count:1},{Slot:7b,id:"minecraft:arrow",count:1},{Slot:8b,id:"minecraft:arrow",count:1}]}
+# custom effects copied
+0 setblock ~2 ~0 ~0 minecraft:barrel
+0 setblock ~2 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:arrow",count:1},{Slot:1b,id:"minecraft:arrow",count:1},{Slot:2b,id:"minecraft:arrow",count:1},{Slot:3b,id:"minecraft:arrow",count:1},{Slot:4b,id:"minecraft:lingering_potion",count:1,components:{"minecraft:potion_contents":{custom_effects:[{id:"minecraft:speed",duration:100}]}}},{Slot:5b,id:"minecraft:arrow",count:1},{Slot:6b,id:"minecraft:arrow",count:1},{Slot:7b,id:"minecraft:arrow",count:1},{Slot:8b,id:"minecraft:arrow",count:1}]}
+# splash potion
+0 setblock ~4 ~0 ~0 minecraft:barrel
+0 setblock ~4 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:arrow",count:1},{Slot:1b,id:"minecraft:arrow",count:1},{Slot:2b,id:"minecraft:arrow",count:1},{Slot:3b,id:"minecraft:arrow",count:1},{Slot:4b,id:"minecraft:splash_potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:poison"}}},{Slot:5b,id:"minecraft:arrow",count:1},{Slot:6b,id:"minecraft:arrow",count:1},{Slot:7b,id:"minecraft:arrow",count:1},{Slot:8b,id:"minecraft:arrow",count:1}]}
+# seven arrows
+0 setblock ~6 ~0 ~0 minecraft:barrel
+0 setblock ~6 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:arrow",count:1},{Slot:1b,id:"minecraft:arrow",count:1},{Slot:2b,id:"minecraft:arrow",count:1},{Slot:3b,id:"minecraft:arrow",count:1},{Slot:4b,id:"minecraft:lingering_potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:poison"}}},{Slot:5b,id:"minecraft:arrow",count:1},{Slot:6b,id:"minecraft:arrow",count:1},{Slot:7b,id:"minecraft:arrow",count:1}]}
+# potion in a corner
+0 setblock ~0 ~0 ~2 minecraft:barrel
+0 setblock ~0 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:lingering_potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:poison"}}},{Slot:1b,id:"minecraft:arrow",count:1},{Slot:2b,id:"minecraft:arrow",count:1},{Slot:3b,id:"minecraft:arrow",count:1},{Slot:4b,id:"minecraft:arrow",count:1},{Slot:5b,id:"minecraft:arrow",count:1},{Slot:6b,id:"minecraft:arrow",count:1},{Slot:7b,id:"minecraft:arrow",count:1},{Slot:8b,id:"minecraft:arrow",count:1}]}
+# a tipped arrow in the ring
+0 setblock ~2 ~0 ~2 minecraft:barrel
+0 setblock ~2 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:tipped_arrow",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:poison"}}},{Slot:1b,id:"minecraft:arrow",count:1},{Slot:2b,id:"minecraft:arrow",count:1},{Slot:3b,id:"minecraft:arrow",count:1},{Slot:5b,id:"minecraft:arrow",count:1},{Slot:6b,id:"minecraft:arrow",count:1},{Slot:7b,id:"minecraft:arrow",count:1},{Slot:8b,id:"minecraft:arrow",count:1},{Slot:4b,id:"minecraft:lingering_potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:poison"}}}]}
+1 fill ~0 ~2 ~0 ~7 ~2 ~7 minecraft:redstone_block
+7 assert execute if items block ~0 ~0 ~0 container.0 minecraft:tipped_arrow[count=8,potion_contents={potion:"minecraft:poison"}]
+7 assert execute unless items block ~0 ~0 ~0 container.1 *
+7 assert execute unless data block ~0 ~1 ~0 Items[0]
+7 assert execute if data block ~2 ~0 ~0 Items[{Slot:0b,id:"minecraft:tipped_arrow",count:8,components:{"minecraft:potion_contents":{custom_effects:[{id:"minecraft:speed",duration:100}]}}}]
+7 assert execute unless items block ~4 ~0 ~0 container.* *
+7 assert execute if data block ~4 ~1 ~0 Items[{Slot:0b,count:1}]
+7 assert execute unless items block ~6 ~0 ~0 container.* *
+7 assert execute if data block ~6 ~1 ~0 Items[{Slot:0b,count:1}]
+7 assert execute unless items block ~0 ~0 ~2 container.* *
+7 assert execute if data block ~0 ~1 ~2 Items[{Slot:0b,count:1}]
+7 assert execute unless items block ~2 ~0 ~2 container.* *
+7 assert execute if data block ~2 ~1 ~2 Items[{Slot:0b,count:1}]

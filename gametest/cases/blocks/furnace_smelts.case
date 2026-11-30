@@ -1,0 +1,5 @@
+# A furnace burns coal and smelts two items at its 200-tick cadence.
+size 8
+ticks 240
+dump-every 40
+0 setblock ~2 ~1 ~2 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:iron_ore",count:2},{Slot:1b,id:"minecraft:coal",count:1}]}

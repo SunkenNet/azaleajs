@@ -1,0 +1,17 @@
+# A hopper swallows a dropped item stack whole when it has room, takes only what fits otherwise and leaves the rest lying, and cannot reach an item resting on a full block above it.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:hopper[facing=down]
+0 summon minecraft:item ~2.5 ~2.2 ~2.5 {Item:{id:"minecraft:cobblestone",count:20}}
+0 setblock ~5 ~1 ~2 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:dirt",count:64},{Slot:1b,id:"minecraft:dirt",count:64},{Slot:2b,id:"minecraft:dirt",count:64},{Slot:3b,id:"minecraft:dirt",count:64},{Slot:4b,id:"minecraft:cobblestone",count:60}]}
+0 summon minecraft:item ~5.5 ~2.2 ~2.5 {Item:{id:"minecraft:cobblestone",count:10}}
+0 setblock ~2 ~1 ~5 minecraft:hopper[facing=down]
+0 setblock ~2 ~2 ~5 minecraft:stone
+0 summon minecraft:item ~2.5 ~3.2 ~5.5 {Item:{id:"minecraft:cobblestone",count:5}}
+8 assert execute if data block ~2 ~1 ~2 Items[{Slot:0b,id:"minecraft:cobblestone",count:20}]
+8 assert execute if data block ~5 ~1 ~2 Items[{Slot:4b,count:64}]
+8 assert execute if entity @e[type=minecraft:item,nbt={Item:{count:6}}]
+8 assert execute unless data block ~2 ~1 ~5 Items[0]
+8 assert execute if entity @e[type=minecraft:item,nbt={Item:{count:5}}]
+8 dump

@@ -1,0 +1,23 @@
+# Vines hang from a vine above with the same face; spread_vines false stops all growth, and cutting the last supported vine drops everything below.
+size 8
+ticks 132
+dump-every 20
+0 gamerule spread_vines false
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~2 ~5 ~3 ~2 ~6 ~3 minecraft:stone
+0 setblock ~3 ~6 ~3 minecraft:vine[west=true]
+0 setblock ~3 ~5 ~3 minecraft:vine[west=true]
+0 setblock ~3 ~4 ~3 minecraft:vine[west=true]
+0 setblock ~3 ~3 ~3 minecraft:vine[west=true]
+1 gamerule random_tick_speed 16384
+40 assert execute if block ~3 ~2 ~3 minecraft:air
+40 assert execute if block ~3 ~3 ~3 minecraft:vine[west=true]
+41 gamerule spread_vines true
+120 assert execute if block ~3 ~2 ~3 minecraft:vine
+125 gamerule spread_vines false
+130 setblock ~3 ~5 ~3 minecraft:air
+131 assert execute if block ~3 ~4 ~3 minecraft:air
+131 assert execute if block ~3 ~3 ~3 minecraft:air
+131 assert execute if block ~3 ~2 ~3 minecraft:air
+131 assert execute if block ~3 ~6 ~3 minecraft:vine[west=true]
+132 gamerule spread_vines true

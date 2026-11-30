@@ -1,0 +1,25 @@
+# particle: no viewers, the normal and force distances, explicit viewers, options for dust, block and item particles, and malformed options.
+size 8
+ticks 1
+0 particle minecraft:flame
+0 player gt_pa join 2 1 2
+0 assert particle minecraft:flame
+0 particle minecraft:flame ~1 ~1 ~1
+0 particle minecraft:flame ~1 ~1 ~1 0.5 0.5 0.5 0.1 10
+0 particle minecraft:flame ~1 ~1 ~1 0 0 0 0 0 force
+0 particle minecraft:flame ~1 ~1 ~1 0 0 0 0 1 normal gt_pa
+0 particle minecraft:flame ~1 ~1 ~1 0 0 0 0 1 normal @a[tag=gt_none]
+0 particle minecraft:flame ~100 ~1 ~1 0 0 0 0 1 normal
+0 particle minecraft:flame ~100 ~1 ~1 0 0 0 0 1 force
+0 particle minecraft:flame ~1000 ~1 ~1 0 0 0 0 1 force
+0 particle minecraft:dust{color:[1.0,0.0,0.0],scale:2.0} ~1 ~1 ~1
+0 particle minecraft:dust{color:16711680,scale:1.0} ~1 ~1 ~1
+0 particle minecraft:block{block_state:"minecraft:stone"} ~1 ~1 ~1
+0 particle minecraft:block{block_state:{Name:"minecraft:oak_log",Properties:{axis:"x"}}} ~1 ~1 ~1
+0 particle minecraft:item{item:"minecraft:apple"} ~1 ~1 ~1
+0 particle minecraft:dust_color_transition{from_color:[1.0,0.0,0.0],to_color:[0.0,0.0,1.0],scale:1.0} ~1 ~1 ~1
+0 particle minecraft:dust{} ~ ~ ~
+0 particle minecraft:dust ~ ~ ~
+0 particle minecraft:flame{} ~ ~ ~
+0 particle minecraft:flame{a:1} ~ ~ ~
+0 particle minecraft:flame ~ ~ ~ 0 0 0 0 1 force @e

@@ -1,0 +1,15 @@
+# thrown_item_picked_up_by_player names the thrower: an allay that fetches an emerald and throws it to its player is You've Got a Friend in Me when the player picks it up; the throw also fires allay_drop_item_on_block, but onto the floor and not a note block, so no Birthday Song.
+size 16
+ticks 300
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 summon minecraft:allay ~3.5 ~1 ~2.5 {Tags:["adv_al"]}
+0 summon minecraft:item ~7.5 ~1 ~7.5 {Item:{id:"minecraft:emerald",count:2}}
+1 gamemode survival gt
+1 give gt minecraft:emerald
+2 player gt interact @e[tag=adv_al,limit=1]
+3 assert execute if items entity @e[tag=adv_al,limit=1] weapon.mainhand minecraft:emerald
+3 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/allay_deliver_item_to_player=false}]
+290 assert execute if items entity gt container.* minecraft:emerald
+290 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/allay_deliver_item_to_player=true,minecraft:husbandry/allay_deliver_cake_to_note_block=false}]
+290 dump

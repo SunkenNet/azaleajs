@@ -1,0 +1,18 @@
+# Wolf armor takes the hit for a tame wolf until a damage type bypasses it, and breaks at its last point of durability.
+size 8
+ticks 60
+dump-every 5
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:wolf ~3.5 ~1 ~3.5 {NoAI:1b,Owner:[I;1,2,3,4],attributes:[{id:"minecraft:max_health",base:40d}],Health:40f,equipment:{body:{id:"minecraft:wolf_armor",count:1,components:{"minecraft:damage":60}}}}
+1 assert execute if entity @e[type=wolf,nbt={Health:40.0f}]
+2 damage @e[type=wolf,limit=1] 3 minecraft:generic
+3 assert execute if entity @e[type=wolf,nbt={Health:40.0f}]
+3 assert execute if entity @e[type=wolf,nbt={equipment:{body:{components:{"minecraft:damage":63}}}}]
+15 damage @e[type=wolf,limit=1] 3 minecraft:drown
+16 assert execute if entity @e[type=wolf,nbt={Health:37.0f}]
+16 assert execute if entity @e[type=wolf,nbt={equipment:{body:{components:{"minecraft:damage":63}}}}]
+30 damage @e[type=wolf,limit=1] 2 minecraft:generic
+31 assert execute if entity @e[type=wolf,nbt={Health:37.0f}]
+31 assert execute unless items entity @e[type=wolf,limit=1] armor.body *
+45 damage @e[type=wolf,limit=1] 2 minecraft:generic
+46 assert execute if entity @e[type=wolf,nbt={Health:35.0f}]

@@ -1,0 +1,11 @@
+# A bamboo shoot becomes a stalk that thickens from the bottom up, grows leaves near the top and stops between 12 and 16 tall.
+size 32
+ticks 250
+dump-every 25
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 setblock ~16 ~ ~16 minecraft:dirt
+0 setblock ~16 ~1 ~16 minecraft:bamboo_sapling
+1 gamerule random_tick_speed 4096
+250 assert execute if block ~16 ~12 ~16 minecraft:bamboo
+250 assert execute if block ~16 ~17 ~16 minecraft:air
+250 assert execute if block ~16 ~1 ~16 minecraft:bamboo[age=1]

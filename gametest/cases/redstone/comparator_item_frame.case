@@ -1,0 +1,30 @@
+# A comparator reads an item frame through a block: 1 when an item goes in, one more per turn up to 8, back to 1 on the eighth turn, 0 when the item is knocked out.
+size 8
+ticks 34
+0 fill ~ ~ ~ ~7 ~ ~4 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:stone
+0 setblock ~4 ~1 ~2 minecraft:comparator[facing=west]
+0 summon minecraft:item_frame ~2.5 ~1.5 ~2.5 {Facing:4b}
+0 player gt join 1.5 1 2.5 -90 0
+1 give gt minecraft:diamond
+2 player gt interact @e[type=minecraft:item_frame,limit=1]
+4 assert execute if data block ~4 ~1 ~2 {OutputSignal:1}
+5 player gt interact @e[type=minecraft:item_frame,limit=1]
+7 assert execute if data block ~4 ~1 ~2 {OutputSignal:2}
+8 player gt interact @e[type=minecraft:item_frame,limit=1]
+10 assert execute if data block ~4 ~1 ~2 {OutputSignal:3}
+11 player gt interact @e[type=minecraft:item_frame,limit=1]
+13 assert execute if data block ~4 ~1 ~2 {OutputSignal:4}
+14 player gt interact @e[type=minecraft:item_frame,limit=1]
+16 assert execute if data block ~4 ~1 ~2 {OutputSignal:5}
+17 player gt interact @e[type=minecraft:item_frame,limit=1]
+19 assert execute if data block ~4 ~1 ~2 {OutputSignal:6}
+20 player gt interact @e[type=minecraft:item_frame,limit=1]
+22 assert execute if data block ~4 ~1 ~2 {OutputSignal:7}
+23 player gt interact @e[type=minecraft:item_frame,limit=1]
+25 assert execute if data block ~4 ~1 ~2 {OutputSignal:8}
+26 player gt interact @e[type=minecraft:item_frame,limit=1]
+28 assert execute if data block ~4 ~1 ~2 {OutputSignal:1}
+29 player gt attack @e[type=minecraft:item_frame,limit=1]
+31 assert execute if data block ~4 ~1 ~2 {OutputSignal:0}
+31 assert execute if entity @e[type=minecraft:item_frame]

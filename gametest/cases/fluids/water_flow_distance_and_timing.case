@@ -1,0 +1,15 @@
+# Water from a source runs down a channel one block every 5 ticks, a level lower each block, and stops after level 7, 7 blocks out.
+size 16
+ticks 60
+dump-every 5
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~1 ~7 ~15 ~1 ~7 minecraft:stone
+0 fill ~ ~1 ~9 ~15 ~1 ~9 minecraft:stone
+0 setblock ~1 ~1 ~8 minecraft:water
+4 assert execute if block ~2 ~1 ~8 minecraft:air
+6 assert execute if block ~2 ~1 ~8 minecraft:water[level=1]
+6 assert execute if block ~0 ~1 ~8 minecraft:water[level=1]
+33 assert execute if block ~8 ~1 ~8 minecraft:air
+36 assert execute if block ~8 ~1 ~8 minecraft:water[level=7]
+60 assert execute if block ~9 ~1 ~8 minecraft:air
+60 assert execute if block ~5 ~1 ~8 minecraft:water[level=4]

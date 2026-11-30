@@ -1,0 +1,75 @@
+# Block items carrying components place block entities that keep them: a pot's sherds and contents, books on a chiseled bookshelf, a shelf's items, bees in a hive, banner patterns, names on a beacon and enchanting table, a jukebox's disc, an op's command block; picking them back with data copies the contents into the item again.
+size 16
+ticks 30
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~6 ~1 ~11 minecraft:campfire[lit=true]{Items:[{Slot:1b,id:"minecraft:beef",count:1}]}
+0 setblock ~7 ~1 ~11 minecraft:oak_sign{front_text:{messages:["one","two","",""],color:"blue",has_glowing_text:1b}}
+0 setblock ~9 ~1 ~11 minecraft:lectern[has_book=true]{Book:{id:"minecraft:written_book",count:1,components:{"minecraft:written_book_content":{title:"T",author:"A",pages:["p1","p2"]}}}}
+0 player gt join 8.5 1 8.5 0 20
+0 op gt
+1 item replace entity gt weapon.mainhand with minecraft:decorated_pot[minecraft:pot_decorations=["minecraft:brick","minecraft:heart_pottery_sherd","minecraft:brick","minecraft:skull_pottery_sherd"],minecraft:container=[{slot:0,item:{id:"minecraft:diamond",count:3}}]]
+1 player gt use 5 0 5 up
+2 item replace entity gt weapon.mainhand with minecraft:chiseled_bookshelf[minecraft:container=[{slot:2,item:{id:"minecraft:book",count:1}},{slot:4,item:{id:"minecraft:enchanted_book",count:1}}]]
+2 player gt use 6 0 5 up
+3 item replace entity gt weapon.mainhand with minecraft:oak_shelf[minecraft:container=[{slot:1,item:{id:"minecraft:apple",count:1}}]]
+3 player gt use 7 0 5 up
+4 item replace entity gt weapon.mainhand with minecraft:beehive[minecraft:bees=[{entity_data:{id:"minecraft:bee"},ticks_in_hive:0,min_ticks_in_hive:600}],minecraft:block_state={honey_level:"2"}]
+4 player gt use 9 0 5 up
+5 item replace entity gt weapon.mainhand with minecraft:red_banner[minecraft:banner_patterns=[{pattern:"minecraft:stripe_top",color:"white"}],minecraft:custom_name="Flag"]
+5 player gt use 10 0 5 up
+6 item replace entity gt weapon.mainhand with minecraft:beacon[minecraft:custom_name="Beam"]
+6 player gt use 11 0 5 up
+7 item replace entity gt weapon.mainhand with minecraft:enchanting_table[minecraft:custom_name="Magic"]
+7 player gt use 5 0 8 up
+8 item replace entity gt weapon.mainhand with minecraft:jukebox[minecraft:block_entity_data={id:"minecraft:jukebox",RecordItem:{id:"minecraft:music_disc_cat",count:1}}]
+8 player gt use 6 0 8 up
+9 item replace entity gt weapon.mainhand with minecraft:command_block[minecraft:block_entity_data={id:"minecraft:command_block",Command:"say placed",auto:0b}]
+9 player gt use 10 0 8 up
+10 item replace entity gt weapon.mainhand with minecraft:structure_block
+10 player gt use 11 0 8 up
+11 item replace entity gt weapon.mainhand with minecraft:trapped_chest[minecraft:container=[{slot:0,item:{id:"minecraft:emerald",count:5}}],minecraft:lock={items:"minecraft:stick"}]
+11 player gt use 5 0 11 up
+12 data get block ~5 ~1 ~5
+12 data get block ~6 ~1 ~5
+12 data get block ~7 ~1 ~5
+12 data get block ~9 ~1 ~5
+12 data get block ~10 ~1 ~5
+12 data get block ~11 ~1 ~5
+12 data get block ~5 ~1 ~8
+12 data get block ~6 ~1 ~8
+12 data get block ~10 ~1 ~8
+12 data get block ~11 ~1 ~8
+12 data get block ~5 ~1 ~11
+12 assert execute if block ~6 ~1 ~8 minecraft:jukebox[has_record=true]
+12 assert execute if data block ~6 ~1 ~5 Items[{Slot:2b}]
+13 item replace entity gt weapon.mainhand with minecraft:air
+13 clear gt
+13 player gt pick 5 1 5 data
+13 player gt pick 6 1 5 data
+13 player gt pick 7 1 5 data
+13 player gt pick 9 1 5 data
+14 data get entity gt Inventory
+14 clear gt
+14 player gt pick 10 1 5 data
+14 player gt pick 11 1 5 data
+14 player gt pick 5 1 8 data
+14 player gt pick 6 1 8 data
+15 data get entity gt Inventory
+15 clear gt
+15 player gt pick 10 1 8 data
+15 player gt pick 6 1 11 data
+15 player gt pick 7 1 11 data
+15 player gt pick 9 1 11 data
+15 player gt pick 5 1 11 data
+16 data get entity gt Inventory
+16 assert execute if items entity gt container.* minecraft:command_block
+16 clear gt
+20 gamemode survival gt
+20 player gt mine 7 1 11 up
+21 player gt stopmine 7 1 11 up
+22 dump
+23 kill @e[type=minecraft:item,distance=..30]
+23 gamerule mob_drops false
+23 kill @e[type=minecraft:bee,distance=..30]
+29 deop gt

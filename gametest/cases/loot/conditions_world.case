@@ -1,0 +1,44 @@
+# World conditions: location_check one block below the origin, weather_check that waits for the rain level to pass 0.2 (and is still not thundering while the thunder level climbs), time_check on the overworld clock with and without a period, and an int_value_check reading a score. The rain is cleared and given time to fade before the case ends.
+size 8
+ticks 52
+seed 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~ ~2 minecraft:gold_block
+0 setblock ~2 ~1 ~5 minecraft:barrel
+0 setblock ~5 ~1 ~5 minecraft:barrel
+0 setblock ~1 ~1 ~6 minecraft:barrel
+0 scoreboard objectives add gtloot_w dummy
+0 scoreboard players set #k gtloot_w 3
+1 weather clear
+1 time set 1000
+1 execute positioned ~2 ~1 ~2 run loot insert ~ ~ ~3 loot gametest:loot/world
+1 assert execute if items block ~2 ~1 ~5 container.* minecraft:gold_nugget
+1 assert execute unless items block ~2 ~1 ~5 container.* minecraft:snowball
+1 assert execute unless items block ~2 ~1 ~5 container.* minecraft:blaze_rod
+1 assert execute if items block ~2 ~1 ~5 container.* minecraft:sunflower
+1 assert execute if items block ~2 ~1 ~5 container.* minecraft:clock
+1 assert execute if items block ~2 ~1 ~5 container.* minecraft:compass
+1 assert execute unless items block ~2 ~1 ~5 container.* minecraft:ender_pearl
+1 assert execute if items block ~2 ~1 ~5 container.* minecraft:glowstone_dust
+1 execute positioned ~5 ~1 ~2 run loot insert ~ ~ ~3 loot gametest:loot/world
+1 assert execute unless items block ~5 ~1 ~5 container.* minecraft:gold_nugget
+1 assert execute unless items block ~5 ~1 ~5 container.* minecraft:snowball
+1 assert execute unless items block ~5 ~1 ~5 container.* minecraft:blaze_rod
+1 assert execute if items block ~5 ~1 ~5 container.* minecraft:sunflower
+1 assert execute if items block ~5 ~1 ~5 container.* minecraft:clock
+1 assert execute if items block ~5 ~1 ~5 container.* minecraft:compass
+1 assert execute unless items block ~5 ~1 ~5 container.* minecraft:ender_pearl
+1 assert execute if items block ~5 ~1 ~5 container.* minecraft:glowstone_dust
+2 weather thunder
+26 time set 12000
+26 execute positioned ~1 ~1 ~2 run loot insert ~ ~ ~4 loot gametest:loot/world
+26 assert execute unless items block ~1 ~1 ~6 container.* minecraft:gold_nugget
+26 assert execute if items block ~1 ~1 ~6 container.* minecraft:snowball
+26 assert execute unless items block ~1 ~1 ~6 container.* minecraft:blaze_rod
+26 assert execute unless items block ~1 ~1 ~6 container.* minecraft:sunflower
+26 assert execute unless items block ~1 ~1 ~6 container.* minecraft:clock
+26 assert execute if items block ~1 ~1 ~6 container.* minecraft:compass
+26 assert execute unless items block ~1 ~1 ~6 container.* minecraft:ender_pearl
+26 assert execute if items block ~1 ~1 ~6 container.* minecraft:glowstone_dust
+26 weather clear
+51 scoreboard objectives remove gtloot_w

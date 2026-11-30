@@ -1,0 +1,21 @@
+# A warden angered by a player it cannot reach on a pillar, and by a pig, sorts its suspects, charges a sonic boom at the angriest that goes through blocks and hurts them; an arrow landing near it is a vibration.
+size 16
+ticks 445
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~11 ~1 ~11 ~11 ~5 ~11 minecraft:stone
+0 fill ~10 ~1 ~10 ~12 ~9 ~12 minecraft:glass hollow
+0 fill ~11 ~1 ~11 ~11 ~5 ~11 minecraft:stone
+0 player gt join 11.5 6 11.5
+0 summon minecraft:warden ~3.5 ~1 ~3.5
+0 tag @e[type=warden,limit=1] add w
+0 summon minecraft:pig ~1.5 ~1 ~14.5 {NoAI:1b,Tags:["pig"]}
+1 gamemode survival gt
+20 damage @e[tag=w,limit=1] 1 minecraft:player_attack by gt
+20 assert execute if data entity @e[tag=w,limit=1] anger.suspects[{anger:100}]
+22 damage @e[tag=w,limit=1] 1 minecraft:mob_attack by @e[tag=pig,limit=1]
+23 assert execute if data entity @e[tag=w,limit=1] anger.suspects[1]
+40 summon minecraft:arrow ~6.5 ~3 ~2.5 {Motion:[0.0d,-0.5d,0.0d]}
+400 assert execute as gt unless entity @s[nbt={Health:20.0f}]
+420 gamerule mob_drops false
+420 kill @e[tag=w]

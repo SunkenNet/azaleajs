@@ -1,0 +1,174 @@
+# Sweep of carpets (1/1): every default state placed on its support and every property value read back, the drops for an empty hand and the right tools, what pops off (or, for the blocks vanilla keeps, what stays) when the support goes, and what breaking each one drops.
+size 32
+ticks 20
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment").
+0 gamerule random_tick_speed 0
+0 setblock ~1 ~ ~1 minecraft:barrel
+0 setblock ~1 ~1 ~1 minecraft:stone
+0 setblock ~1 ~2 ~1 minecraft:black_carpet
+0 setblock ~4 ~ ~1 minecraft:barrel
+0 setblock ~4 ~1 ~1 minecraft:stone
+0 setblock ~4 ~2 ~1 minecraft:blue_carpet
+0 setblock ~7 ~ ~1 minecraft:barrel
+0 setblock ~7 ~1 ~1 minecraft:stone
+0 setblock ~7 ~2 ~1 minecraft:brown_carpet
+0 setblock ~10 ~ ~1 minecraft:barrel
+0 setblock ~10 ~1 ~1 minecraft:stone
+0 setblock ~10 ~2 ~1 minecraft:cyan_carpet
+0 setblock ~13 ~ ~1 minecraft:barrel
+0 setblock ~13 ~1 ~1 minecraft:stone
+0 setblock ~13 ~2 ~1 minecraft:gray_carpet
+0 setblock ~16 ~ ~1 minecraft:barrel
+0 setblock ~16 ~1 ~1 minecraft:stone
+0 setblock ~16 ~2 ~1 minecraft:green_carpet
+0 setblock ~19 ~ ~1 minecraft:barrel
+0 setblock ~19 ~1 ~1 minecraft:stone
+0 setblock ~19 ~2 ~1 minecraft:light_blue_carpet
+0 setblock ~22 ~ ~1 minecraft:barrel
+0 setblock ~22 ~1 ~1 minecraft:stone
+0 setblock ~22 ~2 ~1 minecraft:light_gray_carpet
+0 setblock ~25 ~ ~1 minecraft:barrel
+0 setblock ~25 ~1 ~1 minecraft:stone
+0 setblock ~25 ~2 ~1 minecraft:lime_carpet
+0 setblock ~28 ~ ~1 minecraft:barrel
+0 setblock ~28 ~1 ~1 minecraft:stone
+0 setblock ~28 ~2 ~1 minecraft:magenta_carpet
+0 setblock ~1 ~ ~4 minecraft:barrel
+0 setblock ~1 ~1 ~4 minecraft:stone
+0 setblock ~1 ~2 ~4 minecraft:moss_carpet
+0 setblock ~4 ~ ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:stone
+0 setblock ~4 ~2 ~4 minecraft:orange_carpet
+0 setblock ~7 ~ ~4 minecraft:barrel
+0 setblock ~7 ~1 ~4 minecraft:stone
+0 setblock ~7 ~2 ~4 minecraft:pale_moss_carpet
+0 setblock ~7 ~8 ~4 minecraft:pale_moss_carpet[bottom=false]
+0 execute if block ~7 ~8 ~4 minecraft:pale_moss_carpet[bottom=false]
+0 setblock ~7 ~8 ~4 minecraft:pale_moss_carpet[east=low]
+0 execute if block ~7 ~8 ~4 minecraft:pale_moss_carpet[east=low]
+0 setblock ~7 ~8 ~4 minecraft:pale_moss_carpet[east=tall]
+0 execute if block ~7 ~8 ~4 minecraft:pale_moss_carpet[east=tall]
+0 setblock ~7 ~8 ~4 minecraft:pale_moss_carpet[north=low]
+0 execute if block ~7 ~8 ~4 minecraft:pale_moss_carpet[north=low]
+0 setblock ~7 ~8 ~4 minecraft:pale_moss_carpet[north=tall]
+0 execute if block ~7 ~8 ~4 minecraft:pale_moss_carpet[north=tall]
+0 setblock ~7 ~8 ~4 minecraft:pale_moss_carpet[south=low]
+0 execute if block ~7 ~8 ~4 minecraft:pale_moss_carpet[south=low]
+0 setblock ~7 ~8 ~4 minecraft:pale_moss_carpet[south=tall]
+0 execute if block ~7 ~8 ~4 minecraft:pale_moss_carpet[south=tall]
+0 setblock ~7 ~8 ~4 minecraft:pale_moss_carpet[west=low]
+0 execute if block ~7 ~8 ~4 minecraft:pale_moss_carpet[west=low]
+0 setblock ~7 ~8 ~4 minecraft:pale_moss_carpet[west=tall]
+0 execute if block ~7 ~8 ~4 minecraft:pale_moss_carpet[west=tall]
+0 setblock ~7 ~8 ~4 minecraft:air
+0 setblock ~10 ~ ~4 minecraft:barrel
+0 setblock ~10 ~1 ~4 minecraft:stone
+0 setblock ~10 ~2 ~4 minecraft:pink_carpet
+0 setblock ~13 ~ ~4 minecraft:barrel
+0 setblock ~13 ~1 ~4 minecraft:stone
+0 setblock ~13 ~2 ~4 minecraft:purple_carpet
+0 setblock ~16 ~ ~4 minecraft:barrel
+0 setblock ~16 ~1 ~4 minecraft:stone
+0 setblock ~16 ~2 ~4 minecraft:red_carpet
+0 setblock ~19 ~ ~4 minecraft:barrel
+0 setblock ~19 ~1 ~4 minecraft:stone
+0 setblock ~19 ~2 ~4 minecraft:white_carpet
+0 setblock ~22 ~ ~4 minecraft:barrel
+0 setblock ~22 ~1 ~4 minecraft:stone
+0 setblock ~22 ~2 ~4 minecraft:yellow_carpet
+1 assert execute if block ~1 ~2 ~1 minecraft:black_carpet
+1 loot replace block ~1 ~ ~1 container.0 5 mine ~1 ~2 ~1
+1 assert execute if block ~4 ~2 ~1 minecraft:blue_carpet
+1 loot replace block ~4 ~ ~1 container.0 5 mine ~4 ~2 ~1
+1 assert execute if block ~7 ~2 ~1 minecraft:brown_carpet
+1 loot replace block ~7 ~ ~1 container.0 5 mine ~7 ~2 ~1
+1 assert execute if block ~10 ~2 ~1 minecraft:cyan_carpet
+1 loot replace block ~10 ~ ~1 container.0 5 mine ~10 ~2 ~1
+1 assert execute if block ~13 ~2 ~1 minecraft:gray_carpet
+1 loot replace block ~13 ~ ~1 container.0 5 mine ~13 ~2 ~1
+1 assert execute if block ~16 ~2 ~1 minecraft:green_carpet
+1 loot replace block ~16 ~ ~1 container.0 5 mine ~16 ~2 ~1
+1 assert execute if block ~19 ~2 ~1 minecraft:light_blue_carpet
+1 loot replace block ~19 ~ ~1 container.0 5 mine ~19 ~2 ~1
+1 assert execute if block ~22 ~2 ~1 minecraft:light_gray_carpet
+1 loot replace block ~22 ~ ~1 container.0 5 mine ~22 ~2 ~1
+1 assert execute if block ~25 ~2 ~1 minecraft:lime_carpet
+1 loot replace block ~25 ~ ~1 container.0 5 mine ~25 ~2 ~1
+1 assert execute if block ~28 ~2 ~1 minecraft:magenta_carpet
+1 loot replace block ~28 ~ ~1 container.0 5 mine ~28 ~2 ~1
+1 assert execute if block ~1 ~2 ~4 minecraft:moss_carpet
+1 loot replace block ~1 ~ ~4 container.0 5 mine ~1 ~2 ~4
+1 loot replace block ~1 ~ ~4 container.5 5 mine ~1 ~2 ~4 minecraft:netherite_hoe
+1 assert execute if block ~4 ~2 ~4 minecraft:orange_carpet
+1 loot replace block ~4 ~ ~4 container.0 5 mine ~4 ~2 ~4
+1 assert execute if block ~7 ~2 ~4 minecraft:pale_moss_carpet
+1 loot replace block ~7 ~ ~4 container.0 5 mine ~7 ~2 ~4
+1 loot replace block ~7 ~ ~4 container.5 5 mine ~7 ~2 ~4 minecraft:netherite_hoe
+1 assert execute if block ~10 ~2 ~4 minecraft:pink_carpet
+1 loot replace block ~10 ~ ~4 container.0 5 mine ~10 ~2 ~4
+1 assert execute if block ~13 ~2 ~4 minecraft:purple_carpet
+1 loot replace block ~13 ~ ~4 container.0 5 mine ~13 ~2 ~4
+1 assert execute if block ~16 ~2 ~4 minecraft:red_carpet
+1 loot replace block ~16 ~ ~4 container.0 5 mine ~16 ~2 ~4
+1 assert execute if block ~19 ~2 ~4 minecraft:white_carpet
+1 loot replace block ~19 ~ ~4 container.0 5 mine ~19 ~2 ~4
+1 assert execute if block ~22 ~2 ~4 minecraft:yellow_carpet
+1 loot replace block ~22 ~ ~4 container.0 5 mine ~22 ~2 ~4
+2 dump
+3 assert execute if block ~1 ~2 ~1 minecraft:black_carpet
+3 assert execute if block ~4 ~2 ~1 minecraft:blue_carpet
+3 assert execute if block ~7 ~2 ~1 minecraft:brown_carpet
+3 assert execute if block ~10 ~2 ~1 minecraft:cyan_carpet
+3 assert execute if block ~13 ~2 ~1 minecraft:gray_carpet
+3 assert execute if block ~16 ~2 ~1 minecraft:green_carpet
+3 assert execute if block ~19 ~2 ~1 minecraft:light_blue_carpet
+3 assert execute if block ~22 ~2 ~1 minecraft:light_gray_carpet
+3 assert execute if block ~25 ~2 ~1 minecraft:lime_carpet
+3 assert execute if block ~28 ~2 ~1 minecraft:magenta_carpet
+3 assert execute if block ~1 ~2 ~4 minecraft:moss_carpet
+3 assert execute if block ~4 ~2 ~4 minecraft:orange_carpet
+3 assert execute if block ~7 ~2 ~4 minecraft:pale_moss_carpet
+3 assert execute if block ~10 ~2 ~4 minecraft:pink_carpet
+3 assert execute if block ~13 ~2 ~4 minecraft:purple_carpet
+3 assert execute if block ~16 ~2 ~4 minecraft:red_carpet
+3 assert execute if block ~19 ~2 ~4 minecraft:white_carpet
+3 assert execute if block ~22 ~2 ~4 minecraft:yellow_carpet
+3 setblock ~1 ~1 ~1 minecraft:air
+3 setblock ~4 ~1 ~1 minecraft:air
+3 setblock ~7 ~1 ~1 minecraft:air
+3 setblock ~10 ~1 ~1 minecraft:air
+3 setblock ~13 ~1 ~1 minecraft:air
+3 setblock ~16 ~1 ~1 minecraft:air
+3 setblock ~19 ~1 ~1 minecraft:air
+3 setblock ~22 ~1 ~1 minecraft:air
+3 setblock ~25 ~1 ~1 minecraft:air
+3 setblock ~28 ~1 ~1 minecraft:air
+3 setblock ~1 ~1 ~4 minecraft:air
+3 setblock ~4 ~1 ~4 minecraft:air
+3 setblock ~7 ~1 ~4 minecraft:air
+3 setblock ~10 ~1 ~4 minecraft:air
+3 setblock ~13 ~1 ~4 minecraft:air
+3 setblock ~16 ~1 ~4 minecraft:air
+3 setblock ~19 ~1 ~4 minecraft:air
+3 setblock ~22 ~1 ~4 minecraft:air
+8 assert execute if block ~1 ~2 ~1 minecraft:air
+8 assert execute if block ~4 ~2 ~1 minecraft:air
+8 assert execute if block ~7 ~2 ~1 minecraft:air
+8 assert execute if block ~10 ~2 ~1 minecraft:air
+8 assert execute if block ~13 ~2 ~1 minecraft:air
+8 assert execute if block ~16 ~2 ~1 minecraft:air
+8 assert execute if block ~19 ~2 ~1 minecraft:air
+8 assert execute if block ~22 ~2 ~1 minecraft:air
+8 assert execute if block ~25 ~2 ~1 minecraft:air
+8 assert execute if block ~28 ~2 ~1 minecraft:air
+8 assert execute if block ~1 ~2 ~4 minecraft:air
+8 assert execute if block ~4 ~2 ~4 minecraft:air
+8 assert execute if block ~7 ~2 ~4 minecraft:air
+8 assert execute if block ~10 ~2 ~4 minecraft:air
+8 assert execute if block ~13 ~2 ~4 minecraft:air
+8 assert execute if block ~16 ~2 ~4 minecraft:air
+8 assert execute if block ~19 ~2 ~4 minecraft:air
+8 assert execute if block ~22 ~2 ~4 minecraft:air
+9 dump
+20 dump

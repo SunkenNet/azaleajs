@@ -1,0 +1,16 @@
+# A firework rocket used on a block launches from just off the clicked face, one from the stack, and burns out after its flight; used in the air it does nothing for a player not gliding.
+size 8
+ticks 40
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~5 ~1 ~3 minecraft:stone
+0 player gt join 3.5 1 3.5
+0 gamemode survival gt
+0 give gt minecraft:firework_rocket[minecraft:fireworks={flight_duration:1}] 3
+2 player gt use 3 0 5 up
+3 assert execute if entity @e[type=minecraft:firework_rocket,distance=..16]
+3 assert execute if data entity gt Inventory[{Slot:0b,count:2}]
+3 player gt use 5 1 3 west
+3 player gt useitem
+4 assert execute if data entity gt Inventory[{Slot:0b,count:1}]
+4 dump
+38 assert execute unless entity @e[type=minecraft:firework_rocket,distance=..64]

@@ -1,0 +1,412 @@
+# 51 colored recipes, each crafted once by its own crafter firing down into a barrel.
+size 16
+ticks 9
+# minecraft:dye_gray_wool_stairs
+0 setblock ~0 ~0 ~0 minecraft:barrel
+0 setblock ~0 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:gray_dye",count:1},{Slot:1b,id:"minecraft:white_wool_stairs",count:1}]}
+# minecraft:dye_green_bed
+0 setblock ~2 ~0 ~0 minecraft:barrel
+0 setblock ~2 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:green_dye",count:1},{Slot:1b,id:"minecraft:white_bed",count:1}]}
+# minecraft:dye_green_carpet
+0 setblock ~4 ~0 ~0 minecraft:barrel
+0 setblock ~4 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:green_dye",count:1},{Slot:1b,id:"minecraft:white_carpet",count:1}]}
+# minecraft:dye_green_cushion
+0 setblock ~6 ~0 ~0 minecraft:barrel
+0 setblock ~6 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:green_dye",count:1},{Slot:1b,id:"minecraft:white_cushion",count:1}]}
+# minecraft:dye_green_harness
+0 setblock ~8 ~0 ~0 minecraft:barrel
+0 setblock ~8 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:green_dye",count:1},{Slot:1b,id:"minecraft:white_harness",count:1}]}
+# minecraft:dye_green_wool
+0 setblock ~10 ~0 ~0 minecraft:barrel
+0 setblock ~10 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:green_dye",count:1},{Slot:1b,id:"minecraft:white_wool",count:1}]}
+# minecraft:dye_green_wool_slab
+0 setblock ~12 ~0 ~0 minecraft:barrel
+0 setblock ~12 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:green_dye",count:1},{Slot:1b,id:"minecraft:white_wool_slab",count:1}]}
+# minecraft:dye_green_wool_stairs
+0 setblock ~14 ~0 ~0 minecraft:barrel
+0 setblock ~14 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:green_dye",count:1},{Slot:1b,id:"minecraft:white_wool_stairs",count:1}]}
+# minecraft:dye_light_blue_bed
+0 setblock ~0 ~0 ~2 minecraft:barrel
+0 setblock ~0 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:light_blue_dye",count:1},{Slot:1b,id:"minecraft:white_bed",count:1}]}
+# minecraft:dye_light_blue_carpet
+0 setblock ~2 ~0 ~2 minecraft:barrel
+0 setblock ~2 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:light_blue_dye",count:1},{Slot:1b,id:"minecraft:white_carpet",count:1}]}
+# minecraft:dye_light_blue_cushion
+0 setblock ~4 ~0 ~2 minecraft:barrel
+0 setblock ~4 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:light_blue_dye",count:1},{Slot:1b,id:"minecraft:white_cushion",count:1}]}
+# minecraft:dye_light_blue_harness
+0 setblock ~6 ~0 ~2 minecraft:barrel
+0 setblock ~6 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:light_blue_dye",count:1},{Slot:1b,id:"minecraft:white_harness",count:1}]}
+# minecraft:dye_light_blue_wool
+0 setblock ~8 ~0 ~2 minecraft:barrel
+0 setblock ~8 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:light_blue_dye",count:1},{Slot:1b,id:"minecraft:white_wool",count:1}]}
+# minecraft:dye_light_blue_wool_slab
+0 setblock ~10 ~0 ~2 minecraft:barrel
+0 setblock ~10 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:light_blue_dye",count:1},{Slot:1b,id:"minecraft:white_wool_slab",count:1}]}
+# minecraft:dye_light_blue_wool_stairs
+0 setblock ~12 ~0 ~2 minecraft:barrel
+0 setblock ~12 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:light_blue_dye",count:1},{Slot:1b,id:"minecraft:white_wool_stairs",count:1}]}
+# minecraft:dye_light_gray_bed
+0 setblock ~14 ~0 ~2 minecraft:barrel
+0 setblock ~14 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:light_gray_dye",count:1},{Slot:1b,id:"minecraft:white_bed",count:1}]}
+# minecraft:dye_light_gray_carpet
+0 setblock ~0 ~0 ~4 minecraft:barrel
+0 setblock ~0 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:light_gray_dye",count:1},{Slot:1b,id:"minecraft:white_carpet",count:1}]}
+# minecraft:dye_light_gray_cushion
+0 setblock ~2 ~0 ~4 minecraft:barrel
+0 setblock ~2 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:light_gray_dye",count:1},{Slot:1b,id:"minecraft:white_cushion",count:1}]}
+# minecraft:dye_light_gray_harness
+0 setblock ~4 ~0 ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:light_gray_dye",count:1},{Slot:1b,id:"minecraft:white_harness",count:1}]}
+# minecraft:dye_light_gray_wool
+0 setblock ~6 ~0 ~4 minecraft:barrel
+0 setblock ~6 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:light_gray_dye",count:1},{Slot:1b,id:"minecraft:white_wool",count:1}]}
+# minecraft:dye_light_gray_wool_slab
+0 setblock ~8 ~0 ~4 minecraft:barrel
+0 setblock ~8 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:light_gray_dye",count:1},{Slot:1b,id:"minecraft:white_wool_slab",count:1}]}
+# minecraft:dye_light_gray_wool_stairs
+0 setblock ~10 ~0 ~4 minecraft:barrel
+0 setblock ~10 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:light_gray_dye",count:1},{Slot:1b,id:"minecraft:white_wool_stairs",count:1}]}
+# minecraft:dye_lime_bed
+0 setblock ~12 ~0 ~4 minecraft:barrel
+0 setblock ~12 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:lime_dye",count:1},{Slot:1b,id:"minecraft:white_bed",count:1}]}
+# minecraft:dye_lime_carpet
+0 setblock ~14 ~0 ~4 minecraft:barrel
+0 setblock ~14 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:lime_dye",count:1},{Slot:1b,id:"minecraft:white_carpet",count:1}]}
+# minecraft:dye_lime_cushion
+0 setblock ~0 ~0 ~6 minecraft:barrel
+0 setblock ~0 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:lime_dye",count:1},{Slot:1b,id:"minecraft:white_cushion",count:1}]}
+# minecraft:dye_lime_harness
+0 setblock ~2 ~0 ~6 minecraft:barrel
+0 setblock ~2 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:lime_dye",count:1},{Slot:1b,id:"minecraft:white_harness",count:1}]}
+# minecraft:dye_lime_wool
+0 setblock ~4 ~0 ~6 minecraft:barrel
+0 setblock ~4 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:lime_dye",count:1},{Slot:1b,id:"minecraft:white_wool",count:1}]}
+# minecraft:dye_lime_wool_slab
+0 setblock ~6 ~0 ~6 minecraft:barrel
+0 setblock ~6 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:lime_dye",count:1},{Slot:1b,id:"minecraft:white_wool_slab",count:1}]}
+# minecraft:dye_lime_wool_stairs
+0 setblock ~8 ~0 ~6 minecraft:barrel
+0 setblock ~8 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:lime_dye",count:1},{Slot:1b,id:"minecraft:white_wool_stairs",count:1}]}
+# minecraft:dye_magenta_bed
+0 setblock ~10 ~0 ~6 minecraft:barrel
+0 setblock ~10 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:magenta_dye",count:1},{Slot:1b,id:"minecraft:white_bed",count:1}]}
+# minecraft:dye_magenta_carpet
+0 setblock ~12 ~0 ~6 minecraft:barrel
+0 setblock ~12 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:magenta_dye",count:1},{Slot:1b,id:"minecraft:white_carpet",count:1}]}
+# minecraft:dye_magenta_cushion
+0 setblock ~14 ~0 ~6 minecraft:barrel
+0 setblock ~14 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:magenta_dye",count:1},{Slot:1b,id:"minecraft:white_cushion",count:1}]}
+# minecraft:dye_magenta_harness
+0 setblock ~0 ~0 ~8 minecraft:barrel
+0 setblock ~0 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:magenta_dye",count:1},{Slot:1b,id:"minecraft:white_harness",count:1}]}
+# minecraft:dye_magenta_wool
+0 setblock ~2 ~0 ~8 minecraft:barrel
+0 setblock ~2 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:magenta_dye",count:1},{Slot:1b,id:"minecraft:white_wool",count:1}]}
+# minecraft:dye_magenta_wool_slab
+0 setblock ~4 ~0 ~8 minecraft:barrel
+0 setblock ~4 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:magenta_dye",count:1},{Slot:1b,id:"minecraft:white_wool_slab",count:1}]}
+# minecraft:dye_magenta_wool_stairs
+0 setblock ~6 ~0 ~8 minecraft:barrel
+0 setblock ~6 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:magenta_dye",count:1},{Slot:1b,id:"minecraft:white_wool_stairs",count:1}]}
+# minecraft:dye_orange_bed
+0 setblock ~8 ~0 ~8 minecraft:barrel
+0 setblock ~8 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:orange_dye",count:1},{Slot:1b,id:"minecraft:white_bed",count:1}]}
+# minecraft:dye_orange_carpet
+0 setblock ~10 ~0 ~8 minecraft:barrel
+0 setblock ~10 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:orange_dye",count:1},{Slot:1b,id:"minecraft:white_carpet",count:1}]}
+# minecraft:dye_orange_cushion
+0 setblock ~12 ~0 ~8 minecraft:barrel
+0 setblock ~12 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:orange_dye",count:1},{Slot:1b,id:"minecraft:white_cushion",count:1}]}
+# minecraft:dye_orange_harness
+0 setblock ~14 ~0 ~8 minecraft:barrel
+0 setblock ~14 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:orange_dye",count:1},{Slot:1b,id:"minecraft:white_harness",count:1}]}
+# minecraft:dye_orange_wool
+0 setblock ~0 ~0 ~10 minecraft:barrel
+0 setblock ~0 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:orange_dye",count:1},{Slot:1b,id:"minecraft:white_wool",count:1}]}
+# minecraft:dye_orange_wool_slab
+0 setblock ~2 ~0 ~10 minecraft:barrel
+0 setblock ~2 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:orange_dye",count:1},{Slot:1b,id:"minecraft:white_wool_slab",count:1}]}
+# minecraft:dye_orange_wool_stairs
+0 setblock ~4 ~0 ~10 minecraft:barrel
+0 setblock ~4 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:orange_dye",count:1},{Slot:1b,id:"minecraft:white_wool_stairs",count:1}]}
+# minecraft:dye_pink_bed
+0 setblock ~6 ~0 ~10 minecraft:barrel
+0 setblock ~6 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:pink_dye",count:1},{Slot:1b,id:"minecraft:white_bed",count:1}]}
+# minecraft:dye_pink_carpet
+0 setblock ~8 ~0 ~10 minecraft:barrel
+0 setblock ~8 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:pink_dye",count:1},{Slot:1b,id:"minecraft:white_carpet",count:1}]}
+# minecraft:dye_pink_cushion
+0 setblock ~10 ~0 ~10 minecraft:barrel
+0 setblock ~10 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:pink_dye",count:1},{Slot:1b,id:"minecraft:white_cushion",count:1}]}
+# minecraft:dye_pink_harness
+0 setblock ~12 ~0 ~10 minecraft:barrel
+0 setblock ~12 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:pink_dye",count:1},{Slot:1b,id:"minecraft:white_harness",count:1}]}
+# minecraft:dye_pink_wool
+0 setblock ~14 ~0 ~10 minecraft:barrel
+0 setblock ~14 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:pink_dye",count:1},{Slot:1b,id:"minecraft:white_wool",count:1}]}
+# minecraft:dye_pink_wool_slab
+0 setblock ~0 ~0 ~12 minecraft:barrel
+0 setblock ~0 ~1 ~12 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~12 {Items:[{Slot:0b,id:"minecraft:pink_dye",count:1},{Slot:1b,id:"minecraft:white_wool_slab",count:1}]}
+# minecraft:dye_pink_wool_stairs
+0 setblock ~2 ~0 ~12 minecraft:barrel
+0 setblock ~2 ~1 ~12 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~12 {Items:[{Slot:0b,id:"minecraft:pink_dye",count:1},{Slot:1b,id:"minecraft:white_wool_stairs",count:1}]}
+# minecraft:dye_purple_bed
+0 setblock ~4 ~0 ~12 minecraft:barrel
+0 setblock ~4 ~1 ~12 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~12 {Items:[{Slot:0b,id:"minecraft:purple_dye",count:1},{Slot:1b,id:"minecraft:white_bed",count:1}]}
+1 fill ~0 ~2 ~0 ~15 ~2 ~15 minecraft:redstone_block
+7 assert execute if items block ~0 ~0 ~0 container.0 minecraft:gray_wool_stairs[count=1]
+7 assert execute unless data block ~0 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~0 container.1 *
+7 assert execute unless data block ~0 ~1 ~0 Items[0]
+7 assert execute if items block ~2 ~0 ~0 container.0 minecraft:green_bed[count=1]
+7 assert execute unless data block ~2 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~0 container.1 *
+7 assert execute unless data block ~2 ~1 ~0 Items[0]
+7 assert execute if items block ~4 ~0 ~0 container.0 minecraft:green_carpet[count=1]
+7 assert execute unless data block ~4 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~0 container.1 *
+7 assert execute unless data block ~4 ~1 ~0 Items[0]
+7 assert execute if items block ~6 ~0 ~0 container.0 minecraft:green_cushion[count=1]
+7 assert execute unless data block ~6 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~0 container.1 *
+7 assert execute unless data block ~6 ~1 ~0 Items[0]
+7 assert execute if items block ~8 ~0 ~0 container.0 minecraft:green_harness[count=1]
+7 assert execute unless data block ~8 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~0 container.1 *
+7 assert execute unless data block ~8 ~1 ~0 Items[0]
+7 assert execute if items block ~10 ~0 ~0 container.0 minecraft:green_wool[count=1]
+7 assert execute unless data block ~10 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~0 container.1 *
+7 assert execute unless data block ~10 ~1 ~0 Items[0]
+7 assert execute if items block ~12 ~0 ~0 container.0 minecraft:green_wool_slab[count=1]
+7 assert execute unless data block ~12 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~0 container.1 *
+7 assert execute unless data block ~12 ~1 ~0 Items[0]
+7 assert execute if items block ~14 ~0 ~0 container.0 minecraft:green_wool_stairs[count=1]
+7 assert execute unless data block ~14 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~0 container.1 *
+7 assert execute unless data block ~14 ~1 ~0 Items[0]
+7 assert execute if items block ~0 ~0 ~2 container.0 minecraft:light_blue_bed[count=1]
+7 assert execute unless data block ~0 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~2 container.1 *
+7 assert execute unless data block ~0 ~1 ~2 Items[0]
+7 assert execute if items block ~2 ~0 ~2 container.0 minecraft:light_blue_carpet[count=1]
+7 assert execute unless data block ~2 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~2 container.1 *
+7 assert execute unless data block ~2 ~1 ~2 Items[0]
+7 assert execute if items block ~4 ~0 ~2 container.0 minecraft:light_blue_cushion[count=1]
+7 assert execute unless data block ~4 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~2 container.1 *
+7 assert execute unless data block ~4 ~1 ~2 Items[0]
+7 assert execute if items block ~6 ~0 ~2 container.0 minecraft:light_blue_harness[count=1]
+7 assert execute unless data block ~6 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~2 container.1 *
+7 assert execute unless data block ~6 ~1 ~2 Items[0]
+7 assert execute if items block ~8 ~0 ~2 container.0 minecraft:light_blue_wool[count=1]
+7 assert execute unless data block ~8 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~2 container.1 *
+7 assert execute unless data block ~8 ~1 ~2 Items[0]
+7 assert execute if items block ~10 ~0 ~2 container.0 minecraft:light_blue_wool_slab[count=1]
+7 assert execute unless data block ~10 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~2 container.1 *
+7 assert execute unless data block ~10 ~1 ~2 Items[0]
+7 assert execute if items block ~12 ~0 ~2 container.0 minecraft:light_blue_wool_stairs[count=1]
+7 assert execute unless data block ~12 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~2 container.1 *
+7 assert execute unless data block ~12 ~1 ~2 Items[0]
+7 assert execute if items block ~14 ~0 ~2 container.0 minecraft:light_gray_bed[count=1]
+7 assert execute unless data block ~14 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~2 container.1 *
+7 assert execute unless data block ~14 ~1 ~2 Items[0]
+7 assert execute if items block ~0 ~0 ~4 container.0 minecraft:light_gray_carpet[count=1]
+7 assert execute unless data block ~0 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~4 container.1 *
+7 assert execute unless data block ~0 ~1 ~4 Items[0]
+7 assert execute if items block ~2 ~0 ~4 container.0 minecraft:light_gray_cushion[count=1]
+7 assert execute unless data block ~2 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~4 container.1 *
+7 assert execute unless data block ~2 ~1 ~4 Items[0]
+7 assert execute if items block ~4 ~0 ~4 container.0 minecraft:light_gray_harness[count=1]
+7 assert execute unless data block ~4 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~4 container.1 *
+7 assert execute unless data block ~4 ~1 ~4 Items[0]
+7 assert execute if items block ~6 ~0 ~4 container.0 minecraft:light_gray_wool[count=1]
+7 assert execute unless data block ~6 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~4 container.1 *
+7 assert execute unless data block ~6 ~1 ~4 Items[0]
+7 assert execute if items block ~8 ~0 ~4 container.0 minecraft:light_gray_wool_slab[count=1]
+7 assert execute unless data block ~8 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~4 container.1 *
+7 assert execute unless data block ~8 ~1 ~4 Items[0]
+7 assert execute if items block ~10 ~0 ~4 container.0 minecraft:light_gray_wool_stairs[count=1]
+7 assert execute unless data block ~10 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~4 container.1 *
+7 assert execute unless data block ~10 ~1 ~4 Items[0]
+7 assert execute if items block ~12 ~0 ~4 container.0 minecraft:lime_bed[count=1]
+7 assert execute unless data block ~12 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~4 container.1 *
+7 assert execute unless data block ~12 ~1 ~4 Items[0]
+7 assert execute if items block ~14 ~0 ~4 container.0 minecraft:lime_carpet[count=1]
+7 assert execute unless data block ~14 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~4 container.1 *
+7 assert execute unless data block ~14 ~1 ~4 Items[0]
+7 assert execute if items block ~0 ~0 ~6 container.0 minecraft:lime_cushion[count=1]
+7 assert execute unless data block ~0 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~6 container.1 *
+7 assert execute unless data block ~0 ~1 ~6 Items[0]
+7 assert execute if items block ~2 ~0 ~6 container.0 minecraft:lime_harness[count=1]
+7 assert execute unless data block ~2 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~6 container.1 *
+7 assert execute unless data block ~2 ~1 ~6 Items[0]
+7 assert execute if items block ~4 ~0 ~6 container.0 minecraft:lime_wool[count=1]
+7 assert execute unless data block ~4 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~6 container.1 *
+7 assert execute unless data block ~4 ~1 ~6 Items[0]
+7 assert execute if items block ~6 ~0 ~6 container.0 minecraft:lime_wool_slab[count=1]
+7 assert execute unless data block ~6 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~6 container.1 *
+7 assert execute unless data block ~6 ~1 ~6 Items[0]
+7 assert execute if items block ~8 ~0 ~6 container.0 minecraft:lime_wool_stairs[count=1]
+7 assert execute unless data block ~8 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~6 container.1 *
+7 assert execute unless data block ~8 ~1 ~6 Items[0]
+7 assert execute if items block ~10 ~0 ~6 container.0 minecraft:magenta_bed[count=1]
+7 assert execute unless data block ~10 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~6 container.1 *
+7 assert execute unless data block ~10 ~1 ~6 Items[0]
+7 assert execute if items block ~12 ~0 ~6 container.0 minecraft:magenta_carpet[count=1]
+7 assert execute unless data block ~12 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~6 container.1 *
+7 assert execute unless data block ~12 ~1 ~6 Items[0]
+7 assert execute if items block ~14 ~0 ~6 container.0 minecraft:magenta_cushion[count=1]
+7 assert execute unless data block ~14 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~6 container.1 *
+7 assert execute unless data block ~14 ~1 ~6 Items[0]
+7 assert execute if items block ~0 ~0 ~8 container.0 minecraft:magenta_harness[count=1]
+7 assert execute unless data block ~0 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~8 container.1 *
+7 assert execute unless data block ~0 ~1 ~8 Items[0]
+7 assert execute if items block ~2 ~0 ~8 container.0 minecraft:magenta_wool[count=1]
+7 assert execute unless data block ~2 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~8 container.1 *
+7 assert execute unless data block ~2 ~1 ~8 Items[0]
+7 assert execute if items block ~4 ~0 ~8 container.0 minecraft:magenta_wool_slab[count=1]
+7 assert execute unless data block ~4 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~8 container.1 *
+7 assert execute unless data block ~4 ~1 ~8 Items[0]
+7 assert execute if items block ~6 ~0 ~8 container.0 minecraft:magenta_wool_stairs[count=1]
+7 assert execute unless data block ~6 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~8 container.1 *
+7 assert execute unless data block ~6 ~1 ~8 Items[0]
+7 assert execute if items block ~8 ~0 ~8 container.0 minecraft:orange_bed[count=1]
+7 assert execute unless data block ~8 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~8 container.1 *
+7 assert execute unless data block ~8 ~1 ~8 Items[0]
+7 assert execute if items block ~10 ~0 ~8 container.0 minecraft:orange_carpet[count=1]
+7 assert execute unless data block ~10 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~8 container.1 *
+7 assert execute unless data block ~10 ~1 ~8 Items[0]
+7 assert execute if items block ~12 ~0 ~8 container.0 minecraft:orange_cushion[count=1]
+7 assert execute unless data block ~12 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~8 container.1 *
+7 assert execute unless data block ~12 ~1 ~8 Items[0]
+7 assert execute if items block ~14 ~0 ~8 container.0 minecraft:orange_harness[count=1]
+7 assert execute unless data block ~14 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~8 container.1 *
+7 assert execute unless data block ~14 ~1 ~8 Items[0]
+7 assert execute if items block ~0 ~0 ~10 container.0 minecraft:orange_wool[count=1]
+7 assert execute unless data block ~0 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~10 container.1 *
+7 assert execute unless data block ~0 ~1 ~10 Items[0]
+7 assert execute if items block ~2 ~0 ~10 container.0 minecraft:orange_wool_slab[count=1]
+7 assert execute unless data block ~2 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~10 container.1 *
+7 assert execute unless data block ~2 ~1 ~10 Items[0]
+7 assert execute if items block ~4 ~0 ~10 container.0 minecraft:orange_wool_stairs[count=1]
+7 assert execute unless data block ~4 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~10 container.1 *
+7 assert execute unless data block ~4 ~1 ~10 Items[0]
+7 assert execute if items block ~6 ~0 ~10 container.0 minecraft:pink_bed[count=1]
+7 assert execute unless data block ~6 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~10 container.1 *
+7 assert execute unless data block ~6 ~1 ~10 Items[0]
+7 assert execute if items block ~8 ~0 ~10 container.0 minecraft:pink_carpet[count=1]
+7 assert execute unless data block ~8 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~10 container.1 *
+7 assert execute unless data block ~8 ~1 ~10 Items[0]
+7 assert execute if items block ~10 ~0 ~10 container.0 minecraft:pink_cushion[count=1]
+7 assert execute unless data block ~10 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~10 container.1 *
+7 assert execute unless data block ~10 ~1 ~10 Items[0]
+7 assert execute if items block ~12 ~0 ~10 container.0 minecraft:pink_harness[count=1]
+7 assert execute unless data block ~12 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~10 container.1 *
+7 assert execute unless data block ~12 ~1 ~10 Items[0]
+7 assert execute if items block ~14 ~0 ~10 container.0 minecraft:pink_wool[count=1]
+7 assert execute unless data block ~14 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~10 container.1 *
+7 assert execute unless data block ~14 ~1 ~10 Items[0]
+7 assert execute if items block ~0 ~0 ~12 container.0 minecraft:pink_wool_slab[count=1]
+7 assert execute unless data block ~0 ~0 ~12 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~12 container.1 *
+7 assert execute unless data block ~0 ~1 ~12 Items[0]
+7 assert execute if items block ~2 ~0 ~12 container.0 minecraft:pink_wool_stairs[count=1]
+7 assert execute unless data block ~2 ~0 ~12 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~12 container.1 *
+7 assert execute unless data block ~2 ~1 ~12 Items[0]
+7 assert execute if items block ~4 ~0 ~12 container.0 minecraft:purple_bed[count=1]
+7 assert execute unless data block ~4 ~0 ~12 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~12 container.1 *
+7 assert execute unless data block ~4 ~1 ~12 Items[0]

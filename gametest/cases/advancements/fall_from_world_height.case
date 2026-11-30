@@ -1,0 +1,96 @@
+# fall_from_height takes the start of the fall and the landing: a creative player dropped outside the box from above y=319 to the superflat ground below y=-59 is Caves & Cliffs, one that starts its fall below 319 is not. One position per tick, never 10 blocks.
+size 8
+ticks 60
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player w join 2.5 1 2.5
+0 player n join 5.5 1 2.5
+1 tp w ~-10.5 ~326 ~2.5
+1 tp n ~-10.5 ~312 ~5.5
+3 player w air -10.5 317 2.5
+3 player n air -10.5 303 5.5
+4 player w air -10.5 307.5 2.5
+4 player n air -10.5 293.5 5.5
+5 player w air -10.5 298 2.5
+5 player n air -10.5 284 5.5
+6 player w air -10.5 288.5 2.5
+6 player n air -10.5 274.5 5.5
+7 player w air -10.5 279 2.5
+7 player n air -10.5 265 5.5
+8 player w air -10.5 269.5 2.5
+8 player n air -10.5 255.5 5.5
+9 player w air -10.5 260 2.5
+9 player n air -10.5 246 5.5
+10 player w air -10.5 250.5 2.5
+10 player n air -10.5 236.5 5.5
+11 player w air -10.5 241 2.5
+11 player n air -10.5 227 5.5
+12 player w air -10.5 231.5 2.5
+12 player n air -10.5 217.5 5.5
+13 player w air -10.5 222 2.5
+13 player n air -10.5 208 5.5
+14 player w air -10.5 212.5 2.5
+14 player n air -10.5 198.5 5.5
+15 player w air -10.5 203 2.5
+15 player n air -10.5 189 5.5
+16 player w air -10.5 193.5 2.5
+16 player n air -10.5 179.5 5.5
+17 player w air -10.5 184 2.5
+17 player n air -10.5 170 5.5
+18 player w air -10.5 174.5 2.5
+18 player n air -10.5 160.5 5.5
+19 player w air -10.5 165 2.5
+19 player n air -10.5 151 5.5
+20 player w air -10.5 155.5 2.5
+20 player n air -10.5 141.5 5.5
+21 player w air -10.5 146 2.5
+21 player n air -10.5 132 5.5
+22 player w air -10.5 136.5 2.5
+22 player n air -10.5 122.5 5.5
+23 player w air -10.5 127 2.5
+23 player n air -10.5 113 5.5
+24 player w air -10.5 117.5 2.5
+24 player n air -10.5 103.5 5.5
+25 player w air -10.5 108 2.5
+25 player n air -10.5 94 5.5
+26 player w air -10.5 98.5 2.5
+26 player n air -10.5 84.5 5.5
+27 player w air -10.5 89 2.5
+27 player n air -10.5 75 5.5
+28 player w air -10.5 79.5 2.5
+28 player n air -10.5 65.5 5.5
+29 player w air -10.5 70 2.5
+29 player n air -10.5 56 5.5
+30 player w air -10.5 60.5 2.5
+30 player n air -10.5 46.5 5.5
+31 player w air -10.5 51 2.5
+31 player n air -10.5 37 5.5
+32 player w air -10.5 41.5 2.5
+32 player n air -10.5 27.5 5.5
+33 player w air -10.5 32 2.5
+33 player n air -10.5 18 5.5
+34 player w air -10.5 22.5 2.5
+34 player n air -10.5 8.5 5.5
+35 player w air -10.5 13 2.5
+35 player n air -10.5 -1 5.5
+36 player w air -10.5 3.5 2.5
+36 player n air -10.5 -10.5 5.5
+37 player w air -10.5 -6 2.5
+37 player n air -10.5 -20 5.5
+38 player w air -10.5 -15.5 2.5
+38 player n air -10.5 -29.5 5.5
+39 player w air -10.5 -25 2.5
+39 player n air -10.5 -39 5.5
+40 player w air -10.5 -34.5 2.5
+40 player n air -10.5 -48.5 5.5
+41 player w air -10.5 -44 2.5
+41 player n air -10.5 -58 5.5
+42 player w air -10.5 -53.5 2.5
+42 player n move -10.5 -64 5.5
+43 player w air -10.5 -63 2.5
+44 player w move -10.5 -64 2.5
+46 assert execute if entity @a[name=w,advancements={minecraft:adventure/fall_from_world_height=true}]
+46 assert execute if entity @a[name=n,advancements={minecraft:adventure/fall_from_world_height=false}]
+46 data get entity w Pos
+46 data get entity n Pos
+47 tp w ~2.5 ~1 ~2.5
+47 tp n ~5.5 ~1 ~2.5

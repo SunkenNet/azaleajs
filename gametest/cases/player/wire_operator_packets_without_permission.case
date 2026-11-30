@@ -1,0 +1,35 @@
+# Every operator-block and permission-gated packet from a creative player who is not an operator: each handler refuses it and nothing in the world changes (the command block says why, the rest are ignored or logged).
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:command_block
+0 setblock ~3 ~1 ~1 minecraft:structure_block[mode=save]
+0 setblock ~5 ~1 ~1 minecraft:jigsaw
+0 setblock ~1 ~1 ~3 minecraft:test_block[mode=log]
+0 setblock ~3 ~1 ~3 minecraft:test_instance_block
+0 summon minecraft:command_block_minecart ~5.5 ~1 ~5.5 {Tags:["cart"]}
+0 player n join 3.5 1 5.5
+2 player n commandblock 1 1 1 redstone at say hi
+2 player n cartcommand @e[type=command_block_minecart,tag=cart,limit=1] say hi
+2 player n structureblock 3 1 1 update_data save gametest:wire
+2 player n jigsaw 5 1 1 minecraft:a minecraft:b minecraft:empty minecraft:stone
+2 player n jigsawgenerate 5 1 1 2
+2 player n testblock 1 1 3 fail lies
+2 player n testinstance 3 1 3 run
+2 player n entityquery 7 @e[type=command_block_minecart,tag=cart,limit=1]
+2 player n blockquery 8 1 1 1
+2 player n difficulty peaceful
+2 player n lockdifficulty true
+2 player n gamemode spectator
+2 player n gamerulepacket minecraft:keep_inventory true
+3 assert execute if entity @a[name=n,gamemode=creative]
+3 assert execute if data block ~1 ~1 ~1 {Command:""}
+3 assert execute if entity @e[type=command_block_minecart,tag=cart,nbt={Command:""}]
+3 assert execute unless data block ~3 ~1 ~1 {name:"gametest:wire"}
+3 assert execute if data block ~5 ~1 ~1 {name:"minecraft:empty"}
+3 assert execute if block ~1 ~1 ~3 minecraft:test_block[mode=log]
+3 assert execute unless data block ~1 ~1 ~3 {message:"lies"}
+3 assert execute if entity @a[name=n,gamemode=creative]
+3 difficulty
+3 gamerule keep_inventory
+3 dump

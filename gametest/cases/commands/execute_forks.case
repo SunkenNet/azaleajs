@@ -1,0 +1,37 @@
+# Forking: one result per entity, errors inside a fork staying silent, nested forks, the fork limit and the command sequence limit.
+size 8
+ticks 1
+0 scoreboard objectives add gt_ef dummy
+0 summon minecraft:armor_stand ~1 ~1 ~1 {NoGravity:1b,Tags:["gt_ef"],CustomName:"A"}
+0 summon minecraft:armor_stand ~2 ~1 ~1 {NoGravity:1b,Tags:["gt_ef"],CustomName:"B"}
+0 summon minecraft:armor_stand ~3 ~1 ~1 {NoGravity:1b,Tags:["gt_ef"],CustomName:"C"}
+0 execute as @e[tag=gt_ef] run data get entity @s NoSuchPath
+0 data get entity @e[tag=gt_ef,limit=1] NoSuchPath
+0 assert execute as @e[tag=gt_ef] if entity @s[name=B] run data get entity @s CustomName
+0 execute as @e[tag=gt_ef] unless entity @s[name=B] run data get entity @s CustomName
+0 execute as @e[tag=gt_nobody] run say nobody
+0 execute as @e[tag=gt_ef] as @e[tag=gt_ef] run scoreboard players add @s gt_ef 1
+0 execute as @e[tag=gt_ef] run scoreboard players get @s gt_ef
+0 execute store result score gt_last gt_ef as @e[tag=gt_ef] run scoreboard players add gt_count gt_ef 1
+0 scoreboard players get gt_last gt_ef
+0 execute as @e[tag=gt_ef] store result score @s gt_ef run scoreboard players add gt_count gt_ef 10
+0 execute as @e[tag=gt_ef] run scoreboard players get @s gt_ef
+0 execute as @e[tag=gt_ef] at @s if block ~ ~-1 ~ minecraft:air run tag @s add gt_ef_air
+0 tag @e[tag=gt_ef_air] list
+0 gamerule max_command_forks 2
+0 execute as @e[tag=gt_ef] run tag @s add gt_ef_forked
+0 tag @e[tag=gt_ef_forked] list
+0 gamerule max_command_forks 0
+0 execute as @e[tag=gt_ef] run say forked
+0 gamerule max_command_forks 65536
+0 scoreboard players set gt_seq gt_ef 0
+0 gamerule max_command_sequence_length 3
+0 function gametest:commands/count_five
+0 scoreboard players get gt_seq gt_ef
+0 gamerule max_command_sequence_length 65536
+0 function gametest:commands/count_five
+0 scoreboard players get gt_seq gt_ef
+0 execute if entity @e[tag=gt_ef] run execute if entity @e[tag=gt_nobody]
+0 execute as @e[tag=gt_ef] run execute as @s run execute if entity @s
+0 kill @e[tag=gt_ef]
+1 scoreboard objectives remove gt_ef

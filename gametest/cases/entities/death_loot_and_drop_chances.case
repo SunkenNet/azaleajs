@@ -1,0 +1,14 @@
+# Death drops: a DeathLootTable swaps a zombie's loot for a chicken's, so no rotten flesh where it died, a 2.0 drop chance always drops the held sword, and a 0 chance never does.
+size 16
+ticks 40
+dump-every 5
+0 time set 14000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:zombie ~3.5 ~1 ~3.5 {NoAI:1b,DeathLootTable:"minecraft:entities/chicken"}
+0 summon minecraft:zombie ~12.5 ~1 ~3.5 {NoAI:1b,Tags:["sure"],equipment:{mainhand:{id:"minecraft:iron_sword",count:1}},drop_chances:{mainhand:2.0f}}
+0 summon minecraft:zombie ~12.5 ~1 ~12.5 {NoAI:1b,Tags:["never"],equipment:{mainhand:{id:"minecraft:golden_sword",count:1}},drop_chances:{mainhand:0.0f}}
+2 kill @e[type=zombie]
+30 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:chicken"}}]
+30 assert execute positioned ~3.5 ~1 ~3.5 unless entity @e[type=item,distance=..3,nbt={Item:{id:"minecraft:rotten_flesh"}}]
+30 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:iron_sword"}}]
+30 assert execute unless entity @e[type=item,nbt={Item:{id:"minecraft:golden_sword"}}]

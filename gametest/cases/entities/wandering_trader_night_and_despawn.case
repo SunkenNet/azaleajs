@@ -1,0 +1,14 @@
+# A wandering trader drinks invisibility after dark and milk when day returns; a trader whose delay runs out is gone.
+size 16
+ticks 260
+dump-every 20
+0 time set 14000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~1 ~7 ~15 ~3 ~8 minecraft:barrier
+0 summon minecraft:wandering_trader ~4 ~1 ~4 {DespawnDelay:100000,Tags:["a"]}
+0 summon minecraft:wandering_trader ~4 ~1 ~12 {DespawnDelay:30,Tags:["b"]}
+20 assert execute if entity @e[tag=b]
+40 assert execute unless entity @e[tag=b]
+120 assert execute if data entity @e[tag=a,limit=1] active_effects[{id:"minecraft:invisibility"}]
+121 time set 1000
+250 assert execute unless data entity @e[tag=a,limit=1] active_effects[{id:"minecraft:invisibility"}]

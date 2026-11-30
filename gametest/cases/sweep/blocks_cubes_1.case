@@ -1,0 +1,598 @@
+# Sweep of plain blocks (1/1): every default state placed on its support and every property value read back, the drops for an empty hand and the right tools, and what breaking each one drops.
+size 32
+ticks 20
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment").
+0 gamerule random_tick_speed 0
+0 setblock ~1 ~ ~1 minecraft:barrel
+0 setblock ~1 ~1 ~1 minecraft:stone
+0 setblock ~1 ~2 ~1 minecraft:amethyst_block
+0 setblock ~4 ~ ~1 minecraft:barrel
+0 setblock ~4 ~1 ~1 minecraft:stone
+0 setblock ~4 ~2 ~1 minecraft:andesite
+0 setblock ~7 ~ ~1 minecraft:barrel
+0 setblock ~7 ~1 ~1 minecraft:stone
+0 setblock ~7 ~2 ~1 minecraft:bone_block
+0 setblock ~7 ~8 ~1 minecraft:bone_block[axis=x]
+0 execute if block ~7 ~8 ~1 minecraft:bone_block[axis=x]
+0 setblock ~7 ~8 ~1 minecraft:bone_block[axis=z]
+0 execute if block ~7 ~8 ~1 minecraft:bone_block[axis=z]
+0 setblock ~7 ~8 ~1 minecraft:air
+0 setblock ~10 ~ ~1 minecraft:barrel
+0 setblock ~10 ~1 ~1 minecraft:stone
+0 setblock ~10 ~2 ~1 minecraft:bricks
+0 setblock ~13 ~ ~1 minecraft:barrel
+0 setblock ~13 ~1 ~1 minecraft:stone
+0 setblock ~13 ~2 ~1 minecraft:brown_mushroom_block
+0 setblock ~13 ~8 ~1 minecraft:brown_mushroom_block[down=false]
+0 execute if block ~13 ~8 ~1 minecraft:brown_mushroom_block[down=false]
+0 setblock ~13 ~8 ~1 minecraft:brown_mushroom_block[east=false]
+0 execute if block ~13 ~8 ~1 minecraft:brown_mushroom_block[east=false]
+0 setblock ~13 ~8 ~1 minecraft:brown_mushroom_block[north=false]
+0 execute if block ~13 ~8 ~1 minecraft:brown_mushroom_block[north=false]
+0 setblock ~13 ~8 ~1 minecraft:brown_mushroom_block[south=false]
+0 execute if block ~13 ~8 ~1 minecraft:brown_mushroom_block[south=false]
+0 setblock ~13 ~8 ~1 minecraft:brown_mushroom_block[up=false]
+0 execute if block ~13 ~8 ~1 minecraft:brown_mushroom_block[up=false]
+0 setblock ~13 ~8 ~1 minecraft:brown_mushroom_block[west=false]
+0 execute if block ~13 ~8 ~1 minecraft:brown_mushroom_block[west=false]
+0 setblock ~13 ~8 ~1 minecraft:air
+0 setblock ~16 ~ ~1 minecraft:barrel
+0 setblock ~16 ~1 ~1 minecraft:stone
+0 setblock ~16 ~2 ~1 minecraft:calcite
+0 setblock ~19 ~ ~1 minecraft:barrel
+0 setblock ~19 ~1 ~1 minecraft:stone
+0 setblock ~19 ~2 ~1 minecraft:chiseled_red_sandstone
+0 setblock ~22 ~ ~1 minecraft:barrel
+0 setblock ~22 ~1 ~1 minecraft:stone
+0 setblock ~22 ~2 ~1 minecraft:chiseled_resin_bricks
+0 setblock ~25 ~ ~1 minecraft:barrel
+0 setblock ~25 ~1 ~1 minecraft:stone
+0 setblock ~25 ~2 ~1 minecraft:chiseled_sandstone
+0 setblock ~28 ~ ~1 minecraft:barrel
+0 setblock ~28 ~1 ~1 minecraft:stone
+0 setblock ~28 ~2 ~1 minecraft:chiseled_stone_bricks
+0 setblock ~1 ~ ~4 minecraft:barrel
+0 setblock ~1 ~1 ~4 minecraft:stone
+0 setblock ~1 ~2 ~4 minecraft:clay
+0 setblock ~4 ~ ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:stone
+0 setblock ~4 ~2 ~4 minecraft:coal_block
+0 setblock ~7 ~ ~4 minecraft:barrel
+0 setblock ~7 ~1 ~4 minecraft:stone
+0 setblock ~7 ~2 ~4 minecraft:coarse_dirt
+0 setblock ~10 ~ ~4 minecraft:barrel
+0 setblock ~10 ~1 ~4 minecraft:stone
+0 setblock ~10 ~2 ~4 minecraft:cobblestone
+0 setblock ~13 ~ ~4 minecraft:barrel
+0 setblock ~13 ~1 ~4 minecraft:stone
+0 setblock ~13 ~2 ~4 minecraft:cracked_stone_bricks
+0 setblock ~16 ~ ~4 minecraft:barrel
+0 setblock ~16 ~1 ~4 minecraft:stone
+0 setblock ~16 ~2 ~4 minecraft:crimson_nylium
+0 setblock ~19 ~ ~4 minecraft:barrel
+0 setblock ~19 ~1 ~4 minecraft:stone
+0 setblock ~19 ~2 ~4 minecraft:crying_obsidian
+0 setblock ~22 ~ ~4 minecraft:barrel
+0 setblock ~22 ~1 ~4 minecraft:stone
+0 setblock ~22 ~2 ~4 minecraft:cut_red_sandstone
+0 setblock ~25 ~ ~4 minecraft:barrel
+0 setblock ~25 ~1 ~4 minecraft:stone
+0 setblock ~25 ~2 ~4 minecraft:cut_sandstone
+0 setblock ~28 ~ ~4 minecraft:barrel
+0 setblock ~28 ~1 ~4 minecraft:stone
+0 setblock ~28 ~2 ~4 minecraft:dark_prismarine
+0 setblock ~1 ~ ~7 minecraft:barrel
+0 setblock ~1 ~1 ~7 minecraft:stone
+0 setblock ~1 ~2 ~7 minecraft:diamond_block
+0 setblock ~4 ~ ~7 minecraft:barrel
+0 setblock ~4 ~1 ~7 minecraft:stone
+0 setblock ~4 ~2 ~7 minecraft:diorite
+0 setblock ~7 ~ ~7 minecraft:barrel
+0 setblock ~7 ~1 ~7 minecraft:stone
+0 setblock ~7 ~2 ~7 minecraft:dirt
+0 setblock ~10 ~ ~7 minecraft:barrel
+0 setblock ~10 ~1 ~7 minecraft:stone
+0 setblock ~10 ~2 ~7 minecraft:dripstone_block
+0 setblock ~13 ~ ~7 minecraft:barrel
+0 setblock ~13 ~1 ~7 minecraft:stone
+0 setblock ~13 ~2 ~7 minecraft:emerald_block
+0 setblock ~16 ~ ~7 minecraft:barrel
+0 setblock ~16 ~1 ~7 minecraft:stone
+0 setblock ~16 ~2 ~7 minecraft:gold_block
+0 setblock ~19 ~ ~7 minecraft:barrel
+0 setblock ~19 ~1 ~7 minecraft:stone
+0 setblock ~19 ~2 ~7 minecraft:granite
+0 setblock ~22 ~ ~7 minecraft:barrel
+0 setblock ~22 ~1 ~7 minecraft:stone
+0 setblock ~22 ~2 ~7 minecraft:grass_block
+0 setblock ~22 ~8 ~7 minecraft:grass_block[snowy=true]
+0 execute if block ~22 ~8 ~7 minecraft:grass_block[snowy=true]
+0 setblock ~22 ~8 ~7 minecraft:air
+0 setblock ~25 ~ ~7 minecraft:barrel
+0 setblock ~25 ~1 ~7 minecraft:stone
+0 setblock ~25 ~2 ~7 minecraft:honeycomb_block
+0 setblock ~28 ~ ~7 minecraft:barrel
+0 setblock ~28 ~1 ~7 minecraft:stone
+0 setblock ~28 ~2 ~7 minecraft:ice
+0 setblock ~1 ~ ~10 minecraft:barrel
+0 setblock ~1 ~1 ~10 minecraft:stone
+0 setblock ~1 ~2 ~10 minecraft:infested_chiseled_stone_bricks
+0 setblock ~4 ~ ~10 minecraft:barrel
+0 setblock ~4 ~1 ~10 minecraft:stone
+0 setblock ~4 ~2 ~10 minecraft:infested_cobblestone
+0 setblock ~7 ~ ~10 minecraft:barrel
+0 setblock ~7 ~1 ~10 minecraft:stone
+0 setblock ~7 ~2 ~10 minecraft:infested_cracked_stone_bricks
+0 setblock ~10 ~ ~10 minecraft:barrel
+0 setblock ~10 ~1 ~10 minecraft:stone
+0 setblock ~10 ~2 ~10 minecraft:infested_mossy_stone_bricks
+0 setblock ~13 ~ ~10 minecraft:barrel
+0 setblock ~13 ~1 ~10 minecraft:stone
+0 setblock ~13 ~2 ~10 minecraft:infested_stone
+0 setblock ~16 ~ ~10 minecraft:barrel
+0 setblock ~16 ~1 ~10 minecraft:stone
+0 setblock ~16 ~2 ~10 minecraft:infested_stone_bricks
+0 setblock ~19 ~ ~10 minecraft:barrel
+0 setblock ~19 ~1 ~10 minecraft:stone
+0 setblock ~19 ~2 ~10 minecraft:iron_block
+0 setblock ~22 ~ ~10 minecraft:barrel
+0 setblock ~22 ~1 ~10 minecraft:stone
+0 setblock ~22 ~2 ~10 minecraft:lapis_block
+0 setblock ~25 ~ ~10 minecraft:barrel
+0 setblock ~25 ~1 ~10 minecraft:stone
+0 setblock ~25 ~2 ~10 minecraft:mangrove_roots
+0 setblock ~25 ~8 ~10 minecraft:mangrove_roots[waterlogged=true]
+0 execute if block ~25 ~8 ~10 minecraft:mangrove_roots[waterlogged=true]
+0 setblock ~25 ~8 ~10 minecraft:air
+0 setblock ~28 ~ ~10 minecraft:barrel
+0 setblock ~28 ~1 ~10 minecraft:stone
+0 setblock ~28 ~2 ~10 minecraft:moss_block
+0 setblock ~1 ~ ~13 minecraft:barrel
+0 setblock ~1 ~1 ~13 minecraft:stone
+0 setblock ~1 ~2 ~13 minecraft:mossy_cobblestone
+0 setblock ~4 ~ ~13 minecraft:barrel
+0 setblock ~4 ~1 ~13 minecraft:stone
+0 setblock ~4 ~2 ~13 minecraft:mossy_stone_bricks
+0 setblock ~7 ~ ~13 minecraft:barrel
+0 setblock ~7 ~1 ~13 minecraft:stone
+0 setblock ~7 ~2 ~13 minecraft:mud
+0 setblock ~10 ~ ~13 minecraft:barrel
+0 setblock ~10 ~1 ~13 minecraft:stone
+0 setblock ~10 ~2 ~13 minecraft:mud_bricks
+0 setblock ~13 ~ ~13 minecraft:barrel
+0 setblock ~13 ~1 ~13 minecraft:stone
+0 setblock ~13 ~2 ~13 minecraft:muddy_mangrove_roots
+0 setblock ~13 ~8 ~13 minecraft:muddy_mangrove_roots[axis=x]
+0 execute if block ~13 ~8 ~13 minecraft:muddy_mangrove_roots[axis=x]
+0 setblock ~13 ~8 ~13 minecraft:muddy_mangrove_roots[axis=z]
+0 execute if block ~13 ~8 ~13 minecraft:muddy_mangrove_roots[axis=z]
+0 setblock ~13 ~8 ~13 minecraft:air
+0 setblock ~16 ~ ~13 minecraft:barrel
+0 setblock ~16 ~1 ~13 minecraft:stone
+0 setblock ~16 ~2 ~13 minecraft:mushroom_stem
+0 setblock ~16 ~8 ~13 minecraft:mushroom_stem[down=false]
+0 execute if block ~16 ~8 ~13 minecraft:mushroom_stem[down=false]
+0 setblock ~16 ~8 ~13 minecraft:mushroom_stem[east=false]
+0 execute if block ~16 ~8 ~13 minecraft:mushroom_stem[east=false]
+0 setblock ~16 ~8 ~13 minecraft:mushroom_stem[north=false]
+0 execute if block ~16 ~8 ~13 minecraft:mushroom_stem[north=false]
+0 setblock ~16 ~8 ~13 minecraft:mushroom_stem[south=false]
+0 execute if block ~16 ~8 ~13 minecraft:mushroom_stem[south=false]
+0 setblock ~16 ~8 ~13 minecraft:mushroom_stem[up=false]
+0 execute if block ~16 ~8 ~13 minecraft:mushroom_stem[up=false]
+0 setblock ~16 ~8 ~13 minecraft:mushroom_stem[west=false]
+0 execute if block ~16 ~8 ~13 minecraft:mushroom_stem[west=false]
+0 setblock ~16 ~8 ~13 minecraft:air
+0 setblock ~19 ~ ~13 minecraft:barrel
+0 setblock ~19 ~1 ~13 minecraft:stone
+0 setblock ~19 ~2 ~13 minecraft:mycelium
+0 setblock ~19 ~8 ~13 minecraft:mycelium[snowy=true]
+0 execute if block ~19 ~8 ~13 minecraft:mycelium[snowy=true]
+0 setblock ~19 ~8 ~13 minecraft:air
+0 setblock ~22 ~ ~13 minecraft:barrel
+0 setblock ~22 ~1 ~13 minecraft:stone
+0 setblock ~22 ~2 ~13 minecraft:obsidian
+0 setblock ~25 ~ ~13 minecraft:barrel
+0 setblock ~25 ~1 ~13 minecraft:stone
+0 setblock ~25 ~2 ~13 minecraft:packed_ice
+0 setblock ~28 ~ ~13 minecraft:barrel
+0 setblock ~28 ~1 ~13 minecraft:stone
+0 setblock ~28 ~2 ~13 minecraft:packed_mud
+0 setblock ~1 ~ ~16 minecraft:barrel
+0 setblock ~1 ~1 ~16 minecraft:stone
+0 setblock ~1 ~2 ~16 minecraft:pale_moss_block
+0 setblock ~4 ~ ~16 minecraft:barrel
+0 setblock ~4 ~1 ~16 minecraft:stone
+0 setblock ~4 ~2 ~16 minecraft:podzol
+0 setblock ~4 ~8 ~16 minecraft:podzol[snowy=true]
+0 execute if block ~4 ~8 ~16 minecraft:podzol[snowy=true]
+0 setblock ~4 ~8 ~16 minecraft:air
+0 setblock ~7 ~ ~16 minecraft:barrel
+0 setblock ~7 ~1 ~16 minecraft:stone
+0 setblock ~7 ~2 ~16 minecraft:polished_andesite
+0 setblock ~10 ~ ~16 minecraft:barrel
+0 setblock ~10 ~1 ~16 minecraft:stone
+0 setblock ~10 ~2 ~16 minecraft:polished_diorite
+0 setblock ~13 ~ ~16 minecraft:barrel
+0 setblock ~13 ~1 ~16 minecraft:stone
+0 setblock ~13 ~2 ~16 minecraft:polished_granite
+0 setblock ~16 ~ ~16 minecraft:barrel
+0 setblock ~16 ~1 ~16 minecraft:stone
+0 setblock ~16 ~2 ~16 minecraft:prismarine
+0 setblock ~19 ~ ~16 minecraft:barrel
+0 setblock ~19 ~1 ~16 minecraft:stone
+0 setblock ~19 ~2 ~16 minecraft:prismarine_bricks
+0 setblock ~22 ~ ~16 minecraft:barrel
+0 setblock ~22 ~1 ~16 minecraft:stone
+0 setblock ~22 ~2 ~16 minecraft:red_mushroom_block
+0 setblock ~22 ~8 ~16 minecraft:red_mushroom_block[down=false]
+0 execute if block ~22 ~8 ~16 minecraft:red_mushroom_block[down=false]
+0 setblock ~22 ~8 ~16 minecraft:red_mushroom_block[east=false]
+0 execute if block ~22 ~8 ~16 minecraft:red_mushroom_block[east=false]
+0 setblock ~22 ~8 ~16 minecraft:red_mushroom_block[north=false]
+0 execute if block ~22 ~8 ~16 minecraft:red_mushroom_block[north=false]
+0 setblock ~22 ~8 ~16 minecraft:red_mushroom_block[south=false]
+0 execute if block ~22 ~8 ~16 minecraft:red_mushroom_block[south=false]
+0 setblock ~22 ~8 ~16 minecraft:red_mushroom_block[up=false]
+0 execute if block ~22 ~8 ~16 minecraft:red_mushroom_block[up=false]
+0 setblock ~22 ~8 ~16 minecraft:red_mushroom_block[west=false]
+0 execute if block ~22 ~8 ~16 minecraft:red_mushroom_block[west=false]
+0 setblock ~22 ~8 ~16 minecraft:air
+0 setblock ~25 ~ ~16 minecraft:barrel
+0 setblock ~25 ~1 ~16 minecraft:stone
+0 setblock ~25 ~2 ~16 minecraft:resin_block
+0 setblock ~28 ~ ~16 minecraft:barrel
+0 setblock ~28 ~1 ~16 minecraft:stone
+0 setblock ~28 ~2 ~16 minecraft:resin_bricks
+0 setblock ~1 ~ ~19 minecraft:barrel
+0 setblock ~1 ~1 ~19 minecraft:stone
+0 setblock ~1 ~2 ~19 minecraft:rooted_dirt
+0 setblock ~4 ~ ~19 minecraft:barrel
+0 setblock ~4 ~1 ~19 minecraft:stone
+0 setblock ~4 ~2 ~19 minecraft:sandstone
+0 setblock ~7 ~ ~19 minecraft:barrel
+0 setblock ~7 ~1 ~19 minecraft:stone
+0 setblock ~7 ~2 ~19 minecraft:sculk
+0 setblock ~10 ~ ~19 minecraft:barrel
+0 setblock ~10 ~1 ~19 minecraft:stone
+0 setblock ~10 ~2 ~19 minecraft:smooth_red_sandstone
+0 setblock ~13 ~ ~19 minecraft:barrel
+0 setblock ~13 ~1 ~19 minecraft:stone
+0 setblock ~13 ~2 ~19 minecraft:smooth_sandstone
+0 setblock ~16 ~ ~19 minecraft:barrel
+0 setblock ~16 ~1 ~19 minecraft:stone
+0 setblock ~16 ~2 ~19 minecraft:smooth_stone
+0 setblock ~19 ~ ~19 minecraft:barrel
+0 setblock ~19 ~1 ~19 minecraft:stone
+0 setblock ~19 ~2 ~19 minecraft:snow_block
+0 setblock ~22 ~ ~19 minecraft:barrel
+0 setblock ~22 ~1 ~19 minecraft:stone
+0 setblock ~22 ~2 ~19 minecraft:soul_sand
+0 setblock ~25 ~ ~19 minecraft:barrel
+0 setblock ~25 ~1 ~19 minecraft:stone
+0 setblock ~25 ~2 ~19 minecraft:soul_soil
+0 setblock ~28 ~ ~19 minecraft:barrel
+0 setblock ~28 ~1 ~19 minecraft:stone
+0 setblock ~28 ~2 ~19 minecraft:stone
+0 setblock ~1 ~ ~22 minecraft:barrel
+0 setblock ~1 ~1 ~22 minecraft:stone
+0 setblock ~1 ~2 ~22 minecraft:stone_bricks
+0 setblock ~4 ~ ~22 minecraft:barrel
+0 setblock ~4 ~1 ~22 minecraft:stone
+0 setblock ~4 ~2 ~22 minecraft:warped_nylium
+0 setblock ~7 ~ ~22 minecraft:barrel
+0 setblock ~7 ~1 ~22 minecraft:stone
+0 setblock ~7 ~2 ~22 minecraft:warped_wart_block
+1 assert execute if block ~1 ~2 ~1 minecraft:amethyst_block
+1 loot replace block ~1 ~ ~1 container.0 5 mine ~1 ~2 ~1
+1 loot replace block ~1 ~ ~1 container.5 5 mine ~1 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~4 ~2 ~1 minecraft:andesite
+1 loot replace block ~4 ~ ~1 container.0 5 mine ~4 ~2 ~1
+1 loot replace block ~4 ~ ~1 container.5 5 mine ~4 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~7 ~2 ~1 minecraft:bone_block
+1 loot replace block ~7 ~ ~1 container.0 5 mine ~7 ~2 ~1
+1 loot replace block ~7 ~ ~1 container.5 5 mine ~7 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~10 ~2 ~1 minecraft:bricks
+1 loot replace block ~10 ~ ~1 container.0 5 mine ~10 ~2 ~1
+1 loot replace block ~10 ~ ~1 container.5 5 mine ~10 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~13 ~2 ~1 minecraft:brown_mushroom_block
+1 loot replace block ~13 ~ ~1 container.0 5 mine ~13 ~2 ~1
+1 loot replace block ~13 ~ ~1 container.5 5 mine ~13 ~2 ~1 minecraft:netherite_axe
+1 loot replace block ~13 ~ ~1 container.10 5 mine ~13 ~2 ~1 minecraft:netherite_axe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~16 ~2 ~1 minecraft:calcite
+1 loot replace block ~16 ~ ~1 container.0 5 mine ~16 ~2 ~1
+1 loot replace block ~16 ~ ~1 container.5 5 mine ~16 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~19 ~2 ~1 minecraft:chiseled_red_sandstone
+1 loot replace block ~19 ~ ~1 container.0 5 mine ~19 ~2 ~1
+1 loot replace block ~19 ~ ~1 container.5 5 mine ~19 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~22 ~2 ~1 minecraft:chiseled_resin_bricks
+1 loot replace block ~22 ~ ~1 container.0 5 mine ~22 ~2 ~1
+1 loot replace block ~22 ~ ~1 container.5 5 mine ~22 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~25 ~2 ~1 minecraft:chiseled_sandstone
+1 loot replace block ~25 ~ ~1 container.0 5 mine ~25 ~2 ~1
+1 loot replace block ~25 ~ ~1 container.5 5 mine ~25 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~28 ~2 ~1 minecraft:chiseled_stone_bricks
+1 loot replace block ~28 ~ ~1 container.0 5 mine ~28 ~2 ~1
+1 loot replace block ~28 ~ ~1 container.5 5 mine ~28 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~1 ~2 ~4 minecraft:clay
+1 loot replace block ~1 ~ ~4 container.0 5 mine ~1 ~2 ~4
+1 loot replace block ~1 ~ ~4 container.5 5 mine ~1 ~2 ~4 minecraft:netherite_shovel
+1 loot replace block ~1 ~ ~4 container.10 5 mine ~1 ~2 ~4 minecraft:netherite_shovel[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~4 ~2 ~4 minecraft:coal_block
+1 loot replace block ~4 ~ ~4 container.0 5 mine ~4 ~2 ~4
+1 loot replace block ~4 ~ ~4 container.5 5 mine ~4 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~7 ~2 ~4 minecraft:coarse_dirt
+1 loot replace block ~7 ~ ~4 container.0 5 mine ~7 ~2 ~4
+1 loot replace block ~7 ~ ~4 container.5 5 mine ~7 ~2 ~4 minecraft:netherite_shovel
+1 assert execute if block ~10 ~2 ~4 minecraft:cobblestone
+1 loot replace block ~10 ~ ~4 container.0 5 mine ~10 ~2 ~4
+1 loot replace block ~10 ~ ~4 container.5 5 mine ~10 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~13 ~2 ~4 minecraft:cracked_stone_bricks
+1 loot replace block ~13 ~ ~4 container.0 5 mine ~13 ~2 ~4
+1 loot replace block ~13 ~ ~4 container.5 5 mine ~13 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~16 ~2 ~4 minecraft:crimson_nylium
+1 loot replace block ~16 ~ ~4 container.0 5 mine ~16 ~2 ~4
+1 loot replace block ~16 ~ ~4 container.5 5 mine ~16 ~2 ~4 minecraft:netherite_pickaxe
+1 loot replace block ~16 ~ ~4 container.10 5 mine ~16 ~2 ~4 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~19 ~2 ~4 minecraft:crying_obsidian
+1 loot replace block ~19 ~ ~4 container.0 5 mine ~19 ~2 ~4
+1 loot replace block ~19 ~ ~4 container.5 5 mine ~19 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~22 ~2 ~4 minecraft:cut_red_sandstone
+1 loot replace block ~22 ~ ~4 container.0 5 mine ~22 ~2 ~4
+1 loot replace block ~22 ~ ~4 container.5 5 mine ~22 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~25 ~2 ~4 minecraft:cut_sandstone
+1 loot replace block ~25 ~ ~4 container.0 5 mine ~25 ~2 ~4
+1 loot replace block ~25 ~ ~4 container.5 5 mine ~25 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~28 ~2 ~4 minecraft:dark_prismarine
+1 loot replace block ~28 ~ ~4 container.0 5 mine ~28 ~2 ~4
+1 loot replace block ~28 ~ ~4 container.5 5 mine ~28 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~1 ~2 ~7 minecraft:diamond_block
+1 loot replace block ~1 ~ ~7 container.0 5 mine ~1 ~2 ~7
+1 loot replace block ~1 ~ ~7 container.5 5 mine ~1 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~4 ~2 ~7 minecraft:diorite
+1 loot replace block ~4 ~ ~7 container.0 5 mine ~4 ~2 ~7
+1 loot replace block ~4 ~ ~7 container.5 5 mine ~4 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~7 ~2 ~7 minecraft:dirt
+1 loot replace block ~7 ~ ~7 container.0 5 mine ~7 ~2 ~7
+1 loot replace block ~7 ~ ~7 container.5 5 mine ~7 ~2 ~7 minecraft:netherite_shovel
+1 assert execute if block ~10 ~2 ~7 minecraft:dripstone_block
+1 loot replace block ~10 ~ ~7 container.0 5 mine ~10 ~2 ~7
+1 loot replace block ~10 ~ ~7 container.5 5 mine ~10 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~13 ~2 ~7 minecraft:emerald_block
+1 loot replace block ~13 ~ ~7 container.0 5 mine ~13 ~2 ~7
+1 loot replace block ~13 ~ ~7 container.5 5 mine ~13 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~16 ~2 ~7 minecraft:gold_block
+1 loot replace block ~16 ~ ~7 container.0 5 mine ~16 ~2 ~7
+1 loot replace block ~16 ~ ~7 container.5 5 mine ~16 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~19 ~2 ~7 minecraft:granite
+1 loot replace block ~19 ~ ~7 container.0 5 mine ~19 ~2 ~7
+1 loot replace block ~19 ~ ~7 container.5 5 mine ~19 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~22 ~2 ~7 minecraft:grass_block
+1 loot replace block ~22 ~ ~7 container.0 5 mine ~22 ~2 ~7
+1 loot replace block ~22 ~ ~7 container.5 5 mine ~22 ~2 ~7 minecraft:netherite_shovel
+1 loot replace block ~22 ~ ~7 container.10 5 mine ~22 ~2 ~7 minecraft:netherite_shovel[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~25 ~2 ~7 minecraft:honeycomb_block
+1 loot replace block ~25 ~ ~7 container.0 5 mine ~25 ~2 ~7
+1 assert execute if block ~28 ~2 ~7 minecraft:ice
+1 loot replace block ~28 ~ ~7 container.0 5 mine ~28 ~2 ~7
+1 loot replace block ~28 ~ ~7 container.5 5 mine ~28 ~2 ~7 minecraft:netherite_pickaxe
+1 loot replace block ~28 ~ ~7 container.10 5 mine ~28 ~2 ~7 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~1 ~2 ~10 minecraft:infested_chiseled_stone_bricks
+1 loot replace block ~1 ~ ~10 container.0 5 mine ~1 ~2 ~10
+1 loot replace block ~1 ~ ~10 container.5 5 mine ~1 ~2 ~10 minecraft:netherite_pickaxe
+1 loot replace block ~1 ~ ~10 container.10 5 mine ~1 ~2 ~10 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~4 ~2 ~10 minecraft:infested_cobblestone
+1 loot replace block ~4 ~ ~10 container.0 5 mine ~4 ~2 ~10
+1 loot replace block ~4 ~ ~10 container.5 5 mine ~4 ~2 ~10 minecraft:netherite_pickaxe
+1 loot replace block ~4 ~ ~10 container.10 5 mine ~4 ~2 ~10 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~7 ~2 ~10 minecraft:infested_cracked_stone_bricks
+1 loot replace block ~7 ~ ~10 container.0 5 mine ~7 ~2 ~10
+1 loot replace block ~7 ~ ~10 container.5 5 mine ~7 ~2 ~10 minecraft:netherite_pickaxe
+1 loot replace block ~7 ~ ~10 container.10 5 mine ~7 ~2 ~10 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~10 ~2 ~10 minecraft:infested_mossy_stone_bricks
+1 loot replace block ~10 ~ ~10 container.0 5 mine ~10 ~2 ~10
+1 loot replace block ~10 ~ ~10 container.5 5 mine ~10 ~2 ~10 minecraft:netherite_pickaxe
+1 loot replace block ~10 ~ ~10 container.10 5 mine ~10 ~2 ~10 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~13 ~2 ~10 minecraft:infested_stone
+1 loot replace block ~13 ~ ~10 container.0 5 mine ~13 ~2 ~10
+1 loot replace block ~13 ~ ~10 container.5 5 mine ~13 ~2 ~10 minecraft:netherite_pickaxe
+1 loot replace block ~13 ~ ~10 container.10 5 mine ~13 ~2 ~10 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~16 ~2 ~10 minecraft:infested_stone_bricks
+1 loot replace block ~16 ~ ~10 container.0 5 mine ~16 ~2 ~10
+1 loot replace block ~16 ~ ~10 container.5 5 mine ~16 ~2 ~10 minecraft:netherite_pickaxe
+1 loot replace block ~16 ~ ~10 container.10 5 mine ~16 ~2 ~10 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~19 ~2 ~10 minecraft:iron_block
+1 loot replace block ~19 ~ ~10 container.0 5 mine ~19 ~2 ~10
+1 loot replace block ~19 ~ ~10 container.5 5 mine ~19 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~22 ~2 ~10 minecraft:lapis_block
+1 loot replace block ~22 ~ ~10 container.0 5 mine ~22 ~2 ~10
+1 loot replace block ~22 ~ ~10 container.5 5 mine ~22 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~25 ~2 ~10 minecraft:mangrove_roots
+1 loot replace block ~25 ~ ~10 container.0 5 mine ~25 ~2 ~10
+1 loot replace block ~25 ~ ~10 container.5 5 mine ~25 ~2 ~10 minecraft:netherite_axe
+1 assert execute if block ~28 ~2 ~10 minecraft:moss_block
+1 loot replace block ~28 ~ ~10 container.0 5 mine ~28 ~2 ~10
+1 loot replace block ~28 ~ ~10 container.5 5 mine ~28 ~2 ~10 minecraft:netherite_hoe
+1 assert execute if block ~1 ~2 ~13 minecraft:mossy_cobblestone
+1 loot replace block ~1 ~ ~13 container.0 5 mine ~1 ~2 ~13
+1 loot replace block ~1 ~ ~13 container.5 5 mine ~1 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~4 ~2 ~13 minecraft:mossy_stone_bricks
+1 loot replace block ~4 ~ ~13 container.0 5 mine ~4 ~2 ~13
+1 loot replace block ~4 ~ ~13 container.5 5 mine ~4 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~7 ~2 ~13 minecraft:mud
+1 loot replace block ~7 ~ ~13 container.0 5 mine ~7 ~2 ~13
+1 loot replace block ~7 ~ ~13 container.5 5 mine ~7 ~2 ~13 minecraft:netherite_shovel
+1 assert execute if block ~10 ~2 ~13 minecraft:mud_bricks
+1 loot replace block ~10 ~ ~13 container.0 5 mine ~10 ~2 ~13
+1 loot replace block ~10 ~ ~13 container.5 5 mine ~10 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~13 ~2 ~13 minecraft:muddy_mangrove_roots
+1 loot replace block ~13 ~ ~13 container.0 5 mine ~13 ~2 ~13
+1 loot replace block ~13 ~ ~13 container.5 5 mine ~13 ~2 ~13 minecraft:netherite_shovel
+1 assert execute if block ~16 ~2 ~13 minecraft:mushroom_stem
+1 loot replace block ~16 ~ ~13 container.0 5 mine ~16 ~2 ~13
+1 loot replace block ~16 ~ ~13 container.5 5 mine ~16 ~2 ~13 minecraft:netherite_axe
+1 loot replace block ~16 ~ ~13 container.10 5 mine ~16 ~2 ~13 minecraft:netherite_axe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~19 ~2 ~13 minecraft:mycelium
+1 loot replace block ~19 ~ ~13 container.0 5 mine ~19 ~2 ~13
+1 loot replace block ~19 ~ ~13 container.5 5 mine ~19 ~2 ~13 minecraft:netherite_shovel
+1 loot replace block ~19 ~ ~13 container.10 5 mine ~19 ~2 ~13 minecraft:netherite_shovel[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~22 ~2 ~13 minecraft:obsidian
+1 loot replace block ~22 ~ ~13 container.0 5 mine ~22 ~2 ~13
+1 loot replace block ~22 ~ ~13 container.5 5 mine ~22 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~25 ~2 ~13 minecraft:packed_ice
+1 loot replace block ~25 ~ ~13 container.0 5 mine ~25 ~2 ~13
+1 loot replace block ~25 ~ ~13 container.5 5 mine ~25 ~2 ~13 minecraft:netherite_pickaxe
+1 loot replace block ~25 ~ ~13 container.10 5 mine ~25 ~2 ~13 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~28 ~2 ~13 minecraft:packed_mud
+1 loot replace block ~28 ~ ~13 container.0 5 mine ~28 ~2 ~13
+1 loot replace block ~28 ~ ~13 container.5 5 mine ~28 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~1 ~2 ~16 minecraft:pale_moss_block
+1 loot replace block ~1 ~ ~16 container.0 5 mine ~1 ~2 ~16
+1 loot replace block ~1 ~ ~16 container.5 5 mine ~1 ~2 ~16 minecraft:netherite_hoe
+1 assert execute if block ~4 ~2 ~16 minecraft:podzol
+1 loot replace block ~4 ~ ~16 container.0 5 mine ~4 ~2 ~16
+1 loot replace block ~4 ~ ~16 container.5 5 mine ~4 ~2 ~16 minecraft:netherite_shovel
+1 loot replace block ~4 ~ ~16 container.10 5 mine ~4 ~2 ~16 minecraft:netherite_shovel[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~7 ~2 ~16 minecraft:polished_andesite
+1 loot replace block ~7 ~ ~16 container.0 5 mine ~7 ~2 ~16
+1 loot replace block ~7 ~ ~16 container.5 5 mine ~7 ~2 ~16 minecraft:netherite_pickaxe
+1 assert execute if block ~10 ~2 ~16 minecraft:polished_diorite
+1 loot replace block ~10 ~ ~16 container.0 5 mine ~10 ~2 ~16
+1 loot replace block ~10 ~ ~16 container.5 5 mine ~10 ~2 ~16 minecraft:netherite_pickaxe
+1 assert execute if block ~13 ~2 ~16 minecraft:polished_granite
+1 loot replace block ~13 ~ ~16 container.0 5 mine ~13 ~2 ~16
+1 loot replace block ~13 ~ ~16 container.5 5 mine ~13 ~2 ~16 minecraft:netherite_pickaxe
+1 assert execute if block ~16 ~2 ~16 minecraft:prismarine
+1 loot replace block ~16 ~ ~16 container.0 5 mine ~16 ~2 ~16
+1 loot replace block ~16 ~ ~16 container.5 5 mine ~16 ~2 ~16 minecraft:netherite_pickaxe
+1 assert execute if block ~19 ~2 ~16 minecraft:prismarine_bricks
+1 loot replace block ~19 ~ ~16 container.0 5 mine ~19 ~2 ~16
+1 loot replace block ~19 ~ ~16 container.5 5 mine ~19 ~2 ~16 minecraft:netherite_pickaxe
+1 assert execute if block ~22 ~2 ~16 minecraft:red_mushroom_block
+1 loot replace block ~22 ~ ~16 container.0 5 mine ~22 ~2 ~16
+1 loot replace block ~22 ~ ~16 container.5 5 mine ~22 ~2 ~16 minecraft:netherite_axe
+1 loot replace block ~22 ~ ~16 container.10 5 mine ~22 ~2 ~16 minecraft:netherite_axe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~25 ~2 ~16 minecraft:resin_block
+1 loot replace block ~25 ~ ~16 container.0 5 mine ~25 ~2 ~16
+1 assert execute if block ~28 ~2 ~16 minecraft:resin_bricks
+1 loot replace block ~28 ~ ~16 container.0 5 mine ~28 ~2 ~16
+1 loot replace block ~28 ~ ~16 container.5 5 mine ~28 ~2 ~16 minecraft:netherite_pickaxe
+1 assert execute if block ~1 ~2 ~19 minecraft:rooted_dirt
+1 loot replace block ~1 ~ ~19 container.0 5 mine ~1 ~2 ~19
+1 loot replace block ~1 ~ ~19 container.5 5 mine ~1 ~2 ~19 minecraft:netherite_shovel
+1 assert execute if block ~4 ~2 ~19 minecraft:sandstone
+1 loot replace block ~4 ~ ~19 container.0 5 mine ~4 ~2 ~19
+1 loot replace block ~4 ~ ~19 container.5 5 mine ~4 ~2 ~19 minecraft:netherite_pickaxe
+1 assert execute if block ~7 ~2 ~19 minecraft:sculk
+1 loot replace block ~7 ~ ~19 container.0 5 mine ~7 ~2 ~19
+1 loot replace block ~7 ~ ~19 container.5 5 mine ~7 ~2 ~19 minecraft:netherite_hoe
+1 loot replace block ~7 ~ ~19 container.10 5 mine ~7 ~2 ~19 minecraft:netherite_hoe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~10 ~2 ~19 minecraft:smooth_red_sandstone
+1 loot replace block ~10 ~ ~19 container.0 5 mine ~10 ~2 ~19
+1 loot replace block ~10 ~ ~19 container.5 5 mine ~10 ~2 ~19 minecraft:netherite_pickaxe
+1 assert execute if block ~13 ~2 ~19 minecraft:smooth_sandstone
+1 loot replace block ~13 ~ ~19 container.0 5 mine ~13 ~2 ~19
+1 loot replace block ~13 ~ ~19 container.5 5 mine ~13 ~2 ~19 minecraft:netherite_pickaxe
+1 assert execute if block ~16 ~2 ~19 minecraft:smooth_stone
+1 loot replace block ~16 ~ ~19 container.0 5 mine ~16 ~2 ~19
+1 loot replace block ~16 ~ ~19 container.5 5 mine ~16 ~2 ~19 minecraft:netherite_pickaxe
+1 assert execute if block ~19 ~2 ~19 minecraft:snow_block
+1 loot replace block ~19 ~ ~19 container.0 5 mine ~19 ~2 ~19
+1 loot replace block ~19 ~ ~19 container.5 5 mine ~19 ~2 ~19 minecraft:netherite_shovel
+1 loot replace block ~19 ~ ~19 container.10 5 mine ~19 ~2 ~19 minecraft:netherite_shovel[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~22 ~2 ~19 minecraft:soul_sand
+1 loot replace block ~22 ~ ~19 container.0 5 mine ~22 ~2 ~19
+1 loot replace block ~22 ~ ~19 container.5 5 mine ~22 ~2 ~19 minecraft:netherite_shovel
+1 assert execute if block ~25 ~2 ~19 minecraft:soul_soil
+1 loot replace block ~25 ~ ~19 container.0 5 mine ~25 ~2 ~19
+1 loot replace block ~25 ~ ~19 container.5 5 mine ~25 ~2 ~19 minecraft:netherite_shovel
+1 assert execute if block ~28 ~2 ~19 minecraft:stone
+1 loot replace block ~28 ~ ~19 container.0 5 mine ~28 ~2 ~19
+1 loot replace block ~28 ~ ~19 container.5 5 mine ~28 ~2 ~19 minecraft:netherite_pickaxe
+1 loot replace block ~28 ~ ~19 container.10 5 mine ~28 ~2 ~19 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~1 ~2 ~22 minecraft:stone_bricks
+1 loot replace block ~1 ~ ~22 container.0 5 mine ~1 ~2 ~22
+1 loot replace block ~1 ~ ~22 container.5 5 mine ~1 ~2 ~22 minecraft:netherite_pickaxe
+1 assert execute if block ~4 ~2 ~22 minecraft:warped_nylium
+1 loot replace block ~4 ~ ~22 container.0 5 mine ~4 ~2 ~22
+1 loot replace block ~4 ~ ~22 container.5 5 mine ~4 ~2 ~22 minecraft:netherite_pickaxe
+1 loot replace block ~4 ~ ~22 container.10 5 mine ~4 ~2 ~22 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~7 ~2 ~22 minecraft:warped_wart_block
+1 loot replace block ~7 ~ ~22 container.0 5 mine ~7 ~2 ~22
+1 loot replace block ~7 ~ ~22 container.5 5 mine ~7 ~2 ~22 minecraft:netherite_hoe
+2 dump
+10 setblock ~1 ~2 ~1 minecraft:air destroy
+10 setblock ~4 ~2 ~1 minecraft:air destroy
+10 setblock ~7 ~2 ~1 minecraft:air destroy
+10 setblock ~10 ~2 ~1 minecraft:air destroy
+10 setblock ~13 ~2 ~1 minecraft:air destroy
+10 setblock ~16 ~2 ~1 minecraft:air destroy
+10 setblock ~19 ~2 ~1 minecraft:air destroy
+10 setblock ~22 ~2 ~1 minecraft:air destroy
+10 setblock ~25 ~2 ~1 minecraft:air destroy
+10 setblock ~28 ~2 ~1 minecraft:air destroy
+10 setblock ~1 ~2 ~4 minecraft:air destroy
+10 setblock ~4 ~2 ~4 minecraft:air destroy
+10 setblock ~7 ~2 ~4 minecraft:air destroy
+10 setblock ~10 ~2 ~4 minecraft:air destroy
+10 setblock ~13 ~2 ~4 minecraft:air destroy
+10 setblock ~16 ~2 ~4 minecraft:air destroy
+10 setblock ~19 ~2 ~4 minecraft:air destroy
+10 setblock ~22 ~2 ~4 minecraft:air destroy
+10 setblock ~25 ~2 ~4 minecraft:air destroy
+10 setblock ~28 ~2 ~4 minecraft:air destroy
+10 setblock ~1 ~2 ~7 minecraft:air destroy
+10 setblock ~4 ~2 ~7 minecraft:air destroy
+10 setblock ~7 ~2 ~7 minecraft:air destroy
+10 setblock ~10 ~2 ~7 minecraft:air destroy
+10 setblock ~13 ~2 ~7 minecraft:air destroy
+10 setblock ~16 ~2 ~7 minecraft:air destroy
+10 setblock ~19 ~2 ~7 minecraft:air destroy
+10 setblock ~22 ~2 ~7 minecraft:air destroy
+10 setblock ~25 ~2 ~7 minecraft:air destroy
+10 setblock ~28 ~2 ~7 minecraft:air destroy
+10 setblock ~1 ~2 ~10 minecraft:air destroy
+10 setblock ~4 ~2 ~10 minecraft:air destroy
+10 setblock ~7 ~2 ~10 minecraft:air destroy
+10 setblock ~10 ~2 ~10 minecraft:air destroy
+10 setblock ~13 ~2 ~10 minecraft:air destroy
+10 setblock ~16 ~2 ~10 minecraft:air destroy
+10 setblock ~19 ~2 ~10 minecraft:air destroy
+10 setblock ~22 ~2 ~10 minecraft:air destroy
+10 setblock ~25 ~2 ~10 minecraft:air destroy
+10 setblock ~28 ~2 ~10 minecraft:air destroy
+10 setblock ~1 ~2 ~13 minecraft:air destroy
+10 setblock ~4 ~2 ~13 minecraft:air destroy
+10 setblock ~7 ~2 ~13 minecraft:air destroy
+10 setblock ~10 ~2 ~13 minecraft:air destroy
+10 setblock ~13 ~2 ~13 minecraft:air destroy
+10 setblock ~16 ~2 ~13 minecraft:air destroy
+10 setblock ~19 ~2 ~13 minecraft:air destroy
+10 setblock ~22 ~2 ~13 minecraft:air destroy
+10 setblock ~25 ~2 ~13 minecraft:air destroy
+10 setblock ~28 ~2 ~13 minecraft:air destroy
+10 setblock ~1 ~2 ~16 minecraft:air destroy
+10 setblock ~4 ~2 ~16 minecraft:air destroy
+10 setblock ~7 ~2 ~16 minecraft:air destroy
+10 setblock ~10 ~2 ~16 minecraft:air destroy
+10 setblock ~13 ~2 ~16 minecraft:air destroy
+10 setblock ~16 ~2 ~16 minecraft:air destroy
+10 setblock ~19 ~2 ~16 minecraft:air destroy
+10 setblock ~22 ~2 ~16 minecraft:air destroy
+10 setblock ~25 ~2 ~16 minecraft:air destroy
+10 setblock ~28 ~2 ~16 minecraft:air destroy
+10 setblock ~1 ~2 ~19 minecraft:air destroy
+10 setblock ~4 ~2 ~19 minecraft:air destroy
+10 setblock ~7 ~2 ~19 minecraft:air destroy
+10 setblock ~10 ~2 ~19 minecraft:air destroy
+10 setblock ~13 ~2 ~19 minecraft:air destroy
+10 setblock ~16 ~2 ~19 minecraft:air destroy
+10 setblock ~19 ~2 ~19 minecraft:air destroy
+10 setblock ~22 ~2 ~19 minecraft:air destroy
+10 setblock ~25 ~2 ~19 minecraft:air destroy
+10 setblock ~28 ~2 ~19 minecraft:air destroy
+10 setblock ~1 ~2 ~22 minecraft:air destroy
+10 setblock ~4 ~2 ~22 minecraft:air destroy
+10 setblock ~7 ~2 ~22 minecraft:air destroy
+20 dump

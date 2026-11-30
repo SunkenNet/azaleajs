@@ -1,0 +1,28 @@
+# schedule: replace and append, a tag, clearing, the same-tick error, and when each scheduled function actually runs.
+size 8
+ticks 5
+0 scoreboard objectives add gt_sch dummy
+0 scoreboard players set gt_runs gt_sch 0
+0 assert schedule function gametest:commands/sched_add 2t
+0 schedule function gametest:commands/sched_add 2t
+0 schedule function gametest:commands/sched_add 3t append
+0 schedule function gametest:commands/sched_add 4t append
+0 schedule function #gametest:commands/sched_tag 1
+0 schedule function #gametest:commands/sched_tag 1 append
+0 schedule function gametest:commands/sched_add 0
+0 schedule function gametest:commands/sched_add 1d append
+0 schedule clear gametest:commands/sched_add
+0 schedule clear gametest:commands/sched_add
+0 schedule function gametest:commands/sched_add 2t
+0 schedule function gametest:commands/sched_add 3t append
+0 schedule clear #gametest:commands/sched_tag
+0 schedule function gametest:commands/sched_add 1 replace
+0 schedule function gametest:commands/sched_add 3 append
+0 scoreboard players get gt_runs gt_sch
+1 scoreboard players get gt_runs gt_sch
+2 scoreboard players get gt_runs gt_sch
+3 scoreboard players get gt_runs gt_sch
+4 scoreboard players get gt_runs gt_sch
+4 schedule clear gametest:commands/sched_add
+4 schedule clear gametest:commands/sched_tag
+5 scoreboard objectives remove gt_sch

@@ -1,0 +1,63 @@
+# Why: azaleajs reports path_nodes in a run's totals, the nodes every
+# route search expanded. azalea's A* counts them (num_nodes) but only logs the
+# number. Carry it out in astar::Path and PathFoundEvent, which azaleajs-engine's
+# measure.rs reads alongside found/partial/none.
+# Applied by scripts/sync-azalea.sh with `git apply` from the repo root.
+diff --git a/vendor/azalea/azalea/src/pathfinder/astar/mod.rs b/vendor/azalea/azalea/src/pathfinder/astar/mod.rs
+index 87d5d66b..c109d892 100644
+--- a/vendor/azalea/azalea/src/pathfinder/astar/mod.rs
++++ b/vendor/azalea/azalea/src/pathfinder/astar/mod.rs
+@@ -26,6 +26,8 @@ where
+     /// For Azalea's pathfinder, this is generally the estimated amount of time
+     /// that it takes to complete the path, in ticks.
+     pub cost: f32,
++    /// How many nodes the search expanded.
++    pub num_nodes: usize,
+ }
+ 
+ // used for better results when timing out
+@@ -93,6 +95,7 @@ where
+                 movements: reconstruct_path(nodes, best_path, successors),
+                 is_partial: false,
+                 cost: g_score,
++                num_nodes,
+             };
+         }
+ 
+@@ -183,6 +186,7 @@ where
+         movements: reconstruct_path(nodes, best_paths[best_path_idx], successors),
+         is_partial: true,
+         cost: best_path_scores[best_path_idx],
++        num_nodes,
+     }
+ }
+ 
+diff --git a/vendor/azalea/azalea/src/pathfinder/mod.rs b/vendor/azalea/azalea/src/pathfinder/mod.rs
+index 1c4e63ca..99670a48 100644
+--- a/vendor/azalea/azalea/src/pathfinder/mod.rs
++++ b/vendor/azalea/azalea/src/pathfinder/mod.rs
+@@ -148,6 +148,8 @@ pub struct PathFoundEvent {
+     pub is_partial: bool,
+     pub successors_fn: SuccessorsFn,
+     pub allow_mining: bool,
++    /// How many nodes the search expanded to find this path.
++    pub num_nodes: usize,
+ }
+ 
+ #[allow(clippy::type_complexity)]
+@@ -547,6 +549,7 @@ pub fn calculate_path(ctx: CalculatePathCtx) -> Option<PathFoundEvent> {
+         movements,
+         is_partial,
+         cost,
++        num_nodes,
+     } = a_star(
+         RelBlockPos::get_origin(origin),
+         |n| ctx.goal.heuristic(n.apply(origin)),
+@@ -621,6 +624,7 @@ pub fn calculate_path(ctx: CalculatePathCtx) -> Option<PathFoundEvent> {
+         is_partial,
+         successors_fn: ctx.opts.successors_fn,
+         allow_mining: ctx.opts.allow_mining,
++        num_nodes,
+     })
+ }
+ 

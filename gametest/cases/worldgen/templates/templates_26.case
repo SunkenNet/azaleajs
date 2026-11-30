@@ -1,0 +1,8 @@
+# Generated: place template of spring/sulfur_spring_extra_large_1, trail_ruins/buildings/group_full_1, trail_ruins/decor/decor_1, trail_ruins/roads/long_road_end, trail_ruins/tower/hall_1, each turned and mirrored in its own way with its own seed, every third at integrity 0.75; blocks, block entities and entities.
+size 32
+ticks 1
+0 assert place template minecraft:spring/sulfur_spring_extra_large_1 ~ ~ ~15 180 front_back 1 659
+0 assert place template minecraft:trail_ruins/buildings/group_full_1 ~17 ~ ~ counterclockwise_90 front_back 0.75 666
+0 assert place template minecraft:trail_ruins/decor/decor_1 ~23 ~ ~ none none 1 673
+0 assert place template minecraft:trail_ruins/roads/long_road_end ~4 ~ ~17 clockwise_90 none 1 680
+0 assert place template minecraft:trail_ruins/tower/hall_1 ~14 ~ ~22 180 none 0.75 687

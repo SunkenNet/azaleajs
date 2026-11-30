@@ -1,0 +1,136 @@
+{
+  "type": "minecraft:generic",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_nugget"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:location_check",
+        "offsetY": -1,
+        "predicate": {
+          "block": {
+            "blocks": "minecraft:gold_block"
+          }
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:snowball"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:weather_check",
+        "raining": true
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:blaze_rod"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:weather_check",
+        "raining": true,
+        "thundering": true
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:sunflower"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:weather_check",
+        "raining": false
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:clock"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:time_check",
+        "clock": "minecraft:overworld",
+        "value": {
+          "min": 900,
+          "max": 1100
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:compass"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:time_check",
+        "clock": "minecraft:overworld",
+        "period": 600,
+        "value": {
+          "max": 500
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:ender_pearl"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:time_check",
+        "clock": "minecraft:overworld",
+        "value": {
+          "min": 13000
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:glowstone_dust"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:int_value_check",
+        "test": {
+          "min": 3
+        },
+        "value": {
+          "type": "minecraft:score",
+          "target": {
+            "type": "minecraft:fixed",
+            "name": "#k"
+          },
+          "score": "gtloot_w"
+        }
+      }
+    }
+  ]
+}

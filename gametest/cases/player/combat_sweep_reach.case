@@ -1,0 +1,33 @@
+# A grounded full-charge sword hit sweeps 1 into mobs within 1 block of the target and 3 of the player; sprinting or an axe does not sweep; Sweeping Edge III makes it 1 + 0.75 * 6.
+size 8
+ticks 72
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:iron_golem ~4.5 ~1 ~2.5 {NoAI:1b,Tags:["sw_g"]}
+0 summon minecraft:pig ~4.5 ~1 ~4.3 {NoAI:1b,Tags:["sw_near"]}
+0 summon minecraft:pig ~4.5 ~1 ~4.7 {NoAI:1b,Tags:["sw_out"]}
+0 summon minecraft:pig ~5.7 ~1 ~1 {NoAI:1b,Tags:["sw_far"]}
+0 player gt join 2.5 1 2.5 -90 0
+1 gamemode survival gt
+1 give gt minecraft:iron_sword
+1 give gt minecraft:iron_axe
+1 give gt minecraft:iron_sword[minecraft:enchantments={sweeping_edge:3}]
+2 player gt move 2.5 1 2.5 -90 0
+15 player gt attack @e[tag=sw_g,limit=1]
+16 assert execute if data entity @e[tag=sw_near,limit=1] {Health:9.0f}
+16 assert execute if data entity @e[tag=sw_out,limit=1] {Health:10.0f}
+16 assert execute if data entity @e[tag=sw_far,limit=1] {Health:10.0f}
+16 assert execute if data entity @e[tag=sw_g,limit=1] {Health:94.0f}
+28 player gt act start_sprinting
+28 player gt attack @e[tag=sw_g,limit=1]
+29 assert execute if data entity @e[tag=sw_near,limit=1] {Health:9.0f}
+29 assert execute if data entity @e[tag=sw_g,limit=1] {Health:88.0f}
+29 player gt select 1
+53 player gt attack @e[tag=sw_g,limit=1]
+54 assert execute if data entity @e[tag=sw_near,limit=1] {Health:9.0f}
+54 assert execute if data entity @e[tag=sw_g,limit=1] {Health:79.0f}
+54 player gt select 2
+68 player gt attack @e[tag=sw_g,limit=1]
+69 assert execute if data entity @e[tag=sw_near,limit=1] {Health:3.5f}
+69 assert execute if data entity @e[tag=sw_out,limit=1] {Health:10.0f}
+69 assert execute if data entity @e[tag=sw_g,limit=1] {Health:73.0f}
+69 data get entity gt Inventory

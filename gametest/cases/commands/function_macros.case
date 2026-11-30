@@ -1,0 +1,43 @@
+# Macro functions: arguments inline, from storage, entity and block, missing and wrong ones, and a line that does not parse after substitution.
+size 8
+ticks 1
+0 scoreboard objectives add gt_fm dummy
+0 function gametest:commands/macro_score {name:"gt_m1",value:5}
+0 function gametest:commands/macro_score {name:"gt_m2",value:"7"}
+0 function gametest:commands/macro_score {name:"gt_m3",value:1.5}
+0 function gametest:commands/macro_score {name:"gt_m4"}
+0 function gametest:commands/macro_score
+0 function gametest:commands/macro_score {name:"gt_m5",value:2,extra:1}
+0 function gametest:commands/macro_score {name:"gt_m5",value:3b}
+0 data merge storage gametest:gt_fm {t:{args:{name:"gt_m6",value:9},list:[1]}}
+0 function gametest:commands/macro_score with storage gametest:gt_fm t.args
+0 function gametest:commands/macro_score with storage gametest:gt_fm t.list
+0 function gametest:commands/macro_score with storage gametest:gt_fm t.nosuch
+0 function gametest:commands/macro_score with storage gametest:gt_fm t
+0 summon minecraft:marker ~1 ~1 ~1 {Tags:["gt_fm"],data:{name:"gt_m7",value:-3}}
+0 function gametest:commands/macro_score with entity @e[tag=gt_fm,limit=1] data
+0 setblock ~2 ~1 ~1 minecraft:oak_sign
+0 function gametest:commands/macro_score with block ~2 ~1 ~1
+0 function gametest:commands/macro_score with block ~3 ~1 ~1
+0 assert scoreboard players list gt_m1
+0 scoreboard players list gt_m2
+0 scoreboard players list gt_m5
+0 scoreboard players list gt_m6
+0 scoreboard players list gt_m7
+0 function gametest:commands/macro_text {text:"plain"}
+0 data get storage gametest:gt_fm t.out
+0 function gametest:commands/macro_text {text:'with "quotes"'}
+0 data get storage gametest:gt_fm t.out
+0 function gametest:commands/macro_text {text:[1,2]}
+0 data get storage gametest:gt_fm t.out
+0 function gametest:commands/macro_text {text:{a:1b}}
+0 data get storage gametest:gt_fm t.out
+0 function gametest:commands/macro_bad {x:1}
+0 function gametest:commands/macro_admin {name:"gt_nobody"}
+0 function #gametest:commands/macro_tag {name:"gt_m8",value:8}
+0 scoreboard players list gt_m8
+0 execute if function gametest:commands/macro_score run say x
+0 schedule function gametest:commands/macro_score 1t
+0 kill @e[tag=gt_fm]
+1 scoreboard objectives remove gt_fm
+1 data remove storage gametest:gt_fm t

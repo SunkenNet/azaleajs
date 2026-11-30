@@ -1,0 +1,34 @@
+# effect give's seconds are ticks for instant effects and they apply once per tick of that: healing 3 heals 4 three times; harm is 6<<n (12, 24) and repeats are eaten by the hurt cooldown except for the excess over the last hit; undead are healed by harm and hurt by healing.
+size 16
+ticks 6
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:pig ~1.5 ~1 ~1.5 {NoAI:1b,Health:1.0f,Tags:["ex_h3"]}
+0 summon minecraft:iron_golem ~4.5 ~1 ~1.5 {NoAI:1b,Tags:["ex_g1"]}
+0 summon minecraft:iron_golem ~8.5 ~1 ~1.5 {NoAI:1b,Tags:["ex_g2"]}
+0 summon minecraft:iron_golem ~12.5 ~1 ~1.5 {NoAI:1b,Tags:["ex_g3"]}
+0 summon minecraft:iron_golem ~4.5 ~1 ~8.5 {NoAI:1b,Tags:["ex_g4"]}
+0 summon minecraft:husk ~8.5 ~1 ~8.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ex_uh"]}
+0 summon minecraft:husk ~12.5 ~1 ~8.5 {NoAI:1b,PersistenceRequired:1b,Health:5.0f,Tags:["ex_ud"]}
+0 effect give @e[tag=ex_h3] minecraft:instant_health 3 0
+0 assert execute if data entity @e[tag=ex_h3,limit=1] active_effects[{id:"minecraft:instant_health",duration:3}]
+0 effect give @e[tag=ex_g1] minecraft:instant_damage 1 1
+0 effect give @e[tag=ex_g2] minecraft:instant_damage 1 2
+0 effect give @e[tag=ex_g3] minecraft:instant_damage 3 0
+0 effect give @e[tag=ex_g4] minecraft:instant_damage 1 0
+0 effect give @e[tag=ex_uh] minecraft:instant_health 1 1
+0 effect give @e[tag=ex_ud] minecraft:instant_damage 1 1
+0 assert execute if entity @e[tag=ex_g1,nbt={Health:100.0f}]
+1 assert execute if entity @e[tag=ex_h3,nbt={Health:5.0f}]
+1 assert execute if entity @e[tag=ex_g1,nbt={Health:88.0f}]
+1 assert execute if entity @e[tag=ex_g2,nbt={Health:76.0f}]
+1 assert execute if entity @e[tag=ex_g3,nbt={Health:94.0f}]
+1 assert execute if entity @e[tag=ex_g4,nbt={Health:94.0f}]
+1 assert execute if entity @e[tag=ex_uh,nbt={Health:8.0f}]
+1 assert execute if entity @e[tag=ex_ud,nbt={Health:13.0f}]
+2 assert execute if entity @e[tag=ex_h3,nbt={Health:9.0f}]
+2 effect give @e[tag=ex_g4] minecraft:instant_damage 1 1
+3 assert execute if entity @e[tag=ex_h3,nbt={Health:10.0f}]
+3 assert execute if entity @e[tag=ex_g3,nbt={Health:94.0f}]
+3 assert execute if entity @e[tag=ex_g4,nbt={Health:88.0f}]
+4 assert execute unless data entity @e[tag=ex_h3,limit=1] active_effects
+4 assert execute unless data entity @e[tag=ex_g3,limit=1] active_effects

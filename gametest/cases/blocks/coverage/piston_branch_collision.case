@@ -1,0 +1,37 @@
+# Piston edge cases: a slime branch running back into a block already being pushed reorders the push list and the whole tangle moves, a pushed honey block carries the stand on top, a retracting head lifts a stand out of its base, and a bare moving piston block can be used and broken.
+size 16
+ticks 20
+dump-every 1
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:obsidian
+0 setblock ~1 ~1 ~5 minecraft:stone
+0 setblock ~2 ~1 ~5 minecraft:stone
+0 setblock ~3 ~1 ~5 minecraft:slime_block
+0 setblock ~3 ~2 ~5 minecraft:slime_block
+0 setblock ~2 ~2 ~5 minecraft:honey_block
+0 setblock ~1 ~2 ~5 minecraft:slime_block
+0 fill ~1 ~2 ~4 ~3 ~2 ~4 minecraft:slime_block
+0 setblock ~ ~1 ~5 minecraft:piston[facing=east]
+0 setblock ~8 ~1 ~10 minecraft:piston[facing=east]
+0 setblock ~9 ~1 ~10 minecraft:honey_block
+0 summon minecraft:armor_stand ~9.5 ~2 ~10.5 {Tags:["rider"]}
+0 setblock ~12 ~4 ~12 minecraft:piston[facing=down,extended=true]
+0 setblock ~12 ~3 ~12 minecraft:piston_head[facing=down]
+0 setblock ~12 ~5 ~12 minecraft:redstone_block
+0 summon minecraft:armor_stand ~12.5 ~2 ~12.5 {NoGravity:1b,Tags:["lifted"]}
+0 setblock ~6 ~1 ~8 minecraft:moving_piston[facing=north,type=normal]
+0 setblock ~7 ~1 ~8 minecraft:moving_piston[facing=north,type=normal]
+0 player gt join 7.5 1 10.5 180 20
+0 player gt use 6 1 8 up
+0 player gt mine 7 1 8 up
+1 setblock ~ ~ ~5 minecraft:redstone_block
+1 setblock ~7 ~1 ~10 minecraft:redstone_block
+1 setblock ~12 ~5 ~12 minecraft:air
+5 assert execute if block ~4 ~2 ~5 minecraft:slime_block
+5 assert execute if block ~3 ~2 ~5 minecraft:honey_block
+5 assert execute if block ~2 ~2 ~5 minecraft:slime_block
+5 assert execute if block ~4 ~1 ~5 minecraft:slime_block
+5 assert execute if block ~10 ~1 ~10 minecraft:honey_block
+5 assert execute positioned ~10.5 ~2 ~10.5 if entity @e[tag=rider,distance=..0.3]
+18 gamerule mob_drops false
+18 kill @e[type=!minecraft:player,distance=..30]

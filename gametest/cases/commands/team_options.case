@@ -1,0 +1,57 @@
+# team add, modify every option with its unchanged error, list and remove, and how the prefix and colour show in a member's name.
+size 8
+ticks 1
+0 assert team add gt_to
+0 team add gt_to
+0 team add gt_to2 {text:"Second",color:"blue"}
+0 team list
+0 team list gt_to
+0 team modify gt_to displayName {text:"Team One"}
+0 team modify gt_to displayName {text:"Team One"}
+0 team modify gt_to color red
+0 team modify gt_to color red
+0 team modify gt_to color reset
+0 team modify gt_to color reset
+0 team modify gt_to color dark_aqua
+0 team modify gt_to friendlyFire false
+0 team modify gt_to friendlyFire false
+0 team modify gt_to friendlyFire true
+0 team modify gt_to friendlyFire true
+0 team modify gt_to seeFriendlyInvisibles false
+0 team modify gt_to seeFriendlyInvisibles false
+0 team modify gt_to seeFriendlyInvisibles true
+0 team modify gt_to seeFriendlyInvisibles true
+0 team modify gt_to nametagVisibility never
+0 team modify gt_to nametagVisibility never
+0 team modify gt_to nametagVisibility hideForOtherTeams
+0 team modify gt_to nametagVisibility hideForOwnTeam
+0 team modify gt_to nametagVisibility always
+0 team modify gt_to deathMessageVisibility hideForOwnTeam
+0 team modify gt_to deathMessageVisibility hideForOwnTeam
+0 team modify gt_to deathMessageVisibility hideForOtherTeams
+0 team modify gt_to deathMessageVisibility never
+0 team modify gt_to deathMessageVisibility always
+0 team modify gt_to collisionRule pushOwnTeam
+0 team modify gt_to collisionRule pushOwnTeam
+0 team modify gt_to collisionRule pushOtherTeams
+0 team modify gt_to collisionRule never
+0 team modify gt_to collisionRule always
+0 team modify gt_to prefix {text:"[P] ",color:"yellow"}
+0 team modify gt_to prefix {text:"[P] ",color:"yellow"}
+0 team modify gt_to suffix " (s)"
+0 team modify gt_none color red
+0 team join gt_to gt_member
+0 scoreboard objectives add gt_to dummy
+0 scoreboard players set gt_member gt_to 1
+
+0 summon minecraft:armor_stand ~1 ~1 ~1 {NoGravity:1b,Tags:["gt_to"],CustomName:"Stand"}
+0 team join gt_to @e[tag=gt_to]
+0 kill @e[tag=gt_to]
+0 team list gt_to
+0 team list
+0 team remove gt_to2
+0 team remove gt_to2
+0 team list
+1 team remove gt_to
+1 scoreboard objectives remove gt_to
+1 team list

@@ -1,0 +1,37 @@
+# A player in a boat moves it by vehicle packets: steady half-block steps are taken, an 11 block jump in one tick is refused as too quick, and a move into a block is refused; the boat stays where it was.
+size 16
+ticks 40
+dump-every 2
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~1 ~1 ~5 ~14 ~1 ~10 minecraft:water
+0 setblock ~13 ~1 ~5 minecraft:stone
+0 player gt join 3.5 1 3.5
+0 summon minecraft:oak_boat ~3.5 ~1.5 ~6.5
+1 player gt interact @e[type=oak_boat,limit=1]
+2 assert execute as gt on vehicle if entity @s[type=oak_boat]
+2 player gt paddle 1 1
+3 player gt vehicle 3.5 1.6 9 -90 0
+4 player gt vehicle 4.0 1.6 9 -90 0
+5 player gt vehicle 4.5 1.6 9 -90 0
+6 player gt vehicle 5.0 1.6 9 -90 0
+7 player gt vehicle 5.5 1.6 9 -90 0
+8 player gt vehicle 6.0 1.6 9 -90 0
+9 player gt vehicle 6.5 1.6 9 -90 0
+10 player gt vehicle 7.0 1.6 9 -90 0
+11 player gt vehicle 7.5 1.6 9 -90 0
+12 player gt vehicle 8.0 1.6 9 -90 0
+13 player gt vehicle 8.5 1.6 9 -90 0
+14 player gt vehicle 9.0 1.6 9 -90 0
+15 player gt vehicle 9.5 1.6 9 -90 0
+16 player gt vehicle 10.0 1.6 9 -90 0
+17 player gt vehicle 10.5 1.6 9 -90 0
+18 player gt vehicle 11.0 1.6 9 -90 0
+19 player gt vehicle 11.5 1.6 9 -90 0
+20 player gt vehicle 12.0 1.6 9 -90 0
+21 player gt vehicle 12.5 1.6 9 -90 0
+22 assert execute positioned ~12.5 ~1.6 ~9 if entity @e[type=oak_boat,distance=..0.01]
+23 player gt vehicle 1.5 1.6 9 -90 0
+24 assert execute positioned ~12.5 ~1.6 ~9 if entity @e[type=oak_boat,distance=..0.01]
+25 player gt vehicle 12.5 1.6 5.5 -90 0
+26 assert execute positioned ~12.5 ~1.6 ~9 if entity @e[type=oak_boat,distance=..0.01]
+27 player gt paddle 0 0

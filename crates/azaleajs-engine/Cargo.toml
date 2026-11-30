@@ -1,0 +1,46 @@
+[package]
+name = "azaleajs-engine"
+description = "The bot engine: one azalea ECS for every bot, events out, actions in"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+azalea.workspace = true
+azalea-client = { workspace = true, features = [] }
+azalea-core.workspace = true
+azalea-block.workspace = true
+azalea-protocol.workspace = true
+azalea-registry.workspace = true
+azalea-world.workspace = true
+azalea-entity.workspace = true
+azalea-inventory.workspace = true
+azalea-chat.workspace = true
+azalea-physics.workspace = true
+azalea-auth.workspace = true
+azalea-brigadier.workspace = true
+azaleajs-handshake = { path = "../azaleajs-handshake" }
+azaleajs-assets = { path = "../azaleajs-assets" }
+zip = { version = "6", default-features = false, features = ["deflate"] }
+azalea-codec = { path = "../../vendor/azalea/azalea-codec", default-features = false }
+azalea-crypto = { path = "../../vendor/azalea/azalea-crypto", default-features = false }
+anyhow.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+parking_lot.workspace = true
+crossbeam-channel.workspace = true
+uuid = "1"
+simdnbt = "0.10"
+bevy_ecs = { version = "0.20.1", default-features = false, features = ["multi_threaded"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+base64.workspace = true
+
+[dev-dependencies]
+tracing-subscriber.workspace = true
+libc = "0.2"
+
+[lints]
+workspace = true

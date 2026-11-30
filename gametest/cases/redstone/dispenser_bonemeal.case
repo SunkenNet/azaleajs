@@ -1,0 +1,17 @@
+# Bone meal from a dispenser grows a crop and is used up; against bare stone it does nothing and stays in the dispenser.
+size 8
+ticks 10
+seed 3
+0 fill ~ ~ ~ ~7 ~ ~5 minecraft:stone
+0 setblock ~2 ~ ~2 minecraft:farmland[moisture=7]
+0 setblock ~2 ~1 ~2 minecraft:wheat[age=0]
+0 setblock ~1 ~1 ~2 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:bone_meal",count:5}]}
+0 setblock ~1 ~1 ~4 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:bone_meal",count:5}]}
+0 setblock ~2 ~1 ~4 minecraft:stone
+2 setblock ~1 ~2 ~2 minecraft:redstone_block
+2 setblock ~1 ~2 ~4 minecraft:redstone_block
+6 assert execute unless block ~2 ~1 ~2 minecraft:wheat[age=0]
+6 assert execute if data block ~1 ~1 ~2 Items[{count:4}]
+6 assert execute if data block ~1 ~1 ~4 Items[{count:5}]
+6 assert execute unless entity @e[type=minecraft:item]
+6 dump

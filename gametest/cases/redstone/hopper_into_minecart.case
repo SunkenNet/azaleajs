@@ -1,0 +1,14 @@
+# A hopper above a rail loads a chest minecart standing under it, and a hopper under a rail empties a chest minecart standing above it.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:rail[shape=east_west]
+0 setblock ~2 ~2 ~2 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:5}]}
+0 setblock ~5 ~1 ~5 minecraft:hopper[facing=south]
+0 setblock ~5 ~1 ~6 minecraft:barrel
+0 setblock ~5 ~2 ~5 minecraft:rail[shape=east_west]
+1 summon minecraft:chest_minecart ~2.5 ~1.1 ~2.5
+1 summon minecraft:chest_minecart ~5.5 ~2.1 ~5.5 {Items:[{Slot:0b,id:"minecraft:dirt",count:5}]}
+11 assert execute if entity @e[type=minecraft:chest_minecart,nbt={Items:[{id:"minecraft:cobblestone",count:2}]}]
+11 assert execute if entity @e[type=minecraft:chest_minecart,nbt={Items:[{id:"minecraft:dirt",count:3}]}]
+11 dump

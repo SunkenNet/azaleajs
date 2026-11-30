@@ -1,0 +1,15 @@
+# A wind charge's burst flips a lever, presses a button, and opens a trapdoor and a fence gate that are not powered.
+size 8
+ticks 20
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~6 ~1 ~0 ~6 ~3 ~7 minecraft:stone
+0 setblock ~5 ~1 ~2 minecraft:lever[face=floor,facing=north]
+0 setblock ~5 ~1 ~4 minecraft:oak_button[face=floor,facing=north]
+0 setblock ~5 ~2 ~3 minecraft:oak_trapdoor[facing=west,half=top]
+0 setblock ~4 ~1 ~4 minecraft:oak_fence_gate[facing=east]
+1 summon minecraft:wind_charge ~3.5 ~1.5 ~3.5 {Motion:[0.5d,0.0d,0.0d],acceleration_power:0.0d}
+8 assert execute if block ~5 ~1 ~2 minecraft:lever[powered=true]
+8 assert execute if block ~5 ~1 ~4 minecraft:oak_button[powered=true]
+8 assert execute if block ~5 ~2 ~3 minecraft:oak_trapdoor[open=true]
+8 assert execute if block ~4 ~1 ~4 minecraft:oak_fence_gate[open=true]
+8 dump

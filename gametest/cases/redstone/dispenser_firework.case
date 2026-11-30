@@ -1,0 +1,10 @@
+# A dispenser facing up launches a firework rocket, which flies and is gone once its flight time ends.
+size 16
+ticks 60
+0 fill ~ ~ ~ ~6 ~ ~6 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:dispenser[facing=up]{Items:[{Slot:0b,id:"minecraft:firework_rocket",count:1,components:{"minecraft:fireworks":{flight_duration:1}}}]}
+2 setblock ~4 ~1 ~3 minecraft:redstone_block
+7 assert execute if entity @e[type=minecraft:firework_rocket]
+7 assert execute unless data block ~3 ~1 ~3 Items[0]
+7 dump
+55 assert execute unless entity @e[type=minecraft:firework_rocket]

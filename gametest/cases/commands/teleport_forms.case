@@ -1,0 +1,39 @@
+# teleport and tp in every form: to a position, to an entity, many targets, relative and local coordinates, rotation, facing, and the invalid position.
+size 8
+ticks 2
+0 summon minecraft:armor_stand ~1 ~1 ~1 {NoGravity:1b,Tags:["gt_tp","gt_tp_a"],CustomName:"A"}
+0 summon minecraft:armor_stand ~2 ~1 ~1 {NoGravity:1b,Tags:["gt_tp","gt_tp_b"],CustomName:"B",Rotation:[45f,10f]}
+0 summon minecraft:armor_stand ~6 ~1 ~6 {NoGravity:1b,Tags:["gt_tp","gt_tp_c"],CustomName:"C",Rotation:[180f,-20f]}
+0 assert tp @e[tag=gt_tp_a] ~3 ~1 ~2
+0 teleport @e[tag=gt_tp_a] ~3.25 ~1.5 ~2.75
+0 tp @e[tag=gt_tp_a] @e[tag=gt_tp_c,limit=1]
+0 data get entity @e[tag=gt_tp_a,limit=1] Rotation
+0 tp @e[tag=gt_tp,tag=!gt_tp_c] ~4 ~1 ~4
+0 tp @e[tag=gt_tp] @e[tag=gt_tp_b,limit=1]
+0 tp @e[tag=gt_tp_a] ~1 ~1 ~1 90 0
+0 data get entity @e[tag=gt_tp_a,limit=1] Rotation
+0 tp @e[tag=gt_tp_a] ~1 ~1 ~1 ~10 ~-5
+0 data get entity @e[tag=gt_tp_a,limit=1] Rotation
+0 tp @e[tag=gt_tp_a] ~1 ~1 ~1 facing ~1 ~1 ~5
+0 data get entity @e[tag=gt_tp_a,limit=1] Rotation
+0 tp @e[tag=gt_tp_a] ~1 ~1 ~1 facing entity @e[tag=gt_tp_c,limit=1]
+0 data get entity @e[tag=gt_tp_a,limit=1] Rotation
+0 tp @e[tag=gt_tp_a] ~1 ~1 ~1 facing entity @e[tag=gt_tp_c,limit=1] eyes
+0 data get entity @e[tag=gt_tp_a,limit=1] Rotation
+0 execute as @e[tag=gt_tp_a] at @s run tp @s ^ ^ ^2
+0 execute as @e[tag=gt_tp_a] at @s run tp @s ~ ~1 ~
+0 execute as @e[tag=gt_tp_a] at @s run tp ~ ~-1 ~
+0 execute as @e[tag=gt_tp_a] run tp @e[tag=gt_tp_c,limit=1]
+0 tp @e[tag=gt_tp_a] ~ 30000000 ~
+0 tp @e[tag=gt_tp_a] 30000000 64 0
+0 tp @e[tag=gt_none] ~1 ~1 ~1
+0 tp @e[tag=gt_tp_a] @e[tag=gt_none,limit=1]
+0 tp @e[tag=gt_tp_a] ~1 ~1 ~1 facing entity @e[tag=gt_none,limit=1]
+0 player gt_tpa join 3 1 3
+0 tp gt_tpa ~5 ~1 ~5 180 0
+1 data get entity gt_tpa Pos
+1 data get entity gt_tpa Rotation
+1 tp gt_tpa @e[tag=gt_tp_b,limit=1]
+1 tp @e[tag=gt_tp_c] gt_tpa
+2 data get entity gt_tpa Pos
+2 kill @e[tag=gt_tp]

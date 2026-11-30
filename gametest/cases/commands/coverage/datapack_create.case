@@ -1,0 +1,33 @@
+# datapack create writes a new pack, refuses an existing or reserved name, and the new pack is found, enabled first and disabled again, so later reloads leave it off.
+size 8
+ticks 80
+# update_tags after each reload: vanilla writes the tags in an order that changes from one JVM run to the next (every
+# vanilla run of this case has another CRC at the same 58,806 bytes).
+volatile-packets 89
+0 assert datapack create gt_cov_pack {text:"Coverage pack",color:"gold",extra:[{translate:"gt.key",with:[1,"two"]}],bold:true}
+0 datapack create gt_cov_pack "again"
+0 datapack create con "reserved"
+0 datapack create lpt1.txt "reserved"
+0 datapack create trailing. "reserved"
+0 datapack create Upper "upper case"
+0 datapack create gt_cov_pack {nosuch:1}
+0 datapack enable "file/gt_cov_pack"
+0 player gt_dpc join 2 1 2
+0 op gt_dpc
+0 gamerule send_command_feedback false
+0 player gt_dpc command datapack list
+0 player gt_dpc command datapack list available
+0 player gt_dpc command datapack list enabled
+0 gamerule send_command_feedback true
+0 deop gt_dpc
+0 datapack disable "file/gt_cov_pack"
+0 datapack enable "file/gt_cov_pack" first
+20 datapack enable "file/gt_cov_pack" last
+20 datapack enable "file/gt_cov_pack" before "file/gt_cov_pack"
+20 datapack disable "file/gt_cov_pack"
+40 datapack enable "file/gt_cov_pack" before "vanilla"
+60 datapack disable "file/gt_cov_pack"
+60 datapack disable "file/gt_cov_pack"
+60 datapack enable "file/gt_cov_pack" last
+60 datapack disable "file/gt_cov_pack"
+80 function gametest:commands/ret_value

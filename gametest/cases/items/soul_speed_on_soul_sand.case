@@ -1,0 +1,42 @@
+# Soul Speed boots on soul sand: walking on it adds the speed modifier and the tick effect throws soul particles every fifth tick while moving; stepping onto stone and taking the boots off each drop the modifier again.
+size 8
+ticks 30
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~ ~1 ~4 ~ ~3 minecraft:soul_sand
+0 player gt join 0.5 0.875 2.5 -90 0
+0 gamemode survival gt
+0 scoreboard objectives add gt_soul dummy
+0 item replace entity gt armor.feet with minecraft:diamond_boots[minecraft:enchantments={"minecraft:soul_speed":3}]
+2 player gt move 0.75 0.875 2.5 -90 0
+3 player gt move 1.0 0.875 2.5 -90 0
+4 player gt move 1.25 0.875 2.5 -90 0
+5 player gt move 1.5 0.875 2.5 -90 0
+6 player gt move 1.75 0.875 2.5 -90 0
+7 player gt move 2.0 0.875 2.5 -90 0
+8 player gt move 2.25 0.875 2.5 -90 0
+9 player gt move 2.5 0.875 2.5 -90 0
+9 assert attribute gt minecraft:movement_speed modifier value get minecraft:enchantment.soul_speed/feet 1000
+9 assert execute as gt if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:movement_affected_by":{block:{blocks:"minecraft:soul_sand"}},"minecraft:flags":{is_on_ground:true}}}
+10 player gt move 2.75 0.875 2.5 -90 0
+11 player gt move 3.0 0.875 2.5 -90 0
+12 player gt move 3.25 0.875 2.5 -90 0
+13 player gt move 3.5 0.875 2.5 -90 0
+14 player gt move 3.75 0.875 2.5 -90 0
+15 player gt move 4.0 0.875 2.5 -90 0
+16 player gt move 5.5 1 2.5 -90 0
+17 player gt move 5.75 1 2.5 -90 0
+18 player gt move 6.0 1 2.5 -90 0
+19 player gt move 6.25 1 2.5 -90 0
+20 player gt move 6.5 1 2.5 -90 0
+21 player gt move 6.75 1 2.5 -90 0
+21 execute store success score #has gt_soul run attribute gt minecraft:movement_speed modifier value get minecraft:enchantment.soul_speed/feet 1000
+21 assert execute if score #has gt_soul matches 0
+22 player gt move 3.5 0.875 2.5 -90 0
+23 player gt move 3.25 0.875 2.5 -90 0
+24 player gt move 3.0 0.875 2.5 -90 0
+25 assert attribute gt minecraft:movement_speed modifier value get minecraft:enchantment.soul_speed/feet 1000
+25 item replace entity gt armor.feet with minecraft:air
+27 execute store success score #has gt_soul run attribute gt minecraft:movement_speed modifier value get minecraft:enchantment.soul_speed/feet 1000
+27 assert execute if score #has gt_soul matches 0
+27 data get entity gt equipment
+29 scoreboard objectives remove gt_soul

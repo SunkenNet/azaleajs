@@ -1,0 +1,31 @@
+# Eating is refused at full hunger; dried kelp takes 16 ticks and bread 32, each setting food and saturation exactly (saturation capped by food).
+size 8
+ticks 125
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 give gt minecraft:bread 2
+1 give gt minecraft:dried_kelp 2
+# Full hunger: bread cannot be started. Had it started it would be eaten at tick 34.
+2 player gt useitem
+# 30 applications of 1.28 exhaustion: saturation 5 to 0, then food 20 to 16.
+3 effect give gt minecraft:hunger 5 255 true
+33 effect clear gt minecraft:hunger
+34 data get entity gt foodLevel
+34 assert execute if data entity gt {foodLevel:16,foodSaturationLevel:0.0f}
+34 assert execute if data entity gt Inventory[{Slot:0b,count:2}]
+35 player gt select 1
+36 player gt useitem
+51 assert execute if data entity gt Inventory[{Slot:1b,count:2}]
+51 assert execute if data entity gt {foodLevel:16}
+52 assert execute if data entity gt Inventory[{Slot:1b,count:1}]
+52 assert execute if data entity gt {foodLevel:17,foodSaturationLevel:0.6f}
+53 player gt select 0
+54 player gt useitem
+85 assert execute if data entity gt Inventory[{Slot:0b,count:2}]
+86 assert execute if data entity gt Inventory[{Slot:0b,count:1}]
+86 assert execute if data entity gt {foodLevel:20,foodSaturationLevel:6.6f}
+# Full again: refused, the last bread stays.
+87 player gt useitem
+120 assert execute if data entity gt Inventory[{Slot:0b,count:1}]
+120 data get entity gt foodExhaustionLevel

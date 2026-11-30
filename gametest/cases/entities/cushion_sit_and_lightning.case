@@ -1,0 +1,16 @@
+# A cushion goes down on a floor, a player sits on it, and lightning knocks it back into a red cushion item.
+size 8
+ticks 30
+dump-every 2
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 3.5
+1 give gt minecraft:red_cushion
+2 player gt use 4 0 3 up
+3 assert execute if entity @e[type=cushion,nbt={color:"red"}]
+4 player gt interact @e[type=cushion,limit=1]
+5 assert execute as gt on vehicle if entity @s[type=cushion]
+6 execute as gt run ride @s dismount
+7 player gt move 1.5 1 1.5
+8 execute at @e[type=cushion,limit=1] run summon minecraft:lightning_bolt ~ ~ ~
+12 assert execute unless entity @e[type=cushion]
+12 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:red_cushion"}}]

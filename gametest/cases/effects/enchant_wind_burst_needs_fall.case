@@ -1,0 +1,24 @@
+# Wind Burst bursts at the attacker after a mace hit only when the attacker has fallen at least 1.5 blocks: the 2-block fall flings the pig beside it, the 1-block fall does nothing.
+size 16
+ticks 44
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player wb2 join 3.5 8 2.5 0 0
+0 player wb1 join 11.5 7 2.5 0 0
+0 summon minecraft:iron_golem ~3.5 ~1 ~4.5 {NoAI:1b,Tags:["wb_g2"]}
+0 summon minecraft:iron_golem ~11.5 ~1 ~4.5 {NoAI:1b,Tags:["wb_g1"]}
+0 summon minecraft:pig ~5.5 ~1 ~2.5 {NoAI:1b,Tags:["wb_p2"]}
+0 summon minecraft:pig ~13.5 ~1 ~2.5 {NoAI:1b,Tags:["wb_p1"]}
+1 gamemode survival @a
+1 give wb2 minecraft:mace[minecraft:enchantments={wind_burst:1}]
+1 give wb1 minecraft:mace[minecraft:enchantments={wind_burst:1}]
+41 player wb2 air 3.5 6 2.5
+41 player wb1 air 11.5 6 2.5
+41 assert execute if data entity wb2 {fall_distance:2.0d}
+41 assert execute if data entity wb1 {fall_distance:1.0d}
+41 player wb2 attack @e[tag=wb_g2,limit=1]
+41 player wb1 attack @e[tag=wb_g1,limit=1]
+42 data get entity @e[tag=wb_p2,limit=1] Motion
+42 assert execute unless entity @e[tag=wb_p2,nbt={Motion:[0.0d,0.0d,0.0d]}]
+42 assert execute if entity @e[tag=wb_p1,nbt={Motion:[0.0d,0.0d,0.0d]}]
+42 data get entity @e[tag=wb_g1,limit=1] Health
+42 data get entity @e[tag=wb_g2,limit=1] Health

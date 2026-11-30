@@ -1,0 +1,9 @@
+# fetchprofile without the network: only the parse errors and a selector that finds nobody.
+size 8
+ticks 1
+0 fetchprofile
+0 fetchprofile id not-a-uuid
+0 fetchprofile name
+0 fetchprofile entity @e[tag=gt_none]
+0 fetchprofile entity @e
+0 fetchprofile nosuch x

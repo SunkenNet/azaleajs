@@ -1,0 +1,22 @@
+# Generated: mansion at x 0, z -2048, away from every slot: on the nether roof; evokers, vindicators and allays. Two 32 cube windows of it are cloned into the box and dumped, then the area is put back.
+size 32
+ticks 103
+0 tick rate 20
+0 gamerule random_tick_speed 0
+0 gamerule max_block_modifications 2000000
+0 gamerule entity_drops false
+0 gamerule mob_drops false
+0 execute in minecraft:the_nether run forceload add -48 -2112 31 -2017
+100 assert execute in minecraft:the_nether run place structure minecraft:mansion 0 64 -2048
+100 setblock ~ ~ ~ minecraft:command_block{auto:1b,TrackOutput:0b,Command:"execute in minecraft:the_nether run kill @e[type=!player,x=-48,y=120,z=-2112,dx=80,dy=58,dz=96]"}
+102 setblock ~ ~ ~ minecraft:air
+102 assert execute in minecraft:the_nether unless entity @e[type=!player,x=-48,y=120,z=-2112,dx=80,dy=58,dz=96]
+102 clone from minecraft:the_nether -18 127 -2076 13 158 -2045 to minecraft:overworld ~ ~ ~ strict
+102 fill ~ ~ ~ ~31 ~31 ~31 minecraft:air replace minecraft:chest strict
+102 dump
+102 fill ~ ~ ~ ~31 ~31 ~31 minecraft:air strict
+102 clone from minecraft:the_nether -34 127 -2092 -3 158 -2061 to minecraft:overworld ~ ~ ~ strict
+102 fill ~ ~ ~ ~31 ~31 ~31 minecraft:air replace minecraft:chest strict
+102 execute in minecraft:the_nether run fill -48 128 -2112 31 170 -2017 minecraft:air strict
+102 execute in minecraft:the_nether run fill -48 127 -2112 31 127 -2017 minecraft:bedrock strict
+102 execute in minecraft:the_nether run forceload remove -48 -2112 31 -2017

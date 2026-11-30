@@ -1,0 +1,14 @@
+# Generated: mega_jungle_tree, mega_pine, mega_spruce, orange_poplar placed on grass over dirt (one per 16 cell, roof opened); every block they leave is compared.
+size 32
+ticks 1
+0 fill ~-1 ~32 ~-1 ~32 ~32 ~32 minecraft:air
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:dirt
+0 fill ~ ~1 ~ ~31 ~1 ~31 minecraft:grass_block
+0 assert place feature minecraft:mega_jungle_tree ~8 ~2 ~8
+0 assert place feature minecraft:mega_pine ~24 ~2 ~8
+0 assert place feature minecraft:mega_spruce ~8 ~2 ~24
+0 assert place feature minecraft:orange_poplar ~24 ~2 ~24
+0 assert execute if block ~8 ~2 ~8 #minecraft:logs
+0 assert execute if block ~24 ~2 ~8 #minecraft:logs
+0 assert execute if block ~8 ~2 ~24 #minecraft:logs
+0 assert execute if block ~24 ~2 ~24 #minecraft:logs

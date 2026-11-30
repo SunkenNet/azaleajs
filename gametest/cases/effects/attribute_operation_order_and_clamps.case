@@ -1,0 +1,44 @@
+# Attribute value = (base + all add_value) x (1 + sum of add_multiplied_base) x each (1 + add_multiplied_total), in that order whatever order they were added, clamped only at the end: 3+2+1 = 6, x1.75 = 10.5, x2 x1.5 = 31.5; movement_efficiency 3 x 0.1 is 0.3, not 0.1; armor 40 x 0.5 is 20, not 15.
+size 8
+ticks 4
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 scoreboard objectives add ao_v dummy
+0 summon minecraft:pig ~1.5 ~1 ~1.5 {NoAI:1b,Tags:["ao_a"]}
+0 summon minecraft:pig ~5.5 ~1 ~1.5 {NoAI:1b,Tags:["ao_b"]}
+0 summon minecraft:pig ~1.5 ~1 ~5.5 {NoAI:1b,Tags:["ao_c"]}
+0 attribute @e[tag=ao_a,limit=1] minecraft:safe_fall_distance modifier add gametest:ao_a1 2 add_value
+0 attribute @e[tag=ao_a,limit=1] minecraft:safe_fall_distance modifier add gametest:ao_a2 1 add_value
+0 attribute @e[tag=ao_a,limit=1] minecraft:safe_fall_distance modifier add gametest:ao_b1 0.5 add_multiplied_base
+0 attribute @e[tag=ao_a,limit=1] minecraft:safe_fall_distance modifier add gametest:ao_b2 0.25 add_multiplied_base
+0 attribute @e[tag=ao_a,limit=1] minecraft:safe_fall_distance modifier add gametest:ao_c1 1 add_multiplied_total
+0 attribute @e[tag=ao_a,limit=1] minecraft:safe_fall_distance modifier add gametest:ao_c2 0.5 add_multiplied_total
+0 attribute @e[tag=ao_b,limit=1] minecraft:safe_fall_distance modifier add gametest:ao_c2 0.5 add_multiplied_total
+0 attribute @e[tag=ao_b,limit=1] minecraft:safe_fall_distance modifier add gametest:ao_c1 1 add_multiplied_total
+0 attribute @e[tag=ao_b,limit=1] minecraft:safe_fall_distance modifier add gametest:ao_b2 0.25 add_multiplied_base
+0 attribute @e[tag=ao_b,limit=1] minecraft:safe_fall_distance modifier add gametest:ao_b1 0.5 add_multiplied_base
+0 attribute @e[tag=ao_b,limit=1] minecraft:safe_fall_distance modifier add gametest:ao_a2 1 add_value
+0 attribute @e[tag=ao_b,limit=1] minecraft:safe_fall_distance modifier add gametest:ao_a1 2 add_value
+0 execute store result score #a ao_v run attribute @e[tag=ao_a,limit=1] minecraft:safe_fall_distance get 10
+0 assert execute if score #a ao_v matches 315
+0 execute store result score #b ao_v run attribute @e[tag=ao_b,limit=1] minecraft:safe_fall_distance get 10
+0 assert execute if score #b ao_v matches 315
+0 attribute @e[tag=ao_a,limit=1] minecraft:safe_fall_distance base set 1
+0 execute store result score #a ao_v run attribute @e[tag=ao_a,limit=1] minecraft:safe_fall_distance get 10
+0 assert execute if score #a ao_v matches 210
+0 attribute @e[tag=ao_a,limit=1] minecraft:safe_fall_distance modifier remove gametest:ao_c1
+0 attribute @e[tag=ao_a,limit=1] minecraft:safe_fall_distance modifier add gametest:ao_c3 -2 add_multiplied_total
+0 execute store result score #a ao_v run attribute @e[tag=ao_a,limit=1] minecraft:safe_fall_distance get 100
+0 assert execute if score #a ao_v matches -1050
+0 attribute @e[tag=ao_c,limit=1] minecraft:movement_efficiency modifier add gametest:ao_m1 3 add_value
+0 attribute @e[tag=ao_c,limit=1] minecraft:movement_efficiency modifier add gametest:ao_m2 -0.9 add_multiplied_total
+0 execute store result score #c ao_v run attribute @e[tag=ao_c,limit=1] minecraft:movement_efficiency get 1000
+0 assert execute if score #c ao_v matches 299..300
+0 attribute @e[tag=ao_c,limit=1] minecraft:armor modifier add gametest:ao_r1 40 add_value
+0 attribute @e[tag=ao_c,limit=1] minecraft:armor modifier add gametest:ao_r2 -0.5 add_multiplied_total
+0 execute store result score #c ao_v run attribute @e[tag=ao_c,limit=1] minecraft:armor get
+0 assert execute if score #c ao_v matches 20
+0 attribute @e[tag=ao_c,limit=1] minecraft:armor modifier add gametest:ao_r3 -1.5 add_multiplied_total
+0 execute store result score #c ao_v run attribute @e[tag=ao_c,limit=1] minecraft:armor get
+0 assert execute if score #c ao_v matches 0
+0 data get entity @e[tag=ao_a,limit=1] attributes
+4 scoreboard objectives remove ao_v

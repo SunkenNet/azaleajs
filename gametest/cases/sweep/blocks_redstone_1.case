@@ -1,0 +1,857 @@
+# Sweep of redstone components and rails (1/1): every default state placed on its support and every property value read back, the drops for an empty hand and the right tools, what pops off (or, for the blocks vanilla keeps, what stays) when the support goes, and what breaking each one drops.
+size 32
+ticks 20
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment").
+0 gamerule random_tick_speed 0
+0 setblock ~1 ~ ~1 minecraft:barrel
+0 setblock ~1 ~1 ~1 minecraft:stone
+0 setblock ~1 ~2 ~1 minecraft:activator_rail
+0 setblock ~1 ~8 ~1 minecraft:activator_rail[powered=true]
+0 execute if block ~1 ~8 ~1 minecraft:activator_rail[powered=true]
+0 setblock ~1 ~8 ~1 minecraft:activator_rail[shape=east_west]
+0 execute if block ~1 ~8 ~1 minecraft:activator_rail[shape=east_west]
+0 setblock ~1 ~8 ~1 minecraft:activator_rail[shape=ascending_east]
+0 execute if block ~1 ~8 ~1 minecraft:activator_rail[shape=ascending_east]
+0 setblock ~1 ~8 ~1 minecraft:activator_rail[shape=ascending_west]
+0 execute if block ~1 ~8 ~1 minecraft:activator_rail[shape=ascending_west]
+0 setblock ~1 ~8 ~1 minecraft:activator_rail[shape=ascending_north]
+0 execute if block ~1 ~8 ~1 minecraft:activator_rail[shape=ascending_north]
+0 setblock ~1 ~8 ~1 minecraft:activator_rail[shape=ascending_south]
+0 execute if block ~1 ~8 ~1 minecraft:activator_rail[shape=ascending_south]
+0 setblock ~1 ~8 ~1 minecraft:activator_rail[waterlogged=true]
+0 execute if block ~1 ~8 ~1 minecraft:activator_rail[waterlogged=true]
+0 setblock ~1 ~8 ~1 minecraft:air
+0 setblock ~4 ~ ~1 minecraft:barrel
+0 setblock ~4 ~1 ~1 minecraft:stone
+0 setblock ~4 ~2 ~1 minecraft:calibrated_sculk_sensor
+0 setblock ~7 ~ ~1 minecraft:barrel
+0 setblock ~7 ~1 ~1 minecraft:stone
+0 setblock ~7 ~2 ~1 minecraft:comparator
+0 setblock ~7 ~8 ~1 minecraft:comparator[facing=south]
+0 execute if block ~7 ~8 ~1 minecraft:comparator[facing=south]
+0 setblock ~7 ~8 ~1 minecraft:comparator[facing=west]
+0 execute if block ~7 ~8 ~1 minecraft:comparator[facing=west]
+0 setblock ~7 ~8 ~1 minecraft:comparator[facing=east]
+0 execute if block ~7 ~8 ~1 minecraft:comparator[facing=east]
+0 setblock ~7 ~8 ~1 minecraft:comparator[mode=subtract]
+0 execute if block ~7 ~8 ~1 minecraft:comparator[mode=subtract]
+0 setblock ~7 ~8 ~1 minecraft:comparator[powered=true]
+0 execute if block ~7 ~8 ~1 minecraft:comparator[powered=true]
+0 setblock ~7 ~8 ~1 minecraft:air
+0 setblock ~10 ~ ~1 minecraft:barrel
+0 setblock ~10 ~1 ~1 minecraft:stone
+0 setblock ~10 ~2 ~1 minecraft:copper_bulb
+0 setblock ~10 ~8 ~1 minecraft:copper_bulb[lit=true]
+0 execute if block ~10 ~8 ~1 minecraft:copper_bulb[lit=true]
+0 setblock ~10 ~8 ~1 minecraft:copper_bulb[powered=true]
+0 execute if block ~10 ~8 ~1 minecraft:copper_bulb[powered=true]
+0 setblock ~10 ~8 ~1 minecraft:air
+0 setblock ~13 ~ ~1 minecraft:barrel
+0 setblock ~13 ~1 ~1 minecraft:stone
+0 setblock ~13 ~2 ~1 minecraft:crafter
+0 setblock ~13 ~8 ~1 minecraft:crafter[crafting=true]
+0 execute if block ~13 ~8 ~1 minecraft:crafter[crafting=true]
+0 setblock ~13 ~8 ~1 minecraft:crafter[orientation=down_east]
+0 execute if block ~13 ~8 ~1 minecraft:crafter[orientation=down_east]
+0 setblock ~13 ~8 ~1 minecraft:crafter[orientation=down_north]
+0 execute if block ~13 ~8 ~1 minecraft:crafter[orientation=down_north]
+0 setblock ~13 ~8 ~1 minecraft:crafter[orientation=down_south]
+0 execute if block ~13 ~8 ~1 minecraft:crafter[orientation=down_south]
+0 setblock ~13 ~8 ~1 minecraft:crafter[orientation=down_west]
+0 execute if block ~13 ~8 ~1 minecraft:crafter[orientation=down_west]
+0 setblock ~13 ~8 ~1 minecraft:crafter[orientation=up_east]
+0 execute if block ~13 ~8 ~1 minecraft:crafter[orientation=up_east]
+0 setblock ~13 ~8 ~1 minecraft:crafter[orientation=up_north]
+0 execute if block ~13 ~8 ~1 minecraft:crafter[orientation=up_north]
+0 setblock ~13 ~8 ~1 minecraft:crafter[orientation=up_south]
+0 execute if block ~13 ~8 ~1 minecraft:crafter[orientation=up_south]
+0 setblock ~13 ~8 ~1 minecraft:crafter[orientation=up_west]
+0 execute if block ~13 ~8 ~1 minecraft:crafter[orientation=up_west]
+0 setblock ~13 ~8 ~1 minecraft:crafter[orientation=west_up]
+0 execute if block ~13 ~8 ~1 minecraft:crafter[orientation=west_up]
+0 setblock ~13 ~8 ~1 minecraft:crafter[orientation=east_up]
+0 execute if block ~13 ~8 ~1 minecraft:crafter[orientation=east_up]
+0 setblock ~13 ~8 ~1 minecraft:crafter[orientation=south_up]
+0 execute if block ~13 ~8 ~1 minecraft:crafter[orientation=south_up]
+0 setblock ~13 ~8 ~1 minecraft:crafter[triggered=true]
+0 execute if block ~13 ~8 ~1 minecraft:crafter[triggered=true]
+0 setblock ~13 ~8 ~1 minecraft:air
+0 setblock ~16 ~ ~1 minecraft:barrel
+0 setblock ~16 ~1 ~1 minecraft:stone
+0 setblock ~16 ~2 ~1 minecraft:daylight_detector
+0 setblock ~16 ~8 ~1 minecraft:daylight_detector[inverted=true]
+0 execute if block ~16 ~8 ~1 minecraft:daylight_detector[inverted=true]
+0 setblock ~16 ~8 ~1 minecraft:daylight_detector[power=1]
+0 execute if block ~16 ~8 ~1 minecraft:daylight_detector[power=1]
+0 setblock ~16 ~8 ~1 minecraft:daylight_detector[power=2]
+0 execute if block ~16 ~8 ~1 minecraft:daylight_detector[power=2]
+0 setblock ~16 ~8 ~1 minecraft:daylight_detector[power=3]
+0 execute if block ~16 ~8 ~1 minecraft:daylight_detector[power=3]
+0 setblock ~16 ~8 ~1 minecraft:daylight_detector[power=4]
+0 execute if block ~16 ~8 ~1 minecraft:daylight_detector[power=4]
+0 setblock ~16 ~8 ~1 minecraft:daylight_detector[power=5]
+0 execute if block ~16 ~8 ~1 minecraft:daylight_detector[power=5]
+0 setblock ~16 ~8 ~1 minecraft:daylight_detector[power=6]
+0 execute if block ~16 ~8 ~1 minecraft:daylight_detector[power=6]
+0 setblock ~16 ~8 ~1 minecraft:daylight_detector[power=7]
+0 execute if block ~16 ~8 ~1 minecraft:daylight_detector[power=7]
+0 setblock ~16 ~8 ~1 minecraft:daylight_detector[power=8]
+0 execute if block ~16 ~8 ~1 minecraft:daylight_detector[power=8]
+0 setblock ~16 ~8 ~1 minecraft:daylight_detector[power=9]
+0 execute if block ~16 ~8 ~1 minecraft:daylight_detector[power=9]
+0 setblock ~16 ~8 ~1 minecraft:daylight_detector[power=10]
+0 execute if block ~16 ~8 ~1 minecraft:daylight_detector[power=10]
+0 setblock ~16 ~8 ~1 minecraft:daylight_detector[power=11]
+0 execute if block ~16 ~8 ~1 minecraft:daylight_detector[power=11]
+0 setblock ~16 ~8 ~1 minecraft:daylight_detector[power=12]
+0 execute if block ~16 ~8 ~1 minecraft:daylight_detector[power=12]
+0 setblock ~16 ~8 ~1 minecraft:daylight_detector[power=13]
+0 execute if block ~16 ~8 ~1 minecraft:daylight_detector[power=13]
+0 setblock ~16 ~8 ~1 minecraft:daylight_detector[power=14]
+0 execute if block ~16 ~8 ~1 minecraft:daylight_detector[power=14]
+0 setblock ~16 ~8 ~1 minecraft:daylight_detector[power=15]
+0 execute if block ~16 ~8 ~1 minecraft:daylight_detector[power=15]
+0 setblock ~16 ~8 ~1 minecraft:air
+0 setblock ~19 ~ ~1 minecraft:barrel
+0 setblock ~19 ~1 ~1 minecraft:stone
+0 setblock ~19 ~2 ~1 minecraft:detector_rail
+0 setblock ~19 ~8 ~1 minecraft:detector_rail[powered=true]
+0 execute if block ~19 ~8 ~1 minecraft:detector_rail[powered=true]
+0 setblock ~19 ~8 ~1 minecraft:detector_rail[shape=east_west]
+0 execute if block ~19 ~8 ~1 minecraft:detector_rail[shape=east_west]
+0 setblock ~19 ~8 ~1 minecraft:detector_rail[shape=ascending_east]
+0 execute if block ~19 ~8 ~1 minecraft:detector_rail[shape=ascending_east]
+0 setblock ~19 ~8 ~1 minecraft:detector_rail[shape=ascending_west]
+0 execute if block ~19 ~8 ~1 minecraft:detector_rail[shape=ascending_west]
+0 setblock ~19 ~8 ~1 minecraft:detector_rail[shape=ascending_north]
+0 execute if block ~19 ~8 ~1 minecraft:detector_rail[shape=ascending_north]
+0 setblock ~19 ~8 ~1 minecraft:detector_rail[shape=ascending_south]
+0 execute if block ~19 ~8 ~1 minecraft:detector_rail[shape=ascending_south]
+0 setblock ~19 ~8 ~1 minecraft:detector_rail[waterlogged=true]
+0 execute if block ~19 ~8 ~1 minecraft:detector_rail[waterlogged=true]
+0 setblock ~19 ~8 ~1 minecraft:air
+0 setblock ~22 ~ ~1 minecraft:barrel
+0 setblock ~22 ~1 ~1 minecraft:stone
+0 setblock ~22 ~2 ~1 minecraft:dispenser
+0 setblock ~22 ~8 ~1 minecraft:dispenser[facing=east]
+0 execute if block ~22 ~8 ~1 minecraft:dispenser[facing=east]
+0 setblock ~22 ~8 ~1 minecraft:dispenser[facing=south]
+0 execute if block ~22 ~8 ~1 minecraft:dispenser[facing=south]
+0 setblock ~22 ~8 ~1 minecraft:dispenser[facing=west]
+0 execute if block ~22 ~8 ~1 minecraft:dispenser[facing=west]
+0 setblock ~22 ~8 ~1 minecraft:dispenser[facing=up]
+0 execute if block ~22 ~8 ~1 minecraft:dispenser[facing=up]
+0 setblock ~22 ~8 ~1 minecraft:dispenser[facing=down]
+0 execute if block ~22 ~8 ~1 minecraft:dispenser[facing=down]
+0 setblock ~22 ~8 ~1 minecraft:dispenser[triggered=true]
+0 execute if block ~22 ~8 ~1 minecraft:dispenser[triggered=true]
+0 setblock ~22 ~8 ~1 minecraft:air
+0 setblock ~25 ~ ~1 minecraft:barrel
+0 setblock ~25 ~1 ~1 minecraft:stone
+0 setblock ~25 ~2 ~1 minecraft:dropper
+0 setblock ~25 ~8 ~1 minecraft:dropper[facing=east]
+0 execute if block ~25 ~8 ~1 minecraft:dropper[facing=east]
+0 setblock ~25 ~8 ~1 minecraft:dropper[facing=south]
+0 execute if block ~25 ~8 ~1 minecraft:dropper[facing=south]
+0 setblock ~25 ~8 ~1 minecraft:dropper[facing=west]
+0 execute if block ~25 ~8 ~1 minecraft:dropper[facing=west]
+0 setblock ~25 ~8 ~1 minecraft:dropper[facing=up]
+0 execute if block ~25 ~8 ~1 minecraft:dropper[facing=up]
+0 setblock ~25 ~8 ~1 minecraft:dropper[facing=down]
+0 execute if block ~25 ~8 ~1 minecraft:dropper[facing=down]
+0 setblock ~25 ~8 ~1 minecraft:dropper[triggered=true]
+0 execute if block ~25 ~8 ~1 minecraft:dropper[triggered=true]
+0 setblock ~25 ~8 ~1 minecraft:air
+0 setblock ~28 ~ ~1 minecraft:barrel
+0 setblock ~28 ~1 ~1 minecraft:stone
+0 setblock ~28 ~2 ~1 minecraft:exposed_copper_bulb
+0 setblock ~28 ~8 ~1 minecraft:exposed_copper_bulb[lit=true]
+0 execute if block ~28 ~8 ~1 minecraft:exposed_copper_bulb[lit=true]
+0 setblock ~28 ~8 ~1 minecraft:exposed_copper_bulb[powered=true]
+0 execute if block ~28 ~8 ~1 minecraft:exposed_copper_bulb[powered=true]
+0 setblock ~28 ~8 ~1 minecraft:air
+0 setblock ~1 ~ ~4 minecraft:barrel
+0 setblock ~1 ~1 ~4 minecraft:stone
+0 setblock ~1 ~2 ~4 minecraft:exposed_lightning_rod
+0 setblock ~1 ~8 ~4 minecraft:exposed_lightning_rod[facing=north]
+0 execute if block ~1 ~8 ~4 minecraft:exposed_lightning_rod[facing=north]
+0 setblock ~1 ~8 ~4 minecraft:exposed_lightning_rod[facing=east]
+0 execute if block ~1 ~8 ~4 minecraft:exposed_lightning_rod[facing=east]
+0 setblock ~1 ~8 ~4 minecraft:exposed_lightning_rod[facing=south]
+0 execute if block ~1 ~8 ~4 minecraft:exposed_lightning_rod[facing=south]
+0 setblock ~1 ~8 ~4 minecraft:exposed_lightning_rod[facing=west]
+0 execute if block ~1 ~8 ~4 minecraft:exposed_lightning_rod[facing=west]
+0 setblock ~1 ~8 ~4 minecraft:exposed_lightning_rod[facing=down]
+0 execute if block ~1 ~8 ~4 minecraft:exposed_lightning_rod[facing=down]
+0 setblock ~1 ~8 ~4 minecraft:exposed_lightning_rod[powered=true]
+0 execute if block ~1 ~8 ~4 minecraft:exposed_lightning_rod[powered=true]
+0 setblock ~1 ~8 ~4 minecraft:exposed_lightning_rod[waterlogged=true]
+0 execute if block ~1 ~8 ~4 minecraft:exposed_lightning_rod[waterlogged=true]
+0 setblock ~1 ~8 ~4 minecraft:air
+0 setblock ~4 ~ ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:stone
+0 setblock ~4 ~2 ~4 minecraft:hopper
+0 setblock ~4 ~8 ~4 minecraft:hopper[enabled=false]
+0 execute if block ~4 ~8 ~4 minecraft:hopper[enabled=false]
+0 setblock ~4 ~8 ~4 minecraft:hopper[facing=north]
+0 execute if block ~4 ~8 ~4 minecraft:hopper[facing=north]
+0 setblock ~4 ~8 ~4 minecraft:hopper[facing=south]
+0 execute if block ~4 ~8 ~4 minecraft:hopper[facing=south]
+0 setblock ~4 ~8 ~4 minecraft:hopper[facing=west]
+0 execute if block ~4 ~8 ~4 minecraft:hopper[facing=west]
+0 setblock ~4 ~8 ~4 minecraft:hopper[facing=east]
+0 execute if block ~4 ~8 ~4 minecraft:hopper[facing=east]
+0 setblock ~4 ~8 ~4 minecraft:air
+0 setblock ~7 ~ ~4 minecraft:barrel
+0 setblock ~7 ~2 ~5 minecraft:stone
+0 setblock ~7 ~2 ~4 minecraft:lever
+0 setblock ~7 ~8 ~4 minecraft:lever[face=floor]
+0 execute if block ~7 ~8 ~4 minecraft:lever[face=floor]
+0 setblock ~7 ~8 ~4 minecraft:lever[face=ceiling]
+0 execute if block ~7 ~8 ~4 minecraft:lever[face=ceiling]
+0 setblock ~7 ~8 ~4 minecraft:lever[facing=south]
+0 execute if block ~7 ~8 ~4 minecraft:lever[facing=south]
+0 setblock ~7 ~8 ~4 minecraft:lever[facing=west]
+0 execute if block ~7 ~8 ~4 minecraft:lever[facing=west]
+0 setblock ~7 ~8 ~4 minecraft:lever[facing=east]
+0 execute if block ~7 ~8 ~4 minecraft:lever[facing=east]
+0 setblock ~7 ~8 ~4 minecraft:lever[powered=true]
+0 execute if block ~7 ~8 ~4 minecraft:lever[powered=true]
+0 setblock ~7 ~8 ~4 minecraft:air
+0 setblock ~10 ~ ~4 minecraft:barrel
+0 setblock ~10 ~1 ~4 minecraft:stone
+0 setblock ~10 ~2 ~4 minecraft:lightning_rod
+0 setblock ~10 ~8 ~4 minecraft:lightning_rod[facing=north]
+0 execute if block ~10 ~8 ~4 minecraft:lightning_rod[facing=north]
+0 setblock ~10 ~8 ~4 minecraft:lightning_rod[facing=east]
+0 execute if block ~10 ~8 ~4 minecraft:lightning_rod[facing=east]
+0 setblock ~10 ~8 ~4 minecraft:lightning_rod[facing=south]
+0 execute if block ~10 ~8 ~4 minecraft:lightning_rod[facing=south]
+0 setblock ~10 ~8 ~4 minecraft:lightning_rod[facing=west]
+0 execute if block ~10 ~8 ~4 minecraft:lightning_rod[facing=west]
+0 setblock ~10 ~8 ~4 minecraft:lightning_rod[facing=down]
+0 execute if block ~10 ~8 ~4 minecraft:lightning_rod[facing=down]
+0 setblock ~10 ~8 ~4 minecraft:lightning_rod[powered=true]
+0 execute if block ~10 ~8 ~4 minecraft:lightning_rod[powered=true]
+0 setblock ~10 ~8 ~4 minecraft:lightning_rod[waterlogged=true]
+0 execute if block ~10 ~8 ~4 minecraft:lightning_rod[waterlogged=true]
+0 setblock ~10 ~8 ~4 minecraft:air
+0 setblock ~13 ~ ~4 minecraft:barrel
+0 setblock ~13 ~1 ~4 minecraft:stone
+0 setblock ~13 ~2 ~4 minecraft:note_block
+0 setblock ~16 ~ ~4 minecraft:barrel
+0 setblock ~16 ~1 ~4 minecraft:stone
+0 setblock ~16 ~2 ~4 minecraft:observer
+0 setblock ~16 ~8 ~4 minecraft:observer[facing=north]
+0 execute if block ~16 ~8 ~4 minecraft:observer[facing=north]
+0 setblock ~16 ~8 ~4 minecraft:observer[facing=east]
+0 execute if block ~16 ~8 ~4 minecraft:observer[facing=east]
+0 setblock ~16 ~8 ~4 minecraft:observer[facing=west]
+0 execute if block ~16 ~8 ~4 minecraft:observer[facing=west]
+0 setblock ~16 ~8 ~4 minecraft:observer[facing=up]
+0 execute if block ~16 ~8 ~4 minecraft:observer[facing=up]
+0 setblock ~16 ~8 ~4 minecraft:observer[facing=down]
+0 execute if block ~16 ~8 ~4 minecraft:observer[facing=down]
+0 setblock ~16 ~8 ~4 minecraft:observer[powered=true]
+0 execute if block ~16 ~8 ~4 minecraft:observer[powered=true]
+0 setblock ~16 ~8 ~4 minecraft:air
+0 setblock ~19 ~ ~4 minecraft:barrel
+0 setblock ~19 ~1 ~4 minecraft:stone
+0 setblock ~19 ~2 ~4 minecraft:oxidized_copper_bulb
+0 setblock ~19 ~8 ~4 minecraft:oxidized_copper_bulb[lit=true]
+0 execute if block ~19 ~8 ~4 minecraft:oxidized_copper_bulb[lit=true]
+0 setblock ~19 ~8 ~4 minecraft:oxidized_copper_bulb[powered=true]
+0 execute if block ~19 ~8 ~4 minecraft:oxidized_copper_bulb[powered=true]
+0 setblock ~19 ~8 ~4 minecraft:air
+0 setblock ~22 ~ ~4 minecraft:barrel
+0 setblock ~22 ~1 ~4 minecraft:stone
+0 setblock ~22 ~2 ~4 minecraft:oxidized_lightning_rod
+0 setblock ~22 ~8 ~4 minecraft:oxidized_lightning_rod[facing=north]
+0 execute if block ~22 ~8 ~4 minecraft:oxidized_lightning_rod[facing=north]
+0 setblock ~22 ~8 ~4 minecraft:oxidized_lightning_rod[facing=east]
+0 execute if block ~22 ~8 ~4 minecraft:oxidized_lightning_rod[facing=east]
+0 setblock ~22 ~8 ~4 minecraft:oxidized_lightning_rod[facing=south]
+0 execute if block ~22 ~8 ~4 minecraft:oxidized_lightning_rod[facing=south]
+0 setblock ~22 ~8 ~4 minecraft:oxidized_lightning_rod[facing=west]
+0 execute if block ~22 ~8 ~4 minecraft:oxidized_lightning_rod[facing=west]
+0 setblock ~22 ~8 ~4 minecraft:oxidized_lightning_rod[facing=down]
+0 execute if block ~22 ~8 ~4 minecraft:oxidized_lightning_rod[facing=down]
+0 setblock ~22 ~8 ~4 minecraft:oxidized_lightning_rod[powered=true]
+0 execute if block ~22 ~8 ~4 minecraft:oxidized_lightning_rod[powered=true]
+0 setblock ~22 ~8 ~4 minecraft:oxidized_lightning_rod[waterlogged=true]
+0 execute if block ~22 ~8 ~4 minecraft:oxidized_lightning_rod[waterlogged=true]
+0 setblock ~22 ~8 ~4 minecraft:air
+0 setblock ~25 ~ ~4 minecraft:barrel
+0 setblock ~25 ~1 ~4 minecraft:stone
+0 setblock ~25 ~2 ~4 minecraft:piston
+0 setblock ~25 ~8 ~4 minecraft:piston[facing=east]
+0 execute if block ~25 ~8 ~4 minecraft:piston[facing=east]
+0 setblock ~25 ~8 ~4 minecraft:piston[facing=south]
+0 execute if block ~25 ~8 ~4 minecraft:piston[facing=south]
+0 setblock ~25 ~8 ~4 minecraft:piston[facing=west]
+0 execute if block ~25 ~8 ~4 minecraft:piston[facing=west]
+0 setblock ~25 ~8 ~4 minecraft:piston[facing=up]
+0 execute if block ~25 ~8 ~4 minecraft:piston[facing=up]
+0 setblock ~25 ~8 ~4 minecraft:piston[facing=down]
+0 execute if block ~25 ~8 ~4 minecraft:piston[facing=down]
+0 setblock ~25 ~8 ~4 minecraft:air
+0 setblock ~29 ~1 ~4 minecraft:redstone_block
+0 setblock ~28 ~1 ~4 minecraft:piston[extended=true,facing=up]
+0 setblock ~28 ~2 ~4 minecraft:piston_head[facing=up]
+0 setblock ~28 ~8 ~4 minecraft:piston_head[facing=east]
+0 execute if block ~28 ~8 ~4 minecraft:piston_head[facing=east]
+0 setblock ~28 ~8 ~4 minecraft:piston_head[facing=south]
+0 execute if block ~28 ~8 ~4 minecraft:piston_head[facing=south]
+0 setblock ~28 ~8 ~4 minecraft:piston_head[facing=west]
+0 execute if block ~28 ~8 ~4 minecraft:piston_head[facing=west]
+0 setblock ~28 ~8 ~4 minecraft:piston_head[facing=up]
+0 execute if block ~28 ~8 ~4 minecraft:piston_head[facing=up]
+0 setblock ~28 ~8 ~4 minecraft:piston_head[facing=down]
+0 execute if block ~28 ~8 ~4 minecraft:piston_head[facing=down]
+0 setblock ~28 ~8 ~4 minecraft:piston_head[short=true]
+0 execute if block ~28 ~8 ~4 minecraft:piston_head[short=true]
+0 setblock ~28 ~8 ~4 minecraft:piston_head[type=sticky]
+0 execute if block ~28 ~8 ~4 minecraft:piston_head[type=sticky]
+0 setblock ~28 ~8 ~4 minecraft:air
+0 setblock ~1 ~ ~7 minecraft:barrel
+0 setblock ~1 ~1 ~7 minecraft:stone
+0 setblock ~1 ~2 ~7 minecraft:powered_rail
+0 setblock ~1 ~8 ~7 minecraft:powered_rail[powered=true]
+0 execute if block ~1 ~8 ~7 minecraft:powered_rail[powered=true]
+0 setblock ~1 ~8 ~7 minecraft:powered_rail[shape=east_west]
+0 execute if block ~1 ~8 ~7 minecraft:powered_rail[shape=east_west]
+0 setblock ~1 ~8 ~7 minecraft:powered_rail[shape=ascending_east]
+0 execute if block ~1 ~8 ~7 minecraft:powered_rail[shape=ascending_east]
+0 setblock ~1 ~8 ~7 minecraft:powered_rail[shape=ascending_west]
+0 execute if block ~1 ~8 ~7 minecraft:powered_rail[shape=ascending_west]
+0 setblock ~1 ~8 ~7 minecraft:powered_rail[shape=ascending_north]
+0 execute if block ~1 ~8 ~7 minecraft:powered_rail[shape=ascending_north]
+0 setblock ~1 ~8 ~7 minecraft:powered_rail[shape=ascending_south]
+0 execute if block ~1 ~8 ~7 minecraft:powered_rail[shape=ascending_south]
+0 setblock ~1 ~8 ~7 minecraft:powered_rail[waterlogged=true]
+0 execute if block ~1 ~8 ~7 minecraft:powered_rail[waterlogged=true]
+0 setblock ~1 ~8 ~7 minecraft:air
+0 setblock ~4 ~ ~7 minecraft:barrel
+0 setblock ~4 ~1 ~7 minecraft:stone
+0 setblock ~4 ~2 ~7 minecraft:rail
+0 setblock ~4 ~8 ~7 minecraft:rail[shape=east_west]
+0 execute if block ~4 ~8 ~7 minecraft:rail[shape=east_west]
+0 setblock ~4 ~8 ~7 minecraft:rail[shape=ascending_east]
+0 execute if block ~4 ~8 ~7 minecraft:rail[shape=ascending_east]
+0 setblock ~4 ~8 ~7 minecraft:rail[shape=ascending_west]
+0 execute if block ~4 ~8 ~7 minecraft:rail[shape=ascending_west]
+0 setblock ~4 ~8 ~7 minecraft:rail[shape=ascending_north]
+0 execute if block ~4 ~8 ~7 minecraft:rail[shape=ascending_north]
+0 setblock ~4 ~8 ~7 minecraft:rail[shape=ascending_south]
+0 execute if block ~4 ~8 ~7 minecraft:rail[shape=ascending_south]
+0 setblock ~4 ~8 ~7 minecraft:rail[shape=south_east]
+0 execute if block ~4 ~8 ~7 minecraft:rail[shape=south_east]
+0 setblock ~4 ~8 ~7 minecraft:rail[shape=south_west]
+0 execute if block ~4 ~8 ~7 minecraft:rail[shape=south_west]
+0 setblock ~4 ~8 ~7 minecraft:rail[shape=north_west]
+0 execute if block ~4 ~8 ~7 minecraft:rail[shape=north_west]
+0 setblock ~4 ~8 ~7 minecraft:rail[shape=north_east]
+0 execute if block ~4 ~8 ~7 minecraft:rail[shape=north_east]
+0 setblock ~4 ~8 ~7 minecraft:rail[waterlogged=true]
+0 execute if block ~4 ~8 ~7 minecraft:rail[waterlogged=true]
+0 setblock ~4 ~8 ~7 minecraft:air
+0 setblock ~7 ~ ~7 minecraft:barrel
+0 setblock ~7 ~1 ~7 minecraft:stone
+0 setblock ~7 ~2 ~7 minecraft:redstone_block
+0 setblock ~10 ~ ~7 minecraft:barrel
+0 setblock ~10 ~1 ~7 minecraft:stone
+0 setblock ~10 ~2 ~7 minecraft:redstone_lamp
+0 setblock ~10 ~8 ~7 minecraft:redstone_lamp[lit=true]
+0 execute if block ~10 ~8 ~7 minecraft:redstone_lamp[lit=true]
+0 setblock ~10 ~8 ~7 minecraft:air
+0 setblock ~13 ~ ~7 minecraft:barrel
+0 setblock ~13 ~1 ~7 minecraft:stone
+0 setblock ~13 ~2 ~7 minecraft:redstone_torch
+0 setblock ~13 ~8 ~7 minecraft:redstone_torch[lit=false]
+0 execute if block ~13 ~8 ~7 minecraft:redstone_torch[lit=false]
+0 setblock ~13 ~8 ~7 minecraft:air
+0 setblock ~16 ~ ~7 minecraft:barrel
+0 setblock ~16 ~2 ~8 minecraft:stone
+0 setblock ~16 ~2 ~7 minecraft:redstone_wall_torch
+0 setblock ~16 ~8 ~7 minecraft:redstone_wall_torch[facing=south]
+0 execute if block ~16 ~8 ~7 minecraft:redstone_wall_torch[facing=south]
+0 setblock ~16 ~8 ~7 minecraft:redstone_wall_torch[facing=west]
+0 execute if block ~16 ~8 ~7 minecraft:redstone_wall_torch[facing=west]
+0 setblock ~16 ~8 ~7 minecraft:redstone_wall_torch[facing=east]
+0 execute if block ~16 ~8 ~7 minecraft:redstone_wall_torch[facing=east]
+0 setblock ~16 ~8 ~7 minecraft:redstone_wall_torch[lit=false]
+0 execute if block ~16 ~8 ~7 minecraft:redstone_wall_torch[lit=false]
+0 setblock ~16 ~8 ~7 minecraft:air
+0 setblock ~19 ~ ~7 minecraft:barrel
+0 setblock ~19 ~1 ~7 minecraft:stone
+0 setblock ~19 ~2 ~7 minecraft:redstone_wire
+0 setblock ~22 ~ ~7 minecraft:barrel
+0 setblock ~22 ~1 ~7 minecraft:stone
+0 setblock ~22 ~2 ~7 minecraft:repeater
+0 setblock ~22 ~8 ~7 minecraft:repeater[delay=2]
+0 execute if block ~22 ~8 ~7 minecraft:repeater[delay=2]
+0 setblock ~22 ~8 ~7 minecraft:repeater[delay=3]
+0 execute if block ~22 ~8 ~7 minecraft:repeater[delay=3]
+0 setblock ~22 ~8 ~7 minecraft:repeater[delay=4]
+0 execute if block ~22 ~8 ~7 minecraft:repeater[delay=4]
+0 setblock ~22 ~8 ~7 minecraft:repeater[facing=south]
+0 execute if block ~22 ~8 ~7 minecraft:repeater[facing=south]
+0 setblock ~22 ~8 ~7 minecraft:repeater[facing=west]
+0 execute if block ~22 ~8 ~7 minecraft:repeater[facing=west]
+0 setblock ~22 ~8 ~7 minecraft:repeater[facing=east]
+0 execute if block ~22 ~8 ~7 minecraft:repeater[facing=east]
+0 setblock ~22 ~8 ~7 minecraft:repeater[locked=true]
+0 execute if block ~22 ~8 ~7 minecraft:repeater[locked=true]
+0 setblock ~22 ~8 ~7 minecraft:repeater[powered=true]
+0 execute if block ~22 ~8 ~7 minecraft:repeater[powered=true]
+0 setblock ~22 ~8 ~7 minecraft:air
+0 setblock ~25 ~ ~7 minecraft:barrel
+0 setblock ~25 ~1 ~7 minecraft:stone
+0 setblock ~25 ~2 ~7 minecraft:sculk_sensor
+0 setblock ~25 ~8 ~7 minecraft:sculk_sensor[power=1]
+0 execute if block ~25 ~8 ~7 minecraft:sculk_sensor[power=1]
+0 setblock ~25 ~8 ~7 minecraft:sculk_sensor[power=2]
+0 execute if block ~25 ~8 ~7 minecraft:sculk_sensor[power=2]
+0 setblock ~25 ~8 ~7 minecraft:sculk_sensor[power=3]
+0 execute if block ~25 ~8 ~7 minecraft:sculk_sensor[power=3]
+0 setblock ~25 ~8 ~7 minecraft:sculk_sensor[power=4]
+0 execute if block ~25 ~8 ~7 minecraft:sculk_sensor[power=4]
+0 setblock ~25 ~8 ~7 minecraft:sculk_sensor[power=5]
+0 execute if block ~25 ~8 ~7 minecraft:sculk_sensor[power=5]
+0 setblock ~25 ~8 ~7 minecraft:sculk_sensor[power=6]
+0 execute if block ~25 ~8 ~7 minecraft:sculk_sensor[power=6]
+0 setblock ~25 ~8 ~7 minecraft:sculk_sensor[power=7]
+0 execute if block ~25 ~8 ~7 minecraft:sculk_sensor[power=7]
+0 setblock ~25 ~8 ~7 minecraft:sculk_sensor[power=8]
+0 execute if block ~25 ~8 ~7 minecraft:sculk_sensor[power=8]
+0 setblock ~25 ~8 ~7 minecraft:sculk_sensor[power=9]
+0 execute if block ~25 ~8 ~7 minecraft:sculk_sensor[power=9]
+0 setblock ~25 ~8 ~7 minecraft:sculk_sensor[power=10]
+0 execute if block ~25 ~8 ~7 minecraft:sculk_sensor[power=10]
+0 setblock ~25 ~8 ~7 minecraft:sculk_sensor[power=11]
+0 execute if block ~25 ~8 ~7 minecraft:sculk_sensor[power=11]
+0 setblock ~25 ~8 ~7 minecraft:sculk_sensor[power=12]
+0 execute if block ~25 ~8 ~7 minecraft:sculk_sensor[power=12]
+0 setblock ~25 ~8 ~7 minecraft:sculk_sensor[power=13]
+0 execute if block ~25 ~8 ~7 minecraft:sculk_sensor[power=13]
+0 setblock ~25 ~8 ~7 minecraft:sculk_sensor[power=14]
+0 execute if block ~25 ~8 ~7 minecraft:sculk_sensor[power=14]
+0 setblock ~25 ~8 ~7 minecraft:sculk_sensor[power=15]
+0 execute if block ~25 ~8 ~7 minecraft:sculk_sensor[power=15]
+0 setblock ~25 ~8 ~7 minecraft:sculk_sensor[sculk_sensor_phase=active]
+0 execute if block ~25 ~8 ~7 minecraft:sculk_sensor[sculk_sensor_phase=active]
+0 setblock ~25 ~8 ~7 minecraft:sculk_sensor[sculk_sensor_phase=cooldown]
+0 execute if block ~25 ~8 ~7 minecraft:sculk_sensor[sculk_sensor_phase=cooldown]
+0 setblock ~25 ~8 ~7 minecraft:sculk_sensor[waterlogged=true]
+0 execute if block ~25 ~8 ~7 minecraft:sculk_sensor[waterlogged=true]
+0 setblock ~25 ~8 ~7 minecraft:air
+0 setblock ~28 ~ ~7 minecraft:barrel
+0 setblock ~28 ~1 ~7 minecraft:stone
+0 setblock ~28 ~2 ~7 minecraft:sticky_piston
+0 setblock ~28 ~8 ~7 minecraft:sticky_piston[facing=east]
+0 execute if block ~28 ~8 ~7 minecraft:sticky_piston[facing=east]
+0 setblock ~28 ~8 ~7 minecraft:sticky_piston[facing=south]
+0 execute if block ~28 ~8 ~7 minecraft:sticky_piston[facing=south]
+0 setblock ~28 ~8 ~7 minecraft:sticky_piston[facing=west]
+0 execute if block ~28 ~8 ~7 minecraft:sticky_piston[facing=west]
+0 setblock ~28 ~8 ~7 minecraft:sticky_piston[facing=up]
+0 execute if block ~28 ~8 ~7 minecraft:sticky_piston[facing=up]
+0 setblock ~28 ~8 ~7 minecraft:sticky_piston[facing=down]
+0 execute if block ~28 ~8 ~7 minecraft:sticky_piston[facing=down]
+0 setblock ~28 ~8 ~7 minecraft:air
+0 setblock ~1 ~ ~10 minecraft:barrel
+0 setblock ~1 ~1 ~10 minecraft:stone
+0 setblock ~1 ~2 ~10 minecraft:target
+0 setblock ~1 ~8 ~10 minecraft:target[power=1]
+0 execute if block ~1 ~8 ~10 minecraft:target[power=1]
+0 setblock ~1 ~8 ~10 minecraft:target[power=2]
+0 execute if block ~1 ~8 ~10 minecraft:target[power=2]
+0 setblock ~1 ~8 ~10 minecraft:target[power=3]
+0 execute if block ~1 ~8 ~10 minecraft:target[power=3]
+0 setblock ~1 ~8 ~10 minecraft:target[power=4]
+0 execute if block ~1 ~8 ~10 minecraft:target[power=4]
+0 setblock ~1 ~8 ~10 minecraft:target[power=5]
+0 execute if block ~1 ~8 ~10 minecraft:target[power=5]
+0 setblock ~1 ~8 ~10 minecraft:target[power=6]
+0 execute if block ~1 ~8 ~10 minecraft:target[power=6]
+0 setblock ~1 ~8 ~10 minecraft:target[power=7]
+0 execute if block ~1 ~8 ~10 minecraft:target[power=7]
+0 setblock ~1 ~8 ~10 minecraft:target[power=8]
+0 execute if block ~1 ~8 ~10 minecraft:target[power=8]
+0 setblock ~1 ~8 ~10 minecraft:target[power=9]
+0 execute if block ~1 ~8 ~10 minecraft:target[power=9]
+0 setblock ~1 ~8 ~10 minecraft:target[power=10]
+0 execute if block ~1 ~8 ~10 minecraft:target[power=10]
+0 setblock ~1 ~8 ~10 minecraft:target[power=11]
+0 execute if block ~1 ~8 ~10 minecraft:target[power=11]
+0 setblock ~1 ~8 ~10 minecraft:target[power=12]
+0 execute if block ~1 ~8 ~10 minecraft:target[power=12]
+0 setblock ~1 ~8 ~10 minecraft:target[power=13]
+0 execute if block ~1 ~8 ~10 minecraft:target[power=13]
+0 setblock ~1 ~8 ~10 minecraft:target[power=14]
+0 execute if block ~1 ~8 ~10 minecraft:target[power=14]
+0 setblock ~1 ~8 ~10 minecraft:target[power=15]
+0 execute if block ~1 ~8 ~10 minecraft:target[power=15]
+0 setblock ~1 ~8 ~10 minecraft:air
+0 setblock ~4 ~ ~10 minecraft:barrel
+0 setblock ~4 ~1 ~10 minecraft:stone
+0 setblock ~4 ~2 ~10 minecraft:tnt
+0 setblock ~4 ~8 ~10 minecraft:tnt[unstable=true]
+0 execute if block ~4 ~8 ~10 minecraft:tnt[unstable=true]
+0 setblock ~4 ~8 ~10 minecraft:air
+0 setblock ~7 ~ ~10 minecraft:barrel
+0 setblock ~7 ~1 ~10 minecraft:stone
+0 setblock ~7 ~2 ~10 minecraft:tripwire
+0 setblock ~7 ~8 ~10 minecraft:tripwire[attached=true]
+0 execute if block ~7 ~8 ~10 minecraft:tripwire[attached=true]
+0 setblock ~7 ~8 ~10 minecraft:tripwire[disarmed=true]
+0 execute if block ~7 ~8 ~10 minecraft:tripwire[disarmed=true]
+0 setblock ~7 ~8 ~10 minecraft:tripwire[east=true]
+0 execute if block ~7 ~8 ~10 minecraft:tripwire[east=true]
+0 setblock ~7 ~8 ~10 minecraft:tripwire[north=true]
+0 execute if block ~7 ~8 ~10 minecraft:tripwire[north=true]
+0 setblock ~7 ~8 ~10 minecraft:tripwire[powered=true]
+0 execute if block ~7 ~8 ~10 minecraft:tripwire[powered=true]
+0 setblock ~7 ~8 ~10 minecraft:tripwire[south=true]
+0 execute if block ~7 ~8 ~10 minecraft:tripwire[south=true]
+0 setblock ~7 ~8 ~10 minecraft:tripwire[west=true]
+0 execute if block ~7 ~8 ~10 minecraft:tripwire[west=true]
+0 setblock ~7 ~8 ~10 minecraft:air
+0 setblock ~10 ~ ~10 minecraft:barrel
+0 setblock ~10 ~2 ~11 minecraft:stone
+0 setblock ~10 ~2 ~10 minecraft:tripwire_hook
+0 setblock ~10 ~8 ~10 minecraft:tripwire_hook[attached=true]
+0 execute if block ~10 ~8 ~10 minecraft:tripwire_hook[attached=true]
+0 setblock ~10 ~8 ~10 minecraft:tripwire_hook[facing=south]
+0 execute if block ~10 ~8 ~10 minecraft:tripwire_hook[facing=south]
+0 setblock ~10 ~8 ~10 minecraft:tripwire_hook[facing=west]
+0 execute if block ~10 ~8 ~10 minecraft:tripwire_hook[facing=west]
+0 setblock ~10 ~8 ~10 minecraft:tripwire_hook[facing=east]
+0 execute if block ~10 ~8 ~10 minecraft:tripwire_hook[facing=east]
+0 setblock ~10 ~8 ~10 minecraft:tripwire_hook[powered=true]
+0 execute if block ~10 ~8 ~10 minecraft:tripwire_hook[powered=true]
+0 setblock ~10 ~8 ~10 minecraft:air
+0 setblock ~13 ~ ~10 minecraft:barrel
+0 setblock ~13 ~1 ~10 minecraft:stone
+0 setblock ~13 ~2 ~10 minecraft:waxed_copper_bulb
+0 setblock ~13 ~8 ~10 minecraft:waxed_copper_bulb[lit=true]
+0 execute if block ~13 ~8 ~10 minecraft:waxed_copper_bulb[lit=true]
+0 setblock ~13 ~8 ~10 minecraft:waxed_copper_bulb[powered=true]
+0 execute if block ~13 ~8 ~10 minecraft:waxed_copper_bulb[powered=true]
+0 setblock ~13 ~8 ~10 minecraft:air
+0 setblock ~16 ~ ~10 minecraft:barrel
+0 setblock ~16 ~1 ~10 minecraft:stone
+0 setblock ~16 ~2 ~10 minecraft:waxed_exposed_copper_bulb
+0 setblock ~16 ~8 ~10 minecraft:waxed_exposed_copper_bulb[lit=true]
+0 execute if block ~16 ~8 ~10 minecraft:waxed_exposed_copper_bulb[lit=true]
+0 setblock ~16 ~8 ~10 minecraft:waxed_exposed_copper_bulb[powered=true]
+0 execute if block ~16 ~8 ~10 minecraft:waxed_exposed_copper_bulb[powered=true]
+0 setblock ~16 ~8 ~10 minecraft:air
+0 setblock ~19 ~ ~10 minecraft:barrel
+0 setblock ~19 ~1 ~10 minecraft:stone
+0 setblock ~19 ~2 ~10 minecraft:waxed_exposed_lightning_rod
+0 setblock ~19 ~8 ~10 minecraft:waxed_exposed_lightning_rod[facing=north]
+0 execute if block ~19 ~8 ~10 minecraft:waxed_exposed_lightning_rod[facing=north]
+0 setblock ~19 ~8 ~10 minecraft:waxed_exposed_lightning_rod[facing=east]
+0 execute if block ~19 ~8 ~10 minecraft:waxed_exposed_lightning_rod[facing=east]
+0 setblock ~19 ~8 ~10 minecraft:waxed_exposed_lightning_rod[facing=south]
+0 execute if block ~19 ~8 ~10 minecraft:waxed_exposed_lightning_rod[facing=south]
+0 setblock ~19 ~8 ~10 minecraft:waxed_exposed_lightning_rod[facing=west]
+0 execute if block ~19 ~8 ~10 minecraft:waxed_exposed_lightning_rod[facing=west]
+0 setblock ~19 ~8 ~10 minecraft:waxed_exposed_lightning_rod[facing=down]
+0 execute if block ~19 ~8 ~10 minecraft:waxed_exposed_lightning_rod[facing=down]
+0 setblock ~19 ~8 ~10 minecraft:waxed_exposed_lightning_rod[powered=true]
+0 execute if block ~19 ~8 ~10 minecraft:waxed_exposed_lightning_rod[powered=true]
+0 setblock ~19 ~8 ~10 minecraft:waxed_exposed_lightning_rod[waterlogged=true]
+0 execute if block ~19 ~8 ~10 minecraft:waxed_exposed_lightning_rod[waterlogged=true]
+0 setblock ~19 ~8 ~10 minecraft:air
+0 setblock ~22 ~ ~10 minecraft:barrel
+0 setblock ~22 ~1 ~10 minecraft:stone
+0 setblock ~22 ~2 ~10 minecraft:waxed_lightning_rod
+0 setblock ~22 ~8 ~10 minecraft:waxed_lightning_rod[facing=north]
+0 execute if block ~22 ~8 ~10 minecraft:waxed_lightning_rod[facing=north]
+0 setblock ~22 ~8 ~10 minecraft:waxed_lightning_rod[facing=east]
+0 execute if block ~22 ~8 ~10 minecraft:waxed_lightning_rod[facing=east]
+0 setblock ~22 ~8 ~10 minecraft:waxed_lightning_rod[facing=south]
+0 execute if block ~22 ~8 ~10 minecraft:waxed_lightning_rod[facing=south]
+0 setblock ~22 ~8 ~10 minecraft:waxed_lightning_rod[facing=west]
+0 execute if block ~22 ~8 ~10 minecraft:waxed_lightning_rod[facing=west]
+0 setblock ~22 ~8 ~10 minecraft:waxed_lightning_rod[facing=down]
+0 execute if block ~22 ~8 ~10 minecraft:waxed_lightning_rod[facing=down]
+0 setblock ~22 ~8 ~10 minecraft:waxed_lightning_rod[powered=true]
+0 execute if block ~22 ~8 ~10 minecraft:waxed_lightning_rod[powered=true]
+0 setblock ~22 ~8 ~10 minecraft:waxed_lightning_rod[waterlogged=true]
+0 execute if block ~22 ~8 ~10 minecraft:waxed_lightning_rod[waterlogged=true]
+0 setblock ~22 ~8 ~10 minecraft:air
+0 setblock ~25 ~ ~10 minecraft:barrel
+0 setblock ~25 ~1 ~10 minecraft:stone
+0 setblock ~25 ~2 ~10 minecraft:waxed_oxidized_copper_bulb
+0 setblock ~25 ~8 ~10 minecraft:waxed_oxidized_copper_bulb[lit=true]
+0 execute if block ~25 ~8 ~10 minecraft:waxed_oxidized_copper_bulb[lit=true]
+0 setblock ~25 ~8 ~10 minecraft:waxed_oxidized_copper_bulb[powered=true]
+0 execute if block ~25 ~8 ~10 minecraft:waxed_oxidized_copper_bulb[powered=true]
+0 setblock ~25 ~8 ~10 minecraft:air
+0 setblock ~28 ~ ~10 minecraft:barrel
+0 setblock ~28 ~1 ~10 minecraft:stone
+0 setblock ~28 ~2 ~10 minecraft:waxed_oxidized_lightning_rod
+0 setblock ~28 ~8 ~10 minecraft:waxed_oxidized_lightning_rod[facing=north]
+0 execute if block ~28 ~8 ~10 minecraft:waxed_oxidized_lightning_rod[facing=north]
+0 setblock ~28 ~8 ~10 minecraft:waxed_oxidized_lightning_rod[facing=east]
+0 execute if block ~28 ~8 ~10 minecraft:waxed_oxidized_lightning_rod[facing=east]
+0 setblock ~28 ~8 ~10 minecraft:waxed_oxidized_lightning_rod[facing=south]
+0 execute if block ~28 ~8 ~10 minecraft:waxed_oxidized_lightning_rod[facing=south]
+0 setblock ~28 ~8 ~10 minecraft:waxed_oxidized_lightning_rod[facing=west]
+0 execute if block ~28 ~8 ~10 minecraft:waxed_oxidized_lightning_rod[facing=west]
+0 setblock ~28 ~8 ~10 minecraft:waxed_oxidized_lightning_rod[facing=down]
+0 execute if block ~28 ~8 ~10 minecraft:waxed_oxidized_lightning_rod[facing=down]
+0 setblock ~28 ~8 ~10 minecraft:waxed_oxidized_lightning_rod[powered=true]
+0 execute if block ~28 ~8 ~10 minecraft:waxed_oxidized_lightning_rod[powered=true]
+0 setblock ~28 ~8 ~10 minecraft:waxed_oxidized_lightning_rod[waterlogged=true]
+0 execute if block ~28 ~8 ~10 minecraft:waxed_oxidized_lightning_rod[waterlogged=true]
+0 setblock ~28 ~8 ~10 minecraft:air
+0 setblock ~1 ~ ~13 minecraft:barrel
+0 setblock ~1 ~1 ~13 minecraft:stone
+0 setblock ~1 ~2 ~13 minecraft:waxed_weathered_copper_bulb
+0 setblock ~1 ~8 ~13 minecraft:waxed_weathered_copper_bulb[lit=true]
+0 execute if block ~1 ~8 ~13 minecraft:waxed_weathered_copper_bulb[lit=true]
+0 setblock ~1 ~8 ~13 minecraft:waxed_weathered_copper_bulb[powered=true]
+0 execute if block ~1 ~8 ~13 minecraft:waxed_weathered_copper_bulb[powered=true]
+0 setblock ~1 ~8 ~13 minecraft:air
+0 setblock ~4 ~ ~13 minecraft:barrel
+0 setblock ~4 ~1 ~13 minecraft:stone
+0 setblock ~4 ~2 ~13 minecraft:waxed_weathered_lightning_rod
+0 setblock ~4 ~8 ~13 minecraft:waxed_weathered_lightning_rod[facing=north]
+0 execute if block ~4 ~8 ~13 minecraft:waxed_weathered_lightning_rod[facing=north]
+0 setblock ~4 ~8 ~13 minecraft:waxed_weathered_lightning_rod[facing=east]
+0 execute if block ~4 ~8 ~13 minecraft:waxed_weathered_lightning_rod[facing=east]
+0 setblock ~4 ~8 ~13 minecraft:waxed_weathered_lightning_rod[facing=south]
+0 execute if block ~4 ~8 ~13 minecraft:waxed_weathered_lightning_rod[facing=south]
+0 setblock ~4 ~8 ~13 minecraft:waxed_weathered_lightning_rod[facing=west]
+0 execute if block ~4 ~8 ~13 minecraft:waxed_weathered_lightning_rod[facing=west]
+0 setblock ~4 ~8 ~13 minecraft:waxed_weathered_lightning_rod[facing=down]
+0 execute if block ~4 ~8 ~13 minecraft:waxed_weathered_lightning_rod[facing=down]
+0 setblock ~4 ~8 ~13 minecraft:waxed_weathered_lightning_rod[powered=true]
+0 execute if block ~4 ~8 ~13 minecraft:waxed_weathered_lightning_rod[powered=true]
+0 setblock ~4 ~8 ~13 minecraft:waxed_weathered_lightning_rod[waterlogged=true]
+0 execute if block ~4 ~8 ~13 minecraft:waxed_weathered_lightning_rod[waterlogged=true]
+0 setblock ~4 ~8 ~13 minecraft:air
+0 setblock ~7 ~ ~13 minecraft:barrel
+0 setblock ~7 ~1 ~13 minecraft:stone
+0 setblock ~7 ~2 ~13 minecraft:weathered_copper_bulb
+0 setblock ~7 ~8 ~13 minecraft:weathered_copper_bulb[lit=true]
+0 execute if block ~7 ~8 ~13 minecraft:weathered_copper_bulb[lit=true]
+0 setblock ~7 ~8 ~13 minecraft:weathered_copper_bulb[powered=true]
+0 execute if block ~7 ~8 ~13 minecraft:weathered_copper_bulb[powered=true]
+0 setblock ~7 ~8 ~13 minecraft:air
+0 setblock ~10 ~ ~13 minecraft:barrel
+0 setblock ~10 ~1 ~13 minecraft:stone
+0 setblock ~10 ~2 ~13 minecraft:weathered_lightning_rod
+0 setblock ~10 ~8 ~13 minecraft:weathered_lightning_rod[facing=north]
+0 execute if block ~10 ~8 ~13 minecraft:weathered_lightning_rod[facing=north]
+0 setblock ~10 ~8 ~13 minecraft:weathered_lightning_rod[facing=east]
+0 execute if block ~10 ~8 ~13 minecraft:weathered_lightning_rod[facing=east]
+0 setblock ~10 ~8 ~13 minecraft:weathered_lightning_rod[facing=south]
+0 execute if block ~10 ~8 ~13 minecraft:weathered_lightning_rod[facing=south]
+0 setblock ~10 ~8 ~13 minecraft:weathered_lightning_rod[facing=west]
+0 execute if block ~10 ~8 ~13 minecraft:weathered_lightning_rod[facing=west]
+0 setblock ~10 ~8 ~13 minecraft:weathered_lightning_rod[facing=down]
+0 execute if block ~10 ~8 ~13 minecraft:weathered_lightning_rod[facing=down]
+0 setblock ~10 ~8 ~13 minecraft:weathered_lightning_rod[powered=true]
+0 execute if block ~10 ~8 ~13 minecraft:weathered_lightning_rod[powered=true]
+0 setblock ~10 ~8 ~13 minecraft:weathered_lightning_rod[waterlogged=true]
+0 execute if block ~10 ~8 ~13 minecraft:weathered_lightning_rod[waterlogged=true]
+0 setblock ~10 ~8 ~13 minecraft:air
+1 assert execute if block ~1 ~2 ~1 minecraft:activator_rail
+1 loot replace block ~1 ~ ~1 container.0 5 mine ~1 ~2 ~1
+1 loot replace block ~1 ~ ~1 container.5 5 mine ~1 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~4 ~2 ~1 minecraft:calibrated_sculk_sensor
+1 loot replace block ~4 ~ ~1 container.0 5 mine ~4 ~2 ~1
+1 loot replace block ~4 ~ ~1 container.5 5 mine ~4 ~2 ~1 minecraft:netherite_hoe
+1 loot replace block ~4 ~ ~1 container.10 5 mine ~4 ~2 ~1 minecraft:netherite_hoe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~7 ~2 ~1 minecraft:comparator
+1 loot replace block ~7 ~ ~1 container.0 5 mine ~7 ~2 ~1
+1 assert execute if block ~10 ~2 ~1 minecraft:copper_bulb
+1 loot replace block ~10 ~ ~1 container.0 5 mine ~10 ~2 ~1
+1 loot replace block ~10 ~ ~1 container.5 5 mine ~10 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~13 ~2 ~1 minecraft:crafter
+1 loot replace block ~13 ~ ~1 container.0 5 mine ~13 ~2 ~1
+1 loot replace block ~13 ~ ~1 container.5 5 mine ~13 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~16 ~2 ~1 minecraft:daylight_detector
+1 loot replace block ~16 ~ ~1 container.0 5 mine ~16 ~2 ~1
+1 loot replace block ~16 ~ ~1 container.5 5 mine ~16 ~2 ~1 minecraft:netherite_axe
+1 assert execute if block ~19 ~2 ~1 minecraft:detector_rail
+1 loot replace block ~19 ~ ~1 container.0 5 mine ~19 ~2 ~1
+1 loot replace block ~19 ~ ~1 container.5 5 mine ~19 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~22 ~2 ~1 minecraft:dispenser
+1 loot replace block ~22 ~ ~1 container.0 5 mine ~22 ~2 ~1
+1 loot replace block ~22 ~ ~1 container.5 5 mine ~22 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~25 ~2 ~1 minecraft:dropper
+1 loot replace block ~25 ~ ~1 container.0 5 mine ~25 ~2 ~1
+1 loot replace block ~25 ~ ~1 container.5 5 mine ~25 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~28 ~2 ~1 minecraft:exposed_copper_bulb
+1 loot replace block ~28 ~ ~1 container.0 5 mine ~28 ~2 ~1
+1 loot replace block ~28 ~ ~1 container.5 5 mine ~28 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~1 ~2 ~4 minecraft:exposed_lightning_rod
+1 loot replace block ~1 ~ ~4 container.0 5 mine ~1 ~2 ~4
+1 loot replace block ~1 ~ ~4 container.5 5 mine ~1 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~4 ~2 ~4 minecraft:hopper
+1 loot replace block ~4 ~ ~4 container.0 5 mine ~4 ~2 ~4
+1 loot replace block ~4 ~ ~4 container.5 5 mine ~4 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~7 ~2 ~4 minecraft:lever
+1 loot replace block ~7 ~ ~4 container.0 5 mine ~7 ~2 ~4
+1 assert execute if block ~10 ~2 ~4 minecraft:lightning_rod
+1 loot replace block ~10 ~ ~4 container.0 5 mine ~10 ~2 ~4
+1 loot replace block ~10 ~ ~4 container.5 5 mine ~10 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~13 ~2 ~4 minecraft:note_block
+1 loot replace block ~13 ~ ~4 container.0 5 mine ~13 ~2 ~4
+1 loot replace block ~13 ~ ~4 container.5 5 mine ~13 ~2 ~4 minecraft:netherite_axe
+1 assert execute if block ~16 ~2 ~4 minecraft:observer
+1 loot replace block ~16 ~ ~4 container.0 5 mine ~16 ~2 ~4
+1 loot replace block ~16 ~ ~4 container.5 5 mine ~16 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~19 ~2 ~4 minecraft:oxidized_copper_bulb
+1 loot replace block ~19 ~ ~4 container.0 5 mine ~19 ~2 ~4
+1 loot replace block ~19 ~ ~4 container.5 5 mine ~19 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~22 ~2 ~4 minecraft:oxidized_lightning_rod
+1 loot replace block ~22 ~ ~4 container.0 5 mine ~22 ~2 ~4
+1 loot replace block ~22 ~ ~4 container.5 5 mine ~22 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~25 ~2 ~4 minecraft:piston
+1 loot replace block ~25 ~ ~4 container.0 5 mine ~25 ~2 ~4
+1 loot replace block ~25 ~ ~4 container.5 5 mine ~25 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~28 ~2 ~4 minecraft:piston_head
+1 assert execute if block ~1 ~2 ~7 minecraft:powered_rail
+1 loot replace block ~1 ~ ~7 container.0 5 mine ~1 ~2 ~7
+1 loot replace block ~1 ~ ~7 container.5 5 mine ~1 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~4 ~2 ~7 minecraft:rail
+1 loot replace block ~4 ~ ~7 container.0 5 mine ~4 ~2 ~7
+1 loot replace block ~4 ~ ~7 container.5 5 mine ~4 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~7 ~2 ~7 minecraft:redstone_block
+1 loot replace block ~7 ~ ~7 container.0 5 mine ~7 ~2 ~7
+1 loot replace block ~7 ~ ~7 container.5 5 mine ~7 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~10 ~2 ~7 minecraft:redstone_lamp
+1 loot replace block ~10 ~ ~7 container.0 5 mine ~10 ~2 ~7
+1 assert execute if block ~13 ~2 ~7 minecraft:redstone_torch
+1 loot replace block ~13 ~ ~7 container.0 5 mine ~13 ~2 ~7
+1 assert execute if block ~16 ~2 ~7 minecraft:redstone_wall_torch
+1 loot replace block ~16 ~ ~7 container.0 5 mine ~16 ~2 ~7
+1 assert execute if block ~19 ~2 ~7 minecraft:redstone_wire
+1 loot replace block ~19 ~ ~7 container.0 5 mine ~19 ~2 ~7
+1 assert execute if block ~22 ~2 ~7 minecraft:repeater
+1 loot replace block ~22 ~ ~7 container.0 5 mine ~22 ~2 ~7
+1 assert execute if block ~25 ~2 ~7 minecraft:sculk_sensor
+1 loot replace block ~25 ~ ~7 container.0 5 mine ~25 ~2 ~7
+1 loot replace block ~25 ~ ~7 container.5 5 mine ~25 ~2 ~7 minecraft:netherite_hoe
+1 loot replace block ~25 ~ ~7 container.10 5 mine ~25 ~2 ~7 minecraft:netherite_hoe[enchantments={"minecraft:silk_touch":1}]
+1 assert execute if block ~28 ~2 ~7 minecraft:sticky_piston
+1 loot replace block ~28 ~ ~7 container.0 5 mine ~28 ~2 ~7
+1 loot replace block ~28 ~ ~7 container.5 5 mine ~28 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~1 ~2 ~10 minecraft:target
+1 loot replace block ~1 ~ ~10 container.0 5 mine ~1 ~2 ~10
+1 loot replace block ~1 ~ ~10 container.5 5 mine ~1 ~2 ~10 minecraft:netherite_hoe
+1 assert execute if block ~4 ~2 ~10 minecraft:tnt
+1 loot replace block ~4 ~ ~10 container.0 5 mine ~4 ~2 ~10
+1 assert execute if block ~7 ~2 ~10 minecraft:tripwire
+1 loot replace block ~7 ~ ~10 container.0 5 mine ~7 ~2 ~10
+1 assert execute if block ~10 ~2 ~10 minecraft:tripwire_hook
+1 loot replace block ~10 ~ ~10 container.0 5 mine ~10 ~2 ~10
+1 assert execute if block ~13 ~2 ~10 minecraft:waxed_copper_bulb
+1 loot replace block ~13 ~ ~10 container.0 5 mine ~13 ~2 ~10
+1 loot replace block ~13 ~ ~10 container.5 5 mine ~13 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~16 ~2 ~10 minecraft:waxed_exposed_copper_bulb
+1 loot replace block ~16 ~ ~10 container.0 5 mine ~16 ~2 ~10
+1 loot replace block ~16 ~ ~10 container.5 5 mine ~16 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~19 ~2 ~10 minecraft:waxed_exposed_lightning_rod
+1 loot replace block ~19 ~ ~10 container.0 5 mine ~19 ~2 ~10
+1 loot replace block ~19 ~ ~10 container.5 5 mine ~19 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~22 ~2 ~10 minecraft:waxed_lightning_rod
+1 loot replace block ~22 ~ ~10 container.0 5 mine ~22 ~2 ~10
+1 loot replace block ~22 ~ ~10 container.5 5 mine ~22 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~25 ~2 ~10 minecraft:waxed_oxidized_copper_bulb
+1 loot replace block ~25 ~ ~10 container.0 5 mine ~25 ~2 ~10
+1 loot replace block ~25 ~ ~10 container.5 5 mine ~25 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~28 ~2 ~10 minecraft:waxed_oxidized_lightning_rod
+1 loot replace block ~28 ~ ~10 container.0 5 mine ~28 ~2 ~10
+1 loot replace block ~28 ~ ~10 container.5 5 mine ~28 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~1 ~2 ~13 minecraft:waxed_weathered_copper_bulb
+1 loot replace block ~1 ~ ~13 container.0 5 mine ~1 ~2 ~13
+1 loot replace block ~1 ~ ~13 container.5 5 mine ~1 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~4 ~2 ~13 minecraft:waxed_weathered_lightning_rod
+1 loot replace block ~4 ~ ~13 container.0 5 mine ~4 ~2 ~13
+1 loot replace block ~4 ~ ~13 container.5 5 mine ~4 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~7 ~2 ~13 minecraft:weathered_copper_bulb
+1 loot replace block ~7 ~ ~13 container.0 5 mine ~7 ~2 ~13
+1 loot replace block ~7 ~ ~13 container.5 5 mine ~7 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~10 ~2 ~13 minecraft:weathered_lightning_rod
+1 loot replace block ~10 ~ ~13 container.0 5 mine ~10 ~2 ~13
+1 loot replace block ~10 ~ ~13 container.5 5 mine ~10 ~2 ~13 minecraft:netherite_pickaxe
+2 dump
+3 assert execute if block ~1 ~2 ~1 minecraft:activator_rail
+3 assert execute if block ~7 ~2 ~1 minecraft:comparator
+3 assert execute if block ~19 ~2 ~1 minecraft:detector_rail
+3 assert execute if block ~7 ~2 ~4 minecraft:lever
+3 assert execute if block ~28 ~2 ~4 minecraft:piston_head
+3 assert execute if block ~1 ~2 ~7 minecraft:powered_rail
+3 assert execute if block ~4 ~2 ~7 minecraft:rail
+3 assert execute if block ~13 ~2 ~7 minecraft:redstone_torch
+3 assert execute if block ~16 ~2 ~7 minecraft:redstone_wall_torch
+3 assert execute if block ~19 ~2 ~7 minecraft:redstone_wire
+3 assert execute if block ~22 ~2 ~7 minecraft:repeater
+3 assert execute if block ~10 ~2 ~10 minecraft:tripwire_hook
+3 setblock ~1 ~1 ~1 minecraft:air
+3 setblock ~7 ~1 ~1 minecraft:air
+3 setblock ~19 ~1 ~1 minecraft:air
+3 setblock ~7 ~2 ~5 minecraft:air
+3 setblock ~28 ~1 ~4 minecraft:air
+3 setblock ~1 ~1 ~7 minecraft:air
+3 setblock ~4 ~1 ~7 minecraft:air
+3 setblock ~13 ~1 ~7 minecraft:air
+3 setblock ~16 ~2 ~8 minecraft:air
+3 setblock ~19 ~1 ~7 minecraft:air
+3 setblock ~22 ~1 ~7 minecraft:air
+3 setblock ~10 ~2 ~11 minecraft:air
+8 assert execute if block ~1 ~2 ~1 minecraft:air
+8 assert execute if block ~7 ~2 ~1 minecraft:air
+8 assert execute if block ~19 ~2 ~1 minecraft:air
+8 assert execute if block ~7 ~2 ~4 minecraft:air
+8 assert execute if block ~28 ~2 ~4 minecraft:air
+8 assert execute if block ~1 ~2 ~7 minecraft:air
+8 assert execute if block ~4 ~2 ~7 minecraft:air
+8 assert execute if block ~13 ~2 ~7 minecraft:air
+8 assert execute if block ~16 ~2 ~7 minecraft:air
+8 assert execute if block ~19 ~2 ~7 minecraft:air
+8 assert execute if block ~22 ~2 ~7 minecraft:air
+8 assert execute if block ~10 ~2 ~10 minecraft:air
+9 dump
+10 setblock ~4 ~2 ~1 minecraft:air destroy
+10 setblock ~10 ~2 ~1 minecraft:air destroy
+10 setblock ~13 ~2 ~1 minecraft:air destroy
+10 setblock ~16 ~2 ~1 minecraft:air destroy
+10 setblock ~22 ~2 ~1 minecraft:air destroy
+10 setblock ~25 ~2 ~1 minecraft:air destroy
+10 setblock ~28 ~2 ~1 minecraft:air destroy
+10 setblock ~1 ~2 ~4 minecraft:air destroy
+10 setblock ~4 ~2 ~4 minecraft:air destroy
+10 setblock ~10 ~2 ~4 minecraft:air destroy
+10 setblock ~13 ~2 ~4 minecraft:air destroy
+10 setblock ~16 ~2 ~4 minecraft:air destroy
+10 setblock ~19 ~2 ~4 minecraft:air destroy
+10 setblock ~22 ~2 ~4 minecraft:air destroy
+10 setblock ~25 ~2 ~4 minecraft:air destroy
+10 setblock ~7 ~2 ~7 minecraft:air destroy
+10 setblock ~10 ~2 ~7 minecraft:air destroy
+10 setblock ~25 ~2 ~7 minecraft:air destroy
+10 setblock ~28 ~2 ~7 minecraft:air destroy
+10 setblock ~1 ~2 ~10 minecraft:air destroy
+10 setblock ~4 ~2 ~10 minecraft:air destroy
+10 setblock ~7 ~2 ~10 minecraft:air destroy
+10 setblock ~13 ~2 ~10 minecraft:air destroy
+10 setblock ~16 ~2 ~10 minecraft:air destroy
+10 setblock ~19 ~2 ~10 minecraft:air destroy
+10 setblock ~22 ~2 ~10 minecraft:air destroy
+10 setblock ~25 ~2 ~10 minecraft:air destroy
+10 setblock ~28 ~2 ~10 minecraft:air destroy
+10 setblock ~1 ~2 ~13 minecraft:air destroy
+10 setblock ~4 ~2 ~13 minecraft:air destroy
+10 setblock ~7 ~2 ~13 minecraft:air destroy
+10 setblock ~10 ~2 ~13 minecraft:air destroy
+20 dump

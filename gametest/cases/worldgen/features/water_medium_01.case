@@ -1,0 +1,6 @@
+# Generated: warm_ocean_vegetation placed on sand under 14 blocks of water (one per 16 cell); every block they leave is compared.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~1 ~31 minecraft:sand
+0 fill ~ ~2 ~ ~31 ~15 ~31 minecraft:water
+0 assert place feature minecraft:warm_ocean_vegetation ~8 ~2 ~8

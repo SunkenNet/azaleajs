@@ -1,0 +1,23 @@
+# A spawnpoint respawns at its block +0.5,+0.1,+0.5; immediate_respawn does not respawn on the server; a loaded respawned player takes damage at once; a blocked spawnpoint is dropped.
+size 8
+ticks 24
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 gamerule immediate_respawn true
+0 gamerule natural_health_regeneration false
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+1 spawnpoint gt ~5 ~1 ~5
+1 data get entity gt respawn
+2 kill gt
+10 assert execute if data entity gt {Health:0.0f}
+12 player gt respawn
+13 assert execute positioned ~5.5 ~1.1 ~5.5 if entity @a[name=gt,distance=..0.01]
+13 assert execute if data entity gt {Health:20.0f}
+13 assert execute if data entity gt respawn{forced:1b}
+14 damage gt 1 minecraft:generic
+15 assert execute if data entity gt {Health:19.0f}
+15 fill ~5 ~1 ~5 ~5 ~2 ~5 minecraft:stone
+16 kill gt
+17 player gt respawn
+18 assert execute positioned ~5.5 ~1.1 ~5.5 unless entity @a[name=gt,distance=..2]
+18 assert execute unless data entity gt respawn

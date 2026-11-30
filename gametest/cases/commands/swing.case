@@ -1,0 +1,23 @@
+# swing: main and off hand, every animation with and without a duration, non-living targets, many targets, and the source itself.
+size 8
+ticks 1
+0 summon minecraft:armor_stand ~1 ~1 ~1 {NoGravity:1b,Tags:["gt_sw"],CustomName:"Stand"}
+0 summon minecraft:zombie ~3 ~1 ~1 {NoAI:1b,NoGravity:1b,Tags:["gt_sw"],CustomName:"Zombie",PersistenceRequired:1b}
+0 summon minecraft:marker ~5 ~1 ~1 {Tags:["gt_sw","gt_sw_m"]}
+0 player gt_swa join 2 1 4
+0 assert swing gt_swa
+0 swing @e[tag=gt_sw,type=!marker]
+0 swing @e[tag=gt_sw]
+0 swing @e[tag=gt_sw_m]
+0 swing @e[tag=gt_none]
+0 swing gt_swa offhand
+0 swing gt_swa mainhand none
+0 swing gt_swa mainhand whack
+0 swing gt_swa offhand stab 5
+0 swing gt_swa mainhand stab 1s
+0 swing
+0 execute as gt_swa run swing
+0 execute as @e[tag=gt_sw_m] run swing
+0 player gt_swa command swing
+0 kill @e[tag=gt_sw]
+0 kill @e[type=item,distance=..20]

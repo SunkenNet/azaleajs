@@ -1,0 +1,14 @@
+# save-all, save-on, save-off and setidletimeout: their messages and results, the already-on and already-off errors, all left as they were.
+size 8
+ticks 1
+0 assert save-all
+0 save-on
+0 save-off
+0 save-off
+0 save-on
+0 setidletimeout 5
+0 setidletimeout 0
+0 setidletimeout 0
+0 player gt_saa join 2 1 2
+0 player gt_saa command save-all
+0 player gt_saa command setidletimeout 1

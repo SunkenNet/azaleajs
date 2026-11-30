@@ -1,0 +1,23 @@
+# A pig landing on farmland tramples it to dirt and pops the crop; an armor stand is too small to, and with mob_griefing off a pig cannot either.
+size 8
+ticks 75
+dump-every 5
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~ ~2 minecraft:farmland[moisture=7]
+0 setblock ~5 ~ ~2 minecraft:farmland[moisture=7]
+0 setblock ~2 ~ ~5 minecraft:farmland[moisture=7]
+0 setblock ~2 ~1 ~2 minecraft:wheat
+0 setblock ~5 ~1 ~2 minecraft:wheat
+0 setblock ~2 ~1 ~5 minecraft:wheat
+2 summon minecraft:pig ~2.5 ~4 ~2.5 {attributes:[{id:"minecraft:movement_speed",base:0.0d}]}
+2 summon minecraft:armor_stand ~5.5 ~4 ~2.5
+30 assert execute if block ~2 ~ ~2 minecraft:dirt
+30 assert execute if block ~2 ~1 ~2 minecraft:air
+30 assert execute if block ~5 ~ ~2 minecraft:farmland
+30 assert execute if block ~5 ~1 ~2 minecraft:wheat
+40 gamerule mob_griefing false
+40 summon minecraft:pig ~2.5 ~4 ~5.5 {attributes:[{id:"minecraft:movement_speed",base:0.0d}]}
+70 assert execute if block ~2 ~ ~5 minecraft:farmland
+70 assert execute if block ~2 ~1 ~5 minecraft:wheat
+75 gamerule mob_griefing true

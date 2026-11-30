@@ -1,0 +1,7 @@
+# A hopper moves items out of a chest at its 8-tick cadence.
+size 8
+ticks 40
+dump-every 4
+0 setblock ~2 ~2 ~2 minecraft:chest{Items:[{Slot:0b,id:"minecraft:cobblestone",count:5}]}
+0 setblock ~2 ~1 ~2 minecraft:hopper[facing=east]
+0 setblock ~3 ~1 ~2 minecraft:barrel

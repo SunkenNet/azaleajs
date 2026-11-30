@@ -1,0 +1,17 @@
+# Ids the serverbound play table does not have: past its end, one only the clientbound table has, a VarInt of six bytes. Each is a decode fault: the player is kicked with the exception text, the others stay.
+size 8
+ticks 6
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player past join 1.5 1 1.5
+0 player cb join 3.5 1 1.5
+0 player wide join 5.5 1 1.5
+0 player good join 1.5 1 5.5
+2 player past raw 7f
+2 player cb raw 5c 00
+2 player wide raw ff ff ff ff ff 01
+2 player good select 4
+3 assert execute unless entity @a[name=past]
+3 assert execute unless entity @a[name=cb]
+3 assert execute unless entity @a[name=wide]
+3 assert execute if entity @a[name=good]
+3 assert execute if data entity good {SelectedItemSlot:4}

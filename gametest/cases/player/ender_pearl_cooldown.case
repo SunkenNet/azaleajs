@@ -1,0 +1,21 @@
+# An ender pearl teleports its thrower for 5 damage and puts pearls on a 20 tick cooldown (refused at 19, thrown at 20); in creative it costs neither the pearl nor health.
+size 8
+ticks 60
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5 0 90
+1 gamemode survival gt
+1 gamerule natural_health_regeneration false
+1 give gt minecraft:ender_pearl 3
+3 player gt useitem
+4 assert execute if data entity gt Inventory[{Slot:0b,count:2}]
+15 assert execute if data entity gt {Health:15.0f}
+22 player gt useitem
+22 assert execute if data entity gt Inventory[{Slot:0b,count:2}]
+23 player gt useitem
+23 assert execute if data entity gt Inventory[{Slot:0b,count:1}]
+40 assert execute if data entity gt {Health:10.0f}
+40 gamemode creative gt
+45 player gt useitem
+46 assert execute if data entity gt Inventory[{Slot:0b,count:1}]
+58 assert execute if data entity gt {Health:10.0f}
+58 assert execute unless entity @e[type=ender_pearl,dx=7,dy=7,dz=7]

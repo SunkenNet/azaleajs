@@ -1,0 +1,16 @@
+# A wild nautilus hurt by a player in the water turns on them and charges, knocking them back, then waits out its cooldown; a zombie nautilus goes for the player by itself.
+size 32
+ticks 615
+dump-every 50
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:sand
+0 fill ~ ~1 ~ ~31 ~10 ~31 minecraft:water
+0 player gt join 16.5 4 16.5
+0 summon minecraft:nautilus ~8.5 ~4 ~16.5 {Tags:["n"]}
+0 summon minecraft:zombie_nautilus ~24.5 ~4 ~24.5 {Tags:["z"]}
+1 gamemode survival gt
+1 effect give gt minecraft:resistance 10000 4 true
+1 effect give gt minecraft:water_breathing 10000 0 true
+10 damage @e[tag=n,limit=1] 1 minecraft:player_attack by gt
+590 gamerule mob_drops false
+590 kill @e[tag=z]

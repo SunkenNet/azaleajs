@@ -1,0 +1,18 @@
+# Beacon levels count complete layers from the top at each 80-tick check, mixed base blocks allowed: a missing corner gives 2, filling it 3, stone in the middle layer 1.
+size 8
+ticks 242
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~1 ~ ~6 ~1 ~6 minecraft:iron_block
+0 fill ~1 ~2 ~1 ~5 ~2 ~5 minecraft:gold_block
+0 fill ~2 ~3 ~2 ~4 ~3 ~4 minecraft:diamond_block
+0 setblock ~ ~1 ~ minecraft:stone
+0 setblock ~3 ~4 ~3 minecraft:beacon{primary_effect:"minecraft:haste"}
+0 player gt join 5.5 3 5.5
+79 assert execute if data block ~3 ~4 ~3 {Levels:0}
+79 assert execute unless data entity gt active_effects[{id:"minecraft:haste"}]
+80 assert execute if data block ~3 ~4 ~3 {Levels:2}
+80 assert execute if data entity gt active_effects[{id:"minecraft:haste"}]
+81 setblock ~ ~1 ~ minecraft:emerald_block
+160 assert execute if data block ~3 ~4 ~3 {Levels:3}
+161 setblock ~3 ~2 ~1 minecraft:stone
+240 assert execute if data block ~3 ~4 ~3 {Levels:1}

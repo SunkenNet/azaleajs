@@ -1,0 +1,10 @@
+# Generated: place template of village/plains/town_centers/plains_fountain_01, village/plains/villagers/baby, village/plains/zombie/houses/plains_animal_pen_3, village/plains/zombie/streets/corner_01, village/plains/zombie/town_centers/plains_fountain_01, village/plains/zombie/villagers/nitwit, village/savanna/savanna_lamp_post_01, each turned and mirrored in its own way with its own seed, every third at integrity 0.75; blocks, block entities and entities.
+size 32
+ticks 1
+0 assert place template minecraft:village/plains/town_centers/plains_fountain_01 ~8 ~ ~ none front_back 0.75 981
+0 assert place template minecraft:village/plains/villagers/baby ~10 ~ ~ clockwise_90 front_back 1 988
+0 assert place template minecraft:village/plains/zombie/houses/plains_animal_pen_3 ~12 ~ ~10 180 front_back 1 995
+0 assert place template minecraft:village/plains/zombie/streets/corner_01 ~ ~ ~12 counterclockwise_90 front_back 0.75 1002
+0 assert place template minecraft:village/plains/zombie/town_centers/plains_fountain_01 ~17 ~ ~12 none none 1 1009
+0 assert place template minecraft:village/plains/zombie/villagers/nitwit ~27 ~ ~12 clockwise_90 none 1 1016
+0 assert place template minecraft:village/savanna/savanna_lamp_post_01 ~29 ~ ~12 180 none 0.75 1023

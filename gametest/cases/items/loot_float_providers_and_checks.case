@@ -1,0 +1,51 @@
+# Float number providers as set_damage values on a diamond sword: pow (0 to the 0 is NaN), avg, length, max, min, mul, add, sub, mod, a weighted list, floor, cos, sin, abs of negate, from_int, number_dispatcher with and without a default, an environment attribute; float_value_check against a point, a line with either or both ends, and environment_attribute_check, as function conditions.
+size 8
+ticks 2
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~4 ~1 ~4 minecraft:chest
+0 item fill block ~4 ~1 ~4 container.* with minecraft:diamond_sword
+1 item modify block ~4 ~1 ~4 container.0 {type:"minecraft:set_damage",damage:{type:"minecraft:pow",base:0.5,exponent:2}}
+1 item modify block ~4 ~1 ~4 container.1 {type:"minecraft:set_damage",damage:{type:"minecraft:pow",base:0,exponent:0}}
+1 item modify block ~4 ~1 ~4 container.2 {type:"minecraft:set_damage",damage:{type:"minecraft:avg",inputs:[0.25,0.75,0.5]}}
+1 item modify block ~4 ~1 ~4 container.3 {type:"minecraft:set_damage",damage:{type:"minecraft:length",inputs:[0.3,0.4]}}
+1 item modify block ~4 ~1 ~4 container.4 {type:"minecraft:set_damage",damage:{type:"minecraft:max",inputs:[0.1,0.75,0.5]}}
+1 item modify block ~4 ~1 ~4 container.5 {type:"minecraft:set_damage",damage:{type:"minecraft:min",inputs:[0.9,0.25,0.5]}}
+1 item modify block ~4 ~1 ~4 container.6 {type:"minecraft:set_damage",damage:{type:"minecraft:mul",inputs:[0.5,0.5,2]}}
+1 item modify block ~4 ~1 ~4 container.7 {type:"minecraft:set_damage",damage:{type:"minecraft:add",inputs:[0.125,0.125,0.5]}}
+1 item modify block ~4 ~1 ~4 container.8 {type:"minecraft:set_damage",damage:{type:"minecraft:sub",left:1,right:0.25}}
+1 item modify block ~4 ~1 ~4 container.9 {type:"minecraft:set_damage",damage:{type:"minecraft:mod",left:2.75,right:1}}
+1 item modify block ~4 ~1 ~4 container.10 {type:"minecraft:set_damage",damage:{type:"minecraft:weighted_list",distribution:[{data:0.5,weight:3}]}}
+1 item modify block ~4 ~1 ~4 container.11 {type:"minecraft:set_damage",damage:{type:"minecraft:floor",input:0.9}}
+1 item modify block ~4 ~1 ~4 container.12 {type:"minecraft:set_damage",damage:{type:"minecraft:cos",input:0}}
+1 item modify block ~4 ~1 ~4 container.13 {type:"minecraft:set_damage",damage:{type:"minecraft:sin",input:0.5}}
+1 item modify block ~4 ~1 ~4 container.14 {type:"minecraft:set_damage",damage:{type:"minecraft:abs",input:{type:"minecraft:negate",input:0.5}}}
+1 item modify block ~4 ~1 ~4 container.15 {type:"minecraft:set_damage",damage:{type:"minecraft:from_int",input:{type:"minecraft:div",left:1,right:2}}}
+1 item modify block ~4 ~1 ~4 container.16 {type:"minecraft:set_damage",damage:{type:"minecraft:number_dispatcher",cases:[{condition:{type:"minecraft:float_value_check",value:1,test:{min:2}},value:0.9},{condition:{type:"minecraft:float_value_check",value:1,test:{max:2}},value:0.5}],default:0.1}}
+1 item modify block ~4 ~1 ~4 container.17 {type:"minecraft:set_damage",damage:{type:"minecraft:number_dispatcher",cases:[{condition:{type:"minecraft:float_value_check",value:1,test:{min:2}},value:0.9}]}}
+1 item modify block ~4 ~1 ~4 container.18 {type:"minecraft:set_damage",damage:{type:"minecraft:div",left:{type:"minecraft:environment_attribute",attribute:"minecraft:gameplay/sky_light_level"},right:30}}
+1 item modify block ~4 ~1 ~4 container.19 {type:"minecraft:set_damage",damage:0.5,condition:{type:"minecraft:float_value_check",value:0.5,test:0.5}}
+1 item modify block ~4 ~1 ~4 container.20 {type:"minecraft:set_damage",damage:0.5,condition:{type:"minecraft:float_value_check",value:0.5,test:0.25}}
+1 item modify block ~4 ~1 ~4 container.21 {type:"minecraft:set_damage",damage:0.5,condition:{type:"minecraft:float_value_check",value:0.5,test:{min:0.25,max:0.75}}}
+1 item modify block ~4 ~1 ~4 container.22 {type:"minecraft:set_damage",damage:0.5,condition:{type:"minecraft:float_value_check",value:0.5,test:{min:0.75}}}
+1 item modify block ~4 ~1 ~4 container.23 {type:"minecraft:set_damage",damage:0.5,condition:{type:"minecraft:float_value_check",value:0.5,test:{max:0.25}}}
+1 item modify block ~4 ~1 ~4 container.24 {type:"minecraft:set_damage",damage:0.5,condition:{type:"minecraft:float_value_check",value:0.5,test:{}}}
+1 item modify block ~4 ~1 ~4 container.25 {type:"minecraft:set_damage",damage:0.5,condition:{type:"minecraft:environment_attribute_check",attribute:"minecraft:gameplay/monsters_burn",value:true}}
+1 item modify block ~4 ~1 ~4 container.26 {type:"minecraft:set_damage",damage:0.5,condition:{type:"minecraft:environment_attribute_check",attribute:"minecraft:gameplay/can_start_raid",value:false}}
+1 assert execute if items block ~4 ~1 ~4 container.0 *[damage=1170]
+1 assert execute if items block ~4 ~1 ~4 container.2 *[damage=780]
+1 assert execute if items block ~4 ~1 ~4 container.4 *[damage=390]
+1 assert execute if items block ~4 ~1 ~4 container.5 *[damage=1170]
+1 assert execute if items block ~4 ~1 ~4 container.6 *[damage=780]
+1 assert execute if items block ~4 ~1 ~4 container.7 *[damage=390]
+1 assert execute if items block ~4 ~1 ~4 container.8 *[damage=390]
+1 assert execute if items block ~4 ~1 ~4 container.9 *[damage=390]
+1 assert execute if items block ~4 ~1 ~4 container.10 *[damage=780]
+1 assert execute if items block ~4 ~1 ~4 container.14 *[damage=780]
+1 assert execute if items block ~4 ~1 ~4 container.16 *[damage=780]
+1 assert execute if items block ~4 ~1 ~4 container.19 *[damage=780]
+1 assert execute unless items block ~4 ~1 ~4 container.20 *[damage=780]
+1 assert execute if items block ~4 ~1 ~4 container.21 *[damage=780]
+1 assert execute unless items block ~4 ~1 ~4 container.22 *[damage=780]
+1 assert execute unless items block ~4 ~1 ~4 container.23 *[damage=780]
+1 assert execute if items block ~4 ~1 ~4 container.24 *[damage=780]
+1 data get block ~4 ~1 ~4 Items

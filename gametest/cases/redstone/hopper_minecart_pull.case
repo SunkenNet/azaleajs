@@ -1,0 +1,16 @@
+# A hopper minecart takes an item every tick from a chest above its rail, with no 8-tick wait; on a powered activator rail it stops.
+size 8
+ticks 24
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:rail[shape=east_west]
+0 setblock ~2 ~2 ~2 minecraft:chest[facing=north]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:30}]}
+0 setblock ~2 ~1 ~5 minecraft:activator_rail[shape=east_west]
+0 setblock ~2 ~2 ~5 minecraft:chest[facing=north]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:30}]}
+0 setblock ~1 ~1 ~5 minecraft:redstone_block
+1 summon minecraft:hopper_minecart ~2.5 ~1.1 ~2.5
+1 summon minecraft:hopper_minecart ~2.5 ~1.1 ~5.5
+6 assert execute if data block ~2 ~2 ~2 Items[{count:25}]
+7 assert execute if data block ~2 ~2 ~2 Items[{count:24}]
+12 assert execute if entity @e[type=minecraft:hopper_minecart,nbt={Enabled:0b}]
+12 assert execute if data block ~2 ~2 ~5 Items[{count:30}]
+12 dump

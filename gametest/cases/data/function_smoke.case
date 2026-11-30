@@ -1,0 +1,4 @@
+# The library's data pack loads on both servers and its functions run.
+size 8
+ticks 1
+0 function gametest:hello

@@ -1,0 +1,10 @@
+# Lightning makes a pig a zombified piglin with a golden sword, made persistent and keeping its name and NoAI.
+size 8
+ticks 40
+dump-every 5
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:pig ~3.5 ~1 ~3.5 {NoAI:1b,CustomName:"Bacon"}
+1 summon minecraft:lightning_bolt ~3.5 ~1 ~3.5
+10 assert execute unless entity @e[type=pig]
+10 assert execute if entity @e[type=zombified_piglin,nbt={PersistenceRequired:1b,CustomName:"Bacon",NoAI:1b}]
+10 assert execute if items entity @e[type=zombified_piglin,limit=1] weapon.mainhand minecraft:golden_sword

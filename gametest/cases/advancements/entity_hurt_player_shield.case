@@ -1,0 +1,22 @@
+# entity_hurt_player reports blocked hits: an arrow stopped by a raised shield is Not Today, Thank You; a sword blow the shield stops is no projectile, and an arrow into a player without a shield is not blocked. The arrows come 15 ticks after the sword: inside the 10-tick damage cooldown a fully blocked hit returns before any trigger.
+size 8
+ticks 45
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5 0 0
+0 player a join 3.5 1 4.0 150 0
+0 player b join 6.5 1 2.5 0 0
+1 gamemode survival @a
+1 gamerule natural_health_regeneration false
+1 item replace entity gt weapon.offhand with minecraft:shield
+1 give a minecraft:iron_sword
+2 player gt useitem off
+15 player a attack gt
+16 assert execute if data entity gt {Health:20.0f}
+16 assert execute if entity @a[name=gt,advancements={minecraft:story/deflect_arrow=false}]
+30 summon minecraft:arrow ~2.5 ~1.8 ~6.5 {NoGravity:1b,Motion:[0.0d,0.0d,-1.5d],Tags:["adv_ar"]}
+30 summon minecraft:arrow ~6.5 ~1.8 ~6.5 {NoGravity:1b,Motion:[0.0d,0.0d,-1.5d],Tags:["adv_ar"]}
+40 assert execute if data entity gt {Health:20.0f}
+40 assert execute unless data entity b {Health:20.0f}
+40 assert execute if entity @a[name=gt,advancements={minecraft:story/deflect_arrow=true}]
+40 assert execute if entity @a[name=b,advancements={minecraft:story/deflect_arrow=false}]
+40 data get entity b Health

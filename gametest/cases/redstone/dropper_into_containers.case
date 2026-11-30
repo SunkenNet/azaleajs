@@ -1,0 +1,22 @@
+# A dropper moves one item per pulse into the container in front, never using dispense behaviours; facing a full chest it moves nothing, facing air it drops the item.
+size 8
+ticks 22
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:dropper[facing=east]{Items:[{Slot:0b,id:"minecraft:arrow",count:3}]}
+0 setblock ~2 ~1 ~1 minecraft:chest[facing=north]
+0 setblock ~1 ~1 ~4 minecraft:dropper[facing=east]{Items:[{Slot:0b,id:"minecraft:arrow",count:3}]}
+0 setblock ~2 ~1 ~4 minecraft:hopper[facing=east]{Items:[{Slot:0b,id:"minecraft:stone",count:64},{Slot:1b,id:"minecraft:stone",count:64},{Slot:2b,id:"minecraft:stone",count:64},{Slot:3b,id:"minecraft:stone",count:64},{Slot:4b,id:"minecraft:stone",count:64}]}
+0 setblock ~1 ~1 ~6 minecraft:dropper[facing=east]{Items:[{Slot:0b,id:"minecraft:arrow",count:3}]}
+2 setblock ~ ~1 ~1 minecraft:redstone_block
+2 setblock ~ ~1 ~4 minecraft:redstone_block
+2 setblock ~ ~1 ~6 minecraft:redstone_block
+6 assert execute if data block ~2 ~1 ~1 Items[{id:"minecraft:arrow",count:1}]
+6 assert execute if data block ~1 ~1 ~1 Items[{count:2}]
+6 assert execute if data block ~1 ~1 ~4 Items[{count:3}]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:arrow"}}]
+6 assert execute unless entity @e[type=minecraft:arrow]
+6 assert execute if data block ~1 ~1 ~6 Items[{count:2}]
+8 setblock ~ ~1 ~1 minecraft:air
+10 setblock ~ ~1 ~1 minecraft:redstone_block
+14 assert execute if data block ~2 ~1 ~1 Items[{id:"minecraft:arrow",count:2}]
+14 dump

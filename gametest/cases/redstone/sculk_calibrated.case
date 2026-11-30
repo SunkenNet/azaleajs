@@ -1,0 +1,20 @@
+# A calibrated sculk sensor with signal 10 into its back hears only frequency-10 vibrations; with 9 in its back the same note is ignored. It stays active 10 ticks, not 30.
+size 16
+ticks 50
+0 fill ~ ~ ~ ~15 ~ ~7 minecraft:stone
+0 fill ~1 ~1 ~2 ~7 ~1 ~2 minecraft:redstone_wire
+0 setblock ~8 ~1 ~2 minecraft:calibrated_sculk_sensor[facing=east]
+0 setblock ~8 ~1 ~5 minecraft:note_block
+2 setblock ~1 ~1 ~2 minecraft:redstone_block
+3 assert execute if block ~7 ~1 ~2 minecraft:redstone_wire[power=10]
+4 setblock ~7 ~1 ~5 minecraft:redstone_block
+7 assert execute if block ~8 ~1 ~2 minecraft:calibrated_sculk_sensor[sculk_sensor_phase=active]
+16 assert execute if block ~8 ~1 ~2 minecraft:calibrated_sculk_sensor[sculk_sensor_phase=active]
+17 assert execute if block ~8 ~1 ~2 minecraft:calibrated_sculk_sensor[sculk_sensor_phase=cooldown]
+27 assert execute if block ~8 ~1 ~2 minecraft:calibrated_sculk_sensor[sculk_sensor_phase=inactive]
+28 setblock ~1 ~1 ~2 minecraft:redstone_wire
+28 setblock ~0 ~1 ~2 minecraft:redstone_block
+29 assert execute if block ~7 ~1 ~2 minecraft:redstone_wire[power=9]
+30 setblock ~7 ~1 ~5 minecraft:air
+32 setblock ~7 ~1 ~5 minecraft:redstone_block
+40 assert execute if block ~8 ~1 ~2 minecraft:calibrated_sculk_sensor[sculk_sensor_phase=inactive]

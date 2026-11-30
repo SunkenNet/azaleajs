@@ -1,0 +1,29 @@
+# limit and sort in each order: nearest and furthest go by distance from the source, arbitrary keeps spawn order, random is only counted.
+size 8
+ticks 1
+0 summon minecraft:armor_stand ~3 ~1 ~1 {NoGravity:1b,Tags:["gt_ss"],CustomName:"C"}
+0 summon minecraft:armor_stand ~1 ~1 ~1 {NoGravity:1b,Tags:["gt_ss"],CustomName:"A"}
+0 summon minecraft:armor_stand ~6 ~1 ~1 {NoGravity:1b,Tags:["gt_ss"],CustomName:"D"}
+0 summon minecraft:armor_stand ~2 ~1 ~1 {NoGravity:1b,Tags:["gt_ss"],CustomName:"B"}
+0 execute as @e[tag=gt_ss,sort=nearest] run data get entity @s CustomName
+0 execute as @e[tag=gt_ss,sort=furthest] run data get entity @s CustomName
+0 execute as @e[tag=gt_ss,sort=arbitrary] run data get entity @s CustomName
+0 execute as @e[tag=gt_ss] run data get entity @s CustomName
+0 execute as @e[tag=gt_ss,limit=3] run data get entity @s CustomName
+0 execute as @e[tag=gt_ss,sort=nearest,limit=2] run data get entity @s CustomName
+0 execute as @e[tag=gt_ss,sort=furthest,limit=1] run data get entity @s CustomName
+0 execute as @e[tag=gt_ss,limit=1,sort=furthest] run data get entity @s CustomName
+0 execute positioned ~6 ~1 ~1 as @e[tag=gt_ss,sort=nearest,limit=2] run data get entity @s CustomName
+0 execute positioned ~6 ~1 ~1 as @n[tag=gt_ss] run data get entity @s CustomName
+0 execute as @n[tag=gt_ss] run data get entity @s CustomName
+0 execute as @n[tag=gt_ss,sort=furthest] run data get entity @s CustomName
+0 execute as @n[tag=gt_ss,limit=3] run data get entity @s CustomName
+0 execute as @e[tag=gt_ss,sort=nearest,limit=2,distance=1.8..] run data get entity @s CustomName
+0 assert execute if entity @e[tag=gt_ss,sort=random,limit=2]
+0 execute if entity @e[tag=gt_ss,sort=random]
+0 execute if entity @e[tag=gt_ss,limit=10]
+0 execute if entity @e[tag=gt_ss,limit=2147483647]
+0 kill @e[tag=gt_ss,sort=furthest,limit=1]
+0 tag @e[tag=gt_ss,sort=nearest,limit=2] add gt_ss_near
+0 tag @e[tag=gt_ss_near] list
+0 kill @e[tag=gt_ss]

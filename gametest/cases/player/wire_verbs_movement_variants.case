@@ -1,0 +1,27 @@
+# The movement packets' variants: a position without rotation, a rotation or status alone (with the horizontal collision flag), and the explicit answers: a teleport accepted by hand, a tick end, a keep-alive answered when one is pending, a second loaded packet, and a spectator's action.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player m join 1.5 1 1.5 90 0
+0 player sp join 5.5 1 5.5
+1 gamemode spectator sp
+2 player m move 1.5 1 2.5 norot
+3 data get entity m Rotation
+3 data get entity m Pos
+3 player m look 45 10 collide
+4 player m status air collide
+5 player m status ground
+5 player m air 1.5 1.5 3.5 norot collide
+6 data get entity m Pos
+6 data get entity m Rotation
+6 tp m ~2.5 ~1 ~2.5
+6 player m hold teleport
+7 player m accept pending
+7 player m unhold teleport
+7 player m tickend
+7 player m move 2.5 1 3.5
+7 player m loaded
+8 data get entity m Pos
+8 player sp spectatoraction
+8 player sp spectatoraction 1
+9 gamemode creative sp

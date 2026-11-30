@@ -1,0 +1,72 @@
+# Which way a placed block faces: logs, hoppers and end rods by the clicked face, trapdoors, ladders, levers and buttons by face then look, pistons, dispensers and observers by the nearest look direction, anvils and chests by yaw
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~1 ~ ~7 ~2 ~ minecraft:stone
+0 setblock ~6 ~3 ~5 minecraft:stone
+0 setblock ~4 ~3 ~6 minecraft:stone
+0 player gt join 3.5 1 3.5
+1 gamemode survival gt
+2 item replace entity gt weapon.mainhand with minecraft:oak_log 4
+3 player gt use 0 1 0 south
+3 assert execute if block ~0 ~1 ~1 minecraft:oak_log[axis=z]
+3 player gt use 0 1 1 east
+3 assert execute if block ~1 ~1 ~1 minecraft:oak_log[axis=x]
+3 player gt use 0 0 3 up
+3 assert execute if block ~0 ~1 ~3 minecraft:oak_log[axis=y]
+3 item replace entity gt weapon.mainhand with minecraft:hopper 2
+3 player gt use 2 1 0 south
+3 assert execute if block ~2 ~1 ~1 minecraft:hopper[facing=north]
+3 player gt use 2 0 3 up
+3 assert execute if block ~2 ~1 ~3 minecraft:hopper[facing=down]
+4 item replace entity gt weapon.mainhand with minecraft:end_rod 2
+4 player gt use 5 1 0 south
+4 assert execute if block ~5 ~1 ~1 minecraft:end_rod[facing=south]
+4 player gt use 5 1 1 south
+4 assert execute if block ~5 ~1 ~2 minecraft:end_rod[facing=north]
+4 item replace entity gt weapon.mainhand with minecraft:oak_trapdoor 3
+4 player gt use 7 1 0 south
+4 assert execute if block ~7 ~1 ~1 minecraft:oak_trapdoor[facing=south,half=bottom]
+4 player gt use 7 0 3 up
+4 assert execute if block ~7 ~1 ~3 minecraft:oak_trapdoor[facing=north,half=bottom]
+4 player gt use 6 3 5 down
+4 assert execute if block ~6 ~2 ~5 minecraft:oak_trapdoor[facing=north,half=top]
+5 item replace entity gt weapon.mainhand with minecraft:ladder 2
+5 player gt use 4 1 0 south
+5 assert execute if block ~4 ~1 ~1 minecraft:ladder[facing=south]
+5 player gt use 1 0 5 up
+5 assert execute if block ~1 ~1 ~5 minecraft:air
+5 assert execute if items entity gt weapon.mainhand minecraft:ladder[count=1]
+5 item replace entity gt weapon.mainhand with minecraft:lever 2
+5 player gt use 3 1 0 south
+5 assert execute if block ~3 ~1 ~1 minecraft:lever[face=wall,facing=south]
+5 player gt use 5 0 4 up
+5 assert execute if block ~5 ~1 ~4 minecraft:lever[face=floor,facing=south]
+6 item replace entity gt weapon.mainhand with minecraft:stone_button
+6 player gt use 4 3 6 down
+6 assert execute if block ~4 ~2 ~6 minecraft:stone_button[face=ceiling,facing=south]
+# Looking south, level: a piston faces back at the player, an observer away.
+6 item replace entity gt weapon.mainhand with minecraft:piston 3
+6 player gt use 0 0 6 up
+6 assert execute if block ~0 ~1 ~6 minecraft:piston[facing=north,extended=false]
+6 item replace entity gt hotbar.1 with minecraft:observer
+6 player gt select 1
+6 player gt use 2 0 6 up
+6 assert execute if block ~2 ~1 ~6 minecraft:observer[facing=south]
+7 player gt select 0
+7 player gt look 0 90
+8 player gt use 6 0 6 up
+8 assert execute if block ~6 ~1 ~6 minecraft:piston[facing=up]
+8 item replace entity gt weapon.mainhand with minecraft:dispenser
+8 player gt use 7 0 6 up
+8 assert execute if block ~7 ~1 ~6 minecraft:dispenser[facing=up]
+9 player gt look -90 0
+10 item replace entity gt weapon.mainhand with minecraft:anvil
+10 player gt use 1 0 7 up
+10 assert execute if block ~1 ~1 ~7 minecraft:anvil[facing=south]
+10 item replace entity gt weapon.mainhand with minecraft:chest
+10 player gt use 5 0 7 up
+10 assert execute if block ~5 ~1 ~7 minecraft:chest[facing=west,type=single]
+10 item replace entity gt weapon.mainhand with minecraft:piston
+10 player gt use 7 0 7 up
+10 assert execute if block ~7 ~1 ~7 minecraft:piston[facing=west]

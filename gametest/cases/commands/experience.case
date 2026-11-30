@@ -1,0 +1,36 @@
+# xp and experience: points and levels added, set and queried, level ups from points, the points limit of a level, and negative amounts.
+size 8
+ticks 1
+0 player gt_xa join 2 1 2
+0 player gt_xb join 4 1 4
+0 assert xp add gt_xa 10
+0 xp query gt_xa points
+0 xp query gt_xa levels
+0 xp add gt_xa 5 levels
+0 xp query gt_xa levels
+0 xp query gt_xa points
+0 xp add gt_xa -3 levels
+0 xp add gt_xa -1000 levels
+0 xp query gt_xa levels
+0 xp add gt_xa -1000 points
+0 xp query gt_xa points
+0 experience set gt_xa 30 levels
+0 xp set gt_xa 0 points
+0 xp set gt_xa 111 points
+0 xp set gt_xa 112 points
+0 xp query gt_xa points
+0 xp set gt_xa 3 levels
+0 xp set gt_xa 3
+0 xp query gt_xa points
+0 xp add @a 100
+0 xp query gt_xb levels
+0 xp query gt_xb points
+0 xp set @a 0 levels
+0 xp set @a 1000 points
+0 experience query gt_xa levels
+0 xp
+0 xp query @a levels
+0 xp add @e[type=pig] 1
+0 data get entity gt_xa XpLevel
+0 data get entity gt_xa XpP
+0 data get entity gt_xa XpTotal

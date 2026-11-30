@@ -1,0 +1,26 @@
+# A copper golem's copper: an axe scrapes a stage off, honeycomb waxes it and stops the clock, an axe takes the wax; a fully oxidized golem in open air sooner or later becomes a statue.
+size 8
+ticks 500
+dump-every 20
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 3.5 1 2.5
+0 summon minecraft:copper_golem ~3.5 ~1 ~3.5 {NoAI:1b,weather_state:"weathered",next_weather_age:100000000L,Tags:["a"]}
+0 summon minecraft:copper_golem ~6.5 ~1 ~6.5 {NoAI:1b,weather_state:"oxidized",next_weather_age:0L,Tags:["o"]}
+1 gamemode survival gt
+1 give gt minecraft:iron_axe
+1 give gt minecraft:honeycomb 2
+2 player gt interact @e[tag=a,limit=1]
+3 assert execute if entity @e[tag=a,nbt={weather_state:"exposed"}]
+3 assert execute if items entity gt weapon.mainhand minecraft:iron_axe[minecraft:damage=1]
+4 player gt select 1
+5 player gt interact @e[tag=a,limit=1]
+6 assert execute if entity @e[tag=a,nbt={next_weather_age:-2L}]
+6 assert execute if items entity gt weapon.mainhand minecraft:honeycomb[count=1]
+7 player gt interact @e[tag=a,limit=1]
+8 assert execute if items entity gt weapon.mainhand minecraft:honeycomb[count=1]
+9 player gt select 0
+10 player gt interact @e[tag=a,limit=1]
+11 assert execute if entity @e[tag=a,nbt={weather_state:"exposed"}]
+11 assert execute unless entity @e[tag=a,nbt={next_weather_age:-2L}]
+490 assert execute unless entity @e[tag=o]
+490 assert execute if block ~6 ~1 ~6 #minecraft:copper_golem_statues

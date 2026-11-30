@@ -1,0 +1,8 @@
+# A cat keeps a creeper away: it walks off from six blocks, and does not come close while the cat stays.
+size 16
+ticks 120
+dump-every 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:cat ~8 ~1 ~8 {NoAI:1b}
+0 summon minecraft:creeper ~10 ~1 ~8 {PersistenceRequired:1b}
+100 assert execute positioned ~8 ~1 ~8 unless entity @e[type=creeper,distance=..4]

@@ -1,0 +1,10 @@
+# A sapling first takes stage 1 and only on a later growth tick becomes a tree; one already at stage 1 grows on its first success.
+size 16
+ticks 150
+dump-every 15
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:dirt
+0 setblock ~4 ~1 ~4 minecraft:oak_sapling[stage=0]
+0 setblock ~11 ~1 ~11 minecraft:birch_sapling[stage=1]
+1 gamerule random_tick_speed 4096
+150 assert execute if block ~4 ~1 ~4 minecraft:oak_log
+150 assert execute if block ~11 ~1 ~11 minecraft:birch_log

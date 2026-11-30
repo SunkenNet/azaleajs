@@ -1,0 +1,10 @@
+# A ghast kept low by a roof, with a survival player in sight and within 4 blocks vertically, charges and fires a large fireball, which hurts the player when it bursts.
+size 32
+ticks 200
+dump-every 20
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 player gt join 16.5 1 26.5
+0 fill ~ ~7 ~ ~31 ~7 ~31 minecraft:stone
+0 summon minecraft:ghast ~16 ~1 ~6 {PersistenceRequired:1b}
+1 gamemode survival gt
+190 assert execute unless data entity gt {Health:20.0f}

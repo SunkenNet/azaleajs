@@ -1,0 +1,18 @@
+# A piston pushing up lifts an armor stand standing on the block; a slime block pushed up throws it into the air, a stone block does not.
+size 16
+ticks 30
+0 fill ~ ~ ~ ~15 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:piston[facing=up]
+0 setblock ~2 ~2 ~2 minecraft:stone
+0 summon minecraft:armor_stand ~2.5 ~3 ~2.5 {Tags:["lift"]}
+0 setblock ~6 ~1 ~2 minecraft:piston[facing=up]
+0 setblock ~6 ~2 ~2 minecraft:slime_block
+0 summon minecraft:armor_stand ~6.5 ~3 ~2.5 {Tags:["launch"]}
+2 setblock ~3 ~1 ~2 minecraft:redstone_block
+2 setblock ~7 ~1 ~2 minecraft:redstone_block
+6 assert execute positioned ~2.5 ~4 ~2.5 if entity @e[type=minecraft:armor_stand,tag=lift,distance=..0.05]
+6 assert execute positioned ~6 ~7 ~2 if entity @e[type=minecraft:armor_stand,tag=launch,dx=1,dy=8,dz=1]
+6 assert execute positioned ~2 ~7 ~2 unless entity @e[type=minecraft:armor_stand,tag=lift,dx=1,dy=8,dz=1]
+6 dump
+20 assert execute positioned ~2.5 ~4 ~2.5 if entity @e[type=minecraft:armor_stand,tag=lift,distance=..0.05]
+20 dump

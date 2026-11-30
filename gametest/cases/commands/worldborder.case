@@ -1,0 +1,36 @@
+# worldborder: size set at once and over time, add, centre, damage, warning distance and time, every unchanged error and limit, and all of it put back.
+size 8
+ticks 3
+0 worldborder get
+0 worldborder set 59999968
+0 assert worldborder set 1000
+0 worldborder get
+0 worldborder add -10
+0 worldborder add 10 1s
+0 worldborder get
+0 worldborder set 0.5
+0 worldborder set 0
+0 worldborder add -59999968
+0 worldborder center 0 0
+0 worldborder center 1000.5 -1000.25
+0 worldborder center ~ ~
+0 worldborder center 30000000 0
+0 worldborder damage amount 0.2
+0 worldborder damage amount 1.5
+0 worldborder damage buffer 5
+0 worldborder damage buffer 2.5
+0 worldborder warning distance 5
+0 worldborder warning distance 10
+0 worldborder warning time 15
+0 worldborder warning time 5s
+1 worldborder get
+2 worldborder set 900 1s
+2 worldborder get
+2 worldborder set 900 0
+3 worldborder set 59999968
+3 worldborder center 0 0
+3 worldborder damage amount 0.2
+3 worldborder damage buffer 5
+3 worldborder warning distance 5
+3 worldborder warning time 15
+3 worldborder get

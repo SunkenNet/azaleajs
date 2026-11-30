@@ -1,0 +1,19 @@
+# An anvil rename costs one level: with none the result cannot be taken, with one it can, and a rename alone leaves the repair cost where it was.
+size 8
+ticks 14
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:anvil
+0 player gt join 3.5 1 1.5 0 0
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:iron_sword
+2 player gt use 3 1 3 north
+3 player gt click 30 0 quick_move
+4 player gt rename Blade
+5 player gt click 2 0 quick_move
+6 assert execute unless data entity gt Inventory[{id:"minecraft:iron_sword"}]
+6 experience add gt 1 levels
+7 player gt click 2 0 quick_move
+8 assert execute if data entity gt Inventory[{id:"minecraft:iron_sword",components:{"minecraft:custom_name":"Blade"}}]
+8 assert execute unless data entity gt Inventory[{id:"minecraft:iron_sword"}].components."minecraft:repair_cost"
+8 assert execute if entity @a[name=gt,level=0]
+9 player gt close

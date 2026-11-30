@@ -1,0 +1,11 @@
+# warm_ocean_vegetation picks one of its three corals per placement: four placements on sand under water reach the claw, whose arms branch from a block centre, and the mushroom, whose cap is a hollow cuboid.
+size 32
+ticks 1
+seed 3
+0 fill ~ ~ ~ ~31 ~1 ~31 minecraft:sand
+0 fill ~ ~2 ~ ~31 ~15 ~31 minecraft:water
+0 assert place feature minecraft:warm_ocean_vegetation ~8 ~2 ~8
+0 place feature minecraft:warm_ocean_vegetation ~24 ~2 ~8
+0 place feature minecraft:warm_ocean_vegetation ~8 ~2 ~24
+0 place feature minecraft:warm_ocean_vegetation ~24 ~2 ~24
+0 place feature minecraft:warm_ocean_vegetation ~16 ~2 ~16

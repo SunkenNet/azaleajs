@@ -1,0 +1,27 @@
+# Weaving spins 2 or 3 cobwebs on free sturdy-floored spots around a mob when it is removed after death, not if mob_griefing is off; a player's weaving ignores the rule and fires when the player respawns.
+size 8
+ticks 60
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 scoreboard objectives add wv_v dummy
+0 summon minecraft:pig ~1.5 ~1 ~1.5 {NoAI:1b,Tags:["wv_a"]}
+0 summon minecraft:pig ~5.5 ~1 ~1.5 {NoAI:1b,Tags:["wv_b"]}
+0 player wv join 3.5 1 5.5
+1 gamemode survival wv
+1 effect give @e[tag=wv_a] minecraft:weaving 60 0
+1 effect give @e[tag=wv_b] minecraft:weaving 60 0
+1 effect give wv minecraft:weaving 60 0
+2 kill @e[tag=wv_a,limit=1]
+21 assert execute if blocks ~0 ~1 ~0 ~2 ~1 ~2 ~0 ~3 ~0 all
+22 assert execute unless blocks ~0 ~1 ~0 ~2 ~1 ~2 ~0 ~3 ~0 all
+22 gamerule mob_griefing false
+23 kill @e[tag=wv_b,limit=1]
+23 kill wv
+40 player wv respawn
+44 assert execute if blocks ~4 ~1 ~0 ~6 ~1 ~2 ~4 ~3 ~0 all
+44 assert execute unless blocks ~2 ~1 ~4 ~4 ~1 ~6 ~2 ~3 ~4 all
+44 dump
+45 execute store result score #a wv_v run clone ~0 ~1 ~0 ~2 ~1 ~2 ~0 ~4 ~0 filtered minecraft:cobweb
+45 assert execute if score #a wv_v matches 2..3
+45 execute store result score #p wv_v run clone ~2 ~1 ~4 ~4 ~1 ~6 ~5 ~4 ~4 filtered minecraft:cobweb
+45 assert execute if score #p wv_v matches 2..3
+60 scoreboard objectives remove wv_v

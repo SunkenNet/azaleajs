@@ -1,0 +1,27 @@
+# mob_griefing: off, a creeper's blast breaks no blocks and spares a dropped item and an armor stand but still hurts a pig, while TNT still breaks blocks; on, the next creeper's blast breaks the floor, the item and the armor stand.
+size 16
+ticks 14
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:obsidian
+0 fill ~3 ~ ~3 ~5 ~ ~5 minecraft:dirt
+0 fill ~11 ~ ~3 ~13 ~ ~5 minecraft:dirt
+0 fill ~3 ~ ~12 ~5 ~ ~14 minecraft:dirt
+0 gamerule mob_griefing false
+0 summon minecraft:armor_stand ~2.5 ~1 ~4.5 {Tags:["gr_mg_stand_a"]}
+0 summon minecraft:item ~4.5 ~1 ~6.5 {Item:{id:"minecraft:diamond",count:1},PickupDelay:32767s,Tags:["gr_mg_item_a"]}
+0 summon minecraft:pig ~6.5 ~1 ~4.5 {NoAI:1b,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}],Tags:["gr_mg_pig"]}
+0 summon minecraft:creeper ~4.5 ~1 ~4.5 {NoAI:1b,ignited:1b,Fuse:1s}
+2 assert execute if block ~4 ~ ~4 minecraft:dirt
+2 assert execute if block ~3 ~ ~3 minecraft:dirt
+2 assert execute if entity @e[tag=gr_mg_stand_a]
+2 assert execute if entity @e[tag=gr_mg_item_a]
+2 assert execute if entity @e[tag=gr_mg_pig,nbt=!{Health:100.0f}]
+3 summon minecraft:tnt ~12.5 ~1 ~4.5 {fuse:1s}
+5 assert execute if block ~12 ~ ~4 minecraft:air
+6 gamerule mob_griefing true
+6 summon minecraft:armor_stand ~2.5 ~1 ~13.5 {Tags:["gr_mg_stand_b"]}
+6 summon minecraft:item ~6.5 ~1 ~13.5 {Item:{id:"minecraft:diamond",count:1},PickupDelay:32767s,Tags:["gr_mg_item_b"]}
+6 summon minecraft:creeper ~4.5 ~1 ~13.5 {NoAI:1b,ignited:1b,Fuse:1s}
+9 assert execute if block ~4 ~ ~13 minecraft:air
+9 assert execute unless entity @e[tag=gr_mg_stand_b]
+9 assert execute unless entity @e[tag=gr_mg_item_b]
+9 assert execute if entity @e[tag=gr_mg_stand_a]

@@ -1,0 +1,16 @@
+# In a desert a snow golem melts a point at a time; shears take its pumpkin off and drop it, and a second cut finds nothing.
+size 8
+ticks 30
+dump-every 5
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fillbiome ~ ~ ~ ~7 ~7 ~7 minecraft:desert
+0 player gt join 2.5 1 3.5
+0 summon minecraft:snow_golem ~4 ~1 ~3.5 {NoAI:1b}
+1 gamemode survival gt
+1 give gt minecraft:shears
+2 player gt interact @e[type=snow_golem,limit=1]
+3 assert execute if entity @e[type=snow_golem,nbt={Pumpkin:0b}]
+3 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:carved_pumpkin"}}]
+4 player gt interact @e[type=snow_golem,limit=1]
+5 assert execute if items entity gt weapon.mainhand minecraft:shears[minecraft:damage=1]
+5 assert execute unless entity @e[type=snow_golem,nbt={Health:4.0f}]

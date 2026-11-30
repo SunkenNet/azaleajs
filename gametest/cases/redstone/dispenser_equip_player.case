@@ -1,0 +1,14 @@
+# A dispenser equips a player standing in front of it: a helmet goes on the head and a carved pumpkin with no golem to finish goes on the head of the next player.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~2 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:golden_helmet",count:1}]}
+0 setblock ~1 ~1 ~5 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:carved_pumpkin",count:1}]}
+0 player a join 2.5 1 2.5
+0 player b join 2.5 1 5.5
+2 setblock ~ ~1 ~2 minecraft:redstone_block
+2 setblock ~ ~1 ~5 minecraft:redstone_block
+7 assert execute if items entity a armor.head minecraft:golden_helmet
+7 assert execute if items entity b armor.head minecraft:carved_pumpkin
+7 assert execute unless data block ~1 ~1 ~2 Items[0]
+7 assert execute unless data block ~1 ~1 ~5 Items[0]

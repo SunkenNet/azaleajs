@@ -1,0 +1,19 @@
+# natural_health_regeneration: off, a hurt survival player with full food and saturation never heals and its food timer stays at 0, while a Regeneration effect still heals another; on, the full-food regen heals saturation/6 ten ticks later.
+size 8
+ticks 52
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 gamerule natural_health_regeneration false
+0 scoreboard objectives add gr_nhr dummy
+0 player gt join 2.5 1 2.5
+0 player fx join 5.5 1 5.5
+0 gamemode survival @a[distance=..16]
+2 damage gt 6 minecraft:generic
+2 damage fx 6 minecraft:generic
+3 effect give fx minecraft:regeneration 10 1
+40 assert execute if data entity gt {Health:14.0f,foodTickTimer:0,foodLevel:20}
+40 assert execute unless data entity fx {Health:14.0f}
+40 gamerule natural_health_regeneration true
+49 assert execute if data entity gt {Health:14.0f}
+50 execute store result score #h gr_nhr run data get entity gt Health 1000
+50 assert execute if score #h gr_nhr matches 14832..14834
+52 scoreboard objectives remove gr_nhr

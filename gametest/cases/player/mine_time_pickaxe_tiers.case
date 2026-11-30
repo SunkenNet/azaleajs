@@ -1,0 +1,110 @@
+# Survival mining stone with each pickaxe tier: STOP breaks at progress*(ticks+1) >= 0.7, one tick less does not
+size 8
+ticks 18
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~0 ~1 ~0 minecraft:stone
+0 setblock ~2 ~1 ~0 minecraft:stone
+0 setblock ~5 ~1 ~0 minecraft:stone
+0 setblock ~7 ~1 ~0 minecraft:stone
+0 setblock ~0 ~1 ~2 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:stone
+0 setblock ~5 ~1 ~2 minecraft:stone
+0 setblock ~7 ~1 ~2 minecraft:stone
+0 setblock ~0 ~1 ~5 minecraft:stone
+0 setblock ~2 ~1 ~5 minecraft:stone
+0 setblock ~5 ~1 ~5 minecraft:stone
+0 setblock ~7 ~1 ~5 minecraft:stone
+0 setblock ~0 ~1 ~7 minecraft:stone
+0 setblock ~2 ~1 ~7 minecraft:stone
+0 player wood_in join 3.5 1 3.5
+0 player wood_out join 3.5 1 3.5
+0 player ston_in join 3.5 1 3.5
+0 player ston_out join 3.5 1 3.5
+0 player copp_in join 3.5 1 3.5
+0 player copp_out join 3.5 1 3.5
+0 player iron_in join 3.5 1 3.5
+0 player iron_out join 3.5 1 3.5
+0 player gold_in join 3.5 1 3.5
+0 player gold_out join 3.5 1 3.5
+0 player diam_in join 3.5 1 3.5
+0 player diam_out join 3.5 1 3.5
+0 player neth_in join 3.5 1 3.5
+0 player neth_out join 3.5 1 3.5
+1 gamemode survival @a
+1 give wood_in minecraft:wooden_pickaxe
+1 give wood_out minecraft:wooden_pickaxe
+1 give ston_in minecraft:stone_pickaxe
+1 give ston_out minecraft:stone_pickaxe
+1 give copp_in minecraft:copper_pickaxe
+1 give copp_out minecraft:copper_pickaxe
+1 give iron_in minecraft:iron_pickaxe
+1 give iron_out minecraft:iron_pickaxe
+1 give gold_in minecraft:golden_pickaxe
+1 give gold_out minecraft:golden_pickaxe
+1 give diam_in minecraft:diamond_pickaxe
+1 give diam_out minecraft:diamond_pickaxe
+1 give neth_in minecraft:netherite_pickaxe
+1 give neth_out minecraft:netherite_pickaxe
+2 player wood_in move 3.5 1 3.5
+2 player wood_out move 3.5 1 3.5
+2 player ston_in move 3.5 1 3.5
+2 player ston_out move 3.5 1 3.5
+2 player copp_in move 3.5 1 3.5
+2 player copp_out move 3.5 1 3.5
+2 player iron_in move 3.5 1 3.5
+2 player iron_out move 3.5 1 3.5
+2 player gold_in move 3.5 1 3.5
+2 player gold_out move 3.5 1 3.5
+2 player diam_in move 3.5 1 3.5
+2 player diam_out move 3.5 1 3.5
+2 player neth_in move 3.5 1 3.5
+2 player neth_out move 3.5 1 3.5
+3 player wood_in mine 0 1 0 up
+4 player wood_out mine 2 1 0 up
+11 player ston_in mine 5 1 0 up
+12 player ston_out mine 7 1 0 up
+12 player copp_in mine 0 1 2 up
+13 player copp_out mine 2 1 2 up
+13 player iron_in mine 5 1 2 up
+14 player iron_out mine 7 1 2 up
+15 player diam_in mine 5 1 5 up
+15 player neth_in mine 0 1 7 up
+16 player gold_in mine 0 1 5 up
+16 player diam_out mine 7 1 5 up
+16 player neth_out mine 2 1 7 up
+17 player gold_out mine 2 1 5 up
+18 player wood_in stopmine 0 1 0 up
+18 player wood_out stopmine 2 1 0 up
+18 player ston_in stopmine 5 1 0 up
+18 player ston_out stopmine 7 1 0 up
+18 player copp_in stopmine 0 1 2 up
+18 player copp_out stopmine 2 1 2 up
+18 player iron_in stopmine 5 1 2 up
+18 player iron_out stopmine 7 1 2 up
+18 player gold_in stopmine 0 1 5 up
+18 player gold_out stopmine 2 1 5 up
+18 player diam_in stopmine 5 1 5 up
+18 player diam_out stopmine 7 1 5 up
+18 player neth_in stopmine 0 1 7 up
+18 player neth_out stopmine 2 1 7 up
+18 assert execute if block ~0 ~1 ~0 minecraft:air
+18 assert execute positioned ~0.5 ~1.5 ~0.5 if entity @e[type=minecraft:item,distance=..0.9,nbt={Item:{id:"minecraft:cobblestone"}}]
+18 assert execute unless block ~2 ~1 ~0 minecraft:air
+18 assert execute if block ~5 ~1 ~0 minecraft:air
+18 assert execute positioned ~5.5 ~1.5 ~0.5 if entity @e[type=minecraft:item,distance=..0.9,nbt={Item:{id:"minecraft:cobblestone"}}]
+18 assert execute unless block ~7 ~1 ~0 minecraft:air
+18 assert execute if block ~0 ~1 ~2 minecraft:air
+18 assert execute positioned ~0.5 ~1.5 ~2.5 if entity @e[type=minecraft:item,distance=..0.9,nbt={Item:{id:"minecraft:cobblestone"}}]
+18 assert execute unless block ~2 ~1 ~2 minecraft:air
+18 assert execute if block ~5 ~1 ~2 minecraft:air
+18 assert execute positioned ~5.5 ~1.5 ~2.5 if entity @e[type=minecraft:item,distance=..0.9,nbt={Item:{id:"minecraft:cobblestone"}}]
+18 assert execute unless block ~7 ~1 ~2 minecraft:air
+18 assert execute if block ~0 ~1 ~5 minecraft:air
+18 assert execute positioned ~0.5 ~1.5 ~5.5 if entity @e[type=minecraft:item,distance=..0.9,nbt={Item:{id:"minecraft:cobblestone"}}]
+18 assert execute unless block ~2 ~1 ~5 minecraft:air
+18 assert execute if block ~5 ~1 ~5 minecraft:air
+18 assert execute positioned ~5.5 ~1.5 ~5.5 if entity @e[type=minecraft:item,distance=..0.9,nbt={Item:{id:"minecraft:cobblestone"}}]
+18 assert execute unless block ~7 ~1 ~5 minecraft:air
+18 assert execute if block ~0 ~1 ~7 minecraft:air
+18 assert execute positioned ~0.5 ~1.5 ~7.5 if entity @e[type=minecraft:item,distance=..0.9,nbt={Item:{id:"minecraft:cobblestone"}}]
+18 assert execute unless block ~2 ~1 ~7 minecraft:air

@@ -1,0 +1,92 @@
+# Pick block on blocks whose item is not themselves: stems, vines, crops, potted plants, piston parts, portals, candle cakes, and with data the decorated pot, banner, beehive and statue keep their contents.
+size 16
+ticks 20
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~5 ~ ~5 minecraft:farmland
+0 setblock ~5 ~1 ~5 minecraft:pumpkin_stem[age=3]
+0 setblock ~6 ~ ~5 minecraft:farmland
+0 setblock ~6 ~1 ~5 minecraft:attached_melon_stem[facing=east]
+0 setblock ~7 ~1 ~5 minecraft:melon
+0 setblock ~9 ~ ~5 minecraft:farmland
+0 setblock ~9 ~1 ~5 minecraft:wheat[age=4]
+0 setblock ~10 ~ ~5 minecraft:soul_sand
+0 setblock ~10 ~1 ~5 minecraft:nether_wart[age=2]
+0 setblock ~11 ~ ~5 minecraft:grass_block
+0 setblock ~11 ~1 ~5 minecraft:sweet_berry_bush[age=2]
+0 setblock ~5 ~3 ~7 minecraft:stone
+0 setblock ~5 ~2 ~7 minecraft:weeping_vines_plant
+0 setblock ~5 ~1 ~7 minecraft:weeping_vines
+0 setblock ~6 ~3 ~7 minecraft:stone
+0 setblock ~6 ~2 ~7 minecraft:cave_vines_plant[berries=true]
+0 setblock ~6 ~1 ~7 minecraft:cave_vines[berries=true]
+0 setblock ~7 ~ ~7 minecraft:dirt
+0 setblock ~7 ~1 ~7 minecraft:bamboo_sapling
+0 setblock ~9 ~ ~7 minecraft:clay
+0 setblock ~9 ~1 ~7 minecraft:big_dripleaf_stem
+0 setblock ~9 ~2 ~7 minecraft:big_dripleaf
+0 setblock ~10 ~1 ~7 minecraft:candle_cake[lit=false]
+0 setblock ~11 ~1 ~7 minecraft:potted_red_tulip
+0 setblock ~5 ~1 ~9 minecraft:piston[facing=up,extended=true]
+0 setblock ~5 ~2 ~9 minecraft:piston_head[facing=up,type=normal]
+0 setblock ~6 ~1 ~9 minecraft:moving_piston[facing=north,type=normal]
+0 setblock ~7 ~1 ~9 minecraft:light[level=9]
+0 setblock ~10 ~1 ~9 minecraft:frosted_ice
+0 setblock ~11 ~1 ~9 minecraft:test_block[mode=fail]
+0 setblock ~5 ~1 ~11 minecraft:end_portal
+0 setblock ~6 ~1 ~11 minecraft:end_gateway{Age:300L}
+0 setblock ~7 ~1 ~11 minecraft:nether_portal[axis=x]
+0 setblock ~9 ~1 ~11 minecraft:decorated_pot{sherds:["minecraft:brick","minecraft:arms_up_pottery_sherd","minecraft:brick","minecraft:skull_pottery_sherd"],item:{id:"minecraft:diamond",count:2}}
+0 setblock ~10 ~1 ~11 minecraft:beehive[honey_level=3]
+0 setblock ~11 ~1 ~11 minecraft:red_banner{patterns:[{pattern:"minecraft:cross",color:"white"}]}
+0 setblock ~9 ~1 ~12 minecraft:copper_golem_statue[copper_golem_pose=running]
+0 setblock ~5 ~ ~12 minecraft:sand
+0 setblock ~5 ~1 ~12 minecraft:tall_seagrass[half=lower]
+0 setblock ~5 ~2 ~12 minecraft:tall_seagrass[half=upper]
+0 player gt join 8.5 1 8.5 0 20
+1 clear gt
+1 player gt pick 5 1 5
+1 player gt pick 6 1 5
+1 player gt pick 9 1 5
+1 player gt pick 10 1 5
+1 data get entity gt Inventory
+1 assert execute if items entity gt container.* minecraft:pumpkin_seeds
+2 clear gt
+2 player gt pick 11 1 5
+2 player gt pick 5 2 7
+2 player gt pick 5 1 7
+2 player gt pick 6 2 7
+2 data get entity gt Inventory
+2 assert execute if items entity gt container.* minecraft:sweet_berries
+3 clear gt
+3 player gt pick 6 1 7
+3 player gt pick 7 1 7
+3 player gt pick 9 1 7
+3 player gt pick 10 1 7
+3 data get entity gt Inventory
+4 clear gt
+4 player gt pick 11 1 7
+4 player gt pick 5 2 9
+4 player gt pick 6 1 9
+4 player gt pick 7 1 9
+4 data get entity gt Inventory
+5 clear gt
+5 player gt pick 10 1 9
+5 player gt pick 11 1 9
+5 player gt pick 5 1 11
+5 player gt pick 6 1 11
+5 data get entity gt Inventory
+5 assert execute if items entity gt container.* minecraft:test_block[minecraft:block_state={mode:"fail"}]
+6 clear gt
+6 player gt pick 7 1 11
+6 player gt pick 5 2 12
+6 player gt pick 9 1 11 data
+6 player gt pick 10 1 11 data
+6 data get entity gt Inventory
+6 assert execute if items entity gt container.* minecraft:decorated_pot[minecraft:container=[{slot:0,item:{id:"minecraft:diamond",count:2}}]]
+7 clear gt
+7 player gt pick 11 1 11 data
+7 player gt pick 9 1 12 data
+7 player gt pick 9 1 11
+7 player gt pick 10 1 11
+7 data get entity gt Inventory

@@ -1,0 +1,356 @@
+# Loot sweep chests/abandoned_camp_common_chest .. chests/woodland_mansion (58 tables) rolled with /loot (fish for fishing, as the entity a table looks at), then as a seeded container opened by a command; each roll in its own barrel from a reset random sequence.
+size 32
+ticks 3
+seed 1927
+0 scoreboard objectives add gtloot dummy
+1 setblock ~ ~ ~ minecraft:barrel
+1 random reset minecraft:chests/abandoned_camp_common_chest 1927 true true
+1 loot insert ~ ~ ~ loot minecraft:chests/abandoned_camp_common_chest
+1 setblock ~1 ~ ~ minecraft:barrel{LootTable:"minecraft:chests/abandoned_camp_common_chest",LootTableSeed:806151133L}
+1 execute if items block ~1 ~ ~ container.* *
+1 assert execute unless data block ~1 ~ ~ LootTable
+1 setblock ~2 ~ ~ minecraft:barrel
+1 random reset minecraft:chests/abandoned_camp_secret_chest 1927 true true
+1 loot insert ~2 ~ ~ loot minecraft:chests/abandoned_camp_secret_chest
+1 setblock ~3 ~ ~ minecraft:barrel{LootTable:"minecraft:chests/abandoned_camp_secret_chest",LootTableSeed:3536532441L}
+1 execute if items block ~3 ~ ~ container.* *
+1 assert execute unless data block ~3 ~ ~ LootTable
+1 setblock ~4 ~ ~ minecraft:barrel
+1 random reset minecraft:chests/abandoned_mineshaft 1927 true true
+1 loot insert ~4 ~ ~ loot minecraft:chests/abandoned_mineshaft
+1 setblock ~5 ~ ~ minecraft:barrel{LootTable:"minecraft:chests/abandoned_mineshaft",LootTableSeed:2905708079L}
+1 execute if items block ~5 ~ ~ container.* *
+1 assert execute unless data block ~5 ~ ~ LootTable
+1 setblock ~6 ~ ~ minecraft:barrel
+1 random reset minecraft:chests/ancient_city 1927 true true
+1 loot insert ~6 ~ ~ loot minecraft:chests/ancient_city
+1 setblock ~7 ~ ~ minecraft:barrel{LootTable:"minecraft:chests/ancient_city",LootTableSeed:1526966301L}
+1 execute if items block ~7 ~ ~ container.* *
+1 assert execute unless data block ~7 ~ ~ LootTable
+1 setblock ~8 ~ ~ minecraft:barrel
+1 random reset minecraft:chests/ancient_city_ice_box 1927 true true
+1 loot insert ~8 ~ ~ loot minecraft:chests/ancient_city_ice_box
+1 setblock ~9 ~ ~ minecraft:barrel{LootTable:"minecraft:chests/ancient_city_ice_box",LootTableSeed:687119677L}
+1 execute if items block ~9 ~ ~ container.* *
+1 assert execute unless data block ~9 ~ ~ LootTable
+1 setblock ~10 ~ ~ minecraft:barrel
+1 random reset minecraft:chests/bastion_bridge 1927 true true
+1 loot insert ~10 ~ ~ loot minecraft:chests/bastion_bridge
+1 setblock ~11 ~ ~ minecraft:barrel{LootTable:"minecraft:chests/bastion_bridge",LootTableSeed:1649947691L}
+1 execute if items block ~11 ~ ~ container.* *
+1 assert execute unless data block ~11 ~ ~ LootTable
+1 setblock ~12 ~ ~ minecraft:barrel
+1 random reset minecraft:chests/bastion_hoglin_stable 1927 true true
+1 loot insert ~12 ~ ~ loot minecraft:chests/bastion_hoglin_stable
+1 setblock ~13 ~ ~ minecraft:barrel{LootTable:"minecraft:chests/bastion_hoglin_stable",LootTableSeed:3529045417L}
+1 execute if items block ~13 ~ ~ container.* *
+1 assert execute unless data block ~13 ~ ~ LootTable
+1 setblock ~14 ~ ~ minecraft:barrel
+1 random reset minecraft:chests/bastion_other 1927 true true
+1 loot insert ~14 ~ ~ loot minecraft:chests/bastion_other
+1 setblock ~15 ~ ~ minecraft:barrel{LootTable:"minecraft:chests/bastion_other",LootTableSeed:174715853L}
+1 execute if items block ~15 ~ ~ container.* *
+1 assert execute unless data block ~15 ~ ~ LootTable
+1 setblock ~16 ~ ~ minecraft:barrel
+1 random reset minecraft:chests/bastion_treasure 1927 true true
+1 loot insert ~16 ~ ~ loot minecraft:chests/bastion_treasure
+1 setblock ~17 ~ ~ minecraft:barrel{LootTable:"minecraft:chests/bastion_treasure",LootTableSeed:219912647L}
+1 execute if items block ~17 ~ ~ container.* *
+1 assert execute unless data block ~17 ~ ~ LootTable
+1 setblock ~18 ~ ~ minecraft:barrel
+1 random reset minecraft:chests/buried_treasure 1927 true true
+1 loot insert ~18 ~ ~ loot minecraft:chests/buried_treasure
+1 setblock ~19 ~ ~ minecraft:barrel{LootTable:"minecraft:chests/buried_treasure",LootTableSeed:3012080105L}
+1 execute if items block ~19 ~ ~ container.* *
+1 assert execute unless data block ~19 ~ ~ LootTable
+1 setblock ~20 ~ ~ minecraft:barrel
+1 random reset minecraft:chests/desert_pyramid 1927 true true
+1 loot insert ~20 ~ ~ loot minecraft:chests/desert_pyramid
+1 setblock ~21 ~ ~ minecraft:barrel{LootTable:"minecraft:chests/desert_pyramid",LootTableSeed:219568999L}
+1 execute if items block ~21 ~ ~ container.* *
+1 assert execute unless data block ~21 ~ ~ LootTable
+1 setblock ~22 ~ ~ minecraft:barrel
+1 random reset minecraft:chests/end_city_treasure 1927 true true
+1 loot insert ~22 ~ ~ loot minecraft:chests/end_city_treasure
+1 setblock ~23 ~ ~ minecraft:barrel{LootTable:"minecraft:chests/end_city_treasure",LootTableSeed:1711939739L}
+1 execute if items block ~23 ~ ~ container.* *
+1 assert execute unless data block ~23 ~ ~ LootTable
+1 setblock ~24 ~ ~ minecraft:barrel
+1 random reset minecraft:chests/igloo_chest 1927 true true
+1 loot insert ~24 ~ ~ loot minecraft:chests/igloo_chest
+1 setblock ~25 ~ ~ minecraft:barrel{LootTable:"minecraft:chests/igloo_chest",LootTableSeed:844395951L}
+1 execute if items block ~25 ~ ~ container.* *
+1 assert execute unless data block ~25 ~ ~ LootTable
+1 setblock ~26 ~ ~ minecraft:barrel
+1 random reset minecraft:chests/jungle_temple 1927 true true
+1 loot insert ~26 ~ ~ loot minecraft:chests/jungle_temple
+1 setblock ~27 ~ ~ minecraft:barrel{LootTable:"minecraft:chests/jungle_temple",LootTableSeed:1686776253L}
+1 execute if items block ~27 ~ ~ container.* *
+1 assert execute unless data block ~27 ~ ~ LootTable
+1 setblock ~28 ~ ~ minecraft:barrel
+1 random reset minecraft:chests/jungle_temple_dispenser 1927 true true
+1 loot insert ~28 ~ ~ loot minecraft:chests/jungle_temple_dispenser
+1 execute store result score #r15_arrow gtloot if items block ~28 ~ ~ container.* minecraft:arrow
+1 assert execute if score #r15_arrow gtloot matches 2..14
+1 setblock ~29 ~ ~ minecraft:barrel{LootTable:"minecraft:chests/jungle_temple_dispenser",LootTableSeed:2004794763L}
+1 execute if items block ~29 ~ ~ container.* *
+1 assert execute unless data block ~29 ~ ~ LootTable
+1 setblock ~30 ~ ~ minecraft:barrel
+1 random reset minecraft:chests/nether_bridge 1927 true true
+1 loot insert ~30 ~ ~ loot minecraft:chests/nether_bridge
+1 setblock ~31 ~ ~ minecraft:barrel{LootTable:"minecraft:chests/nether_bridge",LootTableSeed:2103890197L}
+1 execute if items block ~31 ~ ~ container.* *
+1 assert execute unless data block ~31 ~ ~ LootTable
+1 setblock ~ ~ ~1 minecraft:barrel
+1 random reset minecraft:chests/pillager_outpost 1927 true true
+1 loot insert ~ ~ ~1 loot minecraft:chests/pillager_outpost
+1 setblock ~1 ~ ~1 minecraft:barrel{LootTable:"minecraft:chests/pillager_outpost",LootTableSeed:1960583191L}
+1 execute if items block ~1 ~ ~1 container.* *
+1 assert execute unless data block ~1 ~ ~1 LootTable
+1 setblock ~2 ~ ~1 minecraft:barrel
+1 random reset minecraft:chests/ruined_portal 1927 true true
+1 loot insert ~2 ~ ~1 loot minecraft:chests/ruined_portal
+1 setblock ~3 ~ ~1 minecraft:barrel{LootTable:"minecraft:chests/ruined_portal",LootTableSeed:3005432431L}
+1 execute if items block ~3 ~ ~1 container.* *
+1 assert execute unless data block ~3 ~ ~1 LootTable
+1 setblock ~4 ~ ~1 minecraft:barrel
+1 random reset minecraft:chests/shipwreck_map 1927 true true
+1 loot insert ~4 ~ ~1 loot minecraft:chests/shipwreck_map
+1 setblock ~5 ~ ~1 minecraft:barrel{LootTable:"minecraft:chests/shipwreck_map",LootTableSeed:3339622877L}
+1 execute if items block ~5 ~ ~1 container.* *
+1 assert execute unless data block ~5 ~ ~1 LootTable
+1 setblock ~6 ~ ~1 minecraft:barrel
+1 random reset minecraft:chests/shipwreck_supply 1927 true true
+1 loot insert ~6 ~ ~1 loot minecraft:chests/shipwreck_supply
+1 setblock ~7 ~ ~1 minecraft:barrel{LootTable:"minecraft:chests/shipwreck_supply",LootTableSeed:3990809923L}
+1 execute if items block ~7 ~ ~1 container.* *
+1 assert execute unless data block ~7 ~ ~1 LootTable
+1 setblock ~8 ~ ~1 minecraft:barrel
+1 random reset minecraft:chests/shipwreck_treasure 1927 true true
+1 loot insert ~8 ~ ~1 loot minecraft:chests/shipwreck_treasure
+1 setblock ~9 ~ ~1 minecraft:barrel{LootTable:"minecraft:chests/shipwreck_treasure",LootTableSeed:277244459L}
+1 execute if items block ~9 ~ ~1 container.* *
+1 assert execute unless data block ~9 ~ ~1 LootTable
+1 setblock ~10 ~ ~1 minecraft:barrel
+1 random reset minecraft:chests/simple_dungeon 1927 true true
+1 loot insert ~10 ~ ~1 loot minecraft:chests/simple_dungeon
+1 setblock ~11 ~ ~1 minecraft:barrel{LootTable:"minecraft:chests/simple_dungeon",LootTableSeed:2316704559L}
+1 execute if items block ~11 ~ ~1 container.* *
+1 assert execute unless data block ~11 ~ ~1 LootTable
+1 setblock ~12 ~ ~1 minecraft:barrel
+1 random reset minecraft:chests/spawn_bonus_chest 1927 true true
+1 loot insert ~12 ~ ~1 loot minecraft:chests/spawn_bonus_chest
+1 setblock ~13 ~ ~1 minecraft:barrel{LootTable:"minecraft:chests/spawn_bonus_chest",LootTableSeed:499293867L}
+1 execute if items block ~13 ~ ~1 container.* *
+1 assert execute unless data block ~13 ~ ~1 LootTable
+1 setblock ~14 ~ ~1 minecraft:barrel
+1 random reset minecraft:chests/stronghold_corridor 1927 true true
+1 loot insert ~14 ~ ~1 loot minecraft:chests/stronghold_corridor
+1 setblock ~15 ~ ~1 minecraft:barrel{LootTable:"minecraft:chests/stronghold_corridor",LootTableSeed:1950310269L}
+1 execute if items block ~15 ~ ~1 container.* *
+1 assert execute unless data block ~15 ~ ~1 LootTable
+1 setblock ~16 ~ ~1 minecraft:barrel
+1 random reset minecraft:chests/stronghold_crossing 1927 true true
+1 loot insert ~16 ~ ~1 loot minecraft:chests/stronghold_crossing
+1 setblock ~17 ~ ~1 minecraft:barrel{LootTable:"minecraft:chests/stronghold_crossing",LootTableSeed:1001329727L}
+1 execute if items block ~17 ~ ~1 container.* *
+1 assert execute unless data block ~17 ~ ~1 LootTable
+1 setblock ~18 ~ ~1 minecraft:barrel
+1 random reset minecraft:chests/stronghold_library 1927 true true
+1 loot insert ~18 ~ ~1 loot minecraft:chests/stronghold_library
+1 setblock ~19 ~ ~1 minecraft:barrel{LootTable:"minecraft:chests/stronghold_library",LootTableSeed:3552855717L}
+1 execute if items block ~19 ~ ~1 container.* *
+1 assert execute unless data block ~19 ~ ~1 LootTable
+1 setblock ~20 ~ ~1 minecraft:barrel
+1 random reset minecraft:chests/trial_chambers/corridor 1927 true true
+1 loot insert ~20 ~ ~1 loot minecraft:chests/trial_chambers/corridor
+1 setblock ~21 ~ ~1 minecraft:barrel{LootTable:"minecraft:chests/trial_chambers/corridor",LootTableSeed:2539493743L}
+1 execute if items block ~21 ~ ~1 container.* *
+1 assert execute unless data block ~21 ~ ~1 LootTable
+1 setblock ~22 ~ ~1 minecraft:barrel
+1 random reset minecraft:chests/trial_chambers/entrance 1927 true true
+1 loot insert ~22 ~ ~1 loot minecraft:chests/trial_chambers/entrance
+1 setblock ~23 ~ ~1 minecraft:barrel{LootTable:"minecraft:chests/trial_chambers/entrance",LootTableSeed:3083019801L}
+1 execute if items block ~23 ~ ~1 container.* *
+1 assert execute unless data block ~23 ~ ~1 LootTable
+1 setblock ~24 ~ ~1 minecraft:barrel
+1 random reset minecraft:chests/trial_chambers/intersection 1927 true true
+1 loot insert ~24 ~ ~1 loot minecraft:chests/trial_chambers/intersection
+1 setblock ~25 ~ ~1 minecraft:barrel{LootTable:"minecraft:chests/trial_chambers/intersection",LootTableSeed:4272952669L}
+1 execute if items block ~25 ~ ~1 container.* *
+1 assert execute unless data block ~25 ~ ~1 LootTable
+1 setblock ~26 ~ ~1 minecraft:barrel
+1 random reset minecraft:chests/trial_chambers/intersection_barrel 1927 true true
+1 loot insert ~26 ~ ~1 loot minecraft:chests/trial_chambers/intersection_barrel
+1 setblock ~27 ~ ~1 minecraft:barrel{LootTable:"minecraft:chests/trial_chambers/intersection_barrel",LootTableSeed:1603219941L}
+1 execute if items block ~27 ~ ~1 container.* *
+1 assert execute unless data block ~27 ~ ~1 LootTable
+1 setblock ~28 ~ ~1 minecraft:barrel
+1 random reset minecraft:chests/trial_chambers/reward 1927 true true
+1 loot insert ~28 ~ ~1 loot minecraft:chests/trial_chambers/reward
+1 setblock ~29 ~ ~1 minecraft:barrel{LootTable:"minecraft:chests/trial_chambers/reward",LootTableSeed:3772227437L}
+1 execute if items block ~29 ~ ~1 container.* *
+1 assert execute unless data block ~29 ~ ~1 LootTable
+1 setblock ~30 ~ ~1 minecraft:barrel
+1 random reset minecraft:chests/trial_chambers/reward_common 1927 true true
+1 loot insert ~30 ~ ~1 loot minecraft:chests/trial_chambers/reward_common
+1 setblock ~31 ~ ~1 minecraft:barrel{LootTable:"minecraft:chests/trial_chambers/reward_common",LootTableSeed:856594409L}
+1 execute if items block ~31 ~ ~1 container.* *
+1 assert execute unless data block ~31 ~ ~1 LootTable
+1 setblock ~ ~ ~2 minecraft:barrel
+1 random reset minecraft:chests/trial_chambers/reward_ominous 1927 true true
+1 loot insert ~ ~ ~2 loot minecraft:chests/trial_chambers/reward_ominous
+1 setblock ~1 ~ ~2 minecraft:barrel{LootTable:"minecraft:chests/trial_chambers/reward_ominous",LootTableSeed:2877910055L}
+1 execute if items block ~1 ~ ~2 container.* *
+1 assert execute unless data block ~1 ~ ~2 LootTable
+1 setblock ~2 ~ ~2 minecraft:barrel
+1 random reset minecraft:chests/trial_chambers/reward_ominous_common 1927 true true
+1 loot insert ~2 ~ ~2 loot minecraft:chests/trial_chambers/reward_ominous_common
+1 setblock ~3 ~ ~2 minecraft:barrel{LootTable:"minecraft:chests/trial_chambers/reward_ominous_common",LootTableSeed:2336585983L}
+1 execute if items block ~3 ~ ~2 container.* *
+1 assert execute unless data block ~3 ~ ~2 LootTable
+1 setblock ~4 ~ ~2 minecraft:barrel
+1 random reset minecraft:chests/trial_chambers/reward_ominous_rare 1927 true true
+1 loot insert ~4 ~ ~2 loot minecraft:chests/trial_chambers/reward_ominous_rare
+1 setblock ~5 ~ ~2 minecraft:barrel{LootTable:"minecraft:chests/trial_chambers/reward_ominous_rare",LootTableSeed:3186468595L}
+1 execute if items block ~5 ~ ~2 container.* *
+1 assert execute unless data block ~5 ~ ~2 LootTable
+1 setblock ~6 ~ ~2 minecraft:barrel
+1 random reset minecraft:chests/trial_chambers/reward_ominous_unique 1927 true true
+1 loot insert ~6 ~ ~2 loot minecraft:chests/trial_chambers/reward_ominous_unique
+1 setblock ~7 ~ ~2 minecraft:barrel{LootTable:"minecraft:chests/trial_chambers/reward_ominous_unique",LootTableSeed:4250229603L}
+1 execute if items block ~7 ~ ~2 container.* *
+1 assert execute unless data block ~7 ~ ~2 LootTable
+1 setblock ~8 ~ ~2 minecraft:barrel
+1 random reset minecraft:chests/trial_chambers/reward_rare 1927 true true
+1 loot insert ~8 ~ ~2 loot minecraft:chests/trial_chambers/reward_rare
+1 setblock ~9 ~ ~2 minecraft:barrel{LootTable:"minecraft:chests/trial_chambers/reward_rare",LootTableSeed:1322437159L}
+1 execute if items block ~9 ~ ~2 container.* *
+1 assert execute unless data block ~9 ~ ~2 LootTable
+1 setblock ~10 ~ ~2 minecraft:barrel
+1 random reset minecraft:chests/trial_chambers/reward_unique 1927 true true
+1 loot insert ~10 ~ ~2 loot minecraft:chests/trial_chambers/reward_unique
+1 setblock ~11 ~ ~2 minecraft:barrel{LootTable:"minecraft:chests/trial_chambers/reward_unique",LootTableSeed:1159640181L}
+1 execute if items block ~11 ~ ~2 container.* *
+1 assert execute unless data block ~11 ~ ~2 LootTable
+1 setblock ~12 ~ ~2 minecraft:barrel
+1 random reset minecraft:chests/trial_chambers/supply 1927 true true
+1 loot insert ~12 ~ ~2 loot minecraft:chests/trial_chambers/supply
+1 setblock ~13 ~ ~2 minecraft:barrel{LootTable:"minecraft:chests/trial_chambers/supply",LootTableSeed:1512991727L}
+1 execute if items block ~13 ~ ~2 container.* *
+1 assert execute unless data block ~13 ~ ~2 LootTable
+1 setblock ~14 ~ ~2 minecraft:barrel
+1 random reset minecraft:chests/underwater_ruin_big 1927 true true
+1 loot insert ~14 ~ ~2 loot minecraft:chests/underwater_ruin_big
+1 setblock ~15 ~ ~2 minecraft:barrel{LootTable:"minecraft:chests/underwater_ruin_big",LootTableSeed:1737633967L}
+1 execute if items block ~15 ~ ~2 container.* *
+1 assert execute unless data block ~15 ~ ~2 LootTable
+1 setblock ~16 ~ ~2 minecraft:barrel
+1 random reset minecraft:chests/underwater_ruin_small 1927 true true
+1 loot insert ~16 ~ ~2 loot minecraft:chests/underwater_ruin_small
+1 setblock ~17 ~ ~2 minecraft:barrel{LootTable:"minecraft:chests/underwater_ruin_small",LootTableSeed:1675494287L}
+1 execute if items block ~17 ~ ~2 container.* *
+1 assert execute unless data block ~17 ~ ~2 LootTable
+1 setblock ~18 ~ ~2 minecraft:barrel
+1 random reset minecraft:chests/village/village_armorer 1927 true true
+1 loot insert ~18 ~ ~2 loot minecraft:chests/village/village_armorer
+1 setblock ~19 ~ ~2 minecraft:barrel{LootTable:"minecraft:chests/village/village_armorer",LootTableSeed:535846323L}
+1 execute if items block ~19 ~ ~2 container.* *
+1 assert execute unless data block ~19 ~ ~2 LootTable
+1 setblock ~20 ~ ~2 minecraft:barrel
+1 random reset minecraft:chests/village/village_butcher 1927 true true
+1 loot insert ~20 ~ ~2 loot minecraft:chests/village/village_butcher
+1 setblock ~21 ~ ~2 minecraft:barrel{LootTable:"minecraft:chests/village/village_butcher",LootTableSeed:2443308565L}
+1 execute if items block ~21 ~ ~2 container.* *
+1 assert execute unless data block ~21 ~ ~2 LootTable
+1 setblock ~22 ~ ~2 minecraft:barrel
+1 random reset minecraft:chests/village/village_cartographer 1927 true true
+1 loot insert ~22 ~ ~2 loot minecraft:chests/village/village_cartographer
+1 setblock ~23 ~ ~2 minecraft:barrel{LootTable:"minecraft:chests/village/village_cartographer",LootTableSeed:4053770675L}
+1 execute if items block ~23 ~ ~2 container.* *
+1 assert execute unless data block ~23 ~ ~2 LootTable
+1 setblock ~24 ~ ~2 minecraft:barrel
+1 random reset minecraft:chests/village/village_desert_house 1927 true true
+1 loot insert ~24 ~ ~2 loot minecraft:chests/village/village_desert_house
+1 setblock ~25 ~ ~2 minecraft:barrel{LootTable:"minecraft:chests/village/village_desert_house",LootTableSeed:4040209843L}
+1 execute if items block ~25 ~ ~2 container.* *
+1 assert execute unless data block ~25 ~ ~2 LootTable
+1 setblock ~26 ~ ~2 minecraft:barrel
+1 random reset minecraft:chests/village/village_fisher 1927 true true
+1 loot insert ~26 ~ ~2 loot minecraft:chests/village/village_fisher
+1 setblock ~27 ~ ~2 minecraft:barrel{LootTable:"minecraft:chests/village/village_fisher",LootTableSeed:3966014957L}
+1 execute if items block ~27 ~ ~2 container.* *
+1 assert execute unless data block ~27 ~ ~2 LootTable
+1 setblock ~28 ~ ~2 minecraft:barrel
+1 random reset minecraft:chests/village/village_fletcher 1927 true true
+1 loot insert ~28 ~ ~2 loot minecraft:chests/village/village_fletcher
+1 setblock ~29 ~ ~2 minecraft:barrel{LootTable:"minecraft:chests/village/village_fletcher",LootTableSeed:2626558763L}
+1 execute if items block ~29 ~ ~2 container.* *
+1 assert execute unless data block ~29 ~ ~2 LootTable
+1 setblock ~30 ~ ~2 minecraft:barrel
+1 random reset minecraft:chests/village/village_mason 1927 true true
+1 loot insert ~30 ~ ~2 loot minecraft:chests/village/village_mason
+1 setblock ~31 ~ ~2 minecraft:barrel{LootTable:"minecraft:chests/village/village_mason",LootTableSeed:161315673L}
+1 execute if items block ~31 ~ ~2 container.* *
+1 assert execute unless data block ~31 ~ ~2 LootTable
+1 setblock ~ ~ ~3 minecraft:barrel
+1 random reset minecraft:chests/village/village_plains_house 1927 true true
+1 loot insert ~ ~ ~3 loot minecraft:chests/village/village_plains_house
+1 setblock ~1 ~ ~3 minecraft:barrel{LootTable:"minecraft:chests/village/village_plains_house",LootTableSeed:3586542723L}
+1 execute if items block ~1 ~ ~3 container.* *
+1 assert execute unless data block ~1 ~ ~3 LootTable
+1 setblock ~2 ~ ~3 minecraft:barrel
+1 random reset minecraft:chests/village/village_savanna_house 1927 true true
+1 loot insert ~2 ~ ~3 loot minecraft:chests/village/village_savanna_house
+1 setblock ~3 ~ ~3 minecraft:barrel{LootTable:"minecraft:chests/village/village_savanna_house",LootTableSeed:2517051321L}
+1 execute if items block ~3 ~ ~3 container.* *
+1 assert execute unless data block ~3 ~ ~3 LootTable
+1 setblock ~4 ~ ~3 minecraft:barrel
+1 random reset minecraft:chests/village/village_shepherd 1927 true true
+1 loot insert ~4 ~ ~3 loot minecraft:chests/village/village_shepherd
+1 setblock ~5 ~ ~3 minecraft:barrel{LootTable:"minecraft:chests/village/village_shepherd",LootTableSeed:1374510381L}
+1 execute if items block ~5 ~ ~3 container.* *
+1 assert execute unless data block ~5 ~ ~3 LootTable
+1 setblock ~6 ~ ~3 minecraft:barrel
+1 random reset minecraft:chests/village/village_snowy_house 1927 true true
+1 loot insert ~6 ~ ~3 loot minecraft:chests/village/village_snowy_house
+1 setblock ~7 ~ ~3 minecraft:barrel{LootTable:"minecraft:chests/village/village_snowy_house",LootTableSeed:3543655607L}
+1 execute if items block ~7 ~ ~3 container.* *
+1 assert execute unless data block ~7 ~ ~3 LootTable
+1 setblock ~8 ~ ~3 minecraft:barrel
+1 random reset minecraft:chests/village/village_taiga_house 1927 true true
+1 loot insert ~8 ~ ~3 loot minecraft:chests/village/village_taiga_house
+1 setblock ~9 ~ ~3 minecraft:barrel{LootTable:"minecraft:chests/village/village_taiga_house",LootTableSeed:1016572209L}
+1 execute if items block ~9 ~ ~3 container.* *
+1 assert execute unless data block ~9 ~ ~3 LootTable
+1 setblock ~10 ~ ~3 minecraft:barrel
+1 random reset minecraft:chests/village/village_tannery 1927 true true
+1 loot insert ~10 ~ ~3 loot minecraft:chests/village/village_tannery
+1 setblock ~11 ~ ~3 minecraft:barrel{LootTable:"minecraft:chests/village/village_tannery",LootTableSeed:4275282021L}
+1 execute if items block ~11 ~ ~3 container.* *
+1 assert execute unless data block ~11 ~ ~3 LootTable
+1 setblock ~12 ~ ~3 minecraft:barrel
+1 random reset minecraft:chests/village/village_temple 1927 true true
+1 loot insert ~12 ~ ~3 loot minecraft:chests/village/village_temple
+1 setblock ~13 ~ ~3 minecraft:barrel{LootTable:"minecraft:chests/village/village_temple",LootTableSeed:1087753445L}
+1 execute if items block ~13 ~ ~3 container.* *
+1 assert execute unless data block ~13 ~ ~3 LootTable
+1 setblock ~14 ~ ~3 minecraft:barrel
+1 random reset minecraft:chests/village/village_toolsmith 1927 true true
+1 loot insert ~14 ~ ~3 loot minecraft:chests/village/village_toolsmith
+1 setblock ~15 ~ ~3 minecraft:barrel{LootTable:"minecraft:chests/village/village_toolsmith",LootTableSeed:584491159L}
+1 execute if items block ~15 ~ ~3 container.* *
+1 assert execute unless data block ~15 ~ ~3 LootTable
+1 setblock ~16 ~ ~3 minecraft:barrel
+1 random reset minecraft:chests/village/village_weaponsmith 1927 true true
+1 loot insert ~16 ~ ~3 loot minecraft:chests/village/village_weaponsmith
+1 setblock ~17 ~ ~3 minecraft:barrel{LootTable:"minecraft:chests/village/village_weaponsmith",LootTableSeed:3327056507L}
+1 execute if items block ~17 ~ ~3 container.* *
+1 assert execute unless data block ~17 ~ ~3 LootTable
+1 setblock ~18 ~ ~3 minecraft:barrel
+1 random reset minecraft:chests/woodland_mansion 1927 true true
+1 loot insert ~18 ~ ~3 loot minecraft:chests/woodland_mansion
+1 setblock ~19 ~ ~3 minecraft:barrel{LootTable:"minecraft:chests/woodland_mansion",LootTableSeed:335401503L}
+1 execute if items block ~19 ~ ~3 container.* *
+1 assert execute unless data block ~19 ~ ~3 LootTable
+2 scoreboard objectives remove gtloot

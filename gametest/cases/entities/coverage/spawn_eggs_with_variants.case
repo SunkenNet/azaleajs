@@ -1,0 +1,48 @@
+# Spawn eggs carrying variant components hatch mobs with those variants: wolf with collar and sounds, cat, chicken, sheep colour, rabbit, shulker colour, llama, tropical fish pattern and colours, axolotl, zombie nautilus, fox, salmon size, parrot, mooshroom, pig, cow, frog, horse and villager type.
+size 32
+ticks 70
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 player gt join 16.5 1 16.5
+2 item replace entity gt weapon.mainhand with minecraft:wolf_spawn_egg[minecraft:wolf/variant="minecraft:snowy",minecraft:wolf/sound_variant="minecraft:angry",minecraft:wolf/collar="red"]
+3 player gt use 13 0 13 up
+4 item replace entity gt weapon.mainhand with minecraft:cat_spawn_egg[minecraft:cat/variant="minecraft:jellie",minecraft:cat/sound_variant="minecraft:royal",minecraft:cat/collar="blue"]
+5 player gt use 13 0 15 up
+6 item replace entity gt weapon.mainhand with minecraft:chicken_spawn_egg[minecraft:chicken/variant="minecraft:cold",minecraft:chicken/sound_variant="minecraft:picky"]
+7 player gt use 13 0 17 up
+8 item replace entity gt weapon.mainhand with minecraft:sheep_spawn_egg[minecraft:sheep/color="red"]
+9 player gt use 13 0 19 up
+10 item replace entity gt weapon.mainhand with minecraft:rabbit_spawn_egg[minecraft:rabbit/variant="gold"]
+11 player gt use 14 0 14 up
+12 item replace entity gt weapon.mainhand with minecraft:shulker_spawn_egg[minecraft:shulker/color="red"]
+13 player gt use 14 0 16 up
+14 item replace entity gt weapon.mainhand with minecraft:llama_spawn_egg[minecraft:llama/variant="gray"]
+15 player gt use 14 0 18 up
+16 item replace entity gt weapon.mainhand with minecraft:tropical_fish_spawn_egg[minecraft:tropical_fish/pattern="kob",minecraft:tropical_fish/base_color="red",minecraft:tropical_fish/pattern_color="blue"]
+17 player gt use 15 0 13 up
+18 item replace entity gt weapon.mainhand with minecraft:axolotl_spawn_egg[minecraft:axolotl/variant="blue"]
+19 player gt use 15 0 15 up
+20 item replace entity gt weapon.mainhand with minecraft:zombie_nautilus_spawn_egg[minecraft:zombie_nautilus/variant="minecraft:warm"]
+21 player gt use 15 0 17 up
+22 item replace entity gt weapon.mainhand with minecraft:fox_spawn_egg[minecraft:fox/variant="snow"]
+23 player gt use 15 0 19 up
+24 item replace entity gt weapon.mainhand with minecraft:salmon_spawn_egg[minecraft:salmon/size="large"]
+25 player gt use 16 0 14 up
+26 item replace entity gt weapon.mainhand with minecraft:parrot_spawn_egg[minecraft:parrot/variant="blue"]
+27 player gt use 16 0 18 up
+28 item replace entity gt weapon.mainhand with minecraft:mooshroom_spawn_egg[minecraft:mooshroom/variant="brown"]
+29 player gt use 17 0 13 up
+30 item replace entity gt weapon.mainhand with minecraft:pig_spawn_egg[minecraft:pig/variant="minecraft:cold",minecraft:pig/sound_variant="minecraft:big"]
+31 player gt use 17 0 15 up
+32 item replace entity gt weapon.mainhand with minecraft:cow_spawn_egg[minecraft:cow/variant="minecraft:warm"]
+33 player gt use 17 0 17 up
+34 item replace entity gt weapon.mainhand with minecraft:frog_spawn_egg[minecraft:frog/variant="minecraft:cold"]
+35 player gt use 17 0 19 up
+36 item replace entity gt weapon.mainhand with minecraft:horse_spawn_egg[minecraft:horse/variant="white"]
+37 player gt use 18 0 14 up
+38 item replace entity gt weapon.mainhand with minecraft:villager_spawn_egg[minecraft:villager/variant="minecraft:snow"]
+39 player gt use 18 0 16 up
+41 dump
+41 assert execute if entity @e[type=wolf,nbt={variant:"minecraft:snowy",CollarColor:14b}]
+42 gamerule mob_drops false
+42 kill @e[type=!player]

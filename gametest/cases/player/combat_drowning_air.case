@@ -1,0 +1,22 @@
+# Air drops 1 a tick with the eyes in water; at -20 the player takes 2 drowning damage and air resets to 0, so the second hit is 20 ticks later; water breathing refills 4 a tick.
+size 8
+ticks 356
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~1 ~1 ~1 ~3 ~3 ~3 minecraft:stone
+0 fill ~2 ~1 ~2 ~2 ~2 ~2 minecraft:water
+0 gamerule natural_health_regeneration false
+0 scoreboard objectives add cmb_dr dummy
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+100 execute store result score #air cmb_dr run data get entity gt Air
+100 assert execute if score #air cmb_dr matches 199..201
+319 assert execute if data entity gt {Health:20.0f}
+321 assert execute if data entity gt {Health:18.0f}
+321 data get entity gt Air
+339 assert execute if data entity gt {Health:18.0f}
+341 assert execute if data entity gt {Health:16.0f}
+341 effect give gt minecraft:water_breathing 30
+352 execute store result score #air cmb_dr run data get entity gt Air
+352 assert execute if score #air cmb_dr matches 30..45
+352 assert execute if data entity gt {Health:16.0f}
+356 scoreboard objectives remove cmb_dr

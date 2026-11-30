@@ -1,0 +1,11 @@
+# A warden hit by a player is at once angry at them at 100, past the threshold of 80, and goes for them; a summoned warden does not emerge first.
+size 16
+ticks 200
+dump-every 20
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player gt join 12.5 1 8.5
+0 summon minecraft:warden ~3 ~1 ~8
+1 gamemode survival gt
+20 damage @e[type=warden,limit=1] 1 minecraft:player_attack by gt
+20 assert execute if data entity @e[type=warden,limit=1] anger.suspects[{anger:100}]
+190 assert execute unless data entity gt {Health:20.0f}

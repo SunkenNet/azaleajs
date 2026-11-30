@@ -1,0 +1,32 @@
+# Fire resistance refuses exactly the is_fire damage types (in_fire, campfire, on_fire, lava, hot_floor, sulfur_cube_hot, fireball, unattributed_fireball) and nothing else; in lava it still catches fire, unhurt, and the first lava tick after the effect is cleared hurts 4.
+size 8
+ticks 44
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~4 ~1 ~4 ~6 ~1 ~6 minecraft:stone
+0 setblock ~5 ~1 ~5 minecraft:lava
+0 scoreboard objectives add fr_v dummy
+0 summon minecraft:pig ~1.5 ~1 ~1.5 {NoAI:1b,Tags:["fr_a"]}
+0 summon minecraft:pig ~5.5 ~1 ~5.5 {NoAI:1b,Tags:["fr_l"]}
+0 effect give @e[tag=fr_a] minecraft:fire_resistance 60 0
+0 effect give @e[tag=fr_l] minecraft:fire_resistance 60 0
+1 damage @e[tag=fr_a,limit=1] 2 minecraft:in_fire
+1 damage @e[tag=fr_a,limit=1] 2 minecraft:campfire
+1 damage @e[tag=fr_a,limit=1] 2 minecraft:on_fire
+1 damage @e[tag=fr_a,limit=1] 2 minecraft:lava
+1 damage @e[tag=fr_a,limit=1] 2 minecraft:hot_floor
+1 damage @e[tag=fr_a,limit=1] 2 minecraft:sulfur_cube_hot
+1 damage @e[tag=fr_a,limit=1] 2 minecraft:fireball
+1 damage @e[tag=fr_a,limit=1] 2 minecraft:unattributed_fireball
+1 assert execute if entity @e[tag=fr_a,nbt={Health:10.0f,HurtTime:0s}]
+1 damage @e[tag=fr_a,limit=1] 2 minecraft:dragon_breath
+1 assert execute if entity @e[tag=fr_a,nbt={Health:8.0f}]
+13 damage @e[tag=fr_a,limit=1] 2 minecraft:freeze
+13 assert execute if entity @e[tag=fr_a,nbt={Health:6.0f}]
+25 damage @e[tag=fr_a,limit=1] 2 minecraft:lightning_bolt
+25 assert execute if entity @e[tag=fr_a,nbt={Health:4.0f}]
+40 assert execute if entity @e[tag=fr_l,nbt={Health:10.0f}]
+40 execute store result score #f fr_v run data get entity @e[tag=fr_l,limit=1] Fire
+40 assert execute if score #f fr_v matches 290..300
+40 effect clear @e[tag=fr_l] minecraft:fire_resistance
+41 assert execute if entity @e[tag=fr_l,nbt={Health:6.0f}]
+44 scoreboard objectives remove fr_v

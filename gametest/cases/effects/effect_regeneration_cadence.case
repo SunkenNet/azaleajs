@@ -1,0 +1,27 @@
+# Regeneration heals 1 when the remaining duration is a multiple of 50>>amplifier (50, 25, 12, then every tick from 5 on), with no cooldown, and stops at max health.
+size 8
+ticks 100
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:pig ~1.5 ~1 ~1.5 {NoAI:1b,Health:1.0f,Tags:["er_r0"]}
+0 summon minecraft:pig ~5.5 ~1 ~1.5 {NoAI:1b,Health:1.0f,Tags:["er_r1"]}
+0 summon minecraft:pig ~1.5 ~1 ~5.5 {NoAI:1b,Health:1.0f,Tags:["er_r2"]}
+0 summon minecraft:pig ~5.5 ~1 ~5.5 {NoAI:1b,Health:1.0f,Tags:["er_r5"]}
+0 effect give @e[tag=er_r0] minecraft:regeneration 30 0
+0 effect give @e[tag=er_r1] minecraft:regeneration 30 1
+0 effect give @e[tag=er_r2] minecraft:regeneration 30 2
+0 effect give @e[tag=er_r5] minecraft:regeneration 30 5
+1 assert execute if entity @e[tag=er_r0,nbt={Health:2.0f}]
+1 assert execute if entity @e[tag=er_r2,nbt={Health:2.0f}]
+1 assert execute if entity @e[tag=er_r5,nbt={Health:2.0f}]
+8 assert execute if entity @e[tag=er_r5,nbt={Health:9.0f}]
+9 assert execute if entity @e[tag=er_r5,nbt={Health:10.0f}]
+12 assert execute if entity @e[tag=er_r2,nbt={Health:2.0f}]
+13 assert execute if entity @e[tag=er_r2,nbt={Health:3.0f}]
+25 assert execute if entity @e[tag=er_r1,nbt={Health:2.0f}]
+26 assert execute if entity @e[tag=er_r1,nbt={Health:3.0f}]
+50 assert execute if entity @e[tag=er_r0,nbt={Health:2.0f}]
+51 assert execute if entity @e[tag=er_r0,nbt={Health:3.0f}]
+100 assert execute if entity @e[tag=er_r1,nbt={Health:5.0f}]
+96 assert execute if entity @e[tag=er_r2,nbt={Health:9.0f}]
+97 assert execute if entity @e[tag=er_r2,nbt={Health:10.0f}]
+100 assert execute if entity @e[tag=er_r5,nbt={Health:10.0f}]

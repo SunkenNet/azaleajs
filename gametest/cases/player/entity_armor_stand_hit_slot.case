@@ -1,0 +1,28 @@
+# With an empty hand, the height of the hit on an armor stand picks the slot taken: below 0.1 nothing, the feet up to 0.55, the chest from 0.9 before the legs, the legs from 0.4 to 1.2 once the chest is gone, the head from 1.6; a held piece goes to its own slot wherever the hit is.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:armor_stand ~4.5 ~1 ~2.5 {equipment:{head:{id:"minecraft:iron_helmet"},chest:{id:"minecraft:iron_chestplate"},legs:{id:"minecraft:iron_leggings"},feet:{id:"minecraft:iron_boots"}}}
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+2 player gt interact @e[type=minecraft:armor_stand,distance=..16,limit=1] 0 0.05 0
+3 assert execute unless data entity gt Inventory[{Slot:0b}]
+3 assert execute if items entity @e[type=minecraft:armor_stand,distance=..16] armor.feet minecraft:iron_boots
+3 player gt interact @e[type=minecraft:armor_stand,distance=..16,limit=1] 0 0.5 0
+4 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:iron_boots"}]
+4 player gt select 1
+4 player gt interact @e[type=minecraft:armor_stand,distance=..16,limit=1] 0 1.0 0
+5 assert execute if data entity gt Inventory[{Slot:1b,id:"minecraft:iron_chestplate"}]
+5 assert execute if items entity @e[type=minecraft:armor_stand,distance=..16] armor.legs minecraft:iron_leggings
+5 player gt select 2
+5 player gt interact @e[type=minecraft:armor_stand,distance=..16,limit=1] 0 1.0 0
+6 assert execute if data entity gt Inventory[{Slot:2b,id:"minecraft:iron_leggings"}]
+6 player gt select 3
+6 player gt interact @e[type=minecraft:armor_stand,distance=..16,limit=1] 0 1.7 0
+7 assert execute if data entity gt Inventory[{Slot:3b,id:"minecraft:iron_helmet"}]
+7 player gt select 0
+7 player gt interact @e[type=minecraft:armor_stand,distance=..16,limit=1] 0 1.7 0
+8 assert execute if items entity @e[type=minecraft:armor_stand,distance=..16] armor.feet minecraft:iron_boots
+8 assert execute unless items entity @e[type=minecraft:armor_stand,distance=..16] armor.head *
+8 assert execute unless data entity gt Inventory[{Slot:0b}]
+8 dump

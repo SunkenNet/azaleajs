@@ -1,0 +1,97 @@
+# What a broken block costs a tool: 1 for a tool, 2 for sword, trident and mace, nothing on a block of hardness 0 except for shears (not fire), nothing when unbreakable or unbroken
+size 8
+ticks 23
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~0 ~ ~7 minecraft:dirt
+0 setblock ~2 ~ ~7 minecraft:netherrack
+0 setblock ~0 ~1 ~0 minecraft:stone
+0 setblock ~2 ~1 ~0 minecraft:slime_block
+0 setblock ~5 ~1 ~0 minecraft:dirt
+0 setblock ~7 ~1 ~0 minecraft:dirt
+0 setblock ~0 ~1 ~2 minecraft:dirt
+0 setblock ~2 ~1 ~2 minecraft:white_wool
+0 setblock ~0 ~1 ~7 minecraft:short_grass
+0 setblock ~2 ~1 ~7 minecraft:fire
+0 setblock ~5 ~1 ~2 minecraft:stone
+0 setblock ~7 ~1 ~2 minecraft:bedrock
+0 setblock ~0 ~1 ~5 minecraft:dirt
+0 player pick_stone join 3.5 1 3.5
+0 player pick_slime join 3.5 1 3.5
+0 player sword_dirt join 3.5 1 3.5
+0 player trident_dirt join 3.5 1 3.5
+0 player mace_dirt join 3.5 1 3.5
+0 player shears_wool join 3.5 1 3.5
+0 player shears_grass join 3.5 1 3.5
+0 player shears_fire join 3.5 1 3.5
+0 player unbreakable join 3.5 1 3.5
+0 player bedrock join 3.5 1 3.5
+0 player hoe_dirt join 3.5 1 3.5
+1 gamemode survival @a
+1 give pick_stone minecraft:iron_pickaxe
+1 give pick_slime minecraft:iron_pickaxe
+1 give sword_dirt minecraft:iron_sword
+1 give trident_dirt minecraft:trident
+1 give mace_dirt minecraft:mace
+1 give shears_wool minecraft:shears
+1 give shears_grass minecraft:shears
+1 give shears_fire minecraft:shears
+1 give unbreakable minecraft:iron_pickaxe[minecraft:unbreakable={}]
+1 give bedrock minecraft:diamond_pickaxe
+1 give hoe_dirt minecraft:iron_hoe
+2 player pick_stone move 3.5 1 3.5
+2 player pick_slime move 3.5 1 3.5
+2 player sword_dirt move 3.5 1 3.5
+2 player trident_dirt move 3.5 1 3.5
+2 player mace_dirt move 3.5 1 3.5
+2 player shears_wool move 3.5 1 3.5
+2 player shears_grass move 3.5 1 3.5
+2 player shears_fire move 3.5 1 3.5
+2 player unbreakable move 3.5 1 3.5
+2 player bedrock move 3.5 1 3.5
+2 player hoe_dirt move 3.5 1 3.5
+3 player bedrock mine 7 1 2 up
+13 player sword_dirt mine 5 1 0 up
+13 player trident_dirt mine 7 1 0 up
+13 player mace_dirt mine 0 1 2 up
+13 player hoe_dirt mine 0 1 5 up
+18 player pick_stone mine 0 1 0 up
+18 player unbreakable mine 5 1 2 up
+20 player shears_wool mine 2 1 2 up
+23 player pick_stone stopmine 0 1 0 up
+23 player pick_slime mine 2 1 0 up
+23 player sword_dirt stopmine 5 1 0 up
+23 player trident_dirt stopmine 7 1 0 up
+23 player mace_dirt stopmine 0 1 2 up
+23 player shears_wool stopmine 2 1 2 up
+23 player shears_grass mine 0 1 7 up
+23 player shears_fire mine 2 1 7 up
+23 player unbreakable stopmine 5 1 2 up
+23 player bedrock stopmine 7 1 2 up
+23 player hoe_dirt stopmine 0 1 5 up
+23 assert execute if block ~0 ~1 ~0 minecraft:air
+23 assert execute if items entity pick_stone weapon.mainhand minecraft:iron_pickaxe[minecraft:damage=1]
+23 assert execute if block ~2 ~1 ~0 minecraft:air
+23 assert execute positioned ~2.5 ~1.5 ~0.5 if items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:slime_block
+23 assert execute if items entity pick_slime weapon.mainhand minecraft:iron_pickaxe[minecraft:damage=0]
+23 assert execute if block ~5 ~1 ~0 minecraft:air
+23 assert execute positioned ~5.5 ~1.5 ~0.5 if items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:dirt
+23 assert execute if items entity sword_dirt weapon.mainhand minecraft:iron_sword[minecraft:damage=2]
+23 assert execute if block ~7 ~1 ~0 minecraft:air
+23 assert execute if items entity trident_dirt weapon.mainhand minecraft:trident[minecraft:damage=2]
+23 assert execute if block ~0 ~1 ~2 minecraft:air
+23 assert execute if items entity mace_dirt weapon.mainhand minecraft:mace[minecraft:damage=2]
+23 assert execute if block ~2 ~1 ~2 minecraft:air
+23 assert execute positioned ~2.5 ~1.5 ~2.5 if items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:white_wool
+23 assert execute if items entity shears_wool weapon.mainhand minecraft:shears[minecraft:damage=1]
+23 assert execute if block ~0 ~1 ~7 minecraft:air
+23 assert execute positioned ~0.5 ~1.5 ~7.5 if items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:short_grass
+23 assert execute if items entity shears_grass weapon.mainhand minecraft:shears[minecraft:damage=1]
+23 assert execute if block ~2 ~1 ~7 minecraft:air
+23 assert execute positioned ~2.5 ~1.5 ~7.5 unless entity @e[type=minecraft:item,distance=..0.9]
+23 assert execute if items entity shears_fire weapon.mainhand minecraft:shears[minecraft:damage=0]
+23 assert execute if block ~5 ~1 ~2 minecraft:air
+23 assert execute if items entity unbreakable weapon.mainhand minecraft:iron_pickaxe[minecraft:damage=0]
+23 assert execute unless block ~7 ~1 ~2 minecraft:air
+23 assert execute if items entity bedrock weapon.mainhand minecraft:diamond_pickaxe[minecraft:damage=0]
+23 assert execute if block ~0 ~1 ~5 minecraft:air
+23 assert execute if items entity hoe_dirt weapon.mainhand minecraft:iron_hoe[minecraft:damage=1]

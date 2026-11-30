@@ -1,0 +1,50 @@
+# Breaking the top of a two-block thing: a creative player breaking a tall flower's top or a piston's head takes the bottom without drops, a survival player gets the drop; punching a note block plays it; breaking a creaking heart.
+size 16
+ticks 24
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~6 ~ ~6 minecraft:grass_block
+0 setblock ~6 ~1 ~6 minecraft:tall_grass[half=lower]
+0 setblock ~6 ~2 ~6 minecraft:tall_grass[half=upper]
+0 setblock ~7 ~ ~6 minecraft:grass_block
+0 setblock ~7 ~1 ~6 minecraft:sunflower[half=lower]
+0 setblock ~7 ~2 ~6 minecraft:sunflower[half=upper]
+0 setblock ~10 ~ ~6 minecraft:grass_block
+0 setblock ~10 ~1 ~6 minecraft:rose_bush[half=lower]
+0 setblock ~10 ~2 ~6 minecraft:rose_bush[half=upper]
+0 setblock ~6 ~1 ~10 minecraft:piston[facing=up,extended=true]
+0 setblock ~6 ~2 ~10 minecraft:piston_head[facing=up]
+0 setblock ~10 ~1 ~10 minecraft:sticky_piston[facing=up,extended=true]
+0 setblock ~10 ~2 ~10 minecraft:piston_head[facing=up,type=sticky]
+0 setblock ~9 ~1 ~11 minecraft:note_block
+0 setblock ~6 ~ ~10 minecraft:redstone_block
+0 setblock ~10 ~ ~10 minecraft:redstone_block
+0 setblock ~5 ~1 ~8 minecraft:pale_oak_log
+0 setblock ~5 ~2 ~8 minecraft:creaking_heart[axis=y,creaking_heart_state=dormant,natural=true]
+0 setblock ~5 ~3 ~8 minecraft:pale_oak_log
+0 setblock ~11 ~1 ~7 minecraft:blue_shulker_box{Items:[{Slot:3b,id:"minecraft:diamond",count:2}]}
+0 player gt join 8.5 1 8.5 0 20
+1 player gt mine 6 2 6 up
+2 assert execute if block ~6 ~1 ~6 minecraft:air
+2 player gt mine 6 2 10 up
+3 assert execute if block ~6 ~1 ~10 minecraft:air
+3 player gt mine 5 2 8 up
+4 assert execute if block ~5 ~2 ~8 minecraft:air
+4 gamemode survival gt
+5 player gt mine 7 2 6 up
+6 assert execute if block ~7 ~1 ~6 minecraft:air
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:sunflower"}},distance=..20]
+6 player gt mine 10 1 6 up
+7 assert execute if block ~10 ~2 ~6 minecraft:air
+7 player gt mine 9 1 11 up
+8 player gt abortmine 9 1 11 up
+8 item replace entity gt weapon.mainhand with minecraft:netherite_pickaxe[minecraft:enchantments={"minecraft:efficiency":5}]
+8 effect give gt minecraft:haste 10 5 true
+9 player gt mine 10 2 10 up
+10 player gt stopmine 10 2 10 up
+11 assert execute if block ~10 ~1 ~10 minecraft:air
+11 player gt mine 11 1 7 up
+12 player gt stopmine 11 1 7 up
+12 dump
+13 kill @e[type=minecraft:item,distance=..20]
+13 kill @e[type=minecraft:experience_orb,distance=..20]

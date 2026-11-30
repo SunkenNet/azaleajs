@@ -1,0 +1,58 @@
+# entity_drops: off, a minecart, a chest minecart, an item frame and its item, a painting, and sand landing on a torch all break without dropping themselves, while the chest minecart still spills its contents (it empties itself on removal) and a killed pig still drops its loot; on, each drops its item.
+size 16
+ticks 36
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~1 ~1 ~7 ~3 ~1 minecraft:stone
+0 fill ~ ~1 ~9 ~7 ~3 ~9 minecraft:stone
+0 gamerule entity_drops false
+0 player gt join 14.5 5 7.5
+0 summon minecraft:item_frame ~1.5 ~2.5 ~2.5 {Facing:3b,Item:{id:"minecraft:diamond",count:1},Tags:["gr_ed_frame_a"]}
+0 summon minecraft:painting ~3.5 ~2.5 ~2.5 {facing:0b,variant:"minecraft:kebab",Tags:["gr_ed_paint_a"]}
+0 summon minecraft:minecart ~5.5 ~1 ~4.5 {Tags:["gr_ed_cart_a"]}
+0 summon minecraft:chest_minecart ~2.5 ~1 ~5.5 {Items:[{Slot:0b,id:"minecraft:emerald",count:3}],Tags:["gr_ed_chest_a"]}
+0 summon minecraft:pig ~10.5 ~1 ~4.5 {NoAI:1b,Tags:["gr_ed_pig"]}
+0 setblock ~6 ~1 ~6 minecraft:torch
+1 assert execute if entity @e[tag=gr_ed_frame_a]
+1 assert execute if entity @e[tag=gr_ed_paint_a]
+2 damage @e[tag=gr_ed_frame_a,limit=1] 1
+2 damage @e[tag=gr_ed_paint_a,limit=1] 1
+2 damage @e[tag=gr_ed_cart_a,limit=1] 5
+2 damage @e[tag=gr_ed_chest_a,limit=1] 5
+2 kill @e[tag=gr_ed_pig]
+2 setblock ~6 ~3 ~6 minecraft:sand
+3 assert execute unless data entity @e[tag=gr_ed_frame_a,limit=1] Item
+3 damage @e[tag=gr_ed_frame_a,limit=1] 1
+15 assert execute unless entity @e[tag=gr_ed_frame_a]
+15 assert execute unless entity @e[tag=gr_ed_paint_a]
+15 assert execute unless entity @e[tag=gr_ed_cart_a]
+15 assert execute unless entity @e[tag=gr_ed_chest_a]
+15 assert execute unless entity @e[type=falling_block,dx=15,dy=15,dz=15]
+15 assert execute if block ~6 ~1 ~6 minecraft:torch
+15 assert execute unless entity @e[type=item,dx=15,dy=7,dz=7,nbt={Item:{id:"minecraft:diamond"}}]
+15 assert execute unless entity @e[type=item,dx=15,dy=7,dz=7,nbt={Item:{id:"minecraft:item_frame"}}]
+15 assert execute unless entity @e[type=item,dx=15,dy=7,dz=7,nbt={Item:{id:"minecraft:painting"}}]
+15 assert execute unless entity @e[type=item,dx=15,dy=7,dz=7,nbt={Item:{id:"minecraft:minecart"}}]
+15 assert execute unless entity @e[type=item,dx=15,dy=7,dz=7,nbt={Item:{id:"minecraft:chest_minecart"}}]
+15 assert execute if entity @e[type=item,dx=15,dy=7,dz=7,nbt={Item:{id:"minecraft:emerald",count:3}}]
+15 assert execute unless entity @e[type=item,dx=15,dy=7,dz=7,nbt={Item:{id:"minecraft:sand"}}]
+15 assert execute if entity @e[type=item,dx=15,dy=7,dz=7,nbt={Item:{id:"minecraft:porkchop"}}]
+16 gamerule entity_drops true
+16 summon minecraft:item_frame ~1.5 ~2.5 ~10.5 {Facing:3b,Item:{id:"minecraft:diamond",count:1},Tags:["gr_ed_frame_b"]}
+16 summon minecraft:painting ~3.5 ~2.5 ~10.5 {facing:0b,variant:"minecraft:kebab",Tags:["gr_ed_paint_b"]}
+16 summon minecraft:minecart ~5.5 ~1 ~12.5 {Tags:["gr_ed_cart_b"]}
+16 summon minecraft:chest_minecart ~2.5 ~1 ~13.5 {Items:[{Slot:0b,id:"minecraft:emerald",count:3}],Tags:["gr_ed_chest_b"]}
+16 setblock ~6 ~1 ~14 minecraft:torch
+18 damage @e[tag=gr_ed_frame_b,limit=1] 1
+18 damage @e[tag=gr_ed_paint_b,limit=1] 1
+18 damage @e[tag=gr_ed_cart_b,limit=1] 5
+18 damage @e[tag=gr_ed_chest_b,limit=1] 5
+18 setblock ~6 ~3 ~14 minecraft:sand
+19 damage @e[tag=gr_ed_frame_b,limit=1] 1
+32 assert execute positioned ~ ~ ~8 if entity @e[type=item,dx=15,dy=7,dz=7,nbt={Item:{id:"minecraft:diamond"}}]
+32 assert execute positioned ~ ~ ~8 if entity @e[type=item,dx=15,dy=7,dz=7,nbt={Item:{id:"minecraft:item_frame"}}]
+32 assert execute positioned ~ ~ ~8 if entity @e[type=item,dx=15,dy=7,dz=7,nbt={Item:{id:"minecraft:painting"}}]
+32 assert execute positioned ~ ~ ~8 if entity @e[type=item,dx=15,dy=7,dz=7,nbt={Item:{id:"minecraft:minecart"}}]
+32 assert execute positioned ~ ~ ~8 if entity @e[type=item,dx=15,dy=7,dz=7,nbt={Item:{id:"minecraft:chest_minecart"}}]
+32 assert execute positioned ~ ~ ~8 if entity @e[type=item,dx=15,dy=7,dz=7,nbt={Item:{id:"minecraft:emerald",count:3}}]
+32 assert execute positioned ~ ~ ~8 if entity @e[type=item,dx=15,dy=7,dz=7,nbt={Item:{id:"minecraft:sand"}}]
+32 assert execute if block ~6 ~1 ~14 minecraft:torch

@@ -1,0 +1,25 @@
+# A mob's equipment drops at its drop chance only when a player made the kill, unless the chance is above 1 (then it drops whole either way); Curse of Vanishing keeps even a guaranteed drop from dropping, and Looting cannot lift a chance of 0.
+size 16
+ticks 4
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:husk ~1.5 ~1 ~3.5 {NoAI:1b,PersistenceRequired:1b,Tags:["vd_a"],equipment:{mainhand:{id:"minecraft:iron_sword",count:1}},drop_chances:{mainhand:1.0f}}
+0 summon minecraft:husk ~4.5 ~1 ~3.5 {NoAI:1b,PersistenceRequired:1b,Tags:["vd_b"],equipment:{mainhand:{id:"minecraft:golden_sword",count:1}},drop_chances:{mainhand:2.0f}}
+0 summon minecraft:husk ~7.5 ~1 ~3.5 {NoAI:1b,PersistenceRequired:1b,Tags:["vd_c"],equipment:{mainhand:{id:"minecraft:diamond_sword",count:1,components:{"minecraft:enchantments":{"minecraft:vanishing_curse":1}}}},drop_chances:{mainhand:2.0f}}
+0 summon minecraft:husk ~10.5 ~1 ~3.5 {NoAI:1b,PersistenceRequired:1b,Tags:["vd_d"],equipment:{mainhand:{id:"minecraft:stone_sword",count:1}},drop_chances:{mainhand:1.0f}}
+0 summon minecraft:husk ~13.5 ~1 ~3.5 {NoAI:1b,PersistenceRequired:1b,Tags:["vd_e"],equipment:{mainhand:{id:"minecraft:wooden_sword",count:1}},drop_chances:{mainhand:0.0f}}
+0 player vk join 7.5 1 10.5
+1 gamemode survival vk
+1 item replace entity vk weapon.mainhand with minecraft:netherite_sword[minecraft:enchantments={looting:3}]
+2 kill @e[tag=vd_a,limit=1]
+2 kill @e[tag=vd_b,limit=1]
+2 kill @e[tag=vd_c,limit=1]
+2 damage @e[tag=vd_d,limit=1] 100 minecraft:player_attack by vk
+2 damage @e[tag=vd_e,limit=1] 100 minecraft:player_attack by vk
+2 assert execute unless entity @e[type=minecraft:item,dx=15,dy=7,dz=15,nbt={Item:{id:"minecraft:iron_sword"}}]
+2 assert execute if entity @e[type=minecraft:item,dx=15,dy=7,dz=15,nbt={Item:{id:"minecraft:golden_sword"}}]
+2 assert execute unless data entity @e[type=minecraft:item,dx=15,dy=7,dz=15,nbt={Item:{id:"minecraft:golden_sword"}},limit=1] Item.components."minecraft:damage"
+2 assert execute unless entity @e[type=minecraft:item,dx=15,dy=7,dz=15,nbt={Item:{id:"minecraft:diamond_sword"}}]
+2 assert execute if entity @e[type=minecraft:item,dx=15,dy=7,dz=15,nbt={Item:{id:"minecraft:stone_sword"}}]
+2 data get entity @e[type=minecraft:item,dx=15,dy=7,dz=15,nbt={Item:{id:"minecraft:stone_sword"}},limit=1] Item
+2 assert execute unless entity @e[type=minecraft:item,dx=15,dy=7,dz=15,nbt={Item:{id:"minecraft:wooden_sword"}}]
+4 kill @e[type=minecraft:item,dx=15,dy=7,dz=15]

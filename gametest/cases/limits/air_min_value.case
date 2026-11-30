@@ -1,0 +1,12 @@
+# Air at Integer.MIN_VALUE: a pig under water and a cod on land subtract one, wrap to MAX_VALUE and never drown (saved as a short, Air then reads -1, -2...).
+size 8
+ticks 8
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~1 ~ ~4 ~4 ~4 minecraft:glass
+0 fill ~1 ~1 ~1 ~3 ~4 ~3 minecraft:water
+0 summon minecraft:pig ~2.5 ~1 ~2.5 {NoAI:1b,Air:-2147483648,Tags:["lim"]}
+0 summon minecraft:cod ~6.5 ~1 ~6.5 {NoAI:1b,Air:-2147483648,PersistenceRequired:1b,Tags:["lim"]}
+6 assert execute if entity @e[type=minecraft:pig,nbt={Health:10.0f},dx=7,dy=7,dz=7]
+6 assert execute if entity @e[type=minecraft:cod,nbt={Health:3.0f},dx=7,dy=7,dz=7]
+6 assert execute unless entity @e[tag=lim,nbt={Air:0s},dx=7,dy=7,dz=7]

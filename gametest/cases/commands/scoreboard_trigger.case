@@ -1,0 +1,38 @@
+# trigger and scoreboard players enable: a mock player without op triggers, is locked out until enabled again, and cannot trigger a dummy objective.
+size 8
+ticks 2
+0 player gt_tra join 1 1 1
+0 player gt_trb join 3 1 1
+0 scoreboard objectives add gt_tr trigger
+0 scoreboard objectives add gt_trd dummy
+0 player gt_tra command trigger gt_tr
+0 assert scoreboard players enable gt_tra gt_tr
+0 scoreboard players enable gt_tra gt_tr
+0 scoreboard players enable gt_tra gt_trd
+0 player gt_tra command trigger gt_tr
+0 player gt_tra command trigger gt_tr
+0 scoreboard players get gt_tra gt_tr
+0 scoreboard players enable gt_tra gt_tr
+0 player gt_tra command trigger gt_tr add 5
+0 scoreboard players get gt_tra gt_tr
+0 scoreboard players enable @a gt_tr
+0 scoreboard players enable @a gt_tr
+0 player gt_tra command trigger gt_tr set -3
+0 player gt_trb command trigger gt_tr set 2
+0 scoreboard players get gt_tra gt_tr
+0 scoreboard players get gt_trb gt_tr
+0 player gt_tra command trigger gt_trd
+0 player gt_tra command trigger gt_none
+0 player gt_tra command trigger gt_tr add
+0 player gt_tra command trigger gt_tr nosuch 1
+0 trigger gt_tr
+0 scoreboard players enable gt_tra gt_tr
+0 execute as gt_tra run trigger gt_tr add 10
+0 scoreboard players get gt_tra gt_tr
+0 scoreboard players enable gt_fake gt_tr
+0 execute as gt_tra run trigger gt_tr
+1 scoreboard players set gt_tra gt_tr 0
+1 player gt_tra command trigger gt_tr
+1 scoreboard players get gt_tra gt_tr
+2 scoreboard objectives remove gt_tr
+2 scoreboard objectives remove gt_trd

@@ -1,0 +1,8 @@
+# Wheat under a high random tick speed: the position LCG and the level random, drawn in vanilla's order.
+size 8
+ticks 60
+dump-every 10
+0 gamerule random_tick_speed 300
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:farmland[moisture=7]
+0 fill ~ ~1 ~ ~7 ~1 ~7 minecraft:wheat
+60 gamerule random_tick_speed 3

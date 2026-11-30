@@ -1,0 +1,76 @@
+# scoreboard objectives: every kind of criterion, read-only ones, display names, render types, auto update, number formats and every display slot.
+size 8
+ticks 1
+0 assert scoreboard objectives add gt_so dummy
+0 scoreboard objectives add gt_so dummy
+0 scoreboard objectives add gt_so_tr trigger {text:"Trigger",color:"gold"}
+0 scoreboard objectives add gt_so_hp health
+0 scoreboard objectives add gt_so_xp xp
+0 scoreboard objectives add gt_so_lv level
+0 scoreboard objectives add gt_so_fd food
+0 scoreboard objectives add gt_so_air air
+0 scoreboard objectives add gt_so_ar armor
+0 scoreboard objectives add gt_so_dc deathCount
+0 scoreboard objectives add gt_so_pk playerKillCount
+0 scoreboard objectives add gt_so_tk totalKillCount
+0 scoreboard objectives add gt_so_team teamkill.red
+0 scoreboard objectives add gt_so_kbt killedByTeam.dark_blue
+0 scoreboard objectives add gt_so_mined minecraft.mined:minecraft.stone
+0 scoreboard objectives add gt_so_jump minecraft.custom:minecraft.jump
+0 scoreboard objectives add gt_so_used minecraft.used:minecraft.stick
+0 scoreboard objectives add gt_so_killed minecraft.killed:minecraft.pig
+0 scoreboard objectives add gt_so_bad minecraft.mined:minecraft.no_such
+0 scoreboard objectives add gt_so_bad minecraft.custom:minecraft.no_such
+0 scoreboard objectives add gt_so_bad teamkill.nosuch
+0 scoreboard objectives add gt_so_bad minecraft.nosuch:minecraft.stone
+0 scoreboard objectives list
+0 scoreboard players set gt_a gt_so_hp 5
+0 scoreboard players add gt_a gt_so_xp 5
+0 scoreboard players set gt_a gt_so_tr 5
+0 scoreboard players get gt_a gt_so_tr
+0 scoreboard objectives modify gt_so displayname {text:"Points",color:"aqua"}
+0 scoreboard objectives modify gt_so displayname {text:"Points",color:"aqua"}
+0 scoreboard objectives modify gt_so rendertype hearts
+0 scoreboard objectives modify gt_so rendertype hearts
+0 scoreboard objectives modify gt_so rendertype integer
+0 scoreboard objectives modify gt_so displayautoupdate true
+0 scoreboard objectives modify gt_so displayautoupdate true
+0 scoreboard objectives modify gt_so displayautoupdate false
+0 scoreboard objectives modify gt_so numberformat blank
+0 scoreboard objectives modify gt_so numberformat fixed {text:"-",color:"gray"}
+0 scoreboard objectives modify gt_so numberformat styled {color:"red",bold:true}
+0 scoreboard objectives modify gt_so numberformat styled {color:"nosuch"}
+0 scoreboard objectives modify gt_so numberformat
+0 scoreboard objectives modify gt_so_hp rendertype integer
+0 scoreboard objectives setdisplay list
+0 scoreboard objectives setdisplay list gt_so
+0 scoreboard objectives setdisplay list gt_so
+0 scoreboard objectives setdisplay sidebar gt_so
+0 scoreboard objectives setdisplay below_name gt_so_hp
+0 scoreboard objectives setdisplay sidebar.team.red gt_so
+0 scoreboard objectives setdisplay sidebar.team.reset gt_so
+0 scoreboard objectives setdisplay belowName gt_so
+0 scoreboard objectives setdisplay list
+0 scoreboard objectives setdisplay list
+0 scoreboard objectives remove gt_so
+0 scoreboard objectives setdisplay sidebar
+0 scoreboard objectives setdisplay sidebar.team.red
+0 scoreboard objectives remove gt_so
+0 scoreboard objectives setdisplay below_name
+1 scoreboard objectives remove gt_so_tr
+1 scoreboard objectives remove gt_so_hp
+1 scoreboard objectives remove gt_so_xp
+1 scoreboard objectives remove gt_so_lv
+1 scoreboard objectives remove gt_so_fd
+1 scoreboard objectives remove gt_so_air
+1 scoreboard objectives remove gt_so_ar
+1 scoreboard objectives remove gt_so_dc
+1 scoreboard objectives remove gt_so_pk
+1 scoreboard objectives remove gt_so_tk
+1 scoreboard objectives remove gt_so_team
+1 scoreboard objectives remove gt_so_kbt
+1 scoreboard objectives remove gt_so_mined
+1 scoreboard objectives remove gt_so_jump
+1 scoreboard objectives remove gt_so_used
+1 scoreboard objectives remove gt_so_killed
+1 scoreboard objectives list

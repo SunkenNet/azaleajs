@@ -1,0 +1,15 @@
+# Glowstone charges a respawn anchor one step a use up to 4; using it outside the nether, even holding more glowstone, blows it up.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:respawn_anchor
+0 player gt join 3.5 1 0.5 0 0
+1 item replace entity gt hotbar.0 with minecraft:glowstone 8
+2 player gt use 3 1 3 north
+3 assert execute if block ~3 ~1 ~3 minecraft:respawn_anchor[charges=1]
+3 player gt use 3 1 3 north
+3 player gt use 3 1 3 north
+3 player gt use 3 1 3 north
+4 assert execute if block ~3 ~1 ~3 minecraft:respawn_anchor[charges=4]
+5 player gt use 3 1 3 north
+6 assert execute if block ~3 ~1 ~3 minecraft:air

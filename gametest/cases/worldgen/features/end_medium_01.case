@@ -1,0 +1,5 @@
+# Generated: chorus_plant placed on end stone (one per 16 cell); every block they leave is compared.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~1 ~31 minecraft:end_stone
+0 assert place feature minecraft:chorus_plant ~8 ~2 ~8

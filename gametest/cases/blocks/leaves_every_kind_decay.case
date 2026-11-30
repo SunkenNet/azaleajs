@@ -1,0 +1,64 @@
+# Leaves of every kind decay when no log is within reach, and stay at distance 1 on top of a log.
+size 16
+ticks 150
+dump-every 30
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~1 ~1 ~10 ~14 ~1 ~10 minecraft:oak_log
+0 setblock ~1 ~2 ~3 minecraft:oak_leaves
+0 setblock ~1 ~2 ~10 minecraft:oak_leaves
+0 setblock ~2 ~2 ~3 minecraft:spruce_leaves
+0 setblock ~2 ~2 ~10 minecraft:spruce_leaves
+0 setblock ~3 ~2 ~3 minecraft:birch_leaves
+0 setblock ~3 ~2 ~10 minecraft:birch_leaves
+0 setblock ~4 ~2 ~3 minecraft:jungle_leaves
+0 setblock ~4 ~2 ~10 minecraft:jungle_leaves
+0 setblock ~5 ~2 ~3 minecraft:acacia_leaves
+0 setblock ~5 ~2 ~10 minecraft:acacia_leaves
+0 setblock ~6 ~2 ~3 minecraft:dark_oak_leaves
+0 setblock ~6 ~2 ~10 minecraft:dark_oak_leaves
+0 setblock ~7 ~2 ~3 minecraft:pale_oak_leaves
+0 setblock ~7 ~2 ~10 minecraft:pale_oak_leaves
+0 setblock ~8 ~2 ~3 minecraft:mangrove_leaves
+0 setblock ~8 ~2 ~10 minecraft:mangrove_leaves
+0 setblock ~9 ~2 ~3 minecraft:cherry_leaves
+0 setblock ~9 ~2 ~10 minecraft:cherry_leaves
+0 setblock ~10 ~2 ~3 minecraft:azalea_leaves
+0 setblock ~10 ~2 ~10 minecraft:azalea_leaves
+0 setblock ~11 ~2 ~3 minecraft:flowering_azalea_leaves
+0 setblock ~11 ~2 ~10 minecraft:flowering_azalea_leaves
+0 setblock ~12 ~2 ~3 minecraft:red_poplar_leaves
+0 setblock ~12 ~2 ~10 minecraft:red_poplar_leaves
+0 setblock ~13 ~2 ~3 minecraft:orange_poplar_leaves
+0 setblock ~13 ~2 ~10 minecraft:orange_poplar_leaves
+0 setblock ~14 ~2 ~3 minecraft:yellow_poplar_leaves
+0 setblock ~14 ~2 ~10 minecraft:yellow_poplar_leaves
+20 gamerule random_tick_speed 4096
+150 assert execute if block ~1 ~2 ~3 minecraft:air
+150 assert execute if block ~1 ~2 ~10 minecraft:oak_leaves[distance=1]
+150 assert execute if block ~2 ~2 ~3 minecraft:air
+150 assert execute if block ~2 ~2 ~10 minecraft:spruce_leaves[distance=1]
+150 assert execute if block ~3 ~2 ~3 minecraft:air
+150 assert execute if block ~3 ~2 ~10 minecraft:birch_leaves[distance=1]
+150 assert execute if block ~4 ~2 ~3 minecraft:air
+150 assert execute if block ~4 ~2 ~10 minecraft:jungle_leaves[distance=1]
+150 assert execute if block ~5 ~2 ~3 minecraft:air
+150 assert execute if block ~5 ~2 ~10 minecraft:acacia_leaves[distance=1]
+150 assert execute if block ~6 ~2 ~3 minecraft:air
+150 assert execute if block ~6 ~2 ~10 minecraft:dark_oak_leaves[distance=1]
+150 assert execute if block ~7 ~2 ~3 minecraft:air
+150 assert execute if block ~7 ~2 ~10 minecraft:pale_oak_leaves[distance=1]
+150 assert execute if block ~8 ~2 ~3 minecraft:air
+150 assert execute if block ~8 ~2 ~10 minecraft:mangrove_leaves[distance=1]
+150 assert execute if block ~9 ~2 ~3 minecraft:air
+150 assert execute if block ~9 ~2 ~10 minecraft:cherry_leaves[distance=1]
+150 assert execute if block ~10 ~2 ~3 minecraft:air
+150 assert execute if block ~10 ~2 ~10 minecraft:azalea_leaves[distance=1]
+150 assert execute if block ~11 ~2 ~3 minecraft:air
+150 assert execute if block ~11 ~2 ~10 minecraft:flowering_azalea_leaves[distance=1]
+150 assert execute if block ~12 ~2 ~3 minecraft:air
+150 assert execute if block ~12 ~2 ~10 minecraft:red_poplar_leaves[distance=1]
+150 assert execute if block ~13 ~2 ~3 minecraft:air
+150 assert execute if block ~13 ~2 ~10 minecraft:orange_poplar_leaves[distance=1]
+150 assert execute if block ~14 ~2 ~3 minecraft:air
+150 assert execute if block ~14 ~2 ~10 minecraft:yellow_poplar_leaves[distance=1]

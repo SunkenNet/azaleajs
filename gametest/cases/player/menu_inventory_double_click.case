@@ -1,0 +1,34 @@
+# Double click (pickup_all) on an empty slot: partial stacks first, then full ones, up to 64, never a stack with other components; button 0 walks up, button 1 walks down; on a filled slot it does nothing.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 item replace entity gt inventory.0 with minecraft:cobblestone 10
+1 item replace entity gt inventory.1 with minecraft:cobblestone 64
+1 item replace entity gt inventory.2 with minecraft:cobblestone 20
+1 item replace entity gt inventory.3 with minecraft:cobblestone[custom_name="Named"] 30
+1 item replace entity gt inventory.4 with minecraft:cobblestone 3
+1 item replace entity gt hotbar.0 with minecraft:cobblestone 5
+2 player gt click 13 0 pickup
+3 player gt click 9 0 pickup_all
+3 assert execute if items entity gt player.cursor minecraft:cobblestone[count=3]
+3 assert execute if items entity gt inventory.0 minecraft:cobblestone[count=10]
+4 player gt click 13 0 pickup_all
+4 assert execute if items entity gt player.cursor minecraft:cobblestone[count=64]
+4 assert execute if items entity gt inventory.1 minecraft:cobblestone[count=38]
+4 assert execute unless items entity gt inventory.0 *
+4 assert execute unless items entity gt inventory.2 *
+4 assert execute unless items entity gt hotbar.0 *
+4 assert execute if items entity gt inventory.3 minecraft:cobblestone[count=30]
+5 player gt click 15 0 pickup
+5 item replace entity gt inventory.0 with minecraft:cobblestone 40
+5 item replace entity gt inventory.2 with minecraft:cobblestone 40
+5 item replace entity gt inventory.7 with minecraft:cobblestone 30
+6 player gt click 16 0 pickup
+7 player gt click 16 1 pickup_all
+7 assert execute if items entity gt player.cursor minecraft:cobblestone[count=64]
+7 assert execute if items entity gt inventory.2 minecraft:cobblestone[count=6]
+7 assert execute if items entity gt inventory.0 minecraft:cobblestone[count=40]
+7 assert execute if items entity gt inventory.1 minecraft:cobblestone[count=38]
+8 data get entity gt Inventory

@@ -1,0 +1,7 @@
+# Block entity NBT round trip through data merge, text included.
+size 8
+ticks 2
+0 setblock ~2 ~1 ~2 minecraft:oak_sign
+0 data merge block ~2 ~1 ~2 {front_text:{messages:["one","two","three","four"]},is_waxed:1b}
+1 data get block ~2 ~1 ~2 front_text.messages[1]
+1 data get block ~2 ~1 ~2

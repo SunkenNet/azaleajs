@@ -1,0 +1,17 @@
+# An unpowered powered rail brakes a minecart to a stop, and a powered rail with a block at one end starts a minecart at rest away from the block.
+size 16
+ticks 40
+0 fill ~ ~ ~ ~15 ~ ~6 minecraft:stone
+0 fill ~1 ~1 ~2 ~6 ~1 ~2 minecraft:rail[shape=east_west]
+0 fill ~7 ~1 ~2 ~8 ~1 ~2 minecraft:powered_rail[shape=east_west]
+0 fill ~9 ~1 ~2 ~14 ~1 ~2 minecraft:rail[shape=east_west]
+0 setblock ~1 ~1 ~5 minecraft:stone
+0 fill ~2 ~1 ~5 ~3 ~1 ~5 minecraft:powered_rail[shape=east_west]
+0 fill ~4 ~1 ~5 ~14 ~1 ~5 minecraft:rail[shape=east_west]
+0 setblock ~2 ~1 ~4 minecraft:redstone_block
+1 summon minecraft:minecart ~1.5 ~1.0625 ~2.5 {Motion:[0.4d,0.0d,0.0d],Tags:["brake"]}
+1 summon minecraft:minecart ~2.5 ~1.0625 ~5.5 {Tags:["start"]}
+30 assert execute positioned ~6 ~1 ~2 if entity @e[type=minecraft:minecart,tag=brake,dx=3,dy=1,dz=1]
+30 assert execute positioned ~5 ~1 ~5 if entity @e[type=minecraft:minecart,tag=start,dx=10,dy=1,dz=1]
+30 dump
+38 assert execute positioned ~6 ~1 ~2 if entity @e[type=minecraft:minecart,tag=brake,dx=3,dy=1,dz=1]

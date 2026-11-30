@@ -1,0 +1,18 @@
+# thrown_item_picked_up_by_entity credits the player who dropped the item: a piglin picking up gold dropped by a player without gold armor is Oh Shiny, picking up gold dropped by a player in golden boots is not.
+size 16
+ticks 80
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:piglin ~3.5 ~1 ~7.5 {IsImmuneToZombification:1b,CanPickUpLoot:1b,PersistenceRequired:1b,Tags:["adv_pp"]}
+0 summon minecraft:piglin ~12.5 ~1 ~7.5 {IsImmuneToZombification:1b,CanPickUpLoot:1b,PersistenceRequired:1b,Tags:["adv_pq"]}
+0 player p join 3.5 1 2.5 0 0
+0 player q join 12.5 1 2.5 0 0
+1 give @a minecraft:gold_ingot
+1 item replace entity q armor.feet with minecraft:golden_boots
+3 player p drop
+3 player q drop
+5 assert execute unless items entity p container.* minecraft:gold_ingot
+5 assert execute if entity @e[type=minecraft:item,distance=..32,nbt={Item:{id:"minecraft:gold_ingot"}}]
+70 assert execute unless entity @e[type=minecraft:item,distance=..32,nbt={Item:{id:"minecraft:gold_ingot"}}]
+70 assert execute if items entity @e[tag=adv_pp,limit=1] weapon.offhand minecraft:gold_ingot
+70 assert execute if entity @a[name=p,advancements={minecraft:nether/distract_piglin={distract_piglin=true,distract_piglin_directly=false}}]
+70 assert execute if entity @a[name=q,advancements={minecraft:nether/distract_piglin=false}]

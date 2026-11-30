@@ -1,0 +1,12 @@
+# TNT caught in another TNT's explosion is primed with a short random fuse of 10 to 29 ticks instead of 80.
+size 16
+ticks 120
+seed 5
+0 fill ~ ~ ~ ~15 ~2 ~15 minecraft:stone
+0 setblock ~7 ~3 ~7 minecraft:tnt
+0 setblock ~9 ~3 ~7 minecraft:tnt
+2 setblock ~6 ~3 ~7 minecraft:redstone_block
+83 assert execute unless block ~9 ~3 ~7 minecraft:tnt
+83 assert execute if entity @e[type=minecraft:tnt]
+83 dump
+112 assert execute unless entity @e[type=minecraft:tnt]

@@ -1,0 +1,44 @@
+# Why: azalea's handle_stop_pathfinding_event only looked at entities with an
+# ExecutingPath, and a search that finds no step closer to the goal (an
+# unreachable goal, e.g. a block buried under the floor) leaves none. So a stop
+# was ignored exactly when it was needed: the goal stayed set, the pathfinder
+# ran a full A* again every tick (30,000 nodes, ~20 ms each, on a test
+# world), and is_goto_target_reached() stayed false, so a script's goto with a
+# timeout ran on to the engine's 15 s stall, and kept searching after that.
+# Removing ComputePath also left is_calculating true for good. This clears the
+# goal and is_calculating whether or not there is a path.
+# Test: crates/azaleajs-js/tests/miner.rs (a stop ends a walk to a goal in the air).
+# Drop this patch once upstream azalea handles a stop without an ExecutingPath.
+# Applied by scripts/sync-azalea.sh with `git apply` from the repo root.
+diff --git a/vendor/azalea/azalea/src/pathfinder/mod.rs b/vendor/azalea/azalea/src/pathfinder/mod.rs
+index 1c4e63ca..90101614 100644
+--- a/vendor/azalea/azalea/src/pathfinder/mod.rs
++++ b/vendor/azalea/azalea/src/pathfinder/mod.rs
+@@ -782,7 +782,7 @@ pub struct StopPathfindingEvent {
+ 
+ pub fn handle_stop_pathfinding_event(
+     mut events: MessageReader<StopPathfindingEvent>,
+-    mut query: Query<(&mut Pathfinder, &mut ExecutingPath)>,
++    mut query: Query<(&mut Pathfinder, Option<&mut ExecutingPath>)>,
+     mut walk_events: MessageWriter<StartWalkEvent>,
+     mut commands: Commands,
+ ) {
+@@ -790,10 +790,17 @@ pub fn handle_stop_pathfinding_event(
+         // stop computing any path that's being computed
+         commands.entity(event.entity).remove::<ComputePath>();
+ 
+-        let Ok((mut pathfinder, mut executing_path)) = query.get_mut(event.entity) else {
++        let Ok((mut pathfinder, executing_path)) = query.get_mut(event.entity) else {
+             continue;
+         };
+         pathfinder.goal = None;
++        // the task computing a path was dropped above, so no PathFoundEvent will clear this
++        pathfinder.is_calculating = false;
++        // a search that found nothing leaves no ExecutingPath; the goal must still go, or the
++        // pathfinder recalculates it every tick and never stops
++        let Some(mut executing_path) = executing_path else {
++            continue;
++        };
+         if event.force {
+             executing_path.path.clear();
+             executing_path.queued_path = None;

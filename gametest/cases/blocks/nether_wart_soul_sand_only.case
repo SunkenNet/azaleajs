@@ -1,0 +1,22 @@
+# Nether wart grows on soul sand in the dark and in the open; on dirt it lasts only until a neighbour update, and it pops when its soul sand goes.
+size 8
+ticks 115
+dump-every 20
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~3 ~7 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:soul_sand
+0 setblock ~1 ~2 ~1 minecraft:nether_wart
+0 fill ~4 ~2 ~4 ~6 ~3 ~6 minecraft:air
+0 setblock ~5 ~1 ~5 minecraft:soul_sand
+0 setblock ~5 ~2 ~5 minecraft:nether_wart
+0 setblock ~3 ~1 ~3 minecraft:dirt
+0 setblock ~3 ~2 ~3 minecraft:nether_wart
+20 gamerule random_tick_speed 4096
+100 assert execute if block ~1 ~2 ~1 minecraft:nether_wart[age=3]
+100 assert execute if block ~5 ~2 ~5 minecraft:nether_wart[age=3]
+100 assert execute if block ~3 ~2 ~3 minecraft:nether_wart
+105 setblock ~1 ~1 ~1 minecraft:stone
+105 setblock ~3 ~2 ~2 minecraft:air
+107 assert execute if block ~1 ~2 ~1 minecraft:air
+107 assert execute if block ~3 ~2 ~3 minecraft:air
+107 assert execute positioned ~1 ~2 ~1 if entity @e[type=item,dx=0,dy=0,dz=0]

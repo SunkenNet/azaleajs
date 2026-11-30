@@ -1,0 +1,25 @@
+# A repeater powered into its side locks the one in front: it holds on through its input going away, holds off through its input coming, and catches up a delay after the lock lifts.
+size 8
+ticks 40
+dump-every 2
+0 fill ~ ~ ~ ~7 ~ ~5 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:repeater[facing=west,delay=1]
+0 setblock ~4 ~1 ~3 minecraft:redstone_lamp
+0 setblock ~3 ~1 ~2 minecraft:repeater[facing=north,delay=1]
+2 setblock ~2 ~1 ~3 minecraft:redstone_block
+4 assert execute if block ~3 ~1 ~3 minecraft:repeater[powered=true,locked=false]
+6 setblock ~3 ~1 ~1 minecraft:redstone_block
+8 assert execute if block ~3 ~1 ~3 minecraft:repeater[powered=true,locked=true]
+10 setblock ~2 ~1 ~3 minecraft:air
+15 assert execute if block ~3 ~1 ~3 minecraft:repeater[powered=true,locked=true]
+15 assert execute if block ~4 ~1 ~3 minecraft:redstone_lamp[lit=true]
+16 setblock ~3 ~1 ~1 minecraft:air
+18 assert execute if block ~3 ~1 ~3 minecraft:repeater[powered=true,locked=false]
+20 assert execute if block ~3 ~1 ~3 minecraft:repeater[powered=false]
+22 setblock ~3 ~1 ~1 minecraft:redstone_block
+24 assert execute if block ~3 ~1 ~3 minecraft:repeater[powered=false,locked=true]
+26 setblock ~2 ~1 ~3 minecraft:redstone_block
+31 assert execute if block ~3 ~1 ~3 minecraft:repeater[powered=false,locked=true]
+32 setblock ~3 ~1 ~1 minecraft:air
+35 assert execute if block ~3 ~1 ~3 minecraft:repeater[powered=false,locked=false]
+36 assert execute if block ~3 ~1 ~3 minecraft:repeater[powered=true]

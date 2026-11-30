@@ -1,0 +1,50 @@
+# tick query, tick sprint, debug start/stop, debug function and perf start/stop by an op with command feedback off: their messages carry wall-clock times and file names, so only failures are traced.
+size 8
+ticks 30
+0 scoreboard objectives add gt_fn dummy
+0 player gt_aho join 2 1 2
+0 op gt_aho
+0 gamerule send_command_feedback false
+0 player gt_aho command tick query
+0 player gt_aho command tick freeze
+0 player gt_aho command tick query
+0 player gt_aho command tick unfreeze
+0 player gt_aho command tick sprint 4
+0 player gt_aho command tick query
+0 player gt_aho command tick sprint 3
+0 player gt_aho command tick sprint 1d
+0 player gt_aho command tick sprint 0
+0 player gt_aho command debug start
+0 player gt_aho command debug start
+0 player gt_aho command debug function gametest:commands/recursive
+0 player gt_aho command debug function #gametest:commands/pair
+0 player gt_aho command debug function gametest:commands/fail_line
+0 player gt_aho command debug function gametest:commands/nested_plain
+0 player gt_aho command debug function gametest:commands/macro_score
+0 player gt_aho command debug function #gametest:commands/empty
+0 player gt_aho command debug function gametest:commands/self_score
+0 player gt_aho command execute as @s run debug function gametest:commands/early_return
+0 player gt_aho command perf start
+0 player gt_aho command perf start
+0 player gt_aho command stopwatch create gametest:gt_aho
+0 player gt_aho command stopwatch query gametest:gt_aho
+0 player gt_aho command stopwatch query gametest:gt_aho 2
+0 player gt_aho command stopwatch remove gametest:gt_aho
+0 player gt_aho command random reset * 5
+0 player gt_aho command random reset * 6 false
+0 function gametest:commands/random_reset_all_world
+2 player gt_aho command tick query
+5 player gt_aho command debug stop
+5 player gt_aho command debug stop
+5 player gt_aho command perf stop
+5 player gt_aho command perf stop
+6 player gt_aho command tick sprint stop
+6 scoreboard players get gt_depth gt_fn
+6 scoreboard players get gt_calls gt_fn
+29 player gt_aho command tick query
+29 gamerule send_command_feedback true
+29 deop gt_aho
+29 scoreboard players reset gt_depth
+29 scoreboard players reset gt_calls
+29 scoreboard players reset gt_aho
+29 scoreboard objectives remove gt_fn

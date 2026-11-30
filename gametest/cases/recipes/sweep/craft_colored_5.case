@@ -1,0 +1,404 @@
+# 50 colored recipes, each crafted once by its own crafter firing down into a barrel.
+size 16
+ticks 9
+# minecraft:green_cushion
+0 setblock ~0 ~0 ~0 minecraft:barrel
+0 setblock ~0 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:green_wool_slab",count:1},{Slot:1b,id:"minecraft:green_wool_slab",count:1},{Slot:2b,id:"minecraft:green_wool_slab",count:1}]}
+# minecraft:green_harness
+0 setblock ~2 ~0 ~0 minecraft:barrel
+0 setblock ~2 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:leather",count:1},{Slot:1b,id:"minecraft:leather",count:1},{Slot:2b,id:"minecraft:leather",count:1},{Slot:3b,id:"minecraft:glass",count:1},{Slot:4b,id:"minecraft:green_wool",count:1},{Slot:5b,id:"minecraft:glass",count:1}]}
+# minecraft:green_stained_glass
+0 setblock ~4 ~0 ~0 minecraft:barrel
+0 setblock ~4 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:glass",count:1},{Slot:1b,id:"minecraft:glass",count:1},{Slot:2b,id:"minecraft:glass",count:1},{Slot:3b,id:"minecraft:glass",count:1},{Slot:4b,id:"minecraft:green_dye",count:1},{Slot:5b,id:"minecraft:glass",count:1},{Slot:6b,id:"minecraft:glass",count:1},{Slot:7b,id:"minecraft:glass",count:1},{Slot:8b,id:"minecraft:glass",count:1}]}
+# minecraft:green_stained_glass_pane
+0 setblock ~6 ~0 ~0 minecraft:barrel
+0 setblock ~6 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:green_stained_glass",count:1},{Slot:1b,id:"minecraft:green_stained_glass",count:1},{Slot:2b,id:"minecraft:green_stained_glass",count:1},{Slot:3b,id:"minecraft:green_stained_glass",count:1},{Slot:4b,id:"minecraft:green_stained_glass",count:1},{Slot:5b,id:"minecraft:green_stained_glass",count:1}]}
+# minecraft:green_stained_glass_pane_from_glass_pane
+0 setblock ~8 ~0 ~0 minecraft:barrel
+0 setblock ~8 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:glass_pane",count:1},{Slot:1b,id:"minecraft:glass_pane",count:1},{Slot:2b,id:"minecraft:glass_pane",count:1},{Slot:3b,id:"minecraft:glass_pane",count:1},{Slot:4b,id:"minecraft:green_dye",count:1},{Slot:5b,id:"minecraft:glass_pane",count:1},{Slot:6b,id:"minecraft:glass_pane",count:1},{Slot:7b,id:"minecraft:glass_pane",count:1},{Slot:8b,id:"minecraft:glass_pane",count:1}]}
+# minecraft:green_terracotta
+0 setblock ~10 ~0 ~0 minecraft:barrel
+0 setblock ~10 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:terracotta",count:1},{Slot:1b,id:"minecraft:terracotta",count:1},{Slot:2b,id:"minecraft:terracotta",count:1},{Slot:3b,id:"minecraft:terracotta",count:1},{Slot:4b,id:"minecraft:green_dye",count:1},{Slot:5b,id:"minecraft:terracotta",count:1},{Slot:6b,id:"minecraft:terracotta",count:1},{Slot:7b,id:"minecraft:terracotta",count:1},{Slot:8b,id:"minecraft:terracotta",count:1}]}
+# minecraft:green_wool_slab
+0 setblock ~12 ~0 ~0 minecraft:barrel
+0 setblock ~12 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:green_wool",count:1},{Slot:1b,id:"minecraft:green_wool",count:1},{Slot:2b,id:"minecraft:green_wool",count:1}]}
+# minecraft:green_wool_stairs
+0 setblock ~14 ~0 ~0 minecraft:barrel
+0 setblock ~14 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:green_wool",count:1},{Slot:3b,id:"minecraft:green_wool",count:1},{Slot:4b,id:"minecraft:green_wool",count:1},{Slot:6b,id:"minecraft:green_wool",count:1},{Slot:7b,id:"minecraft:green_wool",count:1},{Slot:8b,id:"minecraft:green_wool",count:1}]}
+# minecraft:light_blue_banner
+0 setblock ~0 ~0 ~2 minecraft:barrel
+0 setblock ~0 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:light_blue_wool",count:1},{Slot:1b,id:"minecraft:light_blue_wool",count:1},{Slot:2b,id:"minecraft:light_blue_wool",count:1},{Slot:3b,id:"minecraft:light_blue_wool",count:1},{Slot:4b,id:"minecraft:light_blue_wool",count:1},{Slot:5b,id:"minecraft:light_blue_wool",count:1},{Slot:7b,id:"minecraft:stick",count:1}]}
+# minecraft:light_blue_bed
+0 setblock ~2 ~0 ~2 minecraft:barrel
+0 setblock ~2 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:light_blue_wool",count:1},{Slot:1b,id:"minecraft:light_blue_wool",count:1},{Slot:2b,id:"minecraft:light_blue_wool",count:1},{Slot:3b,id:"minecraft:oak_planks",count:1},{Slot:4b,id:"minecraft:oak_planks",count:1},{Slot:5b,id:"minecraft:oak_planks",count:1}]}
+# minecraft:light_blue_candle
+0 setblock ~4 ~0 ~2 minecraft:barrel
+0 setblock ~4 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:candle",count:1},{Slot:1b,id:"minecraft:light_blue_dye",count:1}]}
+# minecraft:light_blue_carpet
+0 setblock ~6 ~0 ~2 minecraft:barrel
+0 setblock ~6 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:light_blue_wool",count:1},{Slot:1b,id:"minecraft:light_blue_wool",count:1}]}
+# minecraft:light_blue_concrete_powder
+0 setblock ~8 ~0 ~2 minecraft:barrel
+0 setblock ~8 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:light_blue_dye",count:1},{Slot:1b,id:"minecraft:sand",count:1},{Slot:2b,id:"minecraft:sand",count:1},{Slot:3b,id:"minecraft:sand",count:1},{Slot:4b,id:"minecraft:sand",count:1},{Slot:5b,id:"minecraft:gravel",count:1},{Slot:6b,id:"minecraft:gravel",count:1},{Slot:7b,id:"minecraft:gravel",count:1},{Slot:8b,id:"minecraft:gravel",count:1}]}
+# minecraft:light_blue_concrete_slab
+0 setblock ~10 ~0 ~2 minecraft:barrel
+0 setblock ~10 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:light_blue_concrete",count:1},{Slot:1b,id:"minecraft:light_blue_concrete",count:1},{Slot:2b,id:"minecraft:light_blue_concrete",count:1}]}
+# minecraft:light_blue_concrete_stairs
+0 setblock ~12 ~0 ~2 minecraft:barrel
+0 setblock ~12 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:light_blue_concrete",count:1},{Slot:3b,id:"minecraft:light_blue_concrete",count:1},{Slot:4b,id:"minecraft:light_blue_concrete",count:1},{Slot:6b,id:"minecraft:light_blue_concrete",count:1},{Slot:7b,id:"minecraft:light_blue_concrete",count:1},{Slot:8b,id:"minecraft:light_blue_concrete",count:1}]}
+# minecraft:light_blue_cushion
+0 setblock ~14 ~0 ~2 minecraft:barrel
+0 setblock ~14 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:light_blue_wool_slab",count:1},{Slot:1b,id:"minecraft:light_blue_wool_slab",count:1},{Slot:2b,id:"minecraft:light_blue_wool_slab",count:1}]}
+# minecraft:light_blue_dye_from_blue_orchid
+0 setblock ~0 ~0 ~4 minecraft:barrel
+0 setblock ~0 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:blue_orchid",count:1}]}
+# minecraft:light_blue_dye_from_blue_white_dye
+0 setblock ~2 ~0 ~4 minecraft:barrel
+0 setblock ~2 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:blue_dye",count:1},{Slot:1b,id:"minecraft:white_dye",count:1}]}
+# minecraft:light_blue_harness
+0 setblock ~4 ~0 ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:leather",count:1},{Slot:1b,id:"minecraft:leather",count:1},{Slot:2b,id:"minecraft:leather",count:1},{Slot:3b,id:"minecraft:glass",count:1},{Slot:4b,id:"minecraft:light_blue_wool",count:1},{Slot:5b,id:"minecraft:glass",count:1}]}
+# minecraft:light_blue_stained_glass
+0 setblock ~6 ~0 ~4 minecraft:barrel
+0 setblock ~6 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:glass",count:1},{Slot:1b,id:"minecraft:glass",count:1},{Slot:2b,id:"minecraft:glass",count:1},{Slot:3b,id:"minecraft:glass",count:1},{Slot:4b,id:"minecraft:light_blue_dye",count:1},{Slot:5b,id:"minecraft:glass",count:1},{Slot:6b,id:"minecraft:glass",count:1},{Slot:7b,id:"minecraft:glass",count:1},{Slot:8b,id:"minecraft:glass",count:1}]}
+# minecraft:light_blue_stained_glass_pane
+0 setblock ~8 ~0 ~4 minecraft:barrel
+0 setblock ~8 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:light_blue_stained_glass",count:1},{Slot:1b,id:"minecraft:light_blue_stained_glass",count:1},{Slot:2b,id:"minecraft:light_blue_stained_glass",count:1},{Slot:3b,id:"minecraft:light_blue_stained_glass",count:1},{Slot:4b,id:"minecraft:light_blue_stained_glass",count:1},{Slot:5b,id:"minecraft:light_blue_stained_glass",count:1}]}
+# minecraft:light_blue_stained_glass_pane_from_glass_pane
+0 setblock ~10 ~0 ~4 minecraft:barrel
+0 setblock ~10 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:glass_pane",count:1},{Slot:1b,id:"minecraft:glass_pane",count:1},{Slot:2b,id:"minecraft:glass_pane",count:1},{Slot:3b,id:"minecraft:glass_pane",count:1},{Slot:4b,id:"minecraft:light_blue_dye",count:1},{Slot:5b,id:"minecraft:glass_pane",count:1},{Slot:6b,id:"minecraft:glass_pane",count:1},{Slot:7b,id:"minecraft:glass_pane",count:1},{Slot:8b,id:"minecraft:glass_pane",count:1}]}
+# minecraft:light_blue_terracotta
+0 setblock ~12 ~0 ~4 minecraft:barrel
+0 setblock ~12 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:terracotta",count:1},{Slot:1b,id:"minecraft:terracotta",count:1},{Slot:2b,id:"minecraft:terracotta",count:1},{Slot:3b,id:"minecraft:terracotta",count:1},{Slot:4b,id:"minecraft:light_blue_dye",count:1},{Slot:5b,id:"minecraft:terracotta",count:1},{Slot:6b,id:"minecraft:terracotta",count:1},{Slot:7b,id:"minecraft:terracotta",count:1},{Slot:8b,id:"minecraft:terracotta",count:1}]}
+# minecraft:light_blue_wool_slab
+0 setblock ~14 ~0 ~4 minecraft:barrel
+0 setblock ~14 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:light_blue_wool",count:1},{Slot:1b,id:"minecraft:light_blue_wool",count:1},{Slot:2b,id:"minecraft:light_blue_wool",count:1}]}
+# minecraft:light_blue_wool_stairs
+0 setblock ~0 ~0 ~6 minecraft:barrel
+0 setblock ~0 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:light_blue_wool",count:1},{Slot:3b,id:"minecraft:light_blue_wool",count:1},{Slot:4b,id:"minecraft:light_blue_wool",count:1},{Slot:6b,id:"minecraft:light_blue_wool",count:1},{Slot:7b,id:"minecraft:light_blue_wool",count:1},{Slot:8b,id:"minecraft:light_blue_wool",count:1}]}
+# minecraft:light_gray_banner
+0 setblock ~2 ~0 ~6 minecraft:barrel
+0 setblock ~2 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:light_gray_wool",count:1},{Slot:1b,id:"minecraft:light_gray_wool",count:1},{Slot:2b,id:"minecraft:light_gray_wool",count:1},{Slot:3b,id:"minecraft:light_gray_wool",count:1},{Slot:4b,id:"minecraft:light_gray_wool",count:1},{Slot:5b,id:"minecraft:light_gray_wool",count:1},{Slot:7b,id:"minecraft:stick",count:1}]}
+# minecraft:light_gray_bed
+0 setblock ~4 ~0 ~6 minecraft:barrel
+0 setblock ~4 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:light_gray_wool",count:1},{Slot:1b,id:"minecraft:light_gray_wool",count:1},{Slot:2b,id:"minecraft:light_gray_wool",count:1},{Slot:3b,id:"minecraft:oak_planks",count:1},{Slot:4b,id:"minecraft:oak_planks",count:1},{Slot:5b,id:"minecraft:oak_planks",count:1}]}
+# minecraft:light_gray_candle
+0 setblock ~6 ~0 ~6 minecraft:barrel
+0 setblock ~6 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:candle",count:1},{Slot:1b,id:"minecraft:light_gray_dye",count:1}]}
+# minecraft:light_gray_carpet
+0 setblock ~8 ~0 ~6 minecraft:barrel
+0 setblock ~8 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:light_gray_wool",count:1},{Slot:1b,id:"minecraft:light_gray_wool",count:1}]}
+# minecraft:light_gray_concrete_powder
+0 setblock ~10 ~0 ~6 minecraft:barrel
+0 setblock ~10 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:light_gray_dye",count:1},{Slot:1b,id:"minecraft:sand",count:1},{Slot:2b,id:"minecraft:sand",count:1},{Slot:3b,id:"minecraft:sand",count:1},{Slot:4b,id:"minecraft:sand",count:1},{Slot:5b,id:"minecraft:gravel",count:1},{Slot:6b,id:"minecraft:gravel",count:1},{Slot:7b,id:"minecraft:gravel",count:1},{Slot:8b,id:"minecraft:gravel",count:1}]}
+# minecraft:light_gray_concrete_slab
+0 setblock ~12 ~0 ~6 minecraft:barrel
+0 setblock ~12 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:light_gray_concrete",count:1},{Slot:1b,id:"minecraft:light_gray_concrete",count:1},{Slot:2b,id:"minecraft:light_gray_concrete",count:1}]}
+# minecraft:light_gray_concrete_stairs
+0 setblock ~14 ~0 ~6 minecraft:barrel
+0 setblock ~14 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:light_gray_concrete",count:1},{Slot:3b,id:"minecraft:light_gray_concrete",count:1},{Slot:4b,id:"minecraft:light_gray_concrete",count:1},{Slot:6b,id:"minecraft:light_gray_concrete",count:1},{Slot:7b,id:"minecraft:light_gray_concrete",count:1},{Slot:8b,id:"minecraft:light_gray_concrete",count:1}]}
+# minecraft:light_gray_cushion
+0 setblock ~0 ~0 ~8 minecraft:barrel
+0 setblock ~0 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:light_gray_wool_slab",count:1},{Slot:1b,id:"minecraft:light_gray_wool_slab",count:1},{Slot:2b,id:"minecraft:light_gray_wool_slab",count:1}]}
+# minecraft:light_gray_dye_from_azure_bluet
+0 setblock ~2 ~0 ~8 minecraft:barrel
+0 setblock ~2 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:azure_bluet",count:1}]}
+# minecraft:light_gray_dye_from_black_white_dye
+0 setblock ~4 ~0 ~8 minecraft:barrel
+0 setblock ~4 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:black_dye",count:1},{Slot:1b,id:"minecraft:white_dye",count:1},{Slot:2b,id:"minecraft:white_dye",count:1}]}
+# minecraft:light_gray_dye_from_gray_white_dye
+0 setblock ~6 ~0 ~8 minecraft:barrel
+0 setblock ~6 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:gray_dye",count:1},{Slot:1b,id:"minecraft:white_dye",count:1}]}
+# minecraft:light_gray_dye_from_oxeye_daisy
+0 setblock ~8 ~0 ~8 minecraft:barrel
+0 setblock ~8 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:oxeye_daisy",count:1}]}
+# minecraft:light_gray_dye_from_white_tulip
+0 setblock ~10 ~0 ~8 minecraft:barrel
+0 setblock ~10 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:white_tulip",count:1}]}
+# minecraft:light_gray_harness
+0 setblock ~12 ~0 ~8 minecraft:barrel
+0 setblock ~12 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:leather",count:1},{Slot:1b,id:"minecraft:leather",count:1},{Slot:2b,id:"minecraft:leather",count:1},{Slot:3b,id:"minecraft:glass",count:1},{Slot:4b,id:"minecraft:light_gray_wool",count:1},{Slot:5b,id:"minecraft:glass",count:1}]}
+# minecraft:light_gray_stained_glass
+0 setblock ~14 ~0 ~8 minecraft:barrel
+0 setblock ~14 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:glass",count:1},{Slot:1b,id:"minecraft:glass",count:1},{Slot:2b,id:"minecraft:glass",count:1},{Slot:3b,id:"minecraft:glass",count:1},{Slot:4b,id:"minecraft:light_gray_dye",count:1},{Slot:5b,id:"minecraft:glass",count:1},{Slot:6b,id:"minecraft:glass",count:1},{Slot:7b,id:"minecraft:glass",count:1},{Slot:8b,id:"minecraft:glass",count:1}]}
+# minecraft:light_gray_stained_glass_pane
+0 setblock ~0 ~0 ~10 minecraft:barrel
+0 setblock ~0 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:light_gray_stained_glass",count:1},{Slot:1b,id:"minecraft:light_gray_stained_glass",count:1},{Slot:2b,id:"minecraft:light_gray_stained_glass",count:1},{Slot:3b,id:"minecraft:light_gray_stained_glass",count:1},{Slot:4b,id:"minecraft:light_gray_stained_glass",count:1},{Slot:5b,id:"minecraft:light_gray_stained_glass",count:1}]}
+# minecraft:light_gray_stained_glass_pane_from_glass_pane
+0 setblock ~2 ~0 ~10 minecraft:barrel
+0 setblock ~2 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:glass_pane",count:1},{Slot:1b,id:"minecraft:glass_pane",count:1},{Slot:2b,id:"minecraft:glass_pane",count:1},{Slot:3b,id:"minecraft:glass_pane",count:1},{Slot:4b,id:"minecraft:light_gray_dye",count:1},{Slot:5b,id:"minecraft:glass_pane",count:1},{Slot:6b,id:"minecraft:glass_pane",count:1},{Slot:7b,id:"minecraft:glass_pane",count:1},{Slot:8b,id:"minecraft:glass_pane",count:1}]}
+# minecraft:light_gray_terracotta
+0 setblock ~4 ~0 ~10 minecraft:barrel
+0 setblock ~4 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:terracotta",count:1},{Slot:1b,id:"minecraft:terracotta",count:1},{Slot:2b,id:"minecraft:terracotta",count:1},{Slot:3b,id:"minecraft:terracotta",count:1},{Slot:4b,id:"minecraft:light_gray_dye",count:1},{Slot:5b,id:"minecraft:terracotta",count:1},{Slot:6b,id:"minecraft:terracotta",count:1},{Slot:7b,id:"minecraft:terracotta",count:1},{Slot:8b,id:"minecraft:terracotta",count:1}]}
+# minecraft:light_gray_wool_slab
+0 setblock ~6 ~0 ~10 minecraft:barrel
+0 setblock ~6 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:light_gray_wool",count:1},{Slot:1b,id:"minecraft:light_gray_wool",count:1},{Slot:2b,id:"minecraft:light_gray_wool",count:1}]}
+# minecraft:light_gray_wool_stairs
+0 setblock ~8 ~0 ~10 minecraft:barrel
+0 setblock ~8 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:light_gray_wool",count:1},{Slot:3b,id:"minecraft:light_gray_wool",count:1},{Slot:4b,id:"minecraft:light_gray_wool",count:1},{Slot:6b,id:"minecraft:light_gray_wool",count:1},{Slot:7b,id:"minecraft:light_gray_wool",count:1},{Slot:8b,id:"minecraft:light_gray_wool",count:1}]}
+# minecraft:lime_banner
+0 setblock ~10 ~0 ~10 minecraft:barrel
+0 setblock ~10 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:lime_wool",count:1},{Slot:1b,id:"minecraft:lime_wool",count:1},{Slot:2b,id:"minecraft:lime_wool",count:1},{Slot:3b,id:"minecraft:lime_wool",count:1},{Slot:4b,id:"minecraft:lime_wool",count:1},{Slot:5b,id:"minecraft:lime_wool",count:1},{Slot:7b,id:"minecraft:stick",count:1}]}
+# minecraft:lime_bed
+0 setblock ~12 ~0 ~10 minecraft:barrel
+0 setblock ~12 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:lime_wool",count:1},{Slot:1b,id:"minecraft:lime_wool",count:1},{Slot:2b,id:"minecraft:lime_wool",count:1},{Slot:3b,id:"minecraft:oak_planks",count:1},{Slot:4b,id:"minecraft:oak_planks",count:1},{Slot:5b,id:"minecraft:oak_planks",count:1}]}
+# minecraft:lime_candle
+0 setblock ~14 ~0 ~10 minecraft:barrel
+0 setblock ~14 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:candle",count:1},{Slot:1b,id:"minecraft:lime_dye",count:1}]}
+# minecraft:lime_carpet
+0 setblock ~0 ~0 ~12 minecraft:barrel
+0 setblock ~0 ~1 ~12 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~12 {Items:[{Slot:0b,id:"minecraft:lime_wool",count:1},{Slot:1b,id:"minecraft:lime_wool",count:1}]}
+# minecraft:lime_concrete_powder
+0 setblock ~2 ~0 ~12 minecraft:barrel
+0 setblock ~2 ~1 ~12 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~12 {Items:[{Slot:0b,id:"minecraft:lime_dye",count:1},{Slot:1b,id:"minecraft:sand",count:1},{Slot:2b,id:"minecraft:sand",count:1},{Slot:3b,id:"minecraft:sand",count:1},{Slot:4b,id:"minecraft:sand",count:1},{Slot:5b,id:"minecraft:gravel",count:1},{Slot:6b,id:"minecraft:gravel",count:1},{Slot:7b,id:"minecraft:gravel",count:1},{Slot:8b,id:"minecraft:gravel",count:1}]}
+1 fill ~0 ~2 ~0 ~15 ~2 ~15 minecraft:redstone_block
+7 assert execute if items block ~0 ~0 ~0 container.0 minecraft:green_cushion[count=1]
+7 assert execute unless data block ~0 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~0 container.1 *
+7 assert execute unless data block ~0 ~1 ~0 Items[0]
+7 assert execute if items block ~2 ~0 ~0 container.0 minecraft:green_harness[count=1]
+7 assert execute unless data block ~2 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~0 container.1 *
+7 assert execute unless data block ~2 ~1 ~0 Items[0]
+7 assert execute if items block ~4 ~0 ~0 container.0 minecraft:green_stained_glass[count=8]
+7 assert execute unless data block ~4 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~0 container.1 *
+7 assert execute unless data block ~4 ~1 ~0 Items[0]
+7 assert execute if items block ~6 ~0 ~0 container.0 minecraft:green_stained_glass_pane[count=16]
+7 assert execute unless data block ~6 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~0 container.1 *
+7 assert execute unless data block ~6 ~1 ~0 Items[0]
+7 assert execute if items block ~8 ~0 ~0 container.0 minecraft:green_stained_glass_pane[count=8]
+7 assert execute unless data block ~8 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~0 container.1 *
+7 assert execute unless data block ~8 ~1 ~0 Items[0]
+7 assert execute if items block ~10 ~0 ~0 container.0 minecraft:green_terracotta[count=8]
+7 assert execute unless data block ~10 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~0 container.1 *
+7 assert execute unless data block ~10 ~1 ~0 Items[0]
+7 assert execute if items block ~12 ~0 ~0 container.0 minecraft:green_wool_slab[count=6]
+7 assert execute unless data block ~12 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~0 container.1 *
+7 assert execute unless data block ~12 ~1 ~0 Items[0]
+7 assert execute if items block ~14 ~0 ~0 container.0 minecraft:green_wool_stairs[count=4]
+7 assert execute unless data block ~14 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~0 container.1 *
+7 assert execute unless data block ~14 ~1 ~0 Items[0]
+7 assert execute if items block ~0 ~0 ~2 container.0 minecraft:light_blue_banner[count=1]
+7 assert execute unless data block ~0 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~2 container.1 *
+7 assert execute unless data block ~0 ~1 ~2 Items[0]
+7 assert execute if items block ~2 ~0 ~2 container.0 minecraft:light_blue_bed[count=1]
+7 assert execute unless data block ~2 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~2 container.1 *
+7 assert execute unless data block ~2 ~1 ~2 Items[0]
+7 assert execute if items block ~4 ~0 ~2 container.0 minecraft:light_blue_candle[count=1]
+7 assert execute unless data block ~4 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~2 container.1 *
+7 assert execute unless data block ~4 ~1 ~2 Items[0]
+7 assert execute if items block ~6 ~0 ~2 container.0 minecraft:light_blue_carpet[count=3]
+7 assert execute unless data block ~6 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~2 container.1 *
+7 assert execute unless data block ~6 ~1 ~2 Items[0]
+7 assert execute if items block ~8 ~0 ~2 container.0 minecraft:light_blue_concrete_powder[count=8]
+7 assert execute unless data block ~8 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~2 container.1 *
+7 assert execute unless data block ~8 ~1 ~2 Items[0]
+7 assert execute if items block ~10 ~0 ~2 container.0 minecraft:light_blue_concrete_slab[count=6]
+7 assert execute unless data block ~10 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~2 container.1 *
+7 assert execute unless data block ~10 ~1 ~2 Items[0]
+7 assert execute if items block ~12 ~0 ~2 container.0 minecraft:light_blue_concrete_stairs[count=4]
+7 assert execute unless data block ~12 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~2 container.1 *
+7 assert execute unless data block ~12 ~1 ~2 Items[0]
+7 assert execute if items block ~14 ~0 ~2 container.0 minecraft:light_blue_cushion[count=1]
+7 assert execute unless data block ~14 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~2 container.1 *
+7 assert execute unless data block ~14 ~1 ~2 Items[0]
+7 assert execute if items block ~0 ~0 ~4 container.0 minecraft:light_blue_dye[count=1]
+7 assert execute unless data block ~0 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~4 container.1 *
+7 assert execute unless data block ~0 ~1 ~4 Items[0]
+7 assert execute if items block ~2 ~0 ~4 container.0 minecraft:light_blue_dye[count=2]
+7 assert execute unless data block ~2 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~4 container.1 *
+7 assert execute unless data block ~2 ~1 ~4 Items[0]
+7 assert execute if items block ~4 ~0 ~4 container.0 minecraft:light_blue_harness[count=1]
+7 assert execute unless data block ~4 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~4 container.1 *
+7 assert execute unless data block ~4 ~1 ~4 Items[0]
+7 assert execute if items block ~6 ~0 ~4 container.0 minecraft:light_blue_stained_glass[count=8]
+7 assert execute unless data block ~6 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~4 container.1 *
+7 assert execute unless data block ~6 ~1 ~4 Items[0]
+7 assert execute if items block ~8 ~0 ~4 container.0 minecraft:light_blue_stained_glass_pane[count=16]
+7 assert execute unless data block ~8 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~4 container.1 *
+7 assert execute unless data block ~8 ~1 ~4 Items[0]
+7 assert execute if items block ~10 ~0 ~4 container.0 minecraft:light_blue_stained_glass_pane[count=8]
+7 assert execute unless data block ~10 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~4 container.1 *
+7 assert execute unless data block ~10 ~1 ~4 Items[0]
+7 assert execute if items block ~12 ~0 ~4 container.0 minecraft:light_blue_terracotta[count=8]
+7 assert execute unless data block ~12 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~4 container.1 *
+7 assert execute unless data block ~12 ~1 ~4 Items[0]
+7 assert execute if items block ~14 ~0 ~4 container.0 minecraft:light_blue_wool_slab[count=6]
+7 assert execute unless data block ~14 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~4 container.1 *
+7 assert execute unless data block ~14 ~1 ~4 Items[0]
+7 assert execute if items block ~0 ~0 ~6 container.0 minecraft:light_blue_wool_stairs[count=4]
+7 assert execute unless data block ~0 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~6 container.1 *
+7 assert execute unless data block ~0 ~1 ~6 Items[0]
+7 assert execute if items block ~2 ~0 ~6 container.0 minecraft:light_gray_banner[count=1]
+7 assert execute unless data block ~2 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~6 container.1 *
+7 assert execute unless data block ~2 ~1 ~6 Items[0]
+7 assert execute if items block ~4 ~0 ~6 container.0 minecraft:light_gray_bed[count=1]
+7 assert execute unless data block ~4 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~6 container.1 *
+7 assert execute unless data block ~4 ~1 ~6 Items[0]
+7 assert execute if items block ~6 ~0 ~6 container.0 minecraft:light_gray_candle[count=1]
+7 assert execute unless data block ~6 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~6 container.1 *
+7 assert execute unless data block ~6 ~1 ~6 Items[0]
+7 assert execute if items block ~8 ~0 ~6 container.0 minecraft:light_gray_carpet[count=3]
+7 assert execute unless data block ~8 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~6 container.1 *
+7 assert execute unless data block ~8 ~1 ~6 Items[0]
+7 assert execute if items block ~10 ~0 ~6 container.0 minecraft:light_gray_concrete_powder[count=8]
+7 assert execute unless data block ~10 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~6 container.1 *
+7 assert execute unless data block ~10 ~1 ~6 Items[0]
+7 assert execute if items block ~12 ~0 ~6 container.0 minecraft:light_gray_concrete_slab[count=6]
+7 assert execute unless data block ~12 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~6 container.1 *
+7 assert execute unless data block ~12 ~1 ~6 Items[0]
+7 assert execute if items block ~14 ~0 ~6 container.0 minecraft:light_gray_concrete_stairs[count=4]
+7 assert execute unless data block ~14 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~6 container.1 *
+7 assert execute unless data block ~14 ~1 ~6 Items[0]
+7 assert execute if items block ~0 ~0 ~8 container.0 minecraft:light_gray_cushion[count=1]
+7 assert execute unless data block ~0 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~8 container.1 *
+7 assert execute unless data block ~0 ~1 ~8 Items[0]
+7 assert execute if items block ~2 ~0 ~8 container.0 minecraft:light_gray_dye[count=1]
+7 assert execute unless data block ~2 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~8 container.1 *
+7 assert execute unless data block ~2 ~1 ~8 Items[0]
+7 assert execute if items block ~4 ~0 ~8 container.0 minecraft:light_gray_dye[count=3]
+7 assert execute unless data block ~4 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~8 container.1 *
+7 assert execute unless data block ~4 ~1 ~8 Items[0]
+7 assert execute if items block ~6 ~0 ~8 container.0 minecraft:light_gray_dye[count=2]
+7 assert execute unless data block ~6 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~8 container.1 *
+7 assert execute unless data block ~6 ~1 ~8 Items[0]
+7 assert execute if items block ~8 ~0 ~8 container.0 minecraft:light_gray_dye[count=1]
+7 assert execute unless data block ~8 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~8 container.1 *
+7 assert execute unless data block ~8 ~1 ~8 Items[0]
+7 assert execute if items block ~10 ~0 ~8 container.0 minecraft:light_gray_dye[count=1]
+7 assert execute unless data block ~10 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~8 container.1 *
+7 assert execute unless data block ~10 ~1 ~8 Items[0]
+7 assert execute if items block ~12 ~0 ~8 container.0 minecraft:light_gray_harness[count=1]
+7 assert execute unless data block ~12 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~8 container.1 *
+7 assert execute unless data block ~12 ~1 ~8 Items[0]
+7 assert execute if items block ~14 ~0 ~8 container.0 minecraft:light_gray_stained_glass[count=8]
+7 assert execute unless data block ~14 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~8 container.1 *
+7 assert execute unless data block ~14 ~1 ~8 Items[0]
+7 assert execute if items block ~0 ~0 ~10 container.0 minecraft:light_gray_stained_glass_pane[count=16]
+7 assert execute unless data block ~0 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~10 container.1 *
+7 assert execute unless data block ~0 ~1 ~10 Items[0]
+7 assert execute if items block ~2 ~0 ~10 container.0 minecraft:light_gray_stained_glass_pane[count=8]
+7 assert execute unless data block ~2 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~10 container.1 *
+7 assert execute unless data block ~2 ~1 ~10 Items[0]
+7 assert execute if items block ~4 ~0 ~10 container.0 minecraft:light_gray_terracotta[count=8]
+7 assert execute unless data block ~4 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~10 container.1 *
+7 assert execute unless data block ~4 ~1 ~10 Items[0]
+7 assert execute if items block ~6 ~0 ~10 container.0 minecraft:light_gray_wool_slab[count=6]
+7 assert execute unless data block ~6 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~10 container.1 *
+7 assert execute unless data block ~6 ~1 ~10 Items[0]
+7 assert execute if items block ~8 ~0 ~10 container.0 minecraft:light_gray_wool_stairs[count=4]
+7 assert execute unless data block ~8 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~10 container.1 *
+7 assert execute unless data block ~8 ~1 ~10 Items[0]
+7 assert execute if items block ~10 ~0 ~10 container.0 minecraft:lime_banner[count=1]
+7 assert execute unless data block ~10 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~10 container.1 *
+7 assert execute unless data block ~10 ~1 ~10 Items[0]
+7 assert execute if items block ~12 ~0 ~10 container.0 minecraft:lime_bed[count=1]
+7 assert execute unless data block ~12 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~10 container.1 *
+7 assert execute unless data block ~12 ~1 ~10 Items[0]
+7 assert execute if items block ~14 ~0 ~10 container.0 minecraft:lime_candle[count=1]
+7 assert execute unless data block ~14 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~10 container.1 *
+7 assert execute unless data block ~14 ~1 ~10 Items[0]
+7 assert execute if items block ~0 ~0 ~12 container.0 minecraft:lime_carpet[count=3]
+7 assert execute unless data block ~0 ~0 ~12 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~12 container.1 *
+7 assert execute unless data block ~0 ~1 ~12 Items[0]
+7 assert execute if items block ~2 ~0 ~12 container.0 minecraft:lime_concrete_powder[count=8]
+7 assert execute unless data block ~2 ~0 ~12 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~12 container.1 *
+7 assert execute unless data block ~2 ~1 ~12 Items[0]

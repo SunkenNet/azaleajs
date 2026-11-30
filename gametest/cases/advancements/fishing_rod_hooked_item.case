@@ -1,0 +1,20 @@
+# fishing_rod_hooked also looks at an item entity the bobber hooked: reeling in a cod lying in the bobber's path is Fishy Business without any fishing loot, reeling in a dropped dirt block is not.
+size 8
+ticks 16
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player a join 2.5 1 1.5 0 0
+0 player b join 5.5 1 1.5 0 0
+0 summon minecraft:item ~2.5 ~2.5 ~2.6 {Item:{id:"minecraft:dirt",count:1},NoGravity:1b,PickupDelay:32767,Tags:["adv_dirt"]}
+0 summon minecraft:item ~5.5 ~2.5 ~2.6 {Item:{id:"minecraft:cod",count:1},NoGravity:1b,PickupDelay:32767,Tags:["adv_cod"]}
+1 gamemode survival @a
+1 give @a minecraft:fishing_rod
+3 player a useitem
+3 player b useitem
+5 assert execute if entity @e[type=minecraft:fishing_bobber,distance=..16]
+6 player a useitem
+6 player b useitem
+7 assert execute unless entity @e[type=minecraft:fishing_bobber,distance=..16]
+7 assert execute if entity @a[name=a,advancements={minecraft:husbandry/fishy_business=false}]
+7 assert execute if entity @a[name=b,advancements={minecraft:husbandry/fishy_business={cod=true,salmon=false}}]
+7 assert execute if entity @a[name=b,advancements={minecraft:husbandry/fishy_business=true}]
+7 data get entity @e[tag=adv_cod,limit=1] Motion

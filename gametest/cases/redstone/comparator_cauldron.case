@@ -1,0 +1,21 @@
+# A comparator reads a cauldron's fill: empty 0, water 1 to 3, lava 3, powder snow by its level.
+size 8
+ticks 30
+0 fill ~ ~ ~ ~7 ~ ~4 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:comparator[facing=west]
+0 setblock ~4 ~1 ~2 minecraft:redstone_wire
+1 setblock ~2 ~1 ~2 minecraft:cauldron
+4 assert execute if data block ~3 ~1 ~2 {OutputSignal:0}
+5 setblock ~2 ~1 ~2 minecraft:water_cauldron[level=1]
+8 assert execute if data block ~3 ~1 ~2 {OutputSignal:1}
+9 setblock ~2 ~1 ~2 minecraft:water_cauldron[level=2]
+12 assert execute if data block ~3 ~1 ~2 {OutputSignal:2}
+13 setblock ~2 ~1 ~2 minecraft:water_cauldron[level=3]
+16 assert execute if data block ~3 ~1 ~2 {OutputSignal:3}
+16 assert execute if block ~4 ~1 ~2 minecraft:redstone_wire[power=3]
+17 setblock ~2 ~1 ~2 minecraft:lava_cauldron
+20 assert execute if data block ~3 ~1 ~2 {OutputSignal:3}
+21 setblock ~2 ~1 ~2 minecraft:powder_snow_cauldron[level=2]
+24 assert execute if data block ~3 ~1 ~2 {OutputSignal:2}
+25 setblock ~2 ~1 ~2 minecraft:cauldron
+28 assert execute if data block ~3 ~1 ~2 {OutputSignal:0}

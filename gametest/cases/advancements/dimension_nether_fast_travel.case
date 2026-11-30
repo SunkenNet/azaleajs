@@ -1,0 +1,22 @@
+# changed_dimension into the Nether is its root and We Need to Go Deeper; nether_travel measures from where the player left the overworld to where it comes back: 6999 blocks away is short of Subspace Bubble, the next trip back 7000 away earns it and its 100 XP; the location trigger in the Nether starts Hot Tourist Destinations.
+size 8
+ticks 70
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+2 execute in minecraft:the_nether run tp gt ~2.5 120 ~2.5
+5 assert execute if entity @a[name=gt,advancements={minecraft:nether/root=true,minecraft:story/enter_the_nether=true,minecraft:nether/fast_travel=false}]
+5 assert execute if data entity gt {Dimension:"minecraft:the_nether"}
+30 assert execute as gt unless predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:type_specific/player":{advancements:{"minecraft:nether/explore_nether":{"minecraft:basalt_deltas":false,"minecraft:crimson_forest":false,"minecraft:nether_wastes":false,"minecraft:soul_sand_valley":false,"minecraft:warped_forest":false}}}}}
+30 assert execute if entity @a[name=gt,advancements={minecraft:nether/explore_nether=false}]
+31 execute in minecraft:overworld run tp gt ~7001.5 ~1 ~2.5
+34 assert execute if data entity gt {Dimension:"minecraft:overworld"}
+34 assert execute if entity @a[name=gt,advancements={minecraft:nether/fast_travel=false}]
+35 execute in minecraft:the_nether run tp gt ~2.5 120 ~2.5
+38 assert execute if data entity gt {Dimension:"minecraft:the_nether"}
+38 data get entity gt entered_nether_pos
+39 execute in minecraft:overworld run tp gt ~1.5 ~1 ~2.5
+42 assert execute if data entity gt {Dimension:"minecraft:overworld"}
+42 assert execute if entity @a[name=gt,advancements={minecraft:nether/fast_travel=true}]
+42 assert execute if entity @a[name=gt,level=7]
+42 assert execute unless data entity gt entered_nether_pos
+42 data get entity gt Pos

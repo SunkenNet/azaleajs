@@ -1,0 +1,17 @@
+# A wind charge bursts on a wall, flings the door beside it open and knocks a nearby pig away; a breeze_wind_charge that hits a pig deals it 1 damage.
+size 16
+ticks 30
+dump-every 2
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~12 ~1 ~ ~12 ~4 ~15 minecraft:stone
+0 setblock ~11 ~1 ~9 minecraft:oak_door[half=lower,facing=west,open=false]
+0 setblock ~11 ~2 ~9 minecraft:oak_door[half=upper,facing=west,open=false]
+0 summon minecraft:pig ~11 ~1 ~6.5 {NoAI:1b}
+0 summon minecraft:pig ~6.5 ~1 ~13.5 {NoAI:1b,Tags:["hit"]}
+1 summon minecraft:breeze_wind_charge ~2.5 ~1.5 ~13.5 {Motion:[1.0d,0.0d,0.0d],acceleration_power:0.0d}
+1 summon minecraft:wind_charge ~3.5 ~1.5 ~8.5 {Motion:[1.0d,0.0d,0.0d],acceleration_power:0.0d}
+20 assert execute unless entity @e[type=wind_charge]
+20 assert execute unless entity @e[type=breeze_wind_charge]
+20 assert execute unless entity @e[tag=hit,nbt={Health:10.0f}]
+20 assert execute if block ~11 ~1 ~9 minecraft:oak_door[open=true]
+20 assert execute positioned ~10.5 ~1 ~6 unless entity @e[type=pig,distance=..0.6]

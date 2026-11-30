@@ -1,0 +1,15 @@
+# An arrow stuck in a wooden button keeps it pressed past its 30 ticks, and it releases at the first check after the arrow is gone; a stone button ignores arrows.
+size 8
+ticks 100
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~6 ~1 ~0 ~6 ~2 ~7 minecraft:stone
+0 setblock ~5 ~1 ~2 minecraft:oak_button[face=wall,facing=west]
+0 setblock ~5 ~1 ~5 minecraft:stone_button[face=wall,facing=west]
+2 summon minecraft:arrow ~4.5 ~1.5 ~2.5 {Motion:[0.6d,0.0d,0.0d],pickup:0b,Tags:["a"]}
+2 summon minecraft:arrow ~4.5 ~1.5 ~5.5 {Motion:[0.6d,0.0d,0.0d],pickup:0b,Tags:["b"]}
+8 assert execute if block ~5 ~1 ~2 minecraft:oak_button[powered=true]
+8 assert execute if block ~5 ~1 ~5 minecraft:stone_button[powered=false]
+8 dump
+45 assert execute if block ~5 ~1 ~2 minecraft:oak_button[powered=true]
+45 kill @e[type=minecraft:arrow,tag=a]
+95 assert execute if block ~5 ~1 ~2 minecraft:oak_button[powered=false]

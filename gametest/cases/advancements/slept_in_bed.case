@@ -1,0 +1,16 @@
+# slept_in_bed fires when sleep starts in a bed that may set the spawn: refused by day it is nothing, at night it is Sweet Dreams.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:red_bed[facing=south,part=foot]
+0 setblock ~3 ~1 ~4 minecraft:red_bed[facing=south,part=head]
+0 player gt join 3.5 1 1.5 0 0
+0 gamemode survival gt
+2 player gt use 3 1 3 up
+3 assert execute unless data entity gt sleeping_pos
+3 assert execute if entity @a[name=gt,advancements={minecraft:adventure/sleep_in_bed=false}]
+3 time set 13000
+4 player gt use 3 1 3 up
+5 assert execute if data entity gt sleeping_pos
+5 assert execute if entity @a[name=gt,advancements={minecraft:adventure/sleep_in_bed=true}]
+5 player gt act stop_sleeping

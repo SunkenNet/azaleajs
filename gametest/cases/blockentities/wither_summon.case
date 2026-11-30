@@ -1,0 +1,26 @@
+# The last wither skeleton skull placed on a soul sand T summons a wither and clears the shape; a plain skeleton skull in that spot does nothing.
+size 8
+ticks 6
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:soul_sand
+0 fill ~2 ~2 ~2 ~4 ~2 ~2 minecraft:soul_sand
+0 setblock ~2 ~3 ~2 minecraft:wither_skeleton_skull
+0 setblock ~4 ~3 ~2 minecraft:wither_skeleton_skull
+0 setblock ~3 ~1 ~6 minecraft:soul_soil
+0 fill ~2 ~2 ~6 ~4 ~2 ~6 minecraft:soul_soil
+0 setblock ~2 ~3 ~6 minecraft:wither_skeleton_skull
+0 setblock ~4 ~3 ~6 minecraft:wither_skeleton_skull
+0 player gt join 0.5 1 4.5 -90 0
+1 item replace entity gt hotbar.0 with minecraft:skeleton_skull
+1 item replace entity gt hotbar.1 with minecraft:wither_skeleton_skull
+2 player gt use 3 2 6 up
+3 assert execute if block ~3 ~3 ~6 minecraft:skeleton_skull
+3 assert execute unless entity @e[type=minecraft:wither]
+3 player gt select 1
+4 player gt use 3 2 2 up
+5 assert execute if entity @e[type=minecraft:wither]
+5 assert execute if block ~3 ~3 ~2 minecraft:air
+5 assert execute if block ~3 ~2 ~2 minecraft:air
+5 assert execute if block ~3 ~1 ~2 minecraft:air
+5 assert execute if block ~3 ~2 ~6 minecraft:soul_soil
+6 tp @e[type=minecraft:wither] ~ ~-300 ~

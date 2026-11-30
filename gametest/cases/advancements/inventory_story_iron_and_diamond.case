@@ -1,0 +1,40 @@
+# The story line runs on inventory_changed: each advancement needs only its own item, its parent can still be missing, and a near item (nugget, iron axe, chainmail, horse armor) earns nothing; Diamonds! comes from a survival mine and a pickup, Hot Stuff from a bucket filled at a lava source.
+size 8
+ticks 50
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~4 ~1 ~2 minecraft:diamond_ore
+0 setblock ~3 ~0 ~5 minecraft:lava
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+1 give gt minecraft:iron_nugget
+1 give gt minecraft:iron_axe
+1 give gt minecraft:chainmail_boots
+1 give gt minecraft:diamond_horse_armor
+2 assert execute if entity @a[name=gt,advancements={minecraft:story/smelt_iron=false,minecraft:story/iron_tools=false,minecraft:story/obtain_armor=false,minecraft:story/shiny_gear=false}]
+2 give gt minecraft:iron_ingot
+3 assert execute if entity @a[name=gt,advancements={minecraft:story/smelt_iron=true,minecraft:story/upgrade_tools=false,minecraft:story/root=false}]
+3 give gt minecraft:iron_pickaxe
+4 assert execute if entity @a[name=gt,advancements={minecraft:story/iron_tools=true,minecraft:story/mine_diamond=false}]
+4 player gt select 5
+4 give gt minecraft:iron_boots
+4 give gt minecraft:diamond_helmet
+4 give gt minecraft:bucket
+5 assert execute if entity @a[name=gt,advancements={minecraft:story/obtain_armor={iron_boots=true,iron_helmet=false},minecraft:story/shiny_gear={diamond_helmet=true,diamond_boots=false}}]
+5 assert execute if entity @a[name=gt,advancements={minecraft:story/obtain_armor=true,minecraft:story/shiny_gear=true,minecraft:story/mine_diamond=false}]
+5 player gt move 2.5 1 2.5
+6 player gt mine 4 1 2 west
+26 player gt stopmine 4 1 2 west
+27 assert execute if block ~4 ~1 ~2 minecraft:air
+27 assert execute if entity @a[name=gt,advancements={minecraft:story/mine_diamond=false}]
+28 player gt move 3.5 1 2.5
+40 assert execute if items entity gt container.* minecraft:diamond
+40 assert execute if entity @a[name=gt,advancements={minecraft:story/mine_diamond=true,minecraft:story/lava_bucket=false}]
+41 player gt select 8
+41 player gt look 0 30
+42 player gt useitem
+43 assert execute if items entity gt hotbar.8 minecraft:lava_bucket
+43 assert execute if block ~3 ~0 ~5 minecraft:air
+43 assert execute if entity @a[name=gt,advancements={minecraft:story/lava_bucket=true,minecraft:story/form_obsidian=false}]
+43 give gt minecraft:obsidian
+44 assert execute if entity @a[name=gt,advancements={minecraft:story/form_obsidian=true}]
+44 data get entity gt Inventory

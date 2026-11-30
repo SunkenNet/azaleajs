@@ -1,0 +1,18 @@
+# Generated: bastion_ramparts at x 2560, z -2048, away from every slot: the treasure bastion's ramparts by place jigsaw, two deep: the high rampart processors and their piglins. Two 32 cube windows of it are cloned into the box and dumped, then the area is put back.
+size 32
+ticks 61
+0 tick rate 20
+0 gamerule random_tick_speed 0
+0 gamerule max_block_modifications 2000000
+0 gamerule entity_drops false
+0 gamerule mob_drops false
+0 execute in minecraft:overworld run forceload add 2544 -2048 2607 -2017
+60 assert execute in minecraft:overworld run place jigsaw minecraft:bastion/treasure/ramparts minecraft:empty 2 2560 30 -2048
+60 execute in minecraft:overworld run kill @e[type=!player,x=2544,y=-38,z=-2048,dx=64,dy=96,dz=32]
+60 clone 2557 -26 -2048 2588 5 -2017 ~ ~ ~ strict
+60 dump
+60 fill ~ ~ ~ ~31 ~31 ~31 minecraft:air strict
+60 clone 2557 12 -2048 2588 43 -2017 ~ ~ ~ strict
+60 execute in minecraft:overworld run fill 2544 -30 -2048 2607 50 -2017 minecraft:air strict
+60 execute in minecraft:overworld run forceload remove 2544 -2048 2607 -2017
+61 assert execute if block ~2 ~18 ~0 minecraft:polished_blackstone_bricks

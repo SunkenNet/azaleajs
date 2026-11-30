@@ -1,0 +1,43 @@
+# Argument parse errors that need a particular malformed input (bad numbers, a bad quoted escape, malformed item components and predicates, unknown function tags and pools) beside named compute results that round.
+size 8
+ticks 1
+0 summon minecraft:pig ~1 ~1 ~1 {NoAI:1b,Tags:["gt_aem"]}
+0 attribute @e[tag=gt_aem,limit=1] minecraft:max_health base set 1.2.3
+0 attribute @e[tag=gt_aem,limit=1] minecraft:max_health base set 1e
+0 tick rate 1.2.3
+0 tick rate 20f
+0 datapack enable "bad\escape"
+0 datapack enable "unterminated
+0 datapack enable 'single\'quote'
+0 item replace entity @e[tag=gt_aem] weapon.mainhand with minecraft:diamond_sword[max_stack_size=64]
+0 item replace entity @e[tag=gt_aem] weapon.mainhand with minecraft:stone[max_damage=5]
+0 item replace entity @e[tag=gt_aem] weapon.mainhand with minecraft:stone[max_damage=5,max_stack_size=2]
+0 item replace entity @e[tag=gt_aem] weapon.mainhand with minecraft:stone[damage="x"]
+0 item replace entity @e[tag=gt_aem] weapon.mainhand with minecraft:stone[nosuch=1]
+0 item replace entity @e[tag=gt_aem] weapon.mainhand with minecraft:stone[!damage]
+0 item replace entity @e[tag=gt_aem] weapon.mainhand with minecraft:stone[damage=1,damage=2]
+0 execute if items entity @e[tag=gt_aem] weapon.mainhand *[damage="x"]
+0 execute if items entity @e[tag=gt_aem] weapon.mainhand *[damage~{damage:"x"}]
+0 execute if items entity @e[tag=gt_aem] weapon.mainhand *[nosuch~{}]
+0 execute if items entity @e[tag=gt_aem] weapon.mainhand *[damage~{damage:1}|count>1]
+0 execute if items entity @e[tag=gt_aem] weapon.mainhand *[!minecraft:damage,count=1]
+0 execute if items entity @e[tag=gt_aem] weapon.mainhand #nosuch:tag
+0 function #gametest:commands/no_such_tag
+0 function #nosuch:tag
+0 schedule function #gametest:commands/no_such_tag 1t
+0 schedule clear #gametest:commands/no_such_tag
+0 place jigsaw minecraft:no_such_pool minecraft:bottom 1 ~1 ~1 ~1
+0 place structure minecraft:no_such_structure ~1 ~1 ~1
+0 place feature minecraft:no_such_feature ~1 ~1 ~1
+0 locate structure minecraft:no_such_structure
+0 locate biome minecraft:no_such_biome
+0 locate poi minecraft:no_such_poi
+0 compute default float minecraft:cooking/speed_default 0.3
+0 compute default float minecraft:cooking/fast_speed_multiplier 0.5
+0 compute default float minecraft:brewing/speed_default -0.25
+0 compute default float {type:"minecraft:constant",value:2.5} 1
+0 item replace entity @e[tag=gt_aem] weapon.mainhand with minecraft:map
+0 item modify entity @e[tag=gt_aem] weapon.mainhand {type:"minecraft:exploration_map",destination:"#minecraft:on_treasure_maps",search_radius:2,skip_existing_chunks:false}
+0 item modify entity @e[tag=gt_aem] weapon.mainhand {type:"minecraft:exploration_map",destination:"#minecraft:eye_of_ender_located",search_radius:1}
+0 data get entity @e[tag=gt_aem,limit=1] equipment.mainhand
+0 kill @e[tag=gt_aem]

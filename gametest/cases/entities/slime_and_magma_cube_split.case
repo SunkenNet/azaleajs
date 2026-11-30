@@ -1,0 +1,19 @@
+# Killed, a size 2 slime and magma cube split into two to four size 1 copies that keep the name when the 20 tick death animation ends; a size 1 one leaves nothing.
+size 16
+ticks 30
+dump-every 2
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 scoreboard objectives add cube_split dummy
+0 summon minecraft:slime ~4 ~1 ~4 {Size:1,NoAI:1b,CustomName:"Gloop"}
+0 summon minecraft:magma_cube ~12 ~1 ~4 {Size:1,NoAI:1b}
+0 summon minecraft:slime ~4 ~1 ~12 {Size:0,NoAI:1b,Tags:["small"]}
+2 kill @e[type=slime,nbt={Size:1}]
+2 kill @e[type=magma_cube,nbt={Size:1}]
+2 kill @e[tag=small]
+10 assert execute unless entity @e[type=slime,nbt={Size:0,CustomName:"Gloop"}]
+25 execute store result score s cube_split if entity @e[type=slime,nbt={Size:0,CustomName:"Gloop"}]
+25 assert execute if score s cube_split matches 2..4
+25 execute store result score m cube_split if entity @e[type=magma_cube,nbt={Size:0}]
+25 assert execute if score m cube_split matches 2..4
+25 assert execute positioned ~4 ~1 ~12 unless entity @e[type=slime,distance=..2]
+30 scoreboard objectives remove cube_split

@@ -1,0 +1,18 @@
+# allay_drop_item_on_block fires when an allay throws onto the note block it heard: given a cake and a played note block, it fetches the cake on the floor and drops it there, which is Birthday Song for its player.
+size 16
+ticks 300
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~10 ~1 ~10 minecraft:note_block
+0 player gt join 9.5 1 8.5
+0 summon minecraft:allay ~8.5 ~1 ~8.5 {Tags:["adv_al"]}
+0 summon minecraft:item ~4.5 ~1 ~4.5 {Item:{id:"minecraft:cake",count:1}}
+1 gamemode survival gt
+1 give gt minecraft:cake
+2 player gt interact @e[tag=adv_al,limit=1]
+3 assert execute if items entity @e[tag=adv_al,limit=1] weapon.mainhand minecraft:cake
+3 player gt use 10 1 10 north
+4 assert execute if block ~10 ~1 ~10 minecraft:note_block[note=1]
+4 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/allay_deliver_cake_to_note_block=false}]
+12 assert execute if data entity @e[tag=adv_al,limit=1] Brain.memories."minecraft:liked_noteblock"
+290 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/allay_deliver_cake_to_note_block=true}]
+290 dump

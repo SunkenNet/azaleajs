@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:set_name",
+  "name": "Named by the pack",
+  "target": "custom_name"
+}

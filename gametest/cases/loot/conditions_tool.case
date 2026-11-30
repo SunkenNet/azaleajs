@@ -1,0 +1,133 @@
+# Conditions on the tool and the context, each pool gated by one: match_tool on items, tags and enchantments (with no predicate it passes an empty hand but not a missing tool), table_bonus indexed by Fortune and capped at its last chance, random_chance 0 and 1, a predicate reference, inverted, any_of, all_of, enchantment_active_check outside an enchantment, survives_explosion, value checks, and entity_properties with and without a "this".
+size 8
+ticks 2
+seed 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:barrel
+0 setblock ~3 ~1 ~1 minecraft:barrel
+0 setblock ~5 ~1 ~1 minecraft:barrel
+0 setblock ~1 ~1 ~4 minecraft:barrel
+0 setblock ~3 ~1 ~4 minecraft:barrel
+0 setblock ~5 ~1 ~4 minecraft:barrel
+0 summon minecraft:marker ~6.5 ~1 ~6.5 {Tags:["loot_cond"]}
+1 loot insert ~1 ~1 ~1 fish gametest:loot/conditions ~ ~1 ~
+1 assert execute unless items block ~1 ~1 ~1 container.* minecraft:white_wool
+1 assert execute unless items block ~1 ~1 ~1 container.* minecraft:stone
+1 assert execute unless items block ~1 ~1 ~1 container.* minecraft:glass
+1 assert execute if items block ~1 ~1 ~1 container.* minecraft:dirt
+1 assert execute if items block ~1 ~1 ~1 container.* minecraft:sand
+1 assert execute unless items block ~1 ~1 ~1 container.* minecraft:gold_nugget
+1 assert execute if items block ~1 ~1 ~1 container.* minecraft:iron_nugget
+1 assert execute if items block ~1 ~1 ~1 container.* minecraft:flint
+1 assert execute unless items block ~1 ~1 ~1 container.* minecraft:clay_ball
+1 assert execute unless items block ~1 ~1 ~1 container.* minecraft:cobblestone
+1 assert execute if items block ~1 ~1 ~1 container.* minecraft:string
+1 assert execute unless items block ~1 ~1 ~1 container.* minecraft:paper
+1 assert execute unless items block ~1 ~1 ~1 container.* minecraft:brick
+1 assert execute unless items block ~1 ~1 ~1 container.* minecraft:bone
+1 assert execute if items block ~1 ~1 ~1 container.* minecraft:feather
+1 assert execute if items block ~1 ~1 ~1 container.* minecraft:wheat
+1 assert execute if items block ~1 ~1 ~1 container.* minecraft:egg
+1 assert execute unless items block ~1 ~1 ~1 container.* minecraft:snowball
+1 assert execute unless items block ~1 ~1 ~1 container.* minecraft:leather
+1 loot insert ~3 ~1 ~1 fish gametest:loot/conditions ~ ~1 ~ minecraft:shears
+1 assert execute if items block ~3 ~1 ~1 container.* minecraft:white_wool
+1 assert execute unless items block ~3 ~1 ~1 container.* minecraft:stone
+1 assert execute unless items block ~3 ~1 ~1 container.* minecraft:glass
+1 assert execute if items block ~3 ~1 ~1 container.* minecraft:dirt
+1 assert execute if items block ~3 ~1 ~1 container.* minecraft:sand
+1 assert execute unless items block ~3 ~1 ~1 container.* minecraft:gold_nugget
+1 assert execute if items block ~3 ~1 ~1 container.* minecraft:iron_nugget
+1 assert execute if items block ~3 ~1 ~1 container.* minecraft:flint
+1 assert execute unless items block ~3 ~1 ~1 container.* minecraft:clay_ball
+1 assert execute unless items block ~3 ~1 ~1 container.* minecraft:cobblestone
+1 assert execute unless items block ~3 ~1 ~1 container.* minecraft:string
+1 assert execute if items block ~3 ~1 ~1 container.* minecraft:paper
+1 assert execute unless items block ~3 ~1 ~1 container.* minecraft:brick
+1 assert execute unless items block ~3 ~1 ~1 container.* minecraft:bone
+1 assert execute if items block ~3 ~1 ~1 container.* minecraft:feather
+1 assert execute if items block ~3 ~1 ~1 container.* minecraft:wheat
+1 assert execute if items block ~3 ~1 ~1 container.* minecraft:egg
+1 assert execute unless items block ~3 ~1 ~1 container.* minecraft:snowball
+1 assert execute unless items block ~3 ~1 ~1 container.* minecraft:leather
+1 loot insert ~5 ~1 ~1 fish gametest:loot/conditions ~ ~1 ~ minecraft:diamond_pickaxe[enchantments={"minecraft:silk_touch":1,"minecraft:fortune":1}]
+1 assert execute unless items block ~5 ~1 ~1 container.* minecraft:white_wool
+1 assert execute if items block ~5 ~1 ~1 container.* minecraft:stone
+1 assert execute if items block ~5 ~1 ~1 container.* minecraft:glass
+1 assert execute if items block ~5 ~1 ~1 container.* minecraft:dirt
+1 assert execute if items block ~5 ~1 ~1 container.* minecraft:sand
+1 assert execute if items block ~5 ~1 ~1 container.* minecraft:gold_nugget
+1 assert execute unless items block ~5 ~1 ~1 container.* minecraft:iron_nugget
+1 assert execute if items block ~5 ~1 ~1 container.* minecraft:flint
+1 assert execute unless items block ~5 ~1 ~1 container.* minecraft:clay_ball
+1 assert execute if items block ~5 ~1 ~1 container.* minecraft:cobblestone
+1 assert execute if items block ~5 ~1 ~1 container.* minecraft:string
+1 assert execute unless items block ~5 ~1 ~1 container.* minecraft:paper
+1 assert execute if items block ~5 ~1 ~1 container.* minecraft:brick
+1 assert execute unless items block ~5 ~1 ~1 container.* minecraft:bone
+1 assert execute if items block ~5 ~1 ~1 container.* minecraft:feather
+1 assert execute if items block ~5 ~1 ~1 container.* minecraft:wheat
+1 assert execute if items block ~5 ~1 ~1 container.* minecraft:egg
+1 assert execute unless items block ~5 ~1 ~1 container.* minecraft:snowball
+1 assert execute unless items block ~5 ~1 ~1 container.* minecraft:leather
+1 loot insert ~1 ~1 ~4 fish gametest:loot/conditions ~ ~1 ~ minecraft:iron_pickaxe[enchantments={"minecraft:fortune":3}]
+1 assert execute unless items block ~1 ~1 ~4 container.* minecraft:white_wool
+1 assert execute if items block ~1 ~1 ~4 container.* minecraft:stone
+1 assert execute unless items block ~1 ~1 ~4 container.* minecraft:glass
+1 assert execute if items block ~1 ~1 ~4 container.* minecraft:dirt
+1 assert execute if items block ~1 ~1 ~4 container.* minecraft:sand
+1 assert execute if items block ~1 ~1 ~4 container.* minecraft:gold_nugget
+1 assert execute unless items block ~1 ~1 ~4 container.* minecraft:iron_nugget
+1 assert execute if items block ~1 ~1 ~4 container.* minecraft:flint
+1 assert execute unless items block ~1 ~1 ~4 container.* minecraft:clay_ball
+1 assert execute if items block ~1 ~1 ~4 container.* minecraft:cobblestone
+1 assert execute if items block ~1 ~1 ~4 container.* minecraft:string
+1 assert execute unless items block ~1 ~1 ~4 container.* minecraft:paper
+1 assert execute if items block ~1 ~1 ~4 container.* minecraft:brick
+1 assert execute unless items block ~1 ~1 ~4 container.* minecraft:bone
+1 assert execute if items block ~1 ~1 ~4 container.* minecraft:feather
+1 assert execute if items block ~1 ~1 ~4 container.* minecraft:wheat
+1 assert execute if items block ~1 ~1 ~4 container.* minecraft:egg
+1 assert execute unless items block ~1 ~1 ~4 container.* minecraft:snowball
+1 assert execute unless items block ~1 ~1 ~4 container.* minecraft:leather
+1 loot insert ~3 ~1 ~4 loot gametest:loot/conditions
+1 assert execute unless items block ~3 ~1 ~4 container.* minecraft:white_wool
+1 assert execute unless items block ~3 ~1 ~4 container.* minecraft:stone
+1 assert execute unless items block ~3 ~1 ~4 container.* minecraft:glass
+1 assert execute unless items block ~3 ~1 ~4 container.* minecraft:dirt
+1 assert execute unless items block ~3 ~1 ~4 container.* minecraft:sand
+1 assert execute unless items block ~3 ~1 ~4 container.* minecraft:gold_nugget
+1 assert execute if items block ~3 ~1 ~4 container.* minecraft:iron_nugget
+1 assert execute if items block ~3 ~1 ~4 container.* minecraft:flint
+1 assert execute unless items block ~3 ~1 ~4 container.* minecraft:clay_ball
+1 assert execute unless items block ~3 ~1 ~4 container.* minecraft:cobblestone
+1 assert execute if items block ~3 ~1 ~4 container.* minecraft:string
+1 assert execute unless items block ~3 ~1 ~4 container.* minecraft:paper
+1 assert execute unless items block ~3 ~1 ~4 container.* minecraft:brick
+1 assert execute unless items block ~3 ~1 ~4 container.* minecraft:bone
+1 assert execute if items block ~3 ~1 ~4 container.* minecraft:feather
+1 assert execute if items block ~3 ~1 ~4 container.* minecraft:wheat
+1 assert execute if items block ~3 ~1 ~4 container.* minecraft:egg
+1 assert execute unless items block ~3 ~1 ~4 container.* minecraft:snowball
+1 assert execute unless items block ~3 ~1 ~4 container.* minecraft:leather
+1 execute as @e[tag=loot_cond,limit=1] run loot insert ~5 ~1 ~4 loot gametest:loot/conditions
+1 assert execute unless items block ~5 ~1 ~4 container.* minecraft:white_wool
+1 assert execute unless items block ~5 ~1 ~4 container.* minecraft:stone
+1 assert execute unless items block ~5 ~1 ~4 container.* minecraft:glass
+1 assert execute unless items block ~5 ~1 ~4 container.* minecraft:dirt
+1 assert execute unless items block ~5 ~1 ~4 container.* minecraft:sand
+1 assert execute unless items block ~5 ~1 ~4 container.* minecraft:gold_nugget
+1 assert execute if items block ~5 ~1 ~4 container.* minecraft:iron_nugget
+1 assert execute if items block ~5 ~1 ~4 container.* minecraft:flint
+1 assert execute unless items block ~5 ~1 ~4 container.* minecraft:clay_ball
+1 assert execute unless items block ~5 ~1 ~4 container.* minecraft:cobblestone
+1 assert execute if items block ~5 ~1 ~4 container.* minecraft:string
+1 assert execute unless items block ~5 ~1 ~4 container.* minecraft:paper
+1 assert execute unless items block ~5 ~1 ~4 container.* minecraft:brick
+1 assert execute unless items block ~5 ~1 ~4 container.* minecraft:bone
+1 assert execute if items block ~5 ~1 ~4 container.* minecraft:feather
+1 assert execute if items block ~5 ~1 ~4 container.* minecraft:wheat
+1 assert execute if items block ~5 ~1 ~4 container.* minecraft:egg
+1 assert execute unless items block ~5 ~1 ~4 container.* minecraft:snowball
+1 assert execute if items block ~5 ~1 ~4 container.* minecraft:leather
+1 kill @e[tag=loot_cond]

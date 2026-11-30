@@ -1,0 +1,9 @@
+# A chorus flower on end stone grows a plant: the base becomes chorus plant joined down to the end stone, then branches until every flower dies.
+size 16
+ticks 300
+dump-every 30
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~8 ~ ~8 minecraft:end_stone
+0 setblock ~8 ~1 ~8 minecraft:chorus_flower[age=0]
+1 gamerule random_tick_speed 4096
+300 assert execute if block ~8 ~1 ~8 minecraft:chorus_plant[down=true,up=true]

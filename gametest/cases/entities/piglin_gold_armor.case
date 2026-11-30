@@ -1,0 +1,15 @@
+# Piglins go for a survival player without gold armor and leave one wearing a golden helmet alone.
+size 16
+ticks 100
+dump-every 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~1 ~7 ~15 ~3 ~8 minecraft:barrier
+0 player gt join 10.5 1 3.5
+0 player gg join 10.5 1 12.5
+0 summon minecraft:piglin ~3 ~1 ~3 {IsImmuneToZombification:1b,PersistenceRequired:1b,Tags:["a"]}
+0 summon minecraft:piglin ~3 ~1 ~12 {IsImmuneToZombification:1b,PersistenceRequired:1b,Tags:["b"]}
+1 gamemode survival gt
+1 gamemode survival gg
+1 item replace entity gg armor.head with minecraft:golden_helmet
+60 assert execute as @e[tag=a,limit=1] on target if entity @s[name=gt]
+60 assert execute unless entity @e[tag=b,predicate=gametest:entities/has_target]

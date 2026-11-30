@@ -1,0 +1,128 @@
+# Shift-click in the crafter and the hopper moves between their slots and the player's both ways and stops when nothing fits, the crafter's grid slots toggle off and on and its result slot neither takes nor gives by click; a double click gathers matching items in the crafting table, stonecutter, smithing table, cartography table and merchant menus but never takes from their result slot; a creative middle click clones a full stack from a result slot and from a plain slot.
+size 8
+ticks 30
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~3 minecraft:crafter[orientation=up_north]
+0 setblock ~5 ~1 ~3 minecraft:hopper
+0 setblock ~3 ~1 ~1 minecraft:crafting_table
+0 setblock ~3 ~1 ~5 minecraft:stonecutter
+0 setblock ~1 ~1 ~5 minecraft:smithing_table
+0 setblock ~5 ~1 ~5 minecraft:cartography_table
+0 player gt join 3.5 1 3.5
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:oak_planks 3
+1 item replace entity gt hotbar.1 with minecraft:stick 5
+1 item replace entity gt inventory.0 with minecraft:stick 10
+1 item replace entity gt inventory.1 with minecraft:stick 20
+1 item replace entity gt hotbar.8 with minecraft:dirt 64
+2 player gt use 1 1 3 up
+# Crafter: grid 0..8, player main 9..35, hotbar 36..44.
+3 player gt click 36 0 quick_move
+3 player gt click 37 0 quick_move
+3 player gt slotstate 4 off
+3 player gt slotstate 4 on
+3 player gt slotstate 5 off
+4 assert execute if data block ~1 ~1 ~3 Items[{Slot:0b,id:"minecraft:oak_planks",count:3}]
+4 assert execute if data block ~1 ~1 ~3 Items[{Slot:1b,id:"minecraft:stick",count:5}]
+4 player gt click 45 0 pickup
+4 player gt click 45 0 quick_move
+4 player gt click 45 0 throw
+4 player gt click 0 0 quick_move
+4 player gt click 1 0 quick_move
+5 assert execute unless data block ~1 ~1 ~3 Items[0]
+5 player gt click 44 0 quick_move
+6 assert execute if block ~1 ~1 ~3 minecraft:crafter
+6 data get block ~1 ~1 ~3 disabled_slots
+6 player gt close
+6 assert execute if data block ~1 ~1 ~3 Items[{Slot:0b,id:"minecraft:dirt",count:64}]
+6 data get entity gt Inventory
+7 clear gt
+7 item replace entity gt hotbar.0 with minecraft:stick 10
+7 item replace entity gt inventory.0 with minecraft:dirt 64
+7 player gt use 5 1 3 up
+# Hopper: 0..4, player main 5..31, hotbar 32..40.
+8 player gt click 32 0 quick_move
+8 player gt click 5 0 quick_move
+9 assert execute if data block ~5 ~1 ~3 Items[{Slot:0b,id:"minecraft:stick",count:10}]
+9 assert execute if data block ~5 ~1 ~3 Items[{Slot:1b,id:"minecraft:dirt",count:64}]
+9 player gt click 0 0 quick_move
+10 player gt close
+10 data get block ~5 ~1 ~3 Items
+10 data get entity gt Inventory
+11 data merge block ~5 ~1 ~3 {Items:[]}
+11 clear gt
+11 item replace entity gt hotbar.1 with minecraft:stick 5
+11 item replace entity gt inventory.0 with minecraft:stick 10
+11 item replace entity gt inventory.1 with minecraft:stick 20
+11 item replace entity gt hotbar.0 with minecraft:oak_planks 2
+11 player gt use 3 1 1 up
+# Crafting table: result 0, grid 1..9, player main 10..36, hotbar 37..45.
+12 player gt click 37 0 pickup
+12 player gt click 1 1 pickup
+12 player gt click 4 1 pickup
+13 player gt click 38 0 pickup
+13 player gt click 38 0 pickup_all
+14 assert execute if items entity gt player.cursor minecraft:stick[count=35]
+14 player gt click 38 0 pickup
+15 player gt close
+15 assert execute if items entity gt hotbar.0 minecraft:oak_planks[count=2]
+15 clear gt
+15 item replace entity gt hotbar.1 with minecraft:stick 5
+15 item replace entity gt inventory.0 with minecraft:stick 10
+15 item replace entity gt inventory.1 with minecraft:stick 20
+16 player gt use 3 1 5 up
+# Stonecutter: input 0, result 1, player main 2..28, hotbar 29..37.
+17 player gt click 30 0 pickup
+17 player gt click 30 0 pickup_all
+17 assert execute if items entity gt player.cursor minecraft:stick[count=35]
+17 player gt click 30 0 pickup
+18 player gt close
+18 clear gt
+18 item replace entity gt hotbar.1 with minecraft:stick 5
+18 item replace entity gt inventory.0 with minecraft:stick 10
+18 item replace entity gt inventory.1 with minecraft:stick 20
+18 player gt use 1 1 5 up
+# Smithing: template 0, base 1, addition 2, result 3, player main 4..30, hotbar 31..39.
+19 player gt click 32 0 pickup
+19 player gt click 32 0 pickup_all
+19 assert execute if items entity gt player.cursor minecraft:stick[count=35]
+19 player gt click 32 0 pickup
+20 player gt close
+20 clear gt
+20 item replace entity gt hotbar.1 with minecraft:stick 5
+20 item replace entity gt inventory.0 with minecraft:stick 10
+20 item replace entity gt inventory.1 with minecraft:stick 20
+20 player gt use 5 1 5 up
+# Cartography: map 0, additional 1, result 2, player main 3..29, hotbar 30..38.
+21 player gt click 31 0 pickup
+21 player gt click 31 0 pickup_all
+21 assert execute if items entity gt player.cursor minecraft:stick[count=35]
+21 player gt click 31 0 pickup
+22 player gt close
+22 summon minecraft:villager ~6.5 ~1 ~1.5 {NoAI:1b,Tags:["gt_mm"],VillagerData:{profession:"minecraft:farmer",level:1,type:"minecraft:plains"},Offers:{Recipes:[{buy:{id:"minecraft:stick",count:1},sell:{id:"minecraft:bread",count:1},maxUses:5,xp:0,rewardExp:0b}]}}
+22 clear gt
+22 item replace entity gt hotbar.1 with minecraft:stick 5
+22 item replace entity gt inventory.0 with minecraft:stick 10
+22 item replace entity gt inventory.1 with minecraft:stick 20
+23 player gt interact @e[tag=gt_mm,limit=1]
+# Merchant: payment 0 and 1, result 2, player main 3..29, hotbar 30..38.
+24 player gt click 31 0 pickup
+24 player gt click 31 0 pickup_all
+25 assert execute if items entity gt player.cursor minecraft:stick
+25 player gt click 31 0 pickup
+25 player gt close
+25 gamemode creative gt
+25 item replace entity gt hotbar.0 with minecraft:oak_planks 2
+25 player gt use 3 1 1 up
+26 player gt click 37 0 pickup
+26 player gt click 1 1 pickup
+26 player gt click 4 1 pickup
+27 player gt click 0 0 clone
+27 assert execute if items entity gt player.cursor minecraft:stick[count=64]
+27 player gt click 37 0 pickup
+27 player gt click 38 0 clone
+27 assert execute if items entity gt player.cursor minecraft:stick[count=64]
+27 player gt click 20 0 pickup
+28 player gt close
+29 data get entity gt Inventory
+29 kill @e[tag=gt_mm]

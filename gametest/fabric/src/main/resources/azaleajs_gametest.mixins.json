@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.azaleajs.gametest.fabric.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["BlockableEventLoopAccessor", "DataPackCommandMixin", "DebugConfigCommandMixin", "FabricGameTestModInitializerMixin", "LevelAccessor", "MapIndexAccessor", "RandomSupportMixin", "RegistryLoadTaskAccessor", "ServerCommonPacketListenerAccessor", "ServerGamePacketListenerAccessor", "ServerLevelAccessor", "ServerLevelMixin", "ServerPlayerMixin", "ServerboundPlayerCommandPacketAccessor", "ThreadedLevelLightEngineAccessor"],
+  "injectors": {"defaultRequire": 1}
+}

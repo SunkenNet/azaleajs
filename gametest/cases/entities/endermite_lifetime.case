@@ -1,0 +1,10 @@
+# An endermite lives 2400 ticks unless persistent: one at 2390 vanishes, a persistent one at 2390 stays.
+size 8
+ticks 30
+dump-every 5
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:endermite ~2 ~1 ~3.5 {NoAI:1b,Lifetime:2390,Tags:["a"]}
+0 summon minecraft:endermite ~5 ~1 ~3.5 {NoAI:1b,Lifetime:2390,PersistenceRequired:1b,Tags:["p"]}
+5 assert execute if entity @e[tag=a]
+20 assert execute unless entity @e[tag=a]
+20 assert execute if entity @e[tag=p,nbt={Lifetime:2390}]

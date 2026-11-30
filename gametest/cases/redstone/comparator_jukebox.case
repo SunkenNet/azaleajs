@@ -1,0 +1,22 @@
+# A comparator reads the disc in a jukebox: 13 gives 1 when a player puts it in and 0 when it is taken out, disc 5 gives 15 even through a block.
+size 8
+ticks 14
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:comparator[facing=west]
+0 setblock ~4 ~1 ~2 minecraft:redstone_wire
+0 setblock ~2 ~1 ~2 minecraft:jukebox
+0 setblock ~4 ~1 ~5 minecraft:comparator[facing=west]
+0 setblock ~3 ~1 ~5 minecraft:stone
+0 setblock ~2 ~1 ~5 minecraft:jukebox[has_record=true]{RecordItem:{id:"minecraft:music_disc_5",count:1}}
+0 setblock ~5 ~1 ~5 minecraft:redstone_wire
+0 player gt join 2.5 1 4.5 180 40
+1 give gt minecraft:music_disc_13
+2 player gt use 2 1 2 up
+2 assert execute if block ~2 ~1 ~2 minecraft:jukebox[has_record=true]
+3 assert execute if data block ~4 ~1 ~5 {OutputSignal:15}
+4 assert execute if data block ~3 ~1 ~2 {OutputSignal:1}
+4 assert execute if block ~4 ~1 ~2 minecraft:redstone_wire[power=1]
+6 player gt use 2 1 2 up
+6 assert execute if block ~2 ~1 ~2 minecraft:jukebox[has_record=false]
+8 assert execute if data block ~3 ~1 ~2 {OutputSignal:0}
+8 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:music_disc_13"}}]

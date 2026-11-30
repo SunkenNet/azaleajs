@@ -1,0 +1,617 @@
+# Sweep of copper in every weathering stage, waxed and not (1/1): every default state placed on its support and every property value read back, the drops for an empty hand and the right tools, and what breaking each one drops.
+size 32
+ticks 20
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment").
+0 gamerule random_tick_speed 0
+0 setblock ~1 ~ ~1 minecraft:barrel
+0 setblock ~1 ~1 ~1 minecraft:stone
+0 setblock ~1 ~2 ~1 minecraft:chiseled_copper
+0 setblock ~4 ~ ~1 minecraft:barrel
+0 setblock ~4 ~1 ~1 minecraft:stone
+0 setblock ~4 ~2 ~1 minecraft:copper_block
+0 setblock ~7 ~ ~1 minecraft:barrel
+0 setblock ~7 ~1 ~1 minecraft:stone
+0 setblock ~7 ~2 ~1 minecraft:copper_chest
+0 setblock ~7 ~8 ~1 minecraft:copper_chest[facing=south]
+0 execute if block ~7 ~8 ~1 minecraft:copper_chest[facing=south]
+0 setblock ~7 ~8 ~1 minecraft:copper_chest[facing=west]
+0 execute if block ~7 ~8 ~1 minecraft:copper_chest[facing=west]
+0 setblock ~7 ~8 ~1 minecraft:copper_chest[facing=east]
+0 execute if block ~7 ~8 ~1 minecraft:copper_chest[facing=east]
+0 setblock ~7 ~8 ~1 minecraft:copper_chest[type=left]
+0 execute if block ~7 ~8 ~1 minecraft:copper_chest[type=left]
+0 setblock ~7 ~8 ~1 minecraft:copper_chest[type=right]
+0 execute if block ~7 ~8 ~1 minecraft:copper_chest[type=right]
+0 setblock ~7 ~8 ~1 minecraft:copper_chest[waterlogged=true]
+0 execute if block ~7 ~8 ~1 minecraft:copper_chest[waterlogged=true]
+0 setblock ~7 ~8 ~1 minecraft:air
+0 setblock ~10 ~ ~1 minecraft:barrel
+0 setblock ~10 ~1 ~1 minecraft:stone
+0 setblock ~10 ~2 ~1 minecraft:copper_golem_statue
+0 setblock ~10 ~8 ~1 minecraft:copper_golem_statue[copper_golem_pose=sitting]
+0 execute if block ~10 ~8 ~1 minecraft:copper_golem_statue[copper_golem_pose=sitting]
+0 setblock ~10 ~8 ~1 minecraft:copper_golem_statue[copper_golem_pose=running]
+0 execute if block ~10 ~8 ~1 minecraft:copper_golem_statue[copper_golem_pose=running]
+0 setblock ~10 ~8 ~1 minecraft:copper_golem_statue[copper_golem_pose=star]
+0 execute if block ~10 ~8 ~1 minecraft:copper_golem_statue[copper_golem_pose=star]
+0 setblock ~10 ~8 ~1 minecraft:copper_golem_statue[facing=south]
+0 execute if block ~10 ~8 ~1 minecraft:copper_golem_statue[facing=south]
+0 setblock ~10 ~8 ~1 minecraft:copper_golem_statue[facing=west]
+0 execute if block ~10 ~8 ~1 minecraft:copper_golem_statue[facing=west]
+0 setblock ~10 ~8 ~1 minecraft:copper_golem_statue[facing=east]
+0 execute if block ~10 ~8 ~1 minecraft:copper_golem_statue[facing=east]
+0 setblock ~10 ~8 ~1 minecraft:copper_golem_statue[waterlogged=true]
+0 execute if block ~10 ~8 ~1 minecraft:copper_golem_statue[waterlogged=true]
+0 setblock ~10 ~8 ~1 minecraft:air
+0 setblock ~13 ~ ~1 minecraft:barrel
+0 setblock ~13 ~1 ~1 minecraft:stone
+0 setblock ~13 ~2 ~1 minecraft:copper_grate
+0 setblock ~13 ~8 ~1 minecraft:copper_grate[waterlogged=true]
+0 execute if block ~13 ~8 ~1 minecraft:copper_grate[waterlogged=true]
+0 setblock ~13 ~8 ~1 minecraft:air
+0 setblock ~16 ~ ~1 minecraft:barrel
+0 setblock ~16 ~1 ~1 minecraft:stone
+0 setblock ~16 ~2 ~1 minecraft:copper_ore
+0 setblock ~19 ~ ~1 minecraft:barrel
+0 setblock ~19 ~1 ~1 minecraft:stone
+0 setblock ~19 ~2 ~1 minecraft:cut_copper
+0 setblock ~22 ~ ~1 minecraft:barrel
+0 setblock ~22 ~1 ~1 minecraft:stone
+0 setblock ~22 ~2 ~1 minecraft:deepslate_copper_ore
+0 setblock ~25 ~ ~1 minecraft:barrel
+0 setblock ~25 ~1 ~1 minecraft:stone
+0 setblock ~25 ~2 ~1 minecraft:exposed_chiseled_copper
+0 setblock ~28 ~ ~1 minecraft:barrel
+0 setblock ~28 ~1 ~1 minecraft:stone
+0 setblock ~28 ~2 ~1 minecraft:exposed_copper
+0 setblock ~1 ~ ~4 minecraft:barrel
+0 setblock ~1 ~1 ~4 minecraft:stone
+0 setblock ~1 ~2 ~4 minecraft:exposed_copper_chest
+0 setblock ~1 ~8 ~4 minecraft:exposed_copper_chest[facing=south]
+0 execute if block ~1 ~8 ~4 minecraft:exposed_copper_chest[facing=south]
+0 setblock ~1 ~8 ~4 minecraft:exposed_copper_chest[facing=west]
+0 execute if block ~1 ~8 ~4 minecraft:exposed_copper_chest[facing=west]
+0 setblock ~1 ~8 ~4 minecraft:exposed_copper_chest[facing=east]
+0 execute if block ~1 ~8 ~4 minecraft:exposed_copper_chest[facing=east]
+0 setblock ~1 ~8 ~4 minecraft:exposed_copper_chest[type=left]
+0 execute if block ~1 ~8 ~4 minecraft:exposed_copper_chest[type=left]
+0 setblock ~1 ~8 ~4 minecraft:exposed_copper_chest[type=right]
+0 execute if block ~1 ~8 ~4 minecraft:exposed_copper_chest[type=right]
+0 setblock ~1 ~8 ~4 minecraft:exposed_copper_chest[waterlogged=true]
+0 execute if block ~1 ~8 ~4 minecraft:exposed_copper_chest[waterlogged=true]
+0 setblock ~1 ~8 ~4 minecraft:air
+0 setblock ~4 ~ ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:stone
+0 setblock ~4 ~2 ~4 minecraft:exposed_copper_golem_statue
+0 setblock ~4 ~8 ~4 minecraft:exposed_copper_golem_statue[copper_golem_pose=sitting]
+0 execute if block ~4 ~8 ~4 minecraft:exposed_copper_golem_statue[copper_golem_pose=sitting]
+0 setblock ~4 ~8 ~4 minecraft:exposed_copper_golem_statue[copper_golem_pose=running]
+0 execute if block ~4 ~8 ~4 minecraft:exposed_copper_golem_statue[copper_golem_pose=running]
+0 setblock ~4 ~8 ~4 minecraft:exposed_copper_golem_statue[copper_golem_pose=star]
+0 execute if block ~4 ~8 ~4 minecraft:exposed_copper_golem_statue[copper_golem_pose=star]
+0 setblock ~4 ~8 ~4 minecraft:exposed_copper_golem_statue[facing=south]
+0 execute if block ~4 ~8 ~4 minecraft:exposed_copper_golem_statue[facing=south]
+0 setblock ~4 ~8 ~4 minecraft:exposed_copper_golem_statue[facing=west]
+0 execute if block ~4 ~8 ~4 minecraft:exposed_copper_golem_statue[facing=west]
+0 setblock ~4 ~8 ~4 minecraft:exposed_copper_golem_statue[facing=east]
+0 execute if block ~4 ~8 ~4 minecraft:exposed_copper_golem_statue[facing=east]
+0 setblock ~4 ~8 ~4 minecraft:exposed_copper_golem_statue[waterlogged=true]
+0 execute if block ~4 ~8 ~4 minecraft:exposed_copper_golem_statue[waterlogged=true]
+0 setblock ~4 ~8 ~4 minecraft:air
+0 setblock ~7 ~ ~4 minecraft:barrel
+0 setblock ~7 ~1 ~4 minecraft:stone
+0 setblock ~7 ~2 ~4 minecraft:exposed_copper_grate
+0 setblock ~7 ~8 ~4 minecraft:exposed_copper_grate[waterlogged=true]
+0 execute if block ~7 ~8 ~4 minecraft:exposed_copper_grate[waterlogged=true]
+0 setblock ~7 ~8 ~4 minecraft:air
+0 setblock ~10 ~ ~4 minecraft:barrel
+0 setblock ~10 ~1 ~4 minecraft:stone
+0 setblock ~10 ~2 ~4 minecraft:exposed_cut_copper
+0 setblock ~13 ~ ~4 minecraft:barrel
+0 setblock ~13 ~1 ~4 minecraft:stone
+0 setblock ~13 ~2 ~4 minecraft:oxidized_chiseled_copper
+0 setblock ~16 ~ ~4 minecraft:barrel
+0 setblock ~16 ~1 ~4 minecraft:stone
+0 setblock ~16 ~2 ~4 minecraft:oxidized_copper
+0 setblock ~19 ~ ~4 minecraft:barrel
+0 setblock ~19 ~1 ~4 minecraft:stone
+0 setblock ~19 ~2 ~4 minecraft:oxidized_copper_chest
+0 setblock ~19 ~8 ~4 minecraft:oxidized_copper_chest[facing=south]
+0 execute if block ~19 ~8 ~4 minecraft:oxidized_copper_chest[facing=south]
+0 setblock ~19 ~8 ~4 minecraft:oxidized_copper_chest[facing=west]
+0 execute if block ~19 ~8 ~4 minecraft:oxidized_copper_chest[facing=west]
+0 setblock ~19 ~8 ~4 minecraft:oxidized_copper_chest[facing=east]
+0 execute if block ~19 ~8 ~4 minecraft:oxidized_copper_chest[facing=east]
+0 setblock ~19 ~8 ~4 minecraft:oxidized_copper_chest[type=left]
+0 execute if block ~19 ~8 ~4 minecraft:oxidized_copper_chest[type=left]
+0 setblock ~19 ~8 ~4 minecraft:oxidized_copper_chest[type=right]
+0 execute if block ~19 ~8 ~4 minecraft:oxidized_copper_chest[type=right]
+0 setblock ~19 ~8 ~4 minecraft:oxidized_copper_chest[waterlogged=true]
+0 execute if block ~19 ~8 ~4 minecraft:oxidized_copper_chest[waterlogged=true]
+0 setblock ~19 ~8 ~4 minecraft:air
+0 setblock ~22 ~ ~4 minecraft:barrel
+0 setblock ~22 ~1 ~4 minecraft:stone
+0 setblock ~22 ~2 ~4 minecraft:oxidized_copper_golem_statue
+0 setblock ~22 ~8 ~4 minecraft:oxidized_copper_golem_statue[copper_golem_pose=sitting]
+0 execute if block ~22 ~8 ~4 minecraft:oxidized_copper_golem_statue[copper_golem_pose=sitting]
+0 setblock ~22 ~8 ~4 minecraft:oxidized_copper_golem_statue[copper_golem_pose=running]
+0 execute if block ~22 ~8 ~4 minecraft:oxidized_copper_golem_statue[copper_golem_pose=running]
+0 setblock ~22 ~8 ~4 minecraft:oxidized_copper_golem_statue[copper_golem_pose=star]
+0 execute if block ~22 ~8 ~4 minecraft:oxidized_copper_golem_statue[copper_golem_pose=star]
+0 setblock ~22 ~8 ~4 minecraft:oxidized_copper_golem_statue[facing=south]
+0 execute if block ~22 ~8 ~4 minecraft:oxidized_copper_golem_statue[facing=south]
+0 setblock ~22 ~8 ~4 minecraft:oxidized_copper_golem_statue[facing=west]
+0 execute if block ~22 ~8 ~4 minecraft:oxidized_copper_golem_statue[facing=west]
+0 setblock ~22 ~8 ~4 minecraft:oxidized_copper_golem_statue[facing=east]
+0 execute if block ~22 ~8 ~4 minecraft:oxidized_copper_golem_statue[facing=east]
+0 setblock ~22 ~8 ~4 minecraft:oxidized_copper_golem_statue[waterlogged=true]
+0 execute if block ~22 ~8 ~4 minecraft:oxidized_copper_golem_statue[waterlogged=true]
+0 setblock ~22 ~8 ~4 minecraft:air
+0 setblock ~25 ~ ~4 minecraft:barrel
+0 setblock ~25 ~1 ~4 minecraft:stone
+0 setblock ~25 ~2 ~4 minecraft:oxidized_copper_grate
+0 setblock ~25 ~8 ~4 minecraft:oxidized_copper_grate[waterlogged=true]
+0 execute if block ~25 ~8 ~4 minecraft:oxidized_copper_grate[waterlogged=true]
+0 setblock ~25 ~8 ~4 minecraft:air
+0 setblock ~28 ~ ~4 minecraft:barrel
+0 setblock ~28 ~1 ~4 minecraft:stone
+0 setblock ~28 ~2 ~4 minecraft:oxidized_cut_copper
+0 setblock ~1 ~ ~7 minecraft:barrel
+0 setblock ~1 ~1 ~7 minecraft:stone
+0 setblock ~1 ~2 ~7 minecraft:raw_copper_block
+0 setblock ~4 ~ ~7 minecraft:barrel
+0 setblock ~4 ~1 ~7 minecraft:stone
+0 setblock ~4 ~2 ~7 minecraft:waxed_chiseled_copper
+0 setblock ~7 ~ ~7 minecraft:barrel
+0 setblock ~7 ~1 ~7 minecraft:stone
+0 setblock ~7 ~2 ~7 minecraft:waxed_copper_block
+0 setblock ~10 ~ ~7 minecraft:barrel
+0 setblock ~10 ~1 ~7 minecraft:stone
+0 setblock ~10 ~2 ~7 minecraft:waxed_copper_chest
+0 setblock ~10 ~8 ~7 minecraft:waxed_copper_chest[facing=south]
+0 execute if block ~10 ~8 ~7 minecraft:waxed_copper_chest[facing=south]
+0 setblock ~10 ~8 ~7 minecraft:waxed_copper_chest[facing=west]
+0 execute if block ~10 ~8 ~7 minecraft:waxed_copper_chest[facing=west]
+0 setblock ~10 ~8 ~7 minecraft:waxed_copper_chest[facing=east]
+0 execute if block ~10 ~8 ~7 minecraft:waxed_copper_chest[facing=east]
+0 setblock ~10 ~8 ~7 minecraft:waxed_copper_chest[type=left]
+0 execute if block ~10 ~8 ~7 minecraft:waxed_copper_chest[type=left]
+0 setblock ~10 ~8 ~7 minecraft:waxed_copper_chest[type=right]
+0 execute if block ~10 ~8 ~7 minecraft:waxed_copper_chest[type=right]
+0 setblock ~10 ~8 ~7 minecraft:waxed_copper_chest[waterlogged=true]
+0 execute if block ~10 ~8 ~7 minecraft:waxed_copper_chest[waterlogged=true]
+0 setblock ~10 ~8 ~7 minecraft:air
+0 setblock ~13 ~ ~7 minecraft:barrel
+0 setblock ~13 ~1 ~7 minecraft:stone
+0 setblock ~13 ~2 ~7 minecraft:waxed_copper_golem_statue
+0 setblock ~13 ~8 ~7 minecraft:waxed_copper_golem_statue[copper_golem_pose=sitting]
+0 execute if block ~13 ~8 ~7 minecraft:waxed_copper_golem_statue[copper_golem_pose=sitting]
+0 setblock ~13 ~8 ~7 minecraft:waxed_copper_golem_statue[copper_golem_pose=running]
+0 execute if block ~13 ~8 ~7 minecraft:waxed_copper_golem_statue[copper_golem_pose=running]
+0 setblock ~13 ~8 ~7 minecraft:waxed_copper_golem_statue[copper_golem_pose=star]
+0 execute if block ~13 ~8 ~7 minecraft:waxed_copper_golem_statue[copper_golem_pose=star]
+0 setblock ~13 ~8 ~7 minecraft:waxed_copper_golem_statue[facing=south]
+0 execute if block ~13 ~8 ~7 minecraft:waxed_copper_golem_statue[facing=south]
+0 setblock ~13 ~8 ~7 minecraft:waxed_copper_golem_statue[facing=west]
+0 execute if block ~13 ~8 ~7 minecraft:waxed_copper_golem_statue[facing=west]
+0 setblock ~13 ~8 ~7 minecraft:waxed_copper_golem_statue[facing=east]
+0 execute if block ~13 ~8 ~7 minecraft:waxed_copper_golem_statue[facing=east]
+0 setblock ~13 ~8 ~7 minecraft:waxed_copper_golem_statue[waterlogged=true]
+0 execute if block ~13 ~8 ~7 minecraft:waxed_copper_golem_statue[waterlogged=true]
+0 setblock ~13 ~8 ~7 minecraft:air
+0 setblock ~16 ~ ~7 minecraft:barrel
+0 setblock ~16 ~1 ~7 minecraft:stone
+0 setblock ~16 ~2 ~7 minecraft:waxed_copper_grate
+0 setblock ~16 ~8 ~7 minecraft:waxed_copper_grate[waterlogged=true]
+0 execute if block ~16 ~8 ~7 minecraft:waxed_copper_grate[waterlogged=true]
+0 setblock ~16 ~8 ~7 minecraft:air
+0 setblock ~19 ~ ~7 minecraft:barrel
+0 setblock ~19 ~1 ~7 minecraft:stone
+0 setblock ~19 ~2 ~7 minecraft:waxed_cut_copper
+0 setblock ~22 ~ ~7 minecraft:barrel
+0 setblock ~22 ~1 ~7 minecraft:stone
+0 setblock ~22 ~2 ~7 minecraft:waxed_exposed_chiseled_copper
+0 setblock ~25 ~ ~7 minecraft:barrel
+0 setblock ~25 ~1 ~7 minecraft:stone
+0 setblock ~25 ~2 ~7 minecraft:waxed_exposed_copper
+0 setblock ~28 ~ ~7 minecraft:barrel
+0 setblock ~28 ~1 ~7 minecraft:stone
+0 setblock ~28 ~2 ~7 minecraft:waxed_exposed_copper_chest
+0 setblock ~28 ~8 ~7 minecraft:waxed_exposed_copper_chest[facing=south]
+0 execute if block ~28 ~8 ~7 minecraft:waxed_exposed_copper_chest[facing=south]
+0 setblock ~28 ~8 ~7 minecraft:waxed_exposed_copper_chest[facing=west]
+0 execute if block ~28 ~8 ~7 minecraft:waxed_exposed_copper_chest[facing=west]
+0 setblock ~28 ~8 ~7 minecraft:waxed_exposed_copper_chest[facing=east]
+0 execute if block ~28 ~8 ~7 minecraft:waxed_exposed_copper_chest[facing=east]
+0 setblock ~28 ~8 ~7 minecraft:waxed_exposed_copper_chest[type=left]
+0 execute if block ~28 ~8 ~7 minecraft:waxed_exposed_copper_chest[type=left]
+0 setblock ~28 ~8 ~7 minecraft:waxed_exposed_copper_chest[type=right]
+0 execute if block ~28 ~8 ~7 minecraft:waxed_exposed_copper_chest[type=right]
+0 setblock ~28 ~8 ~7 minecraft:waxed_exposed_copper_chest[waterlogged=true]
+0 execute if block ~28 ~8 ~7 minecraft:waxed_exposed_copper_chest[waterlogged=true]
+0 setblock ~28 ~8 ~7 minecraft:air
+0 setblock ~1 ~ ~10 minecraft:barrel
+0 setblock ~1 ~1 ~10 minecraft:stone
+0 setblock ~1 ~2 ~10 minecraft:waxed_exposed_copper_golem_statue
+0 setblock ~1 ~8 ~10 minecraft:waxed_exposed_copper_golem_statue[copper_golem_pose=sitting]
+0 execute if block ~1 ~8 ~10 minecraft:waxed_exposed_copper_golem_statue[copper_golem_pose=sitting]
+0 setblock ~1 ~8 ~10 minecraft:waxed_exposed_copper_golem_statue[copper_golem_pose=running]
+0 execute if block ~1 ~8 ~10 minecraft:waxed_exposed_copper_golem_statue[copper_golem_pose=running]
+0 setblock ~1 ~8 ~10 minecraft:waxed_exposed_copper_golem_statue[copper_golem_pose=star]
+0 execute if block ~1 ~8 ~10 minecraft:waxed_exposed_copper_golem_statue[copper_golem_pose=star]
+0 setblock ~1 ~8 ~10 minecraft:waxed_exposed_copper_golem_statue[facing=south]
+0 execute if block ~1 ~8 ~10 minecraft:waxed_exposed_copper_golem_statue[facing=south]
+0 setblock ~1 ~8 ~10 minecraft:waxed_exposed_copper_golem_statue[facing=west]
+0 execute if block ~1 ~8 ~10 minecraft:waxed_exposed_copper_golem_statue[facing=west]
+0 setblock ~1 ~8 ~10 minecraft:waxed_exposed_copper_golem_statue[facing=east]
+0 execute if block ~1 ~8 ~10 minecraft:waxed_exposed_copper_golem_statue[facing=east]
+0 setblock ~1 ~8 ~10 minecraft:waxed_exposed_copper_golem_statue[waterlogged=true]
+0 execute if block ~1 ~8 ~10 minecraft:waxed_exposed_copper_golem_statue[waterlogged=true]
+0 setblock ~1 ~8 ~10 minecraft:air
+0 setblock ~4 ~ ~10 minecraft:barrel
+0 setblock ~4 ~1 ~10 minecraft:stone
+0 setblock ~4 ~2 ~10 minecraft:waxed_exposed_copper_grate
+0 setblock ~4 ~8 ~10 minecraft:waxed_exposed_copper_grate[waterlogged=true]
+0 execute if block ~4 ~8 ~10 minecraft:waxed_exposed_copper_grate[waterlogged=true]
+0 setblock ~4 ~8 ~10 minecraft:air
+0 setblock ~7 ~ ~10 minecraft:barrel
+0 setblock ~7 ~1 ~10 minecraft:stone
+0 setblock ~7 ~2 ~10 minecraft:waxed_exposed_cut_copper
+0 setblock ~10 ~ ~10 minecraft:barrel
+0 setblock ~10 ~1 ~10 minecraft:stone
+0 setblock ~10 ~2 ~10 minecraft:waxed_oxidized_chiseled_copper
+0 setblock ~13 ~ ~10 minecraft:barrel
+0 setblock ~13 ~1 ~10 minecraft:stone
+0 setblock ~13 ~2 ~10 minecraft:waxed_oxidized_copper
+0 setblock ~16 ~ ~10 minecraft:barrel
+0 setblock ~16 ~1 ~10 minecraft:stone
+0 setblock ~16 ~2 ~10 minecraft:waxed_oxidized_copper_chest
+0 setblock ~16 ~8 ~10 minecraft:waxed_oxidized_copper_chest[facing=south]
+0 execute if block ~16 ~8 ~10 minecraft:waxed_oxidized_copper_chest[facing=south]
+0 setblock ~16 ~8 ~10 minecraft:waxed_oxidized_copper_chest[facing=west]
+0 execute if block ~16 ~8 ~10 minecraft:waxed_oxidized_copper_chest[facing=west]
+0 setblock ~16 ~8 ~10 minecraft:waxed_oxidized_copper_chest[facing=east]
+0 execute if block ~16 ~8 ~10 minecraft:waxed_oxidized_copper_chest[facing=east]
+0 setblock ~16 ~8 ~10 minecraft:waxed_oxidized_copper_chest[type=left]
+0 execute if block ~16 ~8 ~10 minecraft:waxed_oxidized_copper_chest[type=left]
+0 setblock ~16 ~8 ~10 minecraft:waxed_oxidized_copper_chest[type=right]
+0 execute if block ~16 ~8 ~10 minecraft:waxed_oxidized_copper_chest[type=right]
+0 setblock ~16 ~8 ~10 minecraft:waxed_oxidized_copper_chest[waterlogged=true]
+0 execute if block ~16 ~8 ~10 minecraft:waxed_oxidized_copper_chest[waterlogged=true]
+0 setblock ~16 ~8 ~10 minecraft:air
+0 setblock ~19 ~ ~10 minecraft:barrel
+0 setblock ~19 ~1 ~10 minecraft:stone
+0 setblock ~19 ~2 ~10 minecraft:waxed_oxidized_copper_golem_statue
+0 setblock ~19 ~8 ~10 minecraft:waxed_oxidized_copper_golem_statue[copper_golem_pose=sitting]
+0 execute if block ~19 ~8 ~10 minecraft:waxed_oxidized_copper_golem_statue[copper_golem_pose=sitting]
+0 setblock ~19 ~8 ~10 minecraft:waxed_oxidized_copper_golem_statue[copper_golem_pose=running]
+0 execute if block ~19 ~8 ~10 minecraft:waxed_oxidized_copper_golem_statue[copper_golem_pose=running]
+0 setblock ~19 ~8 ~10 minecraft:waxed_oxidized_copper_golem_statue[copper_golem_pose=star]
+0 execute if block ~19 ~8 ~10 minecraft:waxed_oxidized_copper_golem_statue[copper_golem_pose=star]
+0 setblock ~19 ~8 ~10 minecraft:waxed_oxidized_copper_golem_statue[facing=south]
+0 execute if block ~19 ~8 ~10 minecraft:waxed_oxidized_copper_golem_statue[facing=south]
+0 setblock ~19 ~8 ~10 minecraft:waxed_oxidized_copper_golem_statue[facing=west]
+0 execute if block ~19 ~8 ~10 minecraft:waxed_oxidized_copper_golem_statue[facing=west]
+0 setblock ~19 ~8 ~10 minecraft:waxed_oxidized_copper_golem_statue[facing=east]
+0 execute if block ~19 ~8 ~10 minecraft:waxed_oxidized_copper_golem_statue[facing=east]
+0 setblock ~19 ~8 ~10 minecraft:waxed_oxidized_copper_golem_statue[waterlogged=true]
+0 execute if block ~19 ~8 ~10 minecraft:waxed_oxidized_copper_golem_statue[waterlogged=true]
+0 setblock ~19 ~8 ~10 minecraft:air
+0 setblock ~22 ~ ~10 minecraft:barrel
+0 setblock ~22 ~1 ~10 minecraft:stone
+0 setblock ~22 ~2 ~10 minecraft:waxed_oxidized_copper_grate
+0 setblock ~22 ~8 ~10 minecraft:waxed_oxidized_copper_grate[waterlogged=true]
+0 execute if block ~22 ~8 ~10 minecraft:waxed_oxidized_copper_grate[waterlogged=true]
+0 setblock ~22 ~8 ~10 minecraft:air
+0 setblock ~25 ~ ~10 minecraft:barrel
+0 setblock ~25 ~1 ~10 minecraft:stone
+0 setblock ~25 ~2 ~10 minecraft:waxed_oxidized_cut_copper
+0 setblock ~28 ~ ~10 minecraft:barrel
+0 setblock ~28 ~1 ~10 minecraft:stone
+0 setblock ~28 ~2 ~10 minecraft:waxed_weathered_chiseled_copper
+0 setblock ~1 ~ ~13 minecraft:barrel
+0 setblock ~1 ~1 ~13 minecraft:stone
+0 setblock ~1 ~2 ~13 minecraft:waxed_weathered_copper
+0 setblock ~4 ~ ~13 minecraft:barrel
+0 setblock ~4 ~1 ~13 minecraft:stone
+0 setblock ~4 ~2 ~13 minecraft:waxed_weathered_copper_chest
+0 setblock ~4 ~8 ~13 minecraft:waxed_weathered_copper_chest[facing=south]
+0 execute if block ~4 ~8 ~13 minecraft:waxed_weathered_copper_chest[facing=south]
+0 setblock ~4 ~8 ~13 minecraft:waxed_weathered_copper_chest[facing=west]
+0 execute if block ~4 ~8 ~13 minecraft:waxed_weathered_copper_chest[facing=west]
+0 setblock ~4 ~8 ~13 minecraft:waxed_weathered_copper_chest[facing=east]
+0 execute if block ~4 ~8 ~13 minecraft:waxed_weathered_copper_chest[facing=east]
+0 setblock ~4 ~8 ~13 minecraft:waxed_weathered_copper_chest[type=left]
+0 execute if block ~4 ~8 ~13 minecraft:waxed_weathered_copper_chest[type=left]
+0 setblock ~4 ~8 ~13 minecraft:waxed_weathered_copper_chest[type=right]
+0 execute if block ~4 ~8 ~13 minecraft:waxed_weathered_copper_chest[type=right]
+0 setblock ~4 ~8 ~13 minecraft:waxed_weathered_copper_chest[waterlogged=true]
+0 execute if block ~4 ~8 ~13 minecraft:waxed_weathered_copper_chest[waterlogged=true]
+0 setblock ~4 ~8 ~13 minecraft:air
+0 setblock ~7 ~ ~13 minecraft:barrel
+0 setblock ~7 ~1 ~13 minecraft:stone
+0 setblock ~7 ~2 ~13 minecraft:waxed_weathered_copper_golem_statue
+0 setblock ~7 ~8 ~13 minecraft:waxed_weathered_copper_golem_statue[copper_golem_pose=sitting]
+0 execute if block ~7 ~8 ~13 minecraft:waxed_weathered_copper_golem_statue[copper_golem_pose=sitting]
+0 setblock ~7 ~8 ~13 minecraft:waxed_weathered_copper_golem_statue[copper_golem_pose=running]
+0 execute if block ~7 ~8 ~13 minecraft:waxed_weathered_copper_golem_statue[copper_golem_pose=running]
+0 setblock ~7 ~8 ~13 minecraft:waxed_weathered_copper_golem_statue[copper_golem_pose=star]
+0 execute if block ~7 ~8 ~13 minecraft:waxed_weathered_copper_golem_statue[copper_golem_pose=star]
+0 setblock ~7 ~8 ~13 minecraft:waxed_weathered_copper_golem_statue[facing=south]
+0 execute if block ~7 ~8 ~13 minecraft:waxed_weathered_copper_golem_statue[facing=south]
+0 setblock ~7 ~8 ~13 minecraft:waxed_weathered_copper_golem_statue[facing=west]
+0 execute if block ~7 ~8 ~13 minecraft:waxed_weathered_copper_golem_statue[facing=west]
+0 setblock ~7 ~8 ~13 minecraft:waxed_weathered_copper_golem_statue[facing=east]
+0 execute if block ~7 ~8 ~13 minecraft:waxed_weathered_copper_golem_statue[facing=east]
+0 setblock ~7 ~8 ~13 minecraft:waxed_weathered_copper_golem_statue[waterlogged=true]
+0 execute if block ~7 ~8 ~13 minecraft:waxed_weathered_copper_golem_statue[waterlogged=true]
+0 setblock ~7 ~8 ~13 minecraft:air
+0 setblock ~10 ~ ~13 minecraft:barrel
+0 setblock ~10 ~1 ~13 minecraft:stone
+0 setblock ~10 ~2 ~13 minecraft:waxed_weathered_copper_grate
+0 setblock ~10 ~8 ~13 minecraft:waxed_weathered_copper_grate[waterlogged=true]
+0 execute if block ~10 ~8 ~13 minecraft:waxed_weathered_copper_grate[waterlogged=true]
+0 setblock ~10 ~8 ~13 minecraft:air
+0 setblock ~13 ~ ~13 minecraft:barrel
+0 setblock ~13 ~1 ~13 minecraft:stone
+0 setblock ~13 ~2 ~13 minecraft:waxed_weathered_cut_copper
+0 setblock ~16 ~ ~13 minecraft:barrel
+0 setblock ~16 ~1 ~13 minecraft:stone
+0 setblock ~16 ~2 ~13 minecraft:weathered_chiseled_copper
+0 setblock ~19 ~ ~13 minecraft:barrel
+0 setblock ~19 ~1 ~13 minecraft:stone
+0 setblock ~19 ~2 ~13 minecraft:weathered_copper
+0 setblock ~22 ~ ~13 minecraft:barrel
+0 setblock ~22 ~1 ~13 minecraft:stone
+0 setblock ~22 ~2 ~13 minecraft:weathered_copper_chest
+0 setblock ~22 ~8 ~13 minecraft:weathered_copper_chest[facing=south]
+0 execute if block ~22 ~8 ~13 minecraft:weathered_copper_chest[facing=south]
+0 setblock ~22 ~8 ~13 minecraft:weathered_copper_chest[facing=west]
+0 execute if block ~22 ~8 ~13 minecraft:weathered_copper_chest[facing=west]
+0 setblock ~22 ~8 ~13 minecraft:weathered_copper_chest[facing=east]
+0 execute if block ~22 ~8 ~13 minecraft:weathered_copper_chest[facing=east]
+0 setblock ~22 ~8 ~13 minecraft:weathered_copper_chest[type=left]
+0 execute if block ~22 ~8 ~13 minecraft:weathered_copper_chest[type=left]
+0 setblock ~22 ~8 ~13 minecraft:weathered_copper_chest[type=right]
+0 execute if block ~22 ~8 ~13 minecraft:weathered_copper_chest[type=right]
+0 setblock ~22 ~8 ~13 minecraft:weathered_copper_chest[waterlogged=true]
+0 execute if block ~22 ~8 ~13 minecraft:weathered_copper_chest[waterlogged=true]
+0 setblock ~22 ~8 ~13 minecraft:air
+0 setblock ~25 ~ ~13 minecraft:barrel
+0 setblock ~25 ~1 ~13 minecraft:stone
+0 setblock ~25 ~2 ~13 minecraft:weathered_copper_golem_statue
+0 setblock ~25 ~8 ~13 minecraft:weathered_copper_golem_statue[copper_golem_pose=sitting]
+0 execute if block ~25 ~8 ~13 minecraft:weathered_copper_golem_statue[copper_golem_pose=sitting]
+0 setblock ~25 ~8 ~13 minecraft:weathered_copper_golem_statue[copper_golem_pose=running]
+0 execute if block ~25 ~8 ~13 minecraft:weathered_copper_golem_statue[copper_golem_pose=running]
+0 setblock ~25 ~8 ~13 minecraft:weathered_copper_golem_statue[copper_golem_pose=star]
+0 execute if block ~25 ~8 ~13 minecraft:weathered_copper_golem_statue[copper_golem_pose=star]
+0 setblock ~25 ~8 ~13 minecraft:weathered_copper_golem_statue[facing=south]
+0 execute if block ~25 ~8 ~13 minecraft:weathered_copper_golem_statue[facing=south]
+0 setblock ~25 ~8 ~13 minecraft:weathered_copper_golem_statue[facing=west]
+0 execute if block ~25 ~8 ~13 minecraft:weathered_copper_golem_statue[facing=west]
+0 setblock ~25 ~8 ~13 minecraft:weathered_copper_golem_statue[facing=east]
+0 execute if block ~25 ~8 ~13 minecraft:weathered_copper_golem_statue[facing=east]
+0 setblock ~25 ~8 ~13 minecraft:weathered_copper_golem_statue[waterlogged=true]
+0 execute if block ~25 ~8 ~13 minecraft:weathered_copper_golem_statue[waterlogged=true]
+0 setblock ~25 ~8 ~13 minecraft:air
+0 setblock ~28 ~ ~13 minecraft:barrel
+0 setblock ~28 ~1 ~13 minecraft:stone
+0 setblock ~28 ~2 ~13 minecraft:weathered_copper_grate
+0 setblock ~28 ~8 ~13 minecraft:weathered_copper_grate[waterlogged=true]
+0 execute if block ~28 ~8 ~13 minecraft:weathered_copper_grate[waterlogged=true]
+0 setblock ~28 ~8 ~13 minecraft:air
+0 setblock ~1 ~ ~16 minecraft:barrel
+0 setblock ~1 ~1 ~16 minecraft:stone
+0 setblock ~1 ~2 ~16 minecraft:weathered_cut_copper
+1 assert execute if block ~1 ~2 ~1 minecraft:chiseled_copper
+1 loot replace block ~1 ~ ~1 container.0 5 mine ~1 ~2 ~1
+1 loot replace block ~1 ~ ~1 container.5 5 mine ~1 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~4 ~2 ~1 minecraft:copper_block
+1 loot replace block ~4 ~ ~1 container.0 5 mine ~4 ~2 ~1
+1 loot replace block ~4 ~ ~1 container.5 5 mine ~4 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~7 ~2 ~1 minecraft:copper_chest
+1 loot replace block ~7 ~ ~1 container.0 5 mine ~7 ~2 ~1
+1 loot replace block ~7 ~ ~1 container.5 5 mine ~7 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~10 ~2 ~1 minecraft:copper_golem_statue
+1 loot replace block ~10 ~ ~1 container.0 5 mine ~10 ~2 ~1
+1 loot replace block ~10 ~ ~1 container.5 5 mine ~10 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~13 ~2 ~1 minecraft:copper_grate
+1 loot replace block ~13 ~ ~1 container.0 5 mine ~13 ~2 ~1
+1 loot replace block ~13 ~ ~1 container.5 5 mine ~13 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~16 ~2 ~1 minecraft:copper_ore
+1 loot replace block ~16 ~ ~1 container.0 5 mine ~16 ~2 ~1
+1 loot replace block ~16 ~ ~1 container.5 5 mine ~16 ~2 ~1 minecraft:netherite_pickaxe
+1 loot replace block ~16 ~ ~1 container.10 5 mine ~16 ~2 ~1 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 loot replace block ~16 ~ ~1 container.15 5 mine ~16 ~2 ~1 minecraft:netherite_pickaxe[enchantments={"minecraft:fortune":3}]
+1 assert execute if block ~19 ~2 ~1 minecraft:cut_copper
+1 loot replace block ~19 ~ ~1 container.0 5 mine ~19 ~2 ~1
+1 loot replace block ~19 ~ ~1 container.5 5 mine ~19 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~22 ~2 ~1 minecraft:deepslate_copper_ore
+1 loot replace block ~22 ~ ~1 container.0 5 mine ~22 ~2 ~1
+1 loot replace block ~22 ~ ~1 container.5 5 mine ~22 ~2 ~1 minecraft:netherite_pickaxe
+1 loot replace block ~22 ~ ~1 container.10 5 mine ~22 ~2 ~1 minecraft:netherite_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 loot replace block ~22 ~ ~1 container.15 5 mine ~22 ~2 ~1 minecraft:netherite_pickaxe[enchantments={"minecraft:fortune":3}]
+1 assert execute if block ~25 ~2 ~1 minecraft:exposed_chiseled_copper
+1 loot replace block ~25 ~ ~1 container.0 5 mine ~25 ~2 ~1
+1 loot replace block ~25 ~ ~1 container.5 5 mine ~25 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~28 ~2 ~1 minecraft:exposed_copper
+1 loot replace block ~28 ~ ~1 container.0 5 mine ~28 ~2 ~1
+1 loot replace block ~28 ~ ~1 container.5 5 mine ~28 ~2 ~1 minecraft:netherite_pickaxe
+1 assert execute if block ~1 ~2 ~4 minecraft:exposed_copper_chest
+1 loot replace block ~1 ~ ~4 container.0 5 mine ~1 ~2 ~4
+1 loot replace block ~1 ~ ~4 container.5 5 mine ~1 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~4 ~2 ~4 minecraft:exposed_copper_golem_statue
+1 loot replace block ~4 ~ ~4 container.0 5 mine ~4 ~2 ~4
+1 loot replace block ~4 ~ ~4 container.5 5 mine ~4 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~7 ~2 ~4 minecraft:exposed_copper_grate
+1 loot replace block ~7 ~ ~4 container.0 5 mine ~7 ~2 ~4
+1 loot replace block ~7 ~ ~4 container.5 5 mine ~7 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~10 ~2 ~4 minecraft:exposed_cut_copper
+1 loot replace block ~10 ~ ~4 container.0 5 mine ~10 ~2 ~4
+1 loot replace block ~10 ~ ~4 container.5 5 mine ~10 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~13 ~2 ~4 minecraft:oxidized_chiseled_copper
+1 loot replace block ~13 ~ ~4 container.0 5 mine ~13 ~2 ~4
+1 loot replace block ~13 ~ ~4 container.5 5 mine ~13 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~16 ~2 ~4 minecraft:oxidized_copper
+1 loot replace block ~16 ~ ~4 container.0 5 mine ~16 ~2 ~4
+1 loot replace block ~16 ~ ~4 container.5 5 mine ~16 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~19 ~2 ~4 minecraft:oxidized_copper_chest
+1 loot replace block ~19 ~ ~4 container.0 5 mine ~19 ~2 ~4
+1 loot replace block ~19 ~ ~4 container.5 5 mine ~19 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~22 ~2 ~4 minecraft:oxidized_copper_golem_statue
+1 loot replace block ~22 ~ ~4 container.0 5 mine ~22 ~2 ~4
+1 loot replace block ~22 ~ ~4 container.5 5 mine ~22 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~25 ~2 ~4 minecraft:oxidized_copper_grate
+1 loot replace block ~25 ~ ~4 container.0 5 mine ~25 ~2 ~4
+1 loot replace block ~25 ~ ~4 container.5 5 mine ~25 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~28 ~2 ~4 minecraft:oxidized_cut_copper
+1 loot replace block ~28 ~ ~4 container.0 5 mine ~28 ~2 ~4
+1 loot replace block ~28 ~ ~4 container.5 5 mine ~28 ~2 ~4 minecraft:netherite_pickaxe
+1 assert execute if block ~1 ~2 ~7 minecraft:raw_copper_block
+1 loot replace block ~1 ~ ~7 container.0 5 mine ~1 ~2 ~7
+1 loot replace block ~1 ~ ~7 container.5 5 mine ~1 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~4 ~2 ~7 minecraft:waxed_chiseled_copper
+1 loot replace block ~4 ~ ~7 container.0 5 mine ~4 ~2 ~7
+1 loot replace block ~4 ~ ~7 container.5 5 mine ~4 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~7 ~2 ~7 minecraft:waxed_copper_block
+1 loot replace block ~7 ~ ~7 container.0 5 mine ~7 ~2 ~7
+1 loot replace block ~7 ~ ~7 container.5 5 mine ~7 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~10 ~2 ~7 minecraft:waxed_copper_chest
+1 loot replace block ~10 ~ ~7 container.0 5 mine ~10 ~2 ~7
+1 loot replace block ~10 ~ ~7 container.5 5 mine ~10 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~13 ~2 ~7 minecraft:waxed_copper_golem_statue
+1 loot replace block ~13 ~ ~7 container.0 5 mine ~13 ~2 ~7
+1 loot replace block ~13 ~ ~7 container.5 5 mine ~13 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~16 ~2 ~7 minecraft:waxed_copper_grate
+1 loot replace block ~16 ~ ~7 container.0 5 mine ~16 ~2 ~7
+1 loot replace block ~16 ~ ~7 container.5 5 mine ~16 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~19 ~2 ~7 minecraft:waxed_cut_copper
+1 loot replace block ~19 ~ ~7 container.0 5 mine ~19 ~2 ~7
+1 loot replace block ~19 ~ ~7 container.5 5 mine ~19 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~22 ~2 ~7 minecraft:waxed_exposed_chiseled_copper
+1 loot replace block ~22 ~ ~7 container.0 5 mine ~22 ~2 ~7
+1 loot replace block ~22 ~ ~7 container.5 5 mine ~22 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~25 ~2 ~7 minecraft:waxed_exposed_copper
+1 loot replace block ~25 ~ ~7 container.0 5 mine ~25 ~2 ~7
+1 loot replace block ~25 ~ ~7 container.5 5 mine ~25 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~28 ~2 ~7 minecraft:waxed_exposed_copper_chest
+1 loot replace block ~28 ~ ~7 container.0 5 mine ~28 ~2 ~7
+1 loot replace block ~28 ~ ~7 container.5 5 mine ~28 ~2 ~7 minecraft:netherite_pickaxe
+1 assert execute if block ~1 ~2 ~10 minecraft:waxed_exposed_copper_golem_statue
+1 loot replace block ~1 ~ ~10 container.0 5 mine ~1 ~2 ~10
+1 loot replace block ~1 ~ ~10 container.5 5 mine ~1 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~4 ~2 ~10 minecraft:waxed_exposed_copper_grate
+1 loot replace block ~4 ~ ~10 container.0 5 mine ~4 ~2 ~10
+1 loot replace block ~4 ~ ~10 container.5 5 mine ~4 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~7 ~2 ~10 minecraft:waxed_exposed_cut_copper
+1 loot replace block ~7 ~ ~10 container.0 5 mine ~7 ~2 ~10
+1 loot replace block ~7 ~ ~10 container.5 5 mine ~7 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~10 ~2 ~10 minecraft:waxed_oxidized_chiseled_copper
+1 loot replace block ~10 ~ ~10 container.0 5 mine ~10 ~2 ~10
+1 loot replace block ~10 ~ ~10 container.5 5 mine ~10 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~13 ~2 ~10 minecraft:waxed_oxidized_copper
+1 loot replace block ~13 ~ ~10 container.0 5 mine ~13 ~2 ~10
+1 loot replace block ~13 ~ ~10 container.5 5 mine ~13 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~16 ~2 ~10 minecraft:waxed_oxidized_copper_chest
+1 loot replace block ~16 ~ ~10 container.0 5 mine ~16 ~2 ~10
+1 loot replace block ~16 ~ ~10 container.5 5 mine ~16 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~19 ~2 ~10 minecraft:waxed_oxidized_copper_golem_statue
+1 loot replace block ~19 ~ ~10 container.0 5 mine ~19 ~2 ~10
+1 loot replace block ~19 ~ ~10 container.5 5 mine ~19 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~22 ~2 ~10 minecraft:waxed_oxidized_copper_grate
+1 loot replace block ~22 ~ ~10 container.0 5 mine ~22 ~2 ~10
+1 loot replace block ~22 ~ ~10 container.5 5 mine ~22 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~25 ~2 ~10 minecraft:waxed_oxidized_cut_copper
+1 loot replace block ~25 ~ ~10 container.0 5 mine ~25 ~2 ~10
+1 loot replace block ~25 ~ ~10 container.5 5 mine ~25 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~28 ~2 ~10 minecraft:waxed_weathered_chiseled_copper
+1 loot replace block ~28 ~ ~10 container.0 5 mine ~28 ~2 ~10
+1 loot replace block ~28 ~ ~10 container.5 5 mine ~28 ~2 ~10 minecraft:netherite_pickaxe
+1 assert execute if block ~1 ~2 ~13 minecraft:waxed_weathered_copper
+1 loot replace block ~1 ~ ~13 container.0 5 mine ~1 ~2 ~13
+1 loot replace block ~1 ~ ~13 container.5 5 mine ~1 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~4 ~2 ~13 minecraft:waxed_weathered_copper_chest
+1 loot replace block ~4 ~ ~13 container.0 5 mine ~4 ~2 ~13
+1 loot replace block ~4 ~ ~13 container.5 5 mine ~4 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~7 ~2 ~13 minecraft:waxed_weathered_copper_golem_statue
+1 loot replace block ~7 ~ ~13 container.0 5 mine ~7 ~2 ~13
+1 loot replace block ~7 ~ ~13 container.5 5 mine ~7 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~10 ~2 ~13 minecraft:waxed_weathered_copper_grate
+1 loot replace block ~10 ~ ~13 container.0 5 mine ~10 ~2 ~13
+1 loot replace block ~10 ~ ~13 container.5 5 mine ~10 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~13 ~2 ~13 minecraft:waxed_weathered_cut_copper
+1 loot replace block ~13 ~ ~13 container.0 5 mine ~13 ~2 ~13
+1 loot replace block ~13 ~ ~13 container.5 5 mine ~13 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~16 ~2 ~13 minecraft:weathered_chiseled_copper
+1 loot replace block ~16 ~ ~13 container.0 5 mine ~16 ~2 ~13
+1 loot replace block ~16 ~ ~13 container.5 5 mine ~16 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~19 ~2 ~13 minecraft:weathered_copper
+1 loot replace block ~19 ~ ~13 container.0 5 mine ~19 ~2 ~13
+1 loot replace block ~19 ~ ~13 container.5 5 mine ~19 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~22 ~2 ~13 minecraft:weathered_copper_chest
+1 loot replace block ~22 ~ ~13 container.0 5 mine ~22 ~2 ~13
+1 loot replace block ~22 ~ ~13 container.5 5 mine ~22 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~25 ~2 ~13 minecraft:weathered_copper_golem_statue
+1 loot replace block ~25 ~ ~13 container.0 5 mine ~25 ~2 ~13
+1 loot replace block ~25 ~ ~13 container.5 5 mine ~25 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~28 ~2 ~13 minecraft:weathered_copper_grate
+1 loot replace block ~28 ~ ~13 container.0 5 mine ~28 ~2 ~13
+1 loot replace block ~28 ~ ~13 container.5 5 mine ~28 ~2 ~13 minecraft:netherite_pickaxe
+1 assert execute if block ~1 ~2 ~16 minecraft:weathered_cut_copper
+1 loot replace block ~1 ~ ~16 container.0 5 mine ~1 ~2 ~16
+1 loot replace block ~1 ~ ~16 container.5 5 mine ~1 ~2 ~16 minecraft:netherite_pickaxe
+2 dump
+10 setblock ~1 ~2 ~1 minecraft:air destroy
+10 setblock ~4 ~2 ~1 minecraft:air destroy
+10 setblock ~7 ~2 ~1 minecraft:air destroy
+10 setblock ~10 ~2 ~1 minecraft:air destroy
+10 setblock ~13 ~2 ~1 minecraft:air destroy
+10 setblock ~16 ~2 ~1 minecraft:air destroy
+10 setblock ~19 ~2 ~1 minecraft:air destroy
+10 setblock ~22 ~2 ~1 minecraft:air destroy
+10 setblock ~25 ~2 ~1 minecraft:air destroy
+10 setblock ~28 ~2 ~1 minecraft:air destroy
+10 setblock ~1 ~2 ~4 minecraft:air destroy
+10 setblock ~4 ~2 ~4 minecraft:air destroy
+10 setblock ~7 ~2 ~4 minecraft:air destroy
+10 setblock ~10 ~2 ~4 minecraft:air destroy
+10 setblock ~13 ~2 ~4 minecraft:air destroy
+10 setblock ~16 ~2 ~4 minecraft:air destroy
+10 setblock ~19 ~2 ~4 minecraft:air destroy
+10 setblock ~22 ~2 ~4 minecraft:air destroy
+10 setblock ~25 ~2 ~4 minecraft:air destroy
+10 setblock ~28 ~2 ~4 minecraft:air destroy
+10 setblock ~1 ~2 ~7 minecraft:air destroy
+10 setblock ~4 ~2 ~7 minecraft:air destroy
+10 setblock ~7 ~2 ~7 minecraft:air destroy
+10 setblock ~10 ~2 ~7 minecraft:air destroy
+10 setblock ~13 ~2 ~7 minecraft:air destroy
+10 setblock ~16 ~2 ~7 minecraft:air destroy
+10 setblock ~19 ~2 ~7 minecraft:air destroy
+10 setblock ~22 ~2 ~7 minecraft:air destroy
+10 setblock ~25 ~2 ~7 minecraft:air destroy
+10 setblock ~28 ~2 ~7 minecraft:air destroy
+10 setblock ~1 ~2 ~10 minecraft:air destroy
+10 setblock ~4 ~2 ~10 minecraft:air destroy
+10 setblock ~7 ~2 ~10 minecraft:air destroy
+10 setblock ~10 ~2 ~10 minecraft:air destroy
+10 setblock ~13 ~2 ~10 minecraft:air destroy
+10 setblock ~16 ~2 ~10 minecraft:air destroy
+10 setblock ~19 ~2 ~10 minecraft:air destroy
+10 setblock ~22 ~2 ~10 minecraft:air destroy
+10 setblock ~25 ~2 ~10 minecraft:air destroy
+10 setblock ~28 ~2 ~10 minecraft:air destroy
+10 setblock ~1 ~2 ~13 minecraft:air destroy
+10 setblock ~4 ~2 ~13 minecraft:air destroy
+10 setblock ~7 ~2 ~13 minecraft:air destroy
+10 setblock ~10 ~2 ~13 minecraft:air destroy
+10 setblock ~13 ~2 ~13 minecraft:air destroy
+10 setblock ~16 ~2 ~13 minecraft:air destroy
+10 setblock ~19 ~2 ~13 minecraft:air destroy
+10 setblock ~22 ~2 ~13 minecraft:air destroy
+10 setblock ~25 ~2 ~13 minecraft:air destroy
+10 setblock ~28 ~2 ~13 minecraft:air destroy
+10 setblock ~1 ~2 ~16 minecraft:air destroy
+20 dump

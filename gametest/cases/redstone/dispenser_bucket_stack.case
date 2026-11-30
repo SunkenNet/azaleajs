@@ -1,0 +1,18 @@
+# A stack of empty buckets scooping water keeps the rest of the stack and puts the full bucket in a free slot; with every slot full of buckets the full bucket is thrown out.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~1 ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:water
+0 setblock ~1 ~1 ~2 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:bucket",count:3}]}
+0 setblock ~2 ~1 ~5 minecraft:water
+0 setblock ~1 ~1 ~5 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:bucket",count:16},{Slot:1b,id:"minecraft:bucket",count:16},{Slot:2b,id:"minecraft:bucket",count:16},{Slot:3b,id:"minecraft:bucket",count:16},{Slot:4b,id:"minecraft:bucket",count:16},{Slot:5b,id:"minecraft:bucket",count:16},{Slot:6b,id:"minecraft:bucket",count:16},{Slot:7b,id:"minecraft:bucket",count:16},{Slot:8b,id:"minecraft:bucket",count:16}]}
+1 setblock ~1 ~ ~2 minecraft:redstone_block
+6 assert execute if block ~2 ~1 ~2 minecraft:air
+6 assert execute if data block ~1 ~1 ~2 Items[{Slot:0b,id:"minecraft:bucket",count:2}]
+6 assert execute if data block ~1 ~1 ~2 Items[{Slot:1b,id:"minecraft:water_bucket",count:1}]
+6 setblock ~1 ~ ~5 minecraft:redstone_block
+6 dump
+11 assert execute if block ~2 ~1 ~5 minecraft:air
+11 assert execute if data block ~1 ~1 ~5 Items[{id:"minecraft:bucket",count:15}]
+11 assert execute unless data block ~1 ~1 ~5 Items[{id:"minecraft:water_bucket"}]
+11 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:water_bucket"}}]

@@ -1,0 +1,25 @@
+# Why: a brain that stops one step and starts a walk in the same tick sends StopPathfindingEvent, then GotoEvent.
+# azalea handled the goto first and the stop after it, and the stop's remove::<ComputePath>() dropped the new
+# walk's path search: the bot stood "calculating" with no search behind it until azaleajs's goto gave up after
+# 15 s (stalled). Stops are now handled before gotos. (A goto and then a stop for it within one frame now leave the
+# goto running; nothing here sends that pair.) 0006 already makes a stop clear the goal and is_calculating.
+# Test: crates/azaleajs-js/tests/simulation.rs (a stop and a walk in one tick: the walk arrives).
+# Applied by scripts/sync-azalea.sh with `git apply` from the repo root.
+diff --git a/vendor/azalea/azalea/src/pathfinder/mod.rs b/vendor/azalea/azalea/src/pathfinder/mod.rs
+index b2a9d14d..21e69ba7 100644
+--- a/vendor/azalea/azalea/src/pathfinder/mod.rs
++++ b/vendor/azalea/azalea/src/pathfinder/mod.rs
+@@ -93,11 +93,12 @@ impl Plugin for PathfinderPlugin {
+             .add_systems(
+                 Update,
+                 (
++                    // A stop sent before a goto in the same frame must not cancel that goto's path search.
++                    handle_stop_pathfinding_event,
+                     goto_listener,
+                     handle_tasks,
+                     stop_pathfinding_on_world_change,
+                     path_found_listener,
+-                    handle_stop_pathfinding_event,
+                 )
+                     .chain()
+                     .before(MoveEventsSystems)

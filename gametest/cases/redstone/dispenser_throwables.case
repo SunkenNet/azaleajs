@@ -1,0 +1,19 @@
+# Dispensers throw snowballs, eggs and arrows as projectiles, but drop ender pearls and tridents as plain items: those have no dispense behaviour.
+size 16
+ticks 12
+0 fill ~ ~ ~ ~15 ~ ~10 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:snowball",count:4}]}
+0 setblock ~1 ~1 ~3 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:egg",count:4}]}
+0 setblock ~1 ~1 ~5 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:spectral_arrow",count:4}]}
+0 setblock ~1 ~1 ~7 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:ender_pearl",count:4}]}
+0 setblock ~1 ~1 ~9 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:trident",count:1}]}
+2 fill ~1 ~2 ~1 ~1 ~2 ~9 minecraft:redstone_block
+7 assert execute if entity @e[type=minecraft:snowball]
+7 assert execute if entity @e[type=minecraft:egg]
+7 assert execute if entity @e[type=minecraft:spectral_arrow]
+7 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:ender_pearl"}}]
+7 assert execute unless entity @e[type=minecraft:ender_pearl]
+7 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:trident"}}]
+7 assert execute unless entity @e[type=minecraft:trident]
+7 assert execute unless data block ~1 ~1 ~9 Items[0]
+7 dump

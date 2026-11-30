@@ -1,0 +1,28 @@
+# A spear stab needs a full charge, hits every mob on its line between 2 and 4.5 blocks (not nearer, not farther) for 3 each with one durability per mob; a plain attack with a spear does nothing.
+size 8
+ticks 65
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 1.5 0 0
+0 summon minecraft:villager ~2.5 ~1 ~3.0 {NoAI:1b,Tags:["near"]}
+0 summon minecraft:villager ~2.5 ~1 ~4.5 {NoAI:1b,Tags:["mid"]}
+0 summon minecraft:villager ~2.5 ~1 ~5.5 {NoAI:1b,Tags:["mid2"]}
+0 summon minecraft:villager ~2.5 ~1 ~6.5 {NoAI:1b,Tags:["far"]}
+1 gamemode survival gt
+1 give gt minecraft:iron_spear
+# Charge 3 of 19 ticks: ignored.
+5 player gt stab
+6 assert execute if entity @e[tag=mid,nbt={Health:20.0f}]
+30 player gt stab
+31 assert execute if entity @e[tag=near,nbt={Health:20.0f}]
+31 assert execute if entity @e[tag=mid,nbt={Health:17.0f}]
+31 assert execute if entity @e[tag=mid2,nbt={Health:17.0f}]
+31 assert execute if entity @e[tag=far,nbt={Health:20.0f}]
+31 assert execute if items entity gt container.0 minecraft:iron_spear[damage=2]
+# Right after a stab the charge is gone again.
+32 player gt stab
+33 assert execute if entity @e[tag=mid,nbt={Health:17.0f}]
+55 player gt attack @e[tag=mid,limit=1]
+56 assert execute if entity @e[tag=mid,nbt={Health:17.0f}]
+60 player gt stab
+61 assert execute if entity @e[tag=mid,nbt={Health:14.0f}]
+61 assert execute if items entity gt container.0 minecraft:iron_spear[damage=4]

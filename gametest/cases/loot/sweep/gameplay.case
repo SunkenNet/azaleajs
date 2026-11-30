@@ -1,0 +1,254 @@
+# Loot sweep brush/armadillo .. till/rooted_dirt (32 tables) rolled with /loot (fish for fishing, as the entity a table looks at), then as a seeded container opened by a command; each roll in its own barrel from a reset random sequence.
+size 32
+ticks 3
+seed 9757
+0 scoreboard objectives add gtloot dummy
+1 setblock ~ ~ ~ minecraft:barrel
+1 random reset minecraft:brush/armadillo 9757 true true
+1 loot insert ~ ~ ~ loot minecraft:brush/armadillo
+1 execute store result score #r1_armadillo_scute gtloot if items block ~ ~ ~ container.* minecraft:armadillo_scute
+1 assert execute if score #r1_armadillo_scute gtloot matches 1
+1 setblock ~1 ~ ~ minecraft:barrel{LootTable:"minecraft:brush/armadillo",LootTableSeed:650363917L}
+1 execute if items block ~1 ~ ~ container.* *
+1 assert execute unless data block ~1 ~ ~ LootTable
+1 setblock ~2 ~ ~ minecraft:barrel
+1 random reset minecraft:carve/pumpkin 9757 true true
+1 loot insert ~2 ~ ~ loot minecraft:carve/pumpkin
+1 execute store result score #r2_pumpkin_seeds gtloot if items block ~2 ~ ~ container.* minecraft:pumpkin_seeds
+1 assert execute if score #r2_pumpkin_seeds gtloot matches 4
+1 setblock ~3 ~ ~ minecraft:barrel{LootTable:"minecraft:carve/pumpkin",LootTableSeed:1206568021L}
+1 execute if items block ~3 ~ ~ container.* *
+1 assert execute unless data block ~3 ~ ~ LootTable
+1 setblock ~4 ~ ~ minecraft:barrel
+1 random reset minecraft:gameplay/armadillo_shed 9757 true true
+1 loot insert ~4 ~ ~ loot minecraft:gameplay/armadillo_shed
+1 execute store result score #r3_armadillo_scute gtloot if items block ~4 ~ ~ container.* minecraft:armadillo_scute
+1 assert execute if score #r3_armadillo_scute gtloot matches 1
+1 setblock ~5 ~ ~ minecraft:barrel{LootTable:"minecraft:gameplay/armadillo_shed",LootTableSeed:2029284785L}
+1 execute if items block ~5 ~ ~ container.* *
+1 assert execute unless data block ~5 ~ ~ LootTable
+1 setblock ~6 ~ ~ minecraft:barrel
+1 random reset minecraft:gameplay/cat_morning_gift 9757 true true
+1 loot insert ~6 ~ ~ loot minecraft:gameplay/cat_morning_gift
+1 setblock ~7 ~ ~ minecraft:barrel{LootTable:"minecraft:gameplay/cat_morning_gift",LootTableSeed:2350930863L}
+1 execute if items block ~7 ~ ~ container.* *
+1 assert execute unless data block ~7 ~ ~ LootTable
+1 summon minecraft:chicken ~24.5 ~12 ~24.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,variant:"minecraft:temperate",Tags:["gtloot_1"]}
+1 setblock ~8 ~ ~ minecraft:barrel
+1 random reset minecraft:gameplay/chicken_lay 9757 true true
+1 execute as @e[tag=gtloot_1,limit=1] run loot insert ~8 ~ ~ loot minecraft:gameplay/chicken_lay
+1 execute store result score #r5_egg gtloot if items block ~8 ~ ~ container.* minecraft:egg
+1 assert execute if score #r5_egg gtloot matches 1
+1 kill @e[tag=gtloot_1]
+1 summon minecraft:chicken ~24.5 ~12 ~24.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,variant:"minecraft:warm",Tags:["gtloot_2"]}
+1 setblock ~9 ~ ~ minecraft:barrel
+1 random reset minecraft:gameplay/chicken_lay 9757 true true
+1 execute as @e[tag=gtloot_2,limit=1] run loot insert ~9 ~ ~ loot minecraft:gameplay/chicken_lay
+1 execute store result score #r6_brown_egg gtloot if items block ~9 ~ ~ container.* minecraft:brown_egg
+1 assert execute if score #r6_brown_egg gtloot matches 1
+1 kill @e[tag=gtloot_2]
+1 summon minecraft:chicken ~24.5 ~12 ~24.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,variant:"minecraft:cold",Tags:["gtloot_3"]}
+1 setblock ~10 ~ ~ minecraft:barrel
+1 random reset minecraft:gameplay/chicken_lay 9757 true true
+1 execute as @e[tag=gtloot_3,limit=1] run loot insert ~10 ~ ~ loot minecraft:gameplay/chicken_lay
+1 execute store result score #r7_blue_egg gtloot if items block ~10 ~ ~ container.* minecraft:blue_egg
+1 assert execute if score #r7_blue_egg gtloot matches 1
+1 kill @e[tag=gtloot_3]
+1 setblock ~11 ~ ~ minecraft:barrel{LootTable:"minecraft:gameplay/chicken_lay",LootTableSeed:3139686227L}
+1 execute if items block ~11 ~ ~ container.* *
+1 assert execute unless data block ~11 ~ ~ LootTable
+1 setblock ~12 ~ ~ minecraft:barrel
+1 random reset minecraft:gameplay/fishing 9757 true true
+1 loot insert ~12 ~ ~ fish minecraft:gameplay/fishing ~16 ~20 ~16
+1 setblock ~13 ~ ~ minecraft:barrel
+1 random reset minecraft:gameplay/fishing 9757 true true
+1 loot insert ~13 ~ ~ fish minecraft:gameplay/fishing ~16 ~20 ~16 minecraft:fishing_rod[enchantments={"minecraft:luck_of_the_sea":3}]
+1 setblock ~14 ~ ~ minecraft:barrel{LootTable:"minecraft:gameplay/fishing",LootTableSeed:511452123L}
+1 execute if items block ~14 ~ ~ container.* *
+1 assert execute unless data block ~14 ~ ~ LootTable
+1 setblock ~15 ~ ~ minecraft:barrel
+1 random reset minecraft:gameplay/fishing/fish 9757 true true
+1 loot insert ~15 ~ ~ fish minecraft:gameplay/fishing/fish ~16 ~20 ~16
+1 setblock ~16 ~ ~ minecraft:barrel
+1 random reset minecraft:gameplay/fishing/fish 9757 true true
+1 loot insert ~16 ~ ~ fish minecraft:gameplay/fishing/fish ~16 ~20 ~16 minecraft:fishing_rod[enchantments={"minecraft:luck_of_the_sea":3}]
+1 setblock ~17 ~ ~ minecraft:barrel{LootTable:"minecraft:gameplay/fishing/fish",LootTableSeed:4229181631L}
+1 execute if items block ~17 ~ ~ container.* *
+1 assert execute unless data block ~17 ~ ~ LootTable
+1 setblock ~18 ~ ~ minecraft:barrel
+1 random reset minecraft:gameplay/fishing/junk 9757 true true
+1 loot insert ~18 ~ ~ fish minecraft:gameplay/fishing/junk ~16 ~20 ~16
+1 setblock ~19 ~ ~ minecraft:barrel
+1 random reset minecraft:gameplay/fishing/junk 9757 true true
+1 loot insert ~19 ~ ~ fish minecraft:gameplay/fishing/junk ~16 ~20 ~16 minecraft:fishing_rod[enchantments={"minecraft:luck_of_the_sea":3}]
+1 setblock ~20 ~ ~ minecraft:barrel{LootTable:"minecraft:gameplay/fishing/junk",LootTableSeed:2980669551L}
+1 execute if items block ~20 ~ ~ container.* *
+1 assert execute unless data block ~20 ~ ~ LootTable
+1 setblock ~21 ~ ~ minecraft:barrel
+1 random reset minecraft:gameplay/fishing/treasure 9757 true true
+1 loot insert ~21 ~ ~ fish minecraft:gameplay/fishing/treasure ~16 ~20 ~16
+1 setblock ~22 ~ ~ minecraft:barrel
+1 random reset minecraft:gameplay/fishing/treasure 9757 true true
+1 loot insert ~22 ~ ~ fish minecraft:gameplay/fishing/treasure ~16 ~20 ~16 minecraft:fishing_rod[enchantments={"minecraft:luck_of_the_sea":3}]
+1 setblock ~23 ~ ~ minecraft:barrel{LootTable:"minecraft:gameplay/fishing/treasure",LootTableSeed:1733483851L}
+1 execute if items block ~23 ~ ~ container.* *
+1 assert execute unless data block ~23 ~ ~ LootTable
+1 setblock ~24 ~ ~ minecraft:barrel
+1 random reset minecraft:gameplay/hero_of_the_village/armorer_gift 9757 true true
+1 loot insert ~24 ~ ~ loot minecraft:gameplay/hero_of_the_village/armorer_gift
+1 setblock ~25 ~ ~ minecraft:barrel{LootTable:"minecraft:gameplay/hero_of_the_village/armorer_gift",LootTableSeed:549399111L}
+1 execute if items block ~25 ~ ~ container.* *
+1 assert execute unless data block ~25 ~ ~ LootTable
+1 setblock ~26 ~ ~ minecraft:barrel
+1 random reset minecraft:gameplay/hero_of_the_village/baby_gift 9757 true true
+1 loot insert ~26 ~ ~ loot minecraft:gameplay/hero_of_the_village/baby_gift
+1 execute store result score #r17_poppy gtloot if items block ~26 ~ ~ container.* minecraft:poppy
+1 assert execute if score #r17_poppy gtloot matches 1
+1 setblock ~27 ~ ~ minecraft:barrel{LootTable:"minecraft:gameplay/hero_of_the_village/baby_gift",LootTableSeed:690201919L}
+1 execute if items block ~27 ~ ~ container.* *
+1 assert execute unless data block ~27 ~ ~ LootTable
+1 setblock ~28 ~ ~ minecraft:barrel
+1 random reset minecraft:gameplay/hero_of_the_village/butcher_gift 9757 true true
+1 loot insert ~28 ~ ~ loot minecraft:gameplay/hero_of_the_village/butcher_gift
+1 setblock ~29 ~ ~ minecraft:barrel{LootTable:"minecraft:gameplay/hero_of_the_village/butcher_gift",LootTableSeed:409030727L}
+1 execute if items block ~29 ~ ~ container.* *
+1 assert execute unless data block ~29 ~ ~ LootTable
+1 setblock ~30 ~ ~ minecraft:barrel
+1 random reset minecraft:gameplay/hero_of_the_village/cartographer_gift 9757 true true
+1 loot insert ~30 ~ ~ loot minecraft:gameplay/hero_of_the_village/cartographer_gift
+1 setblock ~31 ~ ~ minecraft:barrel{LootTable:"minecraft:gameplay/hero_of_the_village/cartographer_gift",LootTableSeed:2281865221L}
+1 execute if items block ~31 ~ ~ container.* *
+1 assert execute unless data block ~31 ~ ~ LootTable
+1 setblock ~ ~ ~1 minecraft:barrel
+1 random reset minecraft:gameplay/hero_of_the_village/cleric_gift 9757 true true
+1 loot insert ~ ~ ~1 loot minecraft:gameplay/hero_of_the_village/cleric_gift
+1 setblock ~1 ~ ~1 minecraft:barrel{LootTable:"minecraft:gameplay/hero_of_the_village/cleric_gift",LootTableSeed:3401092803L}
+1 execute if items block ~1 ~ ~1 container.* *
+1 assert execute unless data block ~1 ~ ~1 LootTable
+1 setblock ~2 ~ ~1 minecraft:barrel
+1 random reset minecraft:gameplay/hero_of_the_village/farmer_gift 9757 true true
+1 loot insert ~2 ~ ~1 loot minecraft:gameplay/hero_of_the_village/farmer_gift
+1 setblock ~3 ~ ~1 minecraft:barrel{LootTable:"minecraft:gameplay/hero_of_the_village/farmer_gift",LootTableSeed:3063255569L}
+1 execute if items block ~3 ~ ~1 container.* *
+1 assert execute unless data block ~3 ~ ~1 LootTable
+1 setblock ~4 ~ ~1 minecraft:barrel
+1 random reset minecraft:gameplay/hero_of_the_village/fisherman_gift 9757 true true
+1 loot insert ~4 ~ ~1 loot minecraft:gameplay/hero_of_the_village/fisherman_gift
+1 setblock ~5 ~ ~1 minecraft:barrel{LootTable:"minecraft:gameplay/hero_of_the_village/fisherman_gift",LootTableSeed:689266403L}
+1 execute if items block ~5 ~ ~1 container.* *
+1 assert execute unless data block ~5 ~ ~1 LootTable
+1 setblock ~6 ~ ~1 minecraft:barrel
+1 random reset minecraft:gameplay/hero_of_the_village/fletcher_gift 9757 true true
+1 loot insert ~6 ~ ~1 loot minecraft:gameplay/hero_of_the_village/fletcher_gift
+1 setblock ~7 ~ ~1 minecraft:barrel{LootTable:"minecraft:gameplay/hero_of_the_village/fletcher_gift",LootTableSeed:2548255473L}
+1 execute if items block ~7 ~ ~1 container.* *
+1 assert execute unless data block ~7 ~ ~1 LootTable
+1 setblock ~8 ~ ~1 minecraft:barrel
+1 random reset minecraft:gameplay/hero_of_the_village/leatherworker_gift 9757 true true
+1 loot insert ~8 ~ ~1 loot minecraft:gameplay/hero_of_the_village/leatherworker_gift
+1 execute store result score #r24_leather gtloot if items block ~8 ~ ~1 container.* minecraft:leather
+1 assert execute if score #r24_leather gtloot matches 1
+1 setblock ~9 ~ ~1 minecraft:barrel{LootTable:"minecraft:gameplay/hero_of_the_village/leatherworker_gift",LootTableSeed:610225861L}
+1 execute if items block ~9 ~ ~1 container.* *
+1 assert execute unless data block ~9 ~ ~1 LootTable
+1 setblock ~10 ~ ~1 minecraft:barrel
+1 random reset minecraft:gameplay/hero_of_the_village/librarian_gift 9757 true true
+1 loot insert ~10 ~ ~1 loot minecraft:gameplay/hero_of_the_village/librarian_gift
+1 execute store result score #r25_book gtloot if items block ~10 ~ ~1 container.* minecraft:book
+1 assert execute if score #r25_book gtloot matches 1
+1 setblock ~11 ~ ~1 minecraft:barrel{LootTable:"minecraft:gameplay/hero_of_the_village/librarian_gift",LootTableSeed:2628164847L}
+1 execute if items block ~11 ~ ~1 container.* *
+1 assert execute unless data block ~11 ~ ~1 LootTable
+1 setblock ~12 ~ ~1 minecraft:barrel
+1 random reset minecraft:gameplay/hero_of_the_village/mason_gift 9757 true true
+1 loot insert ~12 ~ ~1 loot minecraft:gameplay/hero_of_the_village/mason_gift
+1 execute store result score #r26_clay gtloot if items block ~12 ~ ~1 container.* minecraft:clay
+1 assert execute if score #r26_clay gtloot matches 1
+1 setblock ~13 ~ ~1 minecraft:barrel{LootTable:"minecraft:gameplay/hero_of_the_village/mason_gift",LootTableSeed:1579993427L}
+1 execute if items block ~13 ~ ~1 container.* *
+1 assert execute unless data block ~13 ~ ~1 LootTable
+1 setblock ~14 ~ ~1 minecraft:barrel
+1 random reset minecraft:gameplay/hero_of_the_village/shepherd_gift 9757 true true
+1 loot insert ~14 ~ ~1 loot minecraft:gameplay/hero_of_the_village/shepherd_gift
+1 setblock ~15 ~ ~1 minecraft:barrel{LootTable:"minecraft:gameplay/hero_of_the_village/shepherd_gift",LootTableSeed:2451137739L}
+1 execute if items block ~15 ~ ~1 container.* *
+1 assert execute unless data block ~15 ~ ~1 LootTable
+1 setblock ~16 ~ ~1 minecraft:barrel
+1 random reset minecraft:gameplay/hero_of_the_village/toolsmith_gift 9757 true true
+1 loot insert ~16 ~ ~1 loot minecraft:gameplay/hero_of_the_village/toolsmith_gift
+1 setblock ~17 ~ ~1 minecraft:barrel{LootTable:"minecraft:gameplay/hero_of_the_village/toolsmith_gift",LootTableSeed:4243495721L}
+1 execute if items block ~17 ~ ~1 container.* *
+1 assert execute unless data block ~17 ~ ~1 LootTable
+1 setblock ~18 ~ ~1 minecraft:barrel
+1 random reset minecraft:gameplay/hero_of_the_village/unemployed_gift 9757 true true
+1 loot insert ~18 ~ ~1 loot minecraft:gameplay/hero_of_the_village/unemployed_gift
+1 execute store result score #r29_wheat_seeds gtloot if items block ~18 ~ ~1 container.* minecraft:wheat_seeds
+1 assert execute if score #r29_wheat_seeds gtloot matches 1
+1 setblock ~19 ~ ~1 minecraft:barrel{LootTable:"minecraft:gameplay/hero_of_the_village/unemployed_gift",LootTableSeed:2003688735L}
+1 execute if items block ~19 ~ ~1 container.* *
+1 assert execute unless data block ~19 ~ ~1 LootTable
+1 setblock ~20 ~ ~1 minecraft:barrel
+1 random reset minecraft:gameplay/hero_of_the_village/weaponsmith_gift 9757 true true
+1 loot insert ~20 ~ ~1 loot minecraft:gameplay/hero_of_the_village/weaponsmith_gift
+1 setblock ~21 ~ ~1 minecraft:barrel{LootTable:"minecraft:gameplay/hero_of_the_village/weaponsmith_gift",LootTableSeed:2015163373L}
+1 execute if items block ~21 ~ ~1 container.* *
+1 assert execute unless data block ~21 ~ ~1 LootTable
+1 setblock ~22 ~ ~1 minecraft:barrel
+1 random reset minecraft:gameplay/panda_sneeze 9757 true true
+1 loot insert ~22 ~ ~1 loot minecraft:gameplay/panda_sneeze
+1 setblock ~23 ~ ~1 minecraft:barrel{LootTable:"minecraft:gameplay/panda_sneeze",LootTableSeed:1342697661L}
+1 execute if items block ~23 ~ ~1 container.* *
+1 assert execute unless data block ~23 ~ ~1 LootTable
+1 setblock ~24 ~ ~1 minecraft:barrel
+1 random reset minecraft:gameplay/piglin_bartering 9757 true true
+1 loot insert ~24 ~ ~1 loot minecraft:gameplay/piglin_bartering
+1 setblock ~25 ~ ~1 minecraft:barrel{LootTable:"minecraft:gameplay/piglin_bartering",LootTableSeed:3221620829L}
+1 execute if items block ~25 ~ ~1 container.* *
+1 assert execute unless data block ~25 ~ ~1 LootTable
+1 setblock ~26 ~ ~1 minecraft:barrel
+1 random reset minecraft:gameplay/sniffer_digging 9757 true true
+1 loot insert ~26 ~ ~1 loot minecraft:gameplay/sniffer_digging
+1 setblock ~27 ~ ~1 minecraft:barrel{LootTable:"minecraft:gameplay/sniffer_digging",LootTableSeed:3900219023L}
+1 execute if items block ~27 ~ ~1 container.* *
+1 assert execute unless data block ~27 ~ ~1 LootTable
+1 setblock ~28 ~ ~1 minecraft:barrel
+1 random reset minecraft:gameplay/turtle_grow 9757 true true
+1 loot insert ~28 ~ ~1 loot minecraft:gameplay/turtle_grow
+1 execute store result score #r34_turtle_scute gtloot if items block ~28 ~ ~1 container.* minecraft:turtle_scute
+1 assert execute if score #r34_turtle_scute gtloot matches 1
+1 setblock ~29 ~ ~1 minecraft:barrel{LootTable:"minecraft:gameplay/turtle_grow",LootTableSeed:2636847247L}
+1 execute if items block ~29 ~ ~1 container.* *
+1 assert execute unless data block ~29 ~ ~1 LootTable
+1 setblock ~30 ~ ~1 minecraft:barrel
+1 random reset minecraft:harvest/beehive 9757 true true
+1 loot insert ~30 ~ ~1 loot minecraft:harvest/beehive
+1 execute store result score #r35_honeycomb gtloot if items block ~30 ~ ~1 container.* minecraft:honeycomb
+1 assert execute if score #r35_honeycomb gtloot matches 3
+1 setblock ~31 ~ ~1 minecraft:barrel{LootTable:"minecraft:harvest/beehive",LootTableSeed:2868005109L}
+1 execute if items block ~31 ~ ~1 container.* *
+1 assert execute unless data block ~31 ~ ~1 LootTable
+1 setblock ~ ~ ~2 minecraft:barrel
+1 random reset minecraft:harvest/cave_vine 9757 true true
+1 loot insert ~ ~ ~2 loot minecraft:harvest/cave_vine
+1 execute store result score #r36_glow_berries gtloot if items block ~ ~ ~2 container.* minecraft:glow_berries
+1 assert execute if score #r36_glow_berries gtloot matches 1
+1 setblock ~1 ~ ~2 minecraft:barrel{LootTable:"minecraft:harvest/cave_vine",LootTableSeed:252901839L}
+1 execute if items block ~1 ~ ~2 container.* *
+1 assert execute unless data block ~1 ~ ~2 LootTable
+1 setblock ~2 ~ ~2 minecraft:barrel
+1 random reset minecraft:harvest/sweet_berry_bush 9757 true true
+1 loot insert ~2 ~ ~2 loot minecraft:harvest/sweet_berry_bush
+1 execute store result score #r37_sweet_berries gtloot if items block ~2 ~ ~2 container.* minecraft:sweet_berries
+1 assert execute if score #r37_sweet_berries gtloot matches 1..2
+1 setblock ~3 ~ ~2 minecraft:barrel{LootTable:"minecraft:harvest/sweet_berry_bush",LootTableSeed:3762971605L}
+1 execute if items block ~3 ~ ~2 container.* *
+1 assert execute unless data block ~3 ~ ~2 LootTable
+1 setblock ~4 ~ ~2 minecraft:barrel
+1 random reset minecraft:till/rooted_dirt 9757 true true
+1 loot insert ~4 ~ ~2 loot minecraft:till/rooted_dirt
+1 execute store result score #r38_hanging_roots gtloot if items block ~4 ~ ~2 container.* minecraft:hanging_roots
+1 assert execute if score #r38_hanging_roots gtloot matches 1
+1 setblock ~5 ~ ~2 minecraft:barrel{LootTable:"minecraft:till/rooted_dirt",LootTableSeed:1638864117L}
+1 execute if items block ~5 ~ ~2 container.* *
+1 assert execute unless data block ~5 ~ ~2 LootTable
+2 scoreboard objectives remove gtloot

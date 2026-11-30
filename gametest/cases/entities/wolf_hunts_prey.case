@@ -1,0 +1,13 @@
+# A wild wolf picks a sheep over a cow and kills it; a tame one beside it does not join in.
+size 16
+ticks 200
+dump-every 20
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:wolf ~4 ~1 ~8 {Tags:["wild"]}
+0 summon minecraft:wolf ~4 ~1 ~10 {Owner:[I;1,2,3,4],Tags:["tame"]}
+0 summon minecraft:sheep ~10 ~1 ~8 {NoAI:1b}
+0 summon minecraft:cow ~10 ~1 ~10 {NoAI:1b}
+60 assert execute as @e[tag=wild,limit=1] on target if entity @s[type=sheep]
+60 assert execute unless entity @e[tag=tame,predicate=gametest:entities/has_target]
+190 assert execute unless entity @e[type=sheep]
+190 assert execute if entity @e[type=cow]

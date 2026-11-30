@@ -1,0 +1,54 @@
+# The flight toggle is taken only with mayfly (creative, spectator, which may also stop): survival and adventure are refused, leaving creative drops it and coming back does not restore it; a flying player does not crouch, so sneaking keeps the standing eye height for reach
+size 16
+ticks 10
+0 fill ~ ~ ~ ~9 ~ ~11 minecraft:stone
+0 setblock ~2 ~1 ~10 minecraft:smooth_stone_slab[type=bottom]
+0 setblock ~5 ~1 ~10 minecraft:smooth_stone_slab[type=bottom]
+0 setblock ~8 ~1 ~10 minecraft:smooth_stone_slab[type=bottom]
+0 setblock ~2 ~9 ~10 minecraft:stone
+0 setblock ~5 ~9 ~10 minecraft:stone
+0 setblock ~8 ~9 ~10 minecraft:stone
+0 player cr join 1.5 1 1.5
+0 player sv join 3.5 1 1.5
+0 player ad join 5.5 1 1.5
+0 player sp join 7.5 1 1.5
+0 player fl join 2.5 1.5 10.5
+0 player cro join 5.5 1.5 10.5
+0 player std join 8.5 1.5 10.5
+1 gamemode creative cr
+1 gamemode survival sv
+1 gamemode adventure ad
+1 gamemode spectator sp
+1 gamemode creative fl
+1 gamemode creative cro
+1 gamemode creative std
+2 player cr fly on
+2 player sv fly on
+2 player ad fly on
+2 player sp fly off
+2 player fl fly on
+2 player fl input sneak
+2 player cro input sneak
+3 assert execute if data entity cr {abilities:{flying:1b,mayfly:1b}}
+3 assert execute if data entity sv {abilities:{flying:0b,mayfly:0b}}
+3 assert execute if data entity ad {abilities:{flying:0b,mayfly:0b}}
+3 assert execute if data entity sp {abilities:{flying:0b,mayfly:1b}}
+3 player cr fly off
+4 assert execute if data entity cr {abilities:{flying:0b,mayfly:1b}}
+4 player cr fly on
+# Creative eye 1.62 above a slab top (y 1.5) reaches a block 5.88 above it (5 + 1 creative range); crouched (1.27) it is 6.23. Flying, sneak does not crouch.
+5 player fl mine 2 9 10 down
+5 player cro mine 5 9 10 down
+5 player std mine 8 9 10 down
+5 assert execute if block ~2 ~9 ~10 minecraft:air
+5 assert execute if block ~5 ~9 ~10 minecraft:stone
+5 assert execute if block ~8 ~9 ~10 minecraft:air
+5 assert execute if data entity sp {abilities:{flying:0b}}
+5 gamemode survival cr
+6 assert execute if data entity cr {abilities:{flying:0b,mayfly:0b}}
+6 player cr fly on
+7 assert execute if data entity cr {abilities:{flying:0b}}
+7 gamemode creative cr
+8 assert execute if data entity cr {abilities:{flying:0b,mayfly:1b}}
+8 player cr fly on
+9 assert execute if data entity cr {abilities:{flying:1b}}

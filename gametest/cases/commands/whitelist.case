@@ -1,0 +1,27 @@
+# whitelist add, remove, list, on, off and reload: the already-added and not-listed failures and the list as it changes, restored at the end.
+size 8
+ticks 1
+0 player gt_wla join 2 1 2
+0 player gt_wlb join 4 1 4
+0 whitelist list
+0 assert whitelist add gt_wla
+0 whitelist add gt_wla
+0 whitelist add @a
+0 whitelist list
+0 whitelist add gt_offline_whitelisted
+0 whitelist list
+0 whitelist on
+0 whitelist on
+0 list
+0 whitelist reload
+0 whitelist off
+0 whitelist off
+0 whitelist remove gt_wla
+0 whitelist remove gt_wla
+0 whitelist remove @a
+0 whitelist remove gt_offline_whitelisted
+0 whitelist remove gt_offline_whitelisted
+0 whitelist list
+0 whitelist add @e
+0 whitelist add @a[tag=gt_none]
+0 player gt_wla command whitelist list

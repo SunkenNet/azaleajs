@@ -1,0 +1,23 @@
+# In the overworld a respawn anchor takes 4 glowstone (one each), an empty anchor ignores an empty hand, and using a charged one explodes it, here killing the player.
+size 8
+ticks 11
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~4 ~1 ~2 minecraft:respawn_anchor
+0 scoreboard objectives add cmb_rao deathCount
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+2 player gt use 4 1 2 up
+3 assert execute if block ~4 ~1 ~2 minecraft:respawn_anchor[charges=0]
+3 give gt minecraft:glowstone 5
+4 player gt use 4 1 2 up
+5 player gt use 4 1 2 up
+6 player gt use 4 1 2 up
+7 player gt use 4 1 2 up
+8 assert execute if block ~4 ~1 ~2 minecraft:respawn_anchor[charges=4]
+8 assert execute if items entity gt hotbar.0 minecraft:glowstone[count=1]
+8 assert execute unless data entity gt respawn
+8 player gt use 4 1 2 up
+9 assert execute unless block ~4 ~1 ~2 minecraft:respawn_anchor
+9 assert execute if score gt cmb_rao matches 1
+9 dump
+11 scoreboard objectives remove cmb_rao

@@ -1,0 +1,29 @@
+# A furnace counts each smelt in RecipesUsed per recipe; one take of any output pays every stored recipe at once (ten iron at 0.7 and three gold at 1.0 make 10 points), unlocks them all and clears the list, while a hopper emptying another furnace pays nothing and leaves its list alone.
+size 8
+ticks 16
+# The furnace pays its recipes in RecipesUsed's order, a Reference2IntOpenHashMap keyed by identity-hashed ResourceKeys:
+# the order of recipe_book_add's entries and of the orbs (set_experience as each is picked up) changes from one vanilla
+# JVM to the next. The asserts check the recipe book and the total.
+volatile-packets 4b 69
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:furnace[lit=true]{Items:[{Slot:0b,id:"minecraft:iron_ore",count:1},{Slot:2b,id:"minecraft:iron_ingot",count:9}],cooking_time_spent:198,cooking_total_time:200,lit_time_remaining:100,lit_total_time:100,RecipesUsed:{"minecraft:iron_ingot_from_smelting_iron_ore":9,"minecraft:gold_ingot_from_smelting_gold_ore":3}}
+0 setblock ~6 ~0 ~5 minecraft:hopper[facing=down]
+0 setblock ~6 ~1 ~5 minecraft:furnace{Items:[{Slot:2b,id:"minecraft:iron_ingot",count:2}],RecipesUsed:{"minecraft:iron_ingot_from_smelting_iron_ore":2}}
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+2 assert execute if data block ~3 ~1 ~2 {RecipesUsed:{"minecraft:iron_ingot_from_smelting_iron_ore":10,"minecraft:gold_ingot_from_smelting_gold_ore":3}}
+2 assert execute if data block ~3 ~1 ~2 Items[{Slot:2b,id:"minecraft:iron_ingot",count:10}]
+2 assert execute unless data block ~3 ~1 ~2 Items[{Slot:0b}]
+3 player gt use 3 1 2 up
+4 player gt click 2 0 quick_move
+4 assert execute if items entity gt container.* minecraft:iron_ingot[count=10]
+4 assert execute unless data block ~3 ~1 ~2 RecipesUsed."minecraft:iron_ingot_from_smelting_iron_ore"
+4 assert execute unless data block ~3 ~1 ~2 RecipesUsed."minecraft:gold_ingot_from_smelting_gold_ore"
+4 assert execute if data entity gt {recipeBook:{recipes:["minecraft:iron_ingot_from_smelting_iron_ore","minecraft:gold_ingot_from_smelting_gold_ore"]}}
+4 player gt close
+14 assert execute if data entity gt {XpLevel:1,XpTotal:10}
+14 assert execute unless entity @e[type=minecraft:experience_orb,dx=7,dy=7,dz=7]
+14 assert execute if items block ~6 ~0 ~5 container.0 minecraft:iron_ingot[count=2]
+14 assert execute unless data block ~6 ~1 ~5 Items[0]
+14 assert execute if data block ~6 ~1 ~5 {RecipesUsed:{"minecraft:iron_ingot_from_smelting_iron_ore":2}}
+14 data get entity gt Inventory

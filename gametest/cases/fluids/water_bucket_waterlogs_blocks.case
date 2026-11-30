@@ -1,0 +1,79 @@
+# A player's water bucket waterlogs every kind of waterloggable block, partial or full, and an empty bucket takes the water back out.
+size 16
+ticks 40
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~1 ~1 ~4 minecraft:oak_slab[type=bottom]
+0 setblock ~3 ~1 ~4 minecraft:oak_stairs[facing=north]
+0 setblock ~5 ~1 ~4 minecraft:oak_fence
+0 setblock ~7 ~1 ~4 minecraft:cobblestone_wall
+0 setblock ~9 ~1 ~4 minecraft:glass_pane
+0 setblock ~11 ~1 ~4 minecraft:iron_bars
+0 setblock ~13 ~1 ~4 minecraft:iron_chain[axis=y]
+0 setblock ~15 ~1 ~4 minecraft:lantern[hanging=false]
+0 setblock ~1 ~1 ~10 minecraft:lightning_rod[facing=up]
+0 setblock ~3 ~1 ~10 minecraft:oak_trapdoor[half=bottom]
+0 setblock ~5 ~1 ~10 minecraft:rail
+0 setblock ~7 ~1 ~10 minecraft:sea_pickle[pickles=1]
+0 setblock ~9 ~1 ~10 minecraft:oak_leaves[persistent=true]
+0 setblock ~11 ~1 ~10 minecraft:mangrove_roots
+0 setblock ~13 ~1 ~10 minecraft:copper_grate
+0 setblock ~15 ~1 ~10 minecraft:heavy_core
+0 player gt join 1.5 3 4.5 0 90
+1 give gt minecraft:water_bucket
+1 give gt minecraft:bucket
+2 player gt useitem
+3 player gt move 3.5 3 4.5 0 90
+4 player gt useitem
+5 player gt move 5.5 3 4.5 0 90
+6 player gt useitem
+7 player gt move 7.5 3 4.5 0 90
+8 player gt useitem
+9 player gt move 9.5 3 4.5 0 90
+10 player gt useitem
+11 player gt move 11.5 3 4.5 0 90
+12 player gt useitem
+13 player gt move 13.5 3 4.5 0 90
+14 player gt useitem
+15 player gt move 15.5 3 4.5 0 90
+16 player gt useitem
+17 player gt move 15.5 3 6.5 0 90
+18 player gt move 15.5 3 8.5 0 90
+19 player gt move 15.5 3 10.5 0 90
+20 player gt useitem
+21 player gt move 13.5 3 10.5 0 90
+22 player gt useitem
+23 player gt move 11.5 3 10.5 0 90
+24 player gt useitem
+25 player gt move 9.5 3 10.5 0 90
+26 player gt useitem
+27 player gt move 7.5 3 10.5 0 90
+28 player gt useitem
+29 player gt move 5.5 3 10.5 0 90
+30 player gt useitem
+31 player gt move 3.5 3 10.5 0 90
+32 player gt useitem
+33 player gt move 1.5 3 10.5 0 90
+34 player gt useitem
+35 assert execute if block ~1 ~1 ~4 minecraft:oak_slab[waterlogged=true]
+35 assert execute if block ~3 ~1 ~4 minecraft:oak_stairs[waterlogged=true]
+35 assert execute if block ~5 ~1 ~4 minecraft:oak_fence[waterlogged=true]
+35 assert execute if block ~7 ~1 ~4 minecraft:cobblestone_wall[waterlogged=true]
+35 assert execute if block ~9 ~1 ~4 minecraft:glass_pane[waterlogged=true]
+35 assert execute if block ~11 ~1 ~4 minecraft:iron_bars[waterlogged=true]
+35 assert execute if block ~13 ~1 ~4 minecraft:iron_chain[waterlogged=true]
+35 assert execute if block ~15 ~1 ~4 minecraft:lantern[waterlogged=true]
+35 assert execute if block ~1 ~1 ~10 minecraft:lightning_rod[waterlogged=true]
+35 assert execute if block ~3 ~1 ~10 minecraft:oak_trapdoor[waterlogged=true]
+35 assert execute if block ~5 ~1 ~10 minecraft:rail[waterlogged=true]
+35 assert execute if block ~7 ~1 ~10 minecraft:sea_pickle[waterlogged=true]
+35 assert execute if block ~9 ~1 ~10 minecraft:oak_leaves[waterlogged=true]
+35 assert execute if block ~11 ~1 ~10 minecraft:mangrove_roots[waterlogged=true]
+35 assert execute if block ~13 ~1 ~10 minecraft:copper_grate[waterlogged=true]
+35 assert execute if block ~15 ~1 ~10 minecraft:heavy_core[waterlogged=true]
+35 dump
+36 player gt select 1
+37 player gt useitem
+38 player gt move 9.5 3 10.5 0 90
+39 player gt useitem
+40 assert execute if block ~1 ~1 ~10 minecraft:lightning_rod[waterlogged=false]
+40 assert execute if block ~9 ~1 ~10 minecraft:oak_leaves[waterlogged=false]

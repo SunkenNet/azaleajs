@@ -1,0 +1,29 @@
+# Breaking tripwire normally trips the hooks before they detach; a player with shears disarms the wire first, so the hooks only detach.
+size 8
+ticks 30
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~0 ~1 ~2 minecraft:stone
+0 setblock ~6 ~1 ~2 minecraft:stone
+0 setblock ~1 ~1 ~2 minecraft:tripwire_hook[facing=east]
+0 setblock ~5 ~1 ~2 minecraft:tripwire_hook[facing=west]
+0 setblock ~0 ~1 ~5 minecraft:stone
+0 setblock ~6 ~1 ~5 minecraft:stone
+0 setblock ~1 ~1 ~5 minecraft:tripwire_hook[facing=east]
+0 setblock ~5 ~1 ~5 minecraft:tripwire_hook[facing=west]
+0 player gt join 3.5 1 3.5 0 60
+1 fill ~2 ~1 ~2 ~4 ~1 ~2 minecraft:tripwire
+1 fill ~2 ~1 ~5 ~4 ~1 ~5 minecraft:tripwire
+1 item replace entity gt weapon.mainhand with minecraft:shears
+1 gamemode survival gt
+3 assert execute if block ~1 ~1 ~2 minecraft:tripwire_hook[attached=true]
+3 assert execute if block ~1 ~1 ~5 minecraft:tripwire_hook[attached=true]
+4 setblock ~3 ~1 ~2 minecraft:air
+4 assert execute if block ~1 ~1 ~2 minecraft:tripwire_hook[powered=true]
+4 player gt mine 3 1 5 up
+4 assert execute if block ~3 ~1 ~5 minecraft:air
+4 assert execute if block ~1 ~1 ~5 minecraft:tripwire_hook[powered=false,attached=false]
+4 dump
+15 assert execute if block ~1 ~1 ~2 minecraft:tripwire_hook[powered=false,attached=false]
+15 assert execute if block ~5 ~1 ~2 minecraft:tripwire_hook[powered=false,attached=false]
+15 assert execute if block ~2 ~1 ~2 minecraft:tripwire[attached=false]
+15 gamemode creative gt

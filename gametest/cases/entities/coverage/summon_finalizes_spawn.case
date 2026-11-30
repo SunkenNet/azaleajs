@@ -1,0 +1,186 @@
+# Mobs summoned without data are finalized on hard at night late in the world's life: equipment, variants, jockeys, groups and the like come from the pinned randoms; then they are removed without drops.
+size 32
+ticks 40
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:grass_block
+0 fill ~ ~1 ~24 ~31 ~4 ~31 minecraft:water
+0 difficulty hard
+0 time set 1554000
+0 scoreboard objectives add sc_fin dummy
+1 summon minecraft:husk ~2.5 ~1 ~2.5
+1 summon minecraft:husk ~2.5 ~1 ~3.5
+1 summon minecraft:husk ~2.5 ~1 ~4.5
+1 summon minecraft:strider ~6.5 ~1 ~2.5
+1 summon minecraft:strider ~6.5 ~1 ~3.5
+1 summon minecraft:strider ~6.5 ~1 ~4.5
+1 summon minecraft:spider ~10.5 ~1 ~2.5
+1 summon minecraft:spider ~10.5 ~1 ~3.5
+1 summon minecraft:spider ~10.5 ~1 ~4.5
+1 summon minecraft:cave_spider ~14.5 ~1 ~2.5
+1 summon minecraft:cave_spider ~14.5 ~1 ~3.5
+1 summon minecraft:cave_spider ~14.5 ~1 ~4.5
+1 summon minecraft:tropical_fish ~18.5 ~1 ~2.5
+1 summon minecraft:tropical_fish ~18.5 ~1 ~3.5
+1 summon minecraft:tropical_fish ~18.5 ~1 ~4.5
+1 summon minecraft:axolotl ~22.5 ~1 ~2.5
+1 summon minecraft:axolotl ~22.5 ~1 ~3.5
+1 summon minecraft:axolotl ~22.5 ~1 ~4.5
+1 summon minecraft:zombie_horse ~26.5 ~1 ~2.5
+1 summon minecraft:zombie_horse ~26.5 ~1 ~3.5
+1 summon minecraft:zombie_horse ~26.5 ~1 ~4.5
+1 summon minecraft:goat ~30.5 ~1 ~2.5
+1 summon minecraft:goat ~30.5 ~1 ~3.5
+1 summon minecraft:goat ~30.5 ~1 ~4.5
+1 summon minecraft:horse ~2.5 ~1 ~7.5
+1 summon minecraft:horse ~2.5 ~1 ~8.5
+1 summon minecraft:horse ~2.5 ~1 ~9.5
+1 summon minecraft:llama ~6.5 ~1 ~7.5
+1 summon minecraft:llama ~6.5 ~1 ~8.5
+1 summon minecraft:llama ~6.5 ~1 ~9.5
+1 summon minecraft:trader_llama ~10.5 ~1 ~7.5
+1 summon minecraft:trader_llama ~10.5 ~1 ~8.5
+1 summon minecraft:trader_llama ~10.5 ~1 ~9.5
+1 summon minecraft:panda ~14.5 ~1 ~7.5
+1 summon minecraft:panda ~14.5 ~1 ~8.5
+1 summon minecraft:panda ~14.5 ~1 ~9.5
+1 summon minecraft:vindicator ~18.5 ~1 ~7.5
+1 summon minecraft:vindicator ~18.5 ~1 ~8.5
+1 summon minecraft:vindicator ~18.5 ~1 ~9.5
+1 summon minecraft:pillager ~22.5 ~1 ~7.5
+1 summon minecraft:pillager ~22.5 ~1 ~8.5
+1 summon minecraft:pillager ~22.5 ~1 ~9.5
+1 summon minecraft:parrot ~26.5 ~1 ~7.5
+1 summon minecraft:parrot ~26.5 ~1 ~8.5
+1 summon minecraft:parrot ~26.5 ~1 ~9.5
+1 summon minecraft:dolphin ~30.5 ~1 ~7.5
+1 summon minecraft:dolphin ~30.5 ~1 ~8.5
+1 summon minecraft:dolphin ~30.5 ~1 ~9.5
+1 summon minecraft:camel ~2.5 ~1 ~12.5
+1 summon minecraft:camel ~2.5 ~1 ~13.5
+1 summon minecraft:camel ~2.5 ~1 ~14.5
+1 summon minecraft:zombie_nautilus ~6.5 ~1 ~12.5
+1 summon minecraft:zombie_nautilus ~6.5 ~1 ~13.5
+1 summon minecraft:zombie_nautilus ~6.5 ~1 ~14.5
+1 summon minecraft:nautilus ~10.5 ~1 ~12.5
+1 summon minecraft:nautilus ~10.5 ~1 ~13.5
+1 summon minecraft:nautilus ~10.5 ~1 ~14.5
+1 summon minecraft:phantom ~14.5 ~1 ~12.5
+1 summon minecraft:phantom ~14.5 ~1 ~13.5
+1 summon minecraft:phantom ~14.5 ~1 ~14.5
+1 summon minecraft:shulker ~18.5 ~1 ~12.5
+1 summon minecraft:shulker ~18.5 ~1 ~13.5
+1 summon minecraft:shulker ~18.5 ~1 ~14.5
+1 summon minecraft:zoglin ~22.5 ~1 ~12.5
+1 summon minecraft:zoglin ~22.5 ~1 ~13.5
+1 summon minecraft:zoglin ~22.5 ~1 ~14.5
+1 summon minecraft:hoglin ~26.5 ~1 ~12.5
+1 summon minecraft:hoglin ~26.5 ~1 ~13.5
+1 summon minecraft:hoglin ~26.5 ~1 ~14.5
+1 summon minecraft:wither_skeleton ~30.5 ~1 ~12.5
+1 summon minecraft:wither_skeleton ~30.5 ~1 ~13.5
+1 summon minecraft:wither_skeleton ~30.5 ~1 ~14.5
+1 summon minecraft:ocelot ~2.5 ~1 ~17.5
+1 summon minecraft:ocelot ~2.5 ~1 ~18.5
+1 summon minecraft:ocelot ~2.5 ~1 ~19.5
+1 summon minecraft:magma_cube ~6.5 ~1 ~17.5
+1 summon minecraft:magma_cube ~6.5 ~1 ~18.5
+1 summon minecraft:magma_cube ~6.5 ~1 ~19.5
+1 summon minecraft:illusioner ~10.5 ~1 ~17.5
+1 summon minecraft:illusioner ~10.5 ~1 ~18.5
+1 summon minecraft:illusioner ~10.5 ~1 ~19.5
+1 summon minecraft:squid ~14.5 ~1 ~17.5
+1 summon minecraft:squid ~14.5 ~1 ~18.5
+1 summon minecraft:squid ~14.5 ~1 ~19.5
+1 summon minecraft:turtle ~18.5 ~1 ~17.5
+1 summon minecraft:turtle ~18.5 ~1 ~18.5
+1 summon minecraft:turtle ~18.5 ~1 ~19.5
+1 summon minecraft:copper_golem ~22.5 ~1 ~17.5
+1 summon minecraft:copper_golem ~22.5 ~1 ~18.5
+1 summon minecraft:copper_golem ~22.5 ~1 ~19.5
+1 summon minecraft:zombie ~26.5 ~1 ~17.5
+1 summon minecraft:zombie ~26.5 ~1 ~18.5
+1 summon minecraft:zombie ~26.5 ~1 ~19.5
+1 summon minecraft:skeleton ~30.5 ~1 ~17.5
+1 summon minecraft:skeleton ~30.5 ~1 ~18.5
+1 summon minecraft:skeleton ~30.5 ~1 ~19.5
+1 summon minecraft:zombified_piglin ~2.5 ~1 ~22.5
+1 summon minecraft:zombified_piglin ~2.5 ~1 ~23.5
+1 summon minecraft:zombified_piglin ~2.5 ~1 ~24.5
+1 summon minecraft:piglin ~6.5 ~1 ~22.5
+1 summon minecraft:piglin ~6.5 ~1 ~23.5
+1 summon minecraft:piglin ~6.5 ~1 ~24.5
+1 summon minecraft:bogged ~10.5 ~1 ~22.5
+1 summon minecraft:bogged ~10.5 ~1 ~23.5
+1 summon minecraft:bogged ~10.5 ~1 ~24.5
+1 summon minecraft:stray ~14.5 ~1 ~22.5
+1 summon minecraft:stray ~14.5 ~1 ~23.5
+1 summon minecraft:stray ~14.5 ~1 ~24.5
+1 summon minecraft:drowned ~18.5 ~1 ~22.5
+1 summon minecraft:drowned ~18.5 ~1 ~23.5
+1 summon minecraft:drowned ~18.5 ~1 ~24.5
+1 summon minecraft:zombie ~3.5 ~1 ~27.5
+1 summon minecraft:zombie ~7.5 ~1 ~27.5
+1 summon minecraft:zombie ~11.5 ~1 ~27.5
+1 summon minecraft:zombie ~15.5 ~1 ~27.5
+1 summon minecraft:zombie ~19.5 ~1 ~27.5
+1 summon minecraft:zombie ~23.5 ~1 ~27.5
+1 summon minecraft:skeleton ~3.5 ~1 ~28.5
+1 summon minecraft:skeleton ~7.5 ~1 ~28.5
+1 summon minecraft:skeleton ~11.5 ~1 ~28.5
+1 summon minecraft:skeleton ~15.5 ~1 ~28.5
+1 summon minecraft:skeleton ~19.5 ~1 ~28.5
+1 summon minecraft:skeleton ~23.5 ~1 ~28.5
+1 summon minecraft:husk ~3.5 ~1 ~29.5
+1 summon minecraft:husk ~7.5 ~1 ~29.5
+1 summon minecraft:husk ~11.5 ~1 ~29.5
+1 summon minecraft:husk ~15.5 ~1 ~29.5
+1 summon minecraft:husk ~19.5 ~1 ~29.5
+1 summon minecraft:husk ~23.5 ~1 ~29.5
+1 summon minecraft:stray ~3.5 ~1 ~27.5
+1 summon minecraft:stray ~7.5 ~1 ~27.5
+1 summon minecraft:stray ~11.5 ~1 ~27.5
+1 summon minecraft:stray ~15.5 ~1 ~27.5
+1 summon minecraft:stray ~19.5 ~1 ~27.5
+1 summon minecraft:stray ~23.5 ~1 ~27.5
+1 summon minecraft:drowned ~3.5 ~1 ~28.5
+1 summon minecraft:drowned ~7.5 ~1 ~28.5
+1 summon minecraft:drowned ~11.5 ~1 ~28.5
+1 summon minecraft:drowned ~15.5 ~1 ~28.5
+1 summon minecraft:drowned ~19.5 ~1 ~28.5
+1 summon minecraft:drowned ~23.5 ~1 ~28.5
+1 summon minecraft:bogged ~3.5 ~1 ~29.5
+1 summon minecraft:bogged ~7.5 ~1 ~29.5
+1 summon minecraft:bogged ~11.5 ~1 ~29.5
+1 summon minecraft:bogged ~15.5 ~1 ~29.5
+1 summon minecraft:bogged ~19.5 ~1 ~29.5
+1 summon minecraft:bogged ~23.5 ~1 ~29.5
+1 summon minecraft:spider ~2.5 ~1 ~22.5
+1 summon minecraft:spider ~5.5 ~1 ~22.5
+1 summon minecraft:spider ~8.5 ~1 ~22.5
+1 summon minecraft:spider ~11.5 ~1 ~22.5
+1 summon minecraft:spider ~14.5 ~1 ~22.5
+1 summon minecraft:spider ~17.5 ~1 ~22.5
+1 summon minecraft:spider ~20.5 ~1 ~22.5
+1 summon minecraft:spider ~23.5 ~1 ~22.5
+1 summon minecraft:spider ~26.5 ~1 ~22.5
+1 summon minecraft:spider ~29.5 ~1 ~22.5
+1 summon minecraft:cave_spider ~2.5 ~1 ~20.5
+1 summon minecraft:cave_spider ~5.5 ~1 ~20.5
+1 summon minecraft:cave_spider ~8.5 ~1 ~20.5
+1 summon minecraft:cave_spider ~11.5 ~1 ~20.5
+1 summon minecraft:cave_spider ~14.5 ~1 ~20.5
+1 summon minecraft:cave_spider ~17.5 ~1 ~20.5
+1 summon minecraft:cave_spider ~20.5 ~1 ~20.5
+1 summon minecraft:cave_spider ~23.5 ~1 ~20.5
+1 summon minecraft:cave_spider ~26.5 ~1 ~20.5
+1 summon minecraft:cave_spider ~29.5 ~1 ~20.5
+2 dump
+3 execute store result score n sc_fin if entity @e[type=!player,distance=..60]
+3 assert execute if score n sc_fin matches 100..
+3 gamerule mob_drops false
+4 kill @e[type=!player,type=!item,distance=..60]
+5 kill @e[type=!player,type=!item,distance=..60]
+6 kill @e[type=!player,type=!item,distance=..60]
+7 kill @e[type=!player,type=!item,distance=..60]
+8 kill @e[type=item,distance=..60]
+40 scoreboard objectives remove sc_fin

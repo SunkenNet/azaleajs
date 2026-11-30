@@ -1,0 +1,19 @@
+# Budding amethyst grows buds through four stages to clusters on every free face; a bud facing another way is never upgraded, and clusters drop when the budding block goes.
+size 8
+ticks 305
+dump-every 25
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:budding_amethyst
+0 setblock ~3 ~1 ~2 minecraft:stone
+0 setblock ~2 ~1 ~3 minecraft:small_amethyst_bud[facing=up]
+1 gamerule random_tick_speed 8192
+300 gamerule random_tick_speed 0
+300 assert execute if block ~3 ~2 ~3 minecraft:amethyst_cluster[facing=up]
+300 assert execute if block ~4 ~1 ~3 minecraft:amethyst_cluster[facing=east]
+300 assert execute if block ~3 ~1 ~4 minecraft:amethyst_cluster[facing=south]
+300 assert execute if block ~2 ~1 ~3 minecraft:small_amethyst_bud[facing=up]
+301 setblock ~3 ~1 ~3 minecraft:air
+303 assert execute if block ~3 ~2 ~3 minecraft:air
+303 assert execute if block ~4 ~1 ~3 minecraft:air
+303 assert execute if block ~2 ~1 ~3 minecraft:small_amethyst_bud[facing=up]

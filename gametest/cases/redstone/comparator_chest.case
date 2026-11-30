@@ -1,0 +1,11 @@
+# A comparator reads a chest's fill level through a block, and lights dust by signal strength.
+size 8
+ticks 12
+dump-every 2
+0 fill ~ ~ ~ ~7 ~ ~2 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:chest{Items:[{Slot:0b,id:"minecraft:cobblestone",count:64},{Slot:1b,id:"minecraft:cobblestone",count:64}]}
+0 setblock ~2 ~1 ~1 minecraft:comparator[facing=west]
+0 setblock ~3 ~1 ~1 minecraft:redstone_wire
+0 setblock ~4 ~1 ~1 minecraft:redstone_wire
+12 assert execute if data block ~2 ~1 ~1 {OutputSignal:2}
+12 assert execute if block ~4 ~1 ~1 minecraft:redstone_wire[power=1]

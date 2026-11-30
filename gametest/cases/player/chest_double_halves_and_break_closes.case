@@ -1,0 +1,22 @@
+# Double chest: opened from the left half, menu slots 0-26 are the right half's; breaking a half closes the menu, returns the carried item and leaves a single chest.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~3 minecraft:chest[facing=north,type=left]{Items:[{Slot:0b,id:"minecraft:iron_ingot",count:1}]}
+0 setblock ~3 ~1 ~3 minecraft:chest[facing=north,type=right]{Items:[{Slot:0b,id:"minecraft:gold_ingot",count:1}]}
+0 player gt join 2.5 1 5.5 180 0
+1 gamemode survival gt
+2 player gt use 2 1 3 up
+3 player gt click 0 0 pickup
+3 player gt click 27 0 pickup
+4 assert execute if data block ~2 ~1 ~3 Items[{Slot:0b,id:"minecraft:gold_ingot"}]
+4 assert execute unless data block ~3 ~1 ~3 Items[0]
+5 setblock ~2 ~1 ~3 minecraft:air destroy
+7 data get entity gt Inventory
+7 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:iron_ingot",count:1}]
+7 assert execute if block ~3 ~1 ~3 minecraft:chest[type=single]
+7 assert execute if entity @e[type=minecraft:item,distance=..16,nbt={Item:{id:"minecraft:gold_ingot"}}]
+7 player gt use 3 1 3 up
+8 player gt click 54 0 pickup
+8 player gt click 0 0 pickup
+9 assert execute if data block ~3 ~1 ~3 Items[{Slot:0b,id:"minecraft:iron_ingot"}]

@@ -1,0 +1,14 @@
+# A phantom's size sets its attack damage at six plus size once the size changes (1 gives 7, 4 gives 10), and in daylight a phantom burns.
+size 16
+ticks 80
+dump-every 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 scoreboard objectives add phantom_size dummy
+0 summon minecraft:phantom ~4 ~5 ~8 {NoAI:1b,size:1,Tags:["s0"]}
+0 summon minecraft:phantom ~12 ~5 ~8 {NoAI:1b,size:4,Tags:["s4"]}
+2 execute store result score s0 phantom_size run attribute @e[tag=s0,limit=1] minecraft:attack_damage get
+2 execute store result score s4 phantom_size run attribute @e[tag=s4,limit=1] minecraft:attack_damage get
+2 assert execute if score s0 phantom_size matches 7
+2 assert execute if score s4 phantom_size matches 10
+70 assert execute unless entity @e[tag=s0,nbt={Health:20.0f}]
+80 scoreboard objectives remove phantom_size

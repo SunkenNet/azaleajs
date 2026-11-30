@@ -1,0 +1,119 @@
+# Fortune III: gravel always gives flint, ore drops multiply up to 4, glowstone is capped at 4 dust
+size 8
+ticks 7
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~0 ~1 ~0 minecraft:gravel
+0 setblock ~2 ~1 ~0 minecraft:gravel
+0 setblock ~5 ~1 ~0 minecraft:gravel
+0 setblock ~7 ~1 ~0 minecraft:gravel
+0 setblock ~0 ~1 ~2 minecraft:diamond_ore
+0 setblock ~2 ~1 ~2 minecraft:diamond_ore
+0 setblock ~5 ~1 ~2 minecraft:diamond_ore
+0 setblock ~7 ~1 ~2 minecraft:diamond_ore
+0 setblock ~0 ~1 ~5 minecraft:diamond_ore
+0 setblock ~2 ~1 ~5 minecraft:glowstone
+0 setblock ~5 ~1 ~5 minecraft:glowstone
+0 setblock ~7 ~1 ~5 minecraft:redstone_ore
+0 setblock ~0 ~1 ~7 minecraft:redstone_ore
+0 player grav1 join 3.5 1 3.5
+0 player grav2 join 3.5 1 3.5
+0 player grav3 join 3.5 1 3.5
+0 player grav_s join 3.5 1 3.5
+0 player dia1 join 3.5 1 3.5
+0 player dia2 join 3.5 1 3.5
+0 player dia3 join 3.5 1 3.5
+0 player dia4 join 3.5 1 3.5
+0 player dia0 join 3.5 1 3.5
+0 player glow1 join 3.5 1 3.5
+0 player glow2 join 3.5 1 3.5
+0 player red1 join 3.5 1 3.5
+0 player red2 join 3.5 1 3.5
+1 gamemode survival @a
+1 give grav1 minecraft:diamond_shovel[minecraft:enchantments={"minecraft:efficiency":5,"minecraft:fortune":3}]
+1 effect give grav1 minecraft:haste 30 1 true
+1 give grav2 minecraft:diamond_shovel[minecraft:enchantments={"minecraft:efficiency":5,"minecraft:fortune":3}]
+1 effect give grav2 minecraft:haste 30 1 true
+1 give grav3 minecraft:diamond_shovel[minecraft:enchantments={"minecraft:efficiency":5,"minecraft:fortune":3}]
+1 effect give grav3 minecraft:haste 30 1 true
+1 give grav_s minecraft:diamond_shovel[minecraft:enchantments={"minecraft:efficiency":5,"minecraft:silk_touch":1}]
+1 effect give grav_s minecraft:haste 30 1 true
+1 give dia1 minecraft:diamond_pickaxe[minecraft:enchantments={"minecraft:efficiency":5,"minecraft:fortune":3}]
+1 effect give dia1 minecraft:haste 30 1 true
+1 give dia2 minecraft:diamond_pickaxe[minecraft:enchantments={"minecraft:efficiency":5,"minecraft:fortune":3}]
+1 effect give dia2 minecraft:haste 30 1 true
+1 give dia3 minecraft:diamond_pickaxe[minecraft:enchantments={"minecraft:efficiency":5,"minecraft:fortune":3}]
+1 effect give dia3 minecraft:haste 30 1 true
+1 give dia4 minecraft:diamond_pickaxe[minecraft:enchantments={"minecraft:efficiency":5,"minecraft:fortune":3}]
+1 effect give dia4 minecraft:haste 30 1 true
+1 give dia0 minecraft:diamond_pickaxe[minecraft:enchantments={"minecraft:efficiency":5}]
+1 effect give dia0 minecraft:haste 30 1 true
+1 give glow1 minecraft:diamond_pickaxe[minecraft:enchantments={"minecraft:efficiency":5,"minecraft:fortune":3}]
+1 effect give glow1 minecraft:haste 30 1 true
+1 give glow2 minecraft:diamond_pickaxe[minecraft:enchantments={"minecraft:efficiency":5,"minecraft:fortune":3}]
+1 effect give glow2 minecraft:haste 30 1 true
+1 give red1 minecraft:diamond_pickaxe[minecraft:enchantments={"minecraft:efficiency":5,"minecraft:fortune":3}]
+1 effect give red1 minecraft:haste 30 1 true
+1 give red2 minecraft:diamond_pickaxe[minecraft:enchantments={"minecraft:efficiency":5,"minecraft:fortune":3}]
+1 effect give red2 minecraft:haste 30 1 true
+2 player grav1 move 3.5 1 3.5
+2 player grav2 move 3.5 1 3.5
+2 player grav3 move 3.5 1 3.5
+2 player grav_s move 3.5 1 3.5
+2 player dia1 move 3.5 1 3.5
+2 player dia2 move 3.5 1 3.5
+2 player dia3 move 3.5 1 3.5
+2 player dia4 move 3.5 1 3.5
+2 player dia0 move 3.5 1 3.5
+2 player glow1 move 3.5 1 3.5
+2 player glow2 move 3.5 1 3.5
+2 player red1 move 3.5 1 3.5
+2 player red2 move 3.5 1 3.5
+3 player glow1 mine 2 1 5 up
+3 player glow2 mine 5 1 5 up
+6 player dia1 mine 0 1 2 up
+6 player dia2 mine 2 1 2 up
+6 player dia3 mine 5 1 2 up
+6 player dia4 mine 7 1 2 up
+6 player dia0 mine 0 1 5 up
+6 player red1 mine 7 1 5 up
+6 player red2 mine 0 1 7 up
+7 player grav1 mine 0 1 0 up
+7 player grav2 mine 2 1 0 up
+7 player grav3 mine 5 1 0 up
+7 player grav_s mine 7 1 0 up
+7 player dia1 stopmine 0 1 2 up
+7 player dia2 stopmine 2 1 2 up
+7 player dia3 stopmine 5 1 2 up
+7 player dia4 stopmine 7 1 2 up
+7 player dia0 stopmine 0 1 5 up
+7 player glow1 stopmine 2 1 5 up
+7 player glow2 stopmine 5 1 5 up
+7 player red1 stopmine 7 1 5 up
+7 player red2 stopmine 0 1 7 up
+7 assert execute if block ~0 ~1 ~0 minecraft:air
+7 assert execute positioned ~0.5 ~1.5 ~0.5 if items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:flint[count=1]
+7 assert execute if block ~2 ~1 ~0 minecraft:air
+7 assert execute positioned ~2.5 ~1.5 ~0.5 if items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:flint[count=1]
+7 assert execute if block ~5 ~1 ~0 minecraft:air
+7 assert execute positioned ~5.5 ~1.5 ~0.5 if items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:flint[count=1]
+7 assert execute if block ~7 ~1 ~0 minecraft:air
+7 assert execute positioned ~7.5 ~1.5 ~0.5 if items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:gravel
+7 assert execute if block ~0 ~1 ~2 minecraft:air
+7 assert execute positioned ~0.5 ~1.5 ~2.5 if items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:diamond[count~{min:1,max:4}]
+7 assert execute positioned ~0.5 ~1.5 ~2.5 if entity @e[type=minecraft:experience_orb,distance=..0.9]
+7 assert execute if block ~2 ~1 ~2 minecraft:air
+7 assert execute positioned ~2.5 ~1.5 ~2.5 if items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:diamond[count~{min:1,max:4}]
+7 assert execute if block ~5 ~1 ~2 minecraft:air
+7 assert execute positioned ~5.5 ~1.5 ~2.5 if items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:diamond[count~{min:1,max:4}]
+7 assert execute if block ~7 ~1 ~2 minecraft:air
+7 assert execute positioned ~7.5 ~1.5 ~2.5 if items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:diamond[count~{min:1,max:4}]
+7 assert execute if block ~0 ~1 ~5 minecraft:air
+7 assert execute positioned ~0.5 ~1.5 ~5.5 if items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:diamond[count=1]
+7 assert execute if block ~2 ~1 ~5 minecraft:air
+7 assert execute positioned ~2.5 ~1.5 ~5.5 if items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:glowstone_dust[count~{min:2,max:4}]
+7 assert execute if block ~5 ~1 ~5 minecraft:air
+7 assert execute positioned ~5.5 ~1.5 ~5.5 if items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:glowstone_dust[count~{min:2,max:4}]
+7 assert execute if block ~7 ~1 ~5 minecraft:air
+7 assert execute positioned ~7.5 ~1.5 ~5.5 if items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:redstone[count~{min:4,max:8}]
+7 assert execute if block ~0 ~1 ~7 minecraft:air
+7 assert execute positioned ~0.5 ~1.5 ~7.5 if items entity @e[type=minecraft:item,distance=..0.9] contents minecraft:redstone[count~{min:4,max:8}]

@@ -1,0 +1,134 @@
+# Fall deaths and their messages: a player climbs a ladder and falls off it to their death; another hit by a zombie falls from a height and is doomed to fall by it; both respawn.
+size 32
+ticks 160
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 time set 18000
+0 scoreboard objectives add pf_deaths deathCount
+0 fill ~4 ~1 ~5 ~4 ~28 ~5 minecraft:stone
+0 fill ~4 ~1 ~4 ~4 ~28 ~4 minecraft:ladder[facing=north]
+0 player a join 4.5 1 4.45
+0 player b join 20.5 1 20.5
+0 summon minecraft:zombie ~20.5 ~1 ~24.5 {NoAI:1b,PersistenceRequired:1b,Tags:["z"]}
+1 gamemode survival a
+1 gamemode survival b
+2 player a air 4.5 1.40 4.45
+3 player a air 4.5 1.80 4.45
+4 player a air 4.5 2.20 4.45
+5 player a air 4.5 2.60 4.45
+6 player a air 4.5 3.00 4.45
+7 player a air 4.5 3.40 4.45
+8 player a air 4.5 3.80 4.45
+9 player a air 4.5 4.20 4.45
+10 player a air 4.5 4.60 4.45
+11 player a air 4.5 5.00 4.45
+12 player a air 4.5 5.40 4.45
+13 player a air 4.5 5.80 4.45
+14 player a air 4.5 6.20 4.45
+15 player a air 4.5 6.60 4.45
+16 player a air 4.5 7.00 4.45
+17 player a air 4.5 7.40 4.45
+18 player a air 4.5 7.80 4.45
+19 player a air 4.5 8.20 4.45
+20 player a air 4.5 8.60 4.45
+21 player a air 4.5 9.00 4.45
+22 player a air 4.5 9.40 4.45
+23 player a air 4.5 9.80 4.45
+24 player a air 4.5 10.20 4.45
+25 player a air 4.5 10.60 4.45
+26 player a air 4.5 11.00 4.45
+27 player a air 4.5 11.40 4.45
+28 player a air 4.5 11.80 4.45
+29 player a air 4.5 12.20 4.45
+30 player a air 4.5 12.60 4.45
+31 player a air 4.5 13.00 4.45
+32 player a air 4.5 13.40 4.45
+33 player a air 4.5 13.80 4.45
+34 player a air 4.5 14.20 4.45
+35 player a air 4.5 14.60 4.45
+36 player a air 4.5 15.00 4.45
+37 player a air 4.5 15.40 4.45
+38 player a air 4.5 15.80 4.45
+39 player a air 4.5 16.20 4.45
+40 player a air 4.5 16.60 4.45
+41 player a air 4.5 17.00 4.45
+42 player a air 4.5 17.40 4.45
+43 player a air 4.5 17.80 4.45
+44 player a air 4.5 18.20 4.45
+45 player a air 4.5 18.60 4.45
+46 player a air 4.5 19.00 4.45
+47 player a air 4.5 19.40 4.45
+48 player a air 4.5 19.80 4.45
+49 player a air 4.5 20.20 4.45
+50 player a air 4.5 20.60 4.45
+51 player a air 4.5 21.00 4.45
+52 player a air 4.5 21.40 4.45
+53 player a air 4.5 21.80 4.45
+54 player a air 4.5 22.20 4.45
+55 player a air 4.5 22.60 4.45
+56 player a air 4.5 23.00 4.45
+57 player a air 4.5 23.40 4.45
+58 player a air 4.5 23.80 4.45
+59 player a air 4.5 24.20 4.45
+60 player a air 4.5 24.60 4.45
+61 player a air 4.5 25.00 4.45
+62 player a air 4.5 25.40 4.45
+63 player a air 4.5 25.80 4.45
+64 player a air 4.5 26.00 4.45
+65 player a air 5.5 26.00 4.45
+66 player a air 5.5 23.50 4.45
+67 player a air 5.5 21.00 4.45
+68 player a air 5.5 18.50 4.45
+69 player a air 5.5 16.00 4.45
+70 player a air 5.5 13.50 4.45
+71 player a air 5.5 11.00 4.45
+72 player a air 5.5 8.50 4.45
+73 player a air 5.5 6.00 4.45
+74 player a air 5.5 3.50 4.45
+75 player a move 5.5 1 4.45
+78 assert execute if score a pf_deaths matches 1
+2 player b air 20.5 1.90 20.5
+3 player b air 20.5 2.80 20.5
+4 player b air 20.5 3.70 20.5
+5 player b air 20.5 4.60 20.5
+6 player b air 20.5 5.50 20.5
+7 player b air 20.5 6.40 20.5
+8 player b air 20.5 7.30 20.5
+9 player b air 20.5 8.20 20.5
+10 player b air 20.5 9.10 20.5
+11 player b air 20.5 10.00 20.5
+12 player b air 20.5 10.90 20.5
+13 player b air 20.5 11.80 20.5
+14 player b air 20.5 12.70 20.5
+15 player b air 20.5 13.60 20.5
+16 player b air 20.5 14.50 20.5
+17 player b air 20.5 15.40 20.5
+18 player b air 20.5 16.30 20.5
+19 player b air 20.5 17.20 20.5
+20 player b air 20.5 18.10 20.5
+21 player b air 20.5 19.00 20.5
+22 player b air 20.5 19.90 20.5
+23 player b air 20.5 20.80 20.5
+24 player b air 20.5 21.70 20.5
+25 player b air 20.5 22.60 20.5
+26 player b air 20.5 23.50 20.5
+27 player b air 20.5 24.40 20.5
+28 player b air 20.5 25.30 20.5
+29 player b air 20.5 26.20 20.5
+30 player b air 20.5 27.00 20.5
+31 damage b 2 minecraft:mob_attack by @e[tag=z,limit=1]
+32 player b air 20.5 24.50 20.5
+33 player b air 20.5 22.00 20.5
+34 player b air 20.5 19.50 20.5
+35 player b air 20.5 17.00 20.5
+36 player b air 20.5 14.50 20.5
+37 player b air 20.5 12.00 20.5
+38 player b air 20.5 9.50 20.5
+39 player b air 20.5 7.00 20.5
+40 player b air 20.5 4.50 20.5
+41 player b air 20.5 2.00 20.5
+42 player b move 20.5 1 20.5
+100 player a respawn
+100 player b respawn
+45 assert execute if score b pf_deaths matches 1
+160 scoreboard objectives remove pf_deaths

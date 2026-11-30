@@ -1,0 +1,20 @@
+# A container's loot table stays unrolled until something looks inside: the first opener, a hopper, or the block being destroyed; a chest nothing touched keeps it.
+size 8
+ticks 30
+seed 11
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~2 minecraft:chest{LootTable:"minecraft:chests/simple_dungeon",LootTableSeed:42L}
+0 setblock ~3 ~2 ~2 minecraft:chest{LootTable:"minecraft:chests/simple_dungeon",LootTableSeed:42L}
+0 setblock ~3 ~1 ~2 minecraft:hopper[facing=down]
+0 setblock ~5 ~1 ~2 minecraft:barrel{LootTable:"minecraft:chests/simple_dungeon",LootTableSeed:43L}
+0 setblock ~6 ~1 ~5 minecraft:chest{LootTable:"minecraft:chests/simple_dungeon",LootTableSeed:44L}
+0 player gt join 2.5 1 4.5 0 0
+1 assert execute if data block ~1 ~1 ~2 {LootTableSeed:42L}
+2 player gt use 1 1 2 up
+3 assert execute unless data block ~1 ~1 ~2 LootTable
+3 assert execute if data block ~1 ~1 ~2 Items[0]
+4 player gt close
+12 assert execute unless data block ~3 ~2 ~2 LootTable
+13 setblock ~5 ~1 ~2 minecraft:air destroy
+14 assert execute if entity @e[type=minecraft:item,dx=7,dy=7,dz=7]
+25 assert execute if data block ~6 ~1 ~5 {LootTable:"minecraft:chests/simple_dungeon"}

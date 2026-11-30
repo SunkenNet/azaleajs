@@ -1,0 +1,19 @@
+# A trident hit is A Throwaway Joke; in a thunderstorm Channeling calls a bolt caused by the thrower, and the villager it strikes is Very Very Frightening, while a bolt summoned onto a villager by command is nobody's.
+size 16
+ticks 140
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 weather thunder
+0 summon minecraft:villager ~12.5 ~1 ~10.5 {NoAI:1b,Tags:["adv_v1"]}
+0 summon minecraft:villager ~2.5 ~1 ~7.5 {NoAI:1b,Tags:["adv_v2"]}
+0 player gt join 2.5 1 1.5 0 0
+1 gamemode survival gt
+1 give gt minecraft:trident[minecraft:enchantments={channeling:1}]
+5 summon minecraft:lightning_bolt ~12.5 ~1 ~10.5
+20 assert execute unless entity @e[tag=adv_v1,type=minecraft:villager]
+20 assert execute if entity @a[name=gt,advancements={minecraft:adventure/very_very_frightening=false}]
+100 assert execute if predicate {type:"minecraft:weather_check",thundering:true}
+100 player gt useitem
+112 player gt release
+125 assert execute unless entity @e[tag=adv_v2,type=minecraft:villager]
+125 assert execute if entity @a[name=gt,advancements={minecraft:adventure/throw_trident=true,minecraft:adventure/very_very_frightening=true}]
+130 weather clear

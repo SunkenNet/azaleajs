@@ -1,0 +1,14 @@
+# A pufferfish puffs up in two stages next to a pig, poisons it on touch, and deflates in two stages once the pig is gone.
+size 8
+ticks 220
+dump-every 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~1 ~ ~7 ~2 ~7 minecraft:water
+0 summon minecraft:pufferfish ~3.5 ~1 ~3.5 {}
+0 summon minecraft:pig ~4.5 ~1 ~3.5 {NoAI:1b,attributes:[{id:"minecraft:max_health",base:100d}],Health:100f}
+20 assert execute if entity @e[type=pufferfish,nbt={PuffState:1}]
+60 assert execute if entity @e[type=pufferfish,nbt={PuffState:2}]
+60 assert execute if data entity @e[type=pig,limit=1] active_effects[{id:"minecraft:poison"}]
+61 kill @e[type=pig]
+140 assert execute if entity @e[type=pufferfish,nbt={PuffState:1}]
+215 assert execute if entity @e[type=pufferfish,nbt={PuffState:0}]

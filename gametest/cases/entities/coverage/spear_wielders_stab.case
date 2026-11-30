@@ -1,0 +1,15 @@
+# A zombie with an iron spear and a piglin with a golden spear close in on a survival player, charge and stab, and back off to charge again.
+size 32
+ticks 620
+0 gamerule random_tick_speed 0
+0 gamerule mob_drops false
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 fill ~ ~5 ~ ~31 ~5 ~31 minecraft:stone
+0 player gt join 16.5 1 16.5
+0 summon minecraft:zombie ~4.5 ~1 ~4.5 {Tags:["z"],PersistenceRequired:1b,equipment:{mainhand:{id:"minecraft:iron_spear",count:1}}}
+0 summon minecraft:piglin ~28.5 ~1 ~28.5 {Tags:["p"],IsImmuneToZombification:1b,equipment:{mainhand:{id:"minecraft:golden_spear",count:1}}}
+0 summon minecraft:husk ~4.5 ~1 ~28.5 {Tags:["h"],PersistenceRequired:1b,equipment:{mainhand:{id:"minecraft:stone_spear",count:1}}}
+1 gamemode survival gt
+1 effect give gt minecraft:resistance 10000 4 true
+595 gamerule mob_drops false
+595 kill @e[tag=p]

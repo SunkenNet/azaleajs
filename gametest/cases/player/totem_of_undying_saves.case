@@ -1,0 +1,24 @@
+# A totem in the main hand is used before the one in the off hand, leaves 1 health with regeneration II, absorption II (8) and fire resistance after clearing other effects; /kill is not stopped by the other totem.
+size 8
+ticks 20
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 scoreboard objectives add totem_used minecraft.used:minecraft.totem_of_undying
+1 gamemode survival gt
+1 gamerule natural_health_regeneration false
+1 give gt minecraft:totem_of_undying
+1 item replace entity gt weapon.offhand with minecraft:totem_of_undying
+1 effect give gt minecraft:poison 30 0
+3 damage gt 100 minecraft:generic
+3 assert execute if data entity gt {Health:1.0f,AbsorptionAmount:8.0f}
+3 assert execute unless data entity gt Inventory[{Slot:0b}]
+3 assert execute if items entity gt weapon.offhand minecraft:totem_of_undying
+3 assert execute if data entity gt active_effects[{id:"minecraft:regeneration",amplifier:1b,duration:900}]
+3 assert execute if data entity gt active_effects[{id:"minecraft:fire_resistance",duration:800}]
+3 assert execute unless data entity gt active_effects[{id:"minecraft:poison"}]
+3 assert execute if score gt totem_used matches 1
+5 kill gt
+6 assert execute if data entity gt {Health:0.0f}
+6 assert execute if entity @e[type=item,dx=7,dy=7,dz=7,nbt={Item:{id:"minecraft:totem_of_undying"}}]
+6 assert execute if score gt totem_used matches 1
+20 scoreboard objectives remove totem_used

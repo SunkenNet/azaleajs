@@ -1,0 +1,48 @@
+# 9 smoking recipes, each block entity two ticks from done with the recipe's own input, and it lands in the output slot.
+size 16
+ticks 6
+# minecraft:baked_potato_from_smoking
+0 setblock ~0 ~0 ~0 minecraft:smoker[lit=true]{Items:[{Slot:0b,id:"minecraft:potato",count:1}],cooking_time_spent:198,cooking_total_time:200,lit_time_remaining:100,lit_total_time:100}
+# minecraft:cooked_beef_from_smoking
+0 setblock ~2 ~0 ~0 minecraft:smoker[lit=true]{Items:[{Slot:0b,id:"minecraft:beef",count:1}],cooking_time_spent:198,cooking_total_time:200,lit_time_remaining:100,lit_total_time:100}
+# minecraft:cooked_chicken_from_smoking
+0 setblock ~4 ~0 ~0 minecraft:smoker[lit=true]{Items:[{Slot:0b,id:"minecraft:chicken",count:1}],cooking_time_spent:198,cooking_total_time:200,lit_time_remaining:100,lit_total_time:100}
+# minecraft:cooked_cod_from_smoking
+0 setblock ~6 ~0 ~0 minecraft:smoker[lit=true]{Items:[{Slot:0b,id:"minecraft:cod",count:1}],cooking_time_spent:198,cooking_total_time:200,lit_time_remaining:100,lit_total_time:100}
+# minecraft:cooked_mutton_from_smoking
+0 setblock ~8 ~0 ~0 minecraft:smoker[lit=true]{Items:[{Slot:0b,id:"minecraft:mutton",count:1}],cooking_time_spent:198,cooking_total_time:200,lit_time_remaining:100,lit_total_time:100}
+# minecraft:cooked_porkchop_from_smoking
+0 setblock ~10 ~0 ~0 minecraft:smoker[lit=true]{Items:[{Slot:0b,id:"minecraft:porkchop",count:1}],cooking_time_spent:198,cooking_total_time:200,lit_time_remaining:100,lit_total_time:100}
+# minecraft:cooked_rabbit_from_smoking
+0 setblock ~12 ~0 ~0 minecraft:smoker[lit=true]{Items:[{Slot:0b,id:"minecraft:rabbit",count:1}],cooking_time_spent:198,cooking_total_time:200,lit_time_remaining:100,lit_total_time:100}
+# minecraft:cooked_salmon_from_smoking
+0 setblock ~14 ~0 ~0 minecraft:smoker[lit=true]{Items:[{Slot:0b,id:"minecraft:salmon",count:1}],cooking_time_spent:198,cooking_total_time:200,lit_time_remaining:100,lit_total_time:100}
+# minecraft:dried_kelp_from_smoking
+0 setblock ~0 ~0 ~2 minecraft:smoker[lit=true]{Items:[{Slot:0b,id:"minecraft:kelp",count:1}],cooking_time_spent:198,cooking_total_time:200,lit_time_remaining:100,lit_total_time:100}
+3 assert execute if items block ~0 ~0 ~0 container.2 minecraft:baked_potato[count=1]
+3 assert execute unless data block ~0 ~0 ~0 Items[{Slot:2b}].components
+3 assert execute unless data block ~0 ~0 ~0 Items[{Slot:0b}]
+3 assert execute if items block ~2 ~0 ~0 container.2 minecraft:cooked_beef[count=1]
+3 assert execute unless data block ~2 ~0 ~0 Items[{Slot:2b}].components
+3 assert execute unless data block ~2 ~0 ~0 Items[{Slot:0b}]
+3 assert execute if items block ~4 ~0 ~0 container.2 minecraft:cooked_chicken[count=1]
+3 assert execute unless data block ~4 ~0 ~0 Items[{Slot:2b}].components
+3 assert execute unless data block ~4 ~0 ~0 Items[{Slot:0b}]
+3 assert execute if items block ~6 ~0 ~0 container.2 minecraft:cooked_cod[count=1]
+3 assert execute unless data block ~6 ~0 ~0 Items[{Slot:2b}].components
+3 assert execute unless data block ~6 ~0 ~0 Items[{Slot:0b}]
+3 assert execute if items block ~8 ~0 ~0 container.2 minecraft:cooked_mutton[count=1]
+3 assert execute unless data block ~8 ~0 ~0 Items[{Slot:2b}].components
+3 assert execute unless data block ~8 ~0 ~0 Items[{Slot:0b}]
+3 assert execute if items block ~10 ~0 ~0 container.2 minecraft:cooked_porkchop[count=1]
+3 assert execute unless data block ~10 ~0 ~0 Items[{Slot:2b}].components
+3 assert execute unless data block ~10 ~0 ~0 Items[{Slot:0b}]
+3 assert execute if items block ~12 ~0 ~0 container.2 minecraft:cooked_rabbit[count=1]
+3 assert execute unless data block ~12 ~0 ~0 Items[{Slot:2b}].components
+3 assert execute unless data block ~12 ~0 ~0 Items[{Slot:0b}]
+3 assert execute if items block ~14 ~0 ~0 container.2 minecraft:cooked_salmon[count=1]
+3 assert execute unless data block ~14 ~0 ~0 Items[{Slot:2b}].components
+3 assert execute unless data block ~14 ~0 ~0 Items[{Slot:0b}]
+3 assert execute if items block ~0 ~0 ~2 container.2 minecraft:dried_kelp[count=1]
+3 assert execute unless data block ~0 ~0 ~2 Items[{Slot:2b}].components
+3 assert execute unless data block ~0 ~0 ~2 Items[{Slot:0b}]

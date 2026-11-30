@@ -1,0 +1,26 @@
+[package]
+name = "azaleajs-assets"
+description = "Minecraft client asset fetching, plus texture pack / block model / entity model loading (from azalea-graphics' azalea-assets)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+azalea-block.workspace = true
+azalea-protocol.workspace = true
+anyhow.workspace = true
+glam = { workspace = true, features = ["serde"] }
+serde.workspace = true
+serde_json.workspace = true
+sha1.workspace = true
+hex.workspace = true
+tracing.workspace = true
+image = { version = "0.25.8", default-features = false, features = ["png"] }
+serde-tuple-vec-map = "1"
+regex = "1"
+thiserror = "2"
+ureq = "3"
+zip = { version = "6", default-features = false, features = ["deflate"] }
+
+[lints]
+workspace = true

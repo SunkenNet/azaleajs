@@ -1,0 +1,30 @@
+# item modify with a pack modifier, an inline one and a list: only filled slots are touched, counts are capped, and the slot and container errors.
+size 8
+ticks 1
+0 player gt_ima join 2 1 2
+0 setblock ~4 ~1 ~4 minecraft:chest
+0 item replace block ~4 ~1 ~4 container.0 with minecraft:stone 5
+0 item replace block ~4 ~1 ~4 container.1 with minecraft:dirt 7
+0 item replace block ~4 ~1 ~4 container.2 with minecraft:diamond_sword
+0 assert item modify block ~4 ~1 ~4 container.0 {type:"minecraft:set_count",count:10}
+0 item modify block ~4 ~1 ~4 container.0 gametest:commands/name_it
+0 item modify block ~4 ~1 ~4 container.0 [{type:"minecraft:set_count",count:3},{type:"minecraft:set_lore",lore:["line"],mode:"append"}]
+0 data get block ~4 ~1 ~4 Items[0]
+0 item modify block ~4 ~1 ~4 container.* {type:"minecraft:set_count",count:2}
+0 item modify block ~4 ~1 ~4 container.20 {type:"minecraft:set_count",count:2}
+0 item modify block ~4 ~1 ~4 container.1 {type:"minecraft:set_count",count:100}
+0 item modify block ~4 ~1 ~4 container.1 {type:"minecraft:set_count",count:5,add:true}
+0 item modify block ~4 ~1 ~4 container.1 {type:"minecraft:set_count",count:{type:"minecraft:uniform",min:1,max:5}}
+0 item modify block ~4 ~1 ~4 container.2 {type:"minecraft:set_damage",damage:0.5}
+0 item modify block ~4 ~1 ~4 container.2 {type:"minecraft:set_count",count:5}
+0 data get block ~4 ~1 ~4 Items
+0 item modify block ~4 ~1 ~4 container.1 {type:"minecraft:set_count",count:0}
+0 data get block ~4 ~1 ~4 Items
+0 item modify block ~4 ~1 ~4 container.0 {type:"minecraft:nosuch"}
+0 item modify block ~4 ~1 ~4 container.0 gametest:commands/no_such
+0 item modify block ~5 ~1 ~5 container.0 gametest:commands/name_it
+0 item replace entity gt_ima weapon.mainhand with minecraft:iron_sword
+0 item modify entity gt_ima weapon.mainhand gametest:commands/name_it
+0 item modify entity gt_ima armor.head gametest:commands/name_it
+0 item modify entity gt_ima {type:"minecraft:slot_range",slots:"weapon.*"} gametest:commands/name_it
+0 data get entity gt_ima SelectedItem

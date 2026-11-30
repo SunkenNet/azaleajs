@@ -1,0 +1,74 @@
+# Run before every case, unrecorded, on both servers: world state a case may have changed and the next must not see.
+# The runner's tick rate: a case about /tick may leave the server frozen or at 20 a second.
+tick unfreeze
+tick rate 10000
+time set 0
+weather clear
+difficulty normal
+# Loot tables' random sequences (RandomSequences, world saved data) advance with every drop and are not the level's: back to
+# a fresh world's, defaults included (a case may set new ones).
+random reset * 0 true true
+# The world border, a fresh world's (WorldBorder.Settings.DEFAULT): a case that moves it leaves it moving.
+worldborder center 0 0
+worldborder set 59999968
+worldborder damage amount 0.2
+worldborder damage buffer 5
+worldborder warning distance 5
+worldborder warning time 300t
+# Spawners that draw from the level random on the server's own clock, and a mock player's natural spawning.
+gamerule spawn_mobs false
+gamerule spawn_patrols false
+gamerule spawn_phantoms false
+gamerule spawn_wandering_traders false
+gamerule spawn_wardens true
+# Every rule a case may change, at its default: a case need not restore these.
+gamerule random_tick_speed 3
+gamerule mob_griefing true
+gamerule keep_inventory false
+gamerule fall_damage true
+gamerule fire_damage true
+gamerule freeze_damage true
+gamerule drowning_damage true
+gamerule block_drops true
+gamerule entity_drops true
+gamerule mob_drops true
+gamerule tnt_explodes true
+gamerule natural_health_regeneration true
+gamerule immediate_respawn false
+gamerule show_death_messages true
+gamerule show_advancement_messages true
+gamerule send_command_feedback true
+gamerule advance_time true
+gamerule advance_weather true
+gamerule pvp true
+gamerule max_entity_cramming 24
+gamerule water_source_conversion true
+gamerule lava_source_conversion false
+gamerule spread_vines true
+gamerule projectiles_can_break_blocks true
+gamerule universal_anger false
+gamerule forgive_dead_players true
+gamerule raids true
+gamerule command_blocks_work true
+gamerule spawner_blocks_work true
+gamerule limited_crafting false
+gamerule players_sleeping_percentage 100
+gamerule spawn_monsters true
+gamerule fire_spread_radius_around_player 128
+gamerule max_snow_accumulation_height 1
+gamerule max_block_modifications 32768
+gamerule max_command_forks 65536
+gamerule max_command_sequence_length 65536
+gamerule command_block_output true
+gamerule player_movement_check true
+gamerule elytra_movement_check true
+gamerule allow_entering_nether_using_portals true
+gamerule players_nether_portal_default_delay 80
+gamerule players_nether_portal_creative_delay 0
+# A player without a spawnpoint respawns at the world spawn itself: at any other radius the spot is a JDK random's
+# (PlayerSpawnFinder's offset), different from run to run.
+gamerule respawn_radius 0
+gamerule ender_pearls_vanish_on_death true
+gamerule tnt_explosion_drop_decay false
+gamerule block_explosion_drop_decay true
+gamerule mob_explosion_drop_decay true

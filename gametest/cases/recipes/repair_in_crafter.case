@@ -1,0 +1,31 @@
+# The repair recipe in a crafter: two damageable items of one kind add their durability plus 5 percent of the maximum, keep the higher level of each curse and lose everything else; two different items or a third one craft nothing.
+size 8
+ticks 9
+# pickaxes: efficiency is lost, the curse kept
+0 setblock ~0 ~0 ~0 minecraft:barrel
+0 setblock ~0 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:iron_pickaxe",count:1,components:{"minecraft:damage":200,"minecraft:enchantments":{"minecraft:efficiency":2}}},{Slot:8b,id:"minecraft:iron_pickaxe",count:1,components:{"minecraft:damage":240,"minecraft:enchantments":{"minecraft:vanishing_curse":1}}}]}
+# elytra
+0 setblock ~2 ~0 ~0 minecraft:barrel
+0 setblock ~2 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:elytra",count:1,components:{"minecraft:damage":400}},{Slot:1b,id:"minecraft:elytra",count:1,components:{"minecraft:damage":400}}]}
+# chestplates: both curses kept, dye and protection lost
+0 setblock ~4 ~0 ~0 minecraft:barrel
+0 setblock ~4 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:leather_chestplate",count:1,components:{"minecraft:damage":70,"minecraft:dyed_color":11546150,"minecraft:enchantments":{"minecraft:binding_curse":1}}},{Slot:4b,id:"minecraft:leather_chestplate",count:1,components:{"minecraft:damage":70,"minecraft:enchantments":{"minecraft:vanishing_curse":1,"minecraft:protection":4}}}]}
+# two whole swords
+0 setblock ~6 ~0 ~0 minecraft:barrel
+0 setblock ~6 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:diamond_sword",count:1,components:{"minecraft:enchantments":{"minecraft:sharpness":5}}},{Slot:1b,id:"minecraft:diamond_sword",count:1}]}
+# iron and gold
+0 setblock ~0 ~0 ~2 minecraft:barrel
+0 setblock ~0 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:iron_pickaxe",count:1,components:{"minecraft:damage":10}},{Slot:1b,id:"minecraft:golden_pickaxe",count:1,components:{"minecraft:damage":10}}]}
+# three pickaxes
+0 setblock ~2 ~0 ~2 minecraft:barrel
+0 setblock ~2 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:iron_pickaxe",count:1,components:{"minecraft:damage":10}},{Slot:1b,id:"minecraft:iron_pickaxe",count:1,components:{"minecraft:damage":10}},{Slot:2b,id:"minecraft:iron_pickaxe",count:1,components:{"minecraft:damage":10}}]}
+1 fill ~0 ~2 ~0 ~7 ~2 ~7 minecraft:redstone_block
+7 assert execute if items block ~0 ~0 ~0 container.0 minecraft:iron_pickaxe[count=1,damage=178,enchantments={"minecraft:vanishing_curse":1}]
+7 assert execute unless data block ~0 ~1 ~0 Items[0]
+7 assert execute if items block ~2 ~0 ~0 container.0 minecraft:elytra[count=1,damage=347]
+7 assert execute if items block ~4 ~0 ~0 container.0 minecraft:leather_chestplate[count=1,damage=56,!dyed_color,enchantments={"minecraft:binding_curse":1,"minecraft:vanishing_curse":1}]
+7 assert execute if items block ~6 ~0 ~0 container.0 minecraft:diamond_sword[count=1,damage=0,enchantments={}]
+7 assert execute unless items block ~0 ~0 ~2 container.* *
+7 assert execute if data block ~0 ~1 ~2 Items[{Slot:0b,count:1}]
+7 assert execute unless items block ~2 ~0 ~2 container.* *
+7 assert execute if data block ~2 ~1 ~2 Items[{Slot:0b,count:1}]

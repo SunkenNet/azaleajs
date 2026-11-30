@@ -1,0 +1,18 @@
+# A redstone block carried by a sticky piston powers the lamp it stops next to only once it has landed, and stops powering it as soon as it starts back.
+size 8
+ticks 20
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~4 minecraft:stone
+0 setblock ~1 ~1 ~2 minecraft:sticky_piston[facing=east]
+0 setblock ~2 ~1 ~2 minecraft:redstone_block
+0 setblock ~4 ~1 ~2 minecraft:redstone_lamp
+1 assert execute if block ~1 ~1 ~2 minecraft:sticky_piston[extended=false]
+2 setblock ~ ~1 ~2 minecraft:redstone_block
+4 assert execute if block ~4 ~1 ~2 minecraft:redstone_lamp[lit=false]
+5 assert execute if block ~3 ~1 ~2 minecraft:redstone_block
+5 assert execute if block ~4 ~1 ~2 minecraft:redstone_lamp[lit=true]
+8 setblock ~ ~1 ~2 minecraft:air
+9 assert execute if block ~3 ~1 ~2 minecraft:air
+12 assert execute if block ~4 ~1 ~2 minecraft:redstone_lamp[lit=true]
+13 assert execute if block ~4 ~1 ~2 minecraft:redstone_lamp[lit=false]
+13 assert execute if block ~2 ~1 ~2 minecraft:redstone_block

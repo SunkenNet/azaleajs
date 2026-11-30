@@ -1,0 +1,41 @@
+# Dragging a stack (quick_craft): left splits evenly and keeps the remainder on the cursor, right puts one in each slot and skips a slot holding another item, a slot near full takes only up to 64.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:cobblestone 10
+1 item replace entity gt hotbar.1 with minecraft:cobblestone 20
+1 item replace entity gt inventory.4 with minecraft:dirt
+1 item replace entity gt inventory.5 with minecraft:cobblestone 62
+2 player gt click 36 0 pickup
+3 player gt click -999 0 quick_craft
+3 player gt click 9 1 quick_craft
+3 player gt click 10 1 quick_craft
+3 player gt click 11 1 quick_craft
+3 player gt click -999 2 quick_craft
+3 assert execute if items entity gt inventory.0 minecraft:cobblestone[count=3]
+3 assert execute if items entity gt inventory.1 minecraft:cobblestone[count=3]
+3 assert execute if items entity gt inventory.2 minecraft:cobblestone[count=3]
+3 assert execute if items entity gt player.cursor minecraft:cobblestone[count=1]
+4 player gt click 37 0 pickup
+4 assert execute if items entity gt hotbar.1 minecraft:cobblestone[count=21]
+4 player gt click 37 0 pickup
+4 assert execute if items entity gt player.cursor minecraft:cobblestone[count=21]
+5 player gt click -999 4 quick_craft
+5 player gt click 9 5 quick_craft
+5 player gt click 12 5 quick_craft
+5 player gt click 13 5 quick_craft
+5 player gt click -999 6 quick_craft
+5 assert execute if items entity gt inventory.0 minecraft:cobblestone[count=4]
+5 assert execute if items entity gt inventory.3 minecraft:cobblestone[count=1]
+5 assert execute if items entity gt inventory.4 minecraft:dirt[count=1]
+5 assert execute if items entity gt player.cursor minecraft:cobblestone[count=19]
+6 player gt click -999 0 quick_craft
+6 player gt click 14 1 quick_craft
+6 player gt click 15 1 quick_craft
+6 player gt click -999 2 quick_craft
+6 assert execute if items entity gt inventory.5 minecraft:cobblestone[count=64]
+6 assert execute if items entity gt inventory.6 minecraft:cobblestone[count=9]
+6 assert execute if items entity gt player.cursor minecraft:cobblestone[count=8]
+7 data get entity gt Inventory

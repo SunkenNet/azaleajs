@@ -1,0 +1,6 @@
+# Generated: bonus_chest picks a column of the chunk and sits on its top, which in the box is the barrier roof; the layer above the roof is cloned down into the box.
+size 32
+ticks 1
+0 assert place feature minecraft:bonus_chest ~8 ~5 ~20
+0 clone ~ ~33 ~ ~31 ~33 ~31 ~ ~10 ~
+0 assert clone ~ ~10 ~ ~31 ~10 ~31 ~ ~-40 ~ filtered minecraft:chest

@@ -1,0 +1,68 @@
+# SNBT literals read back: every integer base, sign and suffix, unsigned ranges, floats, escapes, builtins bool() and uuid(), typed arrays and mixed lists, and the number errors.
+size 8
+ticks 1
+0 data modify storage gametest:gt_snl n set value {dec:[12b,-12s,12,12L,+7,0],hex:[0xFFub,0x7Fsb,0xffffus,0xFFFFFFFFu,0xFFFFFFFFFFFFFFFFuL,0x1_0,-0x10,0X1f],bin:[0b101,0b1111_1111ub,-0b11s,0B10L,0b1uL]}
+0 data get storage gametest:gt_snl n
+0 data modify storage gametest:gt_snl f set value {a:1.5f,b:1.5d,c:1.5,d:.5,e:1e3,f:1.5E-3f,g:2.,h:1_000.5,i:1e+2d,j:-0.0,k:3F,l:3D}
+0 data get storage gametest:gt_snl f
+0 data modify storage gametest:gt_snl s set value {a:'single "q"',b:"double 'q'",c:"\x41B\U00000043",d:"\N{SNOWMAN}",e:"tab\tnl\nbs\\",f:'\'',g:bare_word,h:"",i:true,j:false,k:"\b\f\r\s"}
+0 data get storage gametest:gt_snl s
+0 data modify storage gametest:gt_snl b set value {t:bool(1),f:bool(0),d:bool(0.5),b:bool(true),u:uuid("f81d4fae-7dec-11d0-a765-00a0c91e6bf6"),z:uuid("00000000-0000-0000-0000-000000000000")}
+0 data get storage gametest:gt_snl b
+0 data modify storage gametest:gt_snl a set value {b:[B;1b,-1b,0x7Fb],be:[B;],i:[I;1,2b,3s,-4],ie:[I;],l:[L;1L,2,3b,4s,0xFFuL],le:[L;],m:[1,"a",{b:2},[3]],n:[[],{}]}
+0 data get storage gametest:gt_snl a
+0 data modify storage gametest:gt_snl e set value 0xGG
+0 data modify storage gametest:gt_snl e set value 0b2
+0 data modify storage gametest:gt_snl e set value 0b
+0 data modify storage gametest:gt_snl e set value 300b
+0 data modify storage gametest:gt_snl e set value 256ub
+0 data modify storage gametest:gt_snl e set value 65536us
+0 data modify storage gametest:gt_snl e set value -1ub
+0 data modify storage gametest:gt_snl e set value 1.5b
+0 data modify storage gametest:gt_snl e set value 1.5L
+0 data modify storage gametest:gt_snl e set value 1uf
+0 data modify storage gametest:gt_snl e set value 007
+0 data modify storage gametest:gt_snl e set value 1__0
+0 data modify storage gametest:gt_snl e set value _1
+0 data modify storage gametest:gt_snl e set value 1_
+0 data modify storage gametest:gt_snl e set value 1e400f
+0 data modify storage gametest:gt_snl e set value 1e400
+0 data modify storage gametest:gt_snl e set value 99999999999
+0 data modify storage gametest:gt_snl e set value "\x4"
+0 data modify storage gametest:gt_snl e set value "\u00"
+0 data modify storage gametest:gt_snl e set value "\UFFFFFFFF"
+0 data modify storage gametest:gt_snl e set value "\N{NO SUCH NAME}"
+0 data modify storage gametest:gt_snl e set value "\q"
+0 data modify storage gametest:gt_snl e set value bool()
+0 data modify storage gametest:gt_snl e set value bool("x")
+0 data modify storage gametest:gt_snl e set value bool(1,2)
+0 data modify storage gametest:gt_snl e set value uuid(1)
+0 data modify storage gametest:gt_snl e set value uuid("not-a-uuid")
+0 data modify storage gametest:gt_snl e set value nosuch(1)
+0 data modify storage gametest:gt_snl e set value [B;1.5]
+0 data modify storage gametest:gt_snl e set value [I;1L]
+0 data modify storage gametest:gt_snl e set value [B;1s]
+0 data modify storage gametest:gt_snl e set value [L;"a"]
+0 data modify storage gametest:gt_snl e set value {:1}
+0 data modify storage gametest:gt_snl e set value {"":1}
+0 data modify storage gametest:gt_snl e set value -abc
+0 data modify storage gametest:gt_snl e set value .abc
+0 data modify storage gametest:gt_snl e set value 1.e
+0 data modify storage gametest:gt_snl e set value 0x1.5
+0 data get storage gametest:gt_snl e
+0 data modify storage gametest:gt_snl str.b set string storage gametest:gt_snl a.b
+0 data modify storage gametest:gt_snl str.i set string storage gametest:gt_snl a.i
+0 data modify storage gametest:gt_snl str.l set string storage gametest:gt_snl a.l
+0 data modify storage gametest:gt_snl str.le set string storage gametest:gt_snl a.le
+0 data modify storage gametest:gt_snl str.f set string storage gametest:gt_snl f
+0 data modify storage gametest:gt_snl str.n set string storage gametest:gt_snl n.dec
+0 data modify storage gametest:gt_snl str.m set string storage gametest:gt_snl a.m
+0 data modify storage gametest:gt_snl str.s set string storage gametest:gt_snl s
+0 data get storage gametest:gt_snl str
+1 data remove storage gametest:gt_snl n
+1 data remove storage gametest:gt_snl f
+1 data remove storage gametest:gt_snl s
+1 data remove storage gametest:gt_snl b
+1 data remove storage gametest:gt_snl a
+1 data remove storage gametest:gt_snl e
+1 data remove storage gametest:gt_snl str

@@ -1,0 +1,23 @@
+# Curse of binding: in survival the armor slot refuses a pickup, a number-key swap and a shift click; in creative the same click takes it off.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 item replace entity gt armor.feet with minecraft:leather_boots[enchantments={"minecraft:binding_curse":1}]
+1 item replace entity gt hotbar.1 with minecraft:iron_boots
+2 player gt click 8 0 pickup
+2 assert execute unless items entity gt player.cursor *
+3 player gt click 8 0 swap
+3 player gt click 8 1 swap
+3 player gt click 8 0 quick_move
+3 assert execute if items entity gt armor.feet minecraft:leather_boots
+3 assert execute if items entity gt hotbar.1 minecraft:iron_boots
+3 assert execute unless items entity gt hotbar.0 *
+4 gamemode creative gt
+5 player gt click 8 0 pickup
+5 assert execute if items entity gt player.cursor minecraft:leather_boots
+5 assert execute unless items entity gt armor.feet *
+6 player gt click 8 0 pickup
+6 assert execute if items entity gt armor.feet minecraft:leather_boots
+7 data get entity gt equipment

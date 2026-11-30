@@ -1,0 +1,11 @@
+# Type 99 is the killer bunny (killer_bunny): named, hostile to wolves, and its 8 damage bite kills an 8 health wolf at once.
+size 16
+ticks 200
+dump-every 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:rabbit ~3 ~1 ~8 {RabbitType:99}
+0 summon minecraft:wolf ~8 ~1 ~8 {NoAI:1b}
+1 assert execute if entity @e[type=rabbit,nbt={CustomName:{translate:"entity.minecraft.killer_bunny"}}]
+1 assert execute if entity @e[type=rabbit,nbt={RabbitType:99}]
+40 assert execute as @e[type=rabbit,limit=1] on target if entity @s[type=wolf]
+190 assert execute unless entity @e[type=wolf]

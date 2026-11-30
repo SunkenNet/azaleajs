@@ -1,0 +1,20 @@
+# A minecart sent down a rail runs into a resting one and shoves it along; two carts sent at each other bounce apart; a cart starting on a powered rail against a block is pushed away from it.
+size 32
+ticks 200
+dump-every 5
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 fill ~2 ~1 ~4 ~29 ~1 ~4 minecraft:rail[shape=east_west]
+0 fill ~2 ~1 ~10 ~29 ~1 ~10 minecraft:rail[shape=east_west]
+0 fill ~2 ~1 ~16 ~29 ~1 ~16 minecraft:rail[shape=east_west]
+0 setblock ~1 ~1 ~16 minecraft:stone
+0 setblock ~2 ~1 ~16 minecraft:powered_rail[shape=east_west,powered=true]
+0 setblock ~2 ~0 ~16 minecraft:redstone_block
+0 summon minecraft:minecart ~3.5 ~1.1 ~4.5 {Motion:[0.8d,0.0d,0.0d]}
+0 summon minecraft:minecart ~16.5 ~1.1 ~4.5 {}
+0 summon minecraft:minecart ~6.5 ~1.1 ~10.5 {Motion:[0.6d,0.0d,0.0d]}
+0 summon minecraft:chest_minecart ~24.5 ~1.1 ~10.5 {Motion:[-0.6d,0.0d,0.0d]}
+0 summon minecraft:minecart ~2.5 ~1.1 ~16.5 {}
+0 summon minecraft:pig ~20.5 ~1 ~4.5 {NoAI:1b}
+150 assert execute positioned ~17 ~1 ~4 unless entity @e[type=minecart,distance=..1]
+150 assert execute positioned ~2.5 ~1 ~16.5 unless entity @e[type=minecart,distance=..1]

@@ -1,0 +1,35 @@
+# Knockback on a NoAI pig: 0.4 from the hit, +0.5 for a sprint hit, +1 for Knockback II, both 1.7, and halved by 0.5 knockback resistance.
+size 8
+ticks 64
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:pig ~4.5 ~1 ~2.5 {NoAI:1b,Tags:["kb"]}
+0 scoreboard objectives add cmb_kb dummy
+0 player gt join 2.5 1 2.5 -90 0
+1 gamemode survival gt
+8 player gt attack @e[tag=kb,limit=1]
+9 execute store result score #m cmb_kb run data get entity @e[tag=kb,limit=1] Motion[0] 1000
+9 assert execute if score #m cmb_kb matches 399..401
+9 data modify entity @e[tag=kb,limit=1] Motion set value [0.0d,0.0d,0.0d]
+21 player gt act start_sprinting
+21 player gt attack @e[tag=kb,limit=1]
+22 execute store result score #m cmb_kb run data get entity @e[tag=kb,limit=1] Motion[0] 1000
+22 assert execute if score #m cmb_kb matches 699..701
+22 assert execute as gt unless predicate {type:"entity_properties",entity:"this",predicate:{flags:{is_sprinting:true}}}
+22 data modify entity @e[tag=kb,limit=1] Motion set value [0.0d,0.0d,0.0d]
+23 give gt minecraft:stick[minecraft:enchantments={knockback:2}]
+34 player gt attack @e[tag=kb,limit=1]
+35 execute store result score #m cmb_kb run data get entity @e[tag=kb,limit=1] Motion[0] 1000
+35 assert execute if score #m cmb_kb matches 1199..1201
+35 data modify entity @e[tag=kb,limit=1] Motion set value [0.0d,0.0d,0.0d]
+47 player gt act start_sprinting
+47 player gt attack @e[tag=kb,limit=1]
+48 execute store result score #m cmb_kb run data get entity @e[tag=kb,limit=1] Motion[0] 1000
+48 assert execute if score #m cmb_kb matches 1699..1701
+48 data modify entity @e[tag=kb,limit=1] Motion set value [0.0d,0.0d,0.0d]
+48 attribute @e[tag=kb,limit=1] minecraft:knockback_resistance base set 0.5
+60 player gt act start_sprinting
+60 player gt attack @e[tag=kb,limit=1]
+61 execute store result score #m cmb_kb run data get entity @e[tag=kb,limit=1] Motion[0] 1000
+61 assert execute if score #m cmb_kb matches 849..851
+61 assert execute if data entity @e[tag=kb,limit=1] {Health:5.0f}
+64 scoreboard objectives remove cmb_kb

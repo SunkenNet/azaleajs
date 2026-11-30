@@ -1,0 +1,15 @@
+# A squid hurt by a player flees away from them in the water, squirting ink; a glow squid hurt goes dark for a while.
+size 16
+ticks 200
+dump-every 10
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:sand
+0 fill ~ ~1 ~ ~15 ~10 ~15 minecraft:water
+0 player gt join 8.5 3 8.5
+0 summon minecraft:squid ~6.5 ~4 ~8.5 {Tags:["s"]}
+0 summon minecraft:glow_squid ~10.5 ~4 ~8.5 {Tags:["g"]}
+1 gamemode survival gt
+1 effect give gt minecraft:water_breathing 1000 0 true
+5 damage @e[tag=s,limit=1] 1 minecraft:player_attack by gt
+5 damage @e[tag=g,limit=1] 1 minecraft:player_attack by gt
+6 assert execute unless entity @e[tag=g,nbt={DarkTicksRemaining:0}]

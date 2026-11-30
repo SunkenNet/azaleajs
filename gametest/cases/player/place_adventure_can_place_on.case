@@ -1,0 +1,41 @@
+# Adventure mode places a block or tills only on what the item's can_place_on matches (the clicked block), while doors and chests still work by hand
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~ ~0 minecraft:dirt
+0 setblock ~0 ~ ~5 minecraft:dirt
+0 setblock ~2 ~ ~5 minecraft:dirt
+0 setblock ~7 ~1 ~0 minecraft:oak_door[half=lower,facing=south]
+0 setblock ~7 ~2 ~0 minecraft:oak_door[half=upper,facing=south]
+0 setblock ~0 ~1 ~2 minecraft:chest{Items:[{Slot:0b,id:"minecraft:apple",count:1}]}
+0 player cpo join 3.5 1 3.5
+0 player plain join 3.5 1 3.5
+0 player door join 3.5 1 3.5
+0 player chest join 3.5 1 3.5
+0 player hoe join 3.5 1 3.5
+0 player hoecpo join 3.5 1 3.5
+1 gamemode adventure @a
+1 give cpo minecraft:stone[minecraft:can_place_on={blocks:"minecraft:stone"}] 2
+1 give plain minecraft:oak_planks 2
+1 give hoe minecraft:iron_hoe
+1 give hoecpo minecraft:iron_hoe[minecraft:can_place_on={blocks:"minecraft:dirt"}]
+3 player cpo use 0 0 0 up
+3 assert execute if block ~0 ~1 ~0 minecraft:stone
+3 assert execute if items entity cpo weapon.mainhand minecraft:stone[count=1]
+4 player cpo use 2 0 0 up
+4 assert execute if block ~2 ~1 ~0 minecraft:air
+4 assert execute if items entity cpo weapon.mainhand minecraft:stone[count=1]
+4 player plain use 5 0 0 up
+4 assert execute if block ~5 ~1 ~0 minecraft:air
+4 assert execute if items entity plain weapon.mainhand minecraft:oak_planks[count=2]
+5 player door use 7 1 0 north
+5 assert execute if block ~7 ~1 ~0 minecraft:oak_door[open=true]
+5 player chest use 0 1 2 east
+6 player chest click 0 0 quick_move
+6 assert execute if items entity chest hotbar.8 minecraft:apple
+6 player chest close
+6 player hoe use 0 0 5 up
+6 assert execute if block ~0 ~ ~5 minecraft:dirt
+6 player hoecpo use 2 0 5 up
+6 assert execute if block ~2 ~ ~5 minecraft:farmland
+6 assert execute if items entity hoecpo weapon.mainhand minecraft:iron_hoe[minecraft:damage=1]

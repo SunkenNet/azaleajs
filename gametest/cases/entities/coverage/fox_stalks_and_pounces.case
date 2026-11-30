@@ -1,0 +1,12 @@
+# A fox at night stalks a chicken, crouches once it has a clear line, pounces and kills it; the chicken's drop is food it carries off.
+size 32
+ticks 600
+dump-every 40
+0 gamerule random_tick_speed 0
+0 time set 18000
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:grass_block
+0 summon minecraft:fox ~6.5 ~1 ~16.5 {Tags:["f"]}
+0 summon minecraft:chicken ~20.5 ~1 ~16.5 {Tags:["c"]}
+0 summon minecraft:chicken ~22.5 ~1 ~10.5 {Tags:["c"]}
+0 summon minecraft:rabbit ~24.5 ~1 ~22.5 {Tags:["c"]}
+590 assert execute unless entity @e[tag=c,limit=3,distance=..64,nbt={Health:4.0f}]

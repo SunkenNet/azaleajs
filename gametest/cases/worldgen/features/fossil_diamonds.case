@@ -1,0 +1,6 @@
+# Generated: fossil_diamonds: buried 15 to 24 below the lower of its origin and the surface, which under the box's roof is the origin; bone blocks rotted, ore overlaid, in a stone block.
+size 32
+ticks 1
+0 fill ~6 ~2 ~6 ~25 ~22 ~25 minecraft:stone
+0 assert place feature minecraft:fossil_diamonds ~16 ~28 ~16
+0 assert clone ~6 ~2 ~6 ~25 ~22 ~25 ~6 ~-40 ~6 filtered minecraft:bone_block

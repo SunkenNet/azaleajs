@@ -1,0 +1,19 @@
+# Commands that only a development build registers are unknown to a server, as is the client's and singleplayer's own.
+size 8
+ticks 1
+0 chase
+0 raid
+0 debugpath
+0 debugmobspawning
+0 debugconfig
+0 serverpack
+0 spawn_armor_trims
+0 warden_spawn_tracker
+0 publish
+0 unpublish
+0 chase follow
+0 raid start 1
+0 publish true creative 25565
+0 help chase
+0 help raid
+0 help publish

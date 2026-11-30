@@ -1,0 +1,6 @@
+# Generated: place template of abandoned_camp/tent/windswept_forest/tent_windswept_forest_1, abandoned_camp/tent/wooded_badlands/tent_wooded_badlands_1, ancient_city/city_center/walls/bottom_left_corner, each turned and mirrored in its own way with its own seed, every third at integrity 0.75; blocks, block entities and entities.
+size 32
+ticks 1
+0 assert place template minecraft:abandoned_camp/tent/windswept_forest/tent_windswept_forest_1 ~ ~ ~ none none 1 253
+0 assert place template minecraft:abandoned_camp/tent/wooded_badlands/tent_wooded_badlands_1 ~16 ~ ~ clockwise_90 none 1 260
+0 assert place template minecraft:ancient_city/city_center/walls/bottom_left_corner ~31 ~ ~13 180 none 0.75 267

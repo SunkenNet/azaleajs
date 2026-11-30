@@ -1,0 +1,364 @@
+# 45 copper recipes, each crafted once by its own crafter firing down into a barrel.
+size 16
+ticks 9
+# minecraft:chiseled_copper
+0 setblock ~0 ~0 ~0 minecraft:barrel
+0 setblock ~0 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:cut_copper_slab",count:1},{Slot:3b,id:"minecraft:cut_copper_slab",count:1}]}
+# minecraft:copper_axe
+0 setblock ~2 ~0 ~0 minecraft:barrel
+0 setblock ~2 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:copper_ingot",count:1},{Slot:1b,id:"minecraft:copper_ingot",count:1},{Slot:3b,id:"minecraft:copper_ingot",count:1},{Slot:4b,id:"minecraft:stick",count:1},{Slot:7b,id:"minecraft:stick",count:1}]}
+# minecraft:copper_bars
+0 setblock ~4 ~0 ~0 minecraft:barrel
+0 setblock ~4 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:copper_ingot",count:1},{Slot:1b,id:"minecraft:copper_ingot",count:1},{Slot:2b,id:"minecraft:copper_ingot",count:1},{Slot:3b,id:"minecraft:copper_ingot",count:1},{Slot:4b,id:"minecraft:copper_ingot",count:1},{Slot:5b,id:"minecraft:copper_ingot",count:1}]}
+# minecraft:copper_block
+0 setblock ~6 ~0 ~0 minecraft:barrel
+0 setblock ~6 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:copper_ingot",count:1},{Slot:1b,id:"minecraft:copper_ingot",count:1},{Slot:2b,id:"minecraft:copper_ingot",count:1},{Slot:3b,id:"minecraft:copper_ingot",count:1},{Slot:4b,id:"minecraft:copper_ingot",count:1},{Slot:5b,id:"minecraft:copper_ingot",count:1},{Slot:6b,id:"minecraft:copper_ingot",count:1},{Slot:7b,id:"minecraft:copper_ingot",count:1},{Slot:8b,id:"minecraft:copper_ingot",count:1}]}
+# minecraft:copper_boots
+0 setblock ~8 ~0 ~0 minecraft:barrel
+0 setblock ~8 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:copper_ingot",count:1},{Slot:2b,id:"minecraft:copper_ingot",count:1},{Slot:3b,id:"minecraft:copper_ingot",count:1},{Slot:5b,id:"minecraft:copper_ingot",count:1}]}
+# minecraft:copper_bulb
+0 setblock ~10 ~0 ~0 minecraft:barrel
+0 setblock ~10 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~0 {Items:[{Slot:1b,id:"minecraft:copper_block",count:1},{Slot:3b,id:"minecraft:copper_block",count:1},{Slot:4b,id:"minecraft:blaze_rod",count:1},{Slot:5b,id:"minecraft:copper_block",count:1},{Slot:7b,id:"minecraft:redstone",count:1}]}
+# minecraft:copper_chain
+0 setblock ~12 ~0 ~0 minecraft:barrel
+0 setblock ~12 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:copper_nugget",count:1},{Slot:3b,id:"minecraft:copper_ingot",count:1},{Slot:6b,id:"minecraft:copper_nugget",count:1}]}
+# minecraft:copper_chest
+0 setblock ~14 ~0 ~0 minecraft:barrel
+0 setblock ~14 ~1 ~0 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~0 {Items:[{Slot:0b,id:"minecraft:copper_ingot",count:1},{Slot:1b,id:"minecraft:copper_ingot",count:1},{Slot:2b,id:"minecraft:copper_ingot",count:1},{Slot:3b,id:"minecraft:copper_ingot",count:1},{Slot:4b,id:"minecraft:chest",count:1},{Slot:5b,id:"minecraft:copper_ingot",count:1},{Slot:6b,id:"minecraft:copper_ingot",count:1},{Slot:7b,id:"minecraft:copper_ingot",count:1},{Slot:8b,id:"minecraft:copper_ingot",count:1}]}
+# minecraft:copper_chestplate
+0 setblock ~0 ~0 ~2 minecraft:barrel
+0 setblock ~0 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:copper_ingot",count:1},{Slot:2b,id:"minecraft:copper_ingot",count:1},{Slot:3b,id:"minecraft:copper_ingot",count:1},{Slot:4b,id:"minecraft:copper_ingot",count:1},{Slot:5b,id:"minecraft:copper_ingot",count:1},{Slot:6b,id:"minecraft:copper_ingot",count:1},{Slot:7b,id:"minecraft:copper_ingot",count:1},{Slot:8b,id:"minecraft:copper_ingot",count:1}]}
+# minecraft:copper_door
+0 setblock ~2 ~0 ~2 minecraft:barrel
+0 setblock ~2 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:copper_ingot",count:1},{Slot:1b,id:"minecraft:copper_ingot",count:1},{Slot:3b,id:"minecraft:copper_ingot",count:1},{Slot:4b,id:"minecraft:copper_ingot",count:1},{Slot:6b,id:"minecraft:copper_ingot",count:1},{Slot:7b,id:"minecraft:copper_ingot",count:1}]}
+# minecraft:copper_grate
+0 setblock ~4 ~0 ~2 minecraft:barrel
+0 setblock ~4 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~2 {Items:[{Slot:1b,id:"minecraft:copper_block",count:1},{Slot:3b,id:"minecraft:copper_block",count:1},{Slot:5b,id:"minecraft:copper_block",count:1},{Slot:7b,id:"minecraft:copper_block",count:1}]}
+# minecraft:copper_helmet
+0 setblock ~6 ~0 ~2 minecraft:barrel
+0 setblock ~6 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:copper_ingot",count:1},{Slot:1b,id:"minecraft:copper_ingot",count:1},{Slot:2b,id:"minecraft:copper_ingot",count:1},{Slot:3b,id:"minecraft:copper_ingot",count:1},{Slot:5b,id:"minecraft:copper_ingot",count:1}]}
+# minecraft:copper_hoe
+0 setblock ~8 ~0 ~2 minecraft:barrel
+0 setblock ~8 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:copper_ingot",count:1},{Slot:1b,id:"minecraft:copper_ingot",count:1},{Slot:4b,id:"minecraft:stick",count:1},{Slot:7b,id:"minecraft:stick",count:1}]}
+# minecraft:copper_ingot
+0 setblock ~10 ~0 ~2 minecraft:barrel
+0 setblock ~10 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:copper_block",count:1}]}
+# minecraft:copper_ingot_from_nuggets
+0 setblock ~12 ~0 ~2 minecraft:barrel
+0 setblock ~12 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:copper_nugget",count:1},{Slot:1b,id:"minecraft:copper_nugget",count:1},{Slot:2b,id:"minecraft:copper_nugget",count:1},{Slot:3b,id:"minecraft:copper_nugget",count:1},{Slot:4b,id:"minecraft:copper_nugget",count:1},{Slot:5b,id:"minecraft:copper_nugget",count:1},{Slot:6b,id:"minecraft:copper_nugget",count:1},{Slot:7b,id:"minecraft:copper_nugget",count:1},{Slot:8b,id:"minecraft:copper_nugget",count:1}]}
+# minecraft:copper_ingot_from_waxed_copper_block
+0 setblock ~14 ~0 ~2 minecraft:barrel
+0 setblock ~14 ~1 ~2 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~2 {Items:[{Slot:0b,id:"minecraft:waxed_copper_block",count:1}]}
+# minecraft:copper_lantern
+0 setblock ~0 ~0 ~4 minecraft:barrel
+0 setblock ~0 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:copper_nugget",count:1},{Slot:1b,id:"minecraft:copper_nugget",count:1},{Slot:2b,id:"minecraft:copper_nugget",count:1},{Slot:3b,id:"minecraft:copper_nugget",count:1},{Slot:4b,id:"minecraft:copper_torch",count:1},{Slot:5b,id:"minecraft:copper_nugget",count:1},{Slot:6b,id:"minecraft:copper_nugget",count:1},{Slot:7b,id:"minecraft:copper_nugget",count:1},{Slot:8b,id:"minecraft:copper_nugget",count:1}]}
+# minecraft:copper_leggings
+0 setblock ~2 ~0 ~4 minecraft:barrel
+0 setblock ~2 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:copper_ingot",count:1},{Slot:1b,id:"minecraft:copper_ingot",count:1},{Slot:2b,id:"minecraft:copper_ingot",count:1},{Slot:3b,id:"minecraft:copper_ingot",count:1},{Slot:5b,id:"minecraft:copper_ingot",count:1},{Slot:6b,id:"minecraft:copper_ingot",count:1},{Slot:8b,id:"minecraft:copper_ingot",count:1}]}
+# minecraft:copper_nugget
+0 setblock ~4 ~0 ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:copper_ingot",count:1}]}
+# minecraft:copper_pickaxe
+0 setblock ~6 ~0 ~4 minecraft:barrel
+0 setblock ~6 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:copper_ingot",count:1},{Slot:1b,id:"minecraft:copper_ingot",count:1},{Slot:2b,id:"minecraft:copper_ingot",count:1},{Slot:4b,id:"minecraft:stick",count:1},{Slot:7b,id:"minecraft:stick",count:1}]}
+# minecraft:copper_shovel
+0 setblock ~8 ~0 ~4 minecraft:barrel
+0 setblock ~8 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:copper_ingot",count:1},{Slot:3b,id:"minecraft:stick",count:1},{Slot:6b,id:"minecraft:stick",count:1}]}
+# minecraft:copper_spear
+0 setblock ~10 ~0 ~4 minecraft:barrel
+0 setblock ~10 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~4 {Items:[{Slot:2b,id:"minecraft:copper_ingot",count:1},{Slot:4b,id:"minecraft:stick",count:1},{Slot:6b,id:"minecraft:stick",count:1}]}
+# minecraft:copper_sword
+0 setblock ~12 ~0 ~4 minecraft:barrel
+0 setblock ~12 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:copper_ingot",count:1},{Slot:3b,id:"minecraft:copper_ingot",count:1},{Slot:6b,id:"minecraft:stick",count:1}]}
+# minecraft:copper_torch
+0 setblock ~14 ~0 ~4 minecraft:barrel
+0 setblock ~14 ~1 ~4 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~4 {Items:[{Slot:0b,id:"minecraft:copper_nugget",count:1},{Slot:3b,id:"minecraft:coal",count:1},{Slot:6b,id:"minecraft:stick",count:1}]}
+# minecraft:copper_trapdoor
+0 setblock ~0 ~0 ~6 minecraft:barrel
+0 setblock ~0 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:copper_ingot",count:1},{Slot:1b,id:"minecraft:copper_ingot",count:1},{Slot:3b,id:"minecraft:copper_ingot",count:1},{Slot:4b,id:"minecraft:copper_ingot",count:1}]}
+# minecraft:cut_copper
+0 setblock ~2 ~0 ~6 minecraft:barrel
+0 setblock ~2 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:copper_block",count:1},{Slot:1b,id:"minecraft:copper_block",count:1},{Slot:3b,id:"minecraft:copper_block",count:1},{Slot:4b,id:"minecraft:copper_block",count:1}]}
+# minecraft:cut_copper_slab
+0 setblock ~4 ~0 ~6 minecraft:barrel
+0 setblock ~4 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:cut_copper",count:1},{Slot:1b,id:"minecraft:cut_copper",count:1},{Slot:2b,id:"minecraft:cut_copper",count:1}]}
+# minecraft:cut_copper_stairs
+0 setblock ~6 ~0 ~6 minecraft:barrel
+0 setblock ~6 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:cut_copper",count:1},{Slot:3b,id:"minecraft:cut_copper",count:1},{Slot:4b,id:"minecraft:cut_copper",count:1},{Slot:6b,id:"minecraft:cut_copper",count:1},{Slot:7b,id:"minecraft:cut_copper",count:1},{Slot:8b,id:"minecraft:cut_copper",count:1}]}
+# minecraft:exposed_chiseled_copper
+0 setblock ~8 ~0 ~6 minecraft:barrel
+0 setblock ~8 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:exposed_cut_copper_slab",count:1},{Slot:3b,id:"minecraft:exposed_cut_copper_slab",count:1}]}
+# minecraft:exposed_copper_bulb
+0 setblock ~10 ~0 ~6 minecraft:barrel
+0 setblock ~10 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~6 {Items:[{Slot:1b,id:"minecraft:exposed_copper",count:1},{Slot:3b,id:"minecraft:exposed_copper",count:1},{Slot:4b,id:"minecraft:blaze_rod",count:1},{Slot:5b,id:"minecraft:exposed_copper",count:1},{Slot:7b,id:"minecraft:redstone",count:1}]}
+# minecraft:exposed_copper_grate
+0 setblock ~12 ~0 ~6 minecraft:barrel
+0 setblock ~12 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~6 {Items:[{Slot:1b,id:"minecraft:exposed_copper",count:1},{Slot:3b,id:"minecraft:exposed_copper",count:1},{Slot:5b,id:"minecraft:exposed_copper",count:1},{Slot:7b,id:"minecraft:exposed_copper",count:1}]}
+# minecraft:exposed_cut_copper
+0 setblock ~14 ~0 ~6 minecraft:barrel
+0 setblock ~14 ~1 ~6 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~6 {Items:[{Slot:0b,id:"minecraft:exposed_copper",count:1},{Slot:1b,id:"minecraft:exposed_copper",count:1},{Slot:3b,id:"minecraft:exposed_copper",count:1},{Slot:4b,id:"minecraft:exposed_copper",count:1}]}
+# minecraft:exposed_cut_copper_slab
+0 setblock ~0 ~0 ~8 minecraft:barrel
+0 setblock ~0 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:exposed_cut_copper",count:1},{Slot:1b,id:"minecraft:exposed_cut_copper",count:1},{Slot:2b,id:"minecraft:exposed_cut_copper",count:1}]}
+# minecraft:exposed_cut_copper_stairs
+0 setblock ~2 ~0 ~8 minecraft:barrel
+0 setblock ~2 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:exposed_cut_copper",count:1},{Slot:3b,id:"minecraft:exposed_cut_copper",count:1},{Slot:4b,id:"minecraft:exposed_cut_copper",count:1},{Slot:6b,id:"minecraft:exposed_cut_copper",count:1},{Slot:7b,id:"minecraft:exposed_cut_copper",count:1},{Slot:8b,id:"minecraft:exposed_cut_copper",count:1}]}
+# minecraft:lightning_rod
+0 setblock ~4 ~0 ~8 minecraft:barrel
+0 setblock ~4 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:copper_ingot",count:1},{Slot:3b,id:"minecraft:copper_ingot",count:1},{Slot:6b,id:"minecraft:copper_ingot",count:1}]}
+# minecraft:oxidized_chiseled_copper
+0 setblock ~6 ~0 ~8 minecraft:barrel
+0 setblock ~6 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:oxidized_cut_copper_slab",count:1},{Slot:3b,id:"minecraft:oxidized_cut_copper_slab",count:1}]}
+# minecraft:oxidized_copper_bulb
+0 setblock ~8 ~0 ~8 minecraft:barrel
+0 setblock ~8 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~8 {Items:[{Slot:1b,id:"minecraft:oxidized_copper",count:1},{Slot:3b,id:"minecraft:oxidized_copper",count:1},{Slot:4b,id:"minecraft:blaze_rod",count:1},{Slot:5b,id:"minecraft:oxidized_copper",count:1},{Slot:7b,id:"minecraft:redstone",count:1}]}
+# minecraft:oxidized_copper_grate
+0 setblock ~10 ~0 ~8 minecraft:barrel
+0 setblock ~10 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~10 ~1 ~8 {Items:[{Slot:1b,id:"minecraft:oxidized_copper",count:1},{Slot:3b,id:"minecraft:oxidized_copper",count:1},{Slot:5b,id:"minecraft:oxidized_copper",count:1},{Slot:7b,id:"minecraft:oxidized_copper",count:1}]}
+# minecraft:oxidized_cut_copper
+0 setblock ~12 ~0 ~8 minecraft:barrel
+0 setblock ~12 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~12 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:oxidized_copper",count:1},{Slot:1b,id:"minecraft:oxidized_copper",count:1},{Slot:3b,id:"minecraft:oxidized_copper",count:1},{Slot:4b,id:"minecraft:oxidized_copper",count:1}]}
+# minecraft:oxidized_cut_copper_slab
+0 setblock ~14 ~0 ~8 minecraft:barrel
+0 setblock ~14 ~1 ~8 minecraft:crafter[orientation=down_north]
+0 data merge block ~14 ~1 ~8 {Items:[{Slot:0b,id:"minecraft:oxidized_cut_copper",count:1},{Slot:1b,id:"minecraft:oxidized_cut_copper",count:1},{Slot:2b,id:"minecraft:oxidized_cut_copper",count:1}]}
+# minecraft:oxidized_cut_copper_stairs
+0 setblock ~0 ~0 ~10 minecraft:barrel
+0 setblock ~0 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~0 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:oxidized_cut_copper",count:1},{Slot:3b,id:"minecraft:oxidized_cut_copper",count:1},{Slot:4b,id:"minecraft:oxidized_cut_copper",count:1},{Slot:6b,id:"minecraft:oxidized_cut_copper",count:1},{Slot:7b,id:"minecraft:oxidized_cut_copper",count:1},{Slot:8b,id:"minecraft:oxidized_cut_copper",count:1}]}
+# minecraft:raw_copper
+0 setblock ~2 ~0 ~10 minecraft:barrel
+0 setblock ~2 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~2 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:raw_copper_block",count:1}]}
+# minecraft:raw_copper_block
+0 setblock ~4 ~0 ~10 minecraft:barrel
+0 setblock ~4 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~4 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:raw_copper",count:1},{Slot:1b,id:"minecraft:raw_copper",count:1},{Slot:2b,id:"minecraft:raw_copper",count:1},{Slot:3b,id:"minecraft:raw_copper",count:1},{Slot:4b,id:"minecraft:raw_copper",count:1},{Slot:5b,id:"minecraft:raw_copper",count:1},{Slot:6b,id:"minecraft:raw_copper",count:1},{Slot:7b,id:"minecraft:raw_copper",count:1},{Slot:8b,id:"minecraft:raw_copper",count:1}]}
+# minecraft:waxed_chiseled_copper
+0 setblock ~6 ~0 ~10 minecraft:barrel
+0 setblock ~6 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~6 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:waxed_cut_copper_slab",count:1},{Slot:3b,id:"minecraft:waxed_cut_copper_slab",count:1}]}
+# minecraft:waxed_chiseled_copper_from_honeycomb
+0 setblock ~8 ~0 ~10 minecraft:barrel
+0 setblock ~8 ~1 ~10 minecraft:crafter[orientation=down_north]
+0 data merge block ~8 ~1 ~10 {Items:[{Slot:0b,id:"minecraft:chiseled_copper",count:1},{Slot:1b,id:"minecraft:honeycomb",count:1}]}
+1 fill ~0 ~2 ~0 ~15 ~2 ~15 minecraft:redstone_block
+7 assert execute if items block ~0 ~0 ~0 container.0 minecraft:chiseled_copper[count=1]
+7 assert execute unless data block ~0 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~0 container.1 *
+7 assert execute unless data block ~0 ~1 ~0 Items[0]
+7 assert execute if items block ~2 ~0 ~0 container.0 minecraft:copper_axe[count=1]
+7 assert execute unless data block ~2 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~0 container.1 *
+7 assert execute unless data block ~2 ~1 ~0 Items[0]
+7 assert execute if items block ~4 ~0 ~0 container.0 minecraft:copper_bars[count=16]
+7 assert execute unless data block ~4 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~0 container.1 *
+7 assert execute unless data block ~4 ~1 ~0 Items[0]
+7 assert execute if items block ~6 ~0 ~0 container.0 minecraft:copper_block[count=1]
+7 assert execute unless data block ~6 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~0 container.1 *
+7 assert execute unless data block ~6 ~1 ~0 Items[0]
+7 assert execute if items block ~8 ~0 ~0 container.0 minecraft:copper_boots[count=1]
+7 assert execute unless data block ~8 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~0 container.1 *
+7 assert execute unless data block ~8 ~1 ~0 Items[0]
+7 assert execute if items block ~10 ~0 ~0 container.0 minecraft:copper_bulb[count=4]
+7 assert execute unless data block ~10 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~0 container.1 *
+7 assert execute unless data block ~10 ~1 ~0 Items[0]
+7 assert execute if items block ~12 ~0 ~0 container.0 minecraft:copper_chain[count=1]
+7 assert execute unless data block ~12 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~0 container.1 *
+7 assert execute unless data block ~12 ~1 ~0 Items[0]
+7 assert execute if items block ~14 ~0 ~0 container.0 minecraft:copper_chest[count=1]
+7 assert execute unless data block ~14 ~0 ~0 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~0 container.1 *
+7 assert execute unless data block ~14 ~1 ~0 Items[0]
+7 assert execute if items block ~0 ~0 ~2 container.0 minecraft:copper_chestplate[count=1]
+7 assert execute unless data block ~0 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~2 container.1 *
+7 assert execute unless data block ~0 ~1 ~2 Items[0]
+7 assert execute if items block ~2 ~0 ~2 container.0 minecraft:copper_door[count=3]
+7 assert execute unless data block ~2 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~2 container.1 *
+7 assert execute unless data block ~2 ~1 ~2 Items[0]
+7 assert execute if items block ~4 ~0 ~2 container.0 minecraft:copper_grate[count=4]
+7 assert execute unless data block ~4 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~2 container.1 *
+7 assert execute unless data block ~4 ~1 ~2 Items[0]
+7 assert execute if items block ~6 ~0 ~2 container.0 minecraft:copper_helmet[count=1]
+7 assert execute unless data block ~6 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~2 container.1 *
+7 assert execute unless data block ~6 ~1 ~2 Items[0]
+7 assert execute if items block ~8 ~0 ~2 container.0 minecraft:copper_hoe[count=1]
+7 assert execute unless data block ~8 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~2 container.1 *
+7 assert execute unless data block ~8 ~1 ~2 Items[0]
+7 assert execute if items block ~10 ~0 ~2 container.0 minecraft:copper_ingot[count=9]
+7 assert execute unless data block ~10 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~2 container.1 *
+7 assert execute unless data block ~10 ~1 ~2 Items[0]
+7 assert execute if items block ~12 ~0 ~2 container.0 minecraft:copper_ingot[count=1]
+7 assert execute unless data block ~12 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~2 container.1 *
+7 assert execute unless data block ~12 ~1 ~2 Items[0]
+7 assert execute if items block ~14 ~0 ~2 container.0 minecraft:copper_ingot[count=9]
+7 assert execute unless data block ~14 ~0 ~2 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~2 container.1 *
+7 assert execute unless data block ~14 ~1 ~2 Items[0]
+7 assert execute if items block ~0 ~0 ~4 container.0 minecraft:copper_lantern[count=1]
+7 assert execute unless data block ~0 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~4 container.1 *
+7 assert execute unless data block ~0 ~1 ~4 Items[0]
+7 assert execute if items block ~2 ~0 ~4 container.0 minecraft:copper_leggings[count=1]
+7 assert execute unless data block ~2 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~4 container.1 *
+7 assert execute unless data block ~2 ~1 ~4 Items[0]
+7 assert execute if items block ~4 ~0 ~4 container.0 minecraft:copper_nugget[count=9]
+7 assert execute unless data block ~4 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~4 container.1 *
+7 assert execute unless data block ~4 ~1 ~4 Items[0]
+7 assert execute if items block ~6 ~0 ~4 container.0 minecraft:copper_pickaxe[count=1]
+7 assert execute unless data block ~6 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~4 container.1 *
+7 assert execute unless data block ~6 ~1 ~4 Items[0]
+7 assert execute if items block ~8 ~0 ~4 container.0 minecraft:copper_shovel[count=1]
+7 assert execute unless data block ~8 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~4 container.1 *
+7 assert execute unless data block ~8 ~1 ~4 Items[0]
+7 assert execute if items block ~10 ~0 ~4 container.0 minecraft:copper_spear[count=1]
+7 assert execute unless data block ~10 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~4 container.1 *
+7 assert execute unless data block ~10 ~1 ~4 Items[0]
+7 assert execute if items block ~12 ~0 ~4 container.0 minecraft:copper_sword[count=1]
+7 assert execute unless data block ~12 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~4 container.1 *
+7 assert execute unless data block ~12 ~1 ~4 Items[0]
+7 assert execute if items block ~14 ~0 ~4 container.0 minecraft:copper_torch[count=4]
+7 assert execute unless data block ~14 ~0 ~4 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~4 container.1 *
+7 assert execute unless data block ~14 ~1 ~4 Items[0]
+7 assert execute if items block ~0 ~0 ~6 container.0 minecraft:copper_trapdoor[count=1]
+7 assert execute unless data block ~0 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~6 container.1 *
+7 assert execute unless data block ~0 ~1 ~6 Items[0]
+7 assert execute if items block ~2 ~0 ~6 container.0 minecraft:cut_copper[count=4]
+7 assert execute unless data block ~2 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~6 container.1 *
+7 assert execute unless data block ~2 ~1 ~6 Items[0]
+7 assert execute if items block ~4 ~0 ~6 container.0 minecraft:cut_copper_slab[count=6]
+7 assert execute unless data block ~4 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~6 container.1 *
+7 assert execute unless data block ~4 ~1 ~6 Items[0]
+7 assert execute if items block ~6 ~0 ~6 container.0 minecraft:cut_copper_stairs[count=4]
+7 assert execute unless data block ~6 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~6 container.1 *
+7 assert execute unless data block ~6 ~1 ~6 Items[0]
+7 assert execute if items block ~8 ~0 ~6 container.0 minecraft:exposed_chiseled_copper[count=1]
+7 assert execute unless data block ~8 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~6 container.1 *
+7 assert execute unless data block ~8 ~1 ~6 Items[0]
+7 assert execute if items block ~10 ~0 ~6 container.0 minecraft:exposed_copper_bulb[count=4]
+7 assert execute unless data block ~10 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~6 container.1 *
+7 assert execute unless data block ~10 ~1 ~6 Items[0]
+7 assert execute if items block ~12 ~0 ~6 container.0 minecraft:exposed_copper_grate[count=4]
+7 assert execute unless data block ~12 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~6 container.1 *
+7 assert execute unless data block ~12 ~1 ~6 Items[0]
+7 assert execute if items block ~14 ~0 ~6 container.0 minecraft:exposed_cut_copper[count=4]
+7 assert execute unless data block ~14 ~0 ~6 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~6 container.1 *
+7 assert execute unless data block ~14 ~1 ~6 Items[0]
+7 assert execute if items block ~0 ~0 ~8 container.0 minecraft:exposed_cut_copper_slab[count=6]
+7 assert execute unless data block ~0 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~8 container.1 *
+7 assert execute unless data block ~0 ~1 ~8 Items[0]
+7 assert execute if items block ~2 ~0 ~8 container.0 minecraft:exposed_cut_copper_stairs[count=4]
+7 assert execute unless data block ~2 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~8 container.1 *
+7 assert execute unless data block ~2 ~1 ~8 Items[0]
+7 assert execute if items block ~4 ~0 ~8 container.0 minecraft:lightning_rod[count=1]
+7 assert execute unless data block ~4 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~8 container.1 *
+7 assert execute unless data block ~4 ~1 ~8 Items[0]
+7 assert execute if items block ~6 ~0 ~8 container.0 minecraft:oxidized_chiseled_copper[count=1]
+7 assert execute unless data block ~6 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~8 container.1 *
+7 assert execute unless data block ~6 ~1 ~8 Items[0]
+7 assert execute if items block ~8 ~0 ~8 container.0 minecraft:oxidized_copper_bulb[count=4]
+7 assert execute unless data block ~8 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~8 container.1 *
+7 assert execute unless data block ~8 ~1 ~8 Items[0]
+7 assert execute if items block ~10 ~0 ~8 container.0 minecraft:oxidized_copper_grate[count=4]
+7 assert execute unless data block ~10 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~10 ~0 ~8 container.1 *
+7 assert execute unless data block ~10 ~1 ~8 Items[0]
+7 assert execute if items block ~12 ~0 ~8 container.0 minecraft:oxidized_cut_copper[count=4]
+7 assert execute unless data block ~12 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~12 ~0 ~8 container.1 *
+7 assert execute unless data block ~12 ~1 ~8 Items[0]
+7 assert execute if items block ~14 ~0 ~8 container.0 minecraft:oxidized_cut_copper_slab[count=6]
+7 assert execute unless data block ~14 ~0 ~8 Items[{Slot:0b}].components
+7 assert execute unless items block ~14 ~0 ~8 container.1 *
+7 assert execute unless data block ~14 ~1 ~8 Items[0]
+7 assert execute if items block ~0 ~0 ~10 container.0 minecraft:oxidized_cut_copper_stairs[count=4]
+7 assert execute unless data block ~0 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~0 ~0 ~10 container.1 *
+7 assert execute unless data block ~0 ~1 ~10 Items[0]
+7 assert execute if items block ~2 ~0 ~10 container.0 minecraft:raw_copper[count=9]
+7 assert execute unless data block ~2 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~2 ~0 ~10 container.1 *
+7 assert execute unless data block ~2 ~1 ~10 Items[0]
+7 assert execute if items block ~4 ~0 ~10 container.0 minecraft:raw_copper_block[count=1]
+7 assert execute unless data block ~4 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~4 ~0 ~10 container.1 *
+7 assert execute unless data block ~4 ~1 ~10 Items[0]
+7 assert execute if items block ~6 ~0 ~10 container.0 minecraft:waxed_chiseled_copper[count=1]
+7 assert execute unless data block ~6 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~6 ~0 ~10 container.1 *
+7 assert execute unless data block ~6 ~1 ~10 Items[0]
+7 assert execute if items block ~8 ~0 ~10 container.0 minecraft:waxed_chiseled_copper[count=1]
+7 assert execute unless data block ~8 ~0 ~10 Items[{Slot:0b}].components
+7 assert execute unless items block ~8 ~0 ~10 container.1 *
+7 assert execute unless data block ~8 ~1 ~10 Items[0]

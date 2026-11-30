@@ -1,0 +1,29 @@
+# A tier-4 beacon set through its menu: a single ingot shift-clicks into the payment slot and pays, the same power twice gives level II, and a second payment swaps to speed with regeneration.
+size 16
+ticks 244
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~1 ~ ~8 ~1 ~8 minecraft:iron_block
+0 fill ~1 ~2 ~1 ~7 ~2 ~7 minecraft:iron_block
+0 fill ~2 ~3 ~2 ~6 ~3 ~6 minecraft:netherite_block
+0 fill ~3 ~4 ~3 ~5 ~4 ~5 minecraft:emerald_block
+0 setblock ~4 ~5 ~4 minecraft:beacon
+0 player gt join 6.5 4 4.5 90 0
+1 item replace entity gt hotbar.0 with minecraft:iron_ingot
+1 item replace entity gt hotbar.1 with minecraft:gold_ingot
+80 assert execute if data block ~4 ~5 ~4 {Levels:4}
+82 player gt use 4 5 4 east
+83 player gt click 28 0 quick_move
+84 player gt beacon minecraft:haste minecraft:haste
+85 assert execute if data block ~4 ~5 ~4 {primary_effect:"minecraft:haste",secondary_effect:"minecraft:haste"}
+85 assert execute unless items entity gt container.* minecraft:iron_ingot
+85 assert execute if items entity gt hotbar.1 minecraft:gold_ingot
+160 assert execute if data entity gt active_effects[{id:"minecraft:haste",amplifier:1b}]
+161 player gt click 29 0 quick_move
+162 player gt beacon minecraft:speed minecraft:regeneration
+163 assert execute unless items entity gt container.* minecraft:gold_ingot
+240 assert execute if data entity gt active_effects[{id:"minecraft:speed"}]
+240 assert execute unless data entity gt active_effects[{id:"minecraft:speed"}].amplifier
+240 assert execute if data entity gt active_effects[{id:"minecraft:regeneration"}]
+240 assert execute unless data entity gt active_effects[{id:"minecraft:regeneration"}].amplifier
+240 assert execute if data block ~4 ~5 ~4 {primary_effect:"minecraft:speed",secondary_effect:"minecraft:regeneration"}
+241 player gt close

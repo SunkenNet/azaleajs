@@ -1,0 +1,38 @@
+# An inventory_changed criterion listing several items wants them all held at once, worn armor included, and checks on every change: Cover Me in Debris and With Our Powers Combined! wait for their last piece; a single-item criterion takes only its item (a sword is no hoe, a skeleton skull no wither skull), and a sherd alone fills one of Respecting the Remnants' two requirements.
+size 8
+ticks 6
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+1 item replace entity gt armor.head with minecraft:netherite_helmet
+1 give gt minecraft:netherite_chestplate
+1 give gt minecraft:netherite_leggings
+1 give gt minecraft:ochre_froglight
+1 give gt minecraft:verdant_froglight
+1 give gt minecraft:netherite_sword
+1 give gt minecraft:skeleton_skull
+1 give gt minecraft:obsidian
+1 give gt minecraft:blaze_powder
+1 give gt minecraft:netherite_scrap
+1 give gt minecraft:turtle_egg
+2 assert execute if entity @a[name=gt,advancements={minecraft:nether/netherite_armor=false,minecraft:husbandry/froglights=false,minecraft:husbandry/obtain_netherite_hoe=false,minecraft:nether/get_wither_skull=false}]
+2 assert execute if entity @a[name=gt,advancements={minecraft:nether/obtain_crying_obsidian=false,minecraft:nether/obtain_blaze_rod=false,minecraft:nether/obtain_ancient_debris=false,minecraft:husbandry/obtain_sniffer_egg=false}]
+2 give gt minecraft:netherite_boots
+3 assert execute if entity @a[name=gt,advancements={minecraft:nether/netherite_armor=true,minecraft:husbandry/froglights=false}]
+3 give gt minecraft:pearlescent_froglight
+4 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/froglights=true}]
+4 give gt minecraft:netherite_hoe
+4 give gt minecraft:wither_skeleton_skull
+4 give gt minecraft:crying_obsidian
+4 give gt minecraft:blaze_rod
+4 give gt minecraft:ancient_debris
+4 give gt minecraft:sniffer_egg
+4 give gt minecraft:dragon_breath
+4 give gt minecraft:dragon_egg
+4 give gt minecraft:elytra
+4 give gt minecraft:angler_pottery_sherd
+5 assert execute if entity @a[name=gt,advancements={minecraft:husbandry/obtain_netherite_hoe=true,minecraft:nether/get_wither_skull=true,minecraft:nether/obtain_crying_obsidian=true,minecraft:nether/obtain_blaze_rod=true}]
+5 assert execute if entity @a[name=gt,advancements={minecraft:nether/obtain_ancient_debris=true,minecraft:husbandry/obtain_sniffer_egg=true,minecraft:end/dragon_breath=true,minecraft:end/dragon_egg=true,minecraft:end/elytra=true}]
+5 assert execute if entity @a[name=gt,advancements={minecraft:adventure/salvage_sherd={has_sherd=true,desert_pyramid=false}}]
+5 assert execute if entity @a[name=gt,advancements={minecraft:adventure/salvage_sherd=false}]
+5 data get entity gt equipment

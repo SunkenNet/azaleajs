@@ -1,0 +1,27 @@
+# Generated: crimson_forest_vegetation, crimson_roots placed on crimson nylium (one per 8 cell); every block they leave is compared.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:netherrack
+0 fill ~ ~1 ~ ~31 ~1 ~31 minecraft:crimson_nylium
+0 assert place feature minecraft:crimson_forest_vegetation ~1 ~2 ~1
+0 place feature minecraft:crimson_forest_vegetation ~3 ~2 ~1
+0 place feature minecraft:crimson_forest_vegetation ~5 ~2 ~1
+0 place feature minecraft:crimson_forest_vegetation ~1 ~2 ~3
+0 place feature minecraft:crimson_forest_vegetation ~3 ~2 ~3
+0 place feature minecraft:crimson_forest_vegetation ~5 ~2 ~3
+0 place feature minecraft:crimson_forest_vegetation ~1 ~2 ~5
+0 place feature minecraft:crimson_forest_vegetation ~3 ~2 ~5
+0 place feature minecraft:crimson_forest_vegetation ~5 ~2 ~5
+0 setblock ~7 ~1 ~7 minecraft:stone
+0 place feature minecraft:crimson_forest_vegetation ~7 ~2 ~7
+0 assert place feature minecraft:crimson_roots ~9 ~2 ~1
+0 place feature minecraft:crimson_roots ~11 ~2 ~1
+0 place feature minecraft:crimson_roots ~13 ~2 ~1
+0 place feature minecraft:crimson_roots ~9 ~2 ~3
+0 place feature minecraft:crimson_roots ~11 ~2 ~3
+0 place feature minecraft:crimson_roots ~13 ~2 ~3
+0 place feature minecraft:crimson_roots ~9 ~2 ~5
+0 place feature minecraft:crimson_roots ~11 ~2 ~5
+0 place feature minecraft:crimson_roots ~13 ~2 ~5
+0 setblock ~15 ~1 ~7 minecraft:stone
+0 place feature minecraft:crimson_roots ~15 ~2 ~7

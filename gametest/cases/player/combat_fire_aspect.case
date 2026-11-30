@@ -1,0 +1,24 @@
+# Fire Aspect II sets 160 fire ticks after the hit, the first burn is swallowed by the hit's cooldown, the next lands 20 ticks on; a Fire Aspect kill drops cooked meat, a plain one raw.
+size 8
+ticks 60
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:pig ~4.5 ~1 ~2.5 {NoAI:1b,Tags:["fa_burn"]}
+0 summon minecraft:pig ~2.5 ~1 ~4.5 {NoAI:1b,Health:1.0f,Tags:["fa_cook"]}
+0 summon minecraft:pig ~0.8 ~1 ~2.5 {NoAI:1b,Health:1.0f,Tags:["fa_raw"]}
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 give gt minecraft:iron_sword[minecraft:enchantments={fire_aspect:2}]
+1 give gt minecraft:iron_sword[minecraft:enchantments={fire_aspect:1}]
+1 give gt minecraft:iron_sword
+15 player gt attack @e[tag=fa_burn,limit=1]
+16 assert execute if data entity @e[tag=fa_burn,limit=1] {Health:4.0f,Fire:159s}
+22 player gt select 1
+28 player gt attack @e[tag=fa_cook,limit=1]
+29 assert execute unless entity @e[tag=fa_cook]
+29 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:cooked_porkchop"}}]
+29 assert execute unless entity @e[type=item,nbt={Item:{id:"minecraft:porkchop"}}]
+36 assert execute if data entity @e[tag=fa_burn,limit=1] {Health:3.0f}
+36 player gt select 2
+50 player gt attack @e[tag=fa_raw,limit=1]
+51 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:porkchop"}}]
+57 assert execute if data entity @e[tag=fa_burn,limit=1] {Health:2.0f}

@@ -1,0 +1,22 @@
+# A survival player stepping on a summoning shrieker sets off a shriek, earns a warning level and darkness, and the shrieker answers with the warden's distant reply when the shriek ends; a plain shrieker shrieks when a sensor beside it clicks at a block the player placed.
+size 8
+ticks 110
+dump-every 10
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:sculk_shrieker[can_summon=true]
+0 setblock ~5 ~1 ~5 minecraft:sculk_shrieker
+0 setblock ~5 ~1 ~4 minecraft:sculk_sensor
+0 player gt join 2.5 1.5 3.5 180 0
+0 gamemode survival gt
+1 player gt move 2.5 1.5 2.5 180 0
+3 assert execute if block ~2 ~1 ~2 minecraft:sculk_shrieker[shrieking=true]
+3 data get block ~2 ~1 ~2
+3 item replace entity gt weapon.mainhand with minecraft:cobblestone
+3 player gt move 3.5 1 3.5 0 0
+4 player gt use 6 0 6 up
+20 assert execute if block ~5 ~1 ~5 minecraft:sculk_shrieker[shrieking=true]
+20 data get block ~5 ~1 ~5
+100 assert execute if block ~2 ~1 ~2 minecraft:sculk_shrieker[shrieking=false]
+100 assert execute if entity @a[name=gt,nbt={active_effects:[{id:"minecraft:darkness"}]}]
+100 data get entity gt warden_spawn_tracker

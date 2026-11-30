@@ -1,0 +1,26 @@
+# Water washes the dye off leather, the last pattern off a banner and the colour off a shulker box, a level each; an undyed item takes nothing.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:water_cauldron[level=3]
+0 player gt join 3.5 1 1.5 0 0
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:leather_chestplate[dyed_color=16711680]
+1 item replace entity gt hotbar.1 with minecraft:white_banner[banner_patterns=[{pattern:"minecraft:stripe_top",color:"red"},{pattern:"minecraft:cross",color:"blue"}]]
+1 item replace entity gt hotbar.2 with minecraft:red_shulker_box[container=[{slot:0,item:{id:"minecraft:apple",count:1}}]]
+1 item replace entity gt hotbar.3 with minecraft:leather_boots
+2 player gt use 3 1 3 north
+3 assert execute if block ~3 ~1 ~3 minecraft:water_cauldron[level=2]
+3 assert execute unless data entity gt Inventory[{Slot:0b}].components."minecraft:dyed_color"
+3 player gt select 3
+4 player gt use 3 1 3 north
+5 assert execute if block ~3 ~1 ~3 minecraft:water_cauldron[level=2]
+5 player gt select 1
+6 player gt use 3 1 3 north
+7 assert execute if block ~3 ~1 ~3 minecraft:water_cauldron[level=1]
+7 assert execute if data entity gt Inventory[{Slot:1b,id:"minecraft:white_banner",components:{"minecraft:banner_patterns":[{pattern:"minecraft:stripe_top",color:"red"}]}}]
+7 assert execute unless data entity gt Inventory[{Slot:1b}].components."minecraft:banner_patterns"[1]
+7 player gt select 2
+8 player gt use 3 1 3 north
+9 assert execute if block ~3 ~1 ~3 minecraft:cauldron
+9 assert execute if data entity gt Inventory[{Slot:2b,id:"minecraft:shulker_box"}].components."minecraft:container"[{slot:0}]

@@ -1,0 +1,22 @@
+# Cocoa grows to age 2 on a jungle log; on an oak log or facing away from its log it pops at the first update, and it falls when its log goes.
+size 8
+ticks 90
+dump-every 10
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~2 ~2 minecraft:jungle_log
+0 setblock ~3 ~2 ~3 minecraft:cocoa[facing=north,age=0]
+0 setblock ~5 ~2 ~2 minecraft:oak_log
+0 setblock ~5 ~2 ~3 minecraft:cocoa[facing=north,age=0]
+0 setblock ~1 ~2 ~2 minecraft:jungle_log
+0 setblock ~1 ~2 ~3 minecraft:cocoa[facing=south,age=0]
+1 assert execute if block ~5 ~2 ~3 minecraft:cocoa
+2 setblock ~5 ~2 ~2 minecraft:oak_log[axis=x]
+2 setblock ~1 ~2 ~4 minecraft:stone
+4 assert execute if block ~5 ~2 ~3 minecraft:air
+4 assert execute if block ~1 ~2 ~3 minecraft:air
+10 gamerule random_tick_speed 4096
+80 assert execute if block ~3 ~2 ~3 minecraft:cocoa[facing=north,age=2]
+82 setblock ~3 ~2 ~2 minecraft:air
+84 assert execute if block ~3 ~2 ~3 minecraft:air
+84 assert execute positioned ~3 ~2 ~3 if entity @e[type=item,dx=0,dy=0,dz=0]

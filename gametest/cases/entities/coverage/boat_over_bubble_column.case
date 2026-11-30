@@ -1,0 +1,11 @@
+# A boat floating over an upward bubble column is shaken and thrown up out of the water; over a downward one it is pulled under and its passenger thrown out.
+size 16
+ticks 200
+dump-every 5
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~1 ~ ~15 ~5 ~15 minecraft:water
+0 setblock ~4 ~ ~8 minecraft:soul_sand
+0 setblock ~12 ~ ~8 minecraft:magma_block
+0 summon minecraft:oak_boat ~4.5 ~6 ~8.5 {Tags:["up"]}
+0 summon minecraft:oak_boat ~12.5 ~6 ~8.5 {Tags:["down"],Passengers:[{id:"minecraft:pig",NoAI:1b}]}

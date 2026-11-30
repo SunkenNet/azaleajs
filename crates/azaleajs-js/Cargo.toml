@@ -1,0 +1,35 @@
+[package]
+name = "azaleajs-js"
+description = "The QuickJS runtimes that run bot scripts, the mineflayer-shaped API and the bundled scripts"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+azaleajs-engine = { path = "../azaleajs-engine" }
+azaleajs-handshake = { path = "../azaleajs-handshake" }
+azalea.workspace = true
+rquickjs = { version = "0.14", features = ["loader", "classes", "properties", "array-buffer", "either"] }
+oxc_allocator = "0.160"
+oxc_ast = "0.160"
+oxc_parser = "0.160"
+oxc_span = "0.160"
+oxc_semantic = "0.160"
+oxc_transformer = "0.160"
+oxc_codegen = "0.160"
+include_dir = "0.7"
+anyhow.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+crossbeam-channel.workspace = true
+parking_lot.workspace = true
+tracing.workspace = true
+regex = "1"
+libc = "0.2"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+uuid = "1"
+indexmap = "2"

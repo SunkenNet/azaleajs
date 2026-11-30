@@ -1,0 +1,7 @@
+# A sniffer on diggable ground sniffs, digs and brings up an ancient seed.
+size 16
+ticks 600
+dump-every 40
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:grass_block
+0 summon minecraft:sniffer ~8 ~1 ~8 {}
+590 assert execute if entity @e[type=item]

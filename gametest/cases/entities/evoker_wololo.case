@@ -1,0 +1,11 @@
+# With no target an evoker turns a blue sheep red, and leaves a white one alone.
+size 16
+ticks 200
+dump-every 20
+0 time set 14000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:evoker ~8 ~1 ~8 {PersistenceRequired:1b}
+0 summon minecraft:sheep ~4 ~1 ~4 {NoAI:1b,Color:11b,Tags:["blue"]}
+0 summon minecraft:sheep ~12 ~1 ~12 {NoAI:1b,Color:0b,Tags:["white"]}
+190 assert execute if entity @e[tag=blue,nbt={Color:14b}]
+190 assert execute if entity @e[tag=white,nbt={Color:0b}]

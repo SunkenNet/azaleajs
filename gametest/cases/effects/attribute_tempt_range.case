@@ -1,0 +1,13 @@
+# tempt_range is how far a cow notices wheat: with 16 it comes to a player 13 blocks off and stops about 2.5 away, with 2 it ignores one 18 off (it may only wander), and with 0 there is no limit at all (a targeting range of 0 is never checked), so it comes from 13 too.
+size 16
+ticks 160
+dump-every 40
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:grass_block
+0 summon minecraft:cow ~14.5 ~1 ~1.5 {Tags:["tr_far"],attributes:[{id:"minecraft:tempt_range",base:16.0d}]}
+0 summon minecraft:cow ~1.5 ~1 ~14.5 {Tags:["tr_zero"],attributes:[{id:"minecraft:tempt_range",base:0.0d}]}
+0 summon minecraft:cow ~14.5 ~1 ~14.5 {Tags:["tr_short"],attributes:[{id:"minecraft:tempt_range",base:2.0d}]}
+0 player tr join 1.5 1 1.5
+1 item replace entity tr weapon.mainhand with minecraft:wheat
+150 assert execute positioned ~1.5 ~1 ~1.5 if entity @e[tag=tr_far,distance=..3.5]
+150 assert execute positioned ~1.5 ~1 ~1.5 if entity @e[tag=tr_zero,distance=..3.5]
+150 assert execute positioned ~1.5 ~1 ~1.5 unless entity @e[tag=tr_short,distance=..6]

@@ -1,0 +1,29 @@
+# A jump is a position packet going up and off the ground while on the ground (a player resting on a floor is on the ground from the server's own tick, no packet needed): it counts the jump stat and costs 0.05 exhaustion, 0.2 when sprinting; rising in mid-air, where the server's own gravity tick finds no ground, is no jump.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player w join 2.5 1 1.5
+0 player s join 2.5 1 4.5
+0 fill ~ ~ ~6 ~7 ~2 ~7 minecraft:air
+0 player f join 2.5 3 6.5
+0 player g join 5.5 1 1.5
+0 gamemode survival w
+0 gamemode survival s
+0 gamemode survival f
+0 gamemode survival g
+0 scoreboard objectives add pjp_n minecraft.custom:minecraft.jump
+2 player w move 2.5 1 1.5
+2 player s act start_sprinting
+2 player s move 2.5 1 4.5
+3 player w air 2.5 1.42 1.5
+3 player s air 2.5 1.42 4.5
+3 player f air 2.5 3.42 6.5
+3 player g air 5.5 1.42 1.5
+4 assert execute if score w pjp_n matches 1
+4 assert execute if score s pjp_n matches 1
+4 assert execute unless score f pjp_n matches 1..
+4 assert execute if score g pjp_n matches 1
+4 assert execute if data entity w {foodExhaustionLevel:0.05f}
+4 assert execute if data entity s {foodExhaustionLevel:0.2f}
+4 assert execute if data entity f {foodExhaustionLevel:0.0f}
+8 scoreboard objectives remove pjp_n

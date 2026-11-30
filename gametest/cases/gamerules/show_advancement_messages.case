@@ -1,0 +1,10 @@
+# show_advancement_messages: on, a player given cobblestone makes Stone Age and every player is told; off, another player makes it in silence.
+size 8
+ticks 5
+0 player ga join 2.5 1 2.5
+0 player gb join 5.5 1 5.5
+1 give ga minecraft:cobblestone
+2 assert execute if entity @a[name=ga,advancements={minecraft:story/mine_stone=true}]
+3 gamerule show_advancement_messages false
+3 give gb minecraft:cobblestone
+4 assert execute if entity @a[name=gb,advancements={minecraft:story/mine_stone=true}]

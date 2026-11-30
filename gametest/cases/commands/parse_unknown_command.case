@@ -1,0 +1,34 @@
+# The dispatcher's own errors: unknown commands, incomplete ones, trailing data, and the cursor text under each.
+size 8
+ticks 1
+0 nosuchcommand
+0 /nosuchcommand with arguments
+0 a_very_long_name_of_a_command_that_does_not_exist and more
+0 time
+0 scoreboard
+0 scoreboard objectives
+0 scoreboard nosuch
+0 scoreboard players set
+0 seed extra
+0 seed extra data here that goes on for longer than ten characters
+0 difficulty nosuch
+0 gamemode creative @a extra
+0 give @a minecraft:stone 1 extra
+0 execute
+0 execute run
+0 execute if
+0 execute as
+0 execute nosuch
+0 execute run nosuch
+0 execute store result
+0 execute if block ~ ~ ~
+0 kill @e[tag=gt_nobody] extra
+0 data
+0 data get
+0 data get entity
+0 test
+0 test run minecraft:gt_no_such_test
+0 /
+0 //seed
+0 Seed
+0 SEED

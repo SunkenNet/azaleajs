@@ -1,0 +1,25 @@
+# Channeling calls lightning only while it is thundering (thunder and rain levels ramp 0.01 a tick, so not until about 95 ticks after /weather thunder): a channeling trident striking a pig then turns it into a zombified piglin (which keeps its tags) and one striking an oxidized lightning rod scrapes it back to copper; the same throws once the thunder has faded leave both alone (the pig just takes the 8).
+size 16
+ticks 180
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:pig ~3.5 ~1 ~3.5 {NoAI:1b,Tags:["ch_pt"]}
+0 summon minecraft:pig ~12.5 ~1 ~12.5 {NoAI:1b,Tags:["ch_pc"]}
+0 setblock ~12 ~1 ~3 minecraft:oxidized_lightning_rod[facing=up]
+0 setblock ~3 ~1 ~12 minecraft:oxidized_lightning_rod[facing=up]
+0 weather thunder
+50 assert execute unless predicate {type:"minecraft:weather_check",thundering:true}
+110 assert execute if predicate {type:"minecraft:weather_check",thundering:true}
+110 summon minecraft:trident ~3.5 ~4 ~3.5 {item:{id:"minecraft:trident",count:1,components:{"minecraft:enchantments":{"minecraft:channeling":1}}},Motion:[0.0d,-1.0d,0.0d]}
+110 summon minecraft:trident ~12.5 ~5 ~3.5 {item:{id:"minecraft:trident",count:1,components:{"minecraft:enchantments":{"minecraft:channeling":1}}},Motion:[0.0d,-1.0d,0.0d]}
+130 assert execute if entity @e[type=minecraft:zombified_piglin,tag=ch_pt,dx=7,dy=7,dz=7]
+130 assert execute unless entity @e[type=minecraft:pig,tag=ch_pt]
+130 assert execute if block ~12 ~1 ~3 minecraft:lightning_rod
+130 kill @e[type=minecraft:zombified_piglin,dx=15,dy=7,dz=15]
+130 weather clear
+150 assert execute unless predicate {type:"minecraft:weather_check",thundering:true}
+150 summon minecraft:trident ~12.5 ~4 ~12.5 {item:{id:"minecraft:trident",count:1,components:{"minecraft:enchantments":{"minecraft:channeling":1}}},Motion:[0.0d,-1.0d,0.0d]}
+150 summon minecraft:trident ~3.5 ~5 ~12.5 {item:{id:"minecraft:trident",count:1,components:{"minecraft:enchantments":{"minecraft:channeling":1}}},Motion:[0.0d,-1.0d,0.0d]}
+170 assert execute if entity @e[tag=ch_pc,nbt={Health:2.0f}]
+170 assert execute if block ~3 ~1 ~12 minecraft:oxidized_lightning_rod
+170 assert execute positioned ~8 ~ ~8 unless entity @e[type=minecraft:zombified_piglin,dx=7,dy=7,dz=7]
+170 kill @e[type=minecraft:trident,dx=15,dy=7,dz=15]

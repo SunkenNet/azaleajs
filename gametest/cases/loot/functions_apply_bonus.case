@@ -1,0 +1,55 @@
+# apply_bonus by formula and level: ore_drops multiplies by 1 to level+1, uniform_bonus_count adds 0 to multiplier x level, binomial_with_bonus_count with p 1 adds level + extra and with p 0 nothing; the level is the tool's level of the named enchantment, an empty hand counts as level 0 and no tool at all skips the function.
+size 8
+ticks 2
+seed 18
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 scoreboard objectives add gtloot dummy
+0 setblock ~1 ~1 ~1 minecraft:barrel
+0 setblock ~3 ~1 ~1 minecraft:barrel
+0 setblock ~5 ~1 ~1 minecraft:barrel
+0 setblock ~1 ~1 ~4 minecraft:barrel
+1 loot insert ~1 ~1 ~1 fish gametest:loot/bonus ~ ~1 ~
+1 execute store result score #stone gtloot if items block ~1 ~1 ~1 container.* minecraft:stone
+1 assert execute if score #stone gtloot matches 1
+1 execute store result score #dirt gtloot if items block ~1 ~1 ~1 container.* minecraft:dirt
+1 assert execute if score #dirt gtloot matches 1
+1 execute store result score #sand gtloot if items block ~1 ~1 ~1 container.* minecraft:sand
+1 assert execute if score #sand gtloot matches 3
+1 execute store result score #gravel gtloot if items block ~1 ~1 ~1 container.* minecraft:gravel
+1 assert execute if score #gravel gtloot matches 1
+1 execute store result score #clay_ball gtloot if items block ~1 ~1 ~1 container.* minecraft:clay_ball
+1 assert execute if score #clay_ball gtloot matches 1
+1 loot insert ~3 ~1 ~1 fish gametest:loot/bonus ~ ~1 ~ minecraft:diamond_pickaxe[enchantments={"minecraft:fortune":3}]
+1 execute store result score #stone gtloot if items block ~3 ~1 ~1 container.* minecraft:stone
+1 assert execute if score #stone gtloot matches 1..4
+1 execute store result score #dirt gtloot if items block ~3 ~1 ~1 container.* minecraft:dirt
+1 assert execute if score #dirt gtloot matches 1..7
+1 execute store result score #sand gtloot if items block ~3 ~1 ~1 container.* minecraft:sand
+1 assert execute if score #sand gtloot matches 6
+1 execute store result score #gravel gtloot if items block ~3 ~1 ~1 container.* minecraft:gravel
+1 assert execute if score #gravel gtloot matches 1
+1 execute store result score #clay_ball gtloot if items block ~3 ~1 ~1 container.* minecraft:clay_ball
+1 assert execute if score #clay_ball gtloot matches 1
+1 loot insert ~5 ~1 ~1 fish gametest:loot/bonus ~ ~1 ~ minecraft:diamond_pickaxe[enchantments={"minecraft:efficiency":5}]
+1 execute store result score #stone gtloot if items block ~5 ~1 ~1 container.* minecraft:stone
+1 assert execute if score #stone gtloot matches 1
+1 execute store result score #dirt gtloot if items block ~5 ~1 ~1 container.* minecraft:dirt
+1 assert execute if score #dirt gtloot matches 1
+1 execute store result score #sand gtloot if items block ~5 ~1 ~1 container.* minecraft:sand
+1 assert execute if score #sand gtloot matches 3
+1 execute store result score #gravel gtloot if items block ~5 ~1 ~1 container.* minecraft:gravel
+1 assert execute if score #gravel gtloot matches 1
+1 execute store result score #clay_ball gtloot if items block ~5 ~1 ~1 container.* minecraft:clay_ball
+1 assert execute if score #clay_ball gtloot matches 1..6
+1 loot insert ~1 ~1 ~4 loot gametest:loot/bonus
+1 execute store result score #stone gtloot if items block ~1 ~1 ~4 container.* minecraft:stone
+1 assert execute if score #stone gtloot matches 1
+1 execute store result score #dirt gtloot if items block ~1 ~1 ~4 container.* minecraft:dirt
+1 assert execute if score #dirt gtloot matches 1
+1 execute store result score #sand gtloot if items block ~1 ~1 ~4 container.* minecraft:sand
+1 assert execute if score #sand gtloot matches 1
+1 execute store result score #gravel gtloot if items block ~1 ~1 ~4 container.* minecraft:gravel
+1 assert execute if score #gravel gtloot matches 1
+1 execute store result score #clay_ball gtloot if items block ~1 ~1 ~4 container.* minecraft:clay_ball
+1 assert execute if score #clay_ball gtloot matches 1
+1 scoreboard objectives remove gtloot

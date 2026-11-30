@@ -1,0 +1,248 @@
+# Sweep of flower pots, empty and potted (1/1): every default state placed on its support and every property value read back, the drops for an empty hand and the right tools, and what breaking each one drops.
+size 32
+ticks 20
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment").
+0 gamerule random_tick_speed 0
+0 setblock ~1 ~ ~1 minecraft:barrel
+0 setblock ~1 ~1 ~1 minecraft:stone
+0 setblock ~1 ~2 ~1 minecraft:flower_pot
+0 setblock ~4 ~ ~1 minecraft:barrel
+0 setblock ~4 ~1 ~1 minecraft:stone
+0 setblock ~4 ~2 ~1 minecraft:potted_acacia_sapling
+0 setblock ~7 ~ ~1 minecraft:barrel
+0 setblock ~7 ~1 ~1 minecraft:stone
+0 setblock ~7 ~2 ~1 minecraft:potted_allium
+0 setblock ~10 ~ ~1 minecraft:barrel
+0 setblock ~10 ~1 ~1 minecraft:stone
+0 setblock ~10 ~2 ~1 minecraft:potted_azalea_bush
+0 setblock ~13 ~ ~1 minecraft:barrel
+0 setblock ~13 ~1 ~1 minecraft:stone
+0 setblock ~13 ~2 ~1 minecraft:potted_azure_bluet
+0 setblock ~16 ~ ~1 minecraft:barrel
+0 setblock ~16 ~1 ~1 minecraft:stone
+0 setblock ~16 ~2 ~1 minecraft:potted_bamboo
+0 setblock ~19 ~ ~1 minecraft:barrel
+0 setblock ~19 ~1 ~1 minecraft:stone
+0 setblock ~19 ~2 ~1 minecraft:potted_birch_sapling
+0 setblock ~22 ~ ~1 minecraft:barrel
+0 setblock ~22 ~1 ~1 minecraft:stone
+0 setblock ~22 ~2 ~1 minecraft:potted_blue_orchid
+0 setblock ~25 ~ ~1 minecraft:barrel
+0 setblock ~25 ~1 ~1 minecraft:stone
+0 setblock ~25 ~2 ~1 minecraft:potted_brown_mushroom
+0 setblock ~28 ~ ~1 minecraft:barrel
+0 setblock ~28 ~1 ~1 minecraft:stone
+0 setblock ~28 ~2 ~1 minecraft:potted_cactus
+0 setblock ~1 ~ ~4 minecraft:barrel
+0 setblock ~1 ~1 ~4 minecraft:stone
+0 setblock ~1 ~2 ~4 minecraft:potted_cherry_sapling
+0 setblock ~4 ~ ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:stone
+0 setblock ~4 ~2 ~4 minecraft:potted_closed_eyeblossom
+0 setblock ~7 ~ ~4 minecraft:barrel
+0 setblock ~7 ~1 ~4 minecraft:stone
+0 setblock ~7 ~2 ~4 minecraft:potted_cornflower
+0 setblock ~10 ~ ~4 minecraft:barrel
+0 setblock ~10 ~1 ~4 minecraft:stone
+0 setblock ~10 ~2 ~4 minecraft:potted_crimson_fungus
+0 setblock ~13 ~ ~4 minecraft:barrel
+0 setblock ~13 ~1 ~4 minecraft:stone
+0 setblock ~13 ~2 ~4 minecraft:potted_crimson_roots
+0 setblock ~16 ~ ~4 minecraft:barrel
+0 setblock ~16 ~1 ~4 minecraft:stone
+0 setblock ~16 ~2 ~4 minecraft:potted_dandelion
+0 setblock ~19 ~ ~4 minecraft:barrel
+0 setblock ~19 ~1 ~4 minecraft:stone
+0 setblock ~19 ~2 ~4 minecraft:potted_dark_oak_sapling
+0 setblock ~22 ~ ~4 minecraft:barrel
+0 setblock ~22 ~1 ~4 minecraft:stone
+0 setblock ~22 ~2 ~4 minecraft:potted_dead_bush
+0 setblock ~25 ~ ~4 minecraft:barrel
+0 setblock ~25 ~1 ~4 minecraft:stone
+0 setblock ~25 ~2 ~4 minecraft:potted_fern
+0 setblock ~28 ~ ~4 minecraft:barrel
+0 setblock ~28 ~1 ~4 minecraft:stone
+0 setblock ~28 ~2 ~4 minecraft:potted_flowering_azalea_bush
+0 setblock ~1 ~ ~7 minecraft:barrel
+0 setblock ~1 ~1 ~7 minecraft:stone
+0 setblock ~1 ~2 ~7 minecraft:potted_golden_dandelion
+0 setblock ~4 ~ ~7 minecraft:barrel
+0 setblock ~4 ~1 ~7 minecraft:stone
+0 setblock ~4 ~2 ~7 minecraft:potted_jungle_sapling
+0 setblock ~7 ~ ~7 minecraft:barrel
+0 setblock ~7 ~1 ~7 minecraft:stone
+0 setblock ~7 ~2 ~7 minecraft:potted_lily_of_the_valley
+0 setblock ~10 ~ ~7 minecraft:barrel
+0 setblock ~10 ~1 ~7 minecraft:stone
+0 setblock ~10 ~2 ~7 minecraft:potted_mangrove_propagule
+0 setblock ~13 ~ ~7 minecraft:barrel
+0 setblock ~13 ~1 ~7 minecraft:stone
+0 setblock ~13 ~2 ~7 minecraft:potted_oak_sapling
+0 setblock ~16 ~ ~7 minecraft:barrel
+0 setblock ~16 ~1 ~7 minecraft:stone
+0 setblock ~16 ~2 ~7 minecraft:potted_open_eyeblossom
+0 setblock ~19 ~ ~7 minecraft:barrel
+0 setblock ~19 ~1 ~7 minecraft:stone
+0 setblock ~19 ~2 ~7 minecraft:potted_orange_tulip
+0 setblock ~22 ~ ~7 minecraft:barrel
+0 setblock ~22 ~1 ~7 minecraft:stone
+0 setblock ~22 ~2 ~7 minecraft:potted_oxeye_daisy
+0 setblock ~25 ~ ~7 minecraft:barrel
+0 setblock ~25 ~1 ~7 minecraft:stone
+0 setblock ~25 ~2 ~7 minecraft:potted_pale_oak_sapling
+0 setblock ~28 ~ ~7 minecraft:barrel
+0 setblock ~28 ~1 ~7 minecraft:stone
+0 setblock ~28 ~2 ~7 minecraft:potted_pink_tulip
+0 setblock ~1 ~ ~10 minecraft:barrel
+0 setblock ~1 ~1 ~10 minecraft:stone
+0 setblock ~1 ~2 ~10 minecraft:potted_poplar_sapling
+0 setblock ~4 ~ ~10 minecraft:barrel
+0 setblock ~4 ~1 ~10 minecraft:stone
+0 setblock ~4 ~2 ~10 minecraft:potted_poppy
+0 setblock ~7 ~ ~10 minecraft:barrel
+0 setblock ~7 ~1 ~10 minecraft:stone
+0 setblock ~7 ~2 ~10 minecraft:potted_red_mushroom
+0 setblock ~10 ~ ~10 minecraft:barrel
+0 setblock ~10 ~1 ~10 minecraft:stone
+0 setblock ~10 ~2 ~10 minecraft:potted_red_tulip
+0 setblock ~13 ~ ~10 minecraft:barrel
+0 setblock ~13 ~1 ~10 minecraft:stone
+0 setblock ~13 ~2 ~10 minecraft:potted_spruce_sapling
+0 setblock ~16 ~ ~10 minecraft:barrel
+0 setblock ~16 ~1 ~10 minecraft:stone
+0 setblock ~16 ~2 ~10 minecraft:potted_torchflower
+0 setblock ~19 ~ ~10 minecraft:barrel
+0 setblock ~19 ~1 ~10 minecraft:stone
+0 setblock ~19 ~2 ~10 minecraft:potted_warped_fungus
+0 setblock ~22 ~ ~10 minecraft:barrel
+0 setblock ~22 ~1 ~10 minecraft:stone
+0 setblock ~22 ~2 ~10 minecraft:potted_warped_roots
+0 setblock ~25 ~ ~10 minecraft:barrel
+0 setblock ~25 ~1 ~10 minecraft:stone
+0 setblock ~25 ~2 ~10 minecraft:potted_white_tulip
+0 setblock ~28 ~ ~10 minecraft:barrel
+0 setblock ~28 ~1 ~10 minecraft:stone
+0 setblock ~28 ~2 ~10 minecraft:potted_wither_rose
+1 assert execute if block ~1 ~2 ~1 minecraft:flower_pot
+1 loot replace block ~1 ~ ~1 container.0 5 mine ~1 ~2 ~1
+1 assert execute if block ~4 ~2 ~1 minecraft:potted_acacia_sapling
+1 loot replace block ~4 ~ ~1 container.0 5 mine ~4 ~2 ~1
+1 assert execute if block ~7 ~2 ~1 minecraft:potted_allium
+1 loot replace block ~7 ~ ~1 container.0 5 mine ~7 ~2 ~1
+1 assert execute if block ~10 ~2 ~1 minecraft:potted_azalea_bush
+1 loot replace block ~10 ~ ~1 container.0 5 mine ~10 ~2 ~1
+1 assert execute if block ~13 ~2 ~1 minecraft:potted_azure_bluet
+1 loot replace block ~13 ~ ~1 container.0 5 mine ~13 ~2 ~1
+1 assert execute if block ~16 ~2 ~1 minecraft:potted_bamboo
+1 loot replace block ~16 ~ ~1 container.0 5 mine ~16 ~2 ~1
+1 assert execute if block ~19 ~2 ~1 minecraft:potted_birch_sapling
+1 loot replace block ~19 ~ ~1 container.0 5 mine ~19 ~2 ~1
+1 assert execute if block ~22 ~2 ~1 minecraft:potted_blue_orchid
+1 loot replace block ~22 ~ ~1 container.0 5 mine ~22 ~2 ~1
+1 assert execute if block ~25 ~2 ~1 minecraft:potted_brown_mushroom
+1 loot replace block ~25 ~ ~1 container.0 5 mine ~25 ~2 ~1
+1 assert execute if block ~28 ~2 ~1 minecraft:potted_cactus
+1 loot replace block ~28 ~ ~1 container.0 5 mine ~28 ~2 ~1
+1 assert execute if block ~1 ~2 ~4 minecraft:potted_cherry_sapling
+1 loot replace block ~1 ~ ~4 container.0 5 mine ~1 ~2 ~4
+1 assert execute if block ~4 ~2 ~4 minecraft:potted_closed_eyeblossom
+1 loot replace block ~4 ~ ~4 container.0 5 mine ~4 ~2 ~4
+1 assert execute if block ~7 ~2 ~4 minecraft:potted_cornflower
+1 loot replace block ~7 ~ ~4 container.0 5 mine ~7 ~2 ~4
+1 assert execute if block ~10 ~2 ~4 minecraft:potted_crimson_fungus
+1 loot replace block ~10 ~ ~4 container.0 5 mine ~10 ~2 ~4
+1 assert execute if block ~13 ~2 ~4 minecraft:potted_crimson_roots
+1 loot replace block ~13 ~ ~4 container.0 5 mine ~13 ~2 ~4
+1 assert execute if block ~16 ~2 ~4 minecraft:potted_dandelion
+1 loot replace block ~16 ~ ~4 container.0 5 mine ~16 ~2 ~4
+1 assert execute if block ~19 ~2 ~4 minecraft:potted_dark_oak_sapling
+1 loot replace block ~19 ~ ~4 container.0 5 mine ~19 ~2 ~4
+1 assert execute if block ~22 ~2 ~4 minecraft:potted_dead_bush
+1 loot replace block ~22 ~ ~4 container.0 5 mine ~22 ~2 ~4
+1 assert execute if block ~25 ~2 ~4 minecraft:potted_fern
+1 loot replace block ~25 ~ ~4 container.0 5 mine ~25 ~2 ~4
+1 assert execute if block ~28 ~2 ~4 minecraft:potted_flowering_azalea_bush
+1 loot replace block ~28 ~ ~4 container.0 5 mine ~28 ~2 ~4
+1 assert execute if block ~1 ~2 ~7 minecraft:potted_golden_dandelion
+1 loot replace block ~1 ~ ~7 container.0 5 mine ~1 ~2 ~7
+1 assert execute if block ~4 ~2 ~7 minecraft:potted_jungle_sapling
+1 loot replace block ~4 ~ ~7 container.0 5 mine ~4 ~2 ~7
+1 assert execute if block ~7 ~2 ~7 minecraft:potted_lily_of_the_valley
+1 loot replace block ~7 ~ ~7 container.0 5 mine ~7 ~2 ~7
+1 assert execute if block ~10 ~2 ~7 minecraft:potted_mangrove_propagule
+1 loot replace block ~10 ~ ~7 container.0 5 mine ~10 ~2 ~7
+1 assert execute if block ~13 ~2 ~7 minecraft:potted_oak_sapling
+1 loot replace block ~13 ~ ~7 container.0 5 mine ~13 ~2 ~7
+1 assert execute if block ~16 ~2 ~7 minecraft:potted_open_eyeblossom
+1 loot replace block ~16 ~ ~7 container.0 5 mine ~16 ~2 ~7
+1 assert execute if block ~19 ~2 ~7 minecraft:potted_orange_tulip
+1 loot replace block ~19 ~ ~7 container.0 5 mine ~19 ~2 ~7
+1 assert execute if block ~22 ~2 ~7 minecraft:potted_oxeye_daisy
+1 loot replace block ~22 ~ ~7 container.0 5 mine ~22 ~2 ~7
+1 assert execute if block ~25 ~2 ~7 minecraft:potted_pale_oak_sapling
+1 loot replace block ~25 ~ ~7 container.0 5 mine ~25 ~2 ~7
+1 assert execute if block ~28 ~2 ~7 minecraft:potted_pink_tulip
+1 loot replace block ~28 ~ ~7 container.0 5 mine ~28 ~2 ~7
+1 assert execute if block ~1 ~2 ~10 minecraft:potted_poplar_sapling
+1 loot replace block ~1 ~ ~10 container.0 5 mine ~1 ~2 ~10
+1 assert execute if block ~4 ~2 ~10 minecraft:potted_poppy
+1 loot replace block ~4 ~ ~10 container.0 5 mine ~4 ~2 ~10
+1 assert execute if block ~7 ~2 ~10 minecraft:potted_red_mushroom
+1 loot replace block ~7 ~ ~10 container.0 5 mine ~7 ~2 ~10
+1 assert execute if block ~10 ~2 ~10 minecraft:potted_red_tulip
+1 loot replace block ~10 ~ ~10 container.0 5 mine ~10 ~2 ~10
+1 assert execute if block ~13 ~2 ~10 minecraft:potted_spruce_sapling
+1 loot replace block ~13 ~ ~10 container.0 5 mine ~13 ~2 ~10
+1 assert execute if block ~16 ~2 ~10 minecraft:potted_torchflower
+1 loot replace block ~16 ~ ~10 container.0 5 mine ~16 ~2 ~10
+1 assert execute if block ~19 ~2 ~10 minecraft:potted_warped_fungus
+1 loot replace block ~19 ~ ~10 container.0 5 mine ~19 ~2 ~10
+1 assert execute if block ~22 ~2 ~10 minecraft:potted_warped_roots
+1 loot replace block ~22 ~ ~10 container.0 5 mine ~22 ~2 ~10
+1 assert execute if block ~25 ~2 ~10 minecraft:potted_white_tulip
+1 loot replace block ~25 ~ ~10 container.0 5 mine ~25 ~2 ~10
+1 assert execute if block ~28 ~2 ~10 minecraft:potted_wither_rose
+1 loot replace block ~28 ~ ~10 container.0 5 mine ~28 ~2 ~10
+2 dump
+10 setblock ~1 ~2 ~1 minecraft:air destroy
+10 setblock ~4 ~2 ~1 minecraft:air destroy
+10 setblock ~7 ~2 ~1 minecraft:air destroy
+10 setblock ~10 ~2 ~1 minecraft:air destroy
+10 setblock ~13 ~2 ~1 minecraft:air destroy
+10 setblock ~16 ~2 ~1 minecraft:air destroy
+10 setblock ~19 ~2 ~1 minecraft:air destroy
+10 setblock ~22 ~2 ~1 minecraft:air destroy
+10 setblock ~25 ~2 ~1 minecraft:air destroy
+10 setblock ~28 ~2 ~1 minecraft:air destroy
+10 setblock ~1 ~2 ~4 minecraft:air destroy
+10 setblock ~4 ~2 ~4 minecraft:air destroy
+10 setblock ~7 ~2 ~4 minecraft:air destroy
+10 setblock ~10 ~2 ~4 minecraft:air destroy
+10 setblock ~13 ~2 ~4 minecraft:air destroy
+10 setblock ~16 ~2 ~4 minecraft:air destroy
+10 setblock ~19 ~2 ~4 minecraft:air destroy
+10 setblock ~22 ~2 ~4 minecraft:air destroy
+10 setblock ~25 ~2 ~4 minecraft:air destroy
+10 setblock ~28 ~2 ~4 minecraft:air destroy
+10 setblock ~1 ~2 ~7 minecraft:air destroy
+10 setblock ~4 ~2 ~7 minecraft:air destroy
+10 setblock ~7 ~2 ~7 minecraft:air destroy
+10 setblock ~10 ~2 ~7 minecraft:air destroy
+10 setblock ~13 ~2 ~7 minecraft:air destroy
+10 setblock ~16 ~2 ~7 minecraft:air destroy
+10 setblock ~19 ~2 ~7 minecraft:air destroy
+10 setblock ~22 ~2 ~7 minecraft:air destroy
+10 setblock ~25 ~2 ~7 minecraft:air destroy
+10 setblock ~28 ~2 ~7 minecraft:air destroy
+10 setblock ~1 ~2 ~10 minecraft:air destroy
+10 setblock ~4 ~2 ~10 minecraft:air destroy
+10 setblock ~7 ~2 ~10 minecraft:air destroy
+10 setblock ~10 ~2 ~10 minecraft:air destroy
+10 setblock ~13 ~2 ~10 minecraft:air destroy
+10 setblock ~16 ~2 ~10 minecraft:air destroy
+10 setblock ~19 ~2 ~10 minecraft:air destroy
+10 setblock ~22 ~2 ~10 minecraft:air destroy
+10 setblock ~25 ~2 ~10 minecraft:air destroy
+10 setblock ~28 ~2 ~10 minecraft:air destroy
+20 dump

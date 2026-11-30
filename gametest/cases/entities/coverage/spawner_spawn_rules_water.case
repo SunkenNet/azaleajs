@@ -1,0 +1,36 @@
+# Spawners of water mobs under water at night, each spawning once: the water creature, fish, drowned and guardian spawn rules run, and a zombie spawner fitted out from an equipment loot table equips what spawns.
+size 32
+ticks 40
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:sand
+0 fill ~ ~1 ~ ~31 ~5 ~31 minecraft:water
+0 time set 18000
+0 scoreboard objectives add sc_spawn dummy
+0 player gt join 16.5 1 16.5
+0 setblock ~6 ~1 ~6 minecraft:spawner{SpawnData:{entity:{id:"minecraft:axolotl"}},Delay:0s,MinSpawnDelay:10000s,MaxSpawnDelay:10000s,SpawnCount:4s,MaxNearbyEntities:6s,RequiredPlayerRange:32s,SpawnRange:4s}
+0 setblock ~11 ~1 ~6 minecraft:spawner{SpawnData:{entity:{id:"minecraft:cod"}},Delay:0s,MinSpawnDelay:10000s,MaxSpawnDelay:10000s,SpawnCount:4s,MaxNearbyEntities:6s,RequiredPlayerRange:32s,SpawnRange:4s}
+0 setblock ~16 ~1 ~6 minecraft:spawner{SpawnData:{entity:{id:"minecraft:dolphin"}},Delay:0s,MinSpawnDelay:10000s,MaxSpawnDelay:10000s,SpawnCount:4s,MaxNearbyEntities:6s,RequiredPlayerRange:32s,SpawnRange:4s}
+0 setblock ~21 ~1 ~6 minecraft:spawner{SpawnData:{entity:{id:"minecraft:drowned"}},Delay:0s,MinSpawnDelay:10000s,MaxSpawnDelay:10000s,SpawnCount:4s,MaxNearbyEntities:6s,RequiredPlayerRange:32s,SpawnRange:4s}
+0 setblock ~26 ~1 ~6 minecraft:spawner{SpawnData:{entity:{id:"minecraft:guardian"}},Delay:0s,MinSpawnDelay:10000s,MaxSpawnDelay:10000s,SpawnCount:4s,MaxNearbyEntities:6s,RequiredPlayerRange:32s,SpawnRange:4s}
+0 setblock ~6 ~1 ~11 minecraft:spawner{SpawnData:{entity:{id:"minecraft:tropical_fish"}},Delay:0s,MinSpawnDelay:10000s,MaxSpawnDelay:10000s,SpawnCount:4s,MaxNearbyEntities:6s,RequiredPlayerRange:32s,SpawnRange:4s}
+0 setblock ~11 ~1 ~11 minecraft:spawner{SpawnData:{entity:{id:"minecraft:glow_squid"}},Delay:0s,MinSpawnDelay:10000s,MaxSpawnDelay:10000s,SpawnCount:4s,MaxNearbyEntities:6s,RequiredPlayerRange:32s,SpawnRange:4s}
+0 setblock ~16 ~1 ~11 minecraft:spawner{SpawnData:{entity:{id:"minecraft:nautilus"}},Delay:0s,MinSpawnDelay:10000s,MaxSpawnDelay:10000s,SpawnCount:4s,MaxNearbyEntities:6s,RequiredPlayerRange:32s,SpawnRange:4s}
+0 setblock ~21 ~1 ~11 minecraft:spawner{SpawnData:{entity:{id:"minecraft:squid"}},Delay:0s,MinSpawnDelay:10000s,MaxSpawnDelay:10000s,SpawnCount:4s,MaxNearbyEntities:6s,RequiredPlayerRange:32s,SpawnRange:4s}
+0 setblock ~26 ~1 ~11 minecraft:spawner{SpawnData:{entity:{id:"minecraft:salmon"}},Delay:0s,MinSpawnDelay:10000s,MaxSpawnDelay:10000s,SpawnCount:4s,MaxNearbyEntities:6s,RequiredPlayerRange:32s,SpawnRange:4s}
+0 setblock ~6 ~1 ~16 minecraft:spawner{SpawnData:{entity:{id:"minecraft:pufferfish"}},Delay:0s,MinSpawnDelay:10000s,MaxSpawnDelay:10000s,SpawnCount:4s,MaxNearbyEntities:6s,RequiredPlayerRange:32s,SpawnRange:4s}
+0 setblock ~11 ~1 ~16 minecraft:spawner{SpawnData:{entity:{id:"minecraft:elder_guardian"}},Delay:0s,MinSpawnDelay:10000s,MaxSpawnDelay:10000s,SpawnCount:4s,MaxNearbyEntities:6s,RequiredPlayerRange:32s,SpawnRange:4s}
+0 setblock ~21 ~1 ~16 minecraft:spawner{SpawnData:{entity:{id:"minecraft:zombie_nautilus"}},Delay:0s,MinSpawnDelay:10000s,MaxSpawnDelay:10000s,SpawnCount:4s,MaxNearbyEntities:6s,RequiredPlayerRange:32s,SpawnRange:4s}
+0 setblock ~26 ~1 ~16 minecraft:spawner{SpawnData:{entity:{id:"minecraft:turtle"}},Delay:0s,MinSpawnDelay:10000s,MaxSpawnDelay:10000s,SpawnCount:4s,MaxNearbyEntities:6s,RequiredPlayerRange:32s,SpawnRange:4s}
+0 setblock ~6 ~1 ~21 minecraft:spawner{SpawnData:{entity:{id:"minecraft:frog"}},Delay:0s,MinSpawnDelay:10000s,MaxSpawnDelay:10000s,SpawnCount:4s,MaxNearbyEntities:6s,RequiredPlayerRange:32s,SpawnRange:4s}
+0 setblock ~11 ~1 ~21 minecraft:spawner{SpawnData:{entity:{id:"minecraft:zombie"}},Delay:0s,MinSpawnDelay:10000s,MaxSpawnDelay:10000s,SpawnCount:4s,MaxNearbyEntities:6s,RequiredPlayerRange:32s,SpawnRange:4s}
+0 setblock ~26 ~1 ~26 minecraft:spawner{SpawnData:{entity:{id:"minecraft:zombie"},custom_spawn_rules:{},equipment:{loot_table:"minecraft:equipment/trial_chamber_melee",slot_drop_chances:0.0f}},Delay:0s,MinSpawnDelay:10000s,MaxSpawnDelay:10000s,SpawnCount:4s,MaxNearbyEntities:6s,RequiredPlayerRange:32s,SpawnRange:4s}
+3 dump
+4 execute store result score spawned sc_spawn if entity @e[type=!player,distance=..60]
+4 gamerule mob_drops false
+4 kill @e[type=!player,type=!item,distance=..60]
+5 kill @e[type=!player,type=!item,distance=..60]
+6 kill @e[type=!player,type=!item,distance=..60]
+7 kill @e[type=!player,type=!item,distance=..60]
+8 kill @e[type=item,distance=..60]
+4 assert execute if score spawned sc_spawn matches 1..
+40 scoreboard objectives remove sc_spawn

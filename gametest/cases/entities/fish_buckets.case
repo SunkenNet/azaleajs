@@ -1,0 +1,23 @@
+# A water bucket scoops each fish into its own bucket, and the tropical fish's pattern rides along in the bucket.
+size 8
+ticks 12
+dump-every 2
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~1 ~ ~7 ~1 ~3 minecraft:water
+0 player gt join 3.5 1 4.5
+0 summon minecraft:cod ~2 ~1 ~3 {NoAI:1b}
+0 summon minecraft:salmon ~3.5 ~1 ~3 {NoAI:1b,type:"large"}
+0 summon minecraft:tropical_fish ~5 ~1 ~3 {NoAI:1b,Variant:65536}
+1 gamemode survival gt
+1 give gt minecraft:water_bucket
+1 give gt minecraft:water_bucket
+1 give gt minecraft:water_bucket
+2 player gt interact @e[type=cod,limit=1]
+3 player gt select 1
+4 player gt interact @e[type=salmon,limit=1]
+5 player gt select 2
+6 player gt interact @e[type=tropical_fish,limit=1]
+7 assert execute unless entity @e[type=#minecraft:axolotl_hunt_targets]
+7 assert execute if items entity gt container.0 minecraft:cod_bucket
+7 assert execute if items entity gt container.1 minecraft:salmon_bucket[minecraft:salmon/size="large"]
+7 assert execute if items entity gt container.2 minecraft:tropical_fish_bucket

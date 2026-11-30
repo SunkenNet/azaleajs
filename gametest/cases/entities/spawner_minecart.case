@@ -1,0 +1,8 @@
+# A spawner minecart with a player in range spawns its pigs on the grass around it.
+size 16
+ticks 60
+dump-every 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:grass_block
+0 player gt join 2.5 1 2.5
+0 summon minecraft:spawner_minecart ~8.5 ~1 ~8.5 {Delay:5s,SpawnCount:2,SpawnData:{entity:{id:"minecraft:pig"}}}
+50 assert execute if entity @e[type=pig]

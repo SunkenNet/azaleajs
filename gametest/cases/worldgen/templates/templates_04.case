@@ -1,0 +1,7 @@
+# Generated: place template of abandoned_camp/camp/old_growth_pine_taiga/campsite_old_growth_pine_taiga_1, abandoned_camp/camp/old_growth_spruce_taiga/campsite_old_growth_spruce_taiga_1, abandoned_camp/camp/pale_garden/campsite_pale_garden_1, abandoned_camp/camp/savanna/campsite_savanna_1, each turned and mirrored in its own way with its own seed, every third at integrity 0.75; blocks, block entities and entities.
+size 32
+ticks 1
+0 assert place template minecraft:abandoned_camp/camp/old_growth_pine_taiga/campsite_old_growth_pine_taiga_1 ~ ~ ~11 180 front_back 1 71
+0 assert place template minecraft:abandoned_camp/camp/old_growth_spruce_taiga/campsite_old_growth_spruce_taiga_1 ~13 ~ ~ counterclockwise_90 front_back 0.75 78
+0 assert place template minecraft:abandoned_camp/camp/pale_garden/campsite_pale_garden_1 ~ ~ ~14 none none 1 85
+0 assert place template minecraft:abandoned_camp/camp/savanna/campsite_savanna_1 ~20 ~ ~14 clockwise_90 none 1 92

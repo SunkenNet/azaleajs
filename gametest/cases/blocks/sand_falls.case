@@ -1,0 +1,6 @@
+# Sand above air becomes a falling_block entity and lands.
+size 8
+ticks 30
+dump-every 3
+0 setblock ~3 ~ ~3 minecraft:stone
+0 setblock ~3 ~6 ~3 minecraft:sand

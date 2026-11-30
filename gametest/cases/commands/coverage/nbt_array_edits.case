@@ -1,0 +1,83 @@
+# data modify on byte, int and long arrays: append, prepend, insert, set and remove by index, numeric conversions into each, wrong types, equal values and out-of-range indexes.
+size 8
+ticks 1
+0 data modify storage gametest:gt_nae t set value {b:[B;1b,2b],i:[I;1,2],l:[L;1L,2L],e:[B;]}
+0 assert data modify storage gametest:gt_nae t.b append value 3b
+0 data modify storage gametest:gt_nae t.b prepend value 0b
+0 data modify storage gametest:gt_nae t.b insert 2 value 9b
+0 data modify storage gametest:gt_nae t.b append value 300
+0 data modify storage gametest:gt_nae t.b append value 2.9d
+0 data modify storage gametest:gt_nae t.b append value 4.5f
+0 data modify storage gametest:gt_nae t.b append value 5L
+0 data modify storage gametest:gt_nae t.b append value 6s
+0 data modify storage gametest:gt_nae t.b append value "x"
+0 data modify storage gametest:gt_nae t.b append value [1b]
+0 data modify storage gametest:gt_nae t.b[0] set value 7.7d
+0 data modify storage gametest:gt_nae t.b[1] set value 8.8f
+0 data modify storage gametest:gt_nae t.b[2] set value 9L
+0 data modify storage gametest:gt_nae t.b[3] set value 10s
+0 data modify storage gametest:gt_nae t.b[4] set value 11
+0 data modify storage gametest:gt_nae t.b[-1] set value 12b
+0 data modify storage gametest:gt_nae t.b[99] set value 1b
+0 data modify storage gametest:gt_nae t.b[0] set value "s"
+0 data modify storage gametest:gt_nae t.b[0] set value 7b
+0 data get storage gametest:gt_nae t.b
+0 data get storage gametest:gt_nae t.b[2]
+0 data get storage gametest:gt_nae t.b[-1]
+0 data get storage gametest:gt_nae t.b[]
+0 data get storage gametest:gt_nae t.b[99]
+0 data modify storage gametest:gt_nae t.i append value 3b
+0 data modify storage gametest:gt_nae t.i append value 4L
+0 data modify storage gametest:gt_nae t.i append value 5.5d
+0 data modify storage gametest:gt_nae t.i append value 6.5f
+0 data modify storage gametest:gt_nae t.i append value 7s
+0 data modify storage gametest:gt_nae t.i insert 0 value -1
+0 data modify storage gametest:gt_nae t.i[0] set value 100L
+0 data modify storage gametest:gt_nae t.i[1] set value 3.5d
+0 data modify storage gametest:gt_nae t.i[2] set value "s"
+0 data modify storage gametest:gt_nae t.i append value {a:1}
+0 data get storage gametest:gt_nae t.i
+0 data get storage gametest:gt_nae t.i[3]
+0 data modify storage gametest:gt_nae t.l append value 3b
+0 data modify storage gametest:gt_nae t.l append value 4
+0 data modify storage gametest:gt_nae t.l append value 5.5d
+0 data modify storage gametest:gt_nae t.l append value 6.5f
+0 data modify storage gametest:gt_nae t.l append value 7s
+0 data modify storage gametest:gt_nae t.l prepend value 9223372036854775807L
+0 data modify storage gametest:gt_nae t.l[0] set value -9223372036854775808L
+0 data modify storage gametest:gt_nae t.l[1] set value 1.5f
+0 data modify storage gametest:gt_nae t.l[1] set value "s"
+0 data get storage gametest:gt_nae t.l
+0 data get storage gametest:gt_nae t.l[0]
+0 data get storage gametest:gt_nae t.l[0] 0.5
+0 data get storage gametest:gt_nae t.l[1]
+0 data modify storage gametest:gt_nae t.b set value [B;7b,8b,9b,10b,11b,12b,6b,3b,5b,4b,6b]
+0 data modify storage gametest:gt_nae t.i set from storage gametest:gt_nae t.i
+0 data modify storage gametest:gt_nae t.l set from storage gametest:gt_nae t.l
+0 data modify storage gametest:gt_nae t.copy set from storage gametest:gt_nae t.l
+0 data modify storage gametest:gt_nae t.copy set value [L;1L]
+0 data modify storage gametest:gt_nae t.copy set value [I;1]
+0 data modify storage gametest:gt_nae t.copy set value [B;1b]
+0 data modify storage gametest:gt_nae t.copy set value [B;1b]
+0 execute if data storage gametest:gt_nae t{copy:[B;1b]}
+0 execute if data storage gametest:gt_nae t{copy:[B;2b]}
+0 execute if data storage gametest:gt_nae t{l:[L;2L]}
+0 execute if data storage gametest:gt_nae t{i:[I;1]}
+0 data modify storage gametest:gt_nae t.e append value 1b
+0 data remove storage gametest:gt_nae t.e[0]
+0 data remove storage gametest:gt_nae t.e[0]
+0 data modify storage gametest:gt_nae t.e[] set value 1b
+0 data remove storage gametest:gt_nae t.b[0]
+0 data remove storage gametest:gt_nae t.b[-1]
+0 data remove storage gametest:gt_nae t.b[]
+0 data remove storage gametest:gt_nae t.i[1]
+0 data remove storage gametest:gt_nae t.l[2]
+0 data remove storage gametest:gt_nae t.l[]
+0 data modify storage gametest:gt_nae t.b merge value {a:1}
+0 data modify storage gametest:gt_nae t.i[0] merge value {a:1}
+0 data get storage gametest:gt_nae t
+0 execute store result storage gametest:gt_nae t.i[0] int 2 run data get storage gametest:gt_nae t.i[0]
+0 execute store result storage gametest:gt_nae t.st short 1 run data get storage gametest:gt_nae t.i[0]
+0 execute store result storage gametest:gt_nae t.by byte 1 run data get storage gametest:gt_nae t.i[0]
+0 data get storage gametest:gt_nae t
+1 data remove storage gametest:gt_nae t

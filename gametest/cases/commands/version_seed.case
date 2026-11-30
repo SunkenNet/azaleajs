@@ -1,0 +1,9 @@
+# version and seed: the build information, the seed and its result, and what a non-op mock is allowed to ask.
+size 8
+ticks 1
+0 assert version
+0 seed
+0 version extra
+0 player gt_vsa join 2 1 2
+0 player gt_vsa command version
+0 player gt_vsa command seed

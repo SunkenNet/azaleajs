@@ -1,0 +1,9 @@
+# Two observers facing each other pulse forever: scheduled tick order at its tightest.
+size 8
+ticks 16
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~2 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:observer[facing=east]
+0 setblock ~2 ~1 ~1 minecraft:observer[facing=west]
+14 assert execute if block ~1 ~1 ~1 minecraft:observer[powered=true]
+16 assert execute if block ~1 ~1 ~1 minecraft:observer[powered=false]

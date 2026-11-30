@@ -1,0 +1,18 @@
+# Fall distance builds even in creative and survives a switch to survival, so landing then hurts (10 blocks, 7 damage); flying for a tick wipes it, and the same landing is harmless.
+size 16
+ticks 8
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 gamerule natural_health_regeneration false
+0 player flier join 2.5 11 2.5
+0 player keeper join 5.5 11 2.5
+2 player flier air 2.5 1 2.5
+2 player keeper air 5.5 1 2.5
+3 assert execute if data entity flier {fall_distance:10.0d}
+3 player flier fly on
+4 assert execute if data entity flier {fall_distance:0.0d,abilities:{flying:1b}}
+4 assert execute if data entity keeper {fall_distance:10.0d}
+4 gamemode survival @a[distance=..32]
+5 player flier move 2.5 1 2.5
+5 player keeper move 5.5 1 2.5
+6 assert execute if data entity flier {Health:20.0f}
+6 assert execute if data entity keeper {Health:13.0f}

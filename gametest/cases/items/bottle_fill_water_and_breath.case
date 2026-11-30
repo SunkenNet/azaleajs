@@ -1,0 +1,32 @@
+# A glass bottle fills from a water source it looks at, not from flowing water or with nothing in reach; next to a cloud the dragon left it takes dragon's breath instead, shrinking the cloud, and a cloud owned by anyone else is ignored.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~ ~2 minecraft:water
+0 setblock ~2 ~ ~5 minecraft:water[level=2]
+0 player gt join 2.5 1 1.5 0 70
+0 gamemode survival gt
+0 give gt minecraft:glass_bottle 4
+2 player gt useitem
+3 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:glass_bottle",count:3}]
+3 assert execute if items entity gt container.* minecraft:potion[potion_contents={potion:"minecraft:water"}]
+3 assert execute if block ~2 ~ ~2 minecraft:water
+3 tp gt ~2.5 ~1 ~4.5 0 70
+4 player gt useitem
+5 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:glass_bottle",count:3}]
+5 player gt look 0 -90
+5 player gt useitem
+6 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:glass_bottle",count:3}]
+6 summon minecraft:ender_dragon ~4 ~24 ~4 {NoAI:1b,NoGravity:1b,Silent:1b,UUID:[I;1,2,3,4]}
+6 summon minecraft:area_effect_cloud ~2.5 ~1 ~4.5 {Radius:3.0f,Duration:600,WaitTime:0,Owner:[I;1,2,3,4],Tags:["gt_breath"]}
+6 summon minecraft:area_effect_cloud ~6.5 ~1 ~0.5 {Radius:3.0f,Duration:600,WaitTime:0,Tags:["gt_plain"]}
+7 player gt useitem
+8 assert execute if items entity gt container.* minecraft:dragon_breath
+8 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:glass_bottle",count:2}]
+8 data get entity @e[tag=gt_breath,limit=1] Radius
+8 kill @e[tag=gt_breath]
+8 tp gt ~6.5 ~1 ~1.5
+9 player gt useitem
+10 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:glass_bottle",count:2}]
+10 data get entity @e[tag=gt_plain,limit=1] Radius
+11 kill @e[type=!minecraft:player,distance=..48]

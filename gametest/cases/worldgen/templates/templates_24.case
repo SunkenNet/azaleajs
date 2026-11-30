@@ -1,0 +1,9 @@
+# Generated: place template of bastion/units/walls/connected_wall, desert_well/suspicious_sand, end_city/base_floor, fossil/skull_1, igloo/bottom, nether_fossils/fossil_1, each turned and mirrored in its own way with its own seed, every third at integrity 0.75; blocks, block entities and entities.
+size 32
+ticks 1
+0 assert place template minecraft:bastion/units/walls/connected_wall ~15 ~ ~ clockwise_90 none 1 596
+0 assert place template minecraft:desert_well/suspicious_sand ~17 ~ ~ 180 none 0.75 603
+0 assert place template minecraft:end_city/base_floor ~19 ~ ~9 counterclockwise_90 none 1 610
+0 assert place template minecraft:fossil/skull_1 ~ ~ ~23 none left_right 1 617
+0 assert place template minecraft:igloo/bottom ~7 ~ ~17 clockwise_90 left_right 0.75 624
+0 assert place template minecraft:nether_fossils/fossil_1 ~20 ~ ~17 180 left_right 1 631

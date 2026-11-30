@@ -1,0 +1,32 @@
+# Oozing drops two size-2 slimes where a mob is removed after death, but no more than max_entity_cramming minus the slimes already within 2 blocks: with the rule at 3, a clear spot gets 2, one with 2 slimes gets 1, one with 3 gets none.
+size 16
+ticks 24
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment").
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 gamerule max_entity_cramming 3
+0 scoreboard objectives add oz_v dummy
+0 summon minecraft:pig ~3.5 ~1 ~3.5 {NoAI:1b,Tags:["oz_a"]}
+0 summon minecraft:pig ~11.5 ~1 ~3.5 {NoAI:1b,Tags:["oz_b"]}
+0 summon minecraft:slime ~10 ~1 ~3.5 {NoAI:1b,Size:0,PersistenceRequired:1b,Tags:["oz_pre"]}
+0 summon minecraft:slime ~13 ~1 ~3.5 {NoAI:1b,Size:0,PersistenceRequired:1b,Tags:["oz_pre"]}
+0 summon minecraft:pig ~7.5 ~1 ~11.5 {NoAI:1b,Tags:["oz_c"]}
+0 summon minecraft:slime ~6 ~1 ~11.5 {NoAI:1b,Size:0,PersistenceRequired:1b,Tags:["oz_pre"]}
+0 summon minecraft:slime ~9 ~1 ~11.5 {NoAI:1b,Size:0,PersistenceRequired:1b,Tags:["oz_pre"]}
+0 summon minecraft:slime ~7.5 ~1 ~13 {NoAI:1b,Size:0,PersistenceRequired:1b,Tags:["oz_pre"]}
+0 effect give @e[tag=oz_a] minecraft:oozing 60 0
+0 effect give @e[tag=oz_b] minecraft:oozing 60 3
+0 effect give @e[tag=oz_c] minecraft:oozing 60 0
+0 assert execute unless data entity @e[tag=oz_pre,limit=1] active_effects
+1 kill @e[tag=oz_a,limit=1]
+1 kill @e[tag=oz_b,limit=1]
+1 kill @e[tag=oz_c,limit=1]
+20 assert execute unless entity @e[type=minecraft:slime,tag=!oz_pre,dx=15,dy=7,dz=15]
+21 execute positioned ~3.5 ~1 ~3.5 store result score #a oz_v if entity @e[type=minecraft:slime,tag=!oz_pre,distance=..1,nbt={Size:1}]
+21 assert execute if score #a oz_v matches 2
+21 execute positioned ~11.5 ~1 ~3.5 store result score #b oz_v if entity @e[type=minecraft:slime,tag=!oz_pre,distance=..1,nbt={Size:1}]
+21 assert execute if score #b oz_v matches 1
+21 execute store result score #t oz_v if entity @e[type=minecraft:slime,tag=!oz_pre,dx=15,dy=7,dz=15]
+21 assert execute if score #t oz_v matches 3
+24 scoreboard objectives remove oz_v

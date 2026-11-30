@@ -1,0 +1,33 @@
+# Quick Charge takes 0.25 s a level off the crossbow's 1.25 s load (level III: loaded at 10 ticks of use, not 9; level I at 20); a Piercing II bolt goes through three mobs in a row and stops at the fourth.
+size 16
+ticks 46
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:iron_golem ~4.5 ~1 ~2.5 {NoAI:1b,Tags:["qp_1"]}
+0 summon minecraft:iron_golem ~7 ~1 ~2.5 {NoAI:1b,Tags:["qp_2"]}
+0 summon minecraft:iron_golem ~9.5 ~1 ~2.5 {NoAI:1b,Tags:["qp_3"]}
+0 summon minecraft:iron_golem ~12 ~1 ~2.5 {NoAI:1b,Tags:["qp_4"]}
+0 player q3 join 1.5 1 2.5 -90 0
+0 player q3b join 1.5 1 6.5 -90 0
+0 player q1 join 1.5 1 10.5 -90 0
+1 gamemode survival @a[distance=..32]
+1 give q3 minecraft:crossbow[minecraft:enchantments={quick_charge:3,piercing:2}]
+1 give q3b minecraft:crossbow[minecraft:enchantments={quick_charge:3}]
+1 give q1 minecraft:crossbow[minecraft:enchantments={quick_charge:1}]
+1 give @a[distance=..32] minecraft:arrow 2
+3 player q3 useitem
+3 player q3b useitem
+3 player q1 useitem
+12 player q3b release
+13 player q3 release
+14 assert execute if data entity q3 Inventory[{Slot:0b}].components."minecraft:charged_projectiles"[0]
+14 assert execute unless data entity q3b Inventory[{Slot:0b}].components."minecraft:charged_projectiles"[0]
+16 player q3 useitem
+22 player q1 release
+22 assert execute unless entity @e[tag=qp_1,nbt={Health:100.0f}]
+22 assert execute unless entity @e[tag=qp_2,nbt={Health:100.0f}]
+22 assert execute unless entity @e[tag=qp_3,nbt={Health:100.0f}]
+22 assert execute if entity @e[tag=qp_4,nbt={Health:100.0f}]
+23 assert execute unless data entity q1 Inventory[{Slot:0b}].components."minecraft:charged_projectiles"[0]
+24 player q1 useitem
+44 player q1 release
+45 assert execute if data entity q1 Inventory[{Slot:0b}].components."minecraft:charged_projectiles"[0]

@@ -1,0 +1,10 @@
+# Redstone lights a TNT: fuse, explosion, block destruction and the knocked items, all from seeded randomness.
+size 16
+ticks 100
+dump-every 10
+0 fill ~ ~ ~ ~15 ~3 ~15 minecraft:dirt
+0 setblock ~8 ~4 ~8 minecraft:tnt
+0 setblock ~10 ~4 ~8 minecraft:tnt
+2 setblock ~8 ~5 ~8 minecraft:redstone_block
+2 assert execute if block ~8 ~4 ~8 minecraft:air
+2 assert execute if entity @e[type=minecraft:tnt]

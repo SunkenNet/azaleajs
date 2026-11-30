@@ -1,0 +1,28 @@
+# handleMovePlayer's speed check: 10 blocks in one packet passes, 10.05 is sent back, a second packet in the tick doubles the allowance, creative is not exempt, and player_movement_check turns it off.
+size 16
+ticks 12
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player ok join 1.5 1 2.5
+0 player far join 1.5 1 4.5
+0 player lk join 1.5 1 6.5
+0 player cr join 1.5 1 8.5
+0 player off join 1.5 1 10.5
+0 gamemode survival ok
+0 gamemode survival far
+0 gamemode survival lk
+0 gamemode survival off
+2 player ok move 11.5 1 2.5
+2 player far move 11.55 1 4.5
+2 player lk look 0 0
+2 player lk move 12.5 1 6.5
+2 player cr move 11.55 1 8.5
+4 assert execute positioned ~11.5 ~1 ~2.5 if entity @a[name=ok,distance=..0.001]
+4 assert execute positioned ~1.5 ~1 ~4.5 if entity @a[name=far,distance=..0.001]
+4 assert execute positioned ~12.5 ~1 ~6.5 if entity @a[name=lk,distance=..0.001]
+4 assert execute positioned ~1.5 ~1 ~8.5 if entity @a[name=cr,distance=..0.001]
+5 gamerule player_movement_check false
+5 player off move 14.5 1 10.5
+6 gamerule player_movement_check true
+7 assert execute positioned ~14.5 ~1 ~10.5 if entity @a[name=off,distance=..0.001]
+7 data get entity far Pos
+7 data get entity cr Pos

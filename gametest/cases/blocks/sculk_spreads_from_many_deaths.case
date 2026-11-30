@@ -1,0 +1,17 @@
+# Five deaths around a sculk catalyst send charge through the floor: stone under each turns to sculk, glass is only veined over.
+size 16
+ticks 120
+dump-every 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~3 ~ ~8 minecraft:glass
+0 setblock ~8 ~1 ~8 minecraft:sculk_catalyst
+0 summon minecraft:husk ~13.5 ~1 ~8.5 {NoAI:1b}
+0 summon minecraft:husk ~3.5 ~1 ~8.5 {NoAI:1b}
+0 summon minecraft:husk ~8.5 ~1 ~13.5 {NoAI:1b}
+0 summon minecraft:husk ~8.5 ~1 ~3.5 {NoAI:1b}
+0 summon minecraft:husk ~12.5 ~1 ~12.5 {NoAI:1b}
+5 kill @e[type=husk]
+40 assert execute if block ~13 ~ ~8 minecraft:sculk
+40 assert execute if block ~8 ~ ~13 minecraft:sculk
+40 assert execute if block ~8 ~ ~3 minecraft:sculk
+40 assert execute if block ~3 ~ ~8 minecraft:glass

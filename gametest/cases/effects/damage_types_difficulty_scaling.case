@@ -1,0 +1,38 @@
+# Damage to a player scales with difficulty when the type says so: mob_attack only with a living non-player cause (easy: min(d/2+1, d), hard: x1.5, peaceful: refused), explosion and sonic_boom always, even with no cause; a player's attack and an attacker-less hit never.
+size 8
+ticks 110
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 gamerule natural_health_regeneration false
+0 scoreboard objectives add ds_v dummy
+0 summon minecraft:armor_stand ~6.5 ~1 ~6.5 {Tags:["ds_src"]}
+0 player ds join 2.5 1 2.5
+0 player ds_p join 5.5 1 2.5
+1 gamemode survival ds
+1 attribute ds minecraft:max_health base set 100
+1 effect give ds minecraft:instant_health 1 5
+3 assert execute if data entity ds {Health:100.0f}
+3 difficulty easy
+3 damage ds 10 minecraft:mob_attack by @e[tag=ds_src,limit=1]
+3 assert execute if data entity ds {Health:94.0f}
+15 damage ds 1 minecraft:mob_attack by @e[tag=ds_src,limit=1]
+15 assert execute if data entity ds {Health:93.0f}
+27 damage ds 10 minecraft:explosion
+27 assert execute if data entity ds {Health:87.0f}
+39 damage ds 10 minecraft:mob_attack
+39 assert execute if data entity ds {Health:77.0f}
+51 difficulty hard
+51 damage ds 10 minecraft:mob_attack by @e[tag=ds_src,limit=1]
+51 assert execute if data entity ds {Health:62.0f}
+63 damage ds 10 minecraft:sonic_boom
+63 assert execute if data entity ds {Health:47.0f}
+75 damage ds 10 minecraft:player_attack by ds_p
+75 assert execute if data entity ds {Health:37.0f}
+87 difficulty peaceful
+87 execute store success score #s ds_v run damage ds 10 minecraft:mob_attack by @e[tag=ds_src,limit=1]
+87 assert execute if score #s ds_v matches 0
+87 damage ds 10 minecraft:generic
+87 assert execute if data entity ds {Health:27.0f}
+99 difficulty normal
+99 damage ds 10 minecraft:mob_attack by @e[tag=ds_src,limit=1]
+99 assert execute if data entity ds {Health:17.0f}
+110 scoreboard objectives remove ds_v

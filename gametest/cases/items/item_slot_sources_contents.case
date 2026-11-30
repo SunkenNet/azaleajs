@@ -1,0 +1,44 @@
+# /item through slot sources into item contents: replace, fill and override write into a bundle (merging its identical stacks first, growing until it is full), a shulker box item and a loaded crossbow, modify edits only filled content slots; groups of two and three, filters and limits narrow the slots, an empty source selects nothing, and contents can be the source of a copy.
+size 8
+ticks 3
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~4 ~1 ~4 minecraft:chest{Items:[{Slot:0b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:apple",count:3},{id:"minecraft:stick",count:2},{id:"minecraft:apple",count:1}]}},{Slot:1b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[{slot:0,item:{id:"minecraft:stone",count:1}},{slot:2,item:{id:"minecraft:dirt",count:4}}]}},{Slot:2b,id:"minecraft:crossbow",count:1,components:{"minecraft:charged_projectiles":[{id:"minecraft:arrow",count:1}]}},{Slot:3b,id:"minecraft:bundle",count:1},{Slot:4b,id:"minecraft:stone",count:5},{Slot:5b,id:"minecraft:dirt",count:3},{Slot:6b,id:"minecraft:stone",count:2}]}
+0 setblock ~5 ~1 ~4 minecraft:chest
+0 setblock ~3 ~1 ~4 minecraft:chest
+1 assert item replace block ~4 ~1 ~4 {type:"minecraft:contents",slot_source:{type:"minecraft:slot_range",slots:"container.0"},component:"minecraft:bundle_contents"} with minecraft:diamond
+1 data get block ~4 ~1 ~4 Items[0].components
+1 assert item fill block ~4 ~1 ~4 {type:"minecraft:contents",slot_source:{type:"minecraft:slot_range",slots:"container.0"},component:"minecraft:bundle_contents"} with minecraft:gold_nugget 7
+1 data get block ~4 ~1 ~4 Items[0].components
+1 item fill block ~4 ~1 ~4 {type:"minecraft:contents",slot_source:{type:"minecraft:slot_range",slots:"container.3"},component:"minecraft:bundle_contents"} with minecraft:ender_pearl 16
+1 item replace block ~4 ~1 ~4 {type:"minecraft:contents",slot_source:{type:"minecraft:slot_range",slots:"container.3"},component:"minecraft:bundle_contents"} with minecraft:feather 3
+1 data get block ~4 ~1 ~4 Items[3].components
+1 assert item override block ~4 ~1 ~4 {type:"minecraft:contents",slot_source:{type:"minecraft:slot_range",slots:"container.1"},component:"minecraft:container"} with minecraft:iron_ingot
+1 data get block ~4 ~1 ~4 Items[1].components
+1 assert item replace block ~4 ~1 ~4 {type:"minecraft:contents",slot_source:{type:"minecraft:slot_range",slots:"container.1"},component:"minecraft:container"} with minecraft:copper_ingot 2
+1 item fill block ~4 ~1 ~4 {type:"minecraft:contents",slot_source:{type:"minecraft:slot_range",slots:"container.1"},component:"minecraft:container"} with minecraft:coal 3
+1 data get block ~4 ~1 ~4 Items[1].components
+1 assert item replace block ~4 ~1 ~4 {type:"minecraft:contents",slot_source:{type:"minecraft:slot_range",slots:"container.2"},component:"minecraft:charged_projectiles"} with minecraft:spectral_arrow
+1 item fill block ~4 ~1 ~4 {type:"minecraft:contents",slot_source:{type:"minecraft:slot_range",slots:"container.2"},component:"minecraft:charged_projectiles"} with minecraft:firework_rocket
+1 data get block ~4 ~1 ~4 Items[2].components
+1 assert item modify block ~4 ~1 ~4 {type:"minecraft:contents",slot_source:{type:"minecraft:slot_range",slots:"container.0"},component:"minecraft:bundle_contents"} {type:"minecraft:set_count",count:1}
+1 item modify block ~4 ~1 ~4 {type:"minecraft:contents",slot_source:{type:"minecraft:slot_range",slots:"container.1"},component:"minecraft:container"} {type:"minecraft:set_name",name:"inside",target:"custom_name"}
+1 item modify block ~4 ~1 ~4 {type:"minecraft:contents",slot_source:{type:"minecraft:slot_range",slots:"container.2"},component:"minecraft:charged_projectiles"} {type:"minecraft:set_count",count:5}
+1 data get block ~4 ~1 ~4 Items
+1 assert item replace block ~3 ~1 ~4 container.0 from block ~4 ~1 ~4 {type:"minecraft:contents",slot_source:{type:"minecraft:slot_range",slots:"container.0"},component:"minecraft:bundle_contents"}
+1 item replace block ~3 ~1 ~4 container.* from block ~4 ~1 ~4 {type:"minecraft:contents",slot_source:{type:"minecraft:slot_range",slots:"container.1"},component:"minecraft:container"}
+1 item replace block ~3 ~1 ~4 container.5 from block ~4 ~1 ~4 {type:"minecraft:contents",slot_source:{type:"minecraft:slot_range",slots:"container.3"},component:"minecraft:bundle_contents"}
+1 data get block ~3 ~1 ~4 Items
+2 item replace block ~5 ~1 ~4 [{type:"minecraft:slot_range",slots:"container.20"},{type:"minecraft:slot_range",slots:"container.21"}] with minecraft:redstone
+2 item replace block ~5 ~1 ~4 [{type:"minecraft:slot_range",slots:"container.0"},{type:"minecraft:slot_range",slots:"container.1"},{type:"minecraft:slot_range",slots:"container.2"}] with minecraft:glowstone_dust 4
+2 item fill block ~5 ~1 ~4 {type:"minecraft:limit_slots",slot_source:{type:"minecraft:slot_range",slots:"container.*"},limit:5} with minecraft:emerald
+2 item modify block ~5 ~1 ~4 {type:"minecraft:limit_slots",slot_source:{type:"minecraft:slot_range",slots:"container.*"},limit:2} {type:"minecraft:set_count",count:9}
+2 item modify block ~5 ~1 ~4 [{type:"minecraft:slot_range",slots:"container.20"},{type:"minecraft:slot_range",slots:"container.21"}] {type:"minecraft:set_count",count:2}
+2 item modify block ~5 ~1 ~4 [{type:"minecraft:slot_range",slots:"container.0"},{type:"minecraft:slot_range",slots:"container.20"},{type:"minecraft:slot_range",slots:"container.4"}] {type:"minecraft:set_count",count:3}
+2 item modify block ~4 ~1 ~4 {type:"minecraft:filtered",slot_source:{type:"minecraft:slot_range",slots:"container.*"},item_filter:{items:"minecraft:stone"}} {type:"minecraft:set_name",name:"F",target:"custom_name"}
+2 item replace block ~4 ~1 ~4 {type:"minecraft:filtered",slot_source:{type:"minecraft:slot_range",slots:"container.*"},item_filter:{items:"minecraft:dirt"}} with minecraft:sand
+2 item replace block ~4 ~1 ~4 {type:"minecraft:limit_slots",slot_source:{type:"minecraft:filtered",slot_source:{type:"minecraft:slot_range",slots:"container.*"},item_filter:{items:"minecraft:stone"}},limit:1} with minecraft:granite
+2 item replace block ~4 ~1 ~4 {type:"minecraft:empty"} with minecraft:stone
+2 item modify block ~4 ~1 ~4 {type:"minecraft:empty"} {type:"minecraft:set_count",count:1}
+2 item fill block ~4 ~1 ~4 [{type:"minecraft:slot_range",slots:"container.8"},{type:"minecraft:contents",slot_source:{type:"minecraft:slot_range",slots:"container.0"},component:"minecraft:bundle_contents"}] with minecraft:clay_ball
+2 data get block ~4 ~1 ~4 Items
+2 data get block ~5 ~1 ~4 Items

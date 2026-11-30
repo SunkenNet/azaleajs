@@ -1,0 +1,12 @@
+# A ravager going for the villager that hit it from behind a leaf wall smashes the leaves in its way.
+size 16
+ticks 200
+dump-every 20
+0 time set 14000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~8 ~1 ~ ~8 ~4 ~15 minecraft:oak_leaves[persistent=true]
+0 summon minecraft:ravager ~3 ~1 ~8 {PersistenceRequired:1b}
+0 summon minecraft:villager ~13 ~1 ~8 {NoAI:1b,Tags:["v"]}
+2 damage @e[type=ravager,limit=1] 1 minecraft:mob_attack by @e[tag=v,limit=1]
+190 assert execute unless block ~8 ~2 ~8 minecraft:oak_leaves
+190 assert execute unless entity @e[type=villager,nbt={Health:20.0f}]

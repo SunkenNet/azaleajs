@@ -1,0 +1,27 @@
+# gamemode and defaultgamemode: changing self and others, the unchanged mode, the message the target gets, and a non-op mock.
+size 8
+ticks 1
+0 player gt_gma join 1 1 1
+0 player gt_gmb join 3 1 1
+0 assert gamemode survival gt_gma
+0 gamemode survival gt_gma
+0 gamemode adventure @a
+0 gamemode spectator gt_gmb
+0 gamemode creative @a
+0 gamemode survival
+0 execute as gt_gma run gamemode survival
+0 execute as gt_gma run gamemode survival @s
+0 execute as gt_gma run gamemode adventure gt_gmb
+0 gamerule send_command_feedback false
+0 gamemode creative gt_gmb
+0 gamerule send_command_feedback true
+0 data get entity gt_gma playerGameType
+0 player gt_gma command gamemode creative
+0 player gt_gma command gamemode
+0 execute if entity @a[gamemode=survival]
+0 defaultgamemode survival
+0 defaultgamemode survival
+0 defaultgamemode adventure
+0 defaultgamemode spectator
+0 defaultgamemode creative
+0 player gt_gma command defaultgamemode survival

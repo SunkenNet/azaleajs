@@ -1,0 +1,80 @@
+# The "applied to N targets" messages: commands that succeed on two or more players or entities at once, beside the single-target and empty-list forms.
+size 8
+ticks 1
+0 player gt_mta join 2 1 2
+0 player gt_mtb join 4 1 4
+0 summon minecraft:armor_stand ~6 ~1 ~1 {NoGravity:1b,Tags:["gt_mt"],equipment:{mainhand:{id:"minecraft:iron_sword"}}}
+0 summon minecraft:armor_stand ~6 ~1 ~3 {NoGravity:1b,Tags:["gt_mt"],equipment:{mainhand:{id:"minecraft:iron_sword"}}}
+0 scoreboard objectives add gt_mt dummy
+0 scoreboard players set @a gt_mt 10
+0 scoreboard players set gt_fake gt_mt 3
+0 assert scoreboard players remove @a gt_mt 4
+0 scoreboard players remove @a gt_mt 0
+0 scoreboard players display name @a gt_mt {text:"P",color:"red"}
+0 scoreboard players display name @a gt_mt
+0 scoreboard players display numberformat @a gt_mt fixed {text:"n"}
+0 scoreboard players display numberformat @a gt_mt
+0 scoreboard players reset @a
+0 scoreboard players reset @e[tag=gt_mt]
+0 scoreboard players set 00000001-0000-0002-0000-000300000004 gt_mt 5
+0 summon minecraft:marker ~1 ~1 ~6 {UUID:[I;1,2,3,4],Tags:["gt_mtu"]}
+0 scoreboard players set 00000001-0000-0002-0000-000300000004 gt_mt 6
+0 scoreboard players get 00000001-0000-0002-0000-000300000004 gt_mt
+0 scoreboard players get @e[tag=gt_mtu,limit=1] gt_mt
+0 scoreboard players list 00000001-0000-0002-0000-000300000004
+0 scoreboard players set 00000001-0000-0002-0000-00030000000 gt_mt 1
+0 kill @e[tag=gt_mtu]
+0 title @a clear
+0 title gt_mta reset
+0 title @a reset
+0 title @a actionbar "bar"
+0 title @a subtitle "sub"
+0 title @a title "t"
+0 item replace entity @a weapon.mainhand with minecraft:diamond_sword
+0 enchant @a minecraft:sharpness 2
+0 enchant @e[tag=gt_mt] minecraft:unbreaking 1
+0 item replace entity @a hotbar.1 with minecraft:stone 5
+0 clear @a minecraft:stone 0
+0 clear @a minecraft:stone[count=5] 0
+0 clear gt_mta minecraft:stone 0
+0 item replace entity @e[tag=gt_mt] weapon.offhand with minecraft:shield
+0 item modify entity @e[tag=gt_mt] weapon.offhand gametest:commands/set_count_one
+0 item modify entity @a weapon.mainhand gametest:commands/set_count_one
+0 item replace entity @e[tag=gt_mt] weapon.offhand from entity gt_mta weapon.mainhand
+0 item replace entity @a hotbar.3 from entity gt_mta weapon.mainhand gametest:commands/set_count_one
+0 effect give @a minecraft:speed 10 1 true
+0 effect give @e[tag=gt_mt] minecraft:speed 10 1 true
+0 effect clear @a minecraft:speed
+0 effect clear @e[tag=gt_mt] minecraft:speed
+0 effect clear @e[tag=gt_mt] minecraft:speed
+0 posteffect add @a minecraft:creeper
+0 posteffect clear @a
+0 playsound minecraft:block.note_block.harp master @a ~1 ~1 ~1
+0 playsound minecraft:block.note_block.harp master @a ~1 ~1 ~1 2 0.5 1
+0 playsound minecraft:block.note_block.harp master @a ~1 ~1 ~1 2
+0 playsound minecraft:block.note_block.harp master @a ~1 ~1 ~1 2 0.5
+0 playsound minecraft:block.note_block.harp master @a
+0 execute as gt_mta run playsound minecraft:block.note_block.harp
+0 execute as gt_mta run playsound minecraft:block.note_block.harp record
+0 playsound minecraft:block.note_block.harp
+0 tag @a list
+0 tag gt_mta list
+0 tag @e[tag=gt_mt] list
+0 tag @e[tag=gt_mt] add gt_mt_x
+0 tag @e[tag=gt_mt] list
+0 tag @a add gt_mt_y
+0 tag @a list
+0 tag @a remove gt_mt_y
+0 tag @a remove gt_mt_y
+0 tag @e[type=minecraft:armor_stand,tag=gt_mt] add gt_mt
+# End chunks out in the void ring, past the main island: generating the island makes its spike crystals, which take entity
+# ids whenever the generation finishes, the next case's pinned ones included.
+0 execute in minecraft:the_end run forceload add 512 0
+0 execute in minecraft:the_end run forceload query
+0 execute in minecraft:the_end run forceload remove 512 0
+0 kill @e[tag=gt_mt]
+0 scoreboard players reset gt_fake
+0 scoreboard players reset 00000001-0000-0002-0000-000300000004
+0 scoreboard players reset 00000001-0000-0002-0000-00030000000
+0 scoreboard players list gt_fake
+0 scoreboard objectives remove gt_mt

@@ -1,0 +1,21 @@
+# Glow berries come off cave vines into the world, bone meal puts them back on head and body alike, and the vine falls when its ceiling goes.
+size 8
+ticks 22
+dump-every 2
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~6 ~3 minecraft:stone
+0 setblock ~3 ~5 ~3 minecraft:cave_vines_plant[berries=true]
+0 setblock ~3 ~4 ~3 minecraft:cave_vines[age=0,berries=false]
+0 player gt join 3.5 1 1.5 0 0
+1 give gt minecraft:bone_meal 4
+3 player gt use 3 5 3 north
+5 assert execute if block ~3 ~5 ~3 minecraft:cave_vines_plant[berries=false]
+5 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:glow_berries"}}]
+7 player gt use 3 5 3 north
+9 assert execute if block ~3 ~5 ~3 minecraft:cave_vines_plant[berries=true]
+11 player gt use 3 4 3 north
+13 assert execute if block ~3 ~4 ~3 minecraft:cave_vines[berries=true]
+15 setblock ~3 ~6 ~3 minecraft:air
+20 assert execute if block ~3 ~5 ~3 minecraft:air
+20 assert execute if block ~3 ~4 ~3 minecraft:air

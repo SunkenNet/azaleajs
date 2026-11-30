@@ -1,0 +1,23 @@
+# XP at Integer.MAX_VALUE: levels saturate, points past the limit wrap XpTotal (wrapped, then clamped to 0), dying at the top level drops 100 (level * 7 wraps positive) and at level 306783379 nothing (level * 7 wraps negative).
+size 8
+ticks 12
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 player gu join 5.5 1 5.5
+1 gamemode survival gt
+1 gamemode survival gu
+1 xp set gt 2147483647 levels
+1 xp set gu 306783379 levels
+2 xp add gt 1 levels
+3 assert execute if entity @a[name=gt,level=2147483647]
+3 xp add gt 1000 points
+4 assert execute if data entity gt {XpTotal:1000}
+4 xp query gt points
+4 xp add gt 2147483647 points
+5 assert execute if data entity gt {XpTotal:0}
+5 assert execute if entity @a[name=gt,level=2147483647]
+6 kill gt
+6 kill gu
+8 assert execute positioned ~1 ~ ~1 if entity @e[type=minecraft:experience_orb,dx=3,dy=3,dz=3]
+8 assert execute positioned ~4 ~ ~4 unless entity @e[type=minecraft:experience_orb,dx=3,dy=3,dz=3]

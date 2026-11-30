@@ -1,0 +1,19 @@
+# freeze_damage: off, a survival player standing in powder snow still freezes to 140 ticks but its 40-tick freeze hits do nothing and freeze damage is refused, while a frozen pig beside it is hurt; turned on, the next 40-tick hit costs the player 1.
+size 8
+ticks 212
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~2 ~1 ~2 ~2 ~2 ~2 minecraft:powder_snow
+0 fill ~5 ~1 ~5 ~5 ~2 ~5 minecraft:powder_snow
+0 gamerule natural_health_regeneration false
+0 gamerule freeze_damage false
+0 scoreboard objectives add gr_fz dummy
+0 summon minecraft:pig ~5.5 ~1 ~5.5 {NoAI:1b,TicksFrozen:139,Tags:["gr_fz_pig"]}
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+60 assert execute if entity @e[tag=gr_fz_pig,nbt=!{Health:10.0f}]
+100 execute store success score #s gr_fz run damage gt 1 minecraft:freeze
+100 assert execute if score #s gr_fz matches 0
+170 assert execute if data entity gt {Health:20.0f,TicksFrozen:140}
+170 gamerule freeze_damage true
+210 assert execute if data entity gt {Health:19.0f}
+212 scoreboard objectives remove gr_fz

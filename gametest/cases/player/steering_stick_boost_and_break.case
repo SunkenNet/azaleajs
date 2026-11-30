@@ -1,0 +1,36 @@
+# Item steering: the rider's look turns a pig only while a carrot on a stick is held, a boost costs 7 durability and a second one during the boost is refused, and a warped fungus on a stick breaks into a fishing rod and grants This Boat Has Legs.
+size 8
+ticks 14
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player pg join 2.5 1 1.5
+0 player st join 5.5 1 1.5
+0 gamemode survival pg
+0 gamemode survival st
+0 summon minecraft:pig ~2.5 ~1 ~3.0 {NoAI:1b,Tags:["pp"],Rotation:[0f,0f],equipment:{saddle:{id:"minecraft:saddle",count:1}}}
+0 summon minecraft:strider ~5.5 ~1 ~3.0 {NoAI:1b,Tags:["ss"],Rotation:[0f,0f],equipment:{saddle:{id:"minecraft:saddle",count:1}}}
+0 scoreboard objectives add pstk_used minecraft.used:minecraft.carrot_on_a_stick
+0 scoreboard objectives add pstk_brk minecraft.broken:minecraft.warped_fungus_on_a_stick
+1 give pg minecraft:carrot_on_a_stick
+1 give st minecraft:warped_fungus_on_a_stick[damage=99]
+2 player pg interact @e[type=minecraft:pig,tag=pp,limit=1]
+2 player st interact @e[type=minecraft:strider,tag=ss,limit=1]
+3 assert execute as pg on vehicle if entity @s[tag=pp]
+3 assert execute as st on vehicle if entity @s[tag=ss]
+3 player pg look 90 0
+5 assert execute if entity @e[type=minecraft:pig,tag=pp,y_rotation=89..91]
+5 player pg useitem
+5 player st useitem
+6 assert execute if items entity pg weapon.mainhand minecraft:carrot_on_a_stick[damage=7]
+6 assert execute unless score pg pstk_used matches 1..
+6 assert execute if items entity st weapon.mainhand minecraft:fishing_rod
+6 assert execute if score st pstk_brk matches 1
+6 assert execute if entity @a[name=st,advancements={minecraft:nether/ride_strider=true}]
+6 player pg useitem
+7 assert execute if items entity pg weapon.mainhand minecraft:carrot_on_a_stick[damage=7]
+7 assert execute if score pg pstk_used matches 1
+7 player pg select 1
+7 player pg look 0 0
+9 assert execute if entity @e[type=minecraft:pig,tag=pp,y_rotation=89..91]
+9 assert execute as pg on vehicle if entity @s[tag=pp]
+14 scoreboard objectives remove pstk_used
+14 scoreboard objectives remove pstk_brk

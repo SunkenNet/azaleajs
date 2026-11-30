@@ -1,0 +1,21 @@
+# A ripe pumpkin stem grows its fruit on the only free side with soil under it, attaches, and goes back to a plain stem when the fruit goes.
+size 8
+ticks 170
+dump-every 20
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~ ~3 minecraft:farmland[moisture=7]
+0 setblock ~3 ~ ~5 minecraft:water
+0 setblock ~4 ~ ~3 minecraft:dirt
+0 setblock ~2 ~1 ~3 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:stone
+0 setblock ~3 ~1 ~4 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:pumpkin_stem[age=7]
+1 gamerule random_tick_speed 8192
+155 gamerule random_tick_speed 0
+157 assert execute if block ~4 ~1 ~3 minecraft:pumpkin
+157 assert execute if block ~3 ~1 ~3 minecraft:attached_pumpkin_stem[facing=east]
+158 setblock ~4 ~1 ~3 minecraft:air
+160 assert execute if block ~3 ~1 ~3 minecraft:pumpkin_stem[age=7]
+162 setblock ~4 ~1 ~3 minecraft:pumpkin
+165 assert execute if block ~3 ~1 ~3 minecraft:pumpkin_stem[age=7]

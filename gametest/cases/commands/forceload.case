@@ -1,0 +1,24 @@
+# forceload add, remove and query: one chunk, an area, the already-added and nothing-removed failures, too many chunks, and remove all in an empty dimension.
+size 8
+ticks 1
+0 assert forceload add ~64 ~64
+0 forceload add ~64 ~64
+0 forceload query ~64 ~64
+0 forceload query ~96 ~96
+0 forceload add ~64 ~64 ~95 ~79
+0 forceload query ~80 ~72
+0 forceload remove ~64 ~64 ~95 ~79
+0 forceload remove ~64 ~64 ~95 ~79
+0 forceload remove ~64 ~64
+0 forceload add ~ ~ ~300 ~300
+0 forceload add 30000000 0
+0 forceload add -30000001 0
+# End chunks out in the void ring, past the main island: generating the island makes its spike crystals, which take entity
+# ids whenever the generation finishes, the next case's pinned ones included.
+0 execute in minecraft:the_end run forceload query
+0 execute in minecraft:the_end run forceload add 512 0
+0 execute in minecraft:the_end run forceload add 528 0
+0 execute in minecraft:the_end run forceload query
+0 execute in minecraft:the_end run forceload query 512 0
+0 execute in minecraft:the_end run forceload remove all
+0 execute in minecraft:the_end run forceload query

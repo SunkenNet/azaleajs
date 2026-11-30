@@ -1,0 +1,18 @@
+# Water over soul sand becomes an upward bubble column 20 ticks later; magma turns it into a downward one and stone turns it back to water, each 5 ticks after the change.
+size 8
+ticks 50
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~2 ~1 ~2 ~4 ~5 ~4 minecraft:stone
+0 setblock ~3 ~ ~3 minecraft:soul_sand
+0 fill ~3 ~1 ~3 ~3 ~5 ~3 minecraft:water
+18 assert execute if block ~3 ~1 ~3 minecraft:water
+22 assert execute if block ~3 ~1 ~3 minecraft:bubble_column[drag=false]
+22 assert execute if block ~3 ~5 ~3 minecraft:bubble_column[drag=false]
+22 assert execute if block ~3 ~6 ~3 minecraft:air
+30 setblock ~3 ~ ~3 minecraft:magma_block
+33 assert execute if block ~3 ~5 ~3 minecraft:bubble_column[drag=false]
+37 assert execute if block ~3 ~5 ~3 minecraft:bubble_column[drag=true]
+40 setblock ~3 ~ ~3 minecraft:stone
+47 assert execute if block ~3 ~1 ~3 minecraft:water
+47 assert execute if block ~3 ~5 ~3 minecraft:water

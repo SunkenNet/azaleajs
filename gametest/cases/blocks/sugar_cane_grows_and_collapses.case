@@ -1,0 +1,21 @@
+# Sugar cane grows to three blocks and stops; losing its water does nothing until a neighbour update, which pops the whole stalk bottom up.
+size 8
+ticks 125
+dump-every 25
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:sand
+0 setblock ~4 ~1 ~3 minecraft:water
+0 setblock ~5 ~1 ~3 minecraft:stone
+0 setblock ~4 ~1 ~2 minecraft:stone
+0 setblock ~4 ~1 ~4 minecraft:stone
+0 setblock ~3 ~2 ~3 minecraft:sugar_cane
+1 gamerule random_tick_speed 4096
+100 assert execute if block ~3 ~4 ~3 minecraft:sugar_cane[age=0]
+100 assert execute if block ~3 ~5 ~3 minecraft:air
+106 setblock ~4 ~1 ~3 minecraft:stone
+108 assert execute if block ~3 ~2 ~3 minecraft:sugar_cane
+110 setblock ~2 ~2 ~3 minecraft:stone
+111 assert execute if block ~3 ~4 ~3 minecraft:sugar_cane
+120 assert execute if block ~3 ~2 ~3 minecraft:air
+120 assert execute if block ~3 ~4 ~3 minecraft:air

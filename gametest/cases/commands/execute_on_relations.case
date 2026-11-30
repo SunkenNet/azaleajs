@@ -1,0 +1,33 @@
+# execute on: passengers, vehicle, controller, owner, leasher, attacker, target and origin, and execute summon, each where the relation is missing too.
+size 16
+ticks 2
+0 summon minecraft:armor_stand ~2 ~1 ~2 {NoGravity:1b,Tags:["gt_eo","gt_eo_owner"],CustomName:"owner",UUID:[I;7104,1,2,3]}
+0 summon minecraft:oak_boat ~5 ~1 ~5 {NoGravity:1b,Tags:["gt_eo","gt_eo_boat"],CustomName:"boat",Passengers:[{id:"minecraft:armor_stand",Tags:["gt_eo"],CustomName:"driver",NoGravity:1b},{id:"minecraft:pig",Tags:["gt_eo"],CustomName:"pig rider",NoAI:1b}]}
+0 summon minecraft:wolf ~8 ~1 ~2 {NoAI:1b,NoGravity:1b,Tags:["gt_eo","gt_eo_wolf"],CustomName:"wolf",Owner:[I;7104,1,2,3]}
+0 summon minecraft:cow ~8 ~1 ~8 {NoAI:1b,NoGravity:1b,Tags:["gt_eo","gt_eo_cow"],CustomName:"cow",leash:{UUID:[I;7104,1,2,3]}}
+0 summon minecraft:arrow ~11 ~1 ~11 {NoGravity:1b,Tags:["gt_eo","gt_eo_arrow"],CustomName:"arrow",Owner:[I;7104,1,2,3]}
+0 summon minecraft:zombie ~11 ~1 ~2 {NoAI:1b,NoGravity:1b,Tags:["gt_eo","gt_eo_zombie"],CustomName:"zombie",PersistenceRequired:1b}
+0 execute as @e[tag=gt_eo_boat] on passengers run data get entity @s CustomName
+0 execute as @e[tag=gt_eo_boat] on controller run data get entity @s CustomName
+0 execute as @e[tag=gt_eo_boat] on passengers on vehicle run data get entity @s CustomName
+0 execute as @e[tag=gt_eo_boat] on vehicle run data get entity @s CustomName
+0 assert execute as @e[tag=gt_eo_wolf] on owner run data get entity @s CustomName
+0 execute as @e[tag=gt_eo_cow] on owner run data get entity @s CustomName
+0 execute as @e[tag=gt_eo_arrow] on origin run data get entity @s CustomName
+0 execute as @e[tag=gt_eo_wolf] on origin run data get entity @s CustomName
+0 execute as @e[tag=gt_eo_zombie] on attacker run data get entity @s CustomName
+0 damage @e[tag=gt_eo_zombie,limit=1] 1 minecraft:mob_attack by @e[tag=gt_eo_owner,limit=1]
+0 execute as @e[tag=gt_eo_zombie] on attacker run data get entity @s CustomName
+0 execute as @e[tag=gt_eo_zombie] on target run data get entity @s CustomName
+0 execute on passengers run say nobody
+0 execute store result score gt_eo_n gt_eo_none on passengers run say nobody
+0 execute summon minecraft:armor_stand run data merge entity @s {NoGravity:1b,Tags:["gt_eo","gt_eo_summoned"]}
+0 execute positioned ~3 ~2 ~8 summon minecraft:marker run tag @s add gt_eo
+0 execute summon minecraft:player run say x
+0 execute summon minecraft:no_such run say x
+0 execute summon minecraft:marker
+0 execute if entity @e[tag=gt_eo_summoned]
+1 execute as @e[tag=gt_eo_cow] on leasher run data get entity @s CustomName
+1 execute as @e[tag=gt_eo_owner] on leasher run data get entity @s CustomName
+2 kill @e[tag=gt_eo]
+2 kill @e[type=item,distance=..20]

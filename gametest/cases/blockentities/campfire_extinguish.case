@@ -1,0 +1,26 @@
+# A shovel, water from a dispenser and a splash of water put a campfire out; unlit food cools back two a tick, flint relights it, but not once it is waterlogged.
+size 8
+ticks 18
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~2 minecraft:campfire{Items:[{Slot:0b,id:"minecraft:beef",count:1}],CookingTimes:[I;100,0,0,0],CookingTotalTimes:[I;600,600,600,600]}
+0 setblock ~5 ~1 ~2 minecraft:campfire
+0 setblock ~5 ~1 ~1 minecraft:dispenser[facing=south]{Items:[{Slot:0b,id:"minecraft:water_bucket",count:1}]}
+0 setblock ~3 ~1 ~5 minecraft:soul_campfire
+0 player gt join 3.5 1 0.5 0 0
+1 item replace entity gt hotbar.0 with minecraft:iron_shovel
+1 item replace entity gt hotbar.1 with minecraft:flint_and_steel
+1 summon minecraft:splash_potion ~3.5 ~3 ~5.5 {Item:{id:"minecraft:splash_potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:water"}}},Motion:[0.0,-0.5,0.0]}
+2 player gt use 1 1 2 up
+3 assert execute if block ~1 ~1 ~2 minecraft:campfire[lit=false]
+5 assert execute if data block ~1 ~1 ~2 {CookingTimes:[I;96,0,0,0]}
+6 player gt select 1
+6 player gt use 1 1 2 up
+7 assert execute if block ~1 ~1 ~2 minecraft:campfire[lit=true]
+7 assert execute if data block ~1 ~1 ~2 {CookingTimes:[I;95,0,0,0]}
+7 assert execute if block ~3 ~1 ~5 minecraft:soul_campfire[lit=false,waterlogged=false]
+8 setblock ~6 ~1 ~1 minecraft:redstone_block
+14 assert execute if block ~5 ~1 ~2 minecraft:campfire[lit=false,waterlogged=true]
+15 player gt use 5 1 2 up
+16 assert execute if block ~5 ~1 ~2 minecraft:campfire[lit=false]
+16 player gt use 3 1 5 up
+17 assert execute if block ~3 ~1 ~5 minecraft:soul_campfire[lit=true]

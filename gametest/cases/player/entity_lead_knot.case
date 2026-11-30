@@ -1,0 +1,35 @@
+# A lead ties a mob to the player, a fence takes it as a knot, clicking the knot hands it back, clicking the mob drops the lead, shears cut it for one durability, and a mob more than 12 blocks away snaps it.
+size 16
+ticks 14
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~4 ~1 ~2 minecraft:oak_fence
+0 summon minecraft:pig ~3.5 ~1 ~4.5 {NoAI:1b}
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 give gt minecraft:lead 3
+0 give gt minecraft:shears
+2 player gt interact @e[type=minecraft:pig,distance=..24,limit=1]
+3 assert execute as @e[type=minecraft:pig,distance=..24] on leasher if entity @s[type=minecraft:player]
+3 assert execute if data entity gt Inventory[{Slot:0b,count:2}]
+3 player gt select 2
+3 player gt use 4 1 2 up
+4 assert execute as @e[type=minecraft:pig,distance=..24] on leasher if entity @s[type=minecraft:leash_knot]
+4 player gt interact @e[type=minecraft:leash_knot,distance=..24,limit=1]
+5 assert execute as @e[type=minecraft:pig,distance=..24] on leasher if entity @s[type=minecraft:player]
+5 assert execute unless entity @e[type=minecraft:leash_knot,distance=..24]
+5 player gt interact @e[type=minecraft:pig,distance=..24,limit=1]
+6 assert execute unless data entity @e[type=minecraft:pig,distance=..24,limit=1] leash
+6 assert execute if entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:"minecraft:lead"}}]
+6 player gt select 0
+6 player gt interact @e[type=minecraft:pig,distance=..24,limit=1]
+7 assert execute if data entity gt Inventory[{Slot:0b,count:1}]
+7 player gt select 1
+7 player gt interact @e[type=minecraft:pig,distance=..24,limit=1]
+8 assert execute unless data entity @e[type=minecraft:pig,distance=..24,limit=1] leash
+8 assert execute if items entity gt weapon.mainhand minecraft:shears[damage=1]
+8 player gt select 0
+8 player gt interact @e[type=minecraft:pig,distance=..24,limit=1]
+9 assert execute unless data entity gt Inventory[{Slot:0b}]
+9 tp @e[type=minecraft:pig,distance=..24] ~15.5 ~1 ~15.5
+11 assert execute unless data entity @e[type=minecraft:pig,distance=..24,limit=1] leash
+11 dump

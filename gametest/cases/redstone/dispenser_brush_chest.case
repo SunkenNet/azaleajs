@@ -1,0 +1,20 @@
+# A dispensed brush brushes a scute off an armadillo for 16 durability; a dispensed chest goes onto a tamed donkey, while an untamed donkey gets none and the chest is thrown out.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:brush",count:1}]}
+0 summon minecraft:armadillo ~2.5 ~1 ~1.5 {NoAI:1b}
+0 setblock ~1 ~1 ~4 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:chest",count:1}]}
+0 summon minecraft:donkey ~2.5 ~1 ~4.5 {NoAI:1b,Tame:1b,Tags:["tame"]}
+0 setblock ~1 ~1 ~7 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:chest",count:1}]}
+0 summon minecraft:donkey ~2.5 ~1 ~7.5 {NoAI:1b,Tags:["wild"]}
+2 setblock ~ ~1 ~1 minecraft:redstone_block
+2 setblock ~ ~1 ~4 minecraft:redstone_block
+2 setblock ~ ~1 ~7 minecraft:redstone_block
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:armadillo_scute"}}]
+6 assert execute if data block ~1 ~1 ~1 Items[{components:{"minecraft:damage":16}}]
+6 assert execute if entity @e[type=minecraft:donkey,tag=tame,nbt={ChestedHorse:1b}]
+6 assert execute if entity @e[type=minecraft:donkey,tag=wild,nbt={ChestedHorse:0b}]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:chest"}}]
+6 assert execute unless data block ~1 ~1 ~4 Items[0]
+6 dump

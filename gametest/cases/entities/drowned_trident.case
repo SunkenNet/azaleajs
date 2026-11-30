@@ -1,0 +1,10 @@
+# At night a drowned with a trident throws it at a player out of reach.
+size 32
+ticks 200
+dump-every 20
+0 time set 14000
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 player gt join 16.5 1 26.5
+0 summon minecraft:drowned ~16 ~1 ~10 {PersistenceRequired:1b,equipment:{mainhand:{id:"minecraft:trident",count:1}}}
+1 gamemode survival gt
+190 assert execute unless data entity gt {Health:20.0f}

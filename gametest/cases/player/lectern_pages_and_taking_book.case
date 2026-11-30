@@ -1,0 +1,34 @@
+# Lectern: a book placed from the hand opens the menu; page buttons move and clamp the page and pulse the lectern, and taking the book is refused in adventure but works in survival.
+size 8
+ticks 14
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:lectern
+0 scoreboard objectives add gt_lectern minecraft.custom:minecraft.interact_with_lectern
+0 player gt join 1.5 1 3.5
+1 gamemode survival gt
+1 give gt minecraft:writable_book[minecraft:writable_book_content={pages:["one","two","three"]}] 1
+2 player gt use 3 1 3 up
+3 assert execute if block ~3 ~1 ~3 minecraft:lectern[has_book=true]
+3 assert execute unless data entity gt Inventory[0]
+3 player gt use 3 1 3 up
+# Buttons: 1 previous, 2 next, 3 take, 100+n go to page n.
+4 player gt button 2
+5 assert execute if data block ~3 ~1 ~3 {Page:1}
+5 assert execute if block ~3 ~1 ~3 minecraft:lectern[powered=true]
+5 player gt button 2
+5 player gt button 2
+6 assert execute if data block ~3 ~1 ~3 {Page:2}
+6 player gt button 100
+6 player gt button 1
+7 assert execute if data block ~3 ~1 ~3 {Page:0}
+7 player gt button 102
+7 gamemode adventure gt
+8 player gt button 3
+9 assert execute if block ~3 ~1 ~3 minecraft:lectern[has_book=true]
+9 assert execute if data block ~3 ~1 ~3 {Page:2}
+9 gamemode survival gt
+10 player gt button 3
+11 assert execute if block ~3 ~1 ~3 minecraft:lectern[has_book=false]
+11 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:writable_book"}]
+11 assert execute if score gt gt_lectern matches 1
+14 scoreboard objectives remove gt_lectern

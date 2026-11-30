@@ -1,0 +1,25 @@
+# With full food, each 10 ticks heals saturation/6 and costs that much exhaustion; exhaustion above 4 (not at 4) eats saturation; at 0 saturation it heals 1 per 80 ticks for 6 exhaustion, and food starts to drop.
+size 8
+ticks 175
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 scoreboard objectives add cmb_sr dummy
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+2 damage gt 4 minecraft:generic
+11 assert execute if data entity gt {Health:16.0f,foodExhaustionLevel:0.0f}
+12 execute store result score #h cmb_sr run data get entity gt Health 1000
+12 assert execute if score #h cmb_sr matches 16832..16834
+12 assert execute if data entity gt {foodExhaustionLevel:5.0f,foodSaturationLevel:5.0f}
+13 assert execute if data entity gt {foodExhaustionLevel:1.0f,foodSaturationLevel:4.0f}
+33 assert execute if data entity gt {foodExhaustionLevel:4.0f,foodSaturationLevel:3.0f,Health:18.0f}
+62 execute store result score #h cmb_sr run data get entity gt Health 1000
+62 assert execute if score #h cmb_sr matches 18999..19001
+62 assert execute if data entity gt {foodSaturationLevel:1.0f}
+93 assert execute if data entity gt {foodSaturationLevel:0.0f,foodLevel:20}
+93 execute store result score #h cmb_sr run data get entity gt Health 1000
+93 assert execute if score #h cmb_sr matches 19499..19501
+171 execute store result score #h cmb_sr run data get entity gt Health 1000
+171 assert execute if score #h cmb_sr matches 19499..19501
+172 assert execute if data entity gt {Health:20.0f,foodLevel:20}
+173 assert execute if data entity gt {foodLevel:19}
+175 scoreboard objectives remove cmb_sr

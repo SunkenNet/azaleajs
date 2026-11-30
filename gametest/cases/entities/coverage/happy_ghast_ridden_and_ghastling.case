@@ -1,0 +1,25 @@
+# A player rides a harnessed happy ghast forward and up with the keys held; a ghastling fed snowballs grows faster and one aged to the boundary becomes an adult; an unridden happy ghast drifts near home.
+size 32
+ticks 415
+dump-every 20
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:grass_block
+0 player gt join 8.5 1 8.5
+0 summon minecraft:happy_ghast ~8.5 ~4 ~12.5 {Tags:["ride"],equipment:{body:{id:"minecraft:white_harness",count:1}}}
+0 summon minecraft:happy_ghast ~22.5 ~3 ~22.5 {Tags:["baby"],Age:-24000}
+0 summon minecraft:happy_ghast ~6.5 ~3 ~24.5 {Tags:["grow"],Age:-5}
+0 summon minecraft:happy_ghast ~24.5 ~6 ~6.5 {Tags:["idle"]}
+1 gamemode survival gt
+1 give gt minecraft:snowball 4
+2 tp gt ~22.5 ~1 ~20.5
+3 player gt move 22.5 1 20.5
+4 player gt interact @e[tag=baby,limit=1]
+5 assert execute unless entity @e[tag=baby,nbt={Age:-24000}]
+20 ride gt mount @e[tag=ride,limit=1]
+22 player gt input forward jump
+60 player gt input forward
+100 player gt input
+120 ride gt dismount
+120 assert execute unless entity @e[tag=grow,predicate=gametest:entities/baby]
+390 gamerule mob_drops false
+390 kill @e[type=happy_ghast]

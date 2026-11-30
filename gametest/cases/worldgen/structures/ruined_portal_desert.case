@@ -1,0 +1,5 @@
+# Generated: place structure ruined_portal_desert takes its height from the flat generator, y -60 under the box: the 32 cube under the box is cloned up into it to be compared.
+size 32
+ticks 1
+0 assert place structure minecraft:ruined_portal_desert ~16 ~ ~17
+0 clone ~ -64 ~ ~31 -33 ~31 ~ ~ ~

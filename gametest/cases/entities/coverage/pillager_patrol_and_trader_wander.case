@@ -1,0 +1,33 @@
+# A patrol leader pillager with a patrol target keeps trying to lead its patrol there (in a closed box its path fails and it wanders on a cooldown); a wandering trader heads for its wander target with its llama on a lead.
+size 32
+ticks 615
+dump-every 50
+0 gamerule random_tick_speed 0
+0 time set 1000
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:grass_block
+0 fill ~ ~32 ~ ~31 ~32 ~31 minecraft:air
+0 player gt join 1.5 1 30.5
+0 summon minecraft:marker ~28 ~1 ~28 {Tags:["pt"]}
+0 summon minecraft:marker ~4 ~1 ~28 {Tags:["wt"]}
+0 summon minecraft:pillager ~4.5 ~1 ~4.5 {Tags:["lead"],PatrolLeader:1b,Patrolling:1b,PersistenceRequired:1b}
+0 summon minecraft:pillager ~3.5 ~1 ~6.5 {Tags:["pat"],Patrolling:1b,PersistenceRequired:1b}
+0 summon minecraft:vindicator ~6.5 ~1 ~3.5 {Tags:["pat"],Patrolling:1b,PersistenceRequired:1b}
+0 summon minecraft:wandering_trader ~20.5 ~1 ~4.5 {Tags:["tr"],DespawnDelay:48000}
+0 summon minecraft:trader_llama ~22.5 ~1 ~4.5 {Tags:["tl"]}
+1 data merge entity @e[tag=lead,limit=1] {patrol_target:[I;0,0,0]}
+1 execute store result entity @e[tag=lead,limit=1] patrol_target[0] int 1 run data get entity @e[tag=pt,limit=1] Pos[0]
+1 execute store result entity @e[tag=lead,limit=1] patrol_target[1] int 1 run data get entity @e[tag=pt,limit=1] Pos[1]
+1 execute store result entity @e[tag=lead,limit=1] patrol_target[2] int 1 run data get entity @e[tag=pt,limit=1] Pos[2]
+1 execute as @e[tag=pat] run data modify entity @s patrol_target set from entity @e[tag=lead,limit=1] patrol_target
+1 data merge entity @e[type=wandering_trader,limit=1] {wander_target:[I;0,0,0]}
+1 execute store result entity @e[type=wandering_trader,limit=1] wander_target[0] int 1 run data get entity @e[tag=wt,type=marker,limit=1] Pos[0]
+1 execute store result entity @e[type=wandering_trader,limit=1] wander_target[1] int 1 run data get entity @e[tag=wt,type=marker,limit=1] Pos[1]
+1 execute store result entity @e[type=wandering_trader,limit=1] wander_target[2] int 1 run data get entity @e[tag=wt,type=marker,limit=1] Pos[2]
+2 data modify entity @e[tag=tl,limit=1] leash set value {UUID:[I;0,0,0,0]}
+2 data modify entity @e[tag=tl,limit=1] leash.UUID set from entity @e[type=wandering_trader,limit=1] UUID
+500 assert execute if data entity @e[tag=lead,limit=1] patrol_target
+500 assert execute if data entity @e[tag=tl,limit=1] leash.UUID
+590 gamerule mob_drops false
+590 kill @e[type=pillager]
+590 gamerule mob_drops false
+590 kill @e[type=vindicator]

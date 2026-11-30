@@ -1,0 +1,15 @@
+# A mob dying within 8 blocks of a sculk catalyst makes it bloom for 8 ticks and turns the ground under the mob to sculk; one dying further away does nothing.
+size 16
+ticks 50
+dump-every 5
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~8 ~1 ~8 minecraft:sculk_catalyst
+0 summon minecraft:husk ~12.5 ~1 ~8.5 {NoAI:1b}
+0 summon minecraft:husk ~15.5 ~1 ~15.5 {NoAI:1b}
+5 execute positioned ~12.5 ~1 ~8.5 run kill @e[type=husk,distance=..1]
+6 assert execute if block ~8 ~1 ~8 minecraft:sculk_catalyst[bloom=true]
+20 assert execute if block ~8 ~1 ~8 minecraft:sculk_catalyst[bloom=false]
+20 assert execute if block ~12 ~ ~8 minecraft:sculk
+30 kill @e[type=husk]
+31 assert execute if block ~8 ~1 ~8 minecraft:sculk_catalyst[bloom=false]
+45 assert execute if block ~15 ~ ~15 minecraft:stone

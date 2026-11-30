@@ -1,0 +1,95 @@
+# The optional-keyword forms of setblock, fill, clone, particle, place, advancement, effect, playsound, execute if items and data modify, each run so that it succeeds.
+size 16
+ticks 1
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player gt_cfa join 2 1 2
+0 player gt_cfb join 4 1 2
+0 assert setblock ~1 ~1 ~1 minecraft:oak_planks replace
+0 assert fill ~1 ~1 ~3 ~2 ~2 ~4 minecraft:glass replace
+0 assert clone ~1 ~1 ~3 ~2 ~2 ~4 ~5 ~1 ~3 replace normal
+0 assert clone ~1 ~1 ~3 ~2 ~2 ~4 ~8 ~1 ~3 masked normal
+0 assert clone ~1 ~1 ~3 ~2 ~2 ~4 ~11 ~1 ~3 filtered minecraft:glass normal
+0 assert particle minecraft:flame ~1 ~2 ~1 0.1 0.1 0.1 0 3 force
+0 assert particle minecraft:flame ~1 ~2 ~1 0.1 0.1 0.1 0 3 force @a
+0 assert particle minecraft:flame ~1 ~2 ~1 0.1 0.1 0.1 0 3 normal
+0 assert particle minecraft:flame ~1 ~2 ~1 0.1 0.1 0.1 0 3 normal gt_cfa
+0 assert particle minecraft:dust{color:[1.0,0.5,0.0],scale:2.0} ~1 ~2 ~1
+0 assert particle minecraft:flame ~1 ~2 ~1 0 0 0 0 0 force @a
+0 assert place template minecraft:igloo/middle ~1 ~1 ~8 none none 1
+0 assert place template minecraft:igloo/middle ~8 ~1 ~8 clockwise_90 left_right 1.0
+0 assert execute positioned ~13 ~1 ~13 run place jigsaw minecraft:village/plains/terminators minecraft:street 1
+0 assert advancement grant gt_cfa only gametest:commands/adv_root a
+0 assert advancement grant @a only gametest:commands/adv_root b
+0 assert advancement revoke gt_cfa only gametest:commands/adv_root a
+0 assert advancement revoke @a only gametest:commands/adv_root
+0 assert advancement grant gt_cfa until gametest:commands/adv_child
+0 assert advancement grant @a from gametest:commands/adv_root
+0 assert advancement revoke gt_cfa until gametest:commands/adv_leaf
+0 assert advancement grant gt_cfa through gametest:commands/adv_child
+0 assert advancement revoke @a from gametest:commands/adv_root
+0 gamerule show_advancement_messages false
+0 assert advancement grant gt_cfb everything
+0 assert advancement revoke gt_cfb everything
+0 gamerule show_advancement_messages true
+0 effect give gt_cfa minecraft:speed 30 0 true
+0 assert execute as gt_cfa run effect clear
+0 effect give gt_cfa minecraft:haste 30 0 true
+0 assert execute as gt_cfa run effect clear @s minecraft:haste
+0 assert execute as gt_cfa run playsound minecraft:block.note_block.bell master
+0 assert execute as gt_cfa run playsound minecraft:block.note_block.bell
+0 assert playsound minecraft:block.note_block.bell player @a
+0 assert playsound minecraft:block.note_block.bell player gt_cfb ~4 ~1 ~2
+0 item replace block ~1 ~1 ~1 container.0 with minecraft:stone 1
+0 setblock ~3 ~1 ~1 minecraft:chest
+0 item replace block ~3 ~1 ~1 container.4 with minecraft:dirt 3
+0 item replace entity gt_cfa hotbar.2 with minecraft:dirt 2
+0 assert execute if items block ~3 ~1 ~1 container.* minecraft:dirt
+0 assert execute unless items block ~3 ~1 ~1 container.* minecraft:stone
+0 assert execute if items entity gt_cfa hotbar.* minecraft:dirt
+0 assert execute unless items entity @a hotbar.* minecraft:stone
+0 assert execute if items entity @a hotbar.* *
+0 assert execute if slots entity gt_cfa hotbar.*
+0 assert execute if items entity gt_cfa hotbar.* minecraft:dirt run say items
+0 assert execute unless items block ~3 ~1 ~1 container.* minecraft:diamond run say no diamonds
+0 assert execute if slots block ~3 ~1 ~1 container.*
+0 execute unless slots entity gt_cfb armor.*
+0 assert execute if slots entity @a hotbar.* run say slots
+0 execute unless slots block ~3 ~1 ~1 container.*
+0 item replace block ~3 ~1 ~1 container.0 from entity gt_cfa container.50
+0 item replace block ~3 ~1 ~1 container.0 from entity gt_cfa weapon.*
+0 summon minecraft:minecart ~10 ~1 ~10 {Tags:["gt_cf"]}
+0 summon minecraft:pig ~10 ~1 ~12 {Tags:["gt_cf","gt_cf_r"],NoAI:1b}
+0 summon minecraft:pig ~11 ~1 ~12 {Tags:["gt_cf","gt_cf_r"],NoAI:1b}
+0 summon minecraft:pig ~12 ~1 ~12 {Tags:["gt_cf","gt_cf_r3"],NoAI:1b}
+0 execute as @e[tag=gt_cf_r] run ride @s mount @e[type=minecraft:minecart,tag=gt_cf,limit=1]
+0 ride @e[tag=gt_cf_r3,limit=1] mount @e[type=minecraft:minecart,tag=gt_cf,limit=1]
+0 team add gt_cf_t1
+0 team add gt_cf_t2
+0 team join gt_cf_t1 gt_cfa
+0 team join gt_cf_t2 gt_cfb
+0 spreadplayers ~8 ~8 50 1 true @a
+0 team remove gt_cf_t1
+0 team remove gt_cf_t2
+0 data merge storage gametest:gt_cfs {a:1,b:"two",c:[3]}
+0 assert data modify storage gametest:gt_cfd whole set from storage gametest:gt_cfs
+0 data modify storage gametest:gt_cfd text set string storage gametest:gt_cfs
+0 assert data modify storage gametest:gt_cfd list append from storage gametest:gt_cfs
+0 assert data modify storage gametest:gt_cfd whole2 merge from storage gametest:gt_cfs
+0 assert data modify storage gametest:gt_cfd whole merge from block ~3 ~1 ~1
+0 data modify storage gametest:gt_cfd ent set from entity @e[type=minecraft:item,limit=1,sort=nearest]
+0 summon minecraft:armor_stand ~6 ~1 ~6 {NoGravity:1b,Tags:["gt_cf"],CustomName:"stand"}
+0 assert data modify storage gametest:gt_cfd ent set from entity @e[tag=gt_cf,type=minecraft:armor_stand,limit=1]
+0 assert data modify storage gametest:gt_cfd name set string entity @e[tag=gt_cf,type=minecraft:armor_stand,limit=1] CustomName
+0 data get storage gametest:gt_cfd text
+0 data get storage gametest:gt_cfd list
+0 kill @e[tag=gt_cf]
+0 kill @e[type=minecraft:item,distance=..40]
+1 data remove storage gametest:gt_cfd whole
+1 data remove storage gametest:gt_cfd whole2
+1 data remove storage gametest:gt_cfd text
+1 data remove storage gametest:gt_cfd list
+1 data remove storage gametest:gt_cfd ent
+1 data remove storage gametest:gt_cfd name
+1 data remove storage gametest:gt_cfs a
+1 data remove storage gametest:gt_cfs b
+1 data remove storage gametest:gt_cfs c

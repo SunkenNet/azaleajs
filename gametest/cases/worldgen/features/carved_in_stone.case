@@ -1,0 +1,11 @@
+# Generated: monster_room, lake_lava, sulfur_pool carved out of stone blocks built for them; the room has one opening, which a monster room needs.
+size 32
+ticks 1
+0 fill ~2 ~ ~2 ~14 ~7 ~14 minecraft:stone
+0 fill ~8 ~2 ~8 ~14 ~3 ~8 minecraft:air
+0 assert place feature minecraft:monster_room ~8 ~2 ~8
+0 assert execute if block ~8 ~2 ~8 minecraft:spawner
+0 fill ~16 ~ ~ ~31 ~7 ~15 minecraft:stone
+0 assert place feature minecraft:lake_lava ~24 ~4 ~8
+0 fill ~ ~ ~16 ~15 ~7 ~31 minecraft:stone
+0 assert place feature minecraft:sulfur_pool ~8 ~4 ~24

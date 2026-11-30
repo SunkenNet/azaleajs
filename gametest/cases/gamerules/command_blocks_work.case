@@ -1,0 +1,25 @@
+# command_blocks_work: off, a powered impulse block and the chain block after it run nothing and the impulse block reports 0 successes, and a command block minecart on a powered activator rail runs nothing, while the case's own commands run; on, the next pulse runs both blocks and the minecart runs its command.
+size 8
+ticks 12
+0 scoreboard objectives add gr_cbw dummy
+0 gamerule command_blocks_work false
+0 setblock ~1 ~1 ~1 minecraft:command_block[facing=east]{Command:"scoreboard players add #i gr_cbw 1",TrackOutput:0b}
+0 setblock ~2 ~1 ~1 minecraft:chain_command_block[facing=east]{Command:"scoreboard players add #c gr_cbw 1",auto:1b,TrackOutput:0b}
+0 setblock ~5 ~ ~5 minecraft:redstone_block
+0 setblock ~5 ~1 ~5 minecraft:activator_rail[powered=true]
+0 summon minecraft:command_block_minecart ~5.5 ~1 ~5.5 {Command:"scoreboard players add #m gr_cbw 1",TrackOutput:0b}
+1 setblock ~1 ~2 ~1 minecraft:redstone_block
+4 assert execute unless score #i gr_cbw matches 1..
+4 assert execute unless score #c gr_cbw matches 1..
+4 assert execute unless score #m gr_cbw matches 1..
+4 assert execute if data block ~1 ~1 ~1 {SuccessCount:0}
+4 assert scoreboard players add #own gr_cbw 1
+4 setblock ~1 ~2 ~1 minecraft:air
+4 gamerule command_blocks_work true
+5 setblock ~1 ~2 ~1 minecraft:redstone_block
+10 assert execute if score #i gr_cbw matches 1
+10 assert execute if score #c gr_cbw matches 1
+10 assert execute if score #m gr_cbw matches 1..
+10 assert execute if data block ~1 ~1 ~1 {SuccessCount:1}
+11 kill @e[type=command_block_minecart,dx=7,dy=7,dz=7]
+12 scoreboard objectives remove gr_cbw

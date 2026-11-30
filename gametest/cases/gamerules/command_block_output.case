@@ -1,0 +1,27 @@
+# command_block_output: on, a command block's successful command is broadcast to an op player as [@: ...]; off, it is not, though the command runs and its LastOutput is kept; on again but with send_command_feedback off, nothing is broadcast and no LastOutput is kept.
+size 8
+ticks 11
+0 scoreboard objectives add gr_cbo dummy
+0 player gt join 5.5 1 5.5
+0 op gt
+0 setblock ~1 ~1 ~1 minecraft:command_block{Command:"scoreboard players add #r gr_cbo 1",TrackOutput:1b}
+1 setblock ~1 ~2 ~1 minecraft:redstone_block
+3 assert execute if score #r gr_cbo matches 1
+3 assert execute if data block ~1 ~1 ~1 LastOutput
+3 setblock ~1 ~2 ~1 minecraft:air
+3 gamerule command_block_output false
+4 setblock ~1 ~2 ~1 minecraft:redstone_block
+6 assert execute if score #r gr_cbo matches 2
+6 assert execute if data block ~1 ~1 ~1 LastOutput
+6 setblock ~1 ~2 ~1 minecraft:air
+6 gamerule command_block_output true
+6 gamerule send_command_feedback false
+7 setblock ~1 ~2 ~1 minecraft:redstone_block
+9 assert execute if score #r gr_cbo matches 3
+9 assert execute unless data block ~1 ~1 ~1 LastOutput
+10 gamerule send_command_feedback true
+10 setblock ~1 ~1 ~1 minecraft:air
+10 setblock ~1 ~2 ~1 minecraft:air
+10 deop gt
+11 scoreboard objectives remove gr_cbo
+11 gamerule command_block_output true

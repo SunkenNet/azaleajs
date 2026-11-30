@@ -1,0 +1,66 @@
+# Entity, location and item sub-predicates on their edges: equipment slots, entity NBT, team, effect amplifier and duration, periodic ticks, player stats, recipes and advancement criteria, fluids with state, block state ranges against exact values, block entity NBT and components, and bundle and container contents with contains, count and size.
+size 8
+ticks 4
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:water
+0 setblock ~5 ~ ~5 minecraft:farmland
+0 setblock ~5 ~1 ~5 minecraft:wheat[age=3]
+0 setblock ~5 ~1 ~2 minecraft:chest{CustomName:"Box",Items:[{Slot:3b,id:"minecraft:apple",count:2}]}
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 team add gt_pred
+0 team join gt_pred gt
+0 tag gt add gt_tagged
+0 effect give gt minecraft:speed 30 1
+0 item replace entity gt armor.head with minecraft:diamond_helmet
+0 give gt minecraft:bundle[minecraft:bundle_contents=[{id:"minecraft:apple",count:3},{id:"minecraft:stick",count:2},{id:"minecraft:apple",count:1,components:{"minecraft:custom_name":"x"}}]]
+0 give gt minecraft:shulker_box[minecraft:container=[{slot:0,item:{id:"minecraft:stone",count:1}},{slot:4,item:{id:"minecraft:dirt",count:4}}]]
+0 summon minecraft:villager ~5.5 ~1 ~0.5 {NoAI:1b,Tags:["gt_pv"],VillagerData:{type:"minecraft:snow",profession:"minecraft:none",level:1}}
+1 player gt move 2.5 1 2.5
+1 setblock ~2 ~1 ~5 minecraft:water[level=3]
+2 assert execute as gt if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:slots":{"armor.head":{items:"minecraft:diamond_helmet"}}}}
+2 assert execute as gt if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:slots":{"armor.*":{items:"minecraft:diamond_helmet"},"hotbar.*":{items:"minecraft:bundle"}}}}
+2 assert execute as gt unless predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:slots":{"armor.feet":{items:"minecraft:diamond_helmet"}}}}
+2 assert execute as gt if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:nbt":"{Tags:[\"gt_tagged\"]}"}}
+2 assert execute as gt unless predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:nbt":"{Tags:[\"other\"]}"}}
+2 assert execute as gt if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:team":"gt_pred"}}
+2 assert execute as gt unless predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:team":"nope"}}
+2 assert execute as gt if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:effects":{"minecraft:speed":{amplifier:1,duration:{min:100},ambient:false,visible:true}}}}
+2 assert execute as gt unless predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:effects":{"minecraft:speed":{amplifier:{min:2}}}}}
+2 assert execute as gt unless predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:effects":{"minecraft:slowness":{}}}}
+2 assert execute as gt if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:periodic_tick":1}}
+2 assert execute as gt if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:type_specific/player":{stats:[{type:"minecraft:custom",stat:"minecraft:play_time",value:{min:1}},{type:"minecraft:mined",stat:"minecraft:stone",value:{max:0}}]}}}
+2 assert execute as gt unless predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:type_specific/player":{stats:[{type:"minecraft:custom",stat:"minecraft:jump",value:{min:1}}]}}}
+2 assert execute as gt if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:type_specific/player":{advancements:{"minecraft:story/root":false,"minecraft:story/mine_stone":{get_stone:false}}}}}
+2 assert execute as gt unless predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:type_specific/player":{advancements:{"minecraft:story/mine_stone":{get_stone:true}}}}}
+2 assert execute as gt if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:location":{fluid:{fluids:"minecraft:water",state:{falling:"false"}}}}}
+2 assert execute as gt unless predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:location":{fluid:{fluids:"minecraft:lava"}}}}
+2 assert execute as @e[tag=gt_pv,limit=1] if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:predicates":{"minecraft:villager/variant":"minecraft:snow"}}}
+2 assert execute as @e[tag=gt_pv,limit=1] unless predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:predicates":{"minecraft:villager/variant":"minecraft:desert"}}}
+2 assert execute if predicate {type:"minecraft:location_check",offsetX:5,offsetY:1,offsetZ:5,predicate:{block:{blocks:"minecraft:wheat",state:{age:{min:"2",max:"5"}}}}}
+2 assert execute unless predicate {type:"minecraft:location_check",offsetX:5,offsetY:1,offsetZ:5,predicate:{block:{blocks:"minecraft:wheat",state:{age:{min:"4"}}}}}
+2 assert execute unless predicate {type:"minecraft:location_check",offsetX:5,offsetY:1,offsetZ:5,predicate:{block:{state:{age:{max:"2"}}}}}
+2 assert execute if predicate {type:"minecraft:location_check",offsetX:5,offsetY:1,offsetZ:5,predicate:{block:{state:{age:"3"}}}}
+2 assert execute unless predicate {type:"minecraft:location_check",offsetX:5,offsetY:1,offsetZ:5,predicate:{block:{state:{age:{min:"9"}}}}}
+2 assert execute unless predicate {type:"minecraft:location_check",offsetX:5,offsetY:1,offsetZ:5,predicate:{block:{state:{nonexistent:"3"}}}}
+2 assert execute if predicate {type:"minecraft:location_check",offsetX:2,offsetY:1,offsetZ:5,predicate:{fluid:{state:{level:{min:"4",max:"6"}},fluids:"#minecraft:water"}}}
+2 assert execute unless predicate {type:"minecraft:location_check",offsetX:2,offsetY:1,offsetZ:5,predicate:{fluid:{state:{falling:"true"}}}}
+2 assert execute if predicate {type:"minecraft:location_check",offsetX:5,offsetY:1,offsetZ:2,predicate:{block:{blocks:"minecraft:chest",nbt:"{Items:[{id:\"minecraft:apple\"}]}"}}}
+2 assert execute unless predicate {type:"minecraft:location_check",offsetX:5,offsetY:1,offsetZ:2,predicate:{block:{nbt:"{Items:[{id:\"minecraft:stick\"}]}"}}}
+2 assert execute if predicate {type:"minecraft:location_check",offsetX:5,offsetY:1,offsetZ:2,predicate:{block:{components:{"minecraft:custom_name":"Box"}}}}
+2 assert execute if predicate {type:"minecraft:location_check",offsetX:5,offsetY:1,offsetZ:2,predicate:{block:{predicates:{"minecraft:container":{items:{contains:[{items:"minecraft:apple"}]}}}}}}
+2 assert execute unless predicate {type:"minecraft:location_check",offsetX:5,offsetY:1,offsetZ:2,predicate:{block:{components:{"minecraft:custom_name":"Crate"}}}}
+2 assert execute unless predicate {type:"minecraft:location_check",offsetX:5,offsetY:0,offsetZ:2,predicate:{block:{nbt:"{}"}}}
+2 assert execute if items entity gt container.* *[minecraft:bundle_contents~{items:{contains:[{items:"minecraft:apple"},{items:"minecraft:stick"}]}}]
+2 assert execute if items entity gt container.* *[minecraft:bundle_contents~{items:{contains:[{items:"minecraft:apple"}]}}]
+2 assert execute unless items entity gt container.* *[minecraft:bundle_contents~{items:{contains:[{items:"minecraft:diamond"}]}}]
+2 assert execute if items entity gt container.* *[minecraft:bundle_contents~{items:{contains:[]}}]
+2 assert execute if items entity gt container.* *[minecraft:bundle_contents~{items:{count:[{test:{items:"minecraft:apple"},count:2},{test:{items:"minecraft:stick"},count:1}]}}]
+2 assert execute unless items entity gt container.* *[minecraft:bundle_contents~{items:{count:[{test:{items:"minecraft:apple"},count:{min:3}}]}}]
+2 assert execute if items entity gt container.* *[minecraft:bundle_contents~{items:{count:[]}}]
+2 assert execute if items entity gt container.* *[minecraft:bundle_contents~{items:{size:3}}]
+2 assert execute unless items entity gt container.* *[minecraft:bundle_contents~{items:{size:{max:2}}}]
+2 assert execute if items entity gt container.* *[minecraft:container~{items:{contains:[{items:"minecraft:dirt",count:4}],size:2}}]
+2 assert execute if items entity gt container.* *[minecraft:container~{items:{count:[{test:{items:"minecraft:stone"},count:1}]}}]
+2 assert execute unless items entity gt container.* *[minecraft:container~{items:{contains:[{items:"minecraft:dirt",count:5}]}}]
+3 team remove gt_pred

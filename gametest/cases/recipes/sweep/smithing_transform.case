@@ -1,0 +1,176 @@
+# 12 smithing transform recipes, template, base and addition clicked in, the result shift-taken into the inventory with the base's name and enchantments.
+size 8
+ticks 17
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:smithing_table
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+2 player gt use 3 1 2 up
+# minecraft:netherite_axe_smithing
+3 item replace entity gt hotbar.0 with minecraft:netherite_upgrade_smithing_template
+3 item replace entity gt hotbar.1 with minecraft:diamond_axe[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+3 item replace entity gt hotbar.2 with minecraft:netherite_ingot
+3 player gt click 31 0 pickup
+3 player gt click 0 0 pickup
+3 player gt click 32 0 pickup
+3 player gt click 1 0 pickup
+3 player gt click 33 0 pickup
+3 player gt click 2 0 pickup
+3 player gt click 3 0 quick_move
+3 assert execute if items entity gt container.* minecraft:netherite_axe[count=1,custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+3 assert execute unless items entity gt container.* minecraft:netherite_upgrade_smithing_template
+3 clear gt
+# minecraft:netherite_boots_smithing
+4 item replace entity gt hotbar.0 with minecraft:netherite_upgrade_smithing_template
+4 item replace entity gt hotbar.1 with minecraft:diamond_boots[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+4 item replace entity gt hotbar.2 with minecraft:netherite_ingot
+4 player gt click 31 0 pickup
+4 player gt click 0 0 pickup
+4 player gt click 32 0 pickup
+4 player gt click 1 0 pickup
+4 player gt click 33 0 pickup
+4 player gt click 2 0 pickup
+4 player gt click 3 0 quick_move
+4 assert execute if items entity gt container.* minecraft:netherite_boots[count=1,custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+4 assert execute unless items entity gt container.* minecraft:netherite_upgrade_smithing_template
+4 clear gt
+# minecraft:netherite_chestplate_smithing
+5 item replace entity gt hotbar.0 with minecraft:netherite_upgrade_smithing_template
+5 item replace entity gt hotbar.1 with minecraft:diamond_chestplate[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+5 item replace entity gt hotbar.2 with minecraft:netherite_ingot
+5 player gt click 31 0 pickup
+5 player gt click 0 0 pickup
+5 player gt click 32 0 pickup
+5 player gt click 1 0 pickup
+5 player gt click 33 0 pickup
+5 player gt click 2 0 pickup
+5 player gt click 3 0 quick_move
+5 assert execute if items entity gt container.* minecraft:netherite_chestplate[count=1,custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+5 assert execute unless items entity gt container.* minecraft:netherite_upgrade_smithing_template
+5 clear gt
+# minecraft:netherite_helmet_smithing
+6 item replace entity gt hotbar.0 with minecraft:netherite_upgrade_smithing_template
+6 item replace entity gt hotbar.1 with minecraft:diamond_helmet[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+6 item replace entity gt hotbar.2 with minecraft:netherite_ingot
+6 player gt click 31 0 pickup
+6 player gt click 0 0 pickup
+6 player gt click 32 0 pickup
+6 player gt click 1 0 pickup
+6 player gt click 33 0 pickup
+6 player gt click 2 0 pickup
+6 player gt click 3 0 quick_move
+6 assert execute if items entity gt container.* minecraft:netherite_helmet[count=1,custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+6 assert execute unless items entity gt container.* minecraft:netherite_upgrade_smithing_template
+6 clear gt
+# minecraft:netherite_hoe_smithing
+7 item replace entity gt hotbar.0 with minecraft:netherite_upgrade_smithing_template
+7 item replace entity gt hotbar.1 with minecraft:diamond_hoe[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+7 item replace entity gt hotbar.2 with minecraft:netherite_ingot
+7 player gt click 31 0 pickup
+7 player gt click 0 0 pickup
+7 player gt click 32 0 pickup
+7 player gt click 1 0 pickup
+7 player gt click 33 0 pickup
+7 player gt click 2 0 pickup
+7 player gt click 3 0 quick_move
+7 assert execute if items entity gt container.* minecraft:netherite_hoe[count=1,custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+7 assert execute unless items entity gt container.* minecraft:netherite_upgrade_smithing_template
+7 clear gt
+# minecraft:netherite_horse_armor_smithing
+8 item replace entity gt hotbar.0 with minecraft:netherite_upgrade_smithing_template
+8 item replace entity gt hotbar.1 with minecraft:diamond_horse_armor[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+8 item replace entity gt hotbar.2 with minecraft:netherite_ingot
+8 player gt click 31 0 pickup
+8 player gt click 0 0 pickup
+8 player gt click 32 0 pickup
+8 player gt click 1 0 pickup
+8 player gt click 33 0 pickup
+8 player gt click 2 0 pickup
+8 player gt click 3 0 quick_move
+8 assert execute if items entity gt container.* minecraft:netherite_horse_armor[count=1,custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+8 assert execute unless items entity gt container.* minecraft:netherite_upgrade_smithing_template
+8 clear gt
+# minecraft:netherite_leggings_smithing
+9 item replace entity gt hotbar.0 with minecraft:netherite_upgrade_smithing_template
+9 item replace entity gt hotbar.1 with minecraft:diamond_leggings[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+9 item replace entity gt hotbar.2 with minecraft:netherite_ingot
+9 player gt click 31 0 pickup
+9 player gt click 0 0 pickup
+9 player gt click 32 0 pickup
+9 player gt click 1 0 pickup
+9 player gt click 33 0 pickup
+9 player gt click 2 0 pickup
+9 player gt click 3 0 quick_move
+9 assert execute if items entity gt container.* minecraft:netherite_leggings[count=1,custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+9 assert execute unless items entity gt container.* minecraft:netherite_upgrade_smithing_template
+9 clear gt
+# minecraft:netherite_nautilus_armor_smithing
+10 item replace entity gt hotbar.0 with minecraft:netherite_upgrade_smithing_template
+10 item replace entity gt hotbar.1 with minecraft:diamond_nautilus_armor[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+10 item replace entity gt hotbar.2 with minecraft:netherite_ingot
+10 player gt click 31 0 pickup
+10 player gt click 0 0 pickup
+10 player gt click 32 0 pickup
+10 player gt click 1 0 pickup
+10 player gt click 33 0 pickup
+10 player gt click 2 0 pickup
+10 player gt click 3 0 quick_move
+10 assert execute if items entity gt container.* minecraft:netherite_nautilus_armor[count=1,custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+10 assert execute unless items entity gt container.* minecraft:netherite_upgrade_smithing_template
+10 clear gt
+# minecraft:netherite_pickaxe_smithing
+11 item replace entity gt hotbar.0 with minecraft:netherite_upgrade_smithing_template
+11 item replace entity gt hotbar.1 with minecraft:diamond_pickaxe[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+11 item replace entity gt hotbar.2 with minecraft:netherite_ingot
+11 player gt click 31 0 pickup
+11 player gt click 0 0 pickup
+11 player gt click 32 0 pickup
+11 player gt click 1 0 pickup
+11 player gt click 33 0 pickup
+11 player gt click 2 0 pickup
+11 player gt click 3 0 quick_move
+11 assert execute if items entity gt container.* minecraft:netherite_pickaxe[count=1,custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+11 assert execute unless items entity gt container.* minecraft:netherite_upgrade_smithing_template
+11 clear gt
+# minecraft:netherite_shovel_smithing
+12 item replace entity gt hotbar.0 with minecraft:netherite_upgrade_smithing_template
+12 item replace entity gt hotbar.1 with minecraft:diamond_shovel[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+12 item replace entity gt hotbar.2 with minecraft:netherite_ingot
+12 player gt click 31 0 pickup
+12 player gt click 0 0 pickup
+12 player gt click 32 0 pickup
+12 player gt click 1 0 pickup
+12 player gt click 33 0 pickup
+12 player gt click 2 0 pickup
+12 player gt click 3 0 quick_move
+12 assert execute if items entity gt container.* minecraft:netherite_shovel[count=1,custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+12 assert execute unless items entity gt container.* minecraft:netherite_upgrade_smithing_template
+12 clear gt
+# minecraft:netherite_spear_smithing
+13 item replace entity gt hotbar.0 with minecraft:netherite_upgrade_smithing_template
+13 item replace entity gt hotbar.1 with minecraft:diamond_spear[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+13 item replace entity gt hotbar.2 with minecraft:netherite_ingot
+13 player gt click 31 0 pickup
+13 player gt click 0 0 pickup
+13 player gt click 32 0 pickup
+13 player gt click 1 0 pickup
+13 player gt click 33 0 pickup
+13 player gt click 2 0 pickup
+13 player gt click 3 0 quick_move
+13 assert execute if items entity gt container.* minecraft:netherite_spear[count=1,custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+13 assert execute unless items entity gt container.* minecraft:netherite_upgrade_smithing_template
+13 clear gt
+# minecraft:netherite_sword_smithing
+14 item replace entity gt hotbar.0 with minecraft:netherite_upgrade_smithing_template
+14 item replace entity gt hotbar.1 with minecraft:diamond_sword[custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+14 item replace entity gt hotbar.2 with minecraft:netherite_ingot
+14 player gt click 31 0 pickup
+14 player gt click 0 0 pickup
+14 player gt click 32 0 pickup
+14 player gt click 1 0 pickup
+14 player gt click 33 0 pickup
+14 player gt click 2 0 pickup
+14 player gt click 3 0 quick_move
+14 assert execute if items entity gt container.* minecraft:netherite_sword[count=1,custom_name="Kept",enchantments={"minecraft:unbreaking":2}]
+14 assert execute unless items entity gt container.* minecraft:netherite_upgrade_smithing_template
+14 clear gt

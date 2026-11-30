@@ -1,0 +1,9 @@
+# Generated: place template of underwater_ruin/big_brick_1, village/common/iron_golem, village/common/animals/cat_black, village/decays/grass_11x13, village/desert/camel_spawn, village/desert/houses/desert_animal_pen_1, each turned and mirrored in its own way with its own seed, every third at integrity 0.75; blocks, block entities and entities.
+size 32
+ticks 1
+0 assert place template minecraft:underwater_ruin/big_brick_1 ~15 ~ ~ clockwise_90 none 1 848
+0 assert place template minecraft:village/common/iron_golem ~17 ~ ~ 180 none 0.75 855
+0 assert place template minecraft:village/common/animals/cat_black ~19 ~ ~ counterclockwise_90 none 1 862
+0 assert place template minecraft:village/decays/grass_11x13 ~ ~ ~27 none left_right 1 869
+0 assert place template minecraft:village/desert/camel_spawn ~14 ~ ~17 clockwise_90 left_right 0.75 876
+0 assert place template minecraft:village/desert/houses/desert_animal_pen_1 ~26 ~ ~17 180 left_right 1 883

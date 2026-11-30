@@ -1,0 +1,35 @@
+# Crafting remainders from a crafter: milk buckets come back as empty buckets and honey bottles as glass bottles, all shot out after the result and stacking with each other, never left in the grid; into a crafter in front they go one per slot.
+size 8
+ticks 10
+# Cake: three buckets back.
+0 setblock ~1 ~0 ~1 minecraft:barrel
+0 setblock ~1 ~1 ~1 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:milk_bucket",count:1},{Slot:1b,id:"minecraft:milk_bucket",count:1},{Slot:2b,id:"minecraft:milk_bucket",count:1},{Slot:3b,id:"minecraft:sugar",count:1},{Slot:4b,id:"minecraft:egg",count:1},{Slot:5b,id:"minecraft:sugar",count:1},{Slot:6b,id:"minecraft:wheat",count:1},{Slot:7b,id:"minecraft:wheat",count:1},{Slot:8b,id:"minecraft:wheat",count:1}]}
+# Honey block: four bottles back, the grid left empty.
+0 setblock ~3 ~0 ~1 minecraft:barrel
+0 setblock ~3 ~1 ~1 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:honey_bottle",count:1},{Slot:1b,id:"minecraft:honey_bottle",count:1},{Slot:3b,id:"minecraft:honey_bottle",count:1},{Slot:4b,id:"minecraft:honey_bottle",count:1}]}
+# Two bottles stacked in one slot: sugar and one glass bottle out, one honey bottle stays in the slot.
+0 setblock ~5 ~0 ~1 minecraft:barrel
+0 setblock ~5 ~1 ~1 minecraft:crafter[orientation=down_north]{Items:[{Slot:4b,id:"minecraft:honey_bottle",count:2}]}
+# Cake into a crafter: the cake and each bucket take the next free slot.
+0 setblock ~1 ~1 ~5 minecraft:crafter[orientation=east_up]{Items:[{Slot:0b,id:"minecraft:milk_bucket",count:1},{Slot:1b,id:"minecraft:milk_bucket",count:1},{Slot:2b,id:"minecraft:milk_bucket",count:1},{Slot:3b,id:"minecraft:sugar",count:1},{Slot:4b,id:"minecraft:egg",count:1},{Slot:5b,id:"minecraft:sugar",count:1},{Slot:6b,id:"minecraft:wheat",count:1},{Slot:7b,id:"minecraft:wheat",count:1},{Slot:8b,id:"minecraft:wheat",count:1}]}
+0 setblock ~2 ~1 ~5 minecraft:crafter[orientation=north_up]
+1 setblock ~1 ~2 ~1 minecraft:redstone_block
+1 setblock ~3 ~2 ~1 minecraft:redstone_block
+1 setblock ~5 ~2 ~1 minecraft:redstone_block
+1 setblock ~0 ~1 ~5 minecraft:redstone_block
+7 assert execute if items block ~1 ~0 ~1 container.0 minecraft:cake[count=1]
+7 assert execute if items block ~1 ~0 ~1 container.1 minecraft:bucket[count=3]
+7 assert execute unless data block ~1 ~1 ~1 Items[0]
+7 assert execute if items block ~3 ~0 ~1 container.0 minecraft:honey_block[count=1]
+7 assert execute if items block ~3 ~0 ~1 container.1 minecraft:glass_bottle[count=4]
+7 assert execute unless data block ~3 ~1 ~1 Items[0]
+7 assert execute if items block ~5 ~0 ~1 container.0 minecraft:sugar[count=3]
+7 assert execute if items block ~5 ~0 ~1 container.1 minecraft:glass_bottle[count=1]
+7 assert execute if data block ~5 ~1 ~1 Items[{Slot:4b,id:"minecraft:honey_bottle",count:1}]
+7 assert execute if data block ~2 ~1 ~5 Items[{Slot:0b,id:"minecraft:cake",count:1}]
+7 assert execute if data block ~2 ~1 ~5 Items[{Slot:1b,id:"minecraft:bucket",count:1}]
+7 assert execute if data block ~2 ~1 ~5 Items[{Slot:2b,id:"minecraft:bucket",count:1}]
+7 assert execute if data block ~2 ~1 ~5 Items[{Slot:3b,id:"minecraft:bucket",count:1}]
+7 assert execute unless data block ~2 ~1 ~5 Items[{Slot:4b}]
+7 assert execute unless data block ~1 ~1 ~5 Items[0]
+7 assert execute unless entity @e[type=minecraft:item,dx=7,dy=7,dz=7]

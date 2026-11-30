@@ -1,0 +1,22 @@
+# A delay-4 repeater stretches a 2-tick pulse to 8 ticks, and ignores a 2-tick gap in its input while on.
+size 8
+ticks 46
+0 fill ~ ~ ~ ~7 ~ ~4 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:repeater[facing=west,delay=4]
+0 setblock ~3 ~1 ~2 minecraft:redstone_wire
+2 setblock ~1 ~1 ~2 minecraft:redstone_block
+4 setblock ~1 ~1 ~2 minecraft:air
+9 assert execute if block ~2 ~1 ~2 minecraft:repeater[powered=false]
+10 assert execute if block ~2 ~1 ~2 minecraft:repeater[powered=true]
+10 assert execute if block ~3 ~1 ~2 minecraft:redstone_wire[power=15]
+17 assert execute if block ~2 ~1 ~2 minecraft:repeater[powered=true]
+18 assert execute if block ~2 ~1 ~2 minecraft:repeater[powered=false]
+18 assert execute if block ~3 ~1 ~2 minecraft:redstone_wire[power=0]
+20 setblock ~1 ~1 ~2 minecraft:redstone_block
+28 assert execute if block ~2 ~1 ~2 minecraft:repeater[powered=true]
+30 setblock ~1 ~1 ~2 minecraft:air
+32 setblock ~1 ~1 ~2 minecraft:redstone_block
+34 assert execute if block ~2 ~1 ~2 minecraft:repeater[powered=true]
+38 assert execute if block ~2 ~1 ~2 minecraft:repeater[powered=true]
+42 assert execute if block ~2 ~1 ~2 minecraft:repeater[powered=true]
+42 dump

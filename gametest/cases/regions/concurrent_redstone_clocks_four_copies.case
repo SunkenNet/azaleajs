@@ -1,0 +1,13 @@
+# Four copies, which a server that ticks regions in parallel may tick at once on different threads: two observers facing each other over a region border make a clock, whose wire drives a piston in a third region.
+size 16
+ticks 60
+dump-every 1
+place corner
+copies 4
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~9 ~1 ~5 ~9 ~1 ~7 minecraft:redstone_wire
+0 setblock ~9 ~1 ~8 minecraft:piston[facing=south]
+0 setblock ~9 ~1 ~9 minecraft:slime_block
+0 setblock ~7 ~1 ~5 minecraft:observer[facing=east]
+0 setblock ~8 ~1 ~5 minecraft:observer[facing=west]
+60 assert execute if block ~9 ~1 ~8 minecraft:piston

@@ -1,0 +1,27 @@
+# Generated: cactus, dead_bush, dry_grass placed on sand (one per 8 cell); every block they leave is compared.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~1 ~31 minecraft:sand
+0 assert place feature minecraft:cactus ~4 ~2 ~4
+0 assert place feature minecraft:dead_bush ~9 ~2 ~1
+0 place feature minecraft:dead_bush ~11 ~2 ~1
+0 place feature minecraft:dead_bush ~13 ~2 ~1
+0 place feature minecraft:dead_bush ~9 ~2 ~3
+0 place feature minecraft:dead_bush ~11 ~2 ~3
+0 place feature minecraft:dead_bush ~13 ~2 ~3
+0 place feature minecraft:dead_bush ~9 ~2 ~5
+0 place feature minecraft:dead_bush ~11 ~2 ~5
+0 place feature minecraft:dead_bush ~13 ~2 ~5
+0 setblock ~15 ~1 ~7 minecraft:stone
+0 place feature minecraft:dead_bush ~15 ~2 ~7
+0 assert place feature minecraft:dry_grass ~17 ~2 ~1
+0 place feature minecraft:dry_grass ~19 ~2 ~1
+0 place feature minecraft:dry_grass ~21 ~2 ~1
+0 place feature minecraft:dry_grass ~17 ~2 ~3
+0 place feature minecraft:dry_grass ~19 ~2 ~3
+0 place feature minecraft:dry_grass ~21 ~2 ~3
+0 place feature minecraft:dry_grass ~17 ~2 ~5
+0 place feature minecraft:dry_grass ~19 ~2 ~5
+0 place feature minecraft:dry_grass ~21 ~2 ~5
+0 setblock ~23 ~1 ~7 minecraft:stone
+0 place feature minecraft:dry_grass ~23 ~2 ~7

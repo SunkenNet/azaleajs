@@ -1,0 +1,28 @@
+# Villager trade: selecting an offer fills both payment slots, shift-taking buys until the offer runs out of stock, a second offer stacks on the cursor, and closing returns the payment.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:villager ~4.5 ~1 ~3.5 {NoAI:1b,VillagerData:{profession:"minecraft:mason",level:1,type:"minecraft:plains"},Offers:{Recipes:[{buy:{id:"minecraft:emerald",count:5},buyB:{id:"minecraft:stick",count:3},sell:{id:"minecraft:diamond",count:2},maxUses:3,xp:0,rewardExp:0b},{buy:{id:"minecraft:emerald",count:1},sell:{id:"minecraft:bread",count:2},maxUses:5,xp:0,rewardExp:0b}]}}
+0 player gt join 2.5 1 3.5 -90 0
+1 gamemode survival gt
+1 give gt minecraft:emerald 20
+1 give gt minecraft:stick 12
+1 give gt minecraft:dirt 1
+2 player gt interact @e[type=minecraft:villager,distance=..16,limit=1]
+# Merchant slots: 0 and 1 payment, 2 result; player main 3..29, hotbar 30..38.
+3 player gt trade 0
+4 player gt click 2 0 quick_move
+5 data get entity @e[type=minecraft:villager,distance=..16,limit=1] Offers
+5 assert execute if data entity @e[type=minecraft:villager,distance=..16,limit=1] Offers.Recipes[{sell:{id:"minecraft:diamond"},uses:3}]
+5 assert execute if data entity gt Inventory[{Slot:8b,id:"minecraft:diamond",count:6}]
+5 player gt trade 1
+6 player gt click 2 0 pickup
+6 player gt click 2 0 pickup
+7 player gt click 30 0 pickup
+8 player gt close
+9 data get entity gt Inventory
+9 assert execute if data entity @e[type=minecraft:villager,distance=..16,limit=1] Offers.Recipes[{sell:{id:"minecraft:bread"},uses:2}]
+9 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:bread",count:4}]
+9 assert execute if data entity gt Inventory[{Slot:1b,id:"minecraft:emerald",count:3}]
+9 assert execute if data entity gt Inventory[{Slot:6b,id:"minecraft:stick",count:3}]
+9 assert execute if data entity gt Inventory[{Slot:2b,id:"minecraft:dirt",count:1}]

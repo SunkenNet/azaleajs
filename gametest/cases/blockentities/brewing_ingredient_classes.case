@@ -1,0 +1,33 @@
+# Each reagent class on three bottles at once: a corrupter, an amplifier, a lengthener and base reagents, each leaving bottles without a recipe as they were.
+size 8
+ticks 3
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:brewing_stand{Fuel:5,Items:[{Slot:0b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:water"}}},{Slot:1b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:swiftness"}}},{Slot:2b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:awkward"}}},{Slot:3b,id:"minecraft:fermented_spider_eye",count:1}]}
+0 setblock ~3 ~1 ~1 minecraft:brewing_stand{Fuel:5,Items:[{Slot:0b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:water"}}},{Slot:1b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:swiftness"}}},{Slot:2b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:long_swiftness"}}},{Slot:3b,id:"minecraft:glowstone_dust",count:1}]}
+0 setblock ~5 ~1 ~1 minecraft:brewing_stand{Fuel:5,Items:[{Slot:0b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:water"}}},{Slot:1b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:regeneration"}}},{Slot:2b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:strong_regeneration"}}},{Slot:3b,id:"minecraft:redstone",count:1}]}
+0 setblock ~1 ~1 ~4 minecraft:brewing_stand{Fuel:5,Items:[{Slot:0b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:awkward"}}},{Slot:1b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:water"}}},{Slot:2b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:thick"}}},{Slot:3b,id:"minecraft:ghast_tear",count:1}]}
+0 setblock ~3 ~1 ~4 minecraft:brewing_stand{Fuel:5,Items:[{Slot:0b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:awkward"}}},{Slot:1b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:water"}}},{Slot:3b,id:"minecraft:stone",count:1}]}
+0 setblock ~5 ~1 ~4 minecraft:brewing_stand{Fuel:5,Items:[{Slot:0b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:awkward"}}},{Slot:1b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:mundane"}}},{Slot:3b,id:"minecraft:turtle_helmet",count:1}]}
+1 data merge block ~1 ~1 ~1 {BrewTime:1}
+1 data merge block ~3 ~1 ~1 {BrewTime:1}
+1 data merge block ~5 ~1 ~1 {BrewTime:1}
+1 data merge block ~1 ~1 ~4 {BrewTime:1}
+1 data merge block ~3 ~1 ~4 {BrewTime:1}
+1 data merge block ~5 ~1 ~4 {BrewTime:1}
+2 assert execute if data block ~1 ~1 ~1 Items[{Slot:0b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:weakness"}}}]
+2 assert execute if data block ~1 ~1 ~1 Items[{Slot:1b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:slowness"}}}]
+2 assert execute if data block ~1 ~1 ~1 Items[{Slot:2b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:awkward"}}}]
+2 assert execute if data block ~3 ~1 ~1 Items[{Slot:0b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:thick"}}}]
+2 assert execute if data block ~3 ~1 ~1 Items[{Slot:1b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:strong_swiftness"}}}]
+2 assert execute if data block ~3 ~1 ~1 Items[{Slot:2b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:long_swiftness"}}}]
+2 assert execute if data block ~5 ~1 ~1 Items[{Slot:0b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:mundane"}}}]
+2 assert execute if data block ~5 ~1 ~1 Items[{Slot:1b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:long_regeneration"}}}]
+2 assert execute if data block ~5 ~1 ~1 Items[{Slot:2b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:strong_regeneration"}}}]
+2 assert execute if data block ~1 ~1 ~4 Items[{Slot:0b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:regeneration"}}}]
+2 assert execute if data block ~1 ~1 ~4 Items[{Slot:1b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:mundane"}}}]
+2 assert execute if data block ~1 ~1 ~4 Items[{Slot:2b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:thick"}}}]
+2 assert execute if data block ~3 ~1 ~4 Items[{Slot:0b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:infested"}}}]
+2 assert execute if data block ~3 ~1 ~4 Items[{Slot:1b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:mundane"}}}]
+2 assert execute if data block ~5 ~1 ~4 Items[{Slot:0b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:turtle_master"}}}]
+2 assert execute if data block ~5 ~1 ~4 Items[{Slot:1b,id:"minecraft:potion",components:{"minecraft:potion_contents":{potion:"minecraft:mundane"}}}]
+2 assert execute unless data block ~5 ~1 ~4 Items[{Slot:3b}]

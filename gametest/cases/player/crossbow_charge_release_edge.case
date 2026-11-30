@@ -1,0 +1,22 @@
+# A crossbow loads after 25 ticks of use: released at 24 it stays empty with the arrow kept, released at 25 it is loaded; firing spends one durability and shoots a critical arrow.
+size 8
+ticks 70
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 0.5 0 0
+1 gamemode survival gt
+1 give gt minecraft:crossbow
+1 give gt minecraft:arrow 3
+5 player gt useitem
+29 player gt release
+30 assert execute unless data entity gt Inventory[{Slot:0b}].components."minecraft:charged_projectiles"[0]
+30 assert execute if data entity gt Inventory[{Slot:1b,count:3}]
+31 player gt useitem
+56 player gt release
+57 assert execute if data entity gt Inventory[{Slot:0b}].components."minecraft:charged_projectiles"[0]
+57 assert execute if data entity gt Inventory[{Slot:1b,count:2}]
+57 data get entity gt Inventory[0]
+60 player gt useitem
+61 assert execute if entity @e[type=arrow,dx=7,dy=7,dz=7,nbt={crit:1b}]
+61 assert execute unless data entity gt Inventory[{Slot:0b}].components."minecraft:charged_projectiles"[0]
+61 assert execute if items entity gt container.0 minecraft:crossbow[damage=1]
+61 assert execute if data entity gt Inventory[{Slot:1b,count:2}]

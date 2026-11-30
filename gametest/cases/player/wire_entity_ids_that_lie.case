@@ -1,0 +1,27 @@
+# Entity ids a client should not send: one that does not exist is ignored by attack, interact and pick; attacking yourself is "invalid_entity_attacked" and a kick; interacting with yourself and an act or a spectate naming another entity change nothing.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:pig ~5.5 ~1 ~5.5 {NoAI:1b,Tags:["p"]}
+0 player a join 1.5 1 1.5
+0 player self join 3.5 1 1.5
+0 player i join 5.5 1 1.5
+1 gamemode survival a
+1 gamemode survival self
+1 gamemode survival i
+2 player a attack id=2147483647
+2 player a interact id=99999 0 0.5 0
+2 player a pickentity id=-1
+2 player a spectate uuid=00000000-0000-0000-0000-000000000001
+2 player i interact id=self
+2 player i interactsneak id=self off
+2 player i act start_sprinting id=99999
+3 assert execute if entity @a[name=a]
+3 assert execute if entity @a[name=i]
+3 assert execute if entity @e[type=pig,tag=p]
+3 player self attack id=self
+4 assert execute unless entity @a[name=self]
+4 assert execute if entity @a[name=i]
+4 data get entity i Pos
+6 gamemode creative a
+6 gamemode creative i

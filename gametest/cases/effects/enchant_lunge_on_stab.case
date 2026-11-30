@@ -1,0 +1,34 @@
+# Lunge fires on every charged spear stab, hit or miss: 1 durability and 4 exhaustion per level (Lunge I: 4, Lunge III: 12), but not for a player whose food is below 7; a plain spear stabbing air costs nothing.
+size 16
+ticks 96
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 scoreboard objectives add lu_v dummy
+0 player lu0 join 1.5 1 1.5 180 0
+0 player lu1 join 4.5 1 1.5 180 0
+0 player lu3 join 7.5 1 1.5 180 0
+0 player luf join 10.5 1 1.5 180 0
+1 gamemode survival @a[distance=..32]
+1 give lu0 minecraft:iron_spear
+1 give lu1 minecraft:iron_spear[minecraft:enchantments={lunge:1}]
+1 give lu3 minecraft:iron_spear[minecraft:enchantments={lunge:3}]
+1 give luf minecraft:iron_spear[minecraft:enchantments={lunge:3}]
+1 effect give luf minecraft:hunger 4 255
+30 player lu0 stab
+30 player lu1 stab
+30 player lu3 stab
+30 assert execute if data entity lu0 {foodExhaustionLevel:0.0f}
+30 assert execute if items entity lu0 container.0 minecraft:iron_spear[minecraft:damage=0]
+30 execute store result score #e lu_v run data get entity lu1 foodExhaustionLevel 1000
+30 assert execute if score #e lu_v matches 3999..4001
+30 assert execute if items entity lu1 container.0 minecraft:iron_spear[minecraft:damage=1]
+30 execute store result score #e lu_v run data get entity lu3 foodExhaustionLevel 1000
+30 assert execute if score #e lu_v matches 11999..12001
+30 assert execute if items entity lu3 container.0 minecraft:iron_spear[minecraft:damage=1]
+90 execute store result score #f lu_v run data get entity luf foodLevel
+90 assert execute if score #f lu_v matches ..6
+90 execute store result score #b lu_v run data get entity luf foodExhaustionLevel 1000
+90 player luf stab
+90 execute store result score #a lu_v run data get entity luf foodExhaustionLevel 1000
+90 assert execute if score #a lu_v = #b lu_v
+90 assert execute if items entity luf container.0 minecraft:iron_spear[minecraft:damage=0]
+96 scoreboard objectives remove lu_v

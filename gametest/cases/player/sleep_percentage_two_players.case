@@ -1,0 +1,21 @@
+# One of two players asleep does not skip the night at players_sleeping_percentage 100, but does at 50, as soon as that sleeper has slept 100 ticks.
+size 8
+ticks 125
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:red_bed[part=foot,facing=east]
+0 setblock ~4 ~1 ~2 minecraft:red_bed[part=head,facing=east]
+0 time set 18000
+0 scoreboard objectives add cmb_spt dummy
+0 player sleeper join 2.5 1 2.5
+0 player awake join 2.5 1 5.5
+0 gamemode survival @a[distance=..16]
+2 player sleeper use 3 1 2 up
+3 assert execute if data entity sleeper sleeping_pos
+115 execute store result score #t cmb_spt run time query time
+115 assert execute if score #t cmb_spt matches 18110..18120
+115 assert execute if data entity sleeper sleeping_pos
+115 gamerule players_sleeping_percentage 50
+117 execute store result score #t cmb_spt run time query time
+117 assert execute if score #t cmb_spt matches 24000..24005
+117 assert execute unless data entity sleeper sleeping_pos
+125 scoreboard objectives remove cmb_spt

@@ -1,0 +1,12 @@
+# Keep-alive answers that do not match: an id the server never sent, or an answer when none is pending, is a timeout kick (vanilla checks both on the netty thread).
+size 8
+ticks 6
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player wrong join 1.5 1 1.5
+0 player early join 5.5 1 1.5
+0 player good join 3.5 1 5.5
+2 player wrong keepalive 12345
+2 player early keepalive pending
+3 assert execute unless entity @a[name=wrong]
+3 assert execute unless entity @a[name=early]
+3 assert execute if entity @a[name=good]

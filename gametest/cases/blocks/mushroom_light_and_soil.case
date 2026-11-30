@@ -1,0 +1,22 @@
+# Mushrooms on stone live at block light 12 and pop at 13 or in daylight when updated; on mycelium they live in full daylight.
+size 8
+ticks 7
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~3 ~7 minecraft:stone
+0 setblock ~2 ~2 ~1 minecraft:light[level=13]
+0 setblock ~2 ~2 ~3 minecraft:light[level=14]
+0 setblock ~6 ~3 ~6 minecraft:mycelium
+1 setblock ~1 ~2 ~1 minecraft:brown_mushroom
+1 setblock ~1 ~2 ~3 minecraft:brown_mushroom
+1 setblock ~5 ~4 ~5 minecraft:red_mushroom
+1 setblock ~6 ~4 ~6 minecraft:red_mushroom
+3 assert execute if block ~1 ~2 ~3 minecraft:brown_mushroom
+5 setblock ~1 ~3 ~1 minecraft:cobblestone
+5 setblock ~1 ~3 ~3 minecraft:cobblestone
+5 setblock ~5 ~4 ~4 minecraft:cobblestone
+5 setblock ~6 ~4 ~7 minecraft:cobblestone
+7 assert execute if block ~1 ~2 ~1 minecraft:brown_mushroom
+7 assert execute if block ~1 ~2 ~3 minecraft:air
+7 assert execute if block ~5 ~4 ~5 minecraft:air
+7 assert execute if block ~6 ~4 ~6 minecraft:red_mushroom
+7 dump

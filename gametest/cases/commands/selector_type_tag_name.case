@@ -1,0 +1,41 @@
+# Selector type, tag and name: exact, negated, entity type tags, empty values and the combinations that are not allowed.
+size 8
+ticks 1
+0 summon minecraft:armor_stand ~1 ~1 ~1 {NoGravity:1b,Tags:["gt_sn","gt_sn_a"],CustomName:"Stand One"}
+0 summon minecraft:armor_stand ~2 ~1 ~1 {NoGravity:1b,Tags:["gt_sn"],CustomName:"two"}
+0 summon minecraft:pig ~3 ~1 ~1 {NoAI:1b,NoGravity:1b,Tags:["gt_sn"]}
+0 summon minecraft:skeleton ~4 ~1 ~1 {NoAI:1b,NoGravity:1b,Tags:["gt_sn"]}
+0 summon minecraft:marker ~5 ~1 ~1 {Tags:["gt_sn","gt_sn_m"]}
+0 assert execute if entity @e[tag=gt_sn,type=minecraft:pig]
+0 execute if entity @e[tag=gt_sn,type=pig]
+0 execute if entity @e[tag=gt_sn,type=!pig]
+0 execute if entity @e[tag=gt_sn,type=!pig,type=!armor_stand]
+0 assert execute if entity @e[tag=gt_sn,type=#minecraft:skeletons]
+0 execute if entity @e[tag=gt_sn,type=!#minecraft:undead]
+0 execute if entity @e[tag=gt_sn,type=player]
+0 execute if entity @e[tag=gt_sn,type=pig,type=armor_stand]
+0 execute if entity @e[tag=gt_sn,type=!pig,type=armor_stand]
+0 execute if entity @e[tag=gt_sn,type=no_such]
+0 execute if entity @e[tag=gt_sn,type=#minecraft:no_such]
+0 execute if entity @a[type=pig]
+0 execute if entity @e[tag=gt_sn,tag=gt_sn_a]
+0 execute if entity @e[tag=gt_sn,tag=!gt_sn_a]
+0 execute if entity @e[tag=gt_sn,tag=!gt_sn_a,tag=!gt_sn_m]
+0 execute if entity @e[tag=gt_sn,tag=]
+0 execute if entity @e[tag=gt_sn,tag=!]
+0 execute if entity @e[tag=gt_sn,tag=GT_SN_A]
+0 assert execute if entity @e[tag=gt_sn,name=two]
+0 execute if entity @e[tag=gt_sn,name="Stand One"]
+0 execute if entity @e[tag=gt_sn,name='Stand One']
+0 execute if entity @e[tag=gt_sn,name=Stand]
+0 execute if entity @e[tag=gt_sn,name=TWO]
+0 execute if entity @e[tag=gt_sn,name=Pig]
+0 execute if entity @e[tag=gt_sn,name=Skeleton]
+0 execute if entity @e[tag=gt_sn,name=Marker]
+0 execute if entity @e[tag=gt_sn,name=!two]
+0 execute if entity @e[tag=gt_sn,name=!two,name=!Pig]
+0 execute if entity @e[tag=gt_sn,name=two,name=Pig]
+0 execute if entity @e[tag=gt_sn,name=]
+0 execute as @e[tag=gt_sn,type=!marker,sort=nearest] run data get entity @s CustomName
+0 kill @e[tag=gt_sn]
+0 kill @e[type=item,distance=..20]

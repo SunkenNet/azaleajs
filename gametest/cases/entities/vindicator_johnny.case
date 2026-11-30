@@ -1,0 +1,13 @@
+# A vindicator named Johnny attacks any mob, here a cow; a plain vindicator leaves its cow be.
+size 16
+ticks 160
+dump-every 10
+0 time set 14000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~1 ~8 ~15 ~4 ~8 minecraft:barrier
+0 summon minecraft:vindicator ~3 ~1 ~4 {PersistenceRequired:1b,Johnny:1b,equipment:{mainhand:{id:"minecraft:iron_axe",count:1}}}
+0 summon minecraft:vindicator ~3 ~1 ~12 {PersistenceRequired:1b,equipment:{mainhand:{id:"minecraft:iron_axe",count:1}}}
+0 summon minecraft:cow ~12 ~1 ~4 {NoAI:1b,Tags:["j"]}
+0 summon minecraft:cow ~12 ~1 ~12 {NoAI:1b,Tags:["p"]}
+150 assert execute unless entity @e[tag=j,nbt={Health:10.0f}]
+150 assert execute if entity @e[tag=p,nbt={Health:10.0f}]

@@ -1,0 +1,11 @@
+# Four copies, which a server that ticks regions in parallel may tick at once on different threads: a hopper under a chest with a loot table pulls from it in each copy at once, unpacking the loot from the table's one shared random sequence in a block entity tick.
+size 8
+ticks 40
+dump-every 5
+copies 4
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~2 ~3 minecraft:chest[facing=north]{LootTable:"minecraft:chests/simple_dungeon"}
+0 setblock ~3 ~1 ~3 minecraft:hopper[facing=east]
+0 setblock ~4 ~1 ~3 minecraft:barrel[facing=up]
+10 assert execute unless data block ~3 ~2 ~3 LootTable
+40 assert execute if data block ~4 ~1 ~3 Items[0]

@@ -1,0 +1,25 @@
+# Strength adds 3 per level to attack damage and Weakness takes 4, so a weakened fist deals nothing and is not even an attack; instant health hurts undead by 6.
+size 8
+ticks 50
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~4 ~ ~7 ~4 ~7 minecraft:stone
+0 summon minecraft:iron_golem ~5 ~1 ~2.5 {NoAI:1b,Tags:["ef_g"]}
+0 summon minecraft:zombie ~1 ~1 ~5 {NoAI:1b,Tags:["ef_z"]}
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+1 effect give gt minecraft:strength 60 0
+5 player gt attack @e[tag=ef_g,limit=1]
+6 assert execute if data entity @e[tag=ef_g,limit=1] {Health:96.0f}
+6 effect give gt minecraft:strength 60 1
+18 player gt attack @e[tag=ef_g,limit=1]
+19 assert execute if data entity @e[tag=ef_g,limit=1] {Health:89.0f}
+19 effect clear gt minecraft:strength
+19 effect give gt minecraft:weakness 60 0
+31 player gt attack @e[tag=ef_g,limit=1]
+32 assert execute if data entity @e[tag=ef_g,limit=1] {Health:89.0f}
+32 assert execute if data entity gt {foodExhaustionLevel:0.2f}
+32 give gt minecraft:iron_sword
+45 player gt attack @e[tag=ef_g,limit=1]
+46 assert execute if data entity @e[tag=ef_g,limit=1] {Health:87.0f}
+46 effect give @e[tag=ef_z,limit=1] minecraft:instant_health 1 0
+48 assert execute if data entity @e[tag=ef_z,limit=1] {Health:14.0f}

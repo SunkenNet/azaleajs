@@ -1,0 +1,31 @@
+# A comparator in subtract mode gives rear minus side: 8-4 is 4, 8-8 is 0 and off, 8-12 is 0.
+size 16
+ticks 22
+0 fill ~ ~ ~1 ~13 ~ ~1 minecraft:stone
+0 fill ~10 ~ ~2 ~10 ~ ~14 minecraft:stone
+0 fill ~2 ~1 ~1 ~9 ~1 ~1 minecraft:redstone_wire
+0 setblock ~10 ~1 ~1 minecraft:comparator[facing=west,mode=subtract]
+0 fill ~11 ~1 ~1 ~12 ~1 ~1 minecraft:redstone_wire
+0 fill ~10 ~1 ~2 ~10 ~1 ~13 minecraft:redstone_wire
+2 setblock ~1 ~1 ~1 minecraft:redstone_block
+3 assert execute if block ~9 ~1 ~1 minecraft:redstone_wire[power=8]
+5 assert execute if data block ~10 ~1 ~1 {OutputSignal:8}
+5 assert execute if block ~11 ~1 ~1 minecraft:redstone_wire[power=8]
+6 setblock ~10 ~1 ~14 minecraft:redstone_block
+7 assert execute if block ~10 ~1 ~2 minecraft:redstone_wire[power=4]
+9 assert execute if data block ~10 ~1 ~1 {OutputSignal:4}
+9 assert execute if block ~11 ~1 ~1 minecraft:redstone_wire[power=4]
+10 setblock ~10 ~1 ~14 minecraft:air
+10 setblock ~10 ~1 ~10 minecraft:redstone_block
+11 assert execute if block ~10 ~1 ~2 minecraft:redstone_wire[power=8]
+13 assert execute if data block ~10 ~1 ~1 {OutputSignal:0}
+13 assert execute if block ~10 ~1 ~1 minecraft:comparator[powered=false]
+13 assert execute if block ~11 ~1 ~1 minecraft:redstone_wire[power=0]
+13 dump
+14 setblock ~10 ~1 ~10 minecraft:redstone_wire
+14 setblock ~10 ~1 ~6 minecraft:redstone_block
+15 assert execute if block ~10 ~1 ~2 minecraft:redstone_wire[power=12]
+17 assert execute if data block ~10 ~1 ~1 {OutputSignal:0}
+17 assert execute if block ~10 ~1 ~1 minecraft:comparator[powered=false]
+17 assert execute if block ~11 ~1 ~1 minecraft:redstone_wire[power=0]
+17 dump

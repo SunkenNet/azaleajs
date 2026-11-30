@@ -1,0 +1,5 @@
+# Generated: placed features patch_cactus through an inline overlay on sand: their counts, offsets and filters, and what passes them.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~1 ~31 minecraft:sand
+0 assert place feature {type:"minecraft:overlay",features:["minecraft:patch_cactus"]} ~8 ~2 ~8

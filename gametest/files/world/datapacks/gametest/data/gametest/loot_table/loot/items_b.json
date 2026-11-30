@@ -1,0 +1,319 @@
+{
+  "type": "minecraft:generic",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:white_banner",
+          "modifier": {
+            "type": "minecraft:set_banner_pattern",
+            "patterns": [
+              {
+                "pattern": "minecraft:stripe_top",
+                "color": "red"
+              }
+            ],
+            "append": false
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:firework_rocket",
+          "modifier": {
+            "type": "minecraft:set_fireworks",
+            "flight_duration": 2,
+            "explosions": {
+              "values": [
+                {
+                  "shape": "small_ball",
+                  "colors": [
+                    255
+                  ]
+                }
+              ],
+              "mode": "append"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:firework_star",
+          "modifier": {
+            "type": "minecraft:set_firework_explosion",
+            "shape": "star",
+            "colors": [
+              16711680
+            ],
+            "trail": true
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_sword",
+          "modifier": {
+            "type": "minecraft:set_attributes",
+            "modifiers": [
+              {
+                "id": "gametest:loot_bonus",
+                "attribute": "minecraft:attack_damage",
+                "operation": "add_value",
+                "amount": 5.0,
+                "slot": "mainhand"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:chest",
+          "modifier": {
+            "type": "minecraft:set_loot_table",
+            "loot_table_id": "minecraft:chests/simple_dungeon",
+            "seed": 7
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:shulker_box",
+          "modifier": {
+            "type": "minecraft:set_contents",
+            "component": "minecraft:container",
+            "entries": [
+              {
+                "type": "minecraft:item",
+                "name": "minecraft:stone",
+                "modifier": {
+                  "type": "minecraft:set_count",
+                  "count": 3
+                }
+              },
+              {
+                "type": "minecraft:item",
+                "name": "minecraft:dirt"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bundle",
+          "modifier": {
+            "type": "minecraft:set_contents",
+            "component": "minecraft:bundle_contents",
+            "entries": [
+              {
+                "type": "minecraft:item",
+                "name": "minecraft:arrow",
+                "modifier": {
+                  "type": "minecraft:set_count",
+                  "count": 4
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:red_shulker_box",
+          "modifier": [
+            {
+              "type": "minecraft:set_contents",
+              "component": "minecraft:container",
+              "entries": [
+                {
+                  "type": "minecraft:item",
+                  "name": "minecraft:stone",
+                  "modifier": {
+                    "type": "minecraft:set_count",
+                    "count": 2
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:modify_contents",
+              "component": "minecraft:container",
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": 9
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:player_head",
+          "modifier": {
+            "type": "minecraft:fill_player_head",
+            "entity": "this"
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:stone",
+          "modifier": {
+            "type": "minecraft:filtered",
+            "item_filter": {
+              "items": "minecraft:stone"
+            },
+            "on_pass": {
+              "type": "minecraft:set_count",
+              "count": 5
+            },
+            "on_fail": {
+              "type": "minecraft:set_count",
+              "count": 9
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:dirt",
+          "modifier": {
+            "type": "minecraft:filtered",
+            "item_filter": {
+              "items": "minecraft:stone"
+            },
+            "on_pass": {
+              "type": "minecraft:set_count",
+              "count": 5
+            },
+            "on_fail": {
+              "type": "minecraft:set_count",
+              "count": 9
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:sand",
+          "modifier": {
+            "type": "minecraft:sequence",
+            "functions": [
+              {
+                "type": "minecraft:set_count",
+                "count": 2
+              },
+              {
+                "type": "minecraft:set_count",
+                "count": 3,
+                "add": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gravel",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            "gametest:loot/add_two"
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:clay_ball",
+          "modifier": "gametest:loot/add_two"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:brick",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 4
+            },
+            {
+              "type": "minecraft:sequence",
+              "condition": {
+                "type": "minecraft:random_chance",
+                "chance": 0.0
+              },
+              "functions": [
+                {
+                  "type": "minecraft:set_count",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

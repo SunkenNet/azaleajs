@@ -1,0 +1,25 @@
+# A carved pumpkin dispensed onto a finished iron golem or snow golem body builds the golem; with no body to finish and no mob in front it stays in the dispenser.
+size 16
+ticks 12
+0 fill ~ ~ ~ ~15 ~ ~10 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:iron_block
+0 setblock ~3 ~2 ~2 minecraft:iron_block
+0 setblock ~2 ~2 ~2 minecraft:iron_block
+0 setblock ~4 ~2 ~2 minecraft:iron_block
+0 setblock ~3 ~3 ~1 minecraft:dispenser[facing=south]{Items:[{Slot:0b,id:"minecraft:carved_pumpkin",count:1}]}
+0 setblock ~3 ~2 ~1 minecraft:stone
+0 setblock ~9 ~1 ~2 minecraft:snow_block
+0 setblock ~9 ~2 ~2 minecraft:snow_block
+0 setblock ~9 ~3 ~1 minecraft:dispenser[facing=south]{Items:[{Slot:0b,id:"minecraft:carved_pumpkin",count:1}]}
+0 setblock ~9 ~2 ~1 minecraft:stone
+0 setblock ~1 ~1 ~8 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:carved_pumpkin",count:1}]}
+2 setblock ~3 ~4 ~1 minecraft:redstone_block
+2 setblock ~9 ~4 ~1 minecraft:redstone_block
+2 setblock ~ ~1 ~8 minecraft:redstone_block
+6 assert execute if entity @e[type=minecraft:iron_golem]
+6 assert execute if block ~3 ~2 ~2 minecraft:air
+6 assert execute if entity @e[type=minecraft:snow_golem]
+6 assert execute unless block ~9 ~1 ~2 minecraft:snow_block
+6 assert execute if block ~9 ~2 ~2 minecraft:air
+6 assert execute if data block ~1 ~1 ~8 Items[{id:"minecraft:carved_pumpkin"}]
+6 dump

@@ -1,0 +1,25 @@
+# A tame parrot touching its owner after its 100 tick ride cooldown lands on the shoulder and stops being an entity; before the cooldown it stays.
+size 8
+ticks 300
+dump-every 20
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 3.5 1 3.5
+0 summon minecraft:parrot ~1.5 ~1 ~1.5 {}
+1 gamemode survival gt
+1 player gt move 3.5 1 3.5
+2 data modify entity @e[type=parrot,limit=1] Owner set from entity gt UUID
+50 assert execute if entity @e[type=parrot]
+60 tp @e[type=parrot,limit=1] gt
+62 assert execute if entity @e[type=parrot]
+150 tp @e[type=parrot,limit=1] gt
+155 tp @e[type=parrot,limit=1] gt
+160 tp @e[type=parrot,limit=1] gt
+165 tp @e[type=parrot,limit=1] gt
+170 tp @e[type=parrot,limit=1] gt
+175 tp @e[type=parrot,limit=1] gt
+180 tp @e[type=parrot,limit=1] gt
+185 tp @e[type=parrot,limit=1] gt
+190 tp @e[type=parrot,limit=1] gt
+195 tp @e[type=parrot,limit=1] gt
+290 assert execute unless entity @e[type=parrot]
+290 assert execute if data entity gt ShoulderEntityLeft

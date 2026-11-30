@@ -1,0 +1,53 @@
+# execute if and unless for block, biome, loaded, dimension and score, with and without run, and the results of each.
+size 8
+ticks 1
+0 setblock ~1 ~1 ~1 minecraft:oak_log[axis=x]
+0 assert execute if block ~1 ~1 ~1 minecraft:oak_log
+0 execute if block ~1 ~1 ~1 minecraft:oak_log[axis=y]
+0 assert execute if block ~1 ~1 ~1 #minecraft:logs[axis=x]
+0 assert execute unless block ~1 ~1 ~1 minecraft:stone
+0 execute unless block ~1 ~1 ~1 #minecraft:logs
+0 execute if block ~1 ~1 ~1 minecraft:oak_log run setblock ~2 ~1 ~1 minecraft:stone
+0 execute unless block ~1 ~1 ~1 minecraft:oak_log run setblock ~3 ~1 ~1 minecraft:stone
+0 assert execute if biome ~ ~ ~ minecraft:plains
+0 execute if biome ~ ~ ~ minecraft:desert
+0 execute if biome ~ ~ ~ #minecraft:is_overworld
+0 execute unless biome ~ ~ ~ #minecraft:is_nether
+0 assert execute if loaded ~ ~ ~
+0 execute if loaded ~ 320 ~
+0 execute if loaded ~ -64 ~
+0 execute if loaded ~20000 ~ ~20000
+0 execute unless loaded ~20000 ~ ~20000
+0 assert execute if dimension minecraft:overworld
+0 execute if dimension minecraft:the_nether
+0 execute in minecraft:the_nether if dimension the_nether
+0 execute unless dimension minecraft:the_end
+0 scoreboard objectives add gt_ec dummy
+0 scoreboard players set a gt_ec 5
+0 scoreboard players set b gt_ec 7
+0 scoreboard players set c gt_ec 5
+0 assert execute if score a gt_ec < b gt_ec
+0 execute if score a gt_ec <= c gt_ec
+0 execute if score a gt_ec = c gt_ec
+0 execute if score a gt_ec = b gt_ec
+0 execute if score a gt_ec > b gt_ec
+0 execute if score b gt_ec >= a gt_ec
+0 execute if score a gt_ec >= c gt_ec
+0 execute if score a gt_ec = unset gt_ec
+0 execute unless score a gt_ec = unset gt_ec
+0 execute if score a gt_ec matches 5
+0 execute if score a gt_ec matches 1..5
+0 execute if score a gt_ec matches 6..
+0 execute if score a gt_ec matches ..4
+0 execute if score a gt_ec matches 5..5
+0 execute if score a gt_ec matches -2147483648..2147483647
+0 execute if score unset gt_ec matches ..0
+0 execute unless score unset gt_ec matches 0..
+0 execute if score a gt_ec matches 7..5
+0 execute if score a gt_ec matches 1.5
+0 execute if score a gt_ec matches
+0 execute if score a gt_none matches 1
+0 execute if score a gt_ec < b gt_ec run scoreboard players get b gt_ec
+0 execute if score a gt_ec > b gt_ec run scoreboard players get b gt_ec
+0 execute if score a gt_ec matches 5 if score b gt_ec matches 7 unless score c gt_ec matches 6 run scoreboard players get c gt_ec
+1 scoreboard objectives remove gt_ec

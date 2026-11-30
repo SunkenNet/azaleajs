@@ -1,0 +1,17 @@
+# Lists one past their codec's cap: a book of 101 pages, a click with 129 changed slots. Both kick at decode; 100 pages through the verb are taken.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player pages join 1.5 1 1.5
+0 player slots join 5.5 1 1.5
+0 player ok join 3.5 1 5.5
+1 gamemode survival ok
+1 item replace entity ok hotbar.0 with minecraft:writable_book
+2 player pages raw 180065000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+2 player slots raw 120000002400008101
+2 player ok book 0 - p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p|p
+3 assert execute unless entity @a[name=pages]
+3 assert execute unless entity @a[name=slots]
+3 assert execute if entity @a[name=ok]
+4 data get entity ok SelectedItem.components."minecraft:writable_book_content".pages[99]
+5 gamemode creative ok

@@ -1,0 +1,42 @@
+# A slab merges into a double only from the open side of the same slab (top face of a bottom one, underside of a top one, either half from a neighbour), never into another kind or a double
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~3 ~0 minecraft:stone
+0 setblock ~5 ~1 ~0 minecraft:oak_slab[type=bottom]
+0 setblock ~7 ~1 ~0 minecraft:oak_slab[type=top]
+0 setblock ~0 ~1 ~2 minecraft:oak_slab[type=bottom]
+0 setblock ~2 ~1 ~5 minecraft:oak_slab[type=top]
+0 setblock ~3 ~1 ~5 minecraft:stone
+0 player gt join 3.5 1 3.5
+1 gamemode survival gt
+1 give gt minecraft:oak_slab 16
+1 item replace entity gt hotbar.1 with minecraft:stone_slab 4
+3 player gt use 0 0 0 up
+3 assert execute if block ~0 ~1 ~0 minecraft:oak_slab[type=bottom]
+3 player gt use 0 1 0 up
+3 assert execute if block ~0 ~1 ~0 minecraft:oak_slab[type=double,waterlogged=false]
+3 assert execute if block ~0 ~2 ~0 minecraft:air
+3 player gt use 2 3 0 down
+3 assert execute if block ~2 ~2 ~0 minecraft:oak_slab[type=top]
+3 player gt use 2 2 0 down
+3 assert execute if block ~2 ~2 ~0 minecraft:oak_slab[type=double]
+# A side click at mid height: the bottom slab's open half is above it, so a new slab goes next to it; the top slab's is below, so it doubles.
+4 player gt use 5 1 0 south
+4 assert execute if block ~5 ~1 ~0 minecraft:oak_slab[type=bottom]
+4 assert execute if block ~5 ~1 ~1 minecraft:oak_slab[type=bottom]
+4 player gt use 7 1 0 south
+4 assert execute if block ~7 ~1 ~0 minecraft:oak_slab[type=double]
+4 assert execute if block ~7 ~1 ~1 minecraft:air
+# From the neighbouring stone, a top slab in the target cell doubles too.
+5 player gt use 3 1 5 west
+5 assert execute if block ~2 ~1 ~5 minecraft:oak_slab[type=double]
+# A double slab is full: the next one goes on top.
+5 player gt use 0 1 0 up
+5 assert execute if block ~0 ~2 ~0 minecraft:oak_slab[type=bottom]
+6 player gt select 1
+7 player gt use 0 1 2 up
+7 assert execute if block ~0 ~1 ~2 minecraft:oak_slab[type=bottom]
+7 assert execute if block ~0 ~2 ~2 minecraft:stone_slab[type=bottom]
+7 assert execute if items entity gt hotbar.0 minecraft:oak_slab[count=8]
+7 assert execute if items entity gt hotbar.1 minecraft:stone_slab[count=3]

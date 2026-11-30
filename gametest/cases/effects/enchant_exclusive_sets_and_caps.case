@@ -1,0 +1,116 @@
+# /enchant refuses a level above the maximum, an item outside supported_items, and anything sharing an exclusive set with what is already on the item (protections, boots, bow, crossbow, damage, mining, riptide), while unrelated enchantments stack: one row per item.
+size 8
+ticks 14
+0 scoreboard objectives add ex_v dummy
+0 player ex join 3.5 1 3.5
+1 item replace entity ex weapon.mainhand with minecraft:trident
+1 assert enchant ex minecraft:loyalty 3
+1 assert enchant ex minecraft:channeling 1
+1 execute store success score #s ex_v run enchant ex minecraft:riptide 3
+1 assert execute if score #s ex_v matches 0
+1 assert enchant ex minecraft:impaling 5
+1 data get entity ex SelectedItem.components."minecraft:enchantments"
+2 item replace entity ex weapon.mainhand with minecraft:trident
+2 assert enchant ex minecraft:riptide 3
+2 execute store success score #s ex_v run enchant ex minecraft:loyalty 1
+2 assert execute if score #s ex_v matches 0
+2 execute store success score #s ex_v run enchant ex minecraft:channeling 1
+2 assert execute if score #s ex_v matches 0
+2 data get entity ex SelectedItem.components."minecraft:enchantments"
+3 item replace entity ex weapon.mainhand with minecraft:bow
+3 assert enchant ex minecraft:infinity 1
+3 execute store success score #s ex_v run enchant ex minecraft:mending 1
+3 assert execute if score #s ex_v matches 0
+3 assert enchant ex minecraft:power 5
+3 assert enchant ex minecraft:punch 2
+3 assert enchant ex minecraft:flame 1
+3 data get entity ex SelectedItem.components."minecraft:enchantments"
+4 item replace entity ex weapon.mainhand with minecraft:bow
+4 assert enchant ex minecraft:mending 1
+4 execute store success score #s ex_v run enchant ex minecraft:infinity 1
+4 assert execute if score #s ex_v matches 0
+4 data get entity ex SelectedItem.components."minecraft:enchantments"
+5 item replace entity ex weapon.mainhand with minecraft:crossbow
+5 assert enchant ex minecraft:multishot 1
+5 execute store success score #s ex_v run enchant ex minecraft:piercing 4
+5 assert execute if score #s ex_v matches 0
+5 execute store success score #s ex_v run enchant ex minecraft:quick_charge 4
+5 assert execute if score #s ex_v matches 0
+5 assert enchant ex minecraft:quick_charge 3
+5 data get entity ex SelectedItem.components."minecraft:enchantments"
+6 item replace entity ex weapon.mainhand with minecraft:iron_boots
+6 assert enchant ex minecraft:frost_walker 2
+6 execute store success score #s ex_v run enchant ex minecraft:depth_strider 1
+6 assert execute if score #s ex_v matches 0
+6 assert enchant ex minecraft:feather_falling 4
+6 assert enchant ex minecraft:soul_speed 3
+6 assert enchant ex minecraft:protection 4
+6 execute store success score #s ex_v run enchant ex minecraft:fire_protection 1
+6 assert execute if score #s ex_v matches 0
+6 execute store success score #s ex_v run enchant ex minecraft:swift_sneak 1
+6 assert execute if score #s ex_v matches 0
+6 data get entity ex SelectedItem.components."minecraft:enchantments"
+7 item replace entity ex weapon.mainhand with minecraft:iron_leggings
+7 assert enchant ex minecraft:swift_sneak 3
+7 assert enchant ex minecraft:blast_protection 4
+7 execute store success score #s ex_v run enchant ex minecraft:projectile_protection 1
+7 assert execute if score #s ex_v matches 0
+7 data get entity ex SelectedItem.components."minecraft:enchantments"
+8 item replace entity ex weapon.mainhand with minecraft:mace
+8 assert enchant ex minecraft:density 5
+8 execute store success score #s ex_v run enchant ex minecraft:breach 4
+8 assert execute if score #s ex_v matches 0
+8 execute store success score #s ex_v run enchant ex minecraft:smite 1
+8 assert execute if score #s ex_v matches 0
+8 assert enchant ex minecraft:wind_burst 3
+8 execute store success score #s ex_v run enchant ex minecraft:sharpness 1
+8 assert execute if score #s ex_v matches 0
+8 data get entity ex SelectedItem.components."minecraft:enchantments"
+9 item replace entity ex weapon.mainhand with minecraft:mace
+9 assert enchant ex minecraft:breach 4
+9 execute store success score #s ex_v run enchant ex minecraft:bane_of_arthropods 5
+9 assert execute if score #s ex_v matches 0
+9 execute store success score #s ex_v run enchant ex minecraft:density 1
+9 assert execute if score #s ex_v matches 0
+9 data get entity ex SelectedItem.components."minecraft:enchantments"
+10 item replace entity ex weapon.mainhand with minecraft:diamond_pickaxe
+10 assert enchant ex minecraft:silk_touch 1
+10 execute store success score #s ex_v run enchant ex minecraft:fortune 3
+10 assert execute if score #s ex_v matches 0
+10 assert enchant ex minecraft:efficiency 5
+10 execute store success score #s ex_v run enchant ex minecraft:efficiency 5
+10 assert execute if score #s ex_v matches 0
+10 data get entity ex SelectedItem.components."minecraft:enchantments"
+11 item replace entity ex weapon.mainhand with minecraft:iron_sword
+11 execute store success score #s ex_v run enchant ex minecraft:sharpness 6
+11 assert execute if score #s ex_v matches 0
+11 assert enchant ex minecraft:sharpness 5
+11 execute store success score #s ex_v run enchant ex minecraft:bane_of_arthropods 1
+11 assert execute if score #s ex_v matches 0
+11 execute store success score #s ex_v run enchant ex minecraft:smite 1
+11 assert execute if score #s ex_v matches 0
+11 assert enchant ex minecraft:looting 3
+11 assert enchant ex minecraft:sweeping_edge 3
+11 assert enchant ex minecraft:knockback 2
+11 assert enchant ex minecraft:fire_aspect 2
+11 assert enchant ex minecraft:vanishing_curse 1
+11 execute store success score #s ex_v run enchant ex minecraft:impaling 1
+11 assert execute if score #s ex_v matches 0
+11 data get entity ex SelectedItem.components."minecraft:enchantments"
+12 item replace entity ex weapon.mainhand with minecraft:iron_spear
+12 assert enchant ex minecraft:lunge 3
+12 execute store success score #s ex_v run enchant ex minecraft:lunge 4
+12 assert execute if score #s ex_v matches 0
+12 assert enchant ex minecraft:sharpness 5
+12 execute store success score #s ex_v run enchant ex minecraft:sweeping_edge 1
+12 assert execute if score #s ex_v matches 0
+12 data get entity ex SelectedItem.components."minecraft:enchantments"
+13 item replace entity ex weapon.mainhand with minecraft:iron_helmet
+13 assert enchant ex minecraft:respiration 3
+13 assert enchant ex minecraft:aqua_affinity 1
+13 execute store success score #s ex_v run enchant ex minecraft:aqua_affinity 2
+13 assert execute if score #s ex_v matches 0
+13 assert enchant ex minecraft:binding_curse 1
+13 assert enchant ex minecraft:thorns 3
+13 data get entity ex SelectedItem.components."minecraft:enchantments"
+14 scoreboard objectives remove ex_v

@@ -1,0 +1,18 @@
+# datapack disable and enable on the case pack, with functions gone and back after each reload, and every unknown, already and invalid-name error.
+size 8
+ticks 120
+0 datapack enable "file/gametest"
+0 datapack enable "vanilla"
+0 datapack disable "gt_no_such_pack"
+0 datapack enable "gt_no_such_pack"
+0 datapack enable "minecart_improvements"
+0 datapack create "gametest" "exists"
+0 datapack create "bad/name" "x"
+0 datapack create "" "x"
+0 datapack enable "file/gametest" before "gt_no_such_pack"
+0 datapack disable "file/gametest"
+60 function gametest:commands/ret_value
+60 datapack disable "file/gametest"
+60 datapack enable "file/gametest" after "vanilla"
+120 function gametest:commands/ret_value
+120 datapack enable "file/gametest"

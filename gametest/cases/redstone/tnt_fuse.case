@@ -1,0 +1,17 @@
+# Powered TNT becomes primed TNT at once, even when placed already powered, and explodes exactly 80 ticks later; The two blasts are 1 tick apart.
+size 16
+ticks 90
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~4 ~1 ~4 minecraft:tnt
+2 setblock ~3 ~1 ~4 minecraft:redstone_block
+2 assert execute if block ~4 ~1 ~4 minecraft:air
+2 assert execute if entity @e[type=minecraft:tnt,nbt={fuse:80s}]
+3 setblock ~10 ~1 ~10 minecraft:redstone_block
+3 setblock ~11 ~1 ~10 minecraft:tnt
+3 assert execute if block ~11 ~1 ~10 minecraft:air
+3 assert execute if entity @e[type=minecraft:tnt,nbt={fuse:80s}]
+42 assert execute if entity @e[type=minecraft:tnt,nbt={fuse:40s}]
+81 assert execute if entity @e[type=minecraft:tnt,nbt={fuse:1s}]
+82 assert execute if entity @e[type=minecraft:tnt]
+82 dump
+83 assert execute unless entity @e[type=minecraft:tnt]

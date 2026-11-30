@@ -1,0 +1,24 @@
+# Leaves count their distance from a log up to 7; at 7 they decay, persistent ones never do, wood counts as a log, and cutting the log lets the rest go.
+size 16
+ticks 150
+dump-every 10
+0 gamerule random_tick_speed 0
+0 setblock ~1 ~1 ~8 minecraft:oak_log
+0 fill ~2 ~1 ~8 ~9 ~1 ~8 minecraft:oak_leaves
+0 fill ~2 ~1 ~10 ~9 ~1 ~10 minecraft:oak_leaves[persistent=true]
+0 setblock ~1 ~1 ~12 minecraft:oak_wood
+0 setblock ~2 ~1 ~12 minecraft:oak_leaves
+20 assert execute if block ~2 ~1 ~8 minecraft:oak_leaves[distance=1]
+20 assert execute if block ~7 ~1 ~8 minecraft:oak_leaves[distance=6]
+20 assert execute if block ~8 ~1 ~8 minecraft:oak_leaves[distance=7]
+20 assert execute if block ~2 ~1 ~12 minecraft:oak_leaves[distance=1]
+20 assert execute if block ~2 ~1 ~10 minecraft:oak_leaves[distance=7,persistent=true]
+30 gamerule random_tick_speed 4096
+45 assert execute if block ~8 ~1 ~8 minecraft:air
+45 assert execute if block ~9 ~1 ~8 minecraft:air
+45 assert execute if block ~7 ~1 ~8 minecraft:oak_leaves
+50 setblock ~1 ~1 ~8 minecraft:air
+150 assert execute if block ~2 ~1 ~8 minecraft:air
+150 assert execute if block ~7 ~1 ~8 minecraft:air
+150 assert execute if block ~2 ~1 ~12 minecraft:oak_leaves
+150 assert execute if block ~9 ~1 ~10 minecraft:oak_leaves[persistent=true]

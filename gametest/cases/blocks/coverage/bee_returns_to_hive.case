@@ -1,0 +1,24 @@
+# At night a bee next to its hive goes in; the hive fills up to three and a fourth bee finds it full; at dawn they come out again.
+size 8
+ticks 160
+0 gamerule random_tick_speed 0
+0 time set 18000
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:beehive[facing=south]
+0 player gt join 7.5 1 0.5 0 0
+0 summon minecraft:marker ~3 ~1 ~3 {Tags:["hive"]}
+0 summon minecraft:bee ~3.5 ~1.2 ~4.5 {Tags:["b1"]}
+0 summon minecraft:bee ~2.5 ~1.2 ~4.5 {Tags:["b2"]}
+0 summon minecraft:bee ~4.5 ~1.2 ~4.5 {Tags:["b3"]}
+0 summon minecraft:bee ~3.5 ~2.2 ~4.5 {Tags:["b4"]}
+1 data merge entity @e[type=minecraft:bee,limit=4,distance=..20] {hive_pos:[I;0,0,0]}
+1 execute as @e[type=minecraft:bee,distance=..20] store result entity @s hive_pos[0] int 1 run data get entity @e[tag=hive,limit=1,distance=..20] Pos[0]
+1 execute as @e[type=minecraft:bee,distance=..20] store result entity @s hive_pos[1] int 1 run data get entity @e[tag=hive,limit=1,distance=..20] Pos[1]
+1 execute as @e[type=minecraft:bee,distance=..20] store result entity @s hive_pos[2] int 1 run data get entity @e[tag=hive,limit=1,distance=..20] Pos[2]
+1 gamerule mob_drops false
+1 kill @e[tag=hive,distance=..20]
+100 data get block ~3 ~1 ~3 bees
+100 assert execute if data block ~3 ~1 ~3 bees[2]
+100 time set 1000
+150 data get block ~3 ~1 ~3 bees
+158 kill @e[type=minecraft:bee,distance=..20]

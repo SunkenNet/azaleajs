@@ -1,0 +1,20 @@
+# A water bottle from a dispenser turns dirt in front into mud and leaves an empty bottle; any other potion, or water onto stone, is thrown out.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~5 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:water"}}}]}
+0 setblock ~2 ~1 ~1 minecraft:dirt
+0 setblock ~1 ~1 ~3 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:swiftness"}}}]}
+0 setblock ~2 ~1 ~3 minecraft:dirt
+0 setblock ~1 ~1 ~5 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:water"}}}]}
+0 setblock ~2 ~1 ~5 minecraft:stone
+2 setblock ~1 ~2 ~1 minecraft:redstone_block
+2 setblock ~1 ~2 ~3 minecraft:redstone_block
+2 setblock ~1 ~2 ~5 minecraft:redstone_block
+6 assert execute if block ~2 ~1 ~1 minecraft:mud
+6 assert execute if data block ~1 ~1 ~1 Items[{id:"minecraft:glass_bottle"}]
+6 assert execute if block ~2 ~1 ~3 minecraft:dirt
+6 assert execute unless data block ~1 ~1 ~3 Items[0]
+6 assert execute if block ~2 ~1 ~5 minecraft:stone
+6 assert execute unless data block ~1 ~1 ~5 Items[0]
+6 dump

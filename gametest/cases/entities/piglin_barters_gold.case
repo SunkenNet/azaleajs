@@ -1,0 +1,15 @@
+# A piglin picks up a gold ingot, admires it in its off hand, then trades it away for a bartering drop; an iron ingot it leaves until it is done admiring, then takes into its main hand.
+size 16
+ticks 260
+dump-every 20
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:piglin ~4 ~1 ~8 {IsImmuneToZombification:1b,CanPickUpLoot:1b,PersistenceRequired:1b}
+0 summon minecraft:item ~8 ~1 ~8 {Item:{id:"minecraft:gold_ingot",count:1}}
+0 summon minecraft:item ~4 ~1 ~12 {Item:{id:"minecraft:iron_ingot",count:1}}
+60 assert execute if items entity @e[type=piglin,limit=1] weapon.offhand minecraft:gold_ingot
+60 assert execute if data entity @e[type=piglin,limit=1] Brain.memories."minecraft:admiring_item"
+60 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:iron_ingot"}}]
+250 assert execute unless items entity @e[type=piglin,limit=1] weapon.offhand *
+250 assert execute unless entity @e[type=item,nbt={Item:{id:"minecraft:gold_ingot"}}]
+250 assert execute if items entity @e[type=piglin,limit=1] weapon.mainhand minecraft:iron_ingot
+250 assert execute if entity @e[type=item,nbt=!{Item:{id:"minecraft:iron_ingot"}}]

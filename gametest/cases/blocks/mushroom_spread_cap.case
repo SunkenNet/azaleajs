@@ -1,0 +1,14 @@
+# Mushrooms spread over a mycelium patch until five stand within reach of each other, and no further.
+size 16
+ticks 200
+dump-every 20
+0 scoreboard objectives add gt_blocks_mushroom_cap dummy
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~6 ~ ~6 ~10 ~ ~10 minecraft:mycelium
+0 setblock ~8 ~1 ~8 minecraft:red_mushroom
+1 gamerule random_tick_speed 16384
+199 gamerule random_tick_speed 0
+199 dump
+200 execute store result score #count gt_blocks_mushroom_cap run fill ~6 ~1 ~6 ~10 ~1 ~10 minecraft:air replace minecraft:red_mushroom
+200 assert execute if score #count gt_blocks_mushroom_cap matches 5
+200 scoreboard objectives remove gt_blocks_mushroom_cap

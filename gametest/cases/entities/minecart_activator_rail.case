@@ -1,0 +1,18 @@
+# On a powered activator rail a TNT minecart primes its 80 tick fuse, a command block minecart runs its command, and a hopper minecart switches off.
+size 16
+ticks 100
+dump-every 2
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~3 ~ ~12 minecraft:redstone_block
+0 setblock ~3 ~1 ~12 minecraft:activator_rail
+0 setblock ~8 ~ ~3 minecraft:redstone_block
+0 setblock ~8 ~1 ~3 minecraft:activator_rail
+0 setblock ~12 ~ ~12 minecraft:redstone_block
+0 setblock ~12 ~1 ~12 minecraft:activator_rail
+0 summon minecraft:command_block_minecart ~8.5 ~1 ~3.5 {Command:"setblock ~ ~3 ~ minecraft:gold_block"}
+0 summon minecraft:hopper_minecart ~12.5 ~1 ~12.5 {Enabled:1b}
+0 summon minecraft:tnt_minecart ~3.5 ~1 ~12.5
+5 assert execute if block ~8 ~4 ~3 minecraft:gold_block
+5 assert execute if entity @e[type=hopper_minecart,nbt={Enabled:0b}]
+5 assert execute unless entity @e[type=tnt_minecart,nbt={fuse:-1}]
+95 assert execute unless entity @e[type=tnt_minecart]

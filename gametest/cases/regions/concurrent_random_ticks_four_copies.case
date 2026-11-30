@@ -1,0 +1,24 @@
+# Four copies, which a server that ticks regions in parallel may tick at once on different threads, under forced random ticks: leaves decay, wheat grows and turtle eggs hatch over region borders, each copy as the others.
+size 16
+ticks 200
+dump-every 10
+place corner
+copies 4
+random-ticks 1
+0 time set 21100
+0 gamerule block_drops false
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~2 ~1 ~2 ~13 ~1 ~2 minecraft:oak_leaves
+0 setblock ~2 ~1 ~2 minecraft:oak_log
+0 fill ~4 ~ ~5 ~11 ~ ~10 minecraft:farmland[moisture=7]
+0 setblock ~8 ~ ~7 minecraft:water
+0 fill ~4 ~1 ~5 ~11 ~1 ~10 minecraft:wheat
+0 setblock ~8 ~1 ~7 minecraft:air
+0 fill ~6 ~ ~13 ~9 ~ ~13 minecraft:sand
+0 setblock ~7 ~1 ~13 minecraft:turtle_egg[eggs=2,hatch=0]
+0 setblock ~8 ~1 ~13 minecraft:turtle_egg[eggs=2,hatch=0]
+20 assert execute if block ~3 ~1 ~2 minecraft:oak_leaves[distance=1]
+20 assert execute if block ~13 ~1 ~2 minecraft:air
+20 assert execute if entity @e[type=minecraft:turtle,distance=..32]
+200 assert execute if block ~4 ~1 ~5 minecraft:wheat[age=7]
+200 assert execute if block ~11 ~1 ~10 minecraft:wheat[age=7]

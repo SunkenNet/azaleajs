@@ -1,0 +1,46 @@
+# levitation measures from where the effect started: a player that rises 50 blocks while levitating is Great View From Up Here, one that rises 49 is not; rising without the effect counts for nothing either.
+size 8
+ticks 20
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player a join 1.5 1 1.5
+0 player b join 4.5 1 1.5
+0 player c join 1.5 1 5.5
+1 effect give a minecraft:levitation 30
+1 effect give b minecraft:levitation 30
+2 player a air 1.5 6 1.5
+2 player b air 4.5 6 1.5
+2 player c air 1.5 6 5.5
+3 player a air 1.5 11 1.5
+3 player b air 4.5 11 1.5
+3 player c air 1.5 11 5.5
+4 player a air 1.5 16 1.5
+4 player b air 4.5 16 1.5
+4 player c air 1.5 16 5.5
+5 player a air 1.5 21 1.5
+5 player b air 4.5 21 1.5
+5 player c air 1.5 21 5.5
+6 player a air 1.5 26 1.5
+6 player b air 4.5 26 1.5
+6 player c air 1.5 26 5.5
+7 player a air 1.5 31 1.5
+7 player b air 4.5 31 1.5
+7 player c air 1.5 31 5.5
+8 player a air 1.5 36 1.5
+8 player b air 4.5 36 1.5
+8 player c air 1.5 36 5.5
+9 player a air 1.5 41 1.5
+9 player b air 4.5 41 1.5
+9 player c air 1.5 41 5.5
+10 player a air 1.5 46 1.5
+10 player b air 4.5 46 1.5
+10 player c air 1.5 46 5.5
+11 player a air 1.5 51 1.5
+11 player b air 4.5 50 1.5
+11 player c air 1.5 51 5.5
+13 assert execute if entity @a[name=a,advancements={minecraft:end/levitate=true}]
+13 assert execute if entity @a[name=b,advancements={minecraft:end/levitate=false}]
+13 assert execute if entity @a[name=c,advancements={minecraft:end/levitate=false}]
+13 data get entity b Pos[1]
+13 effect give c minecraft:levitation 30
+14 player c air 1.5 60 5.5
+15 assert execute if entity @a[name=c,advancements={minecraft:end/levitate=false}]

@@ -1,0 +1,22 @@
+# player_killed_entity measures the victim's distance from the killer: a skeleton killed by the player's arrow 50.5 blocks away horizontally is Sniper Duel, one 48.5 away is not (the players hover outside the box, their arrows start inside it); an ender dragon punched to death is Free the End even in the overworld.
+size 32
+ticks 30
+0 time set 18000
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 summon minecraft:skeleton ~31.5 ~1 ~10.5 {NoAI:1b,Health:1.0f,Tags:["adv_s1"]}
+0 summon minecraft:skeleton ~31.5 ~1 ~20.5 {NoAI:1b,Health:1.0f,Tags:["adv_s2"]}
+0 summon minecraft:ender_dragon ~12.5 ~1 ~16 {NoAI:1b,Health:1.0f,Tags:["adv_dr"]}
+0 player f join -19 1 10.5
+0 player n join -17 1 20.5
+0 player d join 12.5 1 5.5 0 0
+2 summon minecraft:arrow ~27.5 ~1.5 ~10.5 {NoGravity:1b,Motion:[2.0d,0.0d,0.0d],Tags:["adv_a1"]}
+2 data modify entity @e[tag=adv_a1,limit=1] Owner set from entity f UUID
+2 summon minecraft:arrow ~27.5 ~1.5 ~20.5 {NoGravity:1b,Motion:[2.0d,0.0d,0.0d],Tags:["adv_a2"]}
+2 data modify entity @e[tag=adv_a2,limit=1] Owner set from entity n UUID
+10 player d attack @e[tag=adv_dr,limit=1]
+12 assert execute unless entity @e[tag=adv_s1,nbt={Health:1.0f}]
+12 assert execute unless entity @e[tag=adv_s2,nbt={Health:1.0f}]
+12 assert execute if entity @a[name=f,advancements={minecraft:adventure/sniper_duel=true,minecraft:adventure/shoot_arrow=true}]
+12 assert execute if entity @a[name=n,advancements={minecraft:adventure/sniper_duel=false,minecraft:adventure/kill_a_mob=true}]
+12 assert execute as d if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:type_specific/player":{advancements:{"minecraft:end/kill_dragon":true,"minecraft:adventure/kill_all_mobs":{"minecraft:ender_dragon":true,"minecraft:wither":false}}}}}
+12 kill @e[tag=adv_dr]

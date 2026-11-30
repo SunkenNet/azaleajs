@@ -1,0 +1,23 @@
+# A TNT minecart hit by a player's arrow on fire goes off at once, and the blast scatters and hurts experience orbs; two orbs of one value side by side merge; a llama dropped from high takes fall damage; a zombie standing in an open trapdoor above a ladder counts as climbing.
+size 32
+ticks 120
+dump-every 5
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:obsidian
+0 player gt join 4.5 1 16.5 -90 0
+0 setblock ~16 ~1 ~16 minecraft:rail
+0 summon minecraft:tnt_minecart ~16.5 ~1.1 ~16.5 {Tags:["t"]}
+0 summon minecraft:experience_orb ~19.5 ~1 ~16.5 {Value:3s,Count:1}
+0 summon minecraft:experience_orb ~19.5 ~1 ~18.5 {Value:5s,Count:1}
+0 summon minecraft:experience_orb ~26.5 ~1 ~26.5 {Value:7s,Count:1}
+0 summon minecraft:experience_orb ~26.5 ~1 ~26.8 {Value:7s,Count:1}
+0 summon minecraft:llama ~4.5 ~25 ~28.5 {Tags:["fall"],NoAI:1b}
+0 setblock ~28 ~1 ~4 minecraft:ladder[facing=south]
+0 setblock ~28 ~2 ~4 minecraft:oak_trapdoor[open=true,facing=south,half=bottom]
+0 setblock ~28 ~1 ~3 minecraft:obsidian
+0 setblock ~28 ~2 ~3 minecraft:obsidian
+0 summon minecraft:zombie ~28.5 ~2 ~4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["climb"]}
+1 gamemode survival gt
+3 summon minecraft:arrow ~14.5 ~1.5 ~16.5 {Motion:[1.5d,0.0d,0.0d],HasBeenShot:1b,Fire:100s}
+10 assert execute unless entity @e[tag=t]
+40 assert execute unless entity @e[tag=fall,nbt={Health:22.0f}]

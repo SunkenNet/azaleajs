@@ -1,0 +1,251 @@
+//! Command-line flags.
+
+use std::path::PathBuf;
+use std::time::Duration;
+
+use clap::{Args, Parser, Subcommand, ValueEnum};
+
+#[derive(Parser)]
+#[command(name = "azaleajs", version, about = "Minecraft bots on azalea, scripted in JavaScript", long_about = None)]
+pub struct Cli {
+    #[command(subcommand)]
+    pub command: Command,
+}
+
+#[derive(Subcommand)]
+pub enum Command {
+    /// Run bots: a scenario, an archetype crowd, a mix, or a script.
+    #[command(after_help = RUN_EXAMPLES)]
+    Run(Box<RunArgs>),
+    /// List the archetypes and scenarios (bundled and --scripts).
+    List(ListArgs),
+    /// An MCP server over stdio: drive players by hand (mc_*), run bots (bots_*), read and write scripts (script_*).
+    Mcp(McpArgs),
+    /// Connect stdio to the MCP port of a running `run --mcp-port`, a line each way.
+    #[command(name = "mcp-bridge")]
+    McpBridge(McpBridgeArgs),
+    /// One bot driven over a loopback JSON-lines control channel.
+    Drive(DriveArgs),
+    /// Print (or write) the TypeScript types for scripts.
+    Types {
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
+    /// Client assets for the renderer.
+    Assets {
+        #[command(subcommand)]
+        action: AssetsAction,
+    },
+}
+
+pub const RUN_EXAMPLES: &str = "\
+Examples:
+  azaleajs run smoke                                  a scenario (azaleajs list shows them)
+  azaleajs run wanderer:3,miner:2 --duration 2m       an ad hoc crowd
+  azaleajs run --mix wanderer:3,explorer:1,miner:1 --count 500 --join-rate 20 --threads 8
+  azaleajs run ./my-scenario.js --server play.example.net
+  azaleajs run survival:50 --rejoin 10s --prometheus-port 9400 --mcp-port 7777
+
+Durations are 90s, 2m, 1h, 500ms or plain seconds. Exit status: 0 when the run passed, 1 when it failed or broke,
+2 for a command line error.";
+
+/// `--duration 90s`: `ms`, `s`, `m` or `h`, or plain seconds.
+pub fn parse_duration(text: &str) -> Result<Duration, String> {
+    let text = text.trim();
+    let split = text.find(|c: char| c.is_ascii_alphabetic()).unwrap_or(text.len());
+    let (number, unit) = text.split_at(split);
+    let value: f64 = number.trim().parse().map_err(|_| format!("not a duration: {text} (90s, 2m, 1h, 500ms or seconds)"))?;
+    if !value.is_finite() || value < 0.0 {
+        return Err(format!("not a duration: {text}"));
+    }
+    let seconds = match unit {
+        "" | "s" => value,
+        "ms" => value / 1000.0,
+        "m" => value * 60.0,
+        "h" => value * 3600.0,
+        _ => return Err(format!("not a duration: {text} (90s, 2m, 1h, 500ms or seconds)")),
+    };
+    Ok(Duration::from_secs_f64(seconds))
+}
+
+#[derive(Subcommand)]
+pub enum AssetsAction {
+    /// Download the client jar (sha1-checked) and extract its assets.
+    Fetch {
+        #[arg(long)]
+        version: Option<String>,
+        #[arg(long)]
+        dest: Option<PathBuf>,
+    },
+}
+
+#[derive(Clone, Copy, Debug, Default, ValueEnum)]
+pub enum AuthKind {
+    #[default]
+    Offline,
+    Microsoft,
+}
+
+/// How to reach the server and get in.
+#[derive(Args, Clone, Debug, Default)]
+pub struct ConnectArgs {
+    /// The server: host, host:port or an IP; a name without a port uses its _minecraft._tcp SRV record [default:
+    /// localhost:25565]
+    #[arg(long, env = "AZALEAJS_SERVER", value_name = "HOST[:PORT]")]
+    pub server: Option<String>,
+    /// The hostname sent in the handshake instead of the server's (virtual hosts behind a proxy).
+    #[arg(long, value_name = "HOST")]
+    pub handshake_host: Option<String>,
+    /// Sign the v1 bot handshake with this secret (hex or base64), for a server or proxy running the handshake
+    /// verifier; without it the bots join as plain offline-mode players.
+    #[arg(long, env = "AZALEAJS_HANDSHAKE_SECRET", hide_env_values = true, value_name = "SECRET")]
+    pub handshake_secret: Option<String>,
+    /// How the bots log in: offline (any name, an offline-mode server or the handshake) or microsoft (--email).
+    #[arg(long, value_enum, default_value_t = AuthKind::Offline)]
+    pub auth: AuthKind,
+    /// The Microsoft account for --auth microsoft (device-code login, cached).
+    #[arg(long)]
+    pub email: Option<String>,
+    /// Render distance sent to the server, in chunks.
+    #[arg(long, default_value_t = 4)]
+    pub view_distance: u8,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+pub struct RunArgs {
+    /// A scenario name, an ad hoc crowd `archetype[:count],...`, or a .js/.ts file (a scenario, an archetype class,
+    /// or a script that creates its own bots).
+    pub spec: Option<String>,
+
+    #[command(flatten)]
+    pub connect: ConnectArgs,
+
+    /// A weighted mix `archetype[:weight],...` of --count bots (instead of a spec).
+    #[arg(long, value_name = "ARCHETYPE:WEIGHT,...")]
+    pub mix: Option<String>,
+    /// Bots to run: with --mix the crowd size; with an archetype file or a crowd item without a count, how many run it.
+    #[arg(short = 'n', long)]
+    pub count: Option<usize>,
+    /// Runtime threads; each hosts its share of the bots on an engine of its own.
+    #[arg(long, default_value_t = 4)]
+    pub threads: usize,
+    /// How long the bots play once the last one started joining [default: the scenario's, else 60s].
+    #[arg(long, value_parser = parse_duration)]
+    pub duration: Option<Duration>,
+    /// Logins a second [default: the scenario's join gap, else 10].
+    #[arg(long, value_name = "PER_SECOND")]
+    pub join_rate: Option<f64>,
+    /// At most this many logins under way at once; the join gap stretches (x3, x8) while the logins' p99 passes 4 s
+    /// (8 s).
+    #[arg(long, value_name = "N")]
+    pub max_logins: Option<usize>,
+    /// Name prefix: the bots are <prefix><index> from 0 [default: the scenario's, else bot_].
+    #[arg(long, value_name = "PREFIX")]
+    pub name: Option<String>,
+    /// Seed for the bots' randomness: each bot gets its own stream, the same from run to run (else Math.random).
+    #[arg(long)]
+    pub seed: Option<u64>,
+    /// Sessions: a bot plays about this long (log-normal), leaves, and comes back after --rejoin.
+    #[arg(long, value_parser = parse_duration)]
+    pub session: Option<Duration>,
+    /// A bot that drops (or fails to join) comes back after about this long; drops are counted, not problems.
+    #[arg(long, value_parser = parse_duration)]
+    pub rejoin: Option<Duration>,
+    /// Any archetype option, as key=value (the value parsed as JSON when it can be), e.g. -o chatEvery=30.
+    #[arg(short = 'o', long = "option", value_name = "KEY=VALUE")]
+    pub options: Vec<String>,
+    /// Folders searched before the bundled scripts (archetypes/, scenarios/, azaleajs/<module> overrides).
+    #[arg(long, value_name = "DIR")]
+    pub scripts: Vec<PathBuf>,
+    /// Reload an edited script in a --scripts folder into the running GOAP brains.
+    #[arg(long)]
+    pub watch: bool,
+
+    /// Where to write the JSON report [default: .azaleajs/reports/<run>-<time>.json].
+    #[arg(long)]
+    pub report: Option<PathBuf>,
+    /// Print the report as JSON on stdout instead of the summary table.
+    #[arg(long)]
+    pub json: bool,
+    /// No progress line.
+    #[arg(long)]
+    pub quiet: bool,
+    /// How often the progress line is printed.
+    #[arg(long, value_parser = parse_duration, default_value = "5s")]
+    pub progress_every: Duration,
+    /// How often each bot pings the server for rtt (0: never).
+    #[arg(long, value_parser = parse_duration, default_value = "5s")]
+    pub ping_every: Duration,
+    /// SO_RCVBUF for each bot's socket, in bytes [default: the system's].
+    #[arg(long, value_name = "BYTES")]
+    pub rcvbuf: Option<u32>,
+    /// Serve the run's metrics for Prometheus at http://0.0.0.0:<port>/metrics.
+    #[arg(long, value_name = "PORT")]
+    pub prometheus_port: Option<u16>,
+    /// Serve the MCP tools on this run over TCP (newline-delimited JSON-RPC; `azaleajs mcp-bridge` connects stdio).
+    #[arg(long, value_name = "PORT")]
+    pub mcp_port: Option<u16>,
+
+    /// Open a window that follows the bots (Tab cycles them).
+    #[arg(long)]
+    pub render: bool,
+    /// With --render: save one frame to this PNG and close the window.
+    #[arg(long)]
+    pub screenshot: Option<PathBuf>,
+    /// With --render: close the window after this many frames.
+    #[arg(long)]
+    pub exit_after_frames: Option<u32>,
+    /// Client assets folder [default: ~/.cache/azaleajs/assets, fetched on first use].
+    #[arg(long)]
+    pub assets: Option<PathBuf>,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+pub struct ListArgs {
+    #[arg(long, value_name = "DIR")]
+    pub scripts: Vec<PathBuf>,
+    #[arg(long)]
+    pub json: bool,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+pub struct McpArgs {
+    #[command(flatten)]
+    pub connect: ConnectArgs,
+    /// The folder scripts are written to and read from (script_* tools); created when missing.
+    #[arg(long, default_value = "scripts")]
+    pub scripts: PathBuf,
+    #[arg(long, default_value_t = 4)]
+    pub threads: usize,
+    /// Do not reload an edited script into the running GOAP brains.
+    #[arg(long)]
+    pub no_watch: bool,
+    /// A folder of resource packs (zips, or an unpacked pack) mc_screenshot lays over vanilla's textures.
+    #[arg(long, value_name = "DIR")]
+    pub resource_packs: Option<PathBuf>,
+}
+
+#[derive(Args, Clone, Debug)]
+pub struct McpBridgeArgs {
+    /// The host of the run's MCP port.
+    #[arg(long, default_value = "127.0.0.1")]
+    pub host: String,
+    /// The run's MCP port (`run --mcp-port`).
+    #[arg(long)]
+    pub port: u16,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+pub struct DriveArgs {
+    #[command(flatten)]
+    pub connect: ConnectArgs,
+    /// The driven player's name.
+    #[arg(long, default_value = "driven")]
+    pub name: String,
+    /// Loopback port for the JSON-lines control channel (0 picks one and prints it).
+    #[arg(long, default_value_t = 0)]
+    pub listen: u16,
+    /// A folder of resource packs the screenshot lays over vanilla's textures.
+    #[arg(long, value_name = "DIR")]
+    pub resource_packs: Option<PathBuf>,
+}

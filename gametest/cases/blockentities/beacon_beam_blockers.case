@@ -1,0 +1,20 @@
+# A beacon only counts its base with a clear beam: glass and bedrock let it through, stone and tinted glass stop it.
+size 8
+ticks 82
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~ ~ ~2 ~ ~2 minecraft:iron_block
+0 fill ~4 ~ ~ ~6 ~ ~2 minecraft:iron_block
+0 fill ~ ~ ~4 ~2 ~ ~6 minecraft:iron_block
+0 fill ~4 ~ ~4 ~6 ~ ~6 minecraft:iron_block
+0 setblock ~1 ~1 ~1 minecraft:beacon
+0 setblock ~5 ~1 ~1 minecraft:beacon
+0 setblock ~1 ~1 ~5 minecraft:beacon
+0 setblock ~5 ~1 ~5 minecraft:beacon
+0 setblock ~1 ~3 ~1 minecraft:red_stained_glass
+0 setblock ~5 ~3 ~1 minecraft:stone
+0 setblock ~1 ~3 ~5 minecraft:bedrock
+0 setblock ~5 ~3 ~5 minecraft:tinted_glass
+80 assert execute if data block ~1 ~1 ~1 {Levels:1}
+80 assert execute if data block ~5 ~1 ~1 {Levels:0}
+80 assert execute if data block ~1 ~1 ~5 {Levels:1}
+80 assert execute if data block ~5 ~1 ~5 {Levels:0}

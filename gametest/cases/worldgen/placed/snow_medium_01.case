@@ -1,0 +1,7 @@
+# Generated: placed features pine_on_snow, spruce_on_snow through an inline overlay on snow blocks: their counts, offsets and filters, and what passes them.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:dirt
+0 fill ~ ~1 ~ ~31 ~1 ~31 minecraft:snow_block
+0 assert place feature {type:"minecraft:overlay",features:["minecraft:pine_on_snow"]} ~8 ~2 ~8
+0 assert place feature {type:"minecraft:overlay",features:["minecraft:spruce_on_snow"]} ~24 ~2 ~8

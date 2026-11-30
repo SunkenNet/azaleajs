@@ -1,0 +1,11 @@
+# random reset * with and without new defaults: every sequence cleared and the defaults put back. Run from functions, whose
+# output is not shown: how many sequences exist depends on what the whole run has rolled, and is not stable.
+size 8
+ticks 1
+0 random value 1..1000 gametest:gt_seq_all
+0 function gametest:commands/random_reset_all
+0 random value 1..1000 gametest:gt_seq_all
+0 function gametest:commands/random_reset_all_seeded
+0 random value 1..1000 gametest:gt_seq_all
+0 function gametest:commands/random_reset_all_world
+0 random value 1..1000 gametest:gt_seq_all

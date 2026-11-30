@@ -1,0 +1,7 @@
+# Generated: place structure buried_treasure with the roof open: its pieces read the level's heightmaps and settle on the stone, sand built in the box; processors, loot and entities.
+size 32
+ticks 1
+0 fill ~-1 ~32 ~-1 ~32 ~32 ~32 minecraft:air
+0 fill ~ ~ ~ ~31 ~2 ~31 minecraft:stone
+0 fill ~ ~3 ~ ~31 ~4 ~31 minecraft:sand
+0 assert place structure minecraft:buried_treasure ~16 ~ ~17

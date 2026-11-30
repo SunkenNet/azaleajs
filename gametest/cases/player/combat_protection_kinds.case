@@ -1,0 +1,42 @@
+# Protection points from four armorless pieces: fall 16, fire 12, blast 12, projectile and magic 4, out_of_world none, and a total above 20 counts as 20.
+size 8
+ticks 90
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 gamerule natural_health_regeneration false
+0 scoreboard objectives add cmb_pk dummy
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 attribute gt minecraft:max_health base set 100
+1 item replace entity gt armor.feet with minecraft:leather_boots[minecraft:attribute_modifiers=[],minecraft:enchantments={feather_falling:4}]
+1 item replace entity gt armor.chest with minecraft:leather_chestplate[minecraft:attribute_modifiers=[],minecraft:enchantments={fire_protection:4}]
+1 item replace entity gt armor.legs with minecraft:leather_leggings[minecraft:attribute_modifiers=[],minecraft:enchantments={blast_protection:4}]
+1 item replace entity gt armor.head with minecraft:leather_helmet[minecraft:attribute_modifiers=[],minecraft:enchantments={protection:4}]
+2 effect give gt minecraft:instant_health 1 5
+3 assert execute if data entity gt {Health:100.0f}
+3 execute store result score #a cmb_pk run attribute gt minecraft:armor get
+3 assert execute if score #a cmb_pk matches 0
+5 damage gt 10 minecraft:fall
+6 execute store result score #h cmb_pk run data get entity gt Health 1000
+6 assert execute if score #h cmb_pk matches 96398..96401
+17 damage gt 10 minecraft:in_fire
+18 execute store result score #h cmb_pk run data get entity gt Health 1000
+18 assert execute if score #h cmb_pk matches 91198..91201
+29 damage gt 10 minecraft:explosion
+30 execute store result score #h cmb_pk run data get entity gt Health 1000
+30 assert execute if score #h cmb_pk matches 85998..86001
+41 damage gt 10 minecraft:arrow
+42 execute store result score #h cmb_pk run data get entity gt Health 1000
+42 assert execute if score #h cmb_pk matches 77598..77601
+53 damage gt 10 minecraft:magic
+54 execute store result score #h cmb_pk run data get entity gt Health 1000
+54 assert execute if score #h cmb_pk matches 69198..69201
+65 damage gt 10 minecraft:out_of_world
+66 execute store result score #h cmb_pk run data get entity gt Health 1000
+66 assert execute if score #h cmb_pk matches 59198..59201
+66 item replace entity gt armor.chest with minecraft:leather_chestplate[minecraft:attribute_modifiers=[],minecraft:enchantments={protection:4}]
+66 item replace entity gt armor.legs with minecraft:leather_leggings[minecraft:attribute_modifiers=[],minecraft:enchantments={protection:4}]
+78 damage gt 10 minecraft:fall
+79 execute store result score #h cmb_pk run data get entity gt Health 1000
+79 assert execute if score #h cmb_pk matches 57198..57201
+79 data get entity gt equipment
+90 scoreboard objectives remove cmb_pk

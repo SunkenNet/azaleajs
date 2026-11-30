@@ -1,0 +1,36 @@
+# Book cloning from a crafter: one copy per writable book, one generation on, and the original comes back as a remainder beside the copies; a copy of a copy, a plain book or two originals craft nothing.
+size 8
+ticks 9
+# original and two writable books
+0 setblock ~0 ~0 ~0 minecraft:barrel
+0 setblock ~0 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:4b,id:"minecraft:written_book",count:1,components:{"minecraft:written_book_content":{title:"T",author:"A",pages:["p"]}}},{Slot:0b,id:"minecraft:writable_book",count:1},{Slot:1b,id:"minecraft:writable_book",count:1}]}
+# a copy and eight writable books
+0 setblock ~2 ~0 ~0 minecraft:barrel
+0 setblock ~2 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:4b,id:"minecraft:written_book",count:1,components:{"minecraft:written_book_content":{title:"T",author:"A",generation:1,pages:["p"]}}},{Slot:0b,id:"minecraft:writable_book",count:1},{Slot:1b,id:"minecraft:writable_book",count:1},{Slot:2b,id:"minecraft:writable_book",count:1},{Slot:3b,id:"minecraft:writable_book",count:1},{Slot:5b,id:"minecraft:writable_book",count:1},{Slot:6b,id:"minecraft:writable_book",count:1},{Slot:7b,id:"minecraft:writable_book",count:1},{Slot:8b,id:"minecraft:writable_book",count:1}]}
+# a copy of a copy
+0 setblock ~4 ~0 ~0 minecraft:barrel
+0 setblock ~4 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:written_book",count:1,components:{"minecraft:written_book_content":{title:"T",author:"A",generation:2,pages:["p"]}}},{Slot:1b,id:"minecraft:writable_book",count:1}]}
+# a plain book is not the material
+0 setblock ~6 ~0 ~0 minecraft:barrel
+0 setblock ~6 ~1 ~0 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:written_book",count:1,components:{"minecraft:written_book_content":{title:"T",author:"A",pages:["p"]}}},{Slot:1b,id:"minecraft:book",count:1}]}
+# two originals
+0 setblock ~0 ~0 ~2 minecraft:barrel
+0 setblock ~0 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:written_book",count:1,components:{"minecraft:written_book_content":{title:"T",author:"A",pages:["p"]}}},{Slot:1b,id:"minecraft:written_book",count:1,components:{"minecraft:written_book_content":{title:"T",author:"A",pages:["p"]}}},{Slot:2b,id:"minecraft:writable_book",count:1}]}
+# a writable book alone with a written one missing
+0 setblock ~2 ~0 ~2 minecraft:barrel
+0 setblock ~2 ~1 ~2 minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:"minecraft:writable_book",count:1},{Slot:1b,id:"minecraft:writable_book",count:1}]}
+1 fill ~0 ~2 ~0 ~7 ~2 ~7 minecraft:redstone_block
+7 assert execute if data block ~0 ~0 ~0 Items[{Slot:0b,id:"minecraft:written_book",count:2,components:{"minecraft:written_book_content":{generation:1}}}]
+7 assert execute if data block ~0 ~0 ~0 Items[{Slot:1b,id:"minecraft:written_book",count:1}]
+7 assert execute unless data block ~0 ~0 ~0 Items[{Slot:1b}].components."minecraft:written_book_content".generation
+7 assert execute unless data block ~0 ~1 ~0 Items[0]
+7 assert execute if data block ~2 ~0 ~0 Items[{Slot:0b,id:"minecraft:written_book",count:8,components:{"minecraft:written_book_content":{generation:2}}}]
+7 assert execute if data block ~2 ~0 ~0 Items[{Slot:1b,id:"minecraft:written_book",count:1,components:{"minecraft:written_book_content":{generation:1}}}]
+7 assert execute unless items block ~4 ~0 ~0 container.* *
+7 assert execute if data block ~4 ~1 ~0 Items[{Slot:0b,count:1}]
+7 assert execute unless items block ~6 ~0 ~0 container.* *
+7 assert execute if data block ~6 ~1 ~0 Items[{Slot:0b,count:1}]
+7 assert execute unless items block ~0 ~0 ~2 container.* *
+7 assert execute if data block ~0 ~1 ~2 Items[{Slot:0b,count:1}]
+7 assert execute unless items block ~2 ~0 ~2 container.* *
+7 assert execute if data block ~2 ~1 ~2 Items[{Slot:0b,count:1}]

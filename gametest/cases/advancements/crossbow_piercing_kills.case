@@ -1,0 +1,41 @@
+# killed_by_arrow counts what one crossbow arrow killed: Piercing IV through five kinds is Arbalistic, and the banner-bearing pillager among them is Who's the Pillager Now? and Voluntary Exile; a pillager with a plain banner is only the first, two phantoms on one Piercing I arrow are Two Birds, One Arrow; every shot is Ol' Betsy and every hit Take Aim.
+size 16
+ticks 45
+0 time set 18000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player a join 2.5 1 0.5 0 0
+0 player b join 8.5 1 0.5 0 0
+0 player c join 13.5 1 0.5 0 0
+0 gamemode survival @a
+0 summon minecraft:villager ~2.5 ~1 ~4 {NoAI:1b,Health:1.0f,Tags:["adv_xa"]}
+0 summon minecraft:pillager ~2.5 ~1 ~5.5 {NoAI:1b,Health:1.0f,Tags:["adv_xa","adv_cap"],equipment:{head:{id:"minecraft:white_banner",count:1,components:{"minecraft:item_name":{translate:"block.minecraft.ominous_banner"},"minecraft:banner_patterns":[{color:"cyan",pattern:"minecraft:rhombus"},{color:"light_gray",pattern:"minecraft:stripe_bottom"},{color:"gray",pattern:"minecraft:stripe_center"},{color:"light_gray",pattern:"minecraft:border"},{color:"black",pattern:"minecraft:stripe_middle"},{color:"light_gray",pattern:"minecraft:half_horizontal"},{color:"light_gray",pattern:"minecraft:circle"},{color:"black",pattern:"minecraft:border"}]}}}}
+0 summon minecraft:vindicator ~2.5 ~1 ~7 {NoAI:1b,Health:1.0f,Tags:["adv_xa"]}
+0 summon minecraft:witch ~2.5 ~1 ~8.5 {NoAI:1b,Health:1.0f,Tags:["adv_xa"]}
+0 summon minecraft:creeper ~2.5 ~1 ~10 {NoAI:1b,Health:1.0f,Tags:["adv_xa"]}
+0 summon minecraft:pillager ~8.5 ~1 ~5 {NoAI:1b,Health:1.0f,Tags:["adv_xb"],equipment:{head:{id:"minecraft:white_banner",count:1}}}
+0 summon minecraft:phantom ~13.5 ~2 ~5 {NoAI:1b,Health:1.0f,size:5,Tags:["adv_xc"]}
+0 summon minecraft:phantom ~13.5 ~2 ~8 {NoAI:1b,Health:1.0f,size:5,Tags:["adv_xc"]}
+1 give a minecraft:crossbow[minecraft:enchantments={piercing:4}]
+1 give b minecraft:crossbow
+1 give c minecraft:crossbow[minecraft:enchantments={piercing:1}]
+1 give @a minecraft:arrow 2
+5 player a useitem
+5 player b useitem
+5 player c useitem
+31 player a release
+31 player b release
+31 player c release
+32 assert execute if data entity a Inventory[{Slot:0b}].components."minecraft:charged_projectiles"[0]
+32 assert execute if data entity c Inventory[{Slot:0b}].components."minecraft:charged_projectiles"[0]
+32 assert execute unless entity @a[advancements={minecraft:adventure/ol_betsy=true}]
+33 player a useitem
+33 player b useitem
+33 player c useitem
+40 assert execute unless entity @e[tag=adv_xa,nbt={Health:1.0f}]
+40 assert execute unless entity @e[tag=adv_xb,nbt={Health:1.0f}]
+40 assert execute unless entity @e[tag=adv_xc,nbt={Health:1.0f}]
+40 assert execute if entity @a[name=a,advancements={minecraft:adventure/arbalistic=true,minecraft:adventure/whos_the_pillager_now=true,minecraft:adventure/voluntary_exile=true,minecraft:adventure/two_birds_one_arrow=false}]
+40 assert execute if entity @a[name=b,advancements={minecraft:adventure/whos_the_pillager_now=true,minecraft:adventure/voluntary_exile=false,minecraft:adventure/arbalistic=false}]
+40 assert execute if entity @a[name=c,advancements={minecraft:adventure/two_birds_one_arrow=true,minecraft:adventure/whos_the_pillager_now=false,minecraft:adventure/arbalistic=false}]
+40 assert execute if entity @a[name=c,advancements={minecraft:adventure/ol_betsy=true,minecraft:adventure/shoot_arrow=true}]
+40 assert execute if entity @a[name=a,advancements={minecraft:adventure/ol_betsy=true,minecraft:adventure/shoot_arrow=true,minecraft:adventure/kill_a_mob=true}]

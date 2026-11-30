@@ -1,0 +1,14 @@
+# A primed TNT explodes on its fuse, and the TNT block it catches is primed with a short random fuse rather than going off at once.
+size 16
+ticks 80
+dump-every 2
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~4 ~1 ~4 ~12 ~1 ~12 minecraft:dirt
+0 setblock ~10 ~2 ~8 minecraft:tnt
+0 summon minecraft:tnt ~7.5 ~2 ~8.5 {fuse:20s}
+10 assert execute if entity @e[type=tnt]
+10 assert execute unless entity @e[type=tnt,nbt={fuse:20s}]
+22 assert execute if block ~7 ~1 ~8 minecraft:air
+22 assert execute if entity @e[type=tnt]
+22 assert execute unless block ~10 ~2 ~8 minecraft:tnt
+70 assert execute unless entity @e[type=tnt]

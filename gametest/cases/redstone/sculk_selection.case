@@ -1,0 +1,15 @@
+# Of two vibrations in one tick a sensor takes the nearer; at equal distance it takes the higher frequency, whatever the order they happened in.
+size 8
+ticks 70
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~4 ~1 ~4 minecraft:sculk_sensor
+0 setblock ~2 ~1 ~4 minecraft:note_block
+0 setblock ~4 ~1 ~2 minecraft:stone
+0 setblock ~7 ~1 ~4 minecraft:stone
+2 setblock ~4 ~1 ~2 minecraft:air destroy
+2 setblock ~1 ~1 ~4 minecraft:redstone_block
+5 assert execute if data block ~4 ~1 ~4 {last_vibration_frequency:12}
+50 setblock ~7 ~1 ~4 minecraft:air destroy
+50 setblock ~1 ~1 ~4 minecraft:air
+50 setblock ~1 ~1 ~4 minecraft:redstone_block
+53 assert execute if data block ~4 ~1 ~4 {last_vibration_frequency:10}

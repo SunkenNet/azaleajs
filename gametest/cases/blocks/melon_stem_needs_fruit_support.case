@@ -1,0 +1,21 @@
+# A ripe melon stem with no soil next to it never fruits; dirt put under one side lets a melon grow there.
+size 8
+ticks 300
+dump-every 30
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~ ~3 minecraft:farmland[moisture=7]
+0 setblock ~5 ~ ~5 minecraft:water
+0 setblock ~3 ~ ~4 minecraft:glass
+0 setblock ~2 ~ ~3 minecraft:cobblestone
+0 setblock ~4 ~ ~3 minecraft:gravel
+0 setblock ~3 ~1 ~3 minecraft:melon_stem[age=7]
+1 gamerule random_tick_speed 8192
+150 assert execute if block ~3 ~1 ~3 minecraft:melon_stem[age=7]
+150 assert execute if block ~4 ~1 ~3 minecraft:air
+150 assert execute if block ~2 ~1 ~3 minecraft:air
+150 assert execute if block ~3 ~1 ~2 minecraft:air
+150 assert execute if block ~3 ~1 ~4 minecraft:air
+151 setblock ~4 ~ ~3 minecraft:dirt
+300 assert execute if block ~4 ~1 ~3 minecraft:melon
+300 assert execute if block ~3 ~1 ~3 minecraft:attached_melon_stem[facing=east]

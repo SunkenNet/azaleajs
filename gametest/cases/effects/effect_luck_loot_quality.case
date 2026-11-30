@@ -1,0 +1,40 @@
+# The opener's luck attribute (luck +1 per level, unluck -1) reaches chest loot: bonus_rolls add floor(luck) rolls, and an entry weighs max(floor(weight + quality * luck), 0), so luck 0 gets stone, 1 a diamond, 2 two diamonds, -1 stone and dirt.
+size 8
+ticks 6
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 scoreboard objectives add el_c dummy
+0 setblock ~1 ~1 ~1 minecraft:chest{LootTable:"gametest:effects/luck_quality"}
+0 setblock ~3 ~1 ~1 minecraft:chest{LootTable:"gametest:effects/luck_quality"}
+0 setblock ~5 ~1 ~1 minecraft:chest{LootTable:"gametest:effects/luck_quality"}
+0 setblock ~7 ~1 ~1 minecraft:chest{LootTable:"gametest:effects/luck_quality"}
+0 player lk0 join 1.5 1 4.5 180 45
+0 player lk1 join 3.5 1 4.5 180 45
+0 player lk2 join 5.5 1 4.5 180 45
+0 player lkm join 7.5 1 4.5 180 45
+1 effect give lk1 minecraft:luck 60 0
+1 effect give lk2 minecraft:luck 60 1
+1 effect give lkm minecraft:unluck 60 0
+2 player lk0 use 1 1 1 up
+2 player lk1 use 3 1 1 up
+2 player lk2 use 5 1 1 up
+2 player lkm use 7 1 1 up
+3 data get block ~1 ~1 ~1 Items
+3 data get block ~3 ~1 ~1 Items
+3 data get block ~5 ~1 ~1 Items
+3 data get block ~7 ~1 ~1 Items
+3 assert execute if items block ~1 ~1 ~1 container.* minecraft:stone
+3 assert execute unless items block ~1 ~1 ~1 container.* minecraft:diamond
+3 assert execute unless items block ~1 ~1 ~1 container.* minecraft:dirt
+3 execute store result score #d1 el_c if items block ~3 ~1 ~1 container.* minecraft:diamond
+3 assert execute if score #d1 el_c matches 1
+3 assert execute unless items block ~3 ~1 ~1 container.* minecraft:stone
+3 execute store result score #d2 el_c if items block ~5 ~1 ~1 container.* minecraft:diamond
+3 assert execute if score #d2 el_c matches 2
+3 assert execute if items block ~7 ~1 ~1 container.* minecraft:stone
+3 assert execute if items block ~7 ~1 ~1 container.* minecraft:dirt
+3 assert execute unless items block ~7 ~1 ~1 container.* minecraft:diamond
+4 player lk0 close
+4 player lk1 close
+4 player lk2 close
+4 player lkm close
+6 scoreboard objectives remove el_c

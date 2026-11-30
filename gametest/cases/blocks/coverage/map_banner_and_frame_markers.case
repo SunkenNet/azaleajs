@@ -1,0 +1,32 @@
+# A filled map marks a named banner when used on it and unmarks it on a second use, refuses an unnamed one, keeps a marker for the frame it hangs in until it is knocked out, and marks a second holder off the map's edge unless that holder wears a carved pumpkin.
+size 16
+ticks 24
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~6 ~1 ~6 minecraft:red_banner{CustomName:"Base"}
+0 setblock ~10 ~1 ~6 minecraft:blue_banner
+0 setblock ~11 ~1 ~10 minecraft:stone
+0 summon minecraft:item_frame ~10 ~1 ~10 {Facing:4b,Tags:["frame"]}
+0 player gt join 8.5 1 8.5 0 20
+1 item replace entity gt hotbar.0 with minecraft:map
+1 player gt useitem
+2 assert execute if items entity gt hotbar.1 minecraft:filled_map
+2 player gt select 1
+2 player far join -70 1 8 0 0
+3 item replace entity far hotbar.0 from entity gt hotbar.1
+3 item replace entity far armor.head with minecraft:carved_pumpkin
+3 player gt use 6 1 6 up
+4 data get entity gt Inventory[{Slot:1b}]
+4 player gt use 10 1 6 up
+5 player gt use 6 1 6 up
+6 item replace entity far armor.head with minecraft:air
+6 player gt use 6 1 6 up
+7 player gt interact @e[tag=frame,limit=1]
+8 assert execute if entity @e[tag=frame,nbt={Item:{id:"minecraft:filled_map"}},distance=..30]
+10 item replace entity gt armor.head with minecraft:carved_pumpkin
+12 player gt attack @e[tag=frame,limit=1]
+13 assert execute unless entity @e[tag=frame,nbt={Item:{id:"minecraft:filled_map"}},distance=..30]
+14 item replace entity gt armor.head with minecraft:air
+16 kill @e[type=minecraft:item,distance=..30]
+16 gamerule mob_drops false
+16 kill @e[tag=frame,distance=..30]

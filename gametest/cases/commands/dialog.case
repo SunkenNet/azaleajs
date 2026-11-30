@@ -1,0 +1,16 @@
+# dialog show and clear: registered dialogs, an inline one, a malformed one, an unknown id, many players and none.
+size 8
+ticks 1
+0 player gt_dla join 2 1 2
+0 player gt_dlb join 4 1 4
+0 assert dialog show gt_dla minecraft:server_links
+0 dialog show @a minecraft:custom_options
+0 dialog show gt_dla {type:"minecraft:notice",title:"Inline"}
+0 dialog show gt_dla {type:"minecraft:notice"}
+0 dialog show gt_dla {type:"minecraft:no_such",title:"x"}
+0 dialog show gt_dla minecraft:no_such
+0 dialog show @a[tag=gt_none] minecraft:server_links
+0 dialog clear gt_dla
+0 dialog clear @a
+0 dialog show @e minecraft:server_links
+0 player gt_dla command dialog clear @s

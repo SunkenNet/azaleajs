@@ -1,0 +1,23 @@
+# handleMovePlayer against a wall: survival is sent back whether it passes through or barely overlaps, creative may pass through but not end inside, a spectator may end inside.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~4 ~1 ~ ~4 ~2 ~7 minecraft:stone
+0 player sv join 2.5 1 1.5
+0 player sm join 2.5 1 0.5
+0 player cr join 2.5 1 3.5
+0 player ci join 2.5 1 5.5
+0 player sp join 2.5 1 6.5
+0 gamemode survival sv
+0 gamemode survival sm
+0 gamemode spectator sp
+2 player sv move 5.5 1 1.5
+2 player sm move 3.75 1 0.5
+2 player cr move 5.5 1 3.5
+2 player ci move 4.5 1 5.5
+2 player sp move 4.5 1 6.5
+4 assert execute positioned ~2.5 ~1 ~1.5 if entity @a[name=sv,distance=..0.001]
+4 assert execute positioned ~2.5 ~1 ~0.5 if entity @a[name=sm,distance=..0.001]
+4 assert execute positioned ~5.5 ~1 ~3.5 if entity @a[name=cr,distance=..0.001]
+4 assert execute positioned ~2.5 ~1 ~5.5 if entity @a[name=ci,distance=..0.001]
+4 assert execute positioned ~4.5 ~1 ~6.5 if entity @a[name=sp,distance=..0.001]

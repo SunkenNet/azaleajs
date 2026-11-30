@@ -1,0 +1,49 @@
+# Cauldron and buckets: water fills it to level 3, a bottle takes one level and a water potion gives one back, a bucket only takes a full cauldron, lava and powder snow go in and out by bucket, and nothing pours under water.
+size 8
+ticks 14
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:cauldron
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 give gt minecraft:water_bucket
+0 give gt minecraft:glass_bottle 2
+0 give gt minecraft:lava_bucket
+0 give gt minecraft:powder_snow_bucket
+2 player gt use 3 1 2 up
+3 assert execute if block ~3 ~1 ~2 minecraft:water_cauldron[level=3]
+3 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:bucket"}]
+3 player gt select 1
+3 player gt use 3 1 2 up
+4 assert execute if block ~3 ~1 ~2 minecraft:water_cauldron[level=2]
+4 assert execute if data entity gt Inventory[{Slot:1b,id:"minecraft:glass_bottle",count:1}]
+4 assert execute if items entity gt container.4 minecraft:potion[potion_contents={potion:"minecraft:water"}]
+4 player gt select 0
+4 player gt use 3 1 2 up
+5 assert execute if block ~3 ~1 ~2 minecraft:water_cauldron[level=2]
+5 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:bucket"}]
+5 player gt select 4
+5 player gt use 3 1 2 up
+6 assert execute if block ~3 ~1 ~2 minecraft:water_cauldron[level=3]
+6 assert execute if data entity gt Inventory[{Slot:4b,id:"minecraft:glass_bottle"}]
+6 player gt select 0
+6 player gt use 3 1 2 up
+7 assert execute if block ~3 ~1 ~2 minecraft:cauldron
+7 assert execute if data entity gt Inventory[{Slot:0b,id:"minecraft:water_bucket"}]
+7 player gt select 2
+7 player gt use 3 1 2 up
+8 assert execute if block ~3 ~1 ~2 minecraft:lava_cauldron
+8 player gt use 3 1 2 up
+9 assert execute if block ~3 ~1 ~2 minecraft:cauldron
+9 assert execute if data entity gt Inventory[{Slot:2b,id:"minecraft:lava_bucket"}]
+9 player gt select 3
+9 player gt use 3 1 2 up
+10 assert execute if block ~3 ~1 ~2 minecraft:powder_snow_cauldron[level=3]
+10 player gt use 3 1 2 up
+11 assert execute if block ~3 ~1 ~2 minecraft:cauldron
+11 assert execute if data entity gt Inventory[{Slot:3b,id:"minecraft:powder_snow_bucket"}]
+11 setblock ~3 ~2 ~2 minecraft:water
+11 player gt select 2
+11 player gt use 3 1 2 north
+12 assert execute if block ~3 ~1 ~2 minecraft:cauldron
+12 assert execute if data entity gt Inventory[{Slot:2b,id:"minecraft:lava_bucket"}]
+12 dump

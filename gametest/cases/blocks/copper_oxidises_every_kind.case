@@ -1,0 +1,35 @@
+# Every kind of copper block ages to oxidized keeping its other properties, the waxed one does not age; each stands five blocks from the next so none holds another back.
+size 16
+ticks 300
+dump-every 50
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:copper_lantern[hanging=false]
+0 setblock ~6 ~1 ~1 minecraft:lightning_rod[facing=up]
+0 setblock ~11 ~1 ~1 minecraft:copper_block
+0 setblock ~1 ~1 ~6 minecraft:cut_copper
+0 setblock ~6 ~1 ~6 minecraft:chiseled_copper
+0 setblock ~11 ~1 ~6 minecraft:cut_copper_slab[type=top]
+0 setblock ~1 ~1 ~11 minecraft:cut_copper_stairs[facing=east,half=top]
+0 setblock ~6 ~1 ~11 minecraft:copper_trapdoor[facing=north,half=top,open=true]
+0 setblock ~11 ~1 ~11 minecraft:waxed_copper_block
+0 setblock ~1 ~6 ~1 minecraft:copper_bars
+0 setblock ~6 ~6 ~1 minecraft:copper_grate
+0 setblock ~11 ~6 ~1 minecraft:copper_bulb[lit=true]
+0 setblock ~1 ~6 ~6 minecraft:copper_chain[axis=x]
+0 setblock ~6 ~6 ~6 minecraft:exposed_copper
+1 gamerule random_tick_speed 8192
+300 assert execute if block ~1 ~1 ~1 minecraft:oxidized_copper_lantern[hanging=false]
+300 assert execute if block ~6 ~1 ~1 minecraft:oxidized_lightning_rod[facing=up]
+300 assert execute if block ~11 ~1 ~1 minecraft:oxidized_copper
+300 assert execute if block ~1 ~1 ~6 minecraft:oxidized_cut_copper
+300 assert execute if block ~6 ~1 ~6 minecraft:oxidized_chiseled_copper
+300 assert execute if block ~11 ~1 ~6 minecraft:oxidized_cut_copper_slab[type=top]
+300 assert execute if block ~1 ~1 ~11 minecraft:oxidized_cut_copper_stairs[facing=east,half=top]
+300 assert execute if block ~6 ~1 ~11 minecraft:oxidized_copper_trapdoor[half=top,open=true]
+300 assert execute if block ~11 ~1 ~11 minecraft:waxed_copper_block
+300 assert execute if block ~1 ~6 ~1 minecraft:oxidized_copper_bars
+300 assert execute if block ~6 ~6 ~1 minecraft:oxidized_copper_grate
+300 assert execute if block ~11 ~6 ~1 minecraft:oxidized_copper_bulb[lit=true]
+300 assert execute if block ~1 ~6 ~6 minecraft:oxidized_copper_chain[axis=x]
+300 assert execute if block ~6 ~6 ~6 minecraft:oxidized_copper

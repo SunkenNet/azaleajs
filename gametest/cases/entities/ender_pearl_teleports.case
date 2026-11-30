@@ -1,0 +1,13 @@
+# A survival player's ender pearl lands and takes them there for 5 damage; thrown after the 60 tick spawn protection, so the damage lands.
+size 16
+ticks 100
+dump-every 2
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 gamerule natural_health_regeneration false
+70 summon minecraft:ender_pearl ~12.5 ~3 ~12.5 {Motion:[0.0d,-0.5d,0.0d],Tags:["pearl"]}
+70 data modify entity @e[tag=pearl,limit=1] Owner set from entity gt UUID
+90 assert execute unless entity @e[type=ender_pearl]
+90 assert execute positioned ~12.5 ~1 ~12.5 if entity @a[name=gt,distance=..1.5]
+90 assert execute if data entity gt {Health:15.0f}

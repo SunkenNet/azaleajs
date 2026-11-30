@@ -1,0 +1,15 @@
+# A polar bear with a cub nearby goes for a survival player; one without a cub ignores the same player.
+size 16
+ticks 120
+dump-every 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~1 ~7 ~15 ~3 ~8 minecraft:barrier
+0 player gt join 7.5 1 5.5
+0 player gr join 7.5 1 10.5
+0 summon minecraft:polar_bear ~3.5 ~1 ~3.5 {Tags:["mom"]}
+0 summon minecraft:polar_bear ~4.5 ~1 ~2.5 {Age:-20000,NoAI:1b}
+0 summon minecraft:polar_bear ~3.5 ~1 ~12.5 {Tags:["lone"]}
+1 gamemode survival gt
+1 gamemode survival gr
+80 assert execute as @e[tag=mom,limit=1] on target if entity @s[name=gt]
+80 assert execute unless entity @e[tag=lone,predicate=gametest:entities/has_target]

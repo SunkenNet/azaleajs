@@ -1,0 +1,17 @@
+# Hoppers feed a furnace by face: the top fills the input, a side fills the fuel and skips what is not fuel, the bottom takes the output but not the coal.
+size 8
+ticks 18
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~2 ~3 minecraft:furnace
+0 setblock ~3 ~3 ~3 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:iron_ore",count:1}]}
+0 setblock ~2 ~2 ~3 minecraft:hopper[facing=east]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:1},{Slot:1b,id:"minecraft:coal",count:2}]}
+0 setblock ~3 ~1 ~3 minecraft:hopper[facing=down]
+4 assert execute if block ~3 ~2 ~3 minecraft:furnace[lit=true]
+4 assert execute if data block ~3 ~2 ~3 {cooking_total_time:200}
+11 assert execute if data block ~3 ~2 ~3 Items[{Slot:1b,id:"minecraft:coal",count:1}]
+11 assert execute if data block ~2 ~2 ~3 Items[{Slot:0b,id:"minecraft:cobblestone",count:1}]
+11 data merge block ~3 ~2 ~3 {cooking_time_spent:197}
+16 assert execute if data block ~3 ~1 ~3 Items[{id:"minecraft:iron_ingot",count:1}]
+16 assert execute unless data block ~3 ~1 ~3 Items[{id:"minecraft:coal"}]
+16 assert execute if data block ~3 ~2 ~3 Items[{Slot:1b,id:"minecraft:coal",count:1}]
+16 assert execute if data block ~3 ~2 ~3 RecipesUsed{"minecraft:iron_ingot_from_smelting_iron_ore":1}

@@ -1,0 +1,30 @@
+# Potent sulfur under water: wet it gives a swimmer above nausea; over magma it waits out its countdown, erupts, lifts what stands in the column and goes dormant again; over lava it erupts without pause; dry it does nothing.
+size 16
+ticks 200
+dump-every 20
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~2 ~1 ~2 ~5 ~3 ~4 minecraft:glass
+0 setblock ~3 ~1 ~3 minecraft:potent_sulfur
+0 fill ~3 ~2 ~3 ~3 ~3 ~3 minecraft:water
+0 setblock ~4 ~3 ~3 minecraft:water
+0 fill ~7 ~1 ~2 ~9 ~3 ~4 minecraft:glass
+0 setblock ~8 ~ ~3 minecraft:magma_block
+0 setblock ~8 ~1 ~3 minecraft:potent_sulfur
+0 fill ~8 ~2 ~3 ~8 ~3 ~3 minecraft:water
+0 fill ~12 ~1 ~2 ~14 ~3 ~4 minecraft:glass
+0 setblock ~13 ~ ~3 minecraft:lava
+0 setblock ~13 ~1 ~3 minecraft:potent_sulfur
+0 fill ~13 ~2 ~3 ~13 ~3 ~3 minecraft:water
+0 setblock ~3 ~1 ~10 minecraft:potent_sulfur
+0 player gt join 14.5 1 14.5 0 0
+0 summon minecraft:pig ~4.5 ~4 ~3.5 {NoAI:1b,Tags:["swimmer"]}
+0 summon minecraft:armor_stand ~8.5 ~4 ~3.5 {Tags:["rider"]}
+0 summon minecraft:armor_stand ~13.5 ~4 ~3.5 {Tags:["lifted"]}
+1 assert execute if block ~3 ~1 ~3 minecraft:potent_sulfur[potent_sulfur_state=wet]
+1 assert execute if block ~8 ~1 ~3 minecraft:potent_sulfur[potent_sulfur_state=dormant]
+1 assert execute if block ~13 ~1 ~3 minecraft:potent_sulfur[potent_sulfur_state=continuous]
+1 assert execute if block ~3 ~1 ~10 minecraft:potent_sulfur[potent_sulfur_state=dry]
+1 data merge block ~8 ~1 ~3 {countdown:2}
+1 data get block ~8 ~1 ~3
+30 assert execute if entity @e[tag=swimmer,nbt={active_effects:[{id:"minecraft:nausea"}]},distance=..30]

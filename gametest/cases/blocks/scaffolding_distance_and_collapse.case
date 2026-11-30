@@ -1,0 +1,23 @@
+# Scaffolding counts distance from its post up to 6; a seventh block out falls and lands as a new post, and taking the post away brings the bridge down as drops.
+size 16
+ticks 100
+dump-every 5
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~1 ~1 ~8 minecraft:scaffolding[distance=0,bottom=false]
+0 setblock ~1 ~2 ~8 minecraft:scaffolding[distance=0,bottom=false]
+0 setblock ~2 ~2 ~8 minecraft:scaffolding[distance=1,bottom=true]
+0 setblock ~3 ~2 ~8 minecraft:scaffolding[distance=2,bottom=true]
+0 setblock ~4 ~2 ~8 minecraft:scaffolding[distance=3,bottom=true]
+0 setblock ~5 ~2 ~8 minecraft:scaffolding[distance=4,bottom=true]
+0 setblock ~6 ~2 ~8 minecraft:scaffolding[distance=5,bottom=true]
+0 setblock ~7 ~2 ~8 minecraft:scaffolding[distance=6,bottom=true]
+2 setblock ~8 ~2 ~8 minecraft:scaffolding[distance=7,bottom=true]
+20 assert execute if block ~8 ~2 ~8 minecraft:air
+20 assert execute if block ~8 ~1 ~8 minecraft:scaffolding[distance=0]
+20 assert execute if block ~7 ~2 ~8 minecraft:scaffolding[distance=6]
+40 setblock ~1 ~1 ~8 minecraft:air
+100 assert execute if block ~1 ~2 ~8 minecraft:air
+100 assert execute if block ~4 ~2 ~8 minecraft:air
+100 assert execute if block ~7 ~2 ~8 minecraft:air
+100 assert execute if block ~8 ~1 ~8 minecraft:scaffolding
+100 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:scaffolding"}}]

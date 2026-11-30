@@ -1,0 +1,28 @@
+# Hostile contact with a survival player: a slime and a magma cube hop over and hit; then a creeper creeps up and swells until it blows; a pufferfish touched while puffed poisons; and a zombie wades through lava under fire resistance.
+size 32
+ticks 400
+dump-every 40
+0 gamerule random_tick_speed 0
+0 time set 18000
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 fill ~ ~1 ~24 ~8 ~3 ~31 minecraft:water
+0 fill ~24 ~ ~24 ~31 ~ ~31 minecraft:lava
+0 player gt join 16.5 1 16.5
+0 summon minecraft:slime ~8.5 ~1 ~8.5 {Size:2,Tags:["s"]}
+0 summon minecraft:magma_cube ~24.5 ~1 ~8.5 {Size:2,Tags:["s"]}
+0 summon minecraft:pufferfish ~4.5 ~2 ~27.5 {Tags:["p"],NoAI:1b,PuffState:2}
+0 summon minecraft:zombie ~27.5 ~1 ~27.5 {Tags:["l"],PersistenceRequired:1b,active_effects:[{id:"minecraft:fire_resistance",duration:10000,amplifier:0}]}
+1 gamemode survival gt
+1 effect give gt minecraft:resistance 10000 4 true
+140 gamerule mob_drops false
+140 kill @e[tag=s]
+141 kill @e[type=slime]
+141 kill @e[type=magma_cube]
+142 kill @e[type=slime]
+142 kill @e[type=magma_cube]
+150 summon minecraft:creeper ~16.5 ~1 ~6.5 {Tags:["c"]}
+290 assert execute unless entity @e[tag=c]
+300 tp gt ~4.5 ~1 ~27.5
+301 player gt move 4.5 1 27.5
+320 assert execute if data entity gt active_effects[{id:"minecraft:poison"}]
+390 kill @e[tag=l]

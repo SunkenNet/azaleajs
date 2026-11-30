@@ -1,0 +1,32 @@
+# Every sapling grows its tree: single ones alone, dark oak, pale oak and mega spruce only as 2x2, and a lone dark oak sapling stays a sapling.
+size 32
+ticks 200
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:dirt
+0 setblock ~5 ~1 ~5 minecraft:oak_sapling
+0 setblock ~13 ~1 ~5 minecraft:spruce_sapling
+0 setblock ~21 ~1 ~5 minecraft:birch_sapling
+0 setblock ~28 ~1 ~5 minecraft:jungle_sapling
+0 setblock ~5 ~1 ~14 minecraft:acacia_sapling
+0 setblock ~13 ~1 ~14 minecraft:cherry_sapling
+0 setblock ~21 ~1 ~14 minecraft:poplar_sapling
+0 setblock ~28 ~1 ~14 minecraft:mangrove_propagule[hanging=false]
+0 setblock ~4 ~1 ~24 minecraft:dark_oak_sapling
+0 fill ~10 ~1 ~23 ~11 ~1 ~24 minecraft:dark_oak_sapling
+0 fill ~17 ~1 ~23 ~18 ~1 ~24 minecraft:pale_oak_sapling
+0 fill ~24 ~1 ~24 ~25 ~1 ~25 minecraft:spruce_sapling
+1 gamerule random_tick_speed 4096
+200 assert execute if block ~5 ~1 ~5 minecraft:oak_log
+200 assert execute if block ~13 ~1 ~5 minecraft:spruce_log
+200 assert execute if block ~21 ~1 ~5 minecraft:birch_log
+200 assert execute if block ~28 ~1 ~5 minecraft:jungle_log
+200 assert execute if block ~5 ~1 ~14 minecraft:acacia_log
+200 assert execute if block ~13 ~1 ~14 minecraft:cherry_log
+200 assert execute if block ~21 ~1 ~14 minecraft:poplar_log
+200 assert execute unless block ~28 ~1 ~14 minecraft:mangrove_propagule
+200 assert execute if block ~4 ~1 ~24 minecraft:dark_oak_sapling[stage=1]
+200 assert execute if block ~10 ~1 ~23 minecraft:dark_oak_log
+200 assert execute if block ~11 ~1 ~24 minecraft:dark_oak_log
+200 assert execute if block ~17 ~1 ~23 minecraft:pale_oak_log
+200 assert execute if block ~18 ~1 ~24 minecraft:pale_oak_log
+200 assert execute if block ~24 ~1 ~24 minecraft:spruce_log
+200 assert execute if block ~25 ~1 ~25 minecraft:spruce_log

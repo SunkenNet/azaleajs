@@ -1,0 +1,51 @@
+# item replace, fill and override: single slots and ranges on players, blocks and entities, from another slot with a modifier, and the slot errors.
+size 8
+ticks 1
+0 player gt_ira join 2 1 2
+0 setblock ~4 ~1 ~4 minecraft:chest
+0 setblock ~5 ~1 ~5 minecraft:stone
+0 summon minecraft:armor_stand ~6 ~1 ~6 {NoGravity:1b,Tags:["gt_ir","gt_ir_stand"]}
+0 summon minecraft:pig ~6 ~1 ~2 {NoAI:1b,NoGravity:1b,Tags:["gt_ir"]}
+0 assert item replace entity gt_ira hotbar.0 with minecraft:stone 5
+0 item replace entity gt_ira weapon.offhand with minecraft:shield
+0 item replace entity gt_ira armor.head with minecraft:diamond_helmet
+0 item replace entity gt_ira armor.chest with minecraft:stone
+0 item replace entity gt_ira enderchest.0 with minecraft:apple
+0 item replace entity gt_ira player.cursor with minecraft:stick
+0 item replace entity gt_ira player.crafting.0 with minecraft:stick
+0 item replace entity gt_ira saddle with minecraft:saddle
+0 item replace entity gt_ira nosuch with minecraft:stone
+0 item replace entity gt_ira hotbar.1 with minecraft:stone 99
+0 item replace entity gt_ira hotbar.2 with minecraft:air
+0 item replace block ~4 ~1 ~4 container.0 with minecraft:stone 64
+0 item replace block ~4 ~1 ~4 container.26 with minecraft:dirt
+0 item replace block ~4 ~1 ~4 container.27 with minecraft:dirt
+0 item replace block ~5 ~1 ~5 container.0 with minecraft:dirt
+0 item replace block ~4 ~1 ~4 container.1 from entity gt_ira hotbar.0
+0 item replace block ~4 ~1 ~4 container.2 from block ~4 ~1 ~4 container.0
+0 item replace block ~4 ~1 ~4 container.3 from block ~4 ~1 ~4 container.0 gametest:commands/set_count_one
+0 item replace block ~4 ~1 ~4 container.4 from block ~4 ~1 ~4 container.0 {type:"minecraft:set_name",name:"Copied",target:"custom_name"}
+0 item replace block ~4 ~1 ~4 container.5 from block ~5 ~1 ~5 container.0
+0 item replace block ~4 ~1 ~4 container.5 from entity gt_ira saddle
+0 item replace block ~4 ~1 ~4 container.5 from block ~4 ~1 ~4 container.20
+0 data get block ~4 ~1 ~4 Items
+0 item replace block ~4 ~1 ~4 container.* with minecraft:diamond
+0 data get block ~4 ~1 ~4 Items
+0 item fill block ~4 ~1 ~4 container.* with minecraft:gold_ingot 3
+0 data get block ~4 ~1 ~4 Items[26]
+0 item override block ~4 ~1 ~4 container.* with minecraft:iron_ingot
+0 data get block ~4 ~1 ~4 Items
+0 item replace block ~4 ~1 ~4 container.0 with minecraft:stone
+0 item replace block ~4 ~1 ~4 container.1 with minecraft:dirt
+0 item fill entity gt_ira hotbar.* from block ~4 ~1 ~4 container.*
+0 item replace entity gt_ira inventory.* from block ~4 ~1 ~4 container.*
+0 item override entity gt_ira hotbar.* from block ~4 ~1 ~4 container.0
+0 data get entity gt_ira Inventory
+0 item replace entity @e[tag=gt_ir] weapon.mainhand with minecraft:stick
+0 item replace entity @e[tag=gt_ir_stand] armor.head with minecraft:carved_pumpkin
+0 item replace entity @e[tag=gt_ir] container.0 with minecraft:stone
+0 item replace entity @e[tag=gt_ir] saddle with minecraft:saddle
+0 item replace entity @e[tag=gt_ir] {type:"minecraft:slot_range",slots:"armor.*"} with minecraft:leather_boots
+0 data get entity @e[tag=gt_ir_stand,limit=1] equipment
+0 kill @e[tag=gt_ir]
+0 kill @e[type=item,distance=..20]

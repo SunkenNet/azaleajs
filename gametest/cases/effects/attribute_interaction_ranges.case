@@ -1,0 +1,29 @@
+# The server's reach checks follow the attributes: an attack lands within entity_interaction_range + 3 of the eyes (range 0: a pig 3.6 away is safe; range 6: one 8.6 away is hit), a block within block_interaction_range + 1 (creative's +0.5 included: base 0 reaches the block beside the feet but not 2 further, base 10 breaks one 10.5 away).
+size 16
+ticks 30
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:pig ~6.5 ~1 ~5.5 {NoAI:1b,Tags:["ir_near"]}
+0 summon minecraft:pig ~11.5 ~1 ~8.5 {NoAI:1b,Tags:["ir_far"]}
+0 setblock ~3 ~1 ~12 minecraft:dirt
+0 setblock ~5 ~1 ~12 minecraft:dirt
+0 setblock ~13 ~1 ~14 minecraft:dirt
+0 player ir_s join 2.5 1 5.5
+0 player ir_l join 2.5 1 8.5
+0 player ir_b0 join 2.5 1 12.5
+0 player ir_b10 join 2.5 1 14.5
+1 gamemode survival ir_s
+1 gamemode survival ir_l
+1 attribute ir_s minecraft:entity_interaction_range base set 0
+1 attribute ir_l minecraft:entity_interaction_range base set 6
+1 attribute ir_b0 minecraft:block_interaction_range base set 0
+1 attribute ir_b10 minecraft:block_interaction_range base set 10
+20 player ir_s attack @e[tag=ir_near,limit=1]
+20 player ir_l attack @e[tag=ir_far,limit=1]
+20 player ir_b0 mine 5 1 12 up
+20 player ir_b10 mine 13 1 14 up
+21 assert execute if entity @e[tag=ir_near,nbt={Health:10.0f}]
+21 assert execute if entity @e[tag=ir_far,nbt={Health:9.0f}]
+21 assert execute if block ~5 ~1 ~12 minecraft:dirt
+21 assert execute if block ~13 ~1 ~14 minecraft:air
+22 player ir_b0 mine 3 1 12 up
+23 assert execute if block ~3 ~1 ~12 minecraft:air

@@ -1,0 +1,30 @@
+# Frogs fed slime balls breed; the pregnant one hops to water by land and lays frogspawn on the surface; frogs leap between lily pads and land on acceptable spots.
+size 32
+ticks 2030
+0 gamerule random_tick_speed 0
+0 time set 1000
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:mud
+0 fill ~16 ~ ~ ~31 ~ ~31 minecraft:water
+0 setblock ~22 ~1 ~10 minecraft:lily_pad
+0 setblock ~25 ~1 ~14 minecraft:lily_pad
+0 setblock ~22 ~1 ~20 minecraft:lily_pad
+0 player gt join 6.5 1 6.5
+0 summon minecraft:frog ~8.5 ~1 ~8.5 {Tags:["a"]}
+0 summon minecraft:frog ~9.5 ~1 ~8.5 {Tags:["b"],variant:"minecraft:cold"}
+0 summon minecraft:frog ~12.5 ~1 ~20.5 {Tags:["j"],variant:"minecraft:warm"}
+0 summon minecraft:frog ~4.5 ~1 ~24.5 {Tags:["j"]}
+1 gamemode survival gt
+1 give gt minecraft:slime_ball 2
+2 tp @e[tag=a] ~7.5 ~1 ~6.5
+2 tp @e[tag=b] ~6.5 ~1 ~7.5
+3 player gt interact @e[tag=a,limit=1]
+4 player gt interact @e[tag=b,limit=1]
+5 player gt select 4
+# The mock leaves after the breeding (its advancement at tick 104): what it would see next is how the frogs move, which
+# their brains decide in the order of a HashMap keyed by Activity (identity hashes): two vanilla runs differ from about
+# tick 640.
+300 player gt leave
+1990 assert execute unless entity @e[type=frog,nbt={is_pregnant:1b}]
+1995 gamerule mob_drops false
+1995 kill @e[type=frog]
+1995 kill @e[type=tadpole]

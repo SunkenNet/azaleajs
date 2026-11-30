@@ -1,0 +1,14 @@
+# A small fireball lights the planks it hits, a wither skull withers the pig it hits, and a dragon fireball leaves a lingering cloud of dragon's breath.
+size 16
+ticks 40
+dump-every 2
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:oak_planks
+0 summon minecraft:pig ~12.5 ~1 ~8.5 {NoAI:1b,Tags:["w"],attributes:[{id:"minecraft:max_health",base:40d}],Health:40f}
+1 summon minecraft:small_fireball ~3.5 ~4 ~3.5 {Motion:[0.0d,-0.5d,0.0d],acceleration_power:0.1d}
+1 summon minecraft:wither_skull ~4.5 ~1.5 ~8.5 {Motion:[0.5d,0.0d,0.0d],acceleration_power:0.1d}
+1 summon minecraft:dragon_fireball ~8.5 ~4 ~13.5 {Motion:[0.0d,-0.5d,0.0d],acceleration_power:0.1d}
+20 assert execute if block ~3 ~2 ~3 minecraft:fire
+20 assert execute if data entity @e[tag=w,limit=1] active_effects[{id:"minecraft:wither"}]
+20 assert execute positioned ~8.5 ~1 ~13.5 if entity @e[type=area_effect_cloud,distance=..2]
+20 assert execute unless entity @e[type=dragon_fireball]

@@ -1,0 +1,7 @@
+# Lava meets water: the fizz makes stone and cobblestone where vanilla does.
+size 16
+ticks 80
+dump-every 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~4 ~1 ~8 minecraft:water
+0 setblock ~9 ~1 ~8 minecraft:lava

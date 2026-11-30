@@ -1,0 +1,128 @@
+# Generated: coral/block_decoration, coral/brain_block, coral/bubble_block, coral/fire_block, coral/horn_block, coral/tube_block, kelp, sea_pickle, seagrass_mid, seagrass_short, seagrass_slightly_less_short, seagrass_tall, underwater_magma placed on sand under 14 blocks of water (one per 8 cell); every block they leave is compared.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~1 ~31 minecraft:sand
+0 fill ~ ~2 ~ ~31 ~15 ~31 minecraft:water
+0 assert place feature minecraft:coral/block_decoration ~1 ~2 ~1
+0 place feature minecraft:coral/block_decoration ~3 ~2 ~1
+0 place feature minecraft:coral/block_decoration ~5 ~2 ~1
+0 place feature minecraft:coral/block_decoration ~1 ~2 ~3
+0 place feature minecraft:coral/block_decoration ~3 ~2 ~3
+0 place feature minecraft:coral/block_decoration ~5 ~2 ~3
+0 place feature minecraft:coral/block_decoration ~1 ~2 ~5
+0 place feature minecraft:coral/block_decoration ~3 ~2 ~5
+0 place feature minecraft:coral/block_decoration ~5 ~2 ~5
+0 setblock ~7 ~1 ~7 minecraft:stone
+0 place feature minecraft:coral/block_decoration ~7 ~2 ~7
+0 assert place feature minecraft:coral/brain_block ~9 ~2 ~1
+0 place feature minecraft:coral/brain_block ~11 ~2 ~1
+0 place feature minecraft:coral/brain_block ~13 ~2 ~1
+0 place feature minecraft:coral/brain_block ~9 ~2 ~3
+0 place feature minecraft:coral/brain_block ~11 ~2 ~3
+0 place feature minecraft:coral/brain_block ~13 ~2 ~3
+0 place feature minecraft:coral/brain_block ~9 ~2 ~5
+0 place feature minecraft:coral/brain_block ~11 ~2 ~5
+0 place feature minecraft:coral/brain_block ~13 ~2 ~5
+0 setblock ~15 ~1 ~7 minecraft:stone
+0 place feature minecraft:coral/brain_block ~15 ~2 ~7
+0 assert place feature minecraft:coral/bubble_block ~17 ~2 ~1
+0 place feature minecraft:coral/bubble_block ~19 ~2 ~1
+0 place feature minecraft:coral/bubble_block ~21 ~2 ~1
+0 place feature minecraft:coral/bubble_block ~17 ~2 ~3
+0 place feature minecraft:coral/bubble_block ~19 ~2 ~3
+0 place feature minecraft:coral/bubble_block ~21 ~2 ~3
+0 place feature minecraft:coral/bubble_block ~17 ~2 ~5
+0 place feature minecraft:coral/bubble_block ~19 ~2 ~5
+0 place feature minecraft:coral/bubble_block ~21 ~2 ~5
+0 setblock ~23 ~1 ~7 minecraft:stone
+0 place feature minecraft:coral/bubble_block ~23 ~2 ~7
+0 assert place feature minecraft:coral/fire_block ~25 ~2 ~1
+0 place feature minecraft:coral/fire_block ~27 ~2 ~1
+0 place feature minecraft:coral/fire_block ~29 ~2 ~1
+0 place feature minecraft:coral/fire_block ~25 ~2 ~3
+0 place feature minecraft:coral/fire_block ~27 ~2 ~3
+0 place feature minecraft:coral/fire_block ~29 ~2 ~3
+0 place feature minecraft:coral/fire_block ~25 ~2 ~5
+0 place feature minecraft:coral/fire_block ~27 ~2 ~5
+0 place feature minecraft:coral/fire_block ~29 ~2 ~5
+0 setblock ~31 ~1 ~7 minecraft:stone
+0 place feature minecraft:coral/fire_block ~31 ~2 ~7
+0 assert place feature minecraft:coral/horn_block ~1 ~2 ~9
+0 place feature minecraft:coral/horn_block ~3 ~2 ~9
+0 place feature minecraft:coral/horn_block ~5 ~2 ~9
+0 place feature minecraft:coral/horn_block ~1 ~2 ~11
+0 place feature minecraft:coral/horn_block ~3 ~2 ~11
+0 place feature minecraft:coral/horn_block ~5 ~2 ~11
+0 place feature minecraft:coral/horn_block ~1 ~2 ~13
+0 place feature minecraft:coral/horn_block ~3 ~2 ~13
+0 place feature minecraft:coral/horn_block ~5 ~2 ~13
+0 setblock ~7 ~1 ~15 minecraft:stone
+0 place feature minecraft:coral/horn_block ~7 ~2 ~15
+0 assert place feature minecraft:coral/tube_block ~9 ~2 ~9
+0 place feature minecraft:coral/tube_block ~11 ~2 ~9
+0 place feature minecraft:coral/tube_block ~13 ~2 ~9
+0 place feature minecraft:coral/tube_block ~9 ~2 ~11
+0 place feature minecraft:coral/tube_block ~11 ~2 ~11
+0 place feature minecraft:coral/tube_block ~13 ~2 ~11
+0 place feature minecraft:coral/tube_block ~9 ~2 ~13
+0 place feature minecraft:coral/tube_block ~11 ~2 ~13
+0 place feature minecraft:coral/tube_block ~13 ~2 ~13
+0 setblock ~15 ~1 ~15 minecraft:stone
+0 place feature minecraft:coral/tube_block ~15 ~2 ~15
+0 assert place feature minecraft:kelp ~20 ~2 ~12
+0 assert place feature minecraft:sea_pickle ~25 ~2 ~9
+0 place feature minecraft:sea_pickle ~27 ~2 ~9
+0 place feature minecraft:sea_pickle ~29 ~2 ~9
+0 place feature minecraft:sea_pickle ~25 ~2 ~11
+0 place feature minecraft:sea_pickle ~27 ~2 ~11
+0 place feature minecraft:sea_pickle ~29 ~2 ~11
+0 place feature minecraft:sea_pickle ~25 ~2 ~13
+0 place feature minecraft:sea_pickle ~27 ~2 ~13
+0 place feature minecraft:sea_pickle ~29 ~2 ~13
+0 setblock ~31 ~1 ~15 minecraft:stone
+0 place feature minecraft:sea_pickle ~31 ~2 ~15
+0 assert place feature minecraft:seagrass_mid ~1 ~2 ~17
+0 place feature minecraft:seagrass_mid ~3 ~2 ~17
+0 place feature minecraft:seagrass_mid ~5 ~2 ~17
+0 place feature minecraft:seagrass_mid ~1 ~2 ~19
+0 place feature minecraft:seagrass_mid ~3 ~2 ~19
+0 place feature minecraft:seagrass_mid ~5 ~2 ~19
+0 place feature minecraft:seagrass_mid ~1 ~2 ~21
+0 place feature minecraft:seagrass_mid ~3 ~2 ~21
+0 place feature minecraft:seagrass_mid ~5 ~2 ~21
+0 setblock ~7 ~1 ~23 minecraft:stone
+0 place feature minecraft:seagrass_mid ~7 ~2 ~23
+0 assert place feature minecraft:seagrass_short ~9 ~2 ~17
+0 place feature minecraft:seagrass_short ~11 ~2 ~17
+0 place feature minecraft:seagrass_short ~13 ~2 ~17
+0 place feature minecraft:seagrass_short ~9 ~2 ~19
+0 place feature minecraft:seagrass_short ~11 ~2 ~19
+0 place feature minecraft:seagrass_short ~13 ~2 ~19
+0 place feature minecraft:seagrass_short ~9 ~2 ~21
+0 place feature minecraft:seagrass_short ~11 ~2 ~21
+0 place feature minecraft:seagrass_short ~13 ~2 ~21
+0 setblock ~15 ~1 ~23 minecraft:stone
+0 place feature minecraft:seagrass_short ~15 ~2 ~23
+0 assert place feature minecraft:seagrass_slightly_less_short ~17 ~2 ~17
+0 place feature minecraft:seagrass_slightly_less_short ~19 ~2 ~17
+0 place feature minecraft:seagrass_slightly_less_short ~21 ~2 ~17
+0 place feature minecraft:seagrass_slightly_less_short ~17 ~2 ~19
+0 place feature minecraft:seagrass_slightly_less_short ~19 ~2 ~19
+0 place feature minecraft:seagrass_slightly_less_short ~21 ~2 ~19
+0 place feature minecraft:seagrass_slightly_less_short ~17 ~2 ~21
+0 place feature minecraft:seagrass_slightly_less_short ~19 ~2 ~21
+0 place feature minecraft:seagrass_slightly_less_short ~21 ~2 ~21
+0 setblock ~23 ~1 ~23 minecraft:stone
+0 place feature minecraft:seagrass_slightly_less_short ~23 ~2 ~23
+0 assert place feature minecraft:seagrass_tall ~25 ~2 ~17
+0 place feature minecraft:seagrass_tall ~27 ~2 ~17
+0 place feature minecraft:seagrass_tall ~29 ~2 ~17
+0 place feature minecraft:seagrass_tall ~25 ~2 ~19
+0 place feature minecraft:seagrass_tall ~27 ~2 ~19
+0 place feature minecraft:seagrass_tall ~29 ~2 ~19
+0 place feature minecraft:seagrass_tall ~25 ~2 ~21
+0 place feature minecraft:seagrass_tall ~27 ~2 ~21
+0 place feature minecraft:seagrass_tall ~29 ~2 ~21
+0 setblock ~31 ~1 ~23 minecraft:stone
+0 place feature minecraft:seagrass_tall ~31 ~2 ~23
+0 assert place feature minecraft:underwater_magma ~4 ~5 ~28

@@ -1,0 +1,589 @@
+# Loot sweep blocks/pale_oak_planks .. blocks/polished_deepslate_slab (58 tables) rolled with /loot mine: no tool, silk touch, Fortune III and shears where the table tests for them, every state its conditions name; each roll in its own barrel from a reset random sequence.
+size 32
+ticks 3
+seed 5567
+0 scoreboard objectives add gtloot dummy
+0 setblock ~16 ~19 ~16 minecraft:stone
+1 setblock ~ ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pale_oak_planks 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pale_oak_planks
+1 loot insert ~ ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r1_pale_oak_planks gtloot if items block ~ ~ ~ container.* minecraft:pale_oak_planks
+1 assert execute if score #r1_pale_oak_planks gtloot matches 1
+1 setblock ~1 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pale_oak_pressure_plate 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pale_oak_pressure_plate
+1 loot insert ~1 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r2_pale_oak_pressure_plate gtloot if items block ~1 ~ ~ container.* minecraft:pale_oak_pressure_plate
+1 assert execute if score #r2_pale_oak_pressure_plate gtloot matches 1
+1 setblock ~2 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pale_oak_sapling 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pale_oak_sapling
+1 loot insert ~2 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r3_pale_oak_sapling gtloot if items block ~2 ~ ~ container.* minecraft:pale_oak_sapling
+1 assert execute if score #r3_pale_oak_sapling gtloot matches 1
+1 setblock ~3 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pale_oak_shelf 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pale_oak_shelf
+1 loot insert ~3 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r4_pale_oak_shelf gtloot if items block ~3 ~ ~ container.* minecraft:pale_oak_shelf
+1 assert execute if score #r4_pale_oak_shelf gtloot matches 1
+1 setblock ~4 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pale_oak_sign 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pale_oak_sign
+1 loot insert ~4 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r5_pale_oak_sign gtloot if items block ~4 ~ ~ container.* minecraft:pale_oak_sign
+1 assert execute if score #r5_pale_oak_sign gtloot matches 1
+1 setblock ~5 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pale_oak_slab 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pale_oak_slab[type=bottom]
+1 loot insert ~5 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r6_pale_oak_slab gtloot if items block ~5 ~ ~ container.* minecraft:pale_oak_slab
+1 assert execute if score #r6_pale_oak_slab gtloot matches 1
+1 setblock ~6 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pale_oak_slab 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pale_oak_slab[type=double]
+1 loot insert ~6 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r7_pale_oak_slab gtloot if items block ~6 ~ ~ container.* minecraft:pale_oak_slab
+1 assert execute if score #r7_pale_oak_slab gtloot matches 2
+1 setblock ~7 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pale_oak_stairs 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pale_oak_stairs
+1 loot insert ~7 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r8_pale_oak_stairs gtloot if items block ~7 ~ ~ container.* minecraft:pale_oak_stairs
+1 assert execute if score #r8_pale_oak_stairs gtloot matches 1
+1 setblock ~8 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pale_oak_trapdoor 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pale_oak_trapdoor
+1 loot insert ~8 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r9_pale_oak_trapdoor gtloot if items block ~8 ~ ~ container.* minecraft:pale_oak_trapdoor
+1 assert execute if score #r9_pale_oak_trapdoor gtloot matches 1
+1 setblock ~9 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pale_oak_wood 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pale_oak_wood
+1 loot insert ~9 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r10_pale_oak_wood gtloot if items block ~9 ~ ~ container.* minecraft:pale_oak_wood
+1 assert execute if score #r10_pale_oak_wood gtloot matches 1
+1 setblock ~10 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pearlescent_froglight 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pearlescent_froglight
+1 loot insert ~10 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r11_pearlescent_froglight gtloot if items block ~10 ~ ~ container.* minecraft:pearlescent_froglight
+1 assert execute if score #r11_pearlescent_froglight gtloot matches 1
+1 setblock ~11 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/peony 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:peony[half=upper]
+1 loot insert ~11 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 assert execute unless items block ~11 ~ ~ container.* *
+1 setblock ~12 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/peony 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:peony[half=lower]
+1 loot insert ~12 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r13_peony gtloot if items block ~12 ~ ~ container.* minecraft:peony
+1 assert execute if score #r13_peony gtloot matches 1
+1 setblock ~13 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/petrified_oak_slab 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:petrified_oak_slab[type=bottom]
+1 loot insert ~13 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r14_petrified_oak_slab gtloot if items block ~13 ~ ~ container.* minecraft:petrified_oak_slab
+1 assert execute if score #r14_petrified_oak_slab gtloot matches 1
+1 setblock ~14 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/petrified_oak_slab 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:petrified_oak_slab[type=double]
+1 loot insert ~14 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r15_petrified_oak_slab gtloot if items block ~14 ~ ~ container.* minecraft:petrified_oak_slab
+1 assert execute if score #r15_petrified_oak_slab gtloot matches 2
+1 setblock ~15 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/piglin_head 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:piglin_head
+1 loot insert ~15 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r16_piglin_head gtloot if items block ~15 ~ ~ container.* minecraft:piglin_head
+1 assert execute if score #r16_piglin_head gtloot matches 1
+1 setblock ~16 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pink_banner 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_banner
+1 loot insert ~16 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r17_pink_banner gtloot if items block ~16 ~ ~ container.* minecraft:pink_banner
+1 assert execute if score #r17_pink_banner gtloot matches 1
+1 setblock ~17 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pink_bed 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_bed[part=foot]
+1 loot insert ~17 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 assert execute unless items block ~17 ~ ~ container.* *
+1 setblock ~18 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pink_bed 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_bed[part=head]
+1 loot insert ~18 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r19_pink_bed gtloot if items block ~18 ~ ~ container.* minecraft:pink_bed
+1 assert execute if score #r19_pink_bed gtloot matches 1
+1 setblock ~19 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pink_candle 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_candle[candles=1]
+1 loot insert ~19 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r20_pink_candle gtloot if items block ~19 ~ ~ container.* minecraft:pink_candle
+1 assert execute if score #r20_pink_candle gtloot matches 1
+1 setblock ~20 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pink_candle 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_candle[candles=2]
+1 loot insert ~20 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r21_pink_candle gtloot if items block ~20 ~ ~ container.* minecraft:pink_candle
+1 assert execute if score #r21_pink_candle gtloot matches 2
+1 setblock ~21 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pink_candle 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_candle[candles=3]
+1 loot insert ~21 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r22_pink_candle gtloot if items block ~21 ~ ~ container.* minecraft:pink_candle
+1 assert execute if score #r22_pink_candle gtloot matches 3
+1 setblock ~22 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pink_candle 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_candle[candles=4]
+1 loot insert ~22 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r23_pink_candle gtloot if items block ~22 ~ ~ container.* minecraft:pink_candle
+1 assert execute if score #r23_pink_candle gtloot matches 4
+1 setblock ~23 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pink_candle_cake 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_candle_cake
+1 loot insert ~23 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r24_pink_candle gtloot if items block ~23 ~ ~ container.* minecraft:pink_candle
+1 assert execute if score #r24_pink_candle gtloot matches 1
+1 setblock ~24 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pink_carpet 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_carpet
+1 loot insert ~24 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r25_pink_carpet gtloot if items block ~24 ~ ~ container.* minecraft:pink_carpet
+1 assert execute if score #r25_pink_carpet gtloot matches 1
+1 setblock ~25 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pink_concrete 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_concrete
+1 loot insert ~25 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r26_pink_concrete gtloot if items block ~25 ~ ~ container.* minecraft:pink_concrete
+1 assert execute if score #r26_pink_concrete gtloot matches 1
+1 setblock ~26 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pink_concrete_powder 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_concrete_powder
+1 loot insert ~26 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r27_pink_concrete_powder gtloot if items block ~26 ~ ~ container.* minecraft:pink_concrete_powder
+1 assert execute if score #r27_pink_concrete_powder gtloot matches 1
+1 setblock ~27 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pink_concrete_slab 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_concrete_slab[type=bottom]
+1 loot insert ~27 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r28_pink_concrete_slab gtloot if items block ~27 ~ ~ container.* minecraft:pink_concrete_slab
+1 assert execute if score #r28_pink_concrete_slab gtloot matches 1
+1 setblock ~28 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pink_concrete_slab 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_concrete_slab[type=double]
+1 loot insert ~28 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r29_pink_concrete_slab gtloot if items block ~28 ~ ~ container.* minecraft:pink_concrete_slab
+1 assert execute if score #r29_pink_concrete_slab gtloot matches 2
+1 setblock ~29 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pink_concrete_stairs 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_concrete_stairs
+1 loot insert ~29 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r30_pink_concrete_stairs gtloot if items block ~29 ~ ~ container.* minecraft:pink_concrete_stairs
+1 assert execute if score #r30_pink_concrete_stairs gtloot matches 1
+1 setblock ~30 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pink_glazed_terracotta 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_glazed_terracotta
+1 loot insert ~30 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r31_pink_glazed_terracotta gtloot if items block ~30 ~ ~ container.* minecraft:pink_glazed_terracotta
+1 assert execute if score #r31_pink_glazed_terracotta gtloot matches 1
+1 setblock ~31 ~ ~ minecraft:barrel
+1 random reset minecraft:blocks/pink_petals 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_petals[flower_amount=1]
+1 loot insert ~31 ~ ~ mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r32_pink_petals gtloot if items block ~31 ~ ~ container.* minecraft:pink_petals
+1 assert execute if score #r32_pink_petals gtloot matches 1
+1 setblock ~ ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pink_petals 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_petals[flower_amount=2]
+1 loot insert ~ ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r33_pink_petals gtloot if items block ~ ~ ~1 container.* minecraft:pink_petals
+1 assert execute if score #r33_pink_petals gtloot matches 2
+1 setblock ~1 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pink_petals 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_petals[flower_amount=3]
+1 loot insert ~1 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r34_pink_petals gtloot if items block ~1 ~ ~1 container.* minecraft:pink_petals
+1 assert execute if score #r34_pink_petals gtloot matches 3
+1 setblock ~2 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pink_petals 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_petals[flower_amount=4]
+1 loot insert ~2 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r35_pink_petals gtloot if items block ~2 ~ ~1 container.* minecraft:pink_petals
+1 assert execute if score #r35_pink_petals gtloot matches 4
+1 setblock ~3 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pink_shulker_box 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_shulker_box
+1 loot insert ~3 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r36_pink_shulker_box gtloot if items block ~3 ~ ~1 container.* minecraft:pink_shulker_box
+1 assert execute if score #r36_pink_shulker_box gtloot matches 1
+1 setblock ~4 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pink_stained_glass 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_stained_glass
+1 loot insert ~4 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 assert execute unless items block ~4 ~ ~1 container.* *
+1 setblock ~5 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pink_stained_glass 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_stained_glass
+1 loot insert ~5 ~ ~1 mine ~16 ~20 ~16 minecraft:diamond_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r38_pink_stained_glass gtloot if items block ~5 ~ ~1 container.* minecraft:pink_stained_glass
+1 assert execute if score #r38_pink_stained_glass gtloot matches 1
+1 setblock ~6 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pink_stained_glass_pane 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_stained_glass_pane
+1 loot insert ~6 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 assert execute unless items block ~6 ~ ~1 container.* *
+1 setblock ~7 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pink_stained_glass_pane 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_stained_glass_pane
+1 loot insert ~7 ~ ~1 mine ~16 ~20 ~16 minecraft:diamond_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r40_pink_stained_glass_pane gtloot if items block ~7 ~ ~1 container.* minecraft:pink_stained_glass_pane
+1 assert execute if score #r40_pink_stained_glass_pane gtloot matches 1
+1 setblock ~8 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pink_terracotta 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_terracotta
+1 loot insert ~8 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r41_pink_terracotta gtloot if items block ~8 ~ ~1 container.* minecraft:pink_terracotta
+1 assert execute if score #r41_pink_terracotta gtloot matches 1
+1 setblock ~9 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pink_tulip 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_tulip
+1 loot insert ~9 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r42_pink_tulip gtloot if items block ~9 ~ ~1 container.* minecraft:pink_tulip
+1 assert execute if score #r42_pink_tulip gtloot matches 1
+1 setblock ~10 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pink_wool 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_wool
+1 loot insert ~10 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r43_pink_wool gtloot if items block ~10 ~ ~1 container.* minecraft:pink_wool
+1 assert execute if score #r43_pink_wool gtloot matches 1
+1 setblock ~11 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pink_wool_slab 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_wool_slab[type=bottom]
+1 loot insert ~11 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r44_pink_wool_slab gtloot if items block ~11 ~ ~1 container.* minecraft:pink_wool_slab
+1 assert execute if score #r44_pink_wool_slab gtloot matches 1
+1 setblock ~12 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pink_wool_slab 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_wool_slab[type=double]
+1 loot insert ~12 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r45_pink_wool_slab gtloot if items block ~12 ~ ~1 container.* minecraft:pink_wool_slab
+1 assert execute if score #r45_pink_wool_slab gtloot matches 2
+1 setblock ~13 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pink_wool_stairs 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pink_wool_stairs
+1 loot insert ~13 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r46_pink_wool_stairs gtloot if items block ~13 ~ ~1 container.* minecraft:pink_wool_stairs
+1 assert execute if score #r46_pink_wool_stairs gtloot matches 1
+1 setblock ~14 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/piston 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:piston
+1 loot insert ~14 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r47_piston gtloot if items block ~14 ~ ~1 container.* minecraft:piston
+1 assert execute if score #r47_piston gtloot matches 1
+1 setblock ~15 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pitcher_crop 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pitcher_crop[age=0,half=upper]
+1 loot insert ~15 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 assert execute unless items block ~15 ~ ~1 container.* *
+1 setblock ~16 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pitcher_crop 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pitcher_crop[age=0,half=lower]
+1 loot insert ~16 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r49_pitcher_pod gtloot if items block ~16 ~ ~1 container.* minecraft:pitcher_pod
+1 assert execute if score #r49_pitcher_pod gtloot matches 1
+1 setblock ~17 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pitcher_crop 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pitcher_crop[age=1,half=lower]
+1 loot insert ~17 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r50_pitcher_pod gtloot if items block ~17 ~ ~1 container.* minecraft:pitcher_pod
+1 assert execute if score #r50_pitcher_pod gtloot matches 1
+1 setblock ~18 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pitcher_crop 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pitcher_crop[age=2,half=lower]
+1 loot insert ~18 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r51_pitcher_pod gtloot if items block ~18 ~ ~1 container.* minecraft:pitcher_pod
+1 assert execute if score #r51_pitcher_pod gtloot matches 1
+1 setblock ~19 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pitcher_crop 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pitcher_crop[age=3,half=lower]
+1 loot insert ~19 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r52_pitcher_pod gtloot if items block ~19 ~ ~1 container.* minecraft:pitcher_pod
+1 assert execute if score #r52_pitcher_pod gtloot matches 1
+1 setblock ~20 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pitcher_crop 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pitcher_crop[age=4,half=lower]
+1 loot insert ~20 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r53_pitcher_plant gtloot if items block ~20 ~ ~1 container.* minecraft:pitcher_plant
+1 assert execute if score #r53_pitcher_plant gtloot matches 1
+1 setblock ~21 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pitcher_plant 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pitcher_plant[half=upper]
+1 loot insert ~21 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 assert execute unless items block ~21 ~ ~1 container.* *
+1 setblock ~22 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pitcher_plant 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pitcher_plant[half=lower]
+1 loot insert ~22 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r55_pitcher_plant gtloot if items block ~22 ~ ~1 container.* minecraft:pitcher_plant
+1 assert execute if score #r55_pitcher_plant gtloot matches 1
+1 setblock ~23 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/player_head 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:player_head
+1 loot insert ~23 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r56_player_head gtloot if items block ~23 ~ ~1 container.* minecraft:player_head
+1 assert execute if score #r56_player_head gtloot matches 1
+1 setblock ~24 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/podzol 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:podzol
+1 loot insert ~24 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r57_dirt gtloot if items block ~24 ~ ~1 container.* minecraft:dirt
+1 assert execute if score #r57_dirt gtloot matches 1
+1 setblock ~25 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/podzol 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:podzol
+1 loot insert ~25 ~ ~1 mine ~16 ~20 ~16 minecraft:diamond_pickaxe[enchantments={"minecraft:silk_touch":1}]
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r58_podzol gtloot if items block ~25 ~ ~1 container.* minecraft:podzol
+1 assert execute if score #r58_podzol gtloot matches 1
+1 setblock ~26 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/pointed_dripstone 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:pointed_dripstone
+1 loot insert ~26 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r59_pointed_dripstone gtloot if items block ~26 ~ ~1 container.* minecraft:pointed_dripstone
+1 assert execute if score #r59_pointed_dripstone gtloot matches 1
+1 setblock ~27 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/polished_andesite 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_andesite
+1 loot insert ~27 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r60_polished_andesite gtloot if items block ~27 ~ ~1 container.* minecraft:polished_andesite
+1 assert execute if score #r60_polished_andesite gtloot matches 1
+1 setblock ~28 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/polished_andesite_slab 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_andesite_slab[type=bottom]
+1 loot insert ~28 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r61_polished_andesite_slab gtloot if items block ~28 ~ ~1 container.* minecraft:polished_andesite_slab
+1 assert execute if score #r61_polished_andesite_slab gtloot matches 1
+1 setblock ~29 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/polished_andesite_slab 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_andesite_slab[type=double]
+1 loot insert ~29 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r62_polished_andesite_slab gtloot if items block ~29 ~ ~1 container.* minecraft:polished_andesite_slab
+1 assert execute if score #r62_polished_andesite_slab gtloot matches 2
+1 setblock ~30 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/polished_andesite_stairs 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_andesite_stairs
+1 loot insert ~30 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r63_polished_andesite_stairs gtloot if items block ~30 ~ ~1 container.* minecraft:polished_andesite_stairs
+1 assert execute if score #r63_polished_andesite_stairs gtloot matches 1
+1 setblock ~31 ~ ~1 minecraft:barrel
+1 random reset minecraft:blocks/polished_basalt 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_basalt
+1 loot insert ~31 ~ ~1 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r64_polished_basalt gtloot if items block ~31 ~ ~1 container.* minecraft:polished_basalt
+1 assert execute if score #r64_polished_basalt gtloot matches 1
+1 setblock ~ ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_blackstone 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_blackstone
+1 loot insert ~ ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r65_polished_blackstone gtloot if items block ~ ~ ~2 container.* minecraft:polished_blackstone
+1 assert execute if score #r65_polished_blackstone gtloot matches 1
+1 setblock ~1 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_blackstone_brick_slab 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_blackstone_brick_slab[type=bottom]
+1 loot insert ~1 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r66_polished_blackstone_brick_slab gtloot if items block ~1 ~ ~2 container.* minecraft:polished_blackstone_brick_slab
+1 assert execute if score #r66_polished_blackstone_brick_slab gtloot matches 1
+1 setblock ~2 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_blackstone_brick_slab 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_blackstone_brick_slab[type=double]
+1 loot insert ~2 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r67_polished_blackstone_brick_slab gtloot if items block ~2 ~ ~2 container.* minecraft:polished_blackstone_brick_slab
+1 assert execute if score #r67_polished_blackstone_brick_slab gtloot matches 2
+1 setblock ~3 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_blackstone_brick_stairs 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_blackstone_brick_stairs
+1 loot insert ~3 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r68_polished_blackstone_brick_stairs gtloot if items block ~3 ~ ~2 container.* minecraft:polished_blackstone_brick_stairs
+1 assert execute if score #r68_polished_blackstone_brick_stairs gtloot matches 1
+1 setblock ~4 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_blackstone_brick_wall 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_blackstone_brick_wall
+1 loot insert ~4 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r69_polished_blackstone_brick_wall gtloot if items block ~4 ~ ~2 container.* minecraft:polished_blackstone_brick_wall
+1 assert execute if score #r69_polished_blackstone_brick_wall gtloot matches 1
+1 setblock ~5 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_blackstone_bricks 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_blackstone_bricks
+1 loot insert ~5 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r70_polished_blackstone_bricks gtloot if items block ~5 ~ ~2 container.* minecraft:polished_blackstone_bricks
+1 assert execute if score #r70_polished_blackstone_bricks gtloot matches 1
+1 setblock ~6 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_blackstone_button 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_blackstone_button
+1 loot insert ~6 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r71_polished_blackstone_button gtloot if items block ~6 ~ ~2 container.* minecraft:polished_blackstone_button
+1 assert execute if score #r71_polished_blackstone_button gtloot matches 1
+1 setblock ~7 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_blackstone_pressure_plate 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_blackstone_pressure_plate
+1 loot insert ~7 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r72_polished_blackstone_pressure_plate gtloot if items block ~7 ~ ~2 container.* minecraft:polished_blackstone_pressure_plate
+1 assert execute if score #r72_polished_blackstone_pressure_plate gtloot matches 1
+1 setblock ~8 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_blackstone_slab 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_blackstone_slab[type=bottom]
+1 loot insert ~8 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r73_polished_blackstone_slab gtloot if items block ~8 ~ ~2 container.* minecraft:polished_blackstone_slab
+1 assert execute if score #r73_polished_blackstone_slab gtloot matches 1
+1 setblock ~9 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_blackstone_slab 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_blackstone_slab[type=double]
+1 loot insert ~9 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r74_polished_blackstone_slab gtloot if items block ~9 ~ ~2 container.* minecraft:polished_blackstone_slab
+1 assert execute if score #r74_polished_blackstone_slab gtloot matches 2
+1 setblock ~10 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_blackstone_stairs 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_blackstone_stairs
+1 loot insert ~10 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r75_polished_blackstone_stairs gtloot if items block ~10 ~ ~2 container.* minecraft:polished_blackstone_stairs
+1 assert execute if score #r75_polished_blackstone_stairs gtloot matches 1
+1 setblock ~11 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_blackstone_wall 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_blackstone_wall
+1 loot insert ~11 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r76_polished_blackstone_wall gtloot if items block ~11 ~ ~2 container.* minecraft:polished_blackstone_wall
+1 assert execute if score #r76_polished_blackstone_wall gtloot matches 1
+1 setblock ~12 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_cinnabar 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_cinnabar
+1 loot insert ~12 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r77_polished_cinnabar gtloot if items block ~12 ~ ~2 container.* minecraft:polished_cinnabar
+1 assert execute if score #r77_polished_cinnabar gtloot matches 1
+1 setblock ~13 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_cinnabar_slab 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_cinnabar_slab[type=bottom]
+1 loot insert ~13 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r78_polished_cinnabar_slab gtloot if items block ~13 ~ ~2 container.* minecraft:polished_cinnabar_slab
+1 assert execute if score #r78_polished_cinnabar_slab gtloot matches 1
+1 setblock ~14 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_cinnabar_slab 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_cinnabar_slab[type=double]
+1 loot insert ~14 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r79_polished_cinnabar_slab gtloot if items block ~14 ~ ~2 container.* minecraft:polished_cinnabar_slab
+1 assert execute if score #r79_polished_cinnabar_slab gtloot matches 2
+1 setblock ~15 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_cinnabar_stairs 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_cinnabar_stairs
+1 loot insert ~15 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r80_polished_cinnabar_stairs gtloot if items block ~15 ~ ~2 container.* minecraft:polished_cinnabar_stairs
+1 assert execute if score #r80_polished_cinnabar_stairs gtloot matches 1
+1 setblock ~16 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_cinnabar_wall 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_cinnabar_wall
+1 loot insert ~16 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r81_polished_cinnabar_wall gtloot if items block ~16 ~ ~2 container.* minecraft:polished_cinnabar_wall
+1 assert execute if score #r81_polished_cinnabar_wall gtloot matches 1
+1 setblock ~17 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_deepslate 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_deepslate
+1 loot insert ~17 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r82_polished_deepslate gtloot if items block ~17 ~ ~2 container.* minecraft:polished_deepslate
+1 assert execute if score #r82_polished_deepslate gtloot matches 1
+1 setblock ~18 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_deepslate_slab 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_deepslate_slab[type=bottom]
+1 loot insert ~18 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r83_polished_deepslate_slab gtloot if items block ~18 ~ ~2 container.* minecraft:polished_deepslate_slab
+1 assert execute if score #r83_polished_deepslate_slab gtloot matches 1
+1 setblock ~19 ~ ~2 minecraft:barrel
+1 random reset minecraft:blocks/polished_deepslate_slab 5567 true true
+1 setblock ~16 ~20 ~16 minecraft:polished_deepslate_slab[type=double]
+1 loot insert ~19 ~ ~2 mine ~16 ~20 ~16
+1 setblock ~16 ~20 ~16 minecraft:air
+1 execute store result score #r84_polished_deepslate_slab gtloot if items block ~19 ~ ~2 container.* minecraft:polished_deepslate_slab
+1 assert execute if score #r84_polished_deepslate_slab gtloot matches 2
+2 scoreboard objectives remove gtloot

@@ -1,0 +1,24 @@
+# A player hits a piglin: it and the piglins near it turn on the player; adult piglins hunt a lone hoglin and dance once it is dead, and outnumbered hoglins back off from the piglins.
+size 32
+ticks 815
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:crimson_nylium
+0 fill ~ ~5 ~ ~31 ~5 ~31 minecraft:netherrack
+0 player gt join 4.5 1 4.5
+0 summon minecraft:piglin ~8.5 ~1 ~8.5 {IsImmuneToZombification:1b,Tags:["p","hit"],equipment:{mainhand:{id:"minecraft:golden_sword",count:1}}}
+0 summon minecraft:piglin ~10.5 ~1 ~8.5 {IsImmuneToZombification:1b,Tags:["p"],equipment:{mainhand:{id:"minecraft:golden_sword",count:1}}}
+0 summon minecraft:piglin ~22.5 ~1 ~22.5 {IsImmuneToZombification:1b,Tags:["hunter"],equipment:{mainhand:{id:"minecraft:golden_sword",count:1}}}
+0 summon minecraft:piglin ~24.5 ~1 ~22.5 {IsImmuneToZombification:1b,Tags:["hunter"],equipment:{mainhand:{id:"minecraft:golden_sword",count:1}}}
+0 summon minecraft:piglin ~22.5 ~1 ~24.5 {IsImmuneToZombification:1b,Tags:["hunter"],equipment:{mainhand:{id:"minecraft:crossbow",count:1}}}
+0 summon minecraft:hoglin ~26.5 ~1 ~26.5 {IsImmuneToZombification:1b,Tags:["hog"],Health:6f}
+0 summon minecraft:hoglin ~6.5 ~1 ~26.5 {IsImmuneToZombification:1b,Tags:["hog2"]}
+0 summon minecraft:piglin ~4.5 ~1 ~22.5 {IsImmuneToZombification:1b,IsBaby:1b,Tags:["baby"]}
+1 gamemode survival gt
+1 effect give gt minecraft:resistance 10000 4 true
+5 damage @e[tag=hit,limit=1] 1 minecraft:player_attack by gt
+6 damage @e[tag=hog2,limit=1] 1 minecraft:mob_attack by @e[tag=baby,limit=1]
+600 assert execute unless entity @e[tag=hog]
+790 gamerule mob_drops false
+790 kill @e[type=piglin]
+790 gamerule mob_drops false
+790 kill @e[type=hoglin]

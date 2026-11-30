@@ -1,0 +1,12 @@
+# A structure block in save mode, powered, takes the blocks and the armor stand in its area into a template in memory, entities included; place template puts both down again, turned, elsewhere in the box.
+size 16
+ticks 3
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~2 ~1 ~2 ~4 ~3 ~4 minecraft:oak_planks hollow
+0 setblock ~3 ~2 ~3 minecraft:chest[facing=north]
+0 setblock ~6 ~1 ~5 minecraft:oak_stairs[facing=east]
+0 summon minecraft:armor_stand ~6.5 ~1 ~3.5 {NoGravity:1b,Rotation:[90f,0f],Tags:["wg_saved"]}
+0 setblock ~1 ~1 ~1 minecraft:structure_block[mode=save]{mode:"SAVE",name:"minecraft:gametest_worldgen_saved",posX:1,posY:0,posZ:1,sizeX:7,sizeY:4,sizeZ:5,ignoreEntities:0b}
+1 setblock ~1 ~1 ~0 minecraft:redstone_block
+2 assert place template minecraft:gametest_worldgen_saved ~13 ~1 ~8 clockwise_90
+2 dump

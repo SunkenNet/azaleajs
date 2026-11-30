@@ -1,0 +1,34 @@
+# Bow ammunition: the off hand is drawn from first, Infinity spares plain arrows only (and makes them creative-only pickups), an Infinity bow without arrows will not draw, and creative needs no arrows.
+size 8
+ticks 130
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 0.5 0 0
+1 gamemode survival gt
+1 give gt minecraft:bow[enchantments={"minecraft:infinity":1}]
+1 give gt minecraft:arrow 1
+1 item replace entity gt weapon.offhand with minecraft:tipped_arrow[potion_contents={potion:"minecraft:poison"}] 2
+5 player gt useitem
+26 player gt release
+27 assert execute if data entity gt equipment.offhand{id:"minecraft:tipped_arrow",count:1}
+27 assert execute if data entity gt Inventory[{Slot:1b,count:1}]
+27 assert execute if entity @e[type=arrow,dx=7,dy=7,dz=7,nbt={pickup:1b}]
+30 player gt useitem
+51 player gt release
+52 assert execute unless items entity gt weapon.offhand *
+53 kill @e[type=arrow,dx=7,dy=7,dz=7]
+55 player gt useitem
+76 player gt release
+77 assert execute if data entity gt Inventory[{Slot:1b,id:"minecraft:arrow",count:1}]
+77 assert execute if entity @e[type=arrow,dx=7,dy=7,dz=7,nbt={pickup:2b}]
+77 assert execute if items entity gt container.0 minecraft:bow[damage=3]
+78 clear gt minecraft:arrow
+78 kill @e[type=arrow,dx=7,dy=7,dz=7]
+80 player gt useitem
+101 player gt release
+102 assert execute unless entity @e[type=arrow,dx=7,dy=7,dz=7]
+102 assert execute if items entity gt container.0 minecraft:bow[damage=3]
+103 gamemode creative gt
+104 player gt useitem
+125 player gt release
+126 assert execute if entity @e[type=arrow,dx=7,dy=7,dz=7,nbt={pickup:2b}]
+126 assert execute if items entity gt container.0 minecraft:bow[damage=3]

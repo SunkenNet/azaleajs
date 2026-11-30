@@ -1,0 +1,128 @@
+# Loot sweep archaeology/desert_pyramid .. spawners/trial_chamber/key (19 tables) rolled with /loot (fish for fishing, as the entity a table looks at), then as a seeded container opened by a command; each roll in its own barrel from a reset random sequence.
+size 32
+ticks 3
+seed 5018
+0 scoreboard objectives add gtloot dummy
+1 setblock ~ ~ ~ minecraft:barrel
+1 random reset minecraft:archaeology/desert_pyramid 5018 true true
+1 loot insert ~ ~ ~ loot minecraft:archaeology/desert_pyramid
+1 setblock ~1 ~ ~ minecraft:barrel{LootTable:"minecraft:archaeology/desert_pyramid",LootTableSeed:1159228243L}
+1 execute if items block ~1 ~ ~ container.* *
+1 assert execute unless data block ~1 ~ ~ LootTable
+1 setblock ~2 ~ ~ minecraft:barrel
+1 random reset minecraft:archaeology/desert_well 5018 true true
+1 loot insert ~2 ~ ~ loot minecraft:archaeology/desert_well
+1 setblock ~3 ~ ~ minecraft:barrel{LootTable:"minecraft:archaeology/desert_well",LootTableSeed:2688437913L}
+1 execute if items block ~3 ~ ~ container.* *
+1 assert execute unless data block ~3 ~ ~ LootTable
+1 setblock ~4 ~ ~ minecraft:barrel
+1 random reset minecraft:archaeology/ocean_ruin_cold 5018 true true
+1 loot insert ~4 ~ ~ loot minecraft:archaeology/ocean_ruin_cold
+1 setblock ~5 ~ ~ minecraft:barrel{LootTable:"minecraft:archaeology/ocean_ruin_cold",LootTableSeed:3091277815L}
+1 execute if items block ~5 ~ ~ container.* *
+1 assert execute unless data block ~5 ~ ~ LootTable
+1 setblock ~6 ~ ~ minecraft:barrel
+1 random reset minecraft:archaeology/ocean_ruin_warm 5018 true true
+1 loot insert ~6 ~ ~ loot minecraft:archaeology/ocean_ruin_warm
+1 setblock ~7 ~ ~ minecraft:barrel{LootTable:"minecraft:archaeology/ocean_ruin_warm",LootTableSeed:1275695331L}
+1 execute if items block ~7 ~ ~ container.* *
+1 assert execute unless data block ~7 ~ ~ LootTable
+1 setblock ~8 ~ ~ minecraft:barrel
+1 random reset minecraft:archaeology/trail_ruins_common 5018 true true
+1 loot insert ~8 ~ ~ loot minecraft:archaeology/trail_ruins_common
+1 setblock ~9 ~ ~ minecraft:barrel{LootTable:"minecraft:archaeology/trail_ruins_common",LootTableSeed:4010783997L}
+1 execute if items block ~9 ~ ~ container.* *
+1 assert execute unless data block ~9 ~ ~ LootTable
+1 setblock ~10 ~ ~ minecraft:barrel
+1 random reset minecraft:archaeology/trail_ruins_rare 5018 true true
+1 loot insert ~10 ~ ~ loot minecraft:archaeology/trail_ruins_rare
+1 setblock ~11 ~ ~ minecraft:barrel{LootTable:"minecraft:archaeology/trail_ruins_rare",LootTableSeed:1263180527L}
+1 execute if items block ~11 ~ ~ container.* *
+1 assert execute unless data block ~11 ~ ~ LootTable
+1 setblock ~12 ~ ~ minecraft:barrel
+1 random reset minecraft:barrels/abandoned_camp_barrel 5018 true true
+1 loot insert ~12 ~ ~ loot minecraft:barrels/abandoned_camp_barrel
+1 setblock ~13 ~ ~ minecraft:barrel{LootTable:"minecraft:barrels/abandoned_camp_barrel",LootTableSeed:4084386215L}
+1 execute if items block ~13 ~ ~ container.* *
+1 assert execute unless data block ~13 ~ ~ LootTable
+1 setblock ~14 ~ ~ minecraft:barrel
+1 random reset minecraft:dispensers/trial_chambers/chamber 5018 true true
+1 loot insert ~14 ~ ~ loot minecraft:dispensers/trial_chambers/chamber
+1 setblock ~15 ~ ~ minecraft:barrel{LootTable:"minecraft:dispensers/trial_chambers/chamber",LootTableSeed:2841509681L}
+1 execute if items block ~15 ~ ~ container.* *
+1 assert execute unless data block ~15 ~ ~ LootTable
+1 setblock ~16 ~ ~ minecraft:barrel
+1 random reset minecraft:dispensers/trial_chambers/corridor 5018 true true
+1 loot insert ~16 ~ ~ loot minecraft:dispensers/trial_chambers/corridor
+1 execute store result score #r9_arrow gtloot if items block ~16 ~ ~ container.* minecraft:arrow
+1 assert execute if score #r9_arrow gtloot matches 4..8
+1 setblock ~17 ~ ~ minecraft:barrel{LootTable:"minecraft:dispensers/trial_chambers/corridor",LootTableSeed:188108285L}
+1 execute if items block ~17 ~ ~ container.* *
+1 assert execute unless data block ~17 ~ ~ LootTable
+1 setblock ~18 ~ ~ minecraft:barrel
+1 random reset minecraft:dispensers/trial_chambers/water 5018 true true
+1 loot insert ~18 ~ ~ loot minecraft:dispensers/trial_chambers/water
+1 execute store result score #r10_water_bucket gtloot if items block ~18 ~ ~ container.* minecraft:water_bucket
+1 assert execute if score #r10_water_bucket gtloot matches 1
+1 setblock ~19 ~ ~ minecraft:barrel{LootTable:"minecraft:dispensers/trial_chambers/water",LootTableSeed:3587228537L}
+1 execute if items block ~19 ~ ~ container.* *
+1 assert execute unless data block ~19 ~ ~ LootTable
+1 setblock ~20 ~ ~ minecraft:barrel
+1 random reset minecraft:equipment/trial_chamber 5018 true true
+1 loot insert ~20 ~ ~ loot minecraft:equipment/trial_chamber
+1 setblock ~21 ~ ~ minecraft:barrel{LootTable:"minecraft:equipment/trial_chamber",LootTableSeed:3245859291L}
+1 execute if items block ~21 ~ ~ container.* *
+1 assert execute unless data block ~21 ~ ~ LootTable
+1 setblock ~22 ~ ~ minecraft:barrel
+1 random reset minecraft:equipment/trial_chamber_melee 5018 true true
+1 loot insert ~22 ~ ~ loot minecraft:equipment/trial_chamber_melee
+1 setblock ~23 ~ ~ minecraft:barrel{LootTable:"minecraft:equipment/trial_chamber_melee",LootTableSeed:1281772919L}
+1 execute if items block ~23 ~ ~ container.* *
+1 assert execute unless data block ~23 ~ ~ LootTable
+1 setblock ~24 ~ ~ minecraft:barrel
+1 random reset minecraft:equipment/trial_chamber_ranged 5018 true true
+1 loot insert ~24 ~ ~ loot minecraft:equipment/trial_chamber_ranged
+1 setblock ~25 ~ ~ minecraft:barrel{LootTable:"minecraft:equipment/trial_chamber_ranged",LootTableSeed:3289005709L}
+1 execute if items block ~25 ~ ~ container.* *
+1 assert execute unless data block ~25 ~ ~ LootTable
+1 setblock ~26 ~ ~ minecraft:barrel
+1 random reset minecraft:pots/trial_chambers/corridor 5018 true true
+1 loot insert ~26 ~ ~ loot minecraft:pots/trial_chambers/corridor
+1 setblock ~27 ~ ~ minecraft:barrel{LootTable:"minecraft:pots/trial_chambers/corridor",LootTableSeed:2842323299L}
+1 execute if items block ~27 ~ ~ container.* *
+1 assert execute unless data block ~27 ~ ~ LootTable
+1 setblock ~28 ~ ~ minecraft:barrel
+1 random reset minecraft:spawners/ominous/trial_chamber/consumables 5018 true true
+1 loot insert ~28 ~ ~ loot minecraft:spawners/ominous/trial_chamber/consumables
+1 setblock ~29 ~ ~ minecraft:barrel{LootTable:"minecraft:spawners/ominous/trial_chamber/consumables",LootTableSeed:275548353L}
+1 execute if items block ~29 ~ ~ container.* *
+1 assert execute unless data block ~29 ~ ~ LootTable
+1 setblock ~30 ~ ~ minecraft:barrel
+1 random reset minecraft:spawners/ominous/trial_chamber/key 5018 true true
+1 loot insert ~30 ~ ~ loot minecraft:spawners/ominous/trial_chamber/key
+1 execute store result score #r16_ominous_trial_key gtloot if items block ~30 ~ ~ container.* minecraft:ominous_trial_key
+1 assert execute if score #r16_ominous_trial_key gtloot matches 1
+1 setblock ~31 ~ ~ minecraft:barrel{LootTable:"minecraft:spawners/ominous/trial_chamber/key",LootTableSeed:3088479561L}
+1 execute if items block ~31 ~ ~ container.* *
+1 assert execute unless data block ~31 ~ ~ LootTable
+1 setblock ~ ~ ~1 minecraft:barrel
+1 random reset minecraft:spawners/trial_chamber/consumables 5018 true true
+1 loot insert ~ ~ ~1 loot minecraft:spawners/trial_chamber/consumables
+1 setblock ~1 ~ ~1 minecraft:barrel{LootTable:"minecraft:spawners/trial_chamber/consumables",LootTableSeed:3901128039L}
+1 execute if items block ~1 ~ ~1 container.* *
+1 assert execute unless data block ~1 ~ ~1 LootTable
+1 setblock ~2 ~ ~1 minecraft:barrel
+1 random reset minecraft:spawners/trial_chamber/items_to_drop_when_ominous 5018 true true
+1 loot insert ~2 ~ ~1 loot minecraft:spawners/trial_chamber/items_to_drop_when_ominous
+1 setblock ~3 ~ ~1 minecraft:barrel{LootTable:"minecraft:spawners/trial_chamber/items_to_drop_when_ominous",LootTableSeed:1601138363L}
+1 execute if items block ~3 ~ ~1 container.* *
+1 assert execute unless data block ~3 ~ ~1 LootTable
+1 setblock ~4 ~ ~1 minecraft:barrel
+1 random reset minecraft:spawners/trial_chamber/key 5018 true true
+1 loot insert ~4 ~ ~1 loot minecraft:spawners/trial_chamber/key
+1 execute store result score #r19_trial_key gtloot if items block ~4 ~ ~1 container.* minecraft:trial_key
+1 assert execute if score #r19_trial_key gtloot matches 1
+1 setblock ~5 ~ ~1 minecraft:barrel{LootTable:"minecraft:spawners/trial_chamber/key",LootTableSeed:2718796297L}
+1 execute if items block ~5 ~ ~1 container.* *
+1 assert execute unless data block ~5 ~ ~1 LootTable
+2 scoreboard objectives remove gtloot

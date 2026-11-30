@@ -1,0 +1,12 @@
+# A dolphin on land loses moistness and then takes dry-out damage; one in water stays at full moistness.
+size 8
+ticks 40
+dump-every 5
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~ ~1 ~ ~7 ~3 ~3 minecraft:water
+0 fill ~ ~1 ~4 ~7 ~3 ~4 minecraft:stone
+0 summon minecraft:dolphin ~3.5 ~1 ~6.5 {Moistness:10,Tags:["dry"]}
+0 summon minecraft:dolphin ~3.5 ~2 ~1.5 {Moistness:10,Tags:["wet"]}
+5 assert execute if entity @e[tag=dry,nbt={Health:10.0f}]
+5 assert execute if entity @e[tag=wet,nbt={Moistness:2400}]
+30 assert execute unless entity @e[tag=dry,nbt={Health:10.0f}]

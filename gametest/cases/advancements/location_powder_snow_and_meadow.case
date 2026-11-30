@@ -1,0 +1,87 @@
+# The location trigger runs every 20 ticks of the player's clock: on powder snow in leather boots is Light as a Rabbit and without boots nothing; fillbiome makes the box a meadow, where a disc into a jukebox is Sound of Music though it was not in plains; with 54 biomes granted, plains comes on the first check and meadow completes Adventuring Time and its 500 XP.
+size 8
+ticks 52
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~0 ~2 minecraft:powder_snow
+0 setblock ~5 ~0 ~2 minecraft:powder_snow
+0 setblock ~2 ~1 ~5 minecraft:jukebox
+0 setblock ~4 ~1 ~5 minecraft:jukebox
+0 player a join 2.5 1 2.5 0 0
+0 player b join 5.5 1 2.5 0 0
+1 item replace entity a armor.feet with minecraft:leather_boots
+1 item replace entity a hotbar.0 with minecraft:music_disc_cat
+1 item replace entity a hotbar.1 with minecraft:music_disc_13
+1 player a move 2.5 1 2.5
+1 player b move 5.5 1 2.5
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:badlands
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:bamboo_jungle
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:beach
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:birch_forest
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:cherry_grove
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:cold_ocean
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:dappled_forest
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:dark_forest
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:deep_cold_ocean
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:deep_dark
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:deep_frozen_ocean
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:deep_lukewarm_ocean
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:deep_ocean
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:desert
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:dripstone_caves
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:eroded_badlands
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:flower_forest
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:forest
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:frozen_ocean
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:frozen_peaks
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:frozen_river
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:grove
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:ice_spikes
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:jagged_peaks
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:jungle
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:lukewarm_ocean
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:lush_caves
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:mangrove_swamp
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:mushroom_fields
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:ocean
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:old_growth_birch_forest
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:old_growth_pine_taiga
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:old_growth_spruce_taiga
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:pale_garden
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:river
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:savanna
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:savanna_plateau
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:snowy_beach
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:snowy_plains
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:snowy_slopes
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:snowy_taiga
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:sparse_jungle
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:stony_peaks
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:stony_shore
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:sulfur_caves
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:sunflower_plains
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:swamp
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:taiga
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:warm_ocean
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:windswept_forest
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:windswept_gravelly_hills
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:windswept_hills
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:windswept_savanna
+1 advancement grant a only minecraft:adventure/adventuring_time minecraft:wooded_badlands
+2 assert execute as a if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:type_specific/player":{advancements:{"minecraft:adventure/adventuring_time":{"minecraft:badlands":true,"minecraft:meadow":false}}}}}
+2 player a use 2 1 5 north
+3 assert execute if data block ~2 ~1 ~5 RecordItem
+3 assert execute if entity @a[name=a,advancements={minecraft:adventure/play_jukebox_in_meadows=false}]
+25 assert execute if entity @a[name=a,advancements={minecraft:adventure/walk_on_powder_snow_with_leather_boots=true}]
+25 assert execute if entity @a[name=b,advancements={minecraft:adventure/walk_on_powder_snow_with_leather_boots=false}]
+25 assert execute as a if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:type_specific/player":{advancements:{"minecraft:adventure/adventuring_time":{"minecraft:plains":true,"minecraft:meadow":false}}}}}
+25 assert execute if entity @a[name=a,advancements={minecraft:adventure/adventuring_time=false}]
+26 fillbiome ~ ~ ~ ~7 ~7 ~7 minecraft:meadow
+27 assert execute if biome ~2 ~1 ~5 minecraft:meadow
+27 player a select 1
+27 player a use 4 1 5 north
+28 assert execute if data block ~4 ~1 ~5 RecordItem
+28 assert execute if entity @a[name=a,advancements={minecraft:adventure/play_jukebox_in_meadows=true}]
+50 assert execute if entity @a[name=a,advancements={minecraft:adventure/adventuring_time=true}]
+50 assert execute if entity @a[name=a,level=19]
+50 data get entity a XpTotal
+51 fillbiome ~ ~ ~ ~7 ~7 ~7 minecraft:plains

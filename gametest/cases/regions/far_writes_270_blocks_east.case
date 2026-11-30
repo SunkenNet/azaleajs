@@ -1,0 +1,18 @@
+# Acts two regions away in one tick: a wind charge moving 201 blocks hits a bell 262 blocks east (its ring a block event, into the next tick), another bursts on a stone 270 blocks east (the blast, the lever it flips and the lamp lit there).
+size 8
+place slot
+ticks 30
+forceload 100 90 275 98
+0 fill ~105 ~ ~92 ~275 ~ ~92 minecraft:stone
+0 fill ~105 ~ ~96 ~275 ~ ~96 minecraft:stone
+0 setblock ~262 ~1 ~92 minecraft:bell[attachment=floor,facing=east]
+0 setblock ~270 ~1 ~96 minecraft:stone
+0 setblock ~269 ~1 ~96 minecraft:lever[face=wall,facing=west]
+0 setblock ~269 ~2 ~96 minecraft:redstone_lamp
+2 summon minecraft:wind_charge ~110 ~1.5 ~92.5 {Motion:[1.0d,0.0d,0.0d],acceleration_power:200.0d}
+2 summon minecraft:wind_charge ~110 ~1.5 ~96.5 {Motion:[1.0d,0.0d,0.0d],acceleration_power:200.0d}
+3 assert execute if block ~269 ~1 ~96 minecraft:lever[powered=true]
+3 assert execute if block ~269 ~2 ~96 minecraft:redstone_lamp[lit=true]
+3 assert execute unless entity @e[type=minecraft:wind_charge]
+20 assert execute if block ~262 ~1 ~92 minecraft:bell
+30 fill ~100 ~ ~90 ~275 ~2 ~98 minecraft:air

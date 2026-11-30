@@ -1,0 +1,27 @@
+# Re-giving an effect updates its flags even when amplifier and duration stay: a weaker plain give clears ambient and shows particles and icon again, a give with hideParticles hides both; ambient and show_particles are omitted from NBT at their defaults.
+size 8
+ticks 4
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:pig ~1.5 ~1 ~1.5 {NoAI:1b,Tags:["ef_a"],active_effects:[{id:"minecraft:speed",amplifier:1b,duration:200,ambient:1b,show_particles:0b,show_icon:0b}]}
+0 summon minecraft:pig ~5.5 ~1 ~1.5 {NoAI:1b,Tags:["ef_b"]}
+0 summon minecraft:pig ~3.5 ~1 ~5.5 {NoAI:1b,Tags:["ef_c"]}
+0 effect give @e[tag=ef_b] minecraft:speed 10 1
+0 effect give @e[tag=ef_c] minecraft:speed 10 0 true
+0 assert execute if data entity @e[tag=ef_a,limit=1] active_effects[{id:"minecraft:speed",ambient:1b,show_particles:0b,show_icon:0b}]
+0 assert execute if data entity @e[tag=ef_b,limit=1] active_effects[{id:"minecraft:speed",show_icon:1b}]
+0 assert execute unless data entity @e[tag=ef_b,limit=1] active_effects[0].ambient
+0 assert execute unless data entity @e[tag=ef_b,limit=1] active_effects[0].show_particles
+0 assert execute if data entity @e[tag=ef_c,limit=1] active_effects[{id:"minecraft:speed",show_particles:0b,show_icon:0b}]
+0 attribute @e[tag=ef_a,limit=1] minecraft:movement_speed get 1000
+2 effect give @e[tag=ef_a] minecraft:speed 1 0
+2 assert execute if data entity @e[tag=ef_a,limit=1] active_effects[{id:"minecraft:speed",amplifier:1b,duration:198,show_icon:1b}]
+2 assert execute unless data entity @e[tag=ef_a,limit=1] active_effects[0].ambient
+2 assert execute unless data entity @e[tag=ef_a,limit=1] active_effects[0].show_particles
+2 assert execute unless data entity @e[tag=ef_a,limit=1] active_effects[0].hidden_effect
+2 effect give @e[tag=ef_b] minecraft:speed 1 0 true
+2 assert execute if data entity @e[tag=ef_b,limit=1] active_effects[{id:"minecraft:speed",amplifier:1b,duration:198,show_particles:0b,show_icon:0b}]
+2 effect give @e[tag=ef_c] minecraft:speed 20 0
+2 assert execute if data entity @e[tag=ef_c,limit=1] active_effects[{id:"minecraft:speed",duration:400,show_icon:1b}]
+2 assert execute unless data entity @e[tag=ef_c,limit=1] active_effects[0].show_particles
+2 data get entity @e[tag=ef_a,limit=1] active_effects
+4 data get entity @e[tag=ef_c,limit=1] active_effects

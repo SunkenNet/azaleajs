@@ -1,0 +1,26 @@
+# Levitation pulls vertical speed 20% a tick toward 0.05(n+1) (about 2.6 and 4.2 blocks up after 40 ticks) and keeps the fall distance at 0 only while it lasts, so dropping from 6 hurts but from 3.5 not; slow falling caps gravity at 0.01 and lands from 11 blocks unhurt where a plain pig takes 8. (The pigs keep their AI, without which a mob does not move at all, at speed 0.)
+size 16
+ticks 100
+dump-every 20
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 scoreboard objectives add el_v dummy
+0 summon minecraft:pig ~2.5 ~1 ~2.5 {attributes:[{id:"minecraft:movement_speed",base:0.0d}],Tags:["el_l0"]}
+0 summon minecraft:pig ~6.5 ~1 ~2.5 {attributes:[{id:"minecraft:movement_speed",base:0.0d}],Tags:["el_l1"]}
+0 summon minecraft:pig ~10.5 ~12 ~10.5 {attributes:[{id:"minecraft:movement_speed",base:0.0d}],Tags:["el_sf"]}
+0 summon minecraft:pig ~4.5 ~12 ~10.5 {attributes:[{id:"minecraft:movement_speed",base:0.0d}],Tags:["el_nf"]}
+0 effect give @e[tag=el_l0] minecraft:levitation 3 0
+0 effect give @e[tag=el_l1] minecraft:levitation 3 1
+0 effect give @e[tag=el_sf] minecraft:slow_falling 10 0
+20 assert execute positioned ~10.5 ~10.34 ~10.5 if entity @e[tag=el_sf,distance=..0.5]
+24 assert execute positioned ~4.5 ~1 ~10.5 if entity @e[tag=el_nf,distance=..0.01,nbt={Health:2.0f}]
+40 assert execute positioned ~2.5 ~2.6 ~2.5 if entity @e[tag=el_l0,distance=..0.4]
+40 assert execute positioned ~6.5 ~4.2 ~2.5 if entity @e[tag=el_l1,distance=..0.4]
+40 execute store result score #l0 el_v run data get entity @e[tag=el_l0,limit=1] Pos[1] 1000
+40 execute store result score #l1 el_v run data get entity @e[tag=el_l1,limit=1] Pos[1] 1000
+40 scoreboard players operation #l1 el_v -= #l0 el_v
+40 assert execute if score #l1 el_v matches 1200..2000
+40 assert execute if data entity @e[tag=el_l1,limit=1] {fall_distance:0.0d}
+80 assert execute positioned ~2.5 ~1 ~2.5 if entity @e[tag=el_l0,distance=..0.01,nbt={Health:10.0f}]
+80 assert execute positioned ~10.5 ~1 ~10.5 if entity @e[tag=el_sf,distance=..0.01,nbt={Health:10.0f}]
+100 assert execute positioned ~6.5 ~1 ~2.5 if entity @e[tag=el_l1,distance=..0.01,nbt={Health:8.0f}]
+100 scoreboard objectives remove el_v

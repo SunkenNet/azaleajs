@@ -1,0 +1,6 @@
+# A boat bobbing in still water.
+size 8
+ticks 40
+dump-every 5
+0 fill ~ ~ ~ ~7 ~2 ~7 minecraft:water
+0 summon minecraft:oak_boat ~3.5 ~3 ~3.5

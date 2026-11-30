@@ -1,0 +1,15 @@
+# A hopper fills a crafter one item per slot, skipping disabled slots, and a comparator counts filled and disabled slots alike.
+size 8
+ticks 44
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:crafter[orientation=north_up]{disabled_slots:[I;1,2]}
+0 setblock ~4 ~1 ~3 minecraft:comparator[facing=west]
+0 setblock ~3 ~2 ~3 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:oak_planks",count:5}]}
+3 assert execute if data block ~4 ~1 ~3 {OutputSignal:3}
+3 assert execute if data block ~3 ~1 ~3 Items[{Slot:0b,count:1}]
+11 assert execute if data block ~3 ~1 ~3 Items[{Slot:3b,count:1}]
+11 assert execute unless data block ~3 ~1 ~3 Items[{Slot:0b,count:2}]
+36 assert execute if data block ~3 ~1 ~3 Items[{Slot:6b,count:1}]
+36 assert execute unless data block ~3 ~1 ~3 Items[{Slot:1b}]
+36 assert execute if data block ~4 ~1 ~3 {OutputSignal:7}
+36 dump

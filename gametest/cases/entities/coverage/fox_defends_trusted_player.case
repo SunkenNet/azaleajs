@@ -1,0 +1,15 @@
+# A fox that trusts a player turns on the zombie that is hitting them, wakes if asleep, and bites it until it dies.
+size 16
+ticks 400
+dump-every 20
+0 gamerule random_tick_speed 0
+0 time set 18000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:grass_block
+0 player gt join 4.5 1 8.5
+0 summon minecraft:fox ~6.5 ~1 ~8.5 {Tags:["d"]}
+0 summon minecraft:fox ~3.5 ~1 ~12.5 {Tags:["d"],Sleeping:1b}
+0 summon minecraft:zombie ~11.5 ~1 ~8.5 {PersistenceRequired:1b,Silent:1b,Tags:["z"],Health:8f,DeathLootTable:"minecraft:empty"}
+1 gamemode survival gt
+1 effect give gt minecraft:regeneration 1000 4 true
+2 execute as @e[tag=d] run data modify entity @s Trusted append from entity gt UUID
+390 assert execute unless entity @e[tag=z]

@@ -1,0 +1,20 @@
+# Clicking a repeater cycles its delay 1, 2, 3, 4 and back to 1, and the next signal edge takes the new delay.
+size 8
+ticks 30
+0 fill ~ ~ ~ ~7 ~ ~5 minecraft:stone
+0 setblock ~3 ~1 ~2 minecraft:repeater[facing=west,delay=1]
+0 player gt join 3.5 1 4.5 180 30
+2 player gt use 3 1 2 up
+2 assert execute if block ~3 ~1 ~2 minecraft:repeater[delay=2]
+3 player gt use 3 1 2 up
+3 assert execute if block ~3 ~1 ~2 minecraft:repeater[delay=3]
+4 player gt use 3 1 2 up
+4 assert execute if block ~3 ~1 ~2 minecraft:repeater[delay=4]
+5 player gt use 3 1 2 up
+5 assert execute if block ~3 ~1 ~2 minecraft:repeater[delay=1]
+6 player gt use 3 1 2 up
+6 player gt use 3 1 2 up
+6 assert execute if block ~3 ~1 ~2 minecraft:repeater[delay=3]
+8 setblock ~2 ~1 ~2 minecraft:redstone_block
+13 assert execute if block ~3 ~1 ~2 minecraft:repeater[powered=false]
+14 assert execute if block ~3 ~1 ~2 minecraft:repeater[powered=true]

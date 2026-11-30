@@ -1,0 +1,47 @@
+# attribute: get with a scale, base get, set and reset, modifiers of every operation, and the errors for missing attributes, modifiers and non-living targets.
+size 8
+ticks 1
+0 summon minecraft:pig ~1 ~1 ~1 {NoAI:1b,NoGravity:1b,Tags:["gt_at"]}
+0 summon minecraft:marker ~3 ~1 ~1 {Tags:["gt_at_m"]}
+0 attribute @e[tag=gt_at,limit=1] minecraft:movement_speed get
+0 attribute @e[tag=gt_at,limit=1] minecraft:movement_speed get 100
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health base get
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health base get -2.5
+0 assert attribute @e[tag=gt_at,limit=1] minecraft:max_health base set 30
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health get
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health base set 99999
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health get
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health base set -5
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health get
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health base reset
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health get
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health modifier add gametest:gt_add 4 add_value
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health modifier add gametest:gt_add 4 add_value
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health modifier add gametest:gt_base 0.5 add_multiplied_base
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health modifier add gametest:gt_total 1 add_multiplied_total
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health get
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health base get
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health modifier value get gametest:gt_base
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health modifier value get gametest:gt_base 10
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health modifier value get gametest:gt_none
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health modifier remove gametest:gt_total
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health modifier remove gametest:gt_total
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health get
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health modifier add gt_plain -1 add_value
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health get
+0 attribute @e[tag=gt_at,limit=1] minecraft:max_health modifier add gametest:gt_x 1 nosuch
+0 data get entity @e[tag=gt_at,limit=1] attributes
+0 attribute @e[tag=gt_at,limit=1] minecraft:attack_damage get
+0 attribute @e[tag=gt_at,limit=1] minecraft:attack_damage base set 3
+0 attribute @e[tag=gt_at,limit=1] minecraft:attack_damage base reset
+0 attribute @e[tag=gt_at,limit=1] minecraft:attack_damage modifier add gametest:gt_x 1 add_value
+0 attribute @e[tag=gt_at_m,limit=1] minecraft:max_health get
+0 attribute @e[tag=gt_at_m,limit=1] minecraft:max_health base reset
+0 player gt_ata join 5 1 5
+0 attribute gt_ata minecraft:block_interaction_range get
+0 attribute gt_ata minecraft:scale base set 2
+0 attribute gt_ata minecraft:scale get
+0 attribute gt_ata minecraft:scale base reset
+0 kill @e[tag=gt_at]
+0 kill @e[tag=gt_at_m]
+0 kill @e[type=item,distance=..20]

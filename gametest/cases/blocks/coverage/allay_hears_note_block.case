@@ -1,0 +1,16 @@
+# An allay boxed in glass hears a note block played three blocks away: the vibration it is waiting for names the allay's own position source, and once it arrives the allay remembers the note block.
+size 8
+ticks 24
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 fill ~2 ~1 ~2 ~4 ~3 ~4 minecraft:glass hollow
+0 setblock ~6 ~1 ~3 minecraft:note_block
+0 summon minecraft:allay ~3.5 ~1 ~3.5 {Tags:["listener"],PersistenceRequired:1b}
+0 player gt join 6.5 1 6.5 0 0
+2 setblock ~6 ~ ~3 minecraft:redstone_block
+3 data get entity @e[tag=listener,limit=1,distance=..20] listener
+4 data get entity @e[tag=listener,limit=1,distance=..20] listener
+8 assert execute if data entity @e[tag=listener,limit=1,distance=..20] Brain.memories."minecraft:liked_noteblock"
+8 data get entity @e[tag=listener,limit=1,distance=..20] Brain.memories
+10 gamerule mob_drops false
+10 kill @e[tag=listener,distance=..20]

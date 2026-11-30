@@ -1,0 +1,6 @@
+# Generated: place template of bastion/hoglin_stable/starting_pieces/stairs_0_mirrored, bastion/hoglin_stable/walls/side_wall_0, bastion/mobs/crossbow_piglin, each turned and mirrored in its own way with its own seed, every third at integrity 0.75; blocks, block entities and entities.
+size 32
+ticks 1
+0 assert place template minecraft:bastion/hoglin_stable/starting_pieces/stairs_0_mirrored ~14 ~ ~ none front_back 0.75 393
+0 assert place template minecraft:bastion/hoglin_stable/walls/side_wall_0 ~31 ~ ~15 clockwise_90 front_back 1 400
+0 assert place template minecraft:bastion/mobs/crossbow_piglin ~ ~ ~17 180 front_back 1 407

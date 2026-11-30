@@ -1,0 +1,56 @@
+# bossbar: add, every property set twice for its unchanged error, get, players, list and remove.
+size 8
+ticks 1
+0 player gt_bba join 1 1 1
+0 player gt_bbb join 3 1 1
+0 assert bossbar add gametest:gt_bb {text:"Bar",color:"red"}
+0 bossbar add gametest:gt_bb "again"
+0 bossbar add gt_bb_plain "Plain"
+0 bossbar list
+0 bossbar get gametest:gt_bb value
+0 bossbar get gametest:gt_bb max
+0 bossbar get gametest:gt_bb visible
+0 bossbar get gametest:gt_bb players
+0 bossbar set gametest:gt_bb name "Renamed"
+0 bossbar set gametest:gt_bb name "Renamed"
+0 bossbar set gametest:gt_bb color green
+0 bossbar set gametest:gt_bb color green
+0 bossbar set gametest:gt_bb color pink
+0 bossbar set gametest:gt_bb color blue
+0 bossbar set gametest:gt_bb color red
+0 bossbar set gametest:gt_bb color yellow
+0 bossbar set gametest:gt_bb color purple
+0 bossbar set gametest:gt_bb color white
+0 bossbar set gametest:gt_bb style notched_6
+0 bossbar set gametest:gt_bb style notched_6
+0 bossbar set gametest:gt_bb style notched_10
+0 bossbar set gametest:gt_bb style notched_12
+0 bossbar set gametest:gt_bb style notched_20
+0 bossbar set gametest:gt_bb style progress
+0 bossbar set gametest:gt_bb max 50
+0 bossbar set gametest:gt_bb max 50
+0 bossbar set gametest:gt_bb value 25
+0 bossbar set gametest:gt_bb value 25
+0 bossbar set gametest:gt_bb value 80
+0 bossbar get gametest:gt_bb value
+0 bossbar set gametest:gt_bb max 10
+0 bossbar get gametest:gt_bb value
+0 bossbar set gametest:gt_bb visible false
+0 bossbar set gametest:gt_bb visible false
+0 bossbar get gametest:gt_bb visible
+0 bossbar set gametest:gt_bb visible true
+0 bossbar set gametest:gt_bb visible true
+0 bossbar set gametest:gt_bb players gt_bba
+0 bossbar set gametest:gt_bb players gt_bba
+0 bossbar set gametest:gt_bb players @a
+0 bossbar get gametest:gt_bb players
+0 bossbar set gametest:gt_bb players
+0 bossbar set gametest:gt_bb players
+0 bossbar get gametest:gt_bb players
+0 bossbar set gametest:gt_bb players @a[tag=gt_none]
+0 bossbar set gametest:gt_bb name {selector:"@s"}
+0 bossbar get gametest:gt_none value
+0 bossbar remove gametest:gt_none
+0 bossbar remove minecraft:gt_bb_plain
+0 bossbar remove gametest:gt_bb
+0 bossbar list

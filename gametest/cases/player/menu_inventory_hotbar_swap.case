@@ -1,0 +1,35 @@
+# Number-key swaps in the player inventory: both ways, into the offhand (40), only items an armor slot accepts, and a stack larger than the slot's limit leaves the rest and puts the old piece back in the inventory.
+size 8
+ticks 10
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+1 gamemode survival gt
+1 item replace entity gt hotbar.0 with minecraft:diamond 10
+1 item replace entity gt inventory.0 with minecraft:emerald 3
+1 item replace entity gt hotbar.2 with minecraft:dirt
+1 item replace entity gt hotbar.3 with minecraft:iron_chestplate
+1 item replace entity gt hotbar.4 with minecraft:carved_pumpkin 5
+1 item replace entity gt armor.head with minecraft:iron_helmet
+2 player gt click 9 0 swap
+2 assert execute if items entity gt hotbar.0 minecraft:emerald[count=3]
+2 assert execute if items entity gt inventory.0 minecraft:diamond[count=10]
+3 player gt click 10 1 swap
+3 player gt click 9 1 swap
+3 assert execute if items entity gt hotbar.1 minecraft:diamond[count=10]
+3 assert execute unless items entity gt inventory.0 *
+3 assert execute unless items entity gt inventory.1 *
+4 player gt click 36 40 swap
+4 assert execute if items entity gt weapon.offhand minecraft:emerald[count=3]
+4 assert execute unless items entity gt hotbar.0 *
+5 player gt click 6 2 swap
+5 assert execute unless items entity gt armor.chest *
+5 assert execute if items entity gt hotbar.2 minecraft:dirt
+5 player gt click 6 3 swap
+5 assert execute if items entity gt armor.chest minecraft:iron_chestplate
+5 assert execute unless items entity gt hotbar.3 *
+6 player gt click 5 4 swap
+6 assert execute if items entity gt armor.head minecraft:carved_pumpkin[count=1]
+6 assert execute if items entity gt hotbar.4 minecraft:carved_pumpkin[count=4]
+6 assert execute if items entity gt hotbar.0 minecraft:iron_helmet
+7 data get entity gt Inventory
+7 data get entity gt equipment

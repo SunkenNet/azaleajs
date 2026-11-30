@@ -1,0 +1,40 @@
+# A bed refuses sleep by day (spawn still set), too far (no spawn), obstructed (no spawn) and with a zombie within 8 (spawn still set); a calm zombified piglin does not stop sleep.
+size 16
+ticks 12
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:red_bed[part=foot,facing=east]
+0 setblock ~2 ~1 ~1 minecraft:red_bed[part=head,facing=east]
+0 setblock ~5 ~1 ~1 minecraft:red_bed[part=foot,facing=east]
+0 setblock ~6 ~1 ~1 minecraft:red_bed[part=head,facing=east]
+0 setblock ~1 ~1 ~5 minecraft:red_bed[part=foot,facing=east]
+0 setblock ~2 ~1 ~5 minecraft:red_bed[part=head,facing=east]
+0 setblock ~2 ~2 ~5 minecraft:stone
+0 setblock ~1 ~1 ~9 minecraft:red_bed[part=foot,facing=east]
+0 setblock ~2 ~1 ~9 minecraft:red_bed[part=head,facing=east]
+0 setblock ~12 ~1 ~1 minecraft:red_bed[part=foot,facing=east]
+0 setblock ~13 ~1 ~1 minecraft:red_bed[part=head,facing=east]
+0 fill ~ ~6 ~ ~15 ~6 ~15 minecraft:stone
+0 summon minecraft:zombie ~1.5 ~1 ~14.5 {NoAI:1b}
+0 summon minecraft:zombified_piglin ~13.5 ~1 ~4.5 {NoAI:1b}
+0 player pday join 1.5 1 2.5
+0 player pfar join 10.5 1 1.5
+0 player pobs join 1.5 1 6.5
+0 player pmon join 1.5 1 10.5
+0 player ppig join 12.5 1 2.5
+0 gamemode survival @a[distance=..32]
+2 player pday use 2 1 1 up
+3 assert execute unless data entity pday sleeping_pos
+3 assert execute if data entity pday respawn
+3 time set 18000
+5 player pfar use 6 1 1 up
+5 player pobs use 2 1 5 up
+5 player pmon use 2 1 9 up
+5 player ppig use 13 1 1 up
+6 assert execute unless data entity pfar sleeping_pos
+6 assert execute unless data entity pfar respawn
+6 assert execute unless data entity pobs sleeping_pos
+6 assert execute unless data entity pobs respawn
+6 assert execute unless data entity pmon sleeping_pos
+6 assert execute if data entity pmon respawn
+6 assert execute if data entity ppig sleeping_pos
+6 assert execute if block ~6 ~1 ~1 minecraft:red_bed[occupied=false]

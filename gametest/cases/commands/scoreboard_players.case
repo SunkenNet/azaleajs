@@ -1,0 +1,57 @@
+# scoreboard players: set, add, remove, get, reset, list, display name and number format, with fake names, entities and the * wildcard.
+size 8
+ticks 1
+0 scoreboard objectives add gt_sp dummy
+0 scoreboard objectives add gt_sp2 dummy
+0 scoreboard players set gt_a gt_sp 10
+0 scoreboard players set #hidden gt_sp -5
+0 scoreboard players set $dollar gt_sp 0
+0 scoreboard players add gt_a gt_sp 5
+0 scoreboard players add gt_a gt_sp 0
+0 scoreboard players remove gt_a gt_sp 20
+0 scoreboard players add gt_new gt_sp 3
+0 scoreboard players remove gt_new2 gt_sp 3
+0 scoreboard players set gt_max gt_sp 2147483647
+0 scoreboard players add gt_max gt_sp 1
+0 scoreboard players remove gt_max gt_sp 1
+0 assert scoreboard players get gt_a gt_sp
+0 scoreboard players get gt_unset gt_sp
+0 scoreboard players get gt_a gt_none
+0 scoreboard players get * gt_sp
+0 scoreboard players get @e[tag=gt_none] gt_sp
+0 summon minecraft:armor_stand ~1 ~1 ~1 {NoGravity:1b,Tags:["gt_spl"],CustomName:"Stand"}
+0 summon minecraft:armor_stand ~2 ~1 ~1 {NoGravity:1b,Tags:["gt_spl"],CustomName:"Stand"}
+0 scoreboard players set @e[tag=gt_spl] gt_sp 4
+0 scoreboard players add @e[tag=gt_spl] gt_sp 1
+0 execute as @e[tag=gt_spl] run scoreboard players get @s gt_sp
+0 scoreboard players set @e[tag=gt_none] gt_sp 1
+0 scoreboard players set gt_b gt_sp2 1
+0 scoreboard players list gt_a
+0 scoreboard players list gt_b
+0 scoreboard players list gt_nobody
+0 scoreboard players list #hidden
+0 scoreboard players set * gt_sp2 7
+0 scoreboard players get gt_a gt_sp2
+0 scoreboard players get #hidden gt_sp2
+0 scoreboard players display name gt_a gt_sp {text:"Alpha",color:"green"}
+0 scoreboard players display name gt_a gt_sp
+0 scoreboard players display name gt_c gt_sp {text:"new"}
+0 scoreboard players display name gt_a gt_sp nosuch
+0 scoreboard players display numberformat gt_a gt_sp fixed "x"
+0 scoreboard players display numberformat gt_a gt_sp blank
+0 scoreboard players display numberformat gt_a gt_sp styled {italic:true}
+0 scoreboard players display numberformat gt_a gt_sp
+0 scoreboard players display numberformat * gt_sp blank
+0 scoreboard players reset gt_a gt_sp
+0 scoreboard players get gt_a gt_sp
+0 scoreboard players get gt_a gt_sp2
+0 scoreboard players reset gt_a
+0 scoreboard players get gt_a gt_sp2
+0 scoreboard players reset gt_never_set
+0 scoreboard players reset @e[tag=gt_spl] gt_sp
+0 scoreboard players reset * gt_sp2
+0 scoreboard players get #hidden gt_sp2
+0 kill @e[tag=gt_spl]
+1 scoreboard objectives remove gt_sp
+1 scoreboard objectives remove gt_sp2
+1 scoreboard players list

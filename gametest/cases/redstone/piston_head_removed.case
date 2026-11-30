@@ -1,0 +1,16 @@
+# Removing an extended piston's base takes the head with it and drops nothing; removing the head breaks the base, which drops as an item.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~5 minecraft:stone
+0 setblock ~1 ~1 ~1 minecraft:piston[facing=east]
+0 setblock ~1 ~1 ~4 minecraft:piston[facing=east]
+1 setblock ~ ~1 ~1 minecraft:redstone_block
+1 setblock ~ ~1 ~4 minecraft:redstone_block
+5 assert execute if block ~2 ~1 ~1 minecraft:piston_head
+5 assert execute if block ~2 ~1 ~4 minecraft:piston_head
+6 setblock ~1 ~1 ~1 minecraft:air
+6 setblock ~2 ~1 ~4 minecraft:air
+7 assert execute if block ~2 ~1 ~1 minecraft:air
+7 assert execute if block ~1 ~1 ~4 minecraft:air
+8 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:piston"}}]
+8 dump

@@ -1,0 +1,22 @@
+# tick rate, freeze, unfreeze, step and sprint stop: the rates and status messages, stepping only while frozen, and the not-stepping and not-sprinting errors.
+size 8
+ticks 1
+0 assert tick rate 20
+0 tick rate 40
+0 tick rate 20.5
+0 tick rate 20
+0 tick step
+0 tick step stop
+0 tick sprint stop
+0 tick unfreeze
+0 tick freeze
+0 tick freeze
+0 tick step
+0 tick step 5t
+0 tick step stop
+0 tick step stop
+0 tick sprint stop
+0 tick unfreeze
+0 tick step 1s
+0 player gt_tka join 2 1 2
+0 player gt_tka command tick rate 20

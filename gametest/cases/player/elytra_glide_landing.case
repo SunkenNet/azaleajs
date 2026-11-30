@@ -1,0 +1,23 @@
+# While gliding, each tick caps the fall distance at 1 (slow descent), so a glider landing after 9 blocks takes floor(1+3-3)=1, a plain faller 6; touching the ground ends the glide.
+size 16
+ticks 12
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 player g join 3.5 10 2.5 0 0
+0 player c join 10.5 10 2.5 0 0
+1 gamemode survival @a
+1 gamerule natural_health_regeneration false
+1 item replace entity g armor.chest with minecraft:elytra
+2 player g act start_fall_flying
+3 assert execute if data entity g {FallFlying:1b}
+3 player g air 3.5 8 2.5
+3 player c air 10.5 8 2.5
+4 player g air 3.5 6 2.5
+4 player c air 10.5 6 2.5
+5 player g air 3.5 4 2.5
+5 player c air 10.5 4 2.5
+5 assert execute if data entity c {fall_distance:6.0d}
+5 data get entity g fall_distance
+6 player g move 3.5 1 2.5
+6 player c move 10.5 1 2.5
+7 assert execute if data entity g {Health:19.0f,FallFlying:0b}
+7 assert execute if data entity c {Health:14.0f}

@@ -1,0 +1,26 @@
+# max_block_modifications: fill and clone may span exactly that many positions, counted over the whole region even when few blocks would change, and one more is refused; at the minimum of 1 a single block fills and two do not, while setblock is never limited.
+size 8
+ticks 1
+0 scoreboard objectives add gr_mbm dummy
+0 gamerule max_block_modifications 15
+0 assert fill ~ ~ ~ ~4 ~ ~2 minecraft:stone
+0 execute store success score #s gr_mbm run fill ~ ~1 ~ ~3 ~1 ~3 minecraft:stone
+0 assert execute if score #s gr_mbm matches 0
+0 execute store success score #s gr_mbm run fill ~ ~ ~ ~3 ~ ~3 minecraft:stone replace minecraft:air
+0 assert execute if score #s gr_mbm matches 0
+0 assert clone ~ ~ ~ ~4 ~ ~2 ~ ~2 ~
+0 execute store success score #s gr_mbm run clone ~ ~ ~ ~3 ~ ~3 ~ ~4 ~
+0 assert execute if score #s gr_mbm matches 0
+0 execute store success score #s gr_mbm run clone ~ ~ ~ ~3 ~ ~3 ~ ~4 ~ masked
+0 assert execute if score #s gr_mbm matches 0
+0 gamerule max_block_modifications 16
+0 assert fill ~ ~ ~ ~3 ~ ~3 minecraft:stone replace minecraft:air
+0 assert clone ~ ~ ~ ~3 ~ ~3 ~ ~4 ~
+0 gamerule max_block_modifications 1
+0 assert fill ~6 ~ ~6 ~6 ~ ~6 minecraft:stone
+0 execute store success score #s gr_mbm run fill ~6 ~1 ~6 ~6 ~2 ~6 minecraft:stone
+0 assert execute if score #s gr_mbm matches 0
+0 assert setblock ~7 ~ ~7 minecraft:stone
+0 gamerule max_block_modifications 32768
+1 scoreboard objectives remove gr_mbm
+1 gamerule max_block_modifications 32768

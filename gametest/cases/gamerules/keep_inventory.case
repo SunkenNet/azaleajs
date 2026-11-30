@@ -1,0 +1,42 @@
+# keep_inventory: off, a dying player drops its diamonds and 7 experience per level as orbs, loses its Curse of Vanishing sword, and respawns empty at level 0; on, nothing drops, and the respawned player has the sword, the diamonds and its 5 levels.
+size 16
+ticks 14
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 scoreboard objectives add gr_ki dummy
+0 scoreboard objectives add gr_kic dummy
+0 scoreboard players set #xp gr_ki 0
+0 player pa join 3.5 1 3.5
+0 gamemode survival pa
+0 spawnpoint pa ~3 ~1 ~3
+1 give pa minecraft:diamond 5
+1 give pa minecraft:iron_sword[minecraft:enchantments={vanishing_curse:1}]
+1 xp add pa 5 levels
+3 kill pa
+3 execute as @e[type=experience_orb,distance=..24] store result score @s gr_ki run data get entity @s Value
+3 execute as @e[type=experience_orb,distance=..24] store result score @s gr_kic run data get entity @s Count
+3 execute as @e[type=experience_orb,distance=..24] run scoreboard players operation @s gr_ki *= @s gr_kic
+3 scoreboard players operation #xp gr_ki += @e[type=experience_orb,distance=..24] gr_ki
+3 assert execute if score #xp gr_ki matches 35
+3 assert execute if entity @e[type=item,distance=..24,nbt={Item:{id:"minecraft:diamond",count:5}}]
+3 assert execute unless entity @e[type=item,distance=..24,nbt={Item:{id:"minecraft:iron_sword"}}]
+3 kill @e[type=item,distance=..24]
+3 kill @e[type=experience_orb,distance=..24]
+4 player pa respawn
+5 assert execute if data entity pa {XpLevel:0}
+5 assert execute unless data entity pa Inventory[0]
+6 gamerule keep_inventory true
+6 player pb join 11.5 1 11.5
+6 gamemode survival pb
+6 spawnpoint pb ~11 ~1 ~11
+7 give pb minecraft:diamond 5
+7 give pb minecraft:iron_sword[minecraft:enchantments={vanishing_curse:1}]
+7 xp add pb 5 levels
+9 kill pb
+9 assert execute unless entity @e[type=item,distance=..24]
+9 assert execute unless entity @e[type=experience_orb,distance=..24]
+10 player pb respawn
+11 assert execute if data entity pb {XpLevel:5}
+11 assert execute if items entity pb container.* minecraft:iron_sword
+11 assert execute if items entity pb container.* minecraft:diamond
+14 scoreboard objectives remove gr_ki
+14 scoreboard objectives remove gr_kic

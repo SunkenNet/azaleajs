@@ -1,0 +1,13 @@
+# Fire on bare stone keeps burning until its age passes 3: one placed at age 4 goes out at its first tick, one at age 3 survives it.
+size 8
+ticks 42
+dump-every 6
+0 gamerule fire_spread_radius_around_player -1
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~2 minecraft:fire[age=4]
+0 setblock ~5 ~1 ~5 minecraft:fire[age=3]
+29 assert execute if block ~2 ~1 ~2 minecraft:fire
+29 assert execute if block ~5 ~1 ~5 minecraft:fire
+41 assert execute if block ~2 ~1 ~2 minecraft:air
+41 assert execute if block ~5 ~1 ~5 minecraft:fire
+42 gamerule fire_spread_radius_around_player 128

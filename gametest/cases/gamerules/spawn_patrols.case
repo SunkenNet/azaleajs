@@ -1,0 +1,11 @@
+# spawn_patrols off: on day 5, bright, a player away from any village, and the spawner on its first check, no patrol
+# comes. The rule on is not tested: the spawner tries once per 12000 server ticks for the whole run, so whether a case
+# gets that one try depends on the cases before it.
+size 32
+ticks 28
+0 time set 126000
+0 gamerule spawn_mobs true
+0 gamerule spawn_patrols false
+0 player gt join 16.5 1 16.5
+25 assert execute unless entity @e[type=minecraft:pillager,distance=..130]
+26 gamerule spawn_mobs false

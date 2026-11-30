@@ -1,0 +1,12 @@
+# At night an enderman lifts a holdable block from beside it and carries it; with griefing off a second one takes nothing.
+size 16
+ticks 300
+dump-every 20
+0 time set 14000
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~1 ~8 ~15 ~4 ~8 minecraft:stone
+0 fill ~1 ~1 ~1 ~14 ~1 ~6 minecraft:dirt
+0 fill ~3 ~1 ~3 ~5 ~1 ~5 minecraft:air
+0 summon minecraft:enderman ~4.5 ~1 ~4.5 {PersistenceRequired:1b}
+290 assert execute if data entity @e[type=enderman,limit=1] carriedBlockState
+290 assert execute if entity @e[type=enderman,nbt={carriedBlockState:"minecraft:dirt"}]

@@ -1,0 +1,13 @@
+# An armor stand burns down slowly in fire and is destroyed outright by an explosion; a marker armor stand rides along in the trace.
+size 16
+ticks 120
+dump-every 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~3 ~ ~3 minecraft:netherrack
+0 setblock ~3 ~1 ~3 minecraft:fire
+0 summon minecraft:armor_stand ~3.5 ~1 ~3.5 {Tags:["fire"]}
+0 summon minecraft:armor_stand ~12.5 ~1 ~12.5 {Tags:["boom"]}
+0 summon minecraft:armor_stand ~8.5 ~5 ~8.5 {Tags:["marker"],Marker:1b}
+5 summon minecraft:tnt ~12.5 ~1 ~10.5 {fuse:1s}
+20 assert execute unless entity @e[tag=boom]
+20 assert execute unless entity @e[tag=fire,nbt={Health:20.0f}]

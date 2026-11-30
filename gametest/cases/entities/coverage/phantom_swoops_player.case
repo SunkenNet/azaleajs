@@ -1,0 +1,14 @@
+# At night a phantom picks out a survival player, circles above them and swoops, biting; it is sent below the world at the end since it flies out of the box.
+size 32
+ticks 1516
+dump-every 100
+0 gamerule random_tick_speed 0
+0 time set 18000
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 player gt join 16.5 1 16.5
+0 summon minecraft:phantom ~16.5 ~20 ~8.5 {Tags:["ph"]}
+0 summon minecraft:phantom ~8.5 ~24 ~20.5 {Tags:["ph"],size:3}
+1 gamemode survival gt
+1490 assert execute as gt unless entity @s[nbt={Health:20.0f}]
+1491 gamerule mob_drops false
+1491 kill @e[tag=ph,distance=..200]

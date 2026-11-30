@@ -1,0 +1,21 @@
+# A crafter crafts on a rising edge 4 ticks later: it shoots out the result, takes one item from each filled slot and shows crafting for 6 ticks; with no recipe left it does nothing.
+size 8
+ticks 34
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~1 ~3 minecraft:crafter[orientation=east_up]{Items:[{Slot:0b,id:"minecraft:oak_planks",count:2},{Slot:3b,id:"minecraft:oak_planks",count:2}]}
+2 setblock ~2 ~2 ~3 minecraft:redstone_block
+2 assert execute if block ~2 ~1 ~3 minecraft:crafter[triggered=true,crafting=false]
+5 assert execute unless entity @e[type=minecraft:item]
+6 assert execute if block ~2 ~1 ~3 minecraft:crafter[crafting=true]
+6 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:stick",count:4}}]
+6 assert execute if data block ~2 ~1 ~3 Items[{Slot:0b,count:1}]
+10 assert execute if block ~2 ~1 ~3 minecraft:crafter[crafting=true]
+11 assert execute if block ~2 ~1 ~3 minecraft:crafter[crafting=false]
+14 setblock ~2 ~2 ~3 minecraft:air
+14 assert execute if block ~2 ~1 ~3 minecraft:crafter[triggered=false]
+15 setblock ~2 ~2 ~3 minecraft:redstone_block
+19 assert execute unless data block ~2 ~1 ~3 Items[0]
+19 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:stick"}}]
+22 setblock ~2 ~2 ~3 minecraft:air
+23 setblock ~2 ~2 ~3 minecraft:redstone_block
+27 assert execute if block ~2 ~1 ~3 minecraft:crafter[crafting=false]

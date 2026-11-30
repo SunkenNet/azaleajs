@@ -1,0 +1,79 @@
+# player_killed_entity and entity_killed_player: a pig killed with a sword opens the adventure tab but is no monster for Monster Hunter; a zombie killed by /kill next to a sculk catalyst earns nobody anything, one killed by the player's sword there (a bare fist leaves its armor 0.016 health) is It Spreads and, with the other 40 granted, completes Monsters Hunted; a player killed by a zombie's blow opens the tab too, one killed by /kill does not.
+size 8
+ticks 30
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment"). The sculk catalyst spreads with it. So does tickChunks' shuffle of the spawn chunks,
+# one draw per chunk a player is near: b and c respawn where they joined, in chunks already ticking, not at the world
+# spawn, whose ring would load on the wall clock and change the count while the sculk still spreads.
+0 gamerule random_tick_speed 0
+0 time set 18000
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~6 ~1 ~7 minecraft:sculk_catalyst
+0 player a join 2.5 1 2.5 0 0
+0 player b join 6.5 1 1.5
+0 player c join 0.5 1 6.5
+0 spawnpoint b ~6 ~1 ~1
+0 spawnpoint c ~ ~1 ~6
+0 gamemode survival @a
+0 summon minecraft:pig ~0.5 ~1 ~0.5 {NoAI:1b,Health:1.0f,Tags:["adv_pig"]}
+0 summon minecraft:zombie ~2.5 ~1 ~4.5 {NoAI:1b,Health:1.0f,Tags:["adv_z1"]}
+0 summon minecraft:zombie ~5.5 ~1 ~5.5 {NoAI:1b,Health:1.0f,Tags:["adv_z2"]}
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:blaze
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:bogged
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:breeze
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:camel_husk
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:cave_spider
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:creaking
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:creeper
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:drowned
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:elder_guardian
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:ender_dragon
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:enderman
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:endermite
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:evoker
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:ghast
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:guardian
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:hoglin
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:husk
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:magma_cube
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:parched
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:phantom
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:piglin
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:piglin_brute
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:pillager
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:ravager
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:shulker
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:silverfish
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:skeleton
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:slime
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:spider
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:stray
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:vex
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:vindicator
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:witch
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:wither
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:wither_skeleton
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:zoglin
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:zombie_horse
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:zombie_nautilus
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:zombie_villager
+1 advancement grant a only minecraft:adventure/kill_all_mobs minecraft:zombified_piglin
+1 give a minecraft:iron_sword
+2 assert execute as a if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:type_specific/player":{advancements:{"minecraft:adventure/kill_all_mobs":{"minecraft:blaze":true,"minecraft:zombie":false}}}}}
+2 assert execute if entity @a[name=a,advancements={minecraft:adventure/kill_all_mobs=false,minecraft:adventure/root=false}]
+10 player a attack @e[tag=adv_pig,limit=1]
+11 assert execute if entity @a[name=a,advancements={minecraft:adventure/root={killed_something=true},minecraft:adventure/kill_a_mob=false}]
+11 kill @e[tag=adv_z2]
+12 assert execute if entity @a[name=a,advancements={minecraft:adventure/kill_mob_near_sculk_catalyst=false,minecraft:adventure/kill_a_mob=false}]
+12 assert execute if entity @a[name=b,advancements={minecraft:adventure/kill_mob_near_sculk_catalyst=false}]
+20 player a attack @e[tag=adv_z1,limit=1]
+21 assert execute if entity @a[name=a,advancements={minecraft:adventure/kill_a_mob=true,minecraft:adventure/kill_mob_near_sculk_catalyst=true}]
+21 assert execute if entity @a[name=a,advancements={minecraft:adventure/kill_all_mobs=true}]
+21 assert execute if entity @a[name=a,level=7]
+22 summon minecraft:zombie ~6.5 ~1 ~3.5 {NoAI:1b,Tags:["adv_z3"]}
+23 damage b 100 minecraft:mob_attack by @e[tag=adv_z3,limit=1]
+23 kill c
+24 assert execute if entity @a[name=b,advancements={minecraft:adventure/root={killed_by_something=true,killed_something=false}}]
+24 assert execute if entity @a[name=c,advancements={minecraft:adventure/root=false}]
+25 player b respawn
+25 player c respawn

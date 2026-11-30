@@ -1,0 +1,32 @@
+# Four copies, which a server that ticks regions in parallel may tick at once on different threads, a repeating command block in each writing shared state every tick: one score every copy adds to, one each copy overwrites with its own x, a boss bar's value, a team's members, the time, and a game rule one block sets and another reads. Vanilla runs their commands in the order they were scheduled, which is copy order, so the last writer is the fourth copy.
+size 8
+ticks 24
+dump-every 4
+copies 4
+0 scoreboard objectives add regions_shared dummy
+0 bossbar add regions:shared "Shared"
+0 bossbar set regions:shared max 1000000
+0 team add regions_shared
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 summon minecraft:pig ~5.5 ~1 ~5.5 {NoAI:1b,Tags:["regions_member"]}
+0 setblock ~1 ~1 ~1 minecraft:repeating_command_block{auto:1b,Command:"scoreboard players add #ticks regions_shared 1"}
+0 setblock ~2 ~1 ~1 minecraft:repeating_command_block{auto:1b,Command:"execute store result score #last regions_shared run data get block ~ ~ ~ x"}
+0 setblock ~3 ~1 ~1 minecraft:repeating_command_block{auto:1b,Command:"execute store result bossbar regions:shared value run data get block ~ ~ ~ x"}
+0 setblock ~4 ~1 ~1 minecraft:repeating_command_block{auto:1b,Command:"team join regions_shared @e[type=minecraft:pig,tag=regions_member,distance=..8]"}
+0 setblock ~5 ~1 ~1 minecraft:repeating_command_block{auto:1b,Command:"time add 1"}
+0 setblock ~6 ~1 ~1 minecraft:repeating_command_block{auto:1b,Command:"execute store result score #rule regions_shared run gamerule max_entity_cramming"}
+0 setblock ~6 ~1 ~2 minecraft:repeating_command_block{auto:1b,Command:"gamerule max_entity_cramming 30"}
+10 scoreboard players get #ticks regions_shared
+10 execute store result score #mine regions_shared run data get block ~2 ~1 ~1 x
+10 execute if score #mine regions_shared = #last regions_shared
+10 bossbar get regions:shared value
+10 time query gametime
+10 scoreboard players get #rule regions_shared
+20 assert execute if score #ticks regions_shared matches 40..
+20 execute store result score #mine regions_shared run data get block ~2 ~1 ~1 x
+20 execute if score #mine regions_shared = #last regions_shared
+20 assert execute if entity @e[type=minecraft:pig,team=regions_shared,distance=..8]
+24 gamerule max_entity_cramming 24
+24 team remove regions_shared
+24 bossbar remove regions:shared
+24 scoreboard objectives remove regions_shared

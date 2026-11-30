@@ -1,0 +1,16 @@
+# A goat horn sounds for 140 ticks and cannot sound again until its 140 tick cooldown ends: refused at tick 139, played at tick 140.
+size 8
+ticks 146
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 scoreboard objectives add horn_used minecraft.used:minecraft.goat_horn
+1 gamemode survival gt
+1 give gt minecraft:goat_horn
+3 player gt useitem
+4 assert execute if score gt horn_used matches 1
+4 data get entity gt Inventory[0]
+142 player gt useitem
+142 assert execute if score gt horn_used matches 1
+143 player gt useitem
+143 assert execute if score gt horn_used matches 2
+146 scoreboard objectives remove horn_used

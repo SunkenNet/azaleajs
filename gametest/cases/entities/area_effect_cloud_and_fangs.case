@@ -1,0 +1,17 @@
+# A poison cloud waits out its WaitTime before touching a pig inside its radius, never one outside it, and vanishes after its duration; evoker fangs bite once at the end of their warmup.
+size 16
+ticks 100
+dump-every 5
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 summon minecraft:pig ~4.5 ~1 ~4.5 {NoAI:1b,Tags:["in"]}
+0 summon minecraft:pig ~8.5 ~1 ~4.5 {NoAI:1b,Tags:["out"]}
+0 summon minecraft:area_effect_cloud ~4.5 ~1 ~4.5 {Radius:2.0f,RadiusPerTick:0.0f,Duration:60,WaitTime:10,ReapplicationDelay:20,potion_contents:{custom_effects:[{id:"minecraft:poison",duration:200}]}}
+0 summon minecraft:pig ~12.5 ~1 ~12.5 {NoAI:1b,Tags:["bit"]}
+0 summon minecraft:evoker_fangs ~12.5 ~1 ~12.5 {Warmup:10}
+5 assert execute unless data entity @e[tag=in,limit=1] active_effects
+5 assert execute if entity @e[tag=bit,nbt={Health:10.0f}]
+20 assert execute if data entity @e[tag=in,limit=1] active_effects[{id:"minecraft:poison"}]
+20 assert execute unless data entity @e[tag=out,limit=1] active_effects
+20 assert execute if entity @e[tag=bit,nbt={Health:4.0f}]
+40 assert execute unless entity @e[type=evoker_fangs]
+90 assert execute unless entity @e[type=area_effect_cloud]

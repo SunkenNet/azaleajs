@@ -1,0 +1,33 @@
+# loot from every source: a pack table, an inline table, an empty one, kill, mine and fish with each kind of tool, and the errors for missing tables and hands.
+size 8
+ticks 1
+0 random reset minecraft:entities/pig
+0 random reset minecraft:blocks/stone
+0 random reset minecraft:gameplay/fishing
+0 player gt_ls join 2 1 2
+0 setblock ~4 ~1 ~4 minecraft:stone
+0 summon minecraft:pig ~6 ~1 ~6 {NoAI:1b,NoGravity:1b,Tags:["gt_ls","gt_ls_pig"]}
+0 summon minecraft:marker ~6 ~1 ~2 {Tags:["gt_ls","gt_ls_marker"]}
+0 assert loot give gt_ls loot gametest:commands/fixed
+0 loot give gt_ls loot {pools:[{rolls:1,entries:[{type:"minecraft:item",name:"minecraft:apple"}]}]}
+0 loot give gt_ls loot gametest:commands/empty
+0 loot give gt_ls loot minecraft:no_such
+0 loot give gt_ls kill @e[tag=gt_ls_pig,limit=1]
+0 loot give gt_ls kill @e[tag=gt_ls_marker,limit=1]
+0 loot give gt_ls mine ~4 ~1 ~4
+0 loot give gt_ls mine ~4 ~1 ~4 minecraft:diamond_pickaxe[enchantments={"minecraft:silk_touch":1}]
+0 loot give gt_ls mine ~4 ~2 ~4
+0 loot give gt_ls mine ~4 ~1 ~4 mainhand
+0 item replace entity gt_ls weapon.mainhand with minecraft:diamond_pickaxe[enchantments={"minecraft:silk_touch":1}]
+0 execute as gt_ls run loot give @s mine ~4 ~1 ~4 mainhand
+0 execute as gt_ls run loot give @s mine ~4 ~1 ~4 offhand
+0 execute as @e[tag=gt_ls_marker] run loot give gt_ls mine ~4 ~1 ~4 mainhand
+0 loot give gt_ls fish minecraft:gameplay/fishing ~4 ~1 ~4
+0 loot give gt_ls fish minecraft:gameplay/fishing ~4 ~1 ~4 minecraft:fishing_rod[enchantments={"minecraft:luck_of_the_sea":3}]
+0 execute as gt_ls run loot give @s fish gametest:commands/fixed ~4 ~1 ~4 mainhand
+0 execute as gt_ls run loot give @s fish gametest:commands/fixed ~4 ~1 ~4 offhand
+0 loot give gt_ls fish gametest:commands/fixed ~4 ~1 ~4 offhand
+0 data get entity gt_ls Inventory
+0 kill @e[tag=gt_ls]
+0 kill @e[type=item,distance=..20]
+0 setblock ~4 ~1 ~4 minecraft:air

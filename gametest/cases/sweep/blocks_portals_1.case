@@ -1,0 +1,48 @@
+# Sweep of portals and their frames (1/1): every default state placed on its support and every property value read back, the drops for an empty hand and the right tools, what pops off (or, for the blocks vanilla keeps, what stays) when the support goes, and what breaking each one drops.
+size 32
+ticks 20
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment").
+0 gamerule random_tick_speed 0
+0 setblock ~1 ~1 ~1 minecraft:stone
+0 setblock ~1 ~2 ~1 minecraft:end_portal
+0 setblock ~7 ~1 ~1 minecraft:stone
+0 setblock ~7 ~2 ~1 minecraft:end_portal_frame
+0 setblock ~7 ~8 ~1 minecraft:end_portal_frame[eye=true]
+0 execute if block ~7 ~8 ~1 minecraft:end_portal_frame[eye=true]
+0 setblock ~7 ~8 ~1 minecraft:end_portal_frame[facing=south]
+0 execute if block ~7 ~8 ~1 minecraft:end_portal_frame[facing=south]
+0 setblock ~7 ~8 ~1 minecraft:end_portal_frame[facing=west]
+0 execute if block ~7 ~8 ~1 minecraft:end_portal_frame[facing=west]
+0 setblock ~7 ~8 ~1 minecraft:end_portal_frame[facing=east]
+0 execute if block ~7 ~8 ~1 minecraft:end_portal_frame[facing=east]
+0 setblock ~7 ~8 ~1 minecraft:air
+0 setblock ~13 ~ ~1 minecraft:barrel
+0 setblock ~12 ~1 ~1 minecraft:obsidian
+0 setblock ~12 ~2 ~1 minecraft:obsidian
+0 setblock ~12 ~4 ~1 minecraft:obsidian
+0 setblock ~12 ~5 ~1 minecraft:obsidian
+0 setblock ~15 ~1 ~1 minecraft:obsidian
+0 setblock ~15 ~2 ~1 minecraft:obsidian
+0 setblock ~15 ~3 ~1 minecraft:obsidian
+0 setblock ~15 ~4 ~1 minecraft:obsidian
+0 setblock ~15 ~5 ~1 minecraft:obsidian
+0 setblock ~13 ~1 ~1 minecraft:obsidian
+0 setblock ~13 ~5 ~1 minecraft:obsidian
+0 setblock ~14 ~1 ~1 minecraft:obsidian
+0 setblock ~14 ~5 ~1 minecraft:obsidian
+0 setblock ~12 ~3 ~1 minecraft:obsidian
+0 setblock ~13 ~2 ~1 minecraft:fire
+0 setblock ~13 ~8 ~1 minecraft:nether_portal[axis=z]
+0 execute if block ~13 ~8 ~1 minecraft:nether_portal[axis=z]
+0 setblock ~13 ~8 ~1 minecraft:air
+1 assert execute if block ~1 ~2 ~1 minecraft:end_portal
+1 assert execute if block ~7 ~2 ~1 minecraft:end_portal_frame
+1 assert execute if block ~13 ~2 ~1 minecraft:nether_portal
+1 loot replace block ~13 ~ ~1 container.0 5 mine ~13 ~2 ~1
+2 dump
+3 assert execute if block ~13 ~2 ~1 minecraft:nether_portal
+3 setblock ~12 ~3 ~1 minecraft:air
+8 assert execute if block ~13 ~2 ~1 minecraft:air
+9 dump
+20 dump

@@ -1,0 +1,25 @@
+# A recipe advancement finishes on either criterion: an item of its tag in the inventory (a stripped oak log counts for oak planks, a birch log only for birch) or the recipe given; it teaches its recipe, recipe take leaves it done, and after a revoke the item earns it again.
+size 8
+ticks 8
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+1 assert execute unless data entity gt {recipeBook:{recipes:["minecraft:birch_planks"]}}
+1 give gt minecraft:birch_log
+2 assert execute if entity @a[name=gt,advancements={minecraft:recipes/building_blocks/birch_planks=true,minecraft:recipes/building_blocks/oak_planks=false}]
+2 assert execute if data entity gt {recipeBook:{recipes:["minecraft:birch_planks"]}}
+2 assert execute unless data entity gt {recipeBook:{recipes:["minecraft:oak_planks"]}}
+2 give gt minecraft:stripped_oak_log
+3 assert execute if entity @a[name=gt,advancements={minecraft:recipes/building_blocks/oak_planks={has_logs=true,has_the_recipe=false}}]
+3 assert execute if data entity gt {recipeBook:{recipes:["minecraft:oak_planks"]}}
+3 assert execute if entity @a[name=gt,advancements={minecraft:recipes/misc/map_cloning=false}]
+3 recipe give gt minecraft:map_cloning
+4 assert execute if entity @a[name=gt,advancements={minecraft:recipes/misc/map_cloning={has_the_recipe=true,has_filled_map=false}}]
+4 recipe take gt minecraft:map_cloning
+5 assert execute if entity @a[name=gt,advancements={minecraft:recipes/misc/map_cloning=true}]
+5 assert execute unless data entity gt {recipeBook:{recipes:["minecraft:map_cloning"]}}
+5 advancement revoke gt only minecraft:recipes/misc/map_cloning
+5 give gt minecraft:filled_map
+6 assert execute if entity @a[name=gt,advancements={minecraft:recipes/misc/map_cloning={has_filled_map=true,has_the_recipe=false}}]
+6 assert execute if data entity gt {recipeBook:{recipes:["minecraft:map_cloning"]}}
+6 data get entity gt recipeBook.recipes

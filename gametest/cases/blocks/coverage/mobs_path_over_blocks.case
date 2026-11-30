@@ -1,0 +1,89 @@
+# Zombies hovering above and dropped over and walking through a yard of odd blocks toward a player: each block they fall onto or step past is asked whether a land mob can path through it.
+size 16
+ticks 100
+0 gamerule random_tick_speed 0
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 setblock ~1 ~1 ~3 minecraft:oak_trapdoor[half=top]
+0 setblock ~2 ~1 ~3 minecraft:oak_fence
+0 setblock ~3 ~1 ~3 minecraft:cobblestone_wall
+0 setblock ~4 ~1 ~3 minecraft:oak_fence_gate
+0 setblock ~5 ~1 ~3 minecraft:oak_door[half=lower]
+0 setblock ~5 ~2 ~3 minecraft:oak_door[half=upper]
+0 setblock ~6 ~1 ~3 minecraft:stone_slab
+0 setblock ~7 ~1 ~3 minecraft:iron_trapdoor[open=true]
+0 setblock ~8 ~1 ~3 minecraft:spruce_fence_gate[open=true]
+0 setblock ~1 ~1 ~6 minecraft:anvil
+0 setblock ~2 ~1 ~6 minecraft:bell[attachment=floor]
+0 setblock ~3 ~1 ~6 minecraft:brewing_stand
+0 setblock ~4 ~1 ~6 minecraft:cake
+0 setblock ~5 ~1 ~6 minecraft:campfire[lit=false]
+0 setblock ~6 ~1 ~6 minecraft:candle_cake
+0 setblock ~7 ~1 ~6 minecraft:iron_chain[axis=y]
+0 setblock ~8 ~1 ~6 minecraft:chest
+0 setblock ~9 ~1 ~6 minecraft:conduit[waterlogged=false]
+0 setblock ~10 ~1 ~6 minecraft:decorated_pot
+0 setblock ~11 ~1 ~6 minecraft:copper_golem_statue
+0 setblock ~1 ~1 ~9 minecraft:dragon_egg
+0 setblock ~2 ~1 ~9 minecraft:dried_ghast
+0 setblock ~3 ~1 ~9 minecraft:enchanting_table
+0 setblock ~4 ~1 ~9 minecraft:end_portal_frame
+0 setblock ~5 ~1 ~9 minecraft:ender_chest
+0 setblock ~6 ~1 ~9 minecraft:flower_pot
+0 setblock ~7 ~1 ~9 minecraft:grindstone[face=floor]
+0 setblock ~8 ~1 ~9 minecraft:heavy_core[waterlogged=false]
+0 setblock ~9 ~1 ~9 minecraft:hopper
+0 setblock ~10 ~1 ~9 minecraft:lantern
+0 setblock ~11 ~1 ~9 minecraft:mud
+0 setblock ~12 ~1 ~9 minecraft:respawn_anchor
+0 setblock ~1 ~1 ~12 minecraft:end_rod
+0 setblock ~2 ~1 ~12 minecraft:sculk_sensor[waterlogged=false]
+0 setblock ~3 ~1 ~12 minecraft:sea_pickle[waterlogged=false]
+0 setblock ~4 ~1 ~12 minecraft:sniffer_egg
+0 setblock ~5 ~1 ~12 minecraft:soul_sand
+0 setblock ~6 ~1 ~12 minecraft:oak_shelf
+0 setblock ~7 ~1 ~12 minecraft:cauldron
+0 setblock ~8 ~1 ~12 minecraft:skeleton_skull
+0 setblock ~9 ~1 ~12 minecraft:piston[facing=up]
+0 setblock ~10 ~1 ~12 minecraft:sticky_piston[facing=down]
+0 setblock ~11 ~1 ~12 minecraft:cobblestone_wall
+0 setblock ~12 ~1 ~12 minecraft:iron_bars
+0 setblock ~13 ~1 ~6 minecraft:oak_log
+0 setblock ~13 ~1 ~7 minecraft:shelf_mushroom[facing=south]
+0 setblock ~13 ~ ~9 minecraft:dirt
+0 setblock ~13 ~1 ~9 minecraft:azalea
+0 setblock ~14 ~ ~9 minecraft:dirt
+0 setblock ~14 ~1 ~9 minecraft:bamboo
+0 setblock ~13 ~1 ~3 minecraft:stone
+0 setblock ~13 ~1 ~4 minecraft:oak_wall_hanging_sign[facing=east]
+0 setblock ~14 ~1 ~12 minecraft:pointed_dripstone
+0 summon minecraft:zombie ~1.5 ~2.2 ~3.5 {Tags:["walker"],NoGravity:1b,PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~2.5 ~2.2 ~3.5 {Tags:["walker"],NoGravity:1b,PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~3.5 ~2.2 ~3.5 {Tags:["walker"],NoGravity:1b,PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~4.5 ~2.2 ~3.5 {Tags:["walker"],NoGravity:1b,PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~5.5 ~3.2 ~3.5 {Tags:["walker"],NoGravity:1b,PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~6.5 ~2.2 ~3.5 {Tags:["walker"],NoGravity:1b,PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~7.5 ~2.2 ~3.5 {Tags:["walker"],NoGravity:1b,PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~8.5 ~2.2 ~3.5 {Tags:["walker"],NoGravity:1b,PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 player gt join 14.5 1 14.5 0 0
+0 gamemode survival gt
+0 effect give gt minecraft:resistance 100 255 true
+0 summon minecraft:zombie ~1.5 ~6 ~3.5 {Tags:["walker"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~2.5 ~6 ~3.5 {Tags:["walker"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~3.5 ~6 ~3.5 {Tags:["walker"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~4.5 ~6 ~3.5 {Tags:["walker"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~5.5 ~6 ~3.5 {Tags:["walker"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~6.5 ~6 ~3.5 {Tags:["walker"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~7.5 ~6 ~3.5 {Tags:["walker"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~8.5 ~6 ~3.5 {Tags:["walker"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~2.5 ~6 ~6.5 {Tags:["walker"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~5.5 ~6 ~6.5 {Tags:["walker"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~9.5 ~6 ~6.5 {Tags:["walker"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~3.5 ~6 ~9.5 {Tags:["walker"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~7.5 ~6 ~9.5 {Tags:["walker"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~11.5 ~6 ~9.5 {Tags:["walker"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~4.5 ~6 ~12.5 {Tags:["walker"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~9.5 ~6 ~12.5 {Tags:["walker"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+0 summon minecraft:zombie ~13.5 ~6 ~7.5 {Tags:["walker"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b}
+60 assert execute if entity @e[tag=walker,distance=..30]
+98 gamerule mob_drops false
+98 kill @e[type=!minecraft:player,distance=..30]

@@ -1,0 +1,14 @@
+# Overworld lava runs a block every 30 ticks, two levels lower each block, and stops 3 blocks out.
+size 16
+ticks 150
+dump-every 10
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~ ~1 ~7 ~15 ~1 ~7 minecraft:stone
+0 fill ~ ~1 ~9 ~15 ~1 ~9 minecraft:stone
+0 setblock ~1 ~1 ~8 minecraft:lava
+28 assert execute if block ~2 ~1 ~8 minecraft:air
+32 assert execute if block ~2 ~1 ~8 minecraft:lava[level=2]
+88 assert execute if block ~4 ~1 ~8 minecraft:air
+92 assert execute if block ~4 ~1 ~8 minecraft:lava[level=6]
+150 assert execute if block ~5 ~1 ~8 minecraft:air
+150 assert execute if block ~3 ~1 ~8 minecraft:lava[level=4]

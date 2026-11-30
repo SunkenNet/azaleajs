@@ -1,0 +1,21 @@
+# Three ways to hurt without an attacker: a pig out of air under water takes drowning damage unless it has water breathing, a pig frozen in powder snow takes freeze damage unless it wears leather, and a pig in a stone block suffocates.
+size 16
+ticks 110
+dump-every 5
+0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
+0 fill ~1 ~1 ~1 ~6 ~3 ~3 minecraft:water
+0 fill ~1 ~3 ~1 ~6 ~3 ~3 minecraft:stone
+0 fill ~1 ~1 ~8 ~6 ~2 ~10 minecraft:stone
+0 fill ~2 ~1 ~9 ~2 ~2 ~9 minecraft:powder_snow
+0 fill ~5 ~1 ~9 ~5 ~2 ~9 minecraft:powder_snow
+0 setblock ~12 ~1 ~12 minecraft:stone
+0 summon minecraft:pig ~2.5 ~1 ~2 {NoAI:1b,Air:5s,Tags:["drown"]}
+0 summon minecraft:pig ~5.5 ~1 ~2 {NoAI:1b,Air:5s,Tags:["breathe"],active_effects:[{id:"minecraft:water_breathing",duration:1000}]}
+0 summon minecraft:pig ~2.5 ~1 ~9.5 {TicksFrozen:139,Tags:["freeze"]}
+0 summon minecraft:pig ~5.5 ~1 ~9.5 {TicksFrozen:139,Tags:["boots"],equipment:{feet:{id:"minecraft:leather_boots",count:1}}}
+0 summon minecraft:pig ~12.5 ~1 ~12.5 {NoAI:1b,Tags:["wall"]}
+100 assert execute unless entity @e[tag=drown,nbt={Health:10.0f}]
+100 assert execute if entity @e[tag=breathe,nbt={Health:10.0f}]
+100 assert execute unless entity @e[tag=freeze,nbt={Health:10.0f}]
+100 assert execute if entity @e[tag=boots,nbt={Health:10.0f}]
+100 assert execute unless entity @e[tag=wall,nbt={Health:10.0f}]

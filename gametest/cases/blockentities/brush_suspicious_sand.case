@@ -1,0 +1,12 @@
+# Ten brush strokes, one per ten ticks while the player keeps looking, dust a suspicious sand through its stages, drop its item toward the brushed face and leave sand.
+size 8
+ticks 120
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~3 minecraft:suspicious_sand{item:{id:"minecraft:diamond",count:1}}
+0 player gt join 3.5 1 0.5 0 24.1
+1 item replace entity gt hotbar.0 with minecraft:brush
+2 player gt use 3 1 3 north
+40 assert execute unless block ~3 ~1 ~3 minecraft:suspicious_sand[dusted=0]
+40 assert execute if data block ~3 ~1 ~3 item{id:"minecraft:diamond"}
+115 assert execute if block ~3 ~1 ~3 minecraft:sand
+115 assert execute if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:diamond"}}]

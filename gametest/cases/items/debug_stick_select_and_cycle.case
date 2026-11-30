@@ -1,0 +1,28 @@
+# The debug stick, for an operator in creative: use cycles the selected property (the first by default), attack selects the next one (from none, the first) without breaking the block, sneaking goes backwards, a block without properties says so, and without the permission nothing happens.
+size 8
+ticks 12
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~3 ~1 ~4 minecraft:oak_stairs[facing=north,half=bottom,shape=straight]
+0 player gt join 3.5 1 2.5
+0 op gt
+0 gamemode creative gt
+0 give gt minecraft:debug_stick
+2 player gt use 3 1 4 up
+3 assert execute if block ~3 ~1 ~4 minecraft:oak_stairs[facing=south,half=bottom]
+3 player gt mine 3 1 4 up
+4 assert execute if block ~3 ~1 ~4 minecraft:oak_stairs[facing=south,half=bottom]
+4 player gt use 3 1 4 up
+5 assert execute if block ~3 ~1 ~4 minecraft:oak_stairs[facing=west,half=bottom]
+5 player gt input sneak
+5 player gt mine 3 1 4 up
+6 player gt use 3 1 4 up
+7 player gt input
+7 assert execute if block ~3 ~1 ~4 minecraft:oak_stairs[facing=west,waterlogged=true]
+7 data get entity gt SelectedItem
+7 player gt use 2 0 4 up
+8 assert execute if block ~2 ~ ~4 minecraft:stone
+8 deop gt
+9 player gt use 3 1 4 up
+10 assert execute if block ~3 ~1 ~4 minecraft:oak_stairs[facing=west,waterlogged=true]
+10 dump
+11 gamemode survival gt

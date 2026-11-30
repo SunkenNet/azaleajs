@@ -1,0 +1,19 @@
+# A hanging dripstone falls whole two ticks after its ceiling goes and its tip hurts the pig below; a standing one breaks when its floor goes.
+size 8
+ticks 30
+dump-every 1
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 setblock ~2 ~6 ~2 minecraft:stone
+0 setblock ~2 ~5 ~2 minecraft:pointed_dripstone[vertical_direction=down]
+0 setblock ~2 ~4 ~2 minecraft:pointed_dripstone[vertical_direction=down]
+0 setblock ~2 ~3 ~2 minecraft:pointed_dripstone[vertical_direction=down]
+0 setblock ~5 ~1 ~5 minecraft:pointed_dripstone[vertical_direction=up]
+0 summon minecraft:pig ~2.5 ~1 ~2.5 {NoAI:1b}
+5 setblock ~2 ~6 ~2 minecraft:air
+5 setblock ~5 ~ ~5 minecraft:air
+6 assert execute if block ~2 ~5 ~2 minecraft:pointed_dripstone
+8 assert execute if block ~5 ~1 ~5 minecraft:air
+9 assert execute if block ~2 ~5 ~2 minecraft:air
+9 assert execute if block ~2 ~3 ~2 minecraft:air
+30 assert execute if entity @e[type=pig,nbt=!{Health:10.0f}]
+30 assert execute if entity @e[type=item,nbt={Item:{id:"minecraft:pointed_dripstone"}}]

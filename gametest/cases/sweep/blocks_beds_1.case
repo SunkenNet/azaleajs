@@ -1,0 +1,315 @@
+# Sweep of beds, foot and head (1/1): every default state placed on its support and every property value read back, the drops for an empty hand and the right tools, and what breaking each one drops.
+size 32
+ticks 20
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
+# case that owns its environment").
+0 gamerule random_tick_speed 0
+0 setblock ~1 ~ ~1 minecraft:barrel
+0 setblock ~1 ~1 ~1 minecraft:stone
+0 setblock ~1 ~2 ~ minecraft:black_bed[part=head]
+0 setblock ~1 ~2 ~1 minecraft:black_bed
+0 setblock ~1 ~8 ~1 minecraft:black_bed[facing=south]
+0 execute if block ~1 ~8 ~1 minecraft:black_bed[facing=south]
+0 setblock ~1 ~8 ~1 minecraft:black_bed[facing=west]
+0 execute if block ~1 ~8 ~1 minecraft:black_bed[facing=west]
+0 setblock ~1 ~8 ~1 minecraft:black_bed[facing=east]
+0 execute if block ~1 ~8 ~1 minecraft:black_bed[facing=east]
+0 setblock ~1 ~8 ~1 minecraft:black_bed[occupied=true]
+0 execute if block ~1 ~8 ~1 minecraft:black_bed[occupied=true]
+0 setblock ~1 ~8 ~1 minecraft:black_bed[part=head]
+0 execute if block ~1 ~8 ~1 minecraft:black_bed[part=head]
+0 setblock ~1 ~8 ~1 minecraft:air
+0 setblock ~4 ~ ~1 minecraft:barrel
+0 setblock ~4 ~1 ~1 minecraft:stone
+0 setblock ~4 ~2 ~ minecraft:blue_bed[part=head]
+0 setblock ~4 ~2 ~1 minecraft:blue_bed
+0 setblock ~4 ~8 ~1 minecraft:blue_bed[facing=south]
+0 execute if block ~4 ~8 ~1 minecraft:blue_bed[facing=south]
+0 setblock ~4 ~8 ~1 minecraft:blue_bed[facing=west]
+0 execute if block ~4 ~8 ~1 minecraft:blue_bed[facing=west]
+0 setblock ~4 ~8 ~1 minecraft:blue_bed[facing=east]
+0 execute if block ~4 ~8 ~1 minecraft:blue_bed[facing=east]
+0 setblock ~4 ~8 ~1 minecraft:blue_bed[occupied=true]
+0 execute if block ~4 ~8 ~1 minecraft:blue_bed[occupied=true]
+0 setblock ~4 ~8 ~1 minecraft:blue_bed[part=head]
+0 execute if block ~4 ~8 ~1 minecraft:blue_bed[part=head]
+0 setblock ~4 ~8 ~1 minecraft:air
+0 setblock ~7 ~ ~1 minecraft:barrel
+0 setblock ~7 ~1 ~1 minecraft:stone
+0 setblock ~7 ~2 ~ minecraft:brown_bed[part=head]
+0 setblock ~7 ~2 ~1 minecraft:brown_bed
+0 setblock ~7 ~8 ~1 minecraft:brown_bed[facing=south]
+0 execute if block ~7 ~8 ~1 minecraft:brown_bed[facing=south]
+0 setblock ~7 ~8 ~1 minecraft:brown_bed[facing=west]
+0 execute if block ~7 ~8 ~1 minecraft:brown_bed[facing=west]
+0 setblock ~7 ~8 ~1 minecraft:brown_bed[facing=east]
+0 execute if block ~7 ~8 ~1 minecraft:brown_bed[facing=east]
+0 setblock ~7 ~8 ~1 minecraft:brown_bed[occupied=true]
+0 execute if block ~7 ~8 ~1 minecraft:brown_bed[occupied=true]
+0 setblock ~7 ~8 ~1 minecraft:brown_bed[part=head]
+0 execute if block ~7 ~8 ~1 minecraft:brown_bed[part=head]
+0 setblock ~7 ~8 ~1 minecraft:air
+0 setblock ~10 ~ ~1 minecraft:barrel
+0 setblock ~10 ~1 ~1 minecraft:stone
+0 setblock ~10 ~2 ~ minecraft:cyan_bed[part=head]
+0 setblock ~10 ~2 ~1 minecraft:cyan_bed
+0 setblock ~10 ~8 ~1 minecraft:cyan_bed[facing=south]
+0 execute if block ~10 ~8 ~1 minecraft:cyan_bed[facing=south]
+0 setblock ~10 ~8 ~1 minecraft:cyan_bed[facing=west]
+0 execute if block ~10 ~8 ~1 minecraft:cyan_bed[facing=west]
+0 setblock ~10 ~8 ~1 minecraft:cyan_bed[facing=east]
+0 execute if block ~10 ~8 ~1 minecraft:cyan_bed[facing=east]
+0 setblock ~10 ~8 ~1 minecraft:cyan_bed[occupied=true]
+0 execute if block ~10 ~8 ~1 minecraft:cyan_bed[occupied=true]
+0 setblock ~10 ~8 ~1 minecraft:cyan_bed[part=head]
+0 execute if block ~10 ~8 ~1 minecraft:cyan_bed[part=head]
+0 setblock ~10 ~8 ~1 minecraft:air
+0 setblock ~13 ~ ~1 minecraft:barrel
+0 setblock ~13 ~1 ~1 minecraft:stone
+0 setblock ~13 ~2 ~ minecraft:gray_bed[part=head]
+0 setblock ~13 ~2 ~1 minecraft:gray_bed
+0 setblock ~13 ~8 ~1 minecraft:gray_bed[facing=south]
+0 execute if block ~13 ~8 ~1 minecraft:gray_bed[facing=south]
+0 setblock ~13 ~8 ~1 minecraft:gray_bed[facing=west]
+0 execute if block ~13 ~8 ~1 minecraft:gray_bed[facing=west]
+0 setblock ~13 ~8 ~1 minecraft:gray_bed[facing=east]
+0 execute if block ~13 ~8 ~1 minecraft:gray_bed[facing=east]
+0 setblock ~13 ~8 ~1 minecraft:gray_bed[occupied=true]
+0 execute if block ~13 ~8 ~1 minecraft:gray_bed[occupied=true]
+0 setblock ~13 ~8 ~1 minecraft:gray_bed[part=head]
+0 execute if block ~13 ~8 ~1 minecraft:gray_bed[part=head]
+0 setblock ~13 ~8 ~1 minecraft:air
+0 setblock ~16 ~ ~1 minecraft:barrel
+0 setblock ~16 ~1 ~1 minecraft:stone
+0 setblock ~16 ~2 ~ minecraft:green_bed[part=head]
+0 setblock ~16 ~2 ~1 minecraft:green_bed
+0 setblock ~16 ~8 ~1 minecraft:green_bed[facing=south]
+0 execute if block ~16 ~8 ~1 minecraft:green_bed[facing=south]
+0 setblock ~16 ~8 ~1 minecraft:green_bed[facing=west]
+0 execute if block ~16 ~8 ~1 minecraft:green_bed[facing=west]
+0 setblock ~16 ~8 ~1 minecraft:green_bed[facing=east]
+0 execute if block ~16 ~8 ~1 minecraft:green_bed[facing=east]
+0 setblock ~16 ~8 ~1 minecraft:green_bed[occupied=true]
+0 execute if block ~16 ~8 ~1 minecraft:green_bed[occupied=true]
+0 setblock ~16 ~8 ~1 minecraft:green_bed[part=head]
+0 execute if block ~16 ~8 ~1 minecraft:green_bed[part=head]
+0 setblock ~16 ~8 ~1 minecraft:air
+0 setblock ~19 ~ ~1 minecraft:barrel
+0 setblock ~19 ~1 ~1 minecraft:stone
+0 setblock ~19 ~2 ~ minecraft:light_blue_bed[part=head]
+0 setblock ~19 ~2 ~1 minecraft:light_blue_bed
+0 setblock ~19 ~8 ~1 minecraft:light_blue_bed[facing=south]
+0 execute if block ~19 ~8 ~1 minecraft:light_blue_bed[facing=south]
+0 setblock ~19 ~8 ~1 minecraft:light_blue_bed[facing=west]
+0 execute if block ~19 ~8 ~1 minecraft:light_blue_bed[facing=west]
+0 setblock ~19 ~8 ~1 minecraft:light_blue_bed[facing=east]
+0 execute if block ~19 ~8 ~1 minecraft:light_blue_bed[facing=east]
+0 setblock ~19 ~8 ~1 minecraft:light_blue_bed[occupied=true]
+0 execute if block ~19 ~8 ~1 minecraft:light_blue_bed[occupied=true]
+0 setblock ~19 ~8 ~1 minecraft:light_blue_bed[part=head]
+0 execute if block ~19 ~8 ~1 minecraft:light_blue_bed[part=head]
+0 setblock ~19 ~8 ~1 minecraft:air
+0 setblock ~22 ~ ~1 minecraft:barrel
+0 setblock ~22 ~1 ~1 minecraft:stone
+0 setblock ~22 ~2 ~ minecraft:light_gray_bed[part=head]
+0 setblock ~22 ~2 ~1 minecraft:light_gray_bed
+0 setblock ~22 ~8 ~1 minecraft:light_gray_bed[facing=south]
+0 execute if block ~22 ~8 ~1 minecraft:light_gray_bed[facing=south]
+0 setblock ~22 ~8 ~1 minecraft:light_gray_bed[facing=west]
+0 execute if block ~22 ~8 ~1 minecraft:light_gray_bed[facing=west]
+0 setblock ~22 ~8 ~1 minecraft:light_gray_bed[facing=east]
+0 execute if block ~22 ~8 ~1 minecraft:light_gray_bed[facing=east]
+0 setblock ~22 ~8 ~1 minecraft:light_gray_bed[occupied=true]
+0 execute if block ~22 ~8 ~1 minecraft:light_gray_bed[occupied=true]
+0 setblock ~22 ~8 ~1 minecraft:light_gray_bed[part=head]
+0 execute if block ~22 ~8 ~1 minecraft:light_gray_bed[part=head]
+0 setblock ~22 ~8 ~1 minecraft:air
+0 setblock ~25 ~ ~1 minecraft:barrel
+0 setblock ~25 ~1 ~1 minecraft:stone
+0 setblock ~25 ~2 ~ minecraft:lime_bed[part=head]
+0 setblock ~25 ~2 ~1 minecraft:lime_bed
+0 setblock ~25 ~8 ~1 minecraft:lime_bed[facing=south]
+0 execute if block ~25 ~8 ~1 minecraft:lime_bed[facing=south]
+0 setblock ~25 ~8 ~1 minecraft:lime_bed[facing=west]
+0 execute if block ~25 ~8 ~1 minecraft:lime_bed[facing=west]
+0 setblock ~25 ~8 ~1 minecraft:lime_bed[facing=east]
+0 execute if block ~25 ~8 ~1 minecraft:lime_bed[facing=east]
+0 setblock ~25 ~8 ~1 minecraft:lime_bed[occupied=true]
+0 execute if block ~25 ~8 ~1 minecraft:lime_bed[occupied=true]
+0 setblock ~25 ~8 ~1 minecraft:lime_bed[part=head]
+0 execute if block ~25 ~8 ~1 minecraft:lime_bed[part=head]
+0 setblock ~25 ~8 ~1 minecraft:air
+0 setblock ~28 ~ ~1 minecraft:barrel
+0 setblock ~28 ~1 ~1 minecraft:stone
+0 setblock ~28 ~2 ~ minecraft:magenta_bed[part=head]
+0 setblock ~28 ~2 ~1 minecraft:magenta_bed
+0 setblock ~28 ~8 ~1 minecraft:magenta_bed[facing=south]
+0 execute if block ~28 ~8 ~1 minecraft:magenta_bed[facing=south]
+0 setblock ~28 ~8 ~1 minecraft:magenta_bed[facing=west]
+0 execute if block ~28 ~8 ~1 minecraft:magenta_bed[facing=west]
+0 setblock ~28 ~8 ~1 minecraft:magenta_bed[facing=east]
+0 execute if block ~28 ~8 ~1 minecraft:magenta_bed[facing=east]
+0 setblock ~28 ~8 ~1 minecraft:magenta_bed[occupied=true]
+0 execute if block ~28 ~8 ~1 minecraft:magenta_bed[occupied=true]
+0 setblock ~28 ~8 ~1 minecraft:magenta_bed[part=head]
+0 execute if block ~28 ~8 ~1 minecraft:magenta_bed[part=head]
+0 setblock ~28 ~8 ~1 minecraft:air
+0 setblock ~1 ~ ~4 minecraft:barrel
+0 setblock ~1 ~1 ~4 minecraft:stone
+0 setblock ~1 ~2 ~3 minecraft:orange_bed[part=head]
+0 setblock ~1 ~2 ~4 minecraft:orange_bed
+0 setblock ~1 ~8 ~4 minecraft:orange_bed[facing=south]
+0 execute if block ~1 ~8 ~4 minecraft:orange_bed[facing=south]
+0 setblock ~1 ~8 ~4 minecraft:orange_bed[facing=west]
+0 execute if block ~1 ~8 ~4 minecraft:orange_bed[facing=west]
+0 setblock ~1 ~8 ~4 minecraft:orange_bed[facing=east]
+0 execute if block ~1 ~8 ~4 minecraft:orange_bed[facing=east]
+0 setblock ~1 ~8 ~4 minecraft:orange_bed[occupied=true]
+0 execute if block ~1 ~8 ~4 minecraft:orange_bed[occupied=true]
+0 setblock ~1 ~8 ~4 minecraft:orange_bed[part=head]
+0 execute if block ~1 ~8 ~4 minecraft:orange_bed[part=head]
+0 setblock ~1 ~8 ~4 minecraft:air
+0 setblock ~4 ~ ~4 minecraft:barrel
+0 setblock ~4 ~1 ~4 minecraft:stone
+0 setblock ~4 ~2 ~3 minecraft:pink_bed[part=head]
+0 setblock ~4 ~2 ~4 minecraft:pink_bed
+0 setblock ~4 ~8 ~4 minecraft:pink_bed[facing=south]
+0 execute if block ~4 ~8 ~4 minecraft:pink_bed[facing=south]
+0 setblock ~4 ~8 ~4 minecraft:pink_bed[facing=west]
+0 execute if block ~4 ~8 ~4 minecraft:pink_bed[facing=west]
+0 setblock ~4 ~8 ~4 minecraft:pink_bed[facing=east]
+0 execute if block ~4 ~8 ~4 minecraft:pink_bed[facing=east]
+0 setblock ~4 ~8 ~4 minecraft:pink_bed[occupied=true]
+0 execute if block ~4 ~8 ~4 minecraft:pink_bed[occupied=true]
+0 setblock ~4 ~8 ~4 minecraft:pink_bed[part=head]
+0 execute if block ~4 ~8 ~4 minecraft:pink_bed[part=head]
+0 setblock ~4 ~8 ~4 minecraft:air
+0 setblock ~7 ~ ~4 minecraft:barrel
+0 setblock ~7 ~1 ~4 minecraft:stone
+0 setblock ~7 ~2 ~3 minecraft:purple_bed[part=head]
+0 setblock ~7 ~2 ~4 minecraft:purple_bed
+0 setblock ~7 ~8 ~4 minecraft:purple_bed[facing=south]
+0 execute if block ~7 ~8 ~4 minecraft:purple_bed[facing=south]
+0 setblock ~7 ~8 ~4 minecraft:purple_bed[facing=west]
+0 execute if block ~7 ~8 ~4 minecraft:purple_bed[facing=west]
+0 setblock ~7 ~8 ~4 minecraft:purple_bed[facing=east]
+0 execute if block ~7 ~8 ~4 minecraft:purple_bed[facing=east]
+0 setblock ~7 ~8 ~4 minecraft:purple_bed[occupied=true]
+0 execute if block ~7 ~8 ~4 minecraft:purple_bed[occupied=true]
+0 setblock ~7 ~8 ~4 minecraft:purple_bed[part=head]
+0 execute if block ~7 ~8 ~4 minecraft:purple_bed[part=head]
+0 setblock ~7 ~8 ~4 minecraft:air
+0 setblock ~10 ~ ~4 minecraft:barrel
+0 setblock ~10 ~1 ~4 minecraft:stone
+0 setblock ~10 ~2 ~3 minecraft:red_bed[part=head]
+0 setblock ~10 ~2 ~4 minecraft:red_bed
+0 setblock ~10 ~8 ~4 minecraft:red_bed[facing=south]
+0 execute if block ~10 ~8 ~4 minecraft:red_bed[facing=south]
+0 setblock ~10 ~8 ~4 minecraft:red_bed[facing=west]
+0 execute if block ~10 ~8 ~4 minecraft:red_bed[facing=west]
+0 setblock ~10 ~8 ~4 minecraft:red_bed[facing=east]
+0 execute if block ~10 ~8 ~4 minecraft:red_bed[facing=east]
+0 setblock ~10 ~8 ~4 minecraft:red_bed[occupied=true]
+0 execute if block ~10 ~8 ~4 minecraft:red_bed[occupied=true]
+0 setblock ~10 ~8 ~4 minecraft:red_bed[part=head]
+0 execute if block ~10 ~8 ~4 minecraft:red_bed[part=head]
+0 setblock ~10 ~8 ~4 minecraft:air
+0 setblock ~13 ~ ~4 minecraft:barrel
+0 setblock ~13 ~1 ~4 minecraft:stone
+0 setblock ~13 ~2 ~3 minecraft:straw_bed[part=head]
+0 setblock ~13 ~2 ~4 minecraft:straw_bed
+0 setblock ~13 ~8 ~4 minecraft:straw_bed[facing=south]
+0 execute if block ~13 ~8 ~4 minecraft:straw_bed[facing=south]
+0 setblock ~13 ~8 ~4 minecraft:straw_bed[facing=west]
+0 execute if block ~13 ~8 ~4 minecraft:straw_bed[facing=west]
+0 setblock ~13 ~8 ~4 minecraft:straw_bed[facing=east]
+0 execute if block ~13 ~8 ~4 minecraft:straw_bed[facing=east]
+0 setblock ~13 ~8 ~4 minecraft:straw_bed[occupied=true]
+0 execute if block ~13 ~8 ~4 minecraft:straw_bed[occupied=true]
+0 setblock ~13 ~8 ~4 minecraft:straw_bed[part=head]
+0 execute if block ~13 ~8 ~4 minecraft:straw_bed[part=head]
+0 setblock ~13 ~8 ~4 minecraft:air
+0 setblock ~16 ~ ~4 minecraft:barrel
+0 setblock ~16 ~1 ~4 minecraft:stone
+0 setblock ~16 ~2 ~3 minecraft:white_bed[part=head]
+0 setblock ~16 ~2 ~4 minecraft:white_bed
+0 setblock ~16 ~8 ~4 minecraft:white_bed[facing=south]
+0 execute if block ~16 ~8 ~4 minecraft:white_bed[facing=south]
+0 setblock ~16 ~8 ~4 minecraft:white_bed[facing=west]
+0 execute if block ~16 ~8 ~4 minecraft:white_bed[facing=west]
+0 setblock ~16 ~8 ~4 minecraft:white_bed[facing=east]
+0 execute if block ~16 ~8 ~4 minecraft:white_bed[facing=east]
+0 setblock ~16 ~8 ~4 minecraft:white_bed[occupied=true]
+0 execute if block ~16 ~8 ~4 minecraft:white_bed[occupied=true]
+0 setblock ~16 ~8 ~4 minecraft:white_bed[part=head]
+0 execute if block ~16 ~8 ~4 minecraft:white_bed[part=head]
+0 setblock ~16 ~8 ~4 minecraft:air
+0 setblock ~19 ~ ~4 minecraft:barrel
+0 setblock ~19 ~1 ~4 minecraft:stone
+0 setblock ~19 ~2 ~3 minecraft:yellow_bed[part=head]
+0 setblock ~19 ~2 ~4 minecraft:yellow_bed
+0 setblock ~19 ~8 ~4 minecraft:yellow_bed[facing=south]
+0 execute if block ~19 ~8 ~4 minecraft:yellow_bed[facing=south]
+0 setblock ~19 ~8 ~4 minecraft:yellow_bed[facing=west]
+0 execute if block ~19 ~8 ~4 minecraft:yellow_bed[facing=west]
+0 setblock ~19 ~8 ~4 minecraft:yellow_bed[facing=east]
+0 execute if block ~19 ~8 ~4 minecraft:yellow_bed[facing=east]
+0 setblock ~19 ~8 ~4 minecraft:yellow_bed[occupied=true]
+0 execute if block ~19 ~8 ~4 minecraft:yellow_bed[occupied=true]
+0 setblock ~19 ~8 ~4 minecraft:yellow_bed[part=head]
+0 execute if block ~19 ~8 ~4 minecraft:yellow_bed[part=head]
+0 setblock ~19 ~8 ~4 minecraft:air
+1 assert execute if block ~1 ~2 ~1 minecraft:black_bed
+1 loot replace block ~1 ~ ~1 container.0 5 mine ~1 ~2 ~1
+1 assert execute if block ~4 ~2 ~1 minecraft:blue_bed
+1 loot replace block ~4 ~ ~1 container.0 5 mine ~4 ~2 ~1
+1 assert execute if block ~7 ~2 ~1 minecraft:brown_bed
+1 loot replace block ~7 ~ ~1 container.0 5 mine ~7 ~2 ~1
+1 assert execute if block ~10 ~2 ~1 minecraft:cyan_bed
+1 loot replace block ~10 ~ ~1 container.0 5 mine ~10 ~2 ~1
+1 assert execute if block ~13 ~2 ~1 minecraft:gray_bed
+1 loot replace block ~13 ~ ~1 container.0 5 mine ~13 ~2 ~1
+1 assert execute if block ~16 ~2 ~1 minecraft:green_bed
+1 loot replace block ~16 ~ ~1 container.0 5 mine ~16 ~2 ~1
+1 assert execute if block ~19 ~2 ~1 minecraft:light_blue_bed
+1 loot replace block ~19 ~ ~1 container.0 5 mine ~19 ~2 ~1
+1 assert execute if block ~22 ~2 ~1 minecraft:light_gray_bed
+1 loot replace block ~22 ~ ~1 container.0 5 mine ~22 ~2 ~1
+1 assert execute if block ~25 ~2 ~1 minecraft:lime_bed
+1 loot replace block ~25 ~ ~1 container.0 5 mine ~25 ~2 ~1
+1 assert execute if block ~28 ~2 ~1 minecraft:magenta_bed
+1 loot replace block ~28 ~ ~1 container.0 5 mine ~28 ~2 ~1
+1 assert execute if block ~1 ~2 ~4 minecraft:orange_bed
+1 loot replace block ~1 ~ ~4 container.0 5 mine ~1 ~2 ~4
+1 assert execute if block ~4 ~2 ~4 minecraft:pink_bed
+1 loot replace block ~4 ~ ~4 container.0 5 mine ~4 ~2 ~4
+1 assert execute if block ~7 ~2 ~4 minecraft:purple_bed
+1 loot replace block ~7 ~ ~4 container.0 5 mine ~7 ~2 ~4
+1 assert execute if block ~10 ~2 ~4 minecraft:red_bed
+1 loot replace block ~10 ~ ~4 container.0 5 mine ~10 ~2 ~4
+1 assert execute if block ~13 ~2 ~4 minecraft:straw_bed
+1 loot replace block ~13 ~ ~4 container.0 5 mine ~13 ~2 ~4
+1 loot replace block ~13 ~ ~4 container.5 5 mine ~13 ~2 ~4 minecraft:netherite_hoe
+1 assert execute if block ~16 ~2 ~4 minecraft:white_bed
+1 loot replace block ~16 ~ ~4 container.0 5 mine ~16 ~2 ~4
+1 assert execute if block ~19 ~2 ~4 minecraft:yellow_bed
+1 loot replace block ~19 ~ ~4 container.0 5 mine ~19 ~2 ~4
+2 dump
+10 setblock ~1 ~2 ~1 minecraft:air destroy
+10 setblock ~4 ~2 ~1 minecraft:air destroy
+10 setblock ~7 ~2 ~1 minecraft:air destroy
+10 setblock ~10 ~2 ~1 minecraft:air destroy
+10 setblock ~13 ~2 ~1 minecraft:air destroy
+10 setblock ~16 ~2 ~1 minecraft:air destroy
+10 setblock ~19 ~2 ~1 minecraft:air destroy
+10 setblock ~22 ~2 ~1 minecraft:air destroy
+10 setblock ~25 ~2 ~1 minecraft:air destroy
+10 setblock ~28 ~2 ~1 minecraft:air destroy
+10 setblock ~1 ~2 ~4 minecraft:air destroy
+10 setblock ~4 ~2 ~4 minecraft:air destroy
+10 setblock ~7 ~2 ~4 minecraft:air destroy
+10 setblock ~10 ~2 ~4 minecraft:air destroy
+10 setblock ~13 ~2 ~4 minecraft:air destroy
+10 setblock ~16 ~2 ~4 minecraft:air destroy
+10 setblock ~19 ~2 ~4 minecraft:air destroy
+20 dump

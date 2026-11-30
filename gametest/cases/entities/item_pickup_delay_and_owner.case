@@ -1,0 +1,17 @@
+# A survival player picks up an item only once its pickup delay runs out, never one with infinite delay, and never one owned by someone else.
+size 8
+ticks 40
+dump-every 2
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 3.5 1 3.5
+0 gamemode survival gt
+1 summon minecraft:item ~3.5 ~1 ~3.5 {Item:{id:"minecraft:diamond",count:1},PickupDelay:20s,Tags:["delay"]}
+1 summon minecraft:item ~3.5 ~1 ~3.5 {Item:{id:"minecraft:emerald",count:1},PickupDelay:32767s,Tags:["never"]}
+1 summon minecraft:item ~3.5 ~1 ~3.5 {Item:{id:"minecraft:gold_ingot",count:1},Owner:[I;1,2,3,4],Tags:["owned"]}
+15 assert execute if entity @e[tag=delay]
+15 assert execute unless items entity gt container.* minecraft:diamond
+30 assert execute unless entity @e[tag=delay]
+30 assert execute if items entity gt container.* minecraft:diamond
+30 assert execute if entity @e[tag=never]
+30 assert execute if entity @e[tag=owned]
+30 assert execute unless items entity gt container.* minecraft:gold_ingot

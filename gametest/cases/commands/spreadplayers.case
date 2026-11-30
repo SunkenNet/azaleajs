@@ -1,0 +1,38 @@
+# spreadplayers: one entity, many, respecting teams, the height limit with under, a spread that cannot fit, and the height
+# below the world. Where a spread lands comes from a JDK random (createThreadLocalInstance), so successful spreads of more
+# than one entity run in functions, whose output (the average distance) is not recorded, and only their bounds are asserted.
+# So does the spread that cannot fit: its error suggests a spread computed from those positions. One team always fits
+# (its average distance is Infinity).
+# For the same reason the bytes of what tells the mocks where the spread put an entity differ from one vanilla run to
+# the next: add_entity (the armor stands, spread before the mocks join), player_position, waypoint.
+volatile-packets 01 49 8d
+size 8
+ticks 1
+0 scoreboard objectives add gt_sprc dummy
+0 summon minecraft:armor_stand ~1 ~1 ~1 {NoGravity:1b,Tags:["gt_spr"],CustomName:"A"}
+0 summon minecraft:armor_stand ~2 ~1 ~1 {NoGravity:1b,Tags:["gt_spr"],CustomName:"B"}
+0 summon minecraft:armor_stand ~3 ~1 ~1 {NoGravity:1b,Tags:["gt_spr"],CustomName:"C"}
+0 assert spreadplayers ~8 ~8 0 2 false @e[tag=gt_spr,limit=1]
+0 function gametest:commands/spread_three
+0 execute positioned ~4.5 -100 ~4.5 store result score #in gt_sprc if entity @e[tag=gt_spr,dx=7,dy=500,dz=7]
+0 assert execute if score #in gt_sprc matches 3
+0 function gametest:commands/spread_under
+0 execute positioned ~1.5 -100 ~1.5 store result score #in gt_sprc if entity @e[tag=gt_spr,dx=13,dy=100,dz=13]
+0 assert execute if score #in gt_sprc matches 3
+0 player gt_spa join 1 1 1
+0 player gt_spb join 2 1 2
+0 team add gt_spr
+0 team join gt_spr @a
+0 function gametest:commands/spread_teams
+0 execute positioned ~1.5 -100 ~1.5 store result score #in gt_sprc if entity @a[dx=13,dy=500,dz=13]
+0 assert execute if score #in gt_sprc matches 2
+0 spreadplayers ~8 ~8 4 6 true @e[tag=gt_spr]
+0 execute store success score #ok gt_sprc run function gametest:commands/spread_nofit
+0 assert execute if score #ok gt_sprc matches 0
+0 spreadplayers ~8 ~8 100 1 true @a
+0 spreadplayers ~8 ~8 0 1 under -100 false @e[tag=gt_spr]
+0 spreadplayers ~8 ~8 0 0.5 false @e[tag=gt_spr]
+0 spreadplayers ~8 ~8 0 2 false @e[tag=gt_none]
+0 kill @e[tag=gt_spr]
+1 team remove gt_spr
+1 scoreboard objectives remove gt_sprc

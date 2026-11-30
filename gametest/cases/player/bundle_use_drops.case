@@ -1,0 +1,17 @@
+# Using a bundle throws its stacks one at a time, the first stored at once and the next every other tick from the twelfth tick, and letting go stops it with the rest still inside.
+size 8
+ticks 24
+0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
+0 player gt join 2.5 1 2.5
+0 gamemode survival gt
+0 give gt minecraft:bundle[bundle_contents=[{id:"minecraft:stone",count:4},{id:"minecraft:dirt",count:4},{id:"minecraft:cobblestone",count:4},{id:"minecraft:oak_log",count:4}]]
+2 player gt useitem
+4 assert execute if entity @e[type=minecraft:item,distance=..16,nbt={Item:{id:"minecraft:stone",count:4}}]
+4 assert execute unless entity @e[type=minecraft:item,distance=..16,nbt={Item:{id:"minecraft:dirt"}}]
+14 assert execute unless entity @e[type=minecraft:item,distance=..16,nbt={Item:{id:"minecraft:dirt"}}]
+16 assert execute if entity @e[type=minecraft:item,distance=..16,nbt={Item:{id:"minecraft:dirt",count:4}}]
+16 player gt release
+22 assert execute unless entity @e[type=minecraft:item,distance=..16,nbt={Item:{id:"minecraft:cobblestone"}}]
+22 assert execute if data entity gt Inventory[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:cobblestone",count:4},{id:"minecraft:oak_log",count:4}]}}]
+22 assert execute unless data entity gt Inventory[{Slot:0b,components:{"minecraft:bundle_contents":[{id:"minecraft:dirt"}]}}]
+22 dump

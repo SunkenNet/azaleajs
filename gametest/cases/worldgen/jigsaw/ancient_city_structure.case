@@ -1,0 +1,5 @@
+# An ancient city structure, two deep: block rot and the degradation rules in the generic processor list, and the sculk pool at its bottom jigsaws. The pool holds an empty element, which has no jigsaw to join at and fails.
+size 32
+ticks 1
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:deepslate
+0 place jigsaw minecraft:ancient_city/structures minecraft:connect_structure 2 ~16 ~1 ~16

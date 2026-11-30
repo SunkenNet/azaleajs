@@ -1,0 +1,22 @@
+# target_hit takes the signal and the arrow's distance from its owner at the hit: a dead-centre hit 30.5 blocks away is Bullseye, a centre hit from 28.5 blocks or an off-centre hit from 30.5 is not. Gravity-free arrows owned by the players make the shots exact.
+size 32
+ticks 60
+0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
+0 setblock ~31 ~1 ~15 minecraft:target
+0 setblock ~31 ~1 ~13 minecraft:target
+0 player gt join 0.5 1 15.5 -90 0
+0 player near join 2.5 1 13.5 -90 0
+1 summon minecraft:arrow ~3.5 ~1.5 ~13.5 {NoGravity:1b,Motion:[2.0d,0.0d,0.0d],Tags:["adv_a1"]}
+1 data modify entity @e[tag=adv_a1,limit=1] Owner set from entity near UUID
+1 summon minecraft:arrow ~1.5 ~1.5 ~15.8 {NoGravity:1b,Motion:[2.0d,0.0d,0.0d],Tags:["adv_a2"]}
+1 data modify entity @e[tag=adv_a2,limit=1] Owner set from entity gt UUID
+25 assert execute if entity @e[tag=adv_a1,nbt={inGround:1b}]
+25 assert execute if entity @e[tag=adv_a2,nbt={inGround:1b}]
+25 assert execute if block ~31 ~1 ~13 minecraft:target[power=15]
+25 assert execute unless block ~31 ~1 ~15 minecraft:target[power=15]
+25 assert execute unless entity @a[advancements={minecraft:adventure/bullseye=true}]
+26 summon minecraft:arrow ~1.5 ~1.5 ~15.5 {NoGravity:1b,Motion:[2.0d,0.0d,0.0d],Tags:["adv_a3"]}
+26 data modify entity @e[tag=adv_a3,limit=1] Owner set from entity gt UUID
+50 assert execute if entity @e[tag=adv_a3,nbt={inGround:1b}]
+50 assert execute if entity @a[name=gt,advancements={minecraft:adventure/bullseye=true}]
+50 assert execute if entity @a[name=near,advancements={minecraft:adventure/bullseye=false}]
