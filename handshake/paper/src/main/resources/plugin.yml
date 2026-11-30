@@ -1,0 +1,7 @@
+name: azaleajs-handshake
+version: '${version}'
+main: dev.azaleajs.handshake.paper.HandshakePlugin
+api-version: '26.3'
+load: STARTUP
+description: Admits bots that sign their handshake with a shared secret in offline mode, on an online-mode server with no proxy.
+authors: [azaleajs contributors]

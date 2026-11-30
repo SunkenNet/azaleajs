@@ -1,7 +1,5 @@
-package dev.azaleajs.handshake.velocity;
+package dev.azaleajs.handshake;
 
-import dev.azaleajs.handshake.HandshakeSecret;
-import dev.azaleajs.handshake.HandshakeVerifier;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -9,18 +7,22 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.Properties;
-import org.slf4j.Logger;
+import java.util.function.Consumer;
 
-/** The plugin's settings: {@code config.properties} in its data directory, with the secret overridable from the environment. */
-record HandshakeConfig(Optional<HandshakeSecret> secret, Duration maxAge) {
+/**
+ * The settings the Velocity plugin, the Paper plugin and the Fabric mod share: {@code config.properties} in their data
+ * directory ({@code secret}, {@code max-age-seconds}), with the secret overridable by {@code AZALEAJS_HANDSHAKE_SECRET}.
+ */
+public record HandshakeConfig(Optional<HandshakeSecret> secret, Duration maxAge) {
 
-    static final String FILE_NAME = "config.properties";
-    static final String SECRET_ENV = "AZALEAJS_HANDSHAKE_SECRET";
-    static final String SECRET_KEY = "secret";
-    static final String MAX_AGE_KEY = "max-age-seconds";
+    public static final String FILE_NAME = "config.properties";
+    public static final String SECRET_ENV = "AZALEAJS_HANDSHAKE_SECRET";
+    public static final String SECRET_KEY = "secret";
+    public static final String MAX_AGE_KEY = "max-age-seconds";
 
-    static HandshakeConfig load(Path dataDirectory, Logger log) {
-        Properties properties = readProperties(dataDirectory.resolve(FILE_NAME), log);
+    /** Reads the settings; problems go to {@code warn} and leave the default in place. */
+    public static HandshakeConfig load(Path dataDirectory, Consumer<String> warn) {
+        Properties properties = readProperties(dataDirectory.resolve(FILE_NAME), warn);
 
         String rawSecret = firstNonBlank(System.getenv(SECRET_ENV), properties.getProperty(SECRET_KEY));
         Optional<HandshakeSecret> secret = Optional.empty();
@@ -28,7 +30,7 @@ record HandshakeConfig(Optional<HandshakeSecret> secret, Duration maxAge) {
             try {
                 secret = Optional.of(HandshakeSecret.parse(rawSecret));
             } catch (IllegalArgumentException e) {
-                log.error("The handshake secret is neither hex nor base64; bots will not be admitted.");
+                warn.accept("The handshake secret is neither hex nor base64; bots will not be admitted.");
             }
         }
 
@@ -38,14 +40,19 @@ record HandshakeConfig(Optional<HandshakeSecret> secret, Duration maxAge) {
             try {
                 maxAge = Duration.ofSeconds(Long.parseLong(rawMaxAge.strip()));
             } catch (NumberFormatException e) {
-                log.warn("Invalid {} '{}'; using {}s.", MAX_AGE_KEY, rawMaxAge, maxAge.toSeconds());
+                warn.accept("Invalid " + MAX_AGE_KEY + " '" + rawMaxAge + "'; using " + maxAge.toSeconds() + "s.");
             }
         }
 
         return new HandshakeConfig(secret, maxAge);
     }
 
-    private static Properties readProperties(Path file, Logger log) {
+    /** The gate these settings describe, if there is a secret. */
+    public Optional<HandshakeGate> gate() {
+        return secret.map(key -> new HandshakeGate(key, maxAge));
+    }
+
+    private static Properties readProperties(Path file, Consumer<String> warn) {
         Properties properties = new Properties();
         if (!Files.exists(file)) {
             return properties;
@@ -53,7 +60,7 @@ record HandshakeConfig(Optional<HandshakeSecret> secret, Duration maxAge) {
         try (InputStream in = Files.newInputStream(file)) {
             properties.load(in);
         } catch (IOException e) {
-            log.warn("Could not read {}: {}", file, e.toString());
+            warn.accept("Could not read " + file + ": " + e);
         }
         return properties;
     }

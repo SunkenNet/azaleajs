@@ -12,6 +12,7 @@ import com.velocitypowered.api.proxy.InboundConnection;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import dev.azaleajs.handshake.HandshakeCodec;
+import dev.azaleajs.handshake.HandshakeConfig;
 import dev.azaleajs.handshake.HandshakeCodec.Parsed;
 import dev.azaleajs.handshake.HandshakeSecret;
 import dev.azaleajs.handshake.HandshakeVerifier;
@@ -49,7 +50,7 @@ public final class HandshakePlugin {
 
     @Subscribe
     public void onProxyInitialize(ProxyInitializeEvent event) {
-        HandshakeConfig config = HandshakeConfig.load(dataDirectory, log);
+        HandshakeConfig config = HandshakeConfig.load(dataDirectory, log::warn);
         if (config.secret().isEmpty()) {
             log.warn("No handshake secret (set {} or {} in {}); bots will not be admitted.",
                     HandshakeConfig.SECRET_ENV, HandshakeConfig.SECRET_KEY, dataDirectory.resolve(HandshakeConfig.FILE_NAME));

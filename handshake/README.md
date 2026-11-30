@@ -1,11 +1,14 @@
 # Bot handshake
 
-A bot proves it holds a shared secret by signing its handshake. A Velocity proxy with the same secret then lets it
-log in in offline mode on an online-mode network, without a Mojang account. Players without a token log in as usual.
+A bot proves it holds a shared secret by signing its handshake. A Velocity proxy, Paper server or Fabric (vanilla)
+server with the same secret then lets it log in in offline mode while everyone else still logs in through Mojang.
+Players without a token log in as usual.
 
 - `core/`: the Java library (`dev.azaleajs:azaleajs-handshake`, package `dev.azaleajs.handshake`): sign, encode,
   parse, verify. Java 17+.
 - `velocity/`: the Velocity plugin (id `azaleajs-handshake`), with the library shaded in. Velocity 4.x, Java 25.
+- `paper/`: the Paper plugin, for an online-mode Paper server with no proxy. Paper 26.3, Java 25.
+- `fabric/`: the Fabric mod, the same for a vanilla server under Fabric's loader (no Fabric API). Minecraft 26.3.
 - `crates/azaleajs-handshake` (in the repository root): the same in Rust; the bot client signs with it.
 - `crates/azaleajs-handshake/golden/handshake.json`: vectors both implementations test against (see its README).
 
@@ -58,13 +61,47 @@ Without a secret the plugin logs a warning and admits no bots. With one, on each
 
 Ignored tokens leave the login to Velocity: on an online-mode proxy a bot without a Mojang account is then refused.
 
-## Paper and other servers without a proxy
+## Paper and vanilla servers without a proxy
 
-There is no Paper plugin. Paper's `PlayerHandshakeEvent` can read the token and change the forwarded host, UUID
-and properties, but whether a login goes through Mojang authentication is decided by the server-wide
-`online-mode` setting; no API turns it off for one connection. Doing so would need a patch to the login listener
-or Netty pipeline injection. Run the server behind Velocity with this plugin, or in offline mode, where bots need no
-token.
+On a server with no proxy, the server itself decides whether a login goes through Mojang: `handleHello` in
+`ServerLoginPacketListenerImpl` sends the encryption request when `server.usesAuthentication()` (online mode), else
+logs the player in with an offline profile. Neither Paper's API nor vanilla offers a per-connection switch, so the
+plugin and the mod make that one decision per connection, for verified bots only:
+
+1. When the handshake packet arrives, the token is verified and cut off the host, so the server sees, logs and
+   routes by the real host. A malformed, badly signed or stale token is logged and dropped; that connection logs in
+   as a player.
+2. When the login hello of a verified connection names the bot the token was signed for, that connection takes the
+   offline branch. Any other hello on it (another name) goes through Mojang as usual.
+
+The rest of the login is the server's own: bans, the whitelist, `AsyncPlayerPreLoginEvent` and other plugins see the
+bot as any offline player. Configuration is the same as the Velocity plugin's (`config.properties` with `secret` and
+`max-age-seconds`, or `AZALEAJS_HANDSHAKE_SECRET`).
+
+### Paper plugin
+
+```sh
+cp paper/build/libs/azaleajs-handshake-paper-0.1.0.jar <server>/plugins/
+# then plugins/azaleajs-handshake/config.properties, or AZALEAJS_HANDSHAKE_SECRET in the server's environment
+```
+
+It compiles against the Paper API only and reaches the internals by reflection, all looked up when it enables
+(`LoginBridge`): a Netty handler goes in front of each connection's packet handler (Paper's
+`ChannelInitializeListenerHolder`), and a verified bot's hello runs Paper's offline branch on that connection
+(`createOfflineProfile`, `callPlayerPreLoginEvents`, `startClientVerification`). A Paper build where one of those is
+missing makes the plugin log an error and admit no bots; it never half-works. It does nothing when `online-mode` is off
+(bots get in anyway) or when Paper expects Velocity forwarding (install the Velocity plugin on the proxy instead).
+
+### Fabric mod (vanilla)
+
+```sh
+cp fabric/build/libs/azaleajs-handshake-fabric-0.1.0.jar <server>/mods/
+# then config/azaleajs-handshake/config.properties, or AZALEAJS_HANDSHAKE_SECRET in the server's environment
+```
+
+A vanilla server has no plugin API, so this is a mod for Fabric's loader (no Fabric API needed). Its mixins rewrite the
+handshake packet (`ServerHandshakePacketListenerImpl.handleIntention`) and wrap the `usesAuthentication()` check in
+`handleHello` (MixinExtras `@ModifyExpressionValue`, so it composes with other mods touching it).
 
 ## Signing from a bot
 
@@ -102,9 +139,13 @@ switch (HandshakeCodec.parse(address)) {
 }
 ```
 
+For a server, `HandshakeGate` wraps parse and verify into one call that also checks the name is a valid player name:
+`gate.check(address)` is `Plain`, `Admit(realHost, username)` or `Refuse(realHost, reason)`. `HandshakeConfig.load`
+reads the settings the plugins use.
+
 ## Tests
 
 ```sh
-cd handshake && ./gradlew build           # Java unit and golden tests
+cd handshake && ./gradlew build           # Java unit and golden tests; builds all three server jars
 cargo test -p azaleajs-handshake          # Rust unit and golden tests
 ```

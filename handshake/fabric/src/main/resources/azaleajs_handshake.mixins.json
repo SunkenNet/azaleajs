@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.azaleajs.handshake.fabric.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "server": ["ConnectionMixin", "ServerHandshakePacketListenerImplMixin", "ServerLoginPacketListenerImplMixin"],
+  "injectors": {"defaultRequire": 1}
+}

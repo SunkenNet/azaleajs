@@ -250,7 +250,8 @@ The GameTest case-comparison harness for vanilla and Paper is documented in [gam
 
 ## Handshake verifier
 
-The server and proxy side of the bot handshake is documented in [handshake/README.md](handshake/README.md).
+The server side of the bot handshake (a Velocity plugin, a Paper plugin and a Fabric mod for vanilla, for online-mode
+servers with or without a proxy) is documented in [handshake/README.md](handshake/README.md).
 
 ## Repository
 
@@ -264,7 +265,7 @@ The server and proxy side of the bot handshake is documented in [handshake/READM
 | `js/` | every bundled script, compiled into the binary: the library, archetypes, scenarios, examples, types |
 | `vendor/azalea` | upstream azalea (git subtree); `scripts/sync-azalea.sh <commit>` moves it and reapplies `patches/azalea/` |
 | `gametest/` | the GameTest harness |
-| `handshake/` | the handshake verifier |
+| `handshake/` | the handshake verifier: Java library, Velocity plugin, Paper plugin, Fabric mod |
 | `scripts/` | end-to-end tests, smoke tests, a local server, the azalea sync |
 | `docs/ARCHITECTURE.md` | how the engine, the runtimes and the scripts fit together |
 

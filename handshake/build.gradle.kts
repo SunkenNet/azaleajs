@@ -1,5 +1,6 @@
 plugins {
     id("com.gradleup.shadow") version "9.4.3" apply false
+    id("net.fabricmc.fabric-loom") version "1.19-SNAPSHOT" apply false
 }
 
 subprojects {

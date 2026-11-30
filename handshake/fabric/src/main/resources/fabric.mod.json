@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "azaleajs_handshake",
+  "version": "${version}",
+  "name": "azaleajs handshake",
+  "description": "Admits bots that sign their handshake with a shared secret in offline mode, on an online-mode server with no proxy.",
+  "authors": ["azaleajs contributors"],
+  "license": "MIT",
+  "environment": "server",
+  "entrypoints": {
+    "server": ["dev.azaleajs.handshake.fabric.HandshakeMod"]
+  },
+  "mixins": ["azaleajs_handshake.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25"
+  }
+}
