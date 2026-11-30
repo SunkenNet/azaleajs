@@ -92,15 +92,6 @@ jobs:
       - name: Build and test
         working-directory: handshake
         run: ./gradlew build
-      - uses: actions/upload-artifact@v7
-        with:
-          name: handshake-jars
-          path: |
-            handshake/core/build/libs/*.jar
-            handshake/velocity/build/libs/azaleajs-handshake-velocity-*.jar
-            handshake/paper/build/libs/azaleajs-handshake-paper-*.jar
-            handshake/fabric/build/libs/azaleajs-handshake-fabric-*.jar
-          if-no-files-found: error
 
   gametest:
     name: GameTest jar (Gradle)
@@ -114,8 +105,3 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Build the Fabric mod and Paper plugin, merged
         run: scripts/gametest.sh jar
-      - uses: actions/upload-artifact@v7
-        with:
-          name: gametest-jar
-          path: gametest/build/azaleajs-gametest.jar
-          if-no-files-found: error
