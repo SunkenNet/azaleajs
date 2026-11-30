@@ -18,11 +18,7 @@ impl BlockModel {
             if let Some(mapped) = self.textures.get(ref_name) {
                 self.resolve_texture(mapped)
             } else {
-                tracing::warn!(
-                    "Texture reference '{}' not found in {:?}",
-                    ref_name,
-                    self.textures.keys()
-                );
+                tracing::warn!("Texture reference '{}' not found in {:?}", ref_name, self.textures.keys());
                 None
             }
         } else {
@@ -30,19 +26,14 @@ impl BlockModel {
         }
     }
 
-    pub fn resolve(
-        raw: &raw::model::BlockModel,
-        all: &HashMap<String, raw::model::BlockModel>,
-    ) -> Self {
+    pub fn resolve(raw: &raw::model::BlockModel, all: &HashMap<String, raw::model::BlockModel>) -> Self {
         let mut textures = HashMap::new();
         let mut elements = raw.elements.clone().unwrap_or_default();
 
         let mut ambient = raw.ambientocclusion.unwrap_or(true);
 
         if let Some(parent_name) = &raw.parent {
-            let name = parent_name
-                .strip_prefix("minecraft:")
-                .unwrap_or(parent_name);
+            let name = parent_name.strip_prefix("minecraft:").unwrap_or(parent_name);
             if let Some(parent_raw) = all.get(name) {
                 let parent = Self::resolve(parent_raw, all);
 
@@ -70,10 +61,6 @@ impl BlockModel {
             textures.insert(k.clone(), value);
         }
 
-        Self {
-            ambient_occlusion: ambient,
-            textures,
-            elements,
-        }
+        Self { ambient_occlusion: ambient, textures, elements }
     }
 }

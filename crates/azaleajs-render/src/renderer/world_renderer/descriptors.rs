@@ -33,9 +33,7 @@ pub fn create_world_descriptor_pool(device: &Device) -> vk::DescriptorPool {
             .descriptor_count(MAX_FRAMES_IN_FLIGHT as u32),
     ];
 
-    let info = vk::DescriptorPoolCreateInfo::default()
-        .pool_sizes(&pool_sizes)
-        .max_sets(MAX_FRAMES_IN_FLIGHT as u32);
+    let info = vk::DescriptorPoolCreateInfo::default().pool_sizes(&pool_sizes).max_sets(MAX_FRAMES_IN_FLIGHT as u32);
 
     unsafe { device.create_descriptor_pool(&info, None).unwrap() }
 }
@@ -46,9 +44,7 @@ pub fn allocate_world_descriptor_sets(
     layout: vk::DescriptorSetLayout,
 ) -> [vk::DescriptorSet; MAX_FRAMES_IN_FLIGHT] {
     let layouts = [layout; MAX_FRAMES_IN_FLIGHT];
-    let alloc_info = vk::DescriptorSetAllocateInfo::default()
-        .descriptor_pool(pool)
-        .set_layouts(&layouts);
+    let alloc_info = vk::DescriptorSetAllocateInfo::default().descriptor_pool(pool).set_layouts(&layouts);
 
     let sets = unsafe { device.allocate_descriptor_sets(&alloc_info).unwrap() };
 
@@ -69,11 +65,8 @@ pub fn update_world_texture_descriptor(
 
     let mut writes = Vec::new();
 
-    let buffer_infos: [_; MAX_FRAMES_IN_FLIGHT] = from_fn(|i| {
-        vk::DescriptorBufferInfo::default()
-            .buffer(uniform_buffers[i].buffer)
-            .range(vk::WHOLE_SIZE)
-    });
+    let buffer_infos: [_; MAX_FRAMES_IN_FLIGHT] =
+        from_fn(|i| vk::DescriptorBufferInfo::default().buffer(uniform_buffers[i].buffer).range(vk::WHOLE_SIZE));
 
     for i in 0..MAX_FRAMES_IN_FLIGHT {
         writes.push(
@@ -105,11 +98,7 @@ pub struct Descriptors {
 }
 
 impl Descriptors {
-    pub fn new(
-        device: &Device,
-        uniform_buffers: &[Buffer; MAX_FRAMES_IN_FLIGHT],
-        texture: &Texture,
-    ) -> Self {
+    pub fn new(device: &Device, uniform_buffers: &[Buffer; MAX_FRAMES_IN_FLIGHT], texture: &Texture) -> Self {
         let layout = create_world_descriptor_set_layout(device);
         let pool = create_world_descriptor_pool(device);
         let sets = allocate_world_descriptor_sets(device, pool, layout);

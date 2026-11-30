@@ -9,25 +9,13 @@ pub struct TimestampQueryPool {
 
 impl TimestampQueryPool {
     pub fn new(device: &ash::Device, count: u32) -> Result<Self, vk::Result> {
-        let info = vk::QueryPoolCreateInfo::default()
-            .query_type(vk::QueryType::TIMESTAMP)
-            .query_count(count);
+        let info = vk::QueryPoolCreateInfo::default().query_type(vk::QueryType::TIMESTAMP).query_count(count);
 
         let handle = unsafe { device.create_query_pool(&info, None)? };
-        Ok(Self {
-            handle,
-            count,
-            reset: false,
-        })
+        Ok(Self { handle, count, reset: false })
     }
 
-    pub fn reset(
-        &mut self,
-        device: &ash::Device,
-        cmd: vk::CommandBuffer,
-        first_query: u32,
-        query_count: u32,
-    ) {
+    pub fn reset(&mut self, device: &ash::Device, cmd: vk::CommandBuffer, first_query: u32, query_count: u32) {
         self.reset = true;
         unsafe { device.cmd_reset_query_pool(cmd, self.handle, first_query, query_count) }
     }

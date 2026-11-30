@@ -10,10 +10,7 @@ use egui::{
 use crate::renderer::{
     mesh::Mesh as GpuMesh,
     ui::{passes::create_egui_render_pass, pipelines::create_egui_pipeline},
-    vulkan::{
-        context::VkContext, frame_sync::MAX_FRAMES_IN_FLIGHT, swapchain::Swapchain,
-        texture::Texture,
-    },
+    vulkan::{context::VkContext, frame_sync::MAX_FRAMES_IN_FLIGHT, swapchain::Swapchain, texture::Texture},
 };
 
 /// Per-frame data for egui rendering.
@@ -82,11 +79,7 @@ pub struct Painter {
 
 impl Painter {
     /// Create a new Vulkan egui painter.
-    pub fn new(
-        ctx: &VkContext,
-        module: vk::ShaderModule,
-        swapchain: &Swapchain,
-    ) -> anyhow::Result<Self> {
+    pub fn new(ctx: &VkContext, module: vk::ShaderModule, swapchain: &Swapchain) -> anyhow::Result<Self> {
         let device = ctx.device();
 
         let render_pass = create_egui_render_pass(ctx, swapchain.format);
@@ -99,8 +92,8 @@ impl Painter {
             .descriptor_count(1)
             .stage_flags(vk::ShaderStageFlags::FRAGMENT);
 
-        let descriptor_set_layout_info = vk::DescriptorSetLayoutCreateInfo::default()
-            .bindings(std::slice::from_ref(&sampler_binding));
+        let descriptor_set_layout_info =
+            vk::DescriptorSetLayoutCreateInfo::default().bindings(std::slice::from_ref(&sampler_binding));
 
         let descriptor_set_layout = unsafe {
             device
@@ -108,9 +101,8 @@ impl Painter {
                 .map_err(|e| anyhow::anyhow!("Failed to create descriptor set layout: {:?}", e))?
         };
 
-        let pool_size = vk::DescriptorPoolSize::default()
-            .ty(vk::DescriptorType::COMBINED_IMAGE_SAMPLER)
-            .descriptor_count(1000);
+        let pool_size =
+            vk::DescriptorPoolSize::default().ty(vk::DescriptorType::COMBINED_IMAGE_SAMPLER).descriptor_count(1000);
 
         let descriptor_pool_info = vk::DescriptorPoolCreateInfo::default()
             .pool_sizes(std::slice::from_ref(&pool_size))
@@ -176,9 +168,7 @@ impl Painter {
                 .layers(1);
 
             let framebuffer = unsafe {
-                device
-                    .create_framebuffer(&framebuffer_info, None)
-                    .expect("Failed to create egui framebuffer")
+                device.create_framebuffer(&framebuffer_info, None).expect("Failed to create egui framebuffer")
             };
             framebuffers.push(framebuffer);
         }
@@ -229,23 +219,16 @@ impl Painter {
         let render_pass_info = vk::RenderPassBeginInfo::default()
             .render_pass(self.render_pass)
             .framebuffer(self.framebuffers[image_index as usize])
-            .render_area(vk::Rect2D {
-                offset: vk::Offset2D { x: 0, y: 0 },
-                extent: self.extent,
-            })
+            .render_area(vk::Rect2D { offset: vk::Offset2D { x: 0, y: 0 }, extent: self.extent })
             .clear_values(&[]); // No clear values for egui overlay
 
         unsafe {
-            ctx.device()
-                .cmd_begin_render_pass(cmd, &render_pass_info, vk::SubpassContents::INLINE);
+            ctx.device().cmd_begin_render_pass(cmd, &render_pass_info, vk::SubpassContents::INLINE);
 
-            ctx.device()
-                .cmd_bind_pipeline(cmd, vk::PipelineBindPoint::GRAPHICS, self.pipeline);
+            ctx.device().cmd_bind_pipeline(cmd, vk::PipelineBindPoint::GRAPHICS, self.pipeline);
         }
 
-        let push_constants = EguiPushConstants {
-            screen_size: [screen_size_px[0] as f32, screen_size_px[1] as f32],
-        };
+        let push_constants = EguiPushConstants { screen_size: [screen_size_px[0] as f32, screen_size_px[1] as f32] };
 
         unsafe {
             ctx.device().cmd_push_constants(
@@ -260,11 +243,7 @@ impl Painter {
             );
         }
 
-        for egui::ClippedPrimitive {
-            clip_rect,
-            primitive,
-        } in clipped_primitives
-        {
+        for egui::ClippedPrimitive { clip_rect, primitive } in clipped_primitives {
             match primitive {
                 Primitive::Mesh(mesh) => {
                     if let Some(texture_id) = self.texture_descriptor_sets.get(&mesh.texture_id) {
@@ -320,20 +299,9 @@ impl Painter {
         let mesh = GpuMesh::new_host(ctx, &mesh.vertices, &mesh.indices);
 
         unsafe {
-            ctx.device().cmd_bind_vertex_buffers(
-                cmd,
-                0,
-                &[mesh.buffer.buffer],
-                &[mesh.vertex_offset],
-            );
-            ctx.device().cmd_bind_index_buffer(
-                cmd,
-                mesh.buffer.buffer,
-                mesh.index_offset,
-                vk::IndexType::UINT32,
-            );
-            ctx.device()
-                .cmd_draw_indexed(cmd, mesh.index_count, 1, 0, 0, 0);
+            ctx.device().cmd_bind_vertex_buffers(cmd, 0, &[mesh.buffer.buffer], &[mesh.vertex_offset]);
+            ctx.device().cmd_bind_index_buffer(cmd, mesh.buffer.buffer, mesh.index_offset, vk::IndexType::UINT32);
+            ctx.device().cmd_draw_indexed(cmd, mesh.index_count, 1, 0, 0, 0);
         }
         self.frame_data[frame_index].meshes.push(mesh);
 
@@ -364,10 +332,7 @@ impl Painter {
         };
 
         let scissor = vk::Rect2D {
-            offset: vk::Offset2D {
-                x: clip_min_x as i32,
-                y: clip_min_y as i32,
-            },
+            offset: vk::Offset2D { x: clip_min_x as i32, y: clip_min_y as i32 },
             extent: vk::Extent2D {
                 width: ((clip_max_x - clip_min_x) as u32).max(1),
                 height: ((clip_max_y - clip_min_y) as u32).max(1),
@@ -415,9 +380,7 @@ impl Painter {
 
         // Clean up any existing texture for this ID
         if let Some(old_texture) = self.textures.insert(tex_id, texture) {
-            self.frame_data[frame_index]
-                .textures_to_destroy
-                .push(old_texture);
+            self.frame_data[frame_index].textures_to_destroy.push(old_texture);
         }
         self.texture_descriptor_sets.insert(tex_id, descriptor_set);
 
@@ -454,8 +417,7 @@ impl Painter {
             .image_info(std::slice::from_ref(&image_info));
 
         unsafe {
-            ctx.device()
-                .update_descriptor_sets(&[descriptor_write], &[]);
+            ctx.device().update_descriptor_sets(&[descriptor_write], &[]);
         }
 
         Ok(descriptor_set)
@@ -466,9 +428,7 @@ impl Painter {
         self.assert_not_destroyed();
 
         if let Some(texture) = self.textures.remove(&tex_id) {
-            self.frame_data[frame_index]
-                .textures_to_destroy
-                .push(texture);
+            self.frame_data[frame_index].textures_to_destroy.push(texture);
         }
         self.texture_descriptor_sets.remove(&tex_id);
         self.images.remove(&tex_id);
@@ -518,19 +478,14 @@ impl Painter {
     }
 
     fn assert_not_destroyed(&self) {
-        assert!(
-            !self.destroyed,
-            "The egui painter has already been destroyed!"
-        );
+        assert!(!self.destroyed, "The egui painter has already been destroyed!");
     }
 }
 
 impl Drop for Painter {
     fn drop(&mut self) {
         if !self.destroyed {
-            tracing::warn!(
-                "You forgot to call destroy() on the egui painter. Resources will leak!"
-            );
+            tracing::warn!("You forgot to call destroy() on the egui painter. Resources will leak!");
         }
     }
 }

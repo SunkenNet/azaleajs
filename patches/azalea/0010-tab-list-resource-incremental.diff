@@ -5,11 +5,11 @@
 # in perf, 2.2 % of all samples, all of it inside the ECS lock). The resource now takes the changed entries only, as the remove path already did; with every bot on
 # one server it still holds that server's tab list.
 # Test: crates/azaleajs-js/tests/simulation.rs (an added player and its latency update reach the resource).
-# Applied by scripts/sync-azalea.sh with `git apply` from the repo root.
-diff --git a/vendor/azalea/azalea-client/src/plugins/packet/game/mod.rs b/vendor/azalea/azalea-client/src/plugins/packet/game/mod.rs
+# Applied inside vendor/azalea by scripts/patch-azalea.sh.
+diff --git a/azalea-client/src/plugins/packet/game/mod.rs b/azalea-client/src/plugins/packet/game/mod.rs
 index a8754c3d..8577b749 100644
---- a/vendor/azalea/azalea-client/src/plugins/packet/game/mod.rs
-+++ b/vendor/azalea/azalea-client/src/plugins/packet/game/mod.rs
+--- a/azalea-client/src/plugins/packet/game/mod.rs
++++ b/azalea-client/src/plugins/packet/game/mod.rs
 @@ -479,6 +479,7 @@ impl GamePacketHandler<'_> {
                              display_name: updated_info.display_name.clone(),
                          };

@@ -2,11 +2,11 @@
 # route search expanded. azalea's A* counts them (num_nodes) but only logs the
 # number. Carry it out in astar::Path and PathFoundEvent, which azaleajs-engine's
 # measure.rs reads alongside found/partial/none.
-# Applied by scripts/sync-azalea.sh with `git apply` from the repo root.
-diff --git a/vendor/azalea/azalea/src/pathfinder/astar/mod.rs b/vendor/azalea/azalea/src/pathfinder/astar/mod.rs
+# Applied inside vendor/azalea by scripts/patch-azalea.sh.
+diff --git a/azalea/src/pathfinder/astar/mod.rs b/azalea/src/pathfinder/astar/mod.rs
 index 87d5d66b..c109d892 100644
---- a/vendor/azalea/azalea/src/pathfinder/astar/mod.rs
-+++ b/vendor/azalea/azalea/src/pathfinder/astar/mod.rs
+--- a/azalea/src/pathfinder/astar/mod.rs
++++ b/azalea/src/pathfinder/astar/mod.rs
 @@ -26,6 +26,8 @@ where
      /// For Azalea's pathfinder, this is generally the estimated amount of time
      /// that it takes to complete the path, in ticks.
@@ -32,10 +32,10 @@ index 87d5d66b..c109d892 100644
      }
  }
  
-diff --git a/vendor/azalea/azalea/src/pathfinder/mod.rs b/vendor/azalea/azalea/src/pathfinder/mod.rs
+diff --git a/azalea/src/pathfinder/mod.rs b/azalea/src/pathfinder/mod.rs
 index 1c4e63ca..99670a48 100644
---- a/vendor/azalea/azalea/src/pathfinder/mod.rs
-+++ b/vendor/azalea/azalea/src/pathfinder/mod.rs
+--- a/azalea/src/pathfinder/mod.rs
++++ b/azalea/src/pathfinder/mod.rs
 @@ -148,6 +148,8 @@ pub struct PathFoundEvent {
      pub is_partial: bool,
      pub successors_fn: SuccessorsFn,

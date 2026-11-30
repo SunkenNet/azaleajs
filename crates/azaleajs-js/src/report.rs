@@ -39,11 +39,7 @@ fn now_millis() -> i64 {
 
 /// A JS number as JSON: whole numbers without a fraction, like `JSON.stringify`.
 fn number(value: f64) -> Value {
-    if value.fract() == 0.0 && value.abs() < 9.007_199_254_740_992e15 {
-        json!(value as i64)
-    } else {
-        json!(value)
-    }
+    if value.fract() == 0.0 && value.abs() < 9.007_199_254_740_992e15 { json!(value as i64) } else { json!(value) }
 }
 
 /// `new Date(millis).toISOString()`.
@@ -315,7 +311,10 @@ mod tests {
         let summary = report.summary(&allow);
         assert!(summary.starts_with("scenario smoke: FAILED after 61 s\n"), "{summary}");
         assert!(summary.contains("    kick x7 (allowed)\n      bot_0: kicked: Flying is not enabled"), "{summary}");
-        assert!(summary.contains("  bot_1              miner          no      0        1       never joined"), "{summary}");
+        assert!(
+            summary.contains("  bot_1              miner          no      0        1       never joined"),
+            "{summary}"
+        );
         report.problems.clear();
         assert_eq!(report.to_json(&allow)["passed"], true);
     }

@@ -2,9 +2,9 @@ use std::{array::from_fn, cmp::Ordering, collections::HashMap, sync::Arc};
 
 use ash::vk;
 use azalea::core::position::ChunkSectionPos;
+use azaleajs_assets::{Assets, processed::atlas::TextureEntry};
 use glam::{Vec3, Vec4};
 use image::GenericImageView;
-use azaleajs_assets::{Assets, processed::atlas::TextureEntry};
 use vk_mem::MemoryUsage;
 
 use crate::{
@@ -108,8 +108,7 @@ impl WorldRenderer {
         uniforms: &[Buffer; MAX_FRAMES_IN_FLIGHT],
         options: WorldRendererFeatures,
     ) -> Self {
-        let atlas_image =
-            animation::create_initial_atlas(&assets.block_atlas, &assets.block_textures);
+        let atlas_image = animation::create_initial_atlas(&assets.block_atlas, &assets.block_textures);
         let blocks_texture = Texture::from_image(ctx, atlas_image);
 
         let render_pass = create_world_render_pass(ctx, render_targets);
@@ -122,17 +121,11 @@ impl WorldRenderer {
             render_pass,
             descriptors.layout,
             module,
-            PipelineOptions {
-                wireframe_enabled: options.fill_mode_non_solid,
-            },
+            PipelineOptions { wireframe_enabled: options.fill_mode_non_solid },
         );
 
-        let hiz_compute = hiz::HiZCompute::new(
-            ctx,
-            module,
-            &render_targets.depth_pyramids,
-            &render_targets.depth_images,
-        );
+        let hiz_compute =
+            hiz::HiZCompute::new(ctx, module, &render_targets.depth_pyramids, &render_targets.depth_images);
 
         let visibility_uniforms: [_; MAX_FRAMES_IN_FLIGHT] = from_fn(|_i| {
             Buffer::new(
@@ -144,14 +137,8 @@ impl WorldRenderer {
             )
         });
 
-        let visibility_compute = VisibilityCompute::new(
-            ctx,
-            module,
-            &visibility_uniforms,
-            &render_targets.depth_pyramids,
-            32,
-            1,
-        );
+        let visibility_compute =
+            VisibilityCompute::new(ctx, module, &visibility_uniforms, &render_targets.depth_pyramids, 32, 1);
         let aabb_renderer = AabbRenderer::new(ctx, &visibility_uniforms, module, render_pass);
 
         Self {
@@ -192,11 +179,7 @@ impl WorldRenderer {
     }
 
     pub fn average_mesh_time_ms(&self) -> f32 {
-        if let Some(mesher) = &self.mesher {
-            mesher.average_mesh_time_ms()
-        } else {
-            0.0
-        }
+        if let Some(mesher) = &self.mesher { mesher.average_mesh_time_ms() } else { 0.0 }
     }
 
     pub fn update(
@@ -238,12 +221,10 @@ impl WorldRenderer {
                 let vb = self.visibility_buffers.as_ref().unwrap();
 
                 for f in 0..MAX_FRAMES_IN_FLIGHT {
-                    self.visibility_compute
-                        .rewrite_frame_set(ctx.device(), f, &vb.outputs[f]);
+                    self.visibility_compute.rewrite_frame_set(ctx.device(), f, &vb.outputs[f]);
                 }
 
-                self.aabb_renderer
-                    .recreate_descriptor_sets(ctx.device(), &vb.outputs);
+                self.aabb_renderer.recreate_descriptor_sets(ctx.device(), &vb.outputs);
 
                 self.mesher = Some(Mesher::new(self.assets.clone(), world));
             }
@@ -266,12 +247,10 @@ impl WorldRenderer {
                 vb.recreate(ctx, radius, height);
 
                 for f in 0..MAX_FRAMES_IN_FLIGHT {
-                    self.visibility_compute
-                        .rewrite_frame_set(ctx.device(), f, &vb.outputs[f]);
+                    self.visibility_compute.rewrite_frame_set(ctx.device(), f, &vb.outputs[f]);
                 }
 
-                self.aabb_renderer
-                    .recreate_descriptor_sets(ctx.device(), &vb.outputs);
+                self.aabb_renderer.recreate_descriptor_sets(ctx.device(), &vb.outputs);
             }
         }
     }
@@ -296,13 +275,7 @@ impl WorldRenderer {
             let grid_min_z = (cam_chunk_z) as f32 * CHUNK;
             let grid_origin_ws = Vec4::new(
                 grid_min_x,
-                (self
-                    .mesher
-                    .as_ref()
-                    .map(|m| m.world.read().chunks.min_y())
-                    .unwrap_or(0)
-                    / 16) as f32
-                    * CHUNK,
+                (self.mesher.as_ref().map(|m| m.world.read().chunks.min_y()).unwrap_or(0) / 16) as f32 * CHUNK,
                 grid_min_z,
                 0.0,
             );
@@ -314,20 +287,13 @@ impl WorldRenderer {
                 height: vb.height,
             };
 
-            frame_ctx.upload_to(
-                &[visibility_uniform],
-                &self.visibility_uniforms[frame_ctx.frame_index],
-            );
+            frame_ctx.upload_to(&[visibility_uniform], &self.visibility_uniforms[frame_ctx.frame_index]);
         }
 
-        ctx.cmd_begin_debug_label(
-            frame_ctx.cmd,
-            format!("World Render Frame {}", frame_ctx.frame_index),
-        );
+        ctx.cmd_begin_debug_label(frame_ctx.cmd, format!("World Render Frame {}", frame_ctx.frame_index));
 
         ctx.cmd_begin_debug_label(frame_ctx.cmd, "Update meshes");
-        self.mesh_store
-            .process_mesher_results(frame_ctx, &self.mesher);
+        self.mesh_store.process_mesher_results(frame_ctx, &self.mesher);
 
         ctx.cmd_end_debug_label(frame_ctx.cmd);
 
@@ -350,12 +316,7 @@ impl WorldRenderer {
             ctx.cmd_begin_debug_label(frame_ctx.cmd, "Draw AABBs");
             let side = frame_ctx.config.render_distance * 2 + 1;
             let instance_count = side * side * vb.height as u32;
-            self.aabb_renderer.draw(
-                ctx.device(),
-                frame_ctx.cmd,
-                instance_count,
-                frame_ctx.frame_index,
-            );
+            self.aabb_renderer.draw(ctx.device(), frame_ctx.cmd, instance_count, frame_ctx.frame_index);
             ctx.cmd_end_debug_label(frame_ctx.cmd);
         }
 
@@ -416,24 +377,14 @@ impl WorldRenderer {
             [0.47, 0.655, 1.0, 1.0]
         };
         let clear_values = [
-            vk::ClearValue {
-                color: vk::ClearColorValue { float32: sky },
-            },
-            vk::ClearValue {
-                depth_stencil: vk::ClearDepthStencilValue {
-                    depth: 0.0,
-                    stencil: 0,
-                },
-            },
+            vk::ClearValue { color: vk::ClearColorValue { float32: sky } },
+            vk::ClearValue { depth_stencil: vk::ClearDepthStencilValue { depth: 0.0, stencil: 0 } },
         ];
 
         let rp_info = vk::RenderPassBeginInfo::default()
             .render_pass(self.render_pass)
             .framebuffer(self.framebuffers[frame_ctx.image_index as usize])
-            .render_area(vk::Rect2D {
-                offset: vk::Offset2D { x: 0, y: 0 },
-                extent,
-            })
+            .render_area(vk::Rect2D { offset: vk::Offset2D { x: 0, y: 0 }, extent })
             .clear_values(&clear_values);
 
         unsafe {
@@ -450,14 +401,7 @@ impl WorldRenderer {
                     max_depth: 1.0,
                 }],
             );
-            device.cmd_set_scissor(
-                cmd,
-                0,
-                &[vk::Rect2D {
-                    offset: vk::Offset2D { x: 0, y: 0 },
-                    extent,
-                }],
-            );
+            device.cmd_set_scissor(cmd, 0, &[vk::Rect2D { offset: vk::Offset2D { x: 0, y: 0 }, extent }]);
         }
     }
 
@@ -466,14 +410,7 @@ impl WorldRenderer {
     }
 
     pub fn draw(&mut self, frame_ctx: &mut FrameCtx, camera_pos: glam::Vec3) {
-        let FrameCtx {
-            ctx,
-            cmd,
-            frame_index,
-            view_proj,
-            config,
-            ..
-        } = frame_ctx;
+        let FrameCtx { ctx, cmd, frame_index, view_proj, config, .. } = frame_ctx;
         let device = ctx.device();
 
         ctx.cmd_begin_debug_label(*cmd, "Draw Blocks");
@@ -493,11 +430,7 @@ impl WorldRenderer {
         }
 
         for (pos, mesh) in &self.mesh_store.blocks {
-            let pos_min = Vec3::new(
-                pos.x as f32 * 16.0,
-                pos.y as f32 * 16.0,
-                pos.z as f32 * 16.0,
-            );
+            let pos_min = Vec3::new(pos.x as f32 * 16.0, pos.y as f32 * 16.0, pos.z as f32 * 16.0);
             let pos_max = Vec3::new(pos_min.x + 16.0, pos_min.y + 16.0, pos_min.z + 16.0);
 
             if !visibility::aabb_visible(view_proj, pos_min, pos_max) {
@@ -508,12 +441,7 @@ impl WorldRenderer {
             let offsets = [mesh.vertex_offset];
             unsafe {
                 device.cmd_bind_vertex_buffers(*cmd, 0, &vertex_buffers, &offsets);
-                device.cmd_bind_index_buffer(
-                    *cmd,
-                    mesh.buffer.buffer,
-                    mesh.index_offset,
-                    vk::IndexType::UINT32,
-                );
+                device.cmd_bind_index_buffer(*cmd, mesh.buffer.buffer, mesh.index_offset, vk::IndexType::UINT32);
                 device.cmd_draw_indexed(*cmd, mesh.index_count, 1, 0, 0, 0);
             }
         }
@@ -540,11 +468,7 @@ impl WorldRenderer {
         });
 
         for (pos, mesh) in water_meshes {
-            let pos_min = Vec3::new(
-                pos.x as f32 * 16.0,
-                pos.y as f32 * 16.0,
-                pos.z as f32 * 16.0,
-            );
+            let pos_min = Vec3::new(pos.x as f32 * 16.0, pos.y as f32 * 16.0, pos.z as f32 * 16.0);
             let pos_max = Vec3::new(pos_min.x + 16.0, pos_min.y + 16.0, pos_min.z + 16.0);
 
             if !visibility::aabb_visible(view_proj, pos_min, pos_max) {
@@ -556,12 +480,7 @@ impl WorldRenderer {
 
             unsafe {
                 device.cmd_bind_vertex_buffers(*cmd, 0, &vertex_buffers, &offsets);
-                device.cmd_bind_index_buffer(
-                    *cmd,
-                    mesh.buffer.buffer,
-                    mesh.index_offset,
-                    vk::IndexType::UINT32,
-                );
+                device.cmd_bind_index_buffer(*cmd, mesh.buffer.buffer, mesh.index_offset, vk::IndexType::UINT32);
                 device.cmd_draw_indexed(*cmd, mesh.index_count, 1, 0, 0, 0);
             }
         }
@@ -569,9 +488,7 @@ impl WorldRenderer {
     }
 
     pub fn upload_dirty_textures(&mut self, frame_ctx: &mut FrameCtx) {
-        let dirty = self
-            .animation_manager
-            .dirty_textures(&self.assets.block_textures);
+        let dirty = self.animation_manager.dirty_textures(&self.assets.block_textures);
         if dirty.is_empty() {
             return;
         }
@@ -581,11 +498,7 @@ impl WorldRenderer {
 
         for (name, tex, (fw, fh), frame_idx) in dirty {
             if let Some(placed) = self.assets.block_atlas.sprites.get(name) {
-                let (fx, fy) = tex
-                    .animation
-                    .as_ref()
-                    .unwrap()
-                    .get_frame(frame_idx, tex.size());
+                let (fx, fy) = tex.animation.as_ref().unwrap().get_frame(frame_idx, tex.size());
 
                 let frame_img = tex.data.view(fx, fy, fw, fh).to_image();
                 let bytes = frame_img.as_raw();
@@ -605,16 +518,8 @@ impl WorldRenderer {
                                 .base_array_layer(0)
                                 .layer_count(1),
                         )
-                        .image_offset(vk::Offset3D {
-                            x: placed.x as i32,
-                            y: placed.y as i32,
-                            z: 0,
-                        })
-                        .image_extent(vk::Extent3D {
-                            width: fw,
-                            height: fh,
-                            depth: 1,
-                        }),
+                        .image_offset(vk::Offset3D { x: placed.x as i32, y: placed.y as i32, z: 0 })
+                        .image_extent(vk::Extent3D { width: fw, height: fh, depth: 1 }),
                 );
             }
         }
@@ -667,13 +572,8 @@ impl WorldRenderer {
         }
         self.framebuffers = create_framebuffers(ctx, render_targets, self.render_pass);
 
-        self.hiz_compute.recreate(
-            ctx,
-            &render_targets.depth_pyramids,
-            &render_targets.depth_images,
-        );
-        self.visibility_compute
-            .recreate_image_sets(ctx, &render_targets.depth_pyramids);
+        self.hiz_compute.recreate(ctx, &render_targets.depth_pyramids, &render_targets.depth_images);
+        self.visibility_compute.recreate_image_sets(ctx, &render_targets.depth_pyramids);
     }
 
     pub fn destroy(&mut self, ctx: &VkContext) {

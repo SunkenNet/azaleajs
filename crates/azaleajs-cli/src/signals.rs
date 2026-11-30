@@ -2,11 +2,15 @@
 //! report is written) and says so on stderr; the handler is then gone, so a second one ends the process at once.
 
 use std::sync::Arc;
-use std::sync::atomic::{AtomicI32, Ordering};
+#[cfg(unix)]
+use std::sync::atomic::AtomicI32;
+use std::sync::atomic::Ordering;
 
+#[cfg(unix)]
 /// The write end of the self-pipe the handler writes the signal number to.
 static PIPE_WRITE: AtomicI32 = AtomicI32::new(-1);
 
+#[cfg(unix)]
 extern "C" fn on_signal(signal: libc::c_int) {
     let fd = PIPE_WRITE.load(Ordering::Relaxed);
     if fd >= 0 {
@@ -19,6 +23,7 @@ extern "C" fn on_signal(signal: libc::c_int) {
 }
 
 /// Installs the handlers for SIGINT and SIGTERM: the first sets the run's stop flag.
+#[cfg(unix)]
 pub fn install(shared: Arc<azaleajs_js::Shared>) {
     let mut fds = [0 as libc::c_int; 2];
     // SAFETY: pipe(2) writes two descriptors into the array passed.
@@ -57,4 +62,18 @@ pub fn install(shared: Arc<azaleajs_js::Shared>) {
             libc::signal(signal, on_signal as *const () as libc::sighandler_t);
         }
     }
+}
+
+/// Installs the console handler for Ctrl-C, Ctrl-Break and closing the console: the first sets the run's stop flag, a
+/// second ends the process.
+#[cfg(windows)]
+pub fn install(shared: Arc<azaleajs_js::Shared>) {
+    let seen = std::sync::atomic::AtomicBool::new(false);
+    let _ = ctrlc::set_handler(move || {
+        if seen.swap(true, Ordering::Relaxed) {
+            std::process::exit(130);
+        }
+        shared.stopping.store(true, Ordering::Relaxed);
+        eprintln!("stopping the bots (again to quit at once)");
+    });
 }

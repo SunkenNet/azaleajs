@@ -13,9 +13,9 @@ use std::sync::{Arc, OnceLock};
 
 use anyhow::{Context, Result};
 use azalea::block::BlockState;
+use azaleajs_assets::processed::model::{BlockModel, Cube, Face};
 use image::RgbaImage;
 use parking_lot::Mutex;
-use azaleajs_assets::processed::model::{BlockModel, Cube, Face};
 
 /// Constant tints (no biome colours): grass, foliage, water, and the blocks whose tint never changes.
 const GRASS: u32 = 0x7cbd6b;
@@ -116,8 +116,11 @@ fn tint_for(block: &str) -> [f32; 3] {
 pub fn resource_packs(folder: &Path) -> Vec<PathBuf> {
     let mut packs = Vec::new();
     if let Ok(entries) = std::fs::read_dir(folder) {
-        let mut zips: Vec<PathBuf> =
-            entries.flatten().map(|entry| entry.path()).filter(|path| path.extension().is_some_and(|ext| ext == "zip")).collect();
+        let mut zips: Vec<PathBuf> = entries
+            .flatten()
+            .map(|entry| entry.path())
+            .filter(|path| path.extension().is_some_and(|ext| ext == "zip"))
+            .collect();
         zips.sort();
         packs.extend(zips);
     }
@@ -169,8 +172,13 @@ impl BlockTextures {
     /// Loads the models and textures from `assets_dir` (the `minecraft` folder of the extracted client jar, or the
     /// folder holding it) and lays `packs` over the textures.
     pub fn load(assets_dir: &Path, packs: &[PathBuf]) -> Result<BlockTextures> {
-        let dir = if assets_dir.join("minecraft/blockstates").is_dir() { assets_dir.join("minecraft") } else { assets_dir.to_path_buf() };
-        let assets = azaleajs_assets::load_assets(&dir, 16_384).with_context(|| format!("loading assets from {}", dir.display()))?;
+        let dir = if assets_dir.join("minecraft/blockstates").is_dir() {
+            assets_dir.join("minecraft")
+        } else {
+            assets_dir.to_path_buf()
+        };
+        let assets = azaleajs_assets::load_assets(&dir, 16_384)
+            .with_context(|| format!("loading assets from {}", dir.display()))?;
         let mut textures = HashMap::new();
         for (name, entry) in &assets.block_textures {
             let frame = entry.size();
@@ -226,7 +234,14 @@ impl BlockTextures {
                 && let Some(texture) = self.texture(model, "#particle")
             {
                 let tinted = name.contains("water").then_some(tint);
-                let faces = std::array::from_fn(|_| Some(PreparedFace { texture: Some(texture.clone()), uv: [0.0, 0.0, 16.0, 16.0], rotation: 0, tint: tinted }));
+                let faces = std::array::from_fn(|_| {
+                    Some(PreparedFace {
+                        texture: Some(texture.clone()),
+                        uv: [0.0, 0.0, 16.0, 16.0],
+                        rotation: 0,
+                        tint: tinted,
+                    })
+                });
                 elements.push(PreparedElement { from: [0.0; 3], to: [16.0; 3], rotation: None, faces, shade: true });
             }
             models.push(PreparedModel {
@@ -372,7 +387,10 @@ fn prepare_element(cube: &Cube, face: FaceMaker) -> PreparedElement {
                 .map(f64::to_radians);
             }
         }
-        ElementRotation { origin: [rotation.origin.x as f64, rotation.origin.y as f64, rotation.origin.z as f64], angles }
+        ElementRotation {
+            origin: [rotation.origin.x as f64, rotation.origin.y as f64, rotation.origin.z as f64],
+            angles,
+        }
     });
     PreparedElement { from, to, rotation, faces, shade: cube.shade }
 }
@@ -513,7 +531,8 @@ mod tests {
 
     fn assets() -> Option<PathBuf> {
         let root = azaleajs_assets::default_assets_root();
-        azaleajs_assets::is_fetched(&root, azaleajs_assets::MC_VERSION).then(|| azaleajs_assets::version_dir(&root, azaleajs_assets::MC_VERSION))
+        azaleajs_assets::is_fetched(&root, azaleajs_assets::MC_VERSION)
+            .then(|| azaleajs_assets::version_dir(&root, azaleajs_assets::MC_VERSION))
     }
 
     fn down(state: BlockState, textures: &BlockTextures, x: f64, z: f64) -> Option<Hit> {
@@ -539,11 +558,17 @@ mod tests {
         assert_eq!(hit.colour.map(|c| (c * 255.0).round() as u8), [pixel[0], pixel[1], pixel[2]]);
 
         let grass = down(BlockState::from(BlockKind::GrassBlock), &textures, 0.5, 0.5).expect("grass top");
-        assert!(grass.colour[1] > grass.colour[0] && grass.colour[1] > grass.colour[2], "tinted green: {:?}", grass.colour);
+        assert!(
+            grass.colour[1] > grass.colour[0] && grass.colour[1] > grass.colour[2],
+            "tinted green: {:?}",
+            grass.colour
+        );
 
         // Short grass: some columns are clear (cut out), some hit the plant.
         let plant = BlockState::from(BlockKind::ShortGrass);
-        let hits = (0..16).filter(|i| textures.hit(plant, [0, 0, 0], [*i as f64 / 16.0 + 0.03, 0.5, -1.0], [0.0, 0.0, 1.0]).is_some()).count();
+        let hits = (0..16)
+            .filter(|i| textures.hit(plant, [0, 0, 0], [*i as f64 / 16.0 + 0.03, 0.5, -1.0], [0.0, 0.0, 1.0]).is_some())
+            .count();
         assert!(hits > 0 && hits < 16, "{hits} of 16 rays met the plant");
 
         // A bottom oak stair facing east has its step on the east half: a ray down on the west half meets the slab at
@@ -553,7 +578,9 @@ mod tests {
             .into_iter()
             .find(|state| {
                 let block = state.to_trait();
-                block.get_property("facing") == Some("east") && block.get_property("half") == Some("bottom") && block.get_property("shape") == Some("straight")
+                block.get_property("facing") == Some("east")
+                    && block.get_property("half") == Some("bottom")
+                    && block.get_property("shape") == Some("straight")
             })
             .unwrap();
         assert!((down(stairs, &textures, 0.25, 0.5).unwrap().distance - 2.5).abs() < 1e-6);
@@ -563,7 +590,9 @@ mod tests {
             .into_iter()
             .find(|state| {
                 let block = state.to_trait();
-                block.get_property("facing") == Some("south") && block.get_property("half") == Some("bottom") && block.get_property("shape") == Some("straight")
+                block.get_property("facing") == Some("south")
+                    && block.get_property("half") == Some("bottom")
+                    && block.get_property("shape") == Some("straight")
             })
             .unwrap();
         assert!((down(south, &textures, 0.5, 0.75).unwrap().distance - 2.0).abs() < 1e-6, "y 90 turns the step south");

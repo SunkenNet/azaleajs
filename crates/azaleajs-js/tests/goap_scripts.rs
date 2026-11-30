@@ -12,7 +12,8 @@ use serde_json::{Value, json};
 fn host() -> Host {
     let engine = Engine::start(None).expect("engine");
     let cwd = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    Host::start(engine, HostConfig { threads: 2, script_dirs: vec![], cwd, scenario: "goap-scripts".to_owned() }).expect("host")
+    Host::start(engine, HostConfig { threads: 2, script_dirs: vec![], cwd, scenario: "goap-scripts".to_owned() })
+        .expect("host")
 }
 
 fn eval(host: &Host, code: &str) -> Value {
@@ -137,10 +138,20 @@ fn example_scripts_register_plan_and_run() {
             "utilityGoals GreeterGoal",
         ]
     );
-    assert_eq!(result["counts"], json!({ "goals": 4, "actions": 5, "sensors": 1, "controllers": 1, "utilityGoals": 1 }));
-    assert!(result["summary"]["sensors"][0]["source"].as_str().unwrap().ends_with("goap/sensors"), "{}", result["summary"]);
+    assert_eq!(
+        result["counts"],
+        json!({ "goals": 4, "actions": 5, "sensors": 1, "controllers": 1, "utilityGoals": 1 })
+    );
+    assert!(
+        result["summary"]["sensors"][0]["source"].as_str().unwrap().ends_with("goap/sensors"),
+        "{}",
+        result["summary"]
+    );
     assert_eq!(strings(&result["goals"]), ["clear_blocks", "defend", "eat_when_hungry", "reach_objective"]);
-    assert_eq!(strings(&result["actions"]), ["flee", "mine_block", "move_to_objective", "quick_eat", "wander_to_objective"]);
+    assert_eq!(
+        strings(&result["actions"]),
+        ["flee", "mine_block", "move_to_objective", "quick_eat", "wander_to_objective"]
+    );
     assert_eq!(strings(&result["controllers"]), ["quickEat"]);
     assert_eq!(strings(&result["sensors"]), ["SwarmSensor"]);
     assert_eq!(strings(&result["utility"]), ["scripted_greeter"]);
@@ -158,7 +169,10 @@ fn example_scripts_register_plan_and_run() {
     assert_eq!(steps[29], "done");
     assert_eq!(result["controllerSent"], json!(["useItem"]), "QuickEatController uses the item once");
 
-    assert_eq!(result["greeter"], json!({ "applicable": true, "utility": 0.04, "status": "complete", "sent": ["swing"], "cooldown": 8000 }));
+    assert_eq!(
+        result["greeter"],
+        json!({ "applicable": true, "utility": 0.04, "status": "complete", "sent": ["swing"], "cooldown": 8000 })
+    );
 }
 
 // A class is a goal, action, sensor, utility goal or controller by its methods; classes in an exported plain object
@@ -182,7 +196,13 @@ fn classes_register_by_their_methods() {
     );
     assert_eq!(
         strings(&result),
-        ["goals Goal", "actions scripts.Action", "sensors scripts.Sensor", "utilityGoals scripts.nested.Utility", "controllers scripts.nested.Controller"]
+        [
+            "goals Goal",
+            "actions scripts.Action",
+            "sensors scripts.Sensor",
+            "utilityGoals scripts.nested.Utility",
+            "controllers scripts.nested.Controller"
+        ]
     );
 }
 

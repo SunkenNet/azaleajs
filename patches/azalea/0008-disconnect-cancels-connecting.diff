@@ -6,11 +6,11 @@
 # had hundreds). The disconnect now also drops the task, which cancels it.
 # Test: crates/azaleajs-js/tests/early_quit.rs; e2e --only scale.
 # Drop this patch once upstream azalea cancels a pending connection on disconnect.
-# Applied by scripts/sync-azalea.sh with `git apply` from the repo root.
-diff --git a/vendor/azalea/azalea-client/src/plugins/disconnect.rs b/vendor/azalea/azalea-client/src/plugins/disconnect.rs
+# Applied inside vendor/azalea by scripts/patch-azalea.sh.
+diff --git a/azalea-client/src/plugins/disconnect.rs b/azalea-client/src/plugins/disconnect.rs
 index 6dcd1e4f..a3d0e269 100644
---- a/vendor/azalea/azalea-client/src/plugins/disconnect.rs
-+++ b/vendor/azalea/azalea-client/src/plugins/disconnect.rs
+--- a/azalea-client/src/plugins/disconnect.rs
++++ b/azalea-client/src/plugins/disconnect.rs
 @@ -14,8 +14,8 @@ use super::login::IsAuthenticated;
  #[cfg(feature = "online-mode")]
  use crate::chat_signing;

@@ -31,11 +31,7 @@ impl AllocatedImage {
         memory_usage: MemoryUsage,
         aspect_mask: vk::ImageAspectFlags,
     ) -> Self {
-        let extent = vk::Extent3D {
-            width,
-            height,
-            depth: 1,
-        };
+        let extent = vk::Extent3D { width, height, depth: 1 };
 
         let image_info = vk::ImageCreateInfo::default()
             .image_type(vk::ImageType::TYPE_2D)
@@ -48,24 +44,14 @@ impl AllocatedImage {
             .usage(usage)
             .sharing_mode(vk::SharingMode::EXCLUSIVE);
 
-        let alloc_info = AllocationCreateInfo {
-            usage: memory_usage,
-            ..Default::default()
-        };
+        let alloc_info = AllocationCreateInfo { usage: memory_usage, ..Default::default() };
 
-        let (image, allocation) = unsafe {
-            ctx.allocator()
-                .create_image(&image_info, &alloc_info)
-                .expect("Failed to create VMA image")
-        };
+        let (image, allocation) =
+            unsafe { ctx.allocator().create_image(&image_info, &alloc_info).expect("Failed to create VMA image") };
 
         let view_info = vk::ImageViewCreateInfo::default()
             .image(image)
-            .view_type(if array_layers > 1 {
-                vk::ImageViewType::TYPE_2D_ARRAY
-            } else {
-                vk::ImageViewType::TYPE_2D
-            })
+            .view_type(if array_layers > 1 { vk::ImageViewType::TYPE_2D_ARRAY } else { vk::ImageViewType::TYPE_2D })
             .format(format)
             .subresource_range(vk::ImageSubresourceRange {
                 aspect_mask,
@@ -77,17 +63,7 @@ impl AllocatedImage {
 
         let default_view = unsafe { ctx.device().create_image_view(&view_info, None).unwrap() };
 
-        Self {
-            image,
-            allocation,
-            format,
-            extent,
-            mip_levels,
-            array_layers,
-            samples,
-            usage,
-            default_view,
-        }
+        Self { image, allocation, format, extent, mip_levels, array_layers, samples, usage, default_view }
     }
 
     pub fn color_2d_device(
@@ -142,12 +118,7 @@ impl AllocatedImage {
         )
     }
 
-    pub fn create_mip_view(
-        &self,
-        device: &Device,
-        aspect_mask: vk::ImageAspectFlags,
-        mip: u32,
-    ) -> vk::ImageView {
+    pub fn create_mip_view(&self, device: &Device, aspect_mask: vk::ImageAspectFlags, mip: u32) -> vk::ImageView {
         assert!(mip < self.mip_levels);
         let info = vk::ImageViewCreateInfo::default()
             .image(self.image)
@@ -191,8 +162,7 @@ impl AllocatedImage {
         unsafe {
             let device = ctx.device();
             device.destroy_image_view(self.default_view, None);
-            ctx.allocator()
-                .destroy_image(self.image, &mut self.allocation);
+            ctx.allocator().destroy_image(self.image, &mut self.allocation);
         }
     }
 }

@@ -38,20 +38,12 @@ impl AabbRenderer {
         ];
 
         let layout_info = vk::DescriptorSetLayoutCreateInfo::default().bindings(&bindings);
-        let descriptor_set_layout = unsafe {
-            device
-                .create_descriptor_set_layout(&layout_info, None)
-                .unwrap()
-        };
+        let descriptor_set_layout = unsafe { device.create_descriptor_set_layout(&layout_info, None).unwrap() };
 
-        let pipeline_layout_info = vk::PipelineLayoutCreateInfo::default()
-            .set_layouts(std::slice::from_ref(&descriptor_set_layout));
+        let pipeline_layout_info =
+            vk::PipelineLayoutCreateInfo::default().set_layouts(std::slice::from_ref(&descriptor_set_layout));
 
-        let pipeline_layout = unsafe {
-            device
-                .create_pipeline_layout(&pipeline_layout_info, None)
-                .unwrap()
-        };
+        let pipeline_layout = unsafe { device.create_pipeline_layout(&pipeline_layout_info, None).unwrap() };
 
         let pipeline = Self::create_pipeline(ctx, module, render_pass, pipeline_layout);
 
@@ -63,9 +55,8 @@ impl AabbRenderer {
             .max_sets(MAX_FRAMES_IN_FLIGHT as u32);
         let descriptor_pool = unsafe { device.create_descriptor_pool(&pool_info, None).unwrap() };
         let layouts = vec![descriptor_set_layout; MAX_FRAMES_IN_FLIGHT];
-        let alloc_info = vk::DescriptorSetAllocateInfo::default()
-            .descriptor_pool(descriptor_pool)
-            .set_layouts(&layouts);
+        let alloc_info =
+            vk::DescriptorSetAllocateInfo::default().descriptor_pool(descriptor_pool).set_layouts(&layouts);
 
         let descriptor_sets: [_; MAX_FRAMES_IN_FLIGHT] =
             unsafe { device.allocate_descriptor_sets(&alloc_info).unwrap() }
@@ -87,13 +78,7 @@ impl AabbRenderer {
             }
         }
 
-        Self {
-            pipeline_layout,
-            pipeline,
-            descriptor_set_layout,
-            descriptor_pool,
-            descriptor_sets,
-        }
+        Self { pipeline_layout, pipeline, descriptor_set_layout, descriptor_pool, descriptor_sets }
     }
 
     fn create_pipeline(
@@ -120,12 +105,10 @@ impl AabbRenderer {
         // No vertex input (geometry generated in shader)
         let vertex_input = vk::PipelineVertexInputStateCreateInfo::default();
 
-        let input_assembly = vk::PipelineInputAssemblyStateCreateInfo::default()
-            .topology(vk::PrimitiveTopology::LINE_LIST);
+        let input_assembly =
+            vk::PipelineInputAssemblyStateCreateInfo::default().topology(vk::PrimitiveTopology::LINE_LIST);
 
-        let viewport_state = vk::PipelineViewportStateCreateInfo::default()
-            .viewport_count(1)
-            .scissor_count(1);
+        let viewport_state = vk::PipelineViewportStateCreateInfo::default().viewport_count(1).scissor_count(1);
 
         let rasterizer = vk::PipelineRasterizationStateCreateInfo::default()
             .polygon_mode(vk::PolygonMode::LINE)
@@ -133,8 +116,8 @@ impl AabbRenderer {
             .front_face(vk::FrontFace::COUNTER_CLOCKWISE)
             .line_width(1.0);
 
-        let multisampling = vk::PipelineMultisampleStateCreateInfo::default()
-            .rasterization_samples(vk::SampleCountFlags::TYPE_1);
+        let multisampling =
+            vk::PipelineMultisampleStateCreateInfo::default().rasterization_samples(vk::SampleCountFlags::TYPE_1);
 
         let color_blend_attachment = vk::PipelineColorBlendAttachmentState::default()
             .color_write_mask(
@@ -145,8 +128,8 @@ impl AabbRenderer {
             )
             .blend_enable(false);
 
-        let color_blending = vk::PipelineColorBlendStateCreateInfo::default()
-            .attachments(std::slice::from_ref(&color_blend_attachment));
+        let color_blending =
+            vk::PipelineColorBlendStateCreateInfo::default().attachments(std::slice::from_ref(&color_blend_attachment));
 
         let depth_stencil = vk::PipelineDepthStencilStateCreateInfo::default()
             .depth_test_enable(false)
@@ -154,8 +137,7 @@ impl AabbRenderer {
             .depth_compare_op(vk::CompareOp::GREATER_OR_EQUAL);
 
         let dynamic_states = [vk::DynamicState::VIEWPORT, vk::DynamicState::SCISSOR];
-        let dynamic_state =
-            vk::PipelineDynamicStateCreateInfo::default().dynamic_states(&dynamic_states);
+        let dynamic_state = vk::PipelineDynamicStateCreateInfo::default().dynamic_states(&dynamic_states);
 
         let pipeline_info = vk::GraphicsPipelineCreateInfo::default()
             .stages(&stages)
@@ -173,25 +155,14 @@ impl AabbRenderer {
 
         unsafe {
             device
-                .create_graphics_pipelines(
-                    vk::PipelineCache::null(),
-                    std::slice::from_ref(&pipeline_info),
-                    None,
-                )
+                .create_graphics_pipelines(vk::PipelineCache::null(), std::slice::from_ref(&pipeline_info), None)
                 .unwrap()[0]
         }
     }
 
-    pub fn recreate_descriptor_sets(
-        &mut self,
-        device: &Device,
-        visibility_buffers: &[Buffer; MAX_FRAMES_IN_FLIGHT],
-    ) {
+    pub fn recreate_descriptor_sets(&mut self, device: &Device, visibility_buffers: &[Buffer; MAX_FRAMES_IN_FLIGHT]) {
         for (i, buffer) in visibility_buffers.iter().enumerate() {
-            let buffer_info = vk::DescriptorBufferInfo::default()
-                .buffer(buffer.buffer)
-                .offset(0)
-                .range(vk::WHOLE_SIZE);
+            let buffer_info = vk::DescriptorBufferInfo::default().buffer(buffer.buffer).offset(0).range(vk::WHOLE_SIZE);
 
             let write = vk::WriteDescriptorSet::default()
                 .dst_set(self.descriptor_sets[i])
@@ -205,13 +176,7 @@ impl AabbRenderer {
         }
     }
 
-    pub fn draw(
-        &self,
-        device: &Device,
-        cmd: vk::CommandBuffer,
-        instance_count: u32,
-        buffer_index: usize,
-    ) {
+    pub fn draw(&self, device: &Device, cmd: vk::CommandBuffer, instance_count: u32, buffer_index: usize) {
         unsafe {
             device.cmd_bind_pipeline(cmd, vk::PipelineBindPoint::GRAPHICS, self.pipeline);
 

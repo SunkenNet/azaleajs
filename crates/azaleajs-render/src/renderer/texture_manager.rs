@@ -24,8 +24,7 @@ impl TextureManager {
     pub fn new(ctx: &VkContext, assets: Arc<Assets>) -> Self {
         let descriptor_set_layout = Self::create_descriptor_set_layout(ctx.device());
         let descriptor_pool = Self::create_descriptor_pool(ctx.device());
-        let descriptor_sets =
-            Self::allocate_descriptor_sets(ctx.device(), descriptor_pool, descriptor_set_layout);
+        let descriptor_sets = Self::allocate_descriptor_sets(ctx.device(), descriptor_pool, descriptor_set_layout);
 
         Self {
             assets,
@@ -55,9 +54,8 @@ impl TextureManager {
             .ty(vk::DescriptorType::COMBINED_IMAGE_SAMPLER)
             .descriptor_count(MAX_TEXTURES * MAX_FRAMES_IN_FLIGHT as u32)];
 
-        let info = vk::DescriptorPoolCreateInfo::default()
-            .pool_sizes(&pool_sizes)
-            .max_sets(MAX_FRAMES_IN_FLIGHT as u32);
+        let info =
+            vk::DescriptorPoolCreateInfo::default().pool_sizes(&pool_sizes).max_sets(MAX_FRAMES_IN_FLIGHT as u32);
 
         unsafe { device.create_descriptor_pool(&info, None).unwrap() }
     }
@@ -68,9 +66,7 @@ impl TextureManager {
         layout: vk::DescriptorSetLayout,
     ) -> [vk::DescriptorSet; MAX_FRAMES_IN_FLIGHT] {
         let layouts = [layout; MAX_FRAMES_IN_FLIGHT];
-        let alloc_info = vk::DescriptorSetAllocateInfo::default()
-            .descriptor_pool(pool)
-            .set_layouts(&layouts);
+        let alloc_info = vk::DescriptorSetAllocateInfo::default().descriptor_pool(pool).set_layouts(&layouts);
 
         let sets = unsafe { device.allocate_descriptor_sets(&alloc_info).unwrap() };
 
@@ -110,35 +106,15 @@ impl TextureManager {
 
     /// A texture made from raw RGBA8 pixels, created the first time `key` is
     /// asked for.
-    pub fn get_or_create_rgba(
-        &mut self,
-        ctx: &mut FrameCtx,
-        key: &str,
-        width: u32,
-        height: u32,
-        rgba: &[u8],
-    ) -> u32 {
+    pub fn get_or_create_rgba(&mut self, ctx: &mut FrameCtx, key: &str, width: u32, height: u32, rgba: &[u8]) -> u32 {
         if let Some(&texture_id) = self.name_to_index.get(key) {
             return texture_id;
         }
         self.insert(ctx, key, width, height, rgba)
     }
 
-    fn insert(
-        &mut self,
-        ctx: &mut FrameCtx,
-        key: &str,
-        width: u32,
-        height: u32,
-        rgba: &[u8],
-    ) -> u32 {
-        let mut texture = Texture::new(
-            ctx.ctx,
-            width,
-            height,
-            vk::Filter::NEAREST,
-            vk::Filter::NEAREST,
-        );
+    fn insert(&mut self, ctx: &mut FrameCtx, key: &str, width: u32, height: u32, rgba: &[u8]) -> u32 {
+        let mut texture = Texture::new(ctx.ctx, width, height, vk::Filter::NEAREST, vk::Filter::NEAREST);
         texture.upload_data_one_time(ctx.ctx, rgba, width, height);
 
         let texture_id = self.textures.len() as u32;

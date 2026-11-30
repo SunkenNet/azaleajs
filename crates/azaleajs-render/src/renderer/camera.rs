@@ -18,11 +18,7 @@ pub struct Camera {
 
 impl Camera {
     pub fn new(position: Vec3, yaw_deg: f32, pitch_deg: f32) -> Self {
-        Self {
-            position,
-            yaw: yaw_deg.to_radians(),
-            pitch: pitch_deg.to_radians(),
-        }
+        Self { position, yaw: yaw_deg.to_radians(), pitch: pitch_deg.to_radians() }
     }
 
     /// Point the camera like a Minecraft entity: `yaw` 0 is south (+z),
@@ -57,11 +53,7 @@ pub struct Projection {
 
 impl Projection {
     pub fn new(width: u32, height: u32, fovy_deg: f32, znear: f32) -> Self {
-        Self {
-            aspect: width as f32 / height as f32,
-            fovy: fovy_deg.to_radians(),
-            znear,
-        }
+        Self { aspect: width as f32 / height as f32, fovy: fovy_deg.to_radians(), znear }
     }
 
     pub fn resize(&mut self, width: u32, height: u32) {
@@ -108,11 +100,7 @@ impl CameraController {
     }
 
     pub fn process_keyboard(&mut self, key: KeyCode, state: ElementState) -> bool {
-        let amount = if state == ElementState::Pressed {
-            1.0
-        } else {
-            0.0
-        };
+        let amount = if state == ElementState::Pressed { 1.0 } else { 0.0 };
         match key {
             KeyCode::KeyW | KeyCode::ArrowUp => {
                 self.amount_forward = amount;

@@ -139,8 +139,7 @@ connection (`Admission::handshake_host`), so every join and rejoin carries a fre
 
 ## The azalea patch process
 
-`vendor/azalea` is upstream azalea as a git subtree at a recorded commit (`4e2b9707`, Minecraft 26.3), never edited
-by hand. The changes this client needs are patches in `patches/azalea/`, each saying why; today there are eleven:
+`vendor/azalea` is a git submodule of upstream azalea at a recorded commit (Minecraft 26.3), never edited by hand. The changes this client needs are patches in `patches/azalea/`, each saying why; today there are eleven:
 `ChunkSectionPos: Hash` (the renderer's mesh keys); the 26.3 `ServerboundPlayerAction` ids (26.3 added
 `CHANGE_DESTROY_DIRECTION` at 1, so azalea's finished dig reached the server as an abort; pinned by
 `crates/azaleajs-engine/tests/protocol.rs`); accepting a server's code of conduct in the configuration phase (azalea
@@ -155,8 +154,10 @@ slow join logged in afterwards, held by nobody); stops handled before gotos in a
 starts a walk in the same tick lost the walk's search); a tab-list resource updated by the entries that changed
 (azalea copied a bot's whole tab list into it on every player-info packet: on a server of N bots, N copies of N
 entries per join); and a socket receive buffer set before connecting (`--rcvbuf`;
-`crates/azaleajs-engine/tests/rcvbuf.rs`). `scripts/sync-azalea.sh <commit>` unapplies the patches, pulls the
-subtree to that commit, and reapplies them in order, failing loudly on any that no longer applies.
+`crates/azaleajs-engine/tests/rcvbuf.rs`). `scripts/patch-azalea.sh` resets the submodule to the recorded
+commit and applies them in order (once: a stamp in the submodule's git dir records the commit and the patches it
+patched for), failing loudly on any that no longer applies. `scripts/sync-azalea.sh [commit]` moves the submodule to
+another upstream commit (main by default) and reapplies them; Dependabot opens that move as a weekly pull request.
 
 ## Tests
 

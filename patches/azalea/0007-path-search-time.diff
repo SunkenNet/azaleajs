@@ -3,11 +3,11 @@
 # search. azalea's calculate_path times its A* but only logs the duration
 # ("Pathfinder took ..."). Carry it out in PathFoundEvent, which azaleajs-engine's
 # measure.rs reads alongside found/partial/none and the node count.
-# Applied by scripts/sync-azalea.sh with `git apply` from the repo root.
-diff --git a/vendor/azalea/azalea/src/pathfinder/mod.rs b/vendor/azalea/azalea/src/pathfinder/mod.rs
+# Applied inside vendor/azalea by scripts/patch-azalea.sh.
+diff --git a/azalea/src/pathfinder/mod.rs b/azalea/src/pathfinder/mod.rs
 index 5e33f061..b2a9d14d 100644
---- a/vendor/azalea/azalea/src/pathfinder/mod.rs
-+++ b/vendor/azalea/azalea/src/pathfinder/mod.rs
+--- a/azalea/src/pathfinder/mod.rs
++++ b/azalea/src/pathfinder/mod.rs
 @@ -34,7 +34,7 @@ use std::{
          Arc,
          atomic::{self, AtomicBool, AtomicUsize},

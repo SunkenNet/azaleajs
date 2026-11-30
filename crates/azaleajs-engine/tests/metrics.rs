@@ -54,14 +54,22 @@ fn a_bot_counts_its_connect_and_its_position_packets() {
         engine.stats.position_packets.load(Ordering::Relaxed)
     );
     std::thread::sleep(Duration::from_millis(200));
-    assert_eq!(engine.stats.position_packets.load(Ordering::Relaxed), before + 1, "a tick end is not a position packet");
+    assert_eq!(
+        engine.stats.position_packets.load(Ordering::Relaxed),
+        before + 1,
+        "a tick end is not a position packet"
+    );
     let metrics = Metrics::of(&engine.stats);
     assert_eq!((metrics.connect_attempts, metrics.position_packets_sent), (1, before + 1));
 
     // `moves`: every body packet (a move, a player command or a player input), not a tick end.
     let moves = engine.stats.moves.load(Ordering::Relaxed);
     bot.client.write_packet(ServerboundPlayerInput::default());
-    bot.client.write_packet(ServerboundPlayerCommand { id: MinecraftEntityId(1), action: Action::StartSprinting, data: 0 });
+    bot.client.write_packet(ServerboundPlayerCommand {
+        id: MinecraftEntityId(1),
+        action: Action::StartSprinting,
+        data: 0,
+    });
     bot.client.write_packet(ServerboundClientTickEnd);
     assert!(
         wait_until(Duration::from_secs(5), || engine.stats.moves.load(Ordering::Relaxed) >= moves + 2),

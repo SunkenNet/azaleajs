@@ -1,6 +1,6 @@
 use azalea::{block::BlockState, core::direction::Direction, physics::collision::BlockWithShape};
-use glam::IVec3;
 use azaleajs_assets::processed::{atlas::PlacedSprite, model::Cube};
+use glam::IVec3;
 
 use crate::renderer::chunk::LocalSection;
 
@@ -66,12 +66,7 @@ pub const FACES: [Face; 6] = [
     },
 ];
 
-pub fn remap_uv_to_atlas(
-    uv_px: glam::Vec2,
-    spr: &PlacedSprite,
-    atlas_w: u32,
-    atlas_h: u32,
-) -> [f32; 2] {
+pub fn remap_uv_to_atlas(uv_px: glam::Vec2, spr: &PlacedSprite, atlas_w: u32, atlas_h: u32) -> [f32; 2] {
     let aw = atlas_w as f32;
     let ah = atlas_h as f32;
 
@@ -89,26 +84,11 @@ pub fn remap_uv_to_atlas(
     [u, v]
 }
 
-pub const FACE_ROTATION: &[Direction] = &[
-    Direction::North,
-    Direction::East,
-    Direction::South,
-    Direction::West,
-];
+pub const FACE_ROTATION: &[Direction] = &[Direction::North, Direction::East, Direction::South, Direction::West];
 
-pub const FACE_ROTATION_X: &[Direction] = &[
-    Direction::North,
-    Direction::Down,
-    Direction::South,
-    Direction::Up,
-];
+pub const FACE_ROTATION_X: &[Direction] = &[Direction::North, Direction::Down, Direction::South, Direction::Up];
 
-pub fn rotate_direction_vanilla(
-    val: Direction,
-    offset: i32,
-    rots: &[Direction],
-    invalid: &[Direction],
-) -> Direction {
+pub fn rotate_direction_vanilla(val: Direction, offset: i32, rots: &[Direction], invalid: &[Direction]) -> Direction {
     for d in invalid {
         if *d == val {
             return val;
@@ -228,21 +208,9 @@ pub fn rotate_offset(mut p: glam::IVec3, x_rot: i32, y_rot: i32) -> glam::IVec3 
 /// Convert offset to world coordinates
 pub fn offset_to_coord(offset: IVec3, element: &Cube) -> glam::Vec3 {
     glam::Vec3::new(
-        if offset.x == 0 {
-            element.from.x
-        } else {
-            element.to.x
-        },
-        if offset.y == 0 {
-            element.from.y
-        } else {
-            element.to.y
-        },
-        if offset.z == 0 {
-            element.from.z
-        } else {
-            element.to.z
-        },
+        if offset.x == 0 { element.from.x } else { element.to.x },
+        if offset.y == 0 { element.from.y } else { element.to.y },
+        if offset.z == 0 { element.from.z } else { element.to.z },
     )
 }
 
@@ -252,8 +220,7 @@ pub fn compute_ao(local: IVec3, offset: IVec3, dir: Direction, section: &LocalSe
         if p.x < 0 || p.y < 0 || p.z < 0 || p.x >= 18 || p.y >= 18 || p.z >= 18 {
             return false;
         }
-        let state =
-            section.blocks[p.x as usize][p.y as usize][p.z as usize].unwrap_or(BlockState::AIR);
+        let state = section.blocks[p.x as usize][p.y as usize][p.z as usize].unwrap_or(BlockState::AIR);
         if state.is_air() {
             return false;
         }
@@ -289,11 +256,7 @@ pub fn compute_ao(local: IVec3, offset: IVec3, dir: Direction, section: &LocalSe
 
 /// Calculate ambient occlusion value
 pub fn ao(side1: bool, side2: bool, corner: bool) -> u32 {
-    if side1 && side2 {
-        0
-    } else {
-        3 - ((side1 || side2) as u32 + corner as u32)
-    }
+    if side1 && side2 { 0 } else { 3 - ((side1 || side2) as u32 + corner as u32) }
 }
 
 /// Generate UV coordinates for a face

@@ -8,7 +8,10 @@ use serde_json::json;
 
 fn main() -> anyhow::Result<()> {
     let address = std::env::args().nth(1).unwrap_or_else(|| "127.0.0.1:25580".to_owned());
-    tracing_subscriber::fmt().with_env_filter(tracing_subscriber::EnvFilter::from_default_env()).with_writer(std::io::stderr).init();
+    tracing_subscriber::fmt()
+        .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
+        .with_writer(std::io::stderr)
+        .init();
     let engine = Engine::start(None)?;
     let (tx, rx) = crossbeam_channel::unbounded();
     for name in ["smoke_walker", "smoke_digger"] {
@@ -35,7 +38,12 @@ fn main() -> anyhow::Result<()> {
                 ctls.insert(id, BotCtl::new(client, engine.stats.clone()));
             }
             BotMsg::Event { id, name, data } => {
-                if name != "chunkColumnLoad" && name != "entitySpawn" && name != "blockUpdate" && name != "time" && name != "setSlot" {
+                if name != "chunkColumnLoad"
+                    && name != "entitySpawn"
+                    && name != "blockUpdate"
+                    && name != "time"
+                    && name != "setSlot"
+                {
                     println!("bot {id} {name} {}", data.to_string().chars().take(160).collect::<String>());
                 }
                 if name == "spawn" && spawned.insert(id) {
@@ -55,9 +63,20 @@ fn main() -> anyhow::Result<()> {
                         let below = json!({ "x": x, "y": y - 1.0, "z": z });
                         let OpResult::Done(block) = ops::call(ctl, "blockAt", &below).unwrap() else { panic!() };
                         println!("block below {block}");
-                        let OpResult::Done(found) = ops::call(ctl, "findBlocks", &json!({ "names": ["grass_block", "dirt", "stone"], "maxDistance": 8, "count": 3 })).unwrap() else { panic!() };
+                        let OpResult::Done(found) = ops::call(
+                            ctl,
+                            "findBlocks",
+                            &json!({ "names": ["grass_block", "dirt", "stone"], "maxDistance": 8, "count": 3 }),
+                        )
+                        .unwrap() else {
+                            panic!()
+                        };
                         println!("found {found}");
-                        let OpResult::Done(entities) = ops::call(ctl, "entities", &json!({ "maxDistance": 64 })).unwrap() else { panic!() };
+                        let OpResult::Done(entities) =
+                            ops::call(ctl, "entities", &json!({ "maxDistance": 64 })).unwrap()
+                        else {
+                            panic!()
+                        };
                         println!("entities {}", entities.as_array().map(|a| a.len()).unwrap_or(0));
                         ops::call(ctl, "chat", &json!({ "text": "hello from azaleajs" })).unwrap();
                         if let OpResult::Pending(pending) = ops::call(ctl, "dig", &below).unwrap() {
@@ -70,7 +89,10 @@ fn main() -> anyhow::Result<()> {
                 ticks += 1;
                 let mut index = 0;
                 while index < pendings.len() {
-                    if pendings[index].0 != id { index += 1; continue; }
+                    if pendings[index].0 != id {
+                        index += 1;
+                        continue;
+                    }
                     let client = ctls[&id].client.clone();
                     if let Some(result) = (pendings[index].2)(&client) {
                         println!("bot {id} {} -> {:?}", pendings[index].1, result);
@@ -82,9 +104,15 @@ fn main() -> anyhow::Result<()> {
             }
             BotMsg::Ended { id, reason } => println!("bot {id} ended: {reason}"),
         }
-        if spawned.len() == 2 && pendings.is_empty() && ticks > 200 { break; }
+        if spawned.len() == 2 && pendings.is_empty() && ticks > 200 {
+            break;
+        }
     }
-    for (name, value) in engine.stats.values() { if value > 0 { print!("{name}={value} "); } }
+    for (name, value) in engine.stats.values() {
+        if value > 0 {
+            print!("{name}={value} ");
+        }
+    }
     println!();
     Ok(())
 }

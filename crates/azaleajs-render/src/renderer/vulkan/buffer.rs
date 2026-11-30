@@ -1,7 +1,5 @@
 use ash::vk;
-use vk_mem::{
-    Alloc, Allocation, AllocationCreateFlags, AllocationCreateInfo, Allocator, MemoryUsage,
-};
+use vk_mem::{Alloc, Allocation, AllocationCreateFlags, AllocationCreateInfo, Allocator, MemoryUsage};
 
 use crate::renderer::vulkan::{context::VkContext, object::VkObject};
 
@@ -22,29 +20,18 @@ impl Buffer {
         mapped: bool,
     ) -> Self {
         let (buffer, allocation) = create_buffer(ctx.allocator(), size, usage, memory, mapped);
-        Self {
-            buffer,
-            allocation,
-            size,
-        }
+        Self { buffer, allocation, size }
     }
 
     pub fn new_staging(ctx: &VkContext, size: vk::DeviceSize) -> Self {
-        Self::new(
-            ctx,
-            size,
-            vk::BufferUsageFlags::TRANSFER_SRC,
-            MemoryUsage::AutoPreferHost,
-            true,
-        )
+        Self::new(ctx, size, vk::BufferUsageFlags::TRANSFER_SRC, MemoryUsage::AutoPreferHost, true)
     }
 
     /// Destroy the buffer
     pub fn destroy(&mut self, ctx: &VkContext) {
         ctx.label_object(self.buffer, format!("to_destory_manual: {}", self.size));
         unsafe {
-            ctx.allocator()
-                .destroy_buffer(self.buffer, &mut self.allocation);
+            ctx.allocator().destroy_buffer(self.buffer, &mut self.allocation);
         }
     }
 
@@ -55,14 +42,8 @@ impl Buffer {
         assert!(offset + size <= self.size);
 
         unsafe {
-            let ptr = allocator
-                .map_memory(&mut self.allocation)
-                .expect("map memory");
-            std::ptr::copy_nonoverlapping(
-                data.as_ptr() as *const u8,
-                ptr.add(offset as usize),
-                size as usize,
-            );
+            let ptr = allocator.map_memory(&mut self.allocation).expect("map memory");
+            std::ptr::copy_nonoverlapping(data.as_ptr() as *const u8, ptr.add(offset as usize), size as usize);
             allocator.unmap_memory(&mut self.allocation);
         }
     }
@@ -75,10 +56,7 @@ impl Buffer {
                 cmd,
                 self.buffer,
                 dst.buffer,
-                &[vk::BufferCopy::default()
-                    .src_offset(0)
-                    .dst_offset(0)
-                    .size(self.size)],
+                &[vk::BufferCopy::default().src_offset(0).dst_offset(0).size(self.size)],
             );
         }
     }
@@ -91,26 +69,17 @@ pub fn create_buffer(
     memory_usage: MemoryUsage,
     mapped: bool,
 ) -> (vk::Buffer, Allocation) {
-    let buffer_info = vk::BufferCreateInfo::default()
-        .size(size)
-        .usage(usage)
-        .sharing_mode(vk::SharingMode::EXCLUSIVE);
+    let buffer_info = vk::BufferCreateInfo::default().size(size).usage(usage).sharing_mode(vk::SharingMode::EXCLUSIVE);
 
-    let mut alloc_info = AllocationCreateInfo {
-        usage: memory_usage,
-        ..Default::default()
-    };
+    let mut alloc_info = AllocationCreateInfo { usage: memory_usage, ..Default::default() };
 
     if mapped {
         alloc_info.flags |= AllocationCreateFlags::MAPPED;
         alloc_info.flags |= AllocationCreateFlags::HOST_ACCESS_SEQUENTIAL_WRITE;
     }
 
-    let (buffer, allocation) = unsafe {
-        allocator
-            .create_buffer(&buffer_info, &alloc_info)
-            .expect("Failed to create buffer")
-    };
+    let (buffer, allocation) =
+        unsafe { allocator.create_buffer(&buffer_info, &alloc_info).expect("Failed to create buffer") };
 
     (buffer, allocation)
 }
@@ -119,8 +88,7 @@ impl VkObject for Buffer {
     fn destroy(&self, ctx: &VkContext) {
         unsafe {
             ctx.label_object(self.buffer, "to_destory");
-            ctx.allocator()
-                .destroy_buffer(self.buffer, &mut self.allocation.clone());
+            ctx.allocator().destroy_buffer(self.buffer, &mut self.allocation.clone());
         }
     }
 }

@@ -21,21 +21,15 @@ pub fn create_world_render_pass(ctx: &VkContext, render_targets: &RenderTargets)
         .initial_layout(vk::ImageLayout::UNDEFINED)
         .final_layout(vk::ImageLayout::SHADER_READ_ONLY_OPTIMAL);
 
-    let color_ref = vk::AttachmentReference {
-        attachment: 0,
-        layout: vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL,
-    };
-    let depth_ref = vk::AttachmentReference {
-        attachment: 1,
-        layout: vk::ImageLayout::DEPTH_STENCIL_ATTACHMENT_OPTIMAL,
-    };
+    let color_ref = vk::AttachmentReference { attachment: 0, layout: vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL };
+    let depth_ref =
+        vk::AttachmentReference { attachment: 1, layout: vk::ImageLayout::DEPTH_STENCIL_ATTACHMENT_OPTIMAL };
 
     let dependencies = [vk::SubpassDependency {
         src_subpass: 0,
         dst_subpass: vk::SUBPASS_EXTERNAL,
 
-        src_stage_mask: vk::PipelineStageFlags::EARLY_FRAGMENT_TESTS
-            | vk::PipelineStageFlags::LATE_FRAGMENT_TESTS,
+        src_stage_mask: vk::PipelineStageFlags::EARLY_FRAGMENT_TESTS | vk::PipelineStageFlags::LATE_FRAGMENT_TESTS,
         src_access_mask: vk::AccessFlags::DEPTH_STENCIL_ATTACHMENT_WRITE,
 
         dst_stage_mask: vk::PipelineStageFlags::COMPUTE_SHADER,

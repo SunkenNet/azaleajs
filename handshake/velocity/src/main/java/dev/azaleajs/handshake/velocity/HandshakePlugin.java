@@ -32,7 +32,7 @@ import org.slf4j.Logger;
 @Plugin(
         id = "azaleajs-handshake",
         name = "azaleajs-handshake",
-        version = "0.1.0",
+        version = BuildInfo.VERSION,
         description = "Admits bots that sign their handshake with a shared secret, in offline mode.")
 public final class HandshakePlugin {
 

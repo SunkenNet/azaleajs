@@ -28,16 +28,8 @@ pub enum SpriteSource {
     #[serde(rename = "minecraft:filter", alias = "filter")]
     Filter { pattern: FilterPattern },
     #[serde(rename = "minecraft:unstitch", alias = "unstitch")]
-    Unstitch {
-        resource: String,
-        divisor_x: f64,
-        divisor_y: f64,
-        regions: Vec<UnstitchRegion>,
-    },
-    #[serde(
-        rename = "minecraft:paletted_permutations",
-        alias = "paletted_permutations"
-    )]
+    Unstitch { resource: String, divisor_x: f64, divisor_y: f64, regions: Vec<UnstitchRegion> },
+    #[serde(rename = "minecraft:paletted_permutations", alias = "paletted_permutations")]
     PalettedPermutations {
         textures: Vec<String>,
         #[serde(default = "default_separator")]
@@ -171,13 +163,7 @@ mod tests {
         let atlas = SpriteAtlas::from_str(json).unwrap();
         assert_eq!(atlas.sources.len(), 1);
 
-        if let SpriteSource::Unstitch {
-            resource,
-            divisor_x,
-            divisor_y,
-            regions,
-        } = &atlas.sources[0]
-        {
+        if let SpriteSource::Unstitch { resource, divisor_x, divisor_y, regions } = &atlas.sources[0] {
             assert_eq!(resource, "font/ascii");
             assert_eq!(*divisor_x, 16.0);
             assert_eq!(*divisor_y, 16.0);
@@ -207,25 +193,14 @@ mod tests {
         let atlas = SpriteAtlas::from_str(json).unwrap();
         assert_eq!(atlas.sources.len(), 1);
 
-        if let SpriteSource::PalettedPermutations {
-            textures,
-            separator,
-            palette_key,
-            permutations,
-        } = &atlas.sources[0]
+        if let SpriteSource::PalettedPermutations { textures, separator, palette_key, permutations } = &atlas.sources[0]
         {
             assert_eq!(textures.len(), 1);
             assert_eq!(textures[0], "block/leather_boots");
             assert_eq!(separator, "_");
-            assert_eq!(
-                palette_key,
-                "colormap/color_palettes/leather_armor_color_key"
-            );
+            assert_eq!(palette_key, "colormap/color_palettes/leather_armor_color_key");
             assert_eq!(permutations.len(), 1);
-            assert_eq!(
-                permutations.get("overlay"),
-                Some(&"colormap/color_palettes/leather_armor_color".to_owned())
-            );
+            assert_eq!(permutations.get("overlay"), Some(&"colormap/color_palettes/leather_armor_color".to_owned()));
         } else {
             panic!("Expected PalettedPermutations source");
         }

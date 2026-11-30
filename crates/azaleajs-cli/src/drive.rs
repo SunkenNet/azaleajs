@@ -30,7 +30,12 @@ fn answer(host: &Host, player: &str, message: &Value) -> (Value, bool) {
         && let Some(op) = message.get("op").and_then(Value::as_str)
     {
         if op == "quit" {
-            let _ = host.call(0, "__azaleajs_mc", json!({ "tool": "mc_close", "input": { "player": player } }), CALL_TIMEOUT);
+            let _ = host.call(
+                0,
+                "__azaleajs_mc",
+                json!({ "tool": "mc_close", "input": { "player": player } }),
+                CALL_TIMEOUT,
+            );
             return (json!({ "id": id, "ok": true, "result": "bye" }), true);
         }
         tool = Some(format!("mc_{op}"));

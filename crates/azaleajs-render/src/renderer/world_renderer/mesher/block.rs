@@ -1,9 +1,9 @@
 use azalea::{block::BlockState, core::direction::Direction, physics::collision::BlockWithShape};
-use glam::{IVec3, Vec3};
 use azaleajs_assets::processed::{
     VariantDesc,
     model::{self, Cube},
 };
+use glam::{IVec3, Vec3};
 
 use crate::renderer::{
     chunk::LocalSection,
@@ -40,17 +40,10 @@ pub fn mesh_block(block: BlockState, local: IVec3, builder: &mut MeshBuilder) {
                         builder.assets,
                     );
 
-                    let sprite_name = model
-                        .resolve_texture(&model_face.texture)
-                        .unwrap_or("empty");
+                    let sprite_name = model.resolve_texture(&model_face.texture).unwrap_or("empty");
 
                     if let Some(spr) = builder.assets.get_sprite_rect(sprite_name) {
-                        let mut quad = [BlockVertex {
-                            position: [0.0; 3],
-                            ao: 3.0,
-                            uv: [0.0; 2],
-                            tint,
-                        }; 4];
+                        let mut quad = [BlockVertex { position: [0.0; 3], ao: 3.0, uv: [0.0; 2], tint }; 4];
 
                         for (i, &offset) in face.offsets.iter().enumerate() {
                             let local_pos = offset_to_coord(offset, element) / 16.0;
@@ -138,8 +131,7 @@ fn face_is_occluded(local: IVec3, cull_dir: Direction, section: &LocalSection) -
         return true;
     }
 
-    let neighbor_state = section.blocks[neighbor_pos.x as usize][neighbor_pos.y as usize]
-        [neighbor_pos.z as usize]
+    let neighbor_state = section.blocks[neighbor_pos.x as usize][neighbor_pos.y as usize][neighbor_pos.z as usize]
         .unwrap_or(BlockState::AIR);
 
     if neighbor_state.is_air() {

@@ -24,7 +24,10 @@ fn converter(stats: Arc<Stats>) -> Converter {
 }
 
 fn set_time(game_time: u64) -> Event {
-    Event::Packet(Arc::new(ClientboundGamePacket::SetTime(ClientboundSetTime { game_time, clock_updates: Default::default() })))
+    Event::Packet(Arc::new(ClientboundGamePacket::SetTime(ClientboundSetTime {
+        game_time,
+        clock_updates: Default::default(),
+    })))
 }
 
 fn tps(stats: &Stats) -> f64 {
@@ -66,12 +69,15 @@ fn rtt_is_now_minus_the_echoed_ping_time() {
     let mut converter = converter(stats.clone());
     let sent = azaleajs_engine::measure::ping_time(&stats);
     std::thread::sleep(Duration::from_millis(40));
-    converter.convert(&Event::Packet(Arc::new(ClientboundGamePacket::PongResponse(ClientboundPongResponse { time: sent }))));
+    converter
+        .convert(&Event::Packet(Arc::new(ClientboundGamePacket::PongResponse(ClientboundPongResponse { time: sent }))));
     let rtt = stats.rtt.snapshot();
     assert_eq!(rtt.iter().sum::<u64>(), 1);
     let p50 = Histogram::quantile_ms(&rtt, 0.5);
     assert!((40.0..=70.0).contains(&p50), "rtt p50 {p50} ms");
     // A pong from the future (another clock) is not a round trip.
-    converter.convert(&Event::Packet(Arc::new(ClientboundGamePacket::PongResponse(ClientboundPongResponse { time: u64::MAX }))));
+    converter.convert(&Event::Packet(Arc::new(ClientboundGamePacket::PongResponse(ClientboundPongResponse {
+        time: u64::MAX,
+    }))));
     assert_eq!(stats.rtt.snapshot().iter().sum::<u64>(), 1);
 }

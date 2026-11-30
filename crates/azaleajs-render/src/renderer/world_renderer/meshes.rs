@@ -16,19 +16,11 @@ pub struct MeshStore {
 }
 
 impl MeshStore {
-    pub fn insert_block(
-        &mut self,
-        key: ChunkSectionPos,
-        mesh: Mesh<BlockVertex>,
-    ) -> Option<Mesh<BlockVertex>> {
+    pub fn insert_block(&mut self, key: ChunkSectionPos, mesh: Mesh<BlockVertex>) -> Option<Mesh<BlockVertex>> {
         self.blocks.insert(key, mesh)
     }
 
-    pub fn insert_water(
-        &mut self,
-        key: ChunkSectionPos,
-        mesh: Mesh<BlockVertex>,
-    ) -> Option<Mesh<BlockVertex>> {
+    pub fn insert_water(&mut self, key: ChunkSectionPos, mesh: Mesh<BlockVertex>) -> Option<Mesh<BlockVertex>> {
         self.water.insert(key, mesh)
     }
 
@@ -46,8 +38,7 @@ impl MeshStore {
 
         while let Some(MeshResult { blocks, water }) = mesher.as_ref().and_then(|m| m.poll()) {
             if !blocks.vertices.is_empty() {
-                let staging_mesh =
-                    Mesh::new_staging(frame_ctx.ctx, &blocks.vertices, &blocks.indices);
+                let staging_mesh = Mesh::new_staging(frame_ctx.ctx, &blocks.vertices, &blocks.indices);
                 let mesh = staging_mesh.upload(frame_ctx.ctx, frame_ctx.cmd);
                 frame_ctx.delete(staging_mesh.buffer);
 
@@ -59,8 +50,7 @@ impl MeshStore {
             }
 
             if !water.vertices.is_empty() {
-                let staging_mesh =
-                    Mesh::new_staging(frame_ctx.ctx, &water.vertices, &water.indices);
+                let staging_mesh = Mesh::new_staging(frame_ctx.ctx, &water.vertices, &water.indices);
                 let mesh = staging_mesh.upload(frame_ctx.ctx, frame_ctx.cmd);
                 frame_ctx.delete(staging_mesh.buffer);
 
@@ -78,9 +68,7 @@ impl MeshStore {
                 .map(|&buf| {
                     vk::BufferMemoryBarrier::default()
                         .src_access_mask(vk::AccessFlags::TRANSFER_WRITE)
-                        .dst_access_mask(
-                            vk::AccessFlags::VERTEX_ATTRIBUTE_READ | vk::AccessFlags::INDEX_READ,
-                        )
+                        .dst_access_mask(vk::AccessFlags::VERTEX_ATTRIBUTE_READ | vk::AccessFlags::INDEX_READ)
                         .buffer(buf)
                         .offset(0)
                         .size(vk::WHOLE_SIZE)

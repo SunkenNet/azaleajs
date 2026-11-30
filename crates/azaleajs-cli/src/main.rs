@@ -6,6 +6,7 @@ mod mcp;
 mod options;
 mod prometheus;
 mod signals;
+mod update;
 mod watch;
 
 use std::path::PathBuf;
@@ -22,6 +23,10 @@ fn main() -> ExitCode {
         .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("warn,azalea=error,azalea_client=error"));
     tracing_subscriber::fmt().with_env_filter(filter).with_writer(std::io::stderr).init();
     common::raise_file_limit();
+    // The commands that speak a protocol on stdio get no notice.
+    let interactive =
+        !matches!(cli.command, Command::Mcp(_) | Command::McpBridge(_) | Command::Drive(_) | Command::Update(_));
+    let notice = update::Notice::start(interactive);
     let result: Result<i32> = match cli.command {
         Command::Run(args) => common::run_command(*args),
         Command::List(args) => common::list_command(args),
@@ -30,7 +35,11 @@ fn main() -> ExitCode {
         Command::Drive(args) => drive::drive_command(args),
         Command::Types { output } => types_command(output),
         Command::Assets { action } => assets_command(action),
+        Command::Update(args) => update::update_command(args.check, args.version.as_deref(), args.force),
     };
+    if let Some(notice) = notice {
+        notice.finish();
+    }
     match result {
         Ok(code) => ExitCode::from(code.clamp(0, 255) as u8),
         Err(error) => {

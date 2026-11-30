@@ -3,8 +3,7 @@ use ash::vk::{self};
 use crate::renderer::{
     render_targets::RenderTargets,
     vulkan::{
-        buffer::Buffer, context::VkContext, frame_sync::FrameSync, object::VkObject,
-        timestamp::TimestampQueryPool,
+        buffer::Buffer, context::VkContext, frame_sync::FrameSync, object::VkObject, timestamp::TimestampQueryPool,
     },
     world_renderer::WorldRendererConfig,
 };
@@ -35,10 +34,7 @@ impl FrameCtx<'_> {
                 self.cmd,
                 staging.buffer,
                 dst.buffer,
-                &[vk::BufferCopy::default()
-                    .src_offset(0)
-                    .dst_offset(0)
-                    .size(dst.size)],
+                &[vk::BufferCopy::default().src_offset(0).dst_offset(0).size(dst.size)],
             );
         }
         self.delete(staging);
@@ -46,12 +42,7 @@ impl FrameCtx<'_> {
 
     pub fn begin_timestamp(&self, index: usize) {
         if let Some(timestamps) = self.timestamps {
-            timestamps.write_timestamp(
-                self.ctx.device(),
-                self.cmd,
-                index as u32,
-                vk::PipelineStageFlags::TOP_OF_PIPE,
-            );
+            timestamps.write_timestamp(self.ctx.device(), self.cmd, index as u32, vk::PipelineStageFlags::TOP_OF_PIPE);
         }
     }
 
@@ -80,13 +71,7 @@ impl FrameCtx<'_> {
         staging.upload_data(self.ctx, 0, data);
 
         unsafe {
-            self.ctx.device().cmd_copy_buffer_to_image(
-                self.cmd,
-                staging.buffer,
-                dst,
-                layout,
-                regions,
-            );
+            self.ctx.device().cmd_copy_buffer_to_image(self.cmd, staging.buffer, dst, layout, regions);
         }
 
         self.delete(staging);
@@ -113,7 +98,6 @@ impl FrameCtx<'_> {
     }
 
     pub fn delete<O: VkObject + 'static>(&mut self, obj: O) {
-        self.frame_sync
-            .add_to_deletion_queue(self.frame_index, Box::new(obj));
+        self.frame_sync.add_to_deletion_queue(self.frame_index, Box::new(obj));
     }
 }

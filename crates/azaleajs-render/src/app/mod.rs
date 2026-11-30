@@ -69,16 +69,7 @@ pub fn render_plugin(opts: &RenderOptions, hud: HudBoard) -> (RenderPlugin, Rend
         closed: AtomicBool::new(false),
         hud,
     });
-    (
-        RenderPlugin {
-            shared: shared.clone(),
-        },
-        RenderHandle {
-            shared,
-            world_rx,
-            opts: opts.clone(),
-        },
-    )
+    (RenderPlugin { shared: shared.clone() }, RenderHandle { shared, world_rx, opts: opts.clone() })
 }
 
 /// Open the window and render until it is closed, or until
@@ -93,20 +84,15 @@ pub fn render_plugin(opts: &RenderOptions, hud: HudBoard) -> (RenderPlugin, Rend
 /// `VK_EXT_headless_surface` instead of a window.
 pub fn run_window(handle: RenderHandle) -> anyhow::Result<()> {
     let assets = resolve_assets_dir(&handle.opts.assets_dir)?;
-    let exit_after = handle.opts.exit_after_frames.or(handle
-        .opts
-        .screenshot
-        .as_ref()
-        .map(|_| DEFAULT_SCREENSHOT_FRAMES));
+    let exit_after =
+        handle.opts.exit_after_frames.or(handle.opts.screenshot.as_ref().map(|_| DEFAULT_SCREENSHOT_FRAMES));
     let args = RendererArgs {
         debug: env_flag("AZALEAJS_RENDER_DEBUG"),
         timestamps: env_flag("AZALEAJS_RENDER_TIMESTAMPS"),
         assets,
     };
 
-    let has_display = ["WAYLAND_DISPLAY", "DISPLAY"]
-        .iter()
-        .any(|v| std::env::var_os(v).is_some_and(|v| !v.is_empty()));
+    let has_display = ["WAYLAND_DISPLAY", "DISPLAY"].iter().any(|v| std::env::var_os(v).is_some_and(|v| !v.is_empty()));
     if env_flag("AZALEAJS_RENDER_HEADLESS") || !has_display {
         let Some(frames) = exit_after else {
             anyhow::bail!(
@@ -172,38 +158,24 @@ fn draw_one_frame(
     capture: bool,
 ) -> Option<image::RgbaImage> {
     let scene = shared.scene.lock().clone();
-    let hud = scene
-        .followed
-        .as_ref()
-        .and_then(|f| shared.hud.read().get(&f.name).cloned());
+    let hud = scene.followed.as_ref().and_then(|f| shared.hud.read().get(&f.name).cloned());
 
     renderer.update(dt, &scene);
     renderer.maybe_recreate();
     renderer.run_ui(window, &scene, hud.as_ref(), dt.as_secs_f64() * 1000.0);
-    let captured = renderer.draw_frame(
-        world_rx,
-        FrameInput {
-            scene: &scene,
-            hud: hud.as_ref(),
-            capture,
-        },
-    );
+    let captured = renderer.draw_frame(world_rx, FrameInput { scene: &scene, hud: hud.as_ref(), capture });
     renderer.maybe_recreate();
     captured
 }
 
-fn save_screenshot(
-    captured: Option<image::RgbaImage>,
-    path: &std::path::Path,
-) -> anyhow::Result<()> {
+fn save_screenshot(captured: Option<image::RgbaImage>, path: &std::path::Path) -> anyhow::Result<()> {
     let img = captured.context("the last frame could not be captured")?;
     if let Some(dir) = path.parent()
         && !dir.as_os_str().is_empty()
     {
         std::fs::create_dir_all(dir)?;
     }
-    img.save(path)
-        .with_context(|| format!("writing {}", path.display()))?;
+    img.save(path).with_context(|| format!("writing {}", path.display()))?;
     tracing::info!("saved screenshot to {}", path.display());
     Ok(())
 }
@@ -212,8 +184,8 @@ fn save_screenshot(
 /// save the screenshot (if any).
 fn run_headless(handle: &RenderHandle, args: RendererArgs, frames: u32) -> anyhow::Result<()> {
     let size = PhysicalSize::new(handle.opts.width.max(1), handle.opts.height.max(1));
-    let mut renderer = Renderer::new(SurfaceTarget::Headless, size, None, &args)
-        .context("creating the headless renderer")?;
+    let mut renderer =
+        Renderer::new(SurfaceTarget::Headless, size, None, &args).context("creating the headless renderer")?;
     let frame_time = Duration::from_micros(16_667);
     let mut last = Instant::now();
     let mut captured = None;
@@ -222,14 +194,7 @@ fn run_headless(handle: &RenderHandle, args: RendererArgs, frames: u32) -> anyho
         let dt = now - last;
         last = now;
         let capture = frame == frames && handle.opts.screenshot.is_some();
-        captured = draw_one_frame(
-            &mut renderer,
-            &handle.shared,
-            &handle.world_rx,
-            None,
-            dt,
-            capture,
-        );
+        captured = draw_one_frame(&mut renderer, &handle.shared, &handle.world_rx, None, dt, capture);
         if let Some(rest) = frame_time.checked_sub(now.elapsed()) {
             std::thread::sleep(rest);
         }
@@ -284,14 +249,7 @@ impl WindowApp {
         self.frames += 1;
         let last_frame = self.exit_after.is_some_and(|n| self.frames >= n);
         let capture = last_frame && self.screenshot.is_some();
-        let captured = draw_one_frame(
-            renderer,
-            &self.shared,
-            &self.world_rx,
-            Some(window),
-            dt,
-            capture,
-        );
+        let captured = draw_one_frame(renderer, &self.shared, &self.world_rx, Some(window), dt, capture);
 
         if last_frame {
             if let Some(path) = &self.screenshot
@@ -309,16 +267,11 @@ impl ApplicationHandler for WindowApp {
         if self.window.is_some() {
             return;
         }
-        let attrs = Window::default_attributes()
-            .with_title("azaleajs")
-            .with_inner_size(self.size);
+        let attrs = Window::default_attributes().with_title("azaleajs").with_inner_size(self.size);
         let window = match event_loop.create_window(attrs) {
             Ok(w) => w,
             Err(e) => {
-                return self.fail(
-                    event_loop,
-                    anyhow::Error::new(e).context("creating the window"),
-                );
+                return self.fail(event_loop, anyhow::Error::new(e).context("creating the window"));
             }
         };
 
@@ -326,10 +279,7 @@ impl ApplicationHandler for WindowApp {
             let window_handle = window.window_handle()?;
             let display_handle = window.display_handle()?;
             Renderer::new(
-                SurfaceTarget::Window {
-                    window: &window_handle,
-                    display: &display_handle,
-                },
+                SurfaceTarget::Window { window: &window_handle, display: &display_handle },
                 window.inner_size(),
                 Some(event_loop),
                 &self.args,

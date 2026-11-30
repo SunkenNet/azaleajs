@@ -75,59 +75,266 @@ fn tools() -> Vec<Value> {
     let run_id = json!({ "type": "integer", "description": "the run id bots_run returned (default: the newest run)" });
     let username = json!({ "type": "string", "description": "a bot of the run" });
     vec![
-        tool("mc_launch", "Join a server as a test player (an azalea client, no Minecraft client process). Returns once it has spawned. server (host:port) picks the server, else the one the MCP was started for; the MCP's handshake secret, if any, signs the bot handshake.", json!({ "player": player(), "server": { "type": "string" } }), &["player"]),
+        tool(
+            "mc_launch",
+            "Join a server as a test player (an azalea client, no Minecraft client process). Returns once it has spawned. server (host:port) picks the server, else the one the MCP was started for; the MCP's handshake secret, if any, signs the bot handshake.",
+            json!({ "player": player(), "server": { "type": "string" } }),
+            &["player"],
+        ),
         tool("mc_close", "Disconnect a player.", json!({ "player": player() }), &["player"]),
         tool("mc_players", "List the players this MCP has on the server, with their positions.", json!({}), &[]),
-        tool("mc_state", "Position, rotation, dimension, game mode, health, food, held item and hotbar slot, the block in reach under the crosshair, loaded chunks and entity count.", json!({ "player": player() }), &["player"]),
-        tool("mc_screenshot", "What the player sees, drawn from the blocks and entities its client knows (block models and textures, --resource-packs laid over vanilla; no GUI or HUD: mc_window reads an open menu, mc_hud the HUD): a PNG, plus where it stands and what it looks at.", json!({ "player": player(), "width": { "type": "integer", "minimum": 64, "maximum": 1280, "default": 640 }, "height": { "type": "integer", "minimum": 64, "maximum": 720, "default": 360 } }), &["player"]),
-        tool("mc_goto", "Walk to a position with the path finder, until within a block of it or a minute passes.", json!({ "player": player(), "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" } }), &["player", "x", "z"]),
+        tool(
+            "mc_state",
+            "Position, rotation, dimension, game mode, health, food, held item and hotbar slot, the block in reach under the crosshair, loaded chunks and entity count.",
+            json!({ "player": player() }),
+            &["player"],
+        ),
+        tool(
+            "mc_screenshot",
+            "What the player sees, drawn from the blocks and entities its client knows (block models and textures, --resource-packs laid over vanilla; no GUI or HUD: mc_window reads an open menu, mc_hud the HUD): a PNG, plus where it stands and what it looks at.",
+            json!({ "player": player(), "width": { "type": "integer", "minimum": 64, "maximum": 1280, "default": 640 }, "height": { "type": "integer", "minimum": 64, "maximum": 720, "default": 360 } }),
+            &["player"],
+        ),
+        tool(
+            "mc_goto",
+            "Walk to a position with the path finder, until within a block of it or a minute passes.",
+            json!({ "player": player(), "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" } }),
+            &["player", "x", "z"],
+        ),
         tool("mc_stop", "Stop walking and release every held key.", json!({ "player": player() }), &["player"]),
-        tool("mc_chat", "Send a chat message; a leading / runs it as a command. Read the answer with mc_chat_log.", json!({ "player": player(), "message": { "type": "string" } }), &["player", "message"]),
-        tool("mc_chat_log", "Chat and system messages shown to the player, oldest first.", json!({ "player": player(), "limit": { "type": "integer", "minimum": 1, "maximum": 200, "default": 30 } }), &["player"]),
-        tool("mc_key", &format!("Press, release or tap a key. {keys}"), json!({ "player": player(), "key": { "type": "string" }, "action": { "type": "string", "enum": ["press", "release", "tap"], "default": "tap" } }), &["player", "key"]),
-        tool("mc_mouse", "Click a mouse button: left hits the entity under the crosshair or breaks the block, right uses the entity or block (or the held item). windowOpened gives the title of a window the click opened.", json!({ "player": player(), "button": { "type": "string", "enum": ["left", "right"] } }), &["player", "button"]),
-        tool("mc_look", "Turn the view. Absolute by default (yaw 0 = south/+z, 90 = west/-x, 180 = north, -90 = east; pitch 90 = down, -90 = up); relative adds to the current angles.", json!({ "player": player(), "yaw": { "type": "number" }, "pitch": { "type": "number", "default": 0 }, "relative": { "type": "boolean", "default": false } }), &["player", "yaw"]),
-        tool("mc_scroll", "Pick a hotbar slot (0 to 8).", json!({ "player": player(), "slot": { "type": "integer", "minimum": 0, "maximum": 8 } }), &["player", "slot"]),
-        tool("mc_block", "The block state at a position as this player's client knows it.", json!({ "player": player(), "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" } }), &["player", "x", "y", "z"]),
-        tool("mc_window", "The open window: title, type, size and its filled slots (slot, name, label, lore, count), the cursor, or { open: false }. inventory: true adds the player's own slots.", json!({ "player": player(), "inventory": { "type": "boolean", "default": false } }), &["player"]),
-        tool("mc_click_slot", "Click a slot of the open window (or the inventory): left, right, or shift. Waits up to a second for the server's answer and returns it, the window afterwards and new chat.", json!({ "player": player(), "slot": { "type": "integer", "minimum": 0 }, "button": { "type": "string", "enum": ["left", "right"], "default": "left" }, "shift": { "type": "boolean", "default": false } }), &["player", "slot"]),
+        tool(
+            "mc_chat",
+            "Send a chat message; a leading / runs it as a command. Read the answer with mc_chat_log.",
+            json!({ "player": player(), "message": { "type": "string" } }),
+            &["player", "message"],
+        ),
+        tool(
+            "mc_chat_log",
+            "Chat and system messages shown to the player, oldest first.",
+            json!({ "player": player(), "limit": { "type": "integer", "minimum": 1, "maximum": 200, "default": 30 } }),
+            &["player"],
+        ),
+        tool(
+            "mc_key",
+            &format!("Press, release or tap a key. {keys}"),
+            json!({ "player": player(), "key": { "type": "string" }, "action": { "type": "string", "enum": ["press", "release", "tap"], "default": "tap" } }),
+            &["player", "key"],
+        ),
+        tool(
+            "mc_mouse",
+            "Click a mouse button: left hits the entity under the crosshair or breaks the block, right uses the entity or block (or the held item). windowOpened gives the title of a window the click opened.",
+            json!({ "player": player(), "button": { "type": "string", "enum": ["left", "right"] } }),
+            &["player", "button"],
+        ),
+        tool(
+            "mc_look",
+            "Turn the view. Absolute by default (yaw 0 = south/+z, 90 = west/-x, 180 = north, -90 = east; pitch 90 = down, -90 = up); relative adds to the current angles.",
+            json!({ "player": player(), "yaw": { "type": "number" }, "pitch": { "type": "number", "default": 0 }, "relative": { "type": "boolean", "default": false } }),
+            &["player", "yaw"],
+        ),
+        tool(
+            "mc_scroll",
+            "Pick a hotbar slot (0 to 8).",
+            json!({ "player": player(), "slot": { "type": "integer", "minimum": 0, "maximum": 8 } }),
+            &["player", "slot"],
+        ),
+        tool(
+            "mc_block",
+            "The block state at a position as this player's client knows it.",
+            json!({ "player": player(), "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" } }),
+            &["player", "x", "y", "z"],
+        ),
+        tool(
+            "mc_window",
+            "The open window: title, type, size and its filled slots (slot, name, label, lore, count), the cursor, or { open: false }. inventory: true adds the player's own slots.",
+            json!({ "player": player(), "inventory": { "type": "boolean", "default": false } }),
+            &["player"],
+        ),
+        tool(
+            "mc_click_slot",
+            "Click a slot of the open window (or the inventory): left, right, or shift. Waits up to a second for the server's answer and returns it, the window afterwards and new chat.",
+            json!({ "player": player(), "slot": { "type": "integer", "minimum": 0 }, "button": { "type": "string", "enum": ["left", "right"], "default": "left" }, "shift": { "type": "boolean", "default": false } }),
+            &["player", "slot"],
+        ),
         tool("mc_close_window", "Close the open window, as Escape does.", json!({ "player": player() }), &["player"]),
-        tool("mc_hud", "The HUD as text: sidebar, tab list, last title/subtitle/action bar, boss bars.", json!({ "player": player() }), &["player"]),
-        tool("mc_dialog", "The open dialog as text: title, body, inputs and buttons with what each does; or { open: false }.", json!({ "player": player() }), &["player"]),
-        tool("mc_dialog_click", "Press a dialog button (number or label) after setting inputs by key. Returns what the click did, the dialog afterwards and new chat.", json!({ "player": player(), "button": { "type": ["integer", "string"] }, "values": { "type": "object", "default": {} } }), &["player", "button"]),
+        tool(
+            "mc_hud",
+            "The HUD as text: sidebar, tab list, last title/subtitle/action bar, boss bars.",
+            json!({ "player": player() }),
+            &["player"],
+        ),
+        tool(
+            "mc_dialog",
+            "The open dialog as text: title, body, inputs and buttons with what each does; or { open: false }.",
+            json!({ "player": player() }),
+            &["player"],
+        ),
+        tool(
+            "mc_dialog_click",
+            "Press a dialog button (number or label) after setting inputs by key. Returns what the click did, the dialog afterwards and new chat.",
+            json!({ "player": player(), "button": { "type": ["integer", "string"] }, "values": { "type": "object", "default": {} } }),
+            &["player", "button"],
+        ),
         tool("mc_dialog_close", "Close the open dialog as Escape does.", json!({ "player": player() }), &["player"]),
-        tool("mc_wait_for", "Wait until a chat line matches chat (case-insensitive regex), a window opens, a dialog is shown, or the player comes near a point; at most seconds.", json!({ "player": player(), "chat": { "type": "string" }, "window": { "type": "boolean", "default": false }, "dialog": { "type": "boolean", "default": false }, "near": { "type": "object", "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" }, "distance": { "type": "number", "default": 2 } } }, "seconds": { "type": "number", "minimum": 1, "maximum": 60, "default": 10 } }), &["player"]),
-        tool("mc_entities", "Entities near the player, nearest first: id, type, name and position.", json!({ "player": player(), "limit": { "type": "integer", "minimum": 1, "maximum": 200, "default": 20 } }), &["player"]),
-
-        tool("bots_list", "The archetypes and scenarios a run can use: the bundled ones (worked examples you can read with script_read and copy with script_copy) and your scripts folder's.", json!({}), &[]),
-        tool("bots_run", "Start bots in the background and return a run id at once. bots is a scenario name, an ad hoc crowd 'archetype[:count],...', or a script file (e.g. one you wrote with script_write: 'archetypes/my-miner.js' resolves in your scripts folder); or give mix 'archetype:weight,...' with count. Watch with bots_status / bots_logs, stop with bots_stop, read bots_report.", json!({ "bots": { "type": "string" }, "mix": { "type": "string" }, "count": { "type": "integer", "minimum": 1 }, "seconds": { "type": "number", "minimum": 1, "maximum": RUN_SECONDS_MAX, "default": 60 }, "server": { "type": "string" }, "threads": { "type": "integer", "minimum": 1, "maximum": 64 }, "join_rate": { "type": "number", "exclusiveMinimum": 0, "description": "logins a second (default: the scenario's, else 10)" }, "options": { "type": "object", "description": "archetype options for every bot (e.g. { \"radius\": 8 })" } }), &[]),
-        tool("bots_play", "Like bots_run, but wait for the end: returns passed, the summary table (every problem a player should never see) and the JSON report's path (.azaleajs/reports/).", json!({ "bots": { "type": "string" }, "mix": { "type": "string" }, "count": { "type": "integer", "minimum": 1 }, "seconds": { "type": "number", "minimum": 1, "maximum": RUN_SECONDS_MAX, "default": 60 }, "server": { "type": "string" }, "threads": { "type": "integer", "minimum": 1, "maximum": 64 }, "join_rate": { "type": "number", "exclusiveMinimum": 0 }, "options": { "type": "object" } }), &[]),
-        tool("bots_status", "A run's state (running, passed, failed or broken), each bot's archetype, current step, position, health and whether it is online, and the counters so far.", json!({ "run": run_id.clone() }), &[]),
-        tool("bots_logs", "A run's log lines after `since` (chat the bots saw, joins, problems, errors), newest last; filter by bot or kind (chat, problem, error, join, ended).", json!({ "run": run_id.clone(), "since": { "type": "integer", "default": 0 }, "limit": { "type": "integer", "default": 100 }, "bot": { "type": "string" }, "kind": { "type": "string" } }), &[]),
-        tool("bots_report", "The run's report (JSON and the summary table); while it runs, the report so far.", json!({ "run": run_id.clone() }), &[]),
-        tool("bots_stop", "Stop a run's bots (their teardown runs) and wait for the report.", json!({ "run": run_id.clone() }), &[]),
+        tool(
+            "mc_wait_for",
+            "Wait until a chat line matches chat (case-insensitive regex), a window opens, a dialog is shown, or the player comes near a point; at most seconds.",
+            json!({ "player": player(), "chat": { "type": "string" }, "window": { "type": "boolean", "default": false }, "dialog": { "type": "boolean", "default": false }, "near": { "type": "object", "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" }, "distance": { "type": "number", "default": 2 } } }, "seconds": { "type": "number", "minimum": 1, "maximum": 60, "default": 10 } }),
+            &["player"],
+        ),
+        tool(
+            "mc_entities",
+            "Entities near the player, nearest first: id, type, name and position.",
+            json!({ "player": player(), "limit": { "type": "integer", "minimum": 1, "maximum": 200, "default": 20 } }),
+            &["player"],
+        ),
+        tool(
+            "bots_list",
+            "The archetypes and scenarios a run can use: the bundled ones (worked examples you can read with script_read and copy with script_copy) and your scripts folder's.",
+            json!({}),
+            &[],
+        ),
+        tool(
+            "bots_run",
+            "Start bots in the background and return a run id at once. bots is a scenario name, an ad hoc crowd 'archetype[:count],...', or a script file (e.g. one you wrote with script_write: 'archetypes/my-miner.js' resolves in your scripts folder); or give mix 'archetype:weight,...' with count. Watch with bots_status / bots_logs, stop with bots_stop, read bots_report.",
+            json!({ "bots": { "type": "string" }, "mix": { "type": "string" }, "count": { "type": "integer", "minimum": 1 }, "seconds": { "type": "number", "minimum": 1, "maximum": RUN_SECONDS_MAX, "default": 60 }, "server": { "type": "string" }, "threads": { "type": "integer", "minimum": 1, "maximum": 64 }, "join_rate": { "type": "number", "exclusiveMinimum": 0, "description": "logins a second (default: the scenario's, else 10)" }, "options": { "type": "object", "description": "archetype options for every bot (e.g. { \"radius\": 8 })" } }),
+            &[],
+        ),
+        tool(
+            "bots_play",
+            "Like bots_run, but wait for the end: returns passed, the summary table (every problem a player should never see) and the JSON report's path (.azaleajs/reports/).",
+            json!({ "bots": { "type": "string" }, "mix": { "type": "string" }, "count": { "type": "integer", "minimum": 1 }, "seconds": { "type": "number", "minimum": 1, "maximum": RUN_SECONDS_MAX, "default": 60 }, "server": { "type": "string" }, "threads": { "type": "integer", "minimum": 1, "maximum": 64 }, "join_rate": { "type": "number", "exclusiveMinimum": 0 }, "options": { "type": "object" } }),
+            &[],
+        ),
+        tool(
+            "bots_status",
+            "A run's state (running, passed, failed or broken), each bot's archetype, current step, position, health and whether it is online, and the counters so far.",
+            json!({ "run": run_id.clone() }),
+            &[],
+        ),
+        tool(
+            "bots_logs",
+            "A run's log lines after `since` (chat the bots saw, joins, problems, errors), newest last; filter by bot or kind (chat, problem, error, join, ended).",
+            json!({ "run": run_id.clone(), "since": { "type": "integer", "default": 0 }, "limit": { "type": "integer", "default": 100 }, "bot": { "type": "string" }, "kind": { "type": "string" } }),
+            &[],
+        ),
+        tool(
+            "bots_report",
+            "The run's report (JSON and the summary table); while it runs, the report so far.",
+            json!({ "run": run_id.clone() }),
+            &[],
+        ),
+        tool(
+            "bots_stop",
+            "Stop a run's bots (their teardown runs) and wait for the report.",
+            json!({ "run": run_id.clone() }),
+            &[],
+        ),
         tool("bots_runs", "Every run this MCP has, newest last.", json!({}), &[]),
-
         tool("script_list", "The files in your scripts folder, by path.", json!({}), &[]),
-        tool("script_bundled", "Bundled scripts (azaleajs:... specifiers: the library modules, every archetype and scenario, examples), each with what it is about.", json!({}), &[]),
-        tool("script_read", "A script's source as text: a file in your scripts folder by relative path, or a bundled one by specifier (azaleajs:archetypes/miner, azaleajs:player).", json!({ "name": { "type": "string" } }), &["name"]),
-        tool("script_write", "Write (or replace) a file in your scripts folder (a name with no extension gets .ts). archetypes/<x>.js holds archetype classes, scenarios/<x>.js scenarios, azaleajs/<x>.js overrides the bundled azaleajs:<x>. The next bots_run loads it; running GOAP brains reload it.", json!({ "name": { "type": "string" }, "content": { "type": "string" } }), &["name", "content"]),
-        tool("script_copy", "Copy a bundled script into your scripts folder to change it (default: the same relative path, which overrides the bundled one; give `to` for a new name).", json!({ "from": { "type": "string" }, "to": { "type": "string" } }), &["from"]),
-        tool("script_delete", "Delete a file from your scripts folder.", json!({ "name": { "type": "string" } }), &["name"]),
-        tool("script_check", "Load a script (bundled or yours) and report what it exports, or the syntax / import error.", json!({ "name": { "type": "string" } }), &["name"]),
+        tool(
+            "script_bundled",
+            "Bundled scripts (azaleajs:... specifiers: the library modules, every archetype and scenario, examples), each with what it is about.",
+            json!({}),
+            &[],
+        ),
+        tool(
+            "script_read",
+            "A script's source as text: a file in your scripts folder by relative path, or a bundled one by specifier (azaleajs:archetypes/miner, azaleajs:player).",
+            json!({ "name": { "type": "string" } }),
+            &["name"],
+        ),
+        tool(
+            "script_write",
+            "Write (or replace) a file in your scripts folder (a name with no extension gets .ts). archetypes/<x>.js holds archetype classes, scenarios/<x>.js scenarios, azaleajs/<x>.js overrides the bundled azaleajs:<x>. The next bots_run loads it; running GOAP brains reload it.",
+            json!({ "name": { "type": "string" }, "content": { "type": "string" } }),
+            &["name", "content"],
+        ),
+        tool(
+            "script_copy",
+            "Copy a bundled script into your scripts folder to change it (default: the same relative path, which overrides the bundled one; give `to` for a new name).",
+            json!({ "from": { "type": "string" }, "to": { "type": "string" } }),
+            &["from"],
+        ),
+        tool(
+            "script_delete",
+            "Delete a file from your scripts folder.",
+            json!({ "name": { "type": "string" } }),
+            &["name"],
+        ),
+        tool(
+            "script_check",
+            "Load a script (bundled or yours) and report what it exports, or the syntax / import error.",
+            json!({ "name": { "type": "string" } }),
+            &["name"],
+        ),
         tool("types_snapshot", "The TypeScript declarations of the script API (azaleajs.d.ts).", json!({}), &[]),
-
-        tool("metrics_snapshot", "A run's metrics: bots in play, connects, logins, spawns, disconnects, kicks, errors, packets, path and plan searches, and login, path and plan latencies.", json!({ "run": run_id.clone() }), &[]),
-        tool("pathfinder_stats", "A run's path finder: searches under way and the totals (requests, successes, failures, cancels).", json!({ "run": run_id.clone() }), &[]),
-        tool("goap_scripts", "The GOAP goals, actions, sensors and controllers your scripts registered (azaleajs:goap).", json!({ "run": run_id.clone() }), &[]),
-        tool("bot_facts", "A GOAP bot's blackboard: the predicates that hold and the facts, what the planner sees.", json!({ "run": run_id.clone(), "username": username.clone() }), &["username"]),
-        tool("bot_goals", "A GOAP bot's goals with their insistence now and whether each is satisfied.", json!({ "run": run_id.clone(), "username": username.clone() }), &["username"]),
-        tool("bot_actions", "A GOAP bot's actions with whether their preconditions hold and their cost.", json!({ "run": run_id.clone(), "username": username.clone() }), &["username"]),
-        tool("bot_current", "A GOAP bot's current goal, plan and step.", json!({ "run": run_id.clone(), "username": username.clone() }), &["username"]),
-        tool("bot_set_goal", "Force a GOAP bot's goal.", json!({ "run": run_id.clone(), "username": username.clone(), "goal_id": { "type": "string" } }), &["username", "goal_id"]),
-        tool("bot_clear_goal", "Clear a forced goal.", json!({ "run": run_id.clone(), "username": username.clone() }), &["username"]),
-        tool("bot_path_to", "Send a GOAP bot to x, z.", json!({ "run": run_id.clone(), "username": username.clone(), "x": { "type": "number" }, "z": { "type": "number" }, "arrival_radius": { "type": "number", "default": 1.5 } }), &["username", "x", "z"]),
-        tool("bot_cancel", "Stop a GOAP bot's walk and plan.", json!({ "run": run_id.clone(), "username": username }), &["username"]),
+        tool(
+            "metrics_snapshot",
+            "A run's metrics: bots in play, connects, logins, spawns, disconnects, kicks, errors, packets, path and plan searches, and login, path and plan latencies.",
+            json!({ "run": run_id.clone() }),
+            &[],
+        ),
+        tool(
+            "pathfinder_stats",
+            "A run's path finder: searches under way and the totals (requests, successes, failures, cancels).",
+            json!({ "run": run_id.clone() }),
+            &[],
+        ),
+        tool(
+            "goap_scripts",
+            "The GOAP goals, actions, sensors and controllers your scripts registered (azaleajs:goap).",
+            json!({ "run": run_id.clone() }),
+            &[],
+        ),
+        tool(
+            "bot_facts",
+            "A GOAP bot's blackboard: the predicates that hold and the facts, what the planner sees.",
+            json!({ "run": run_id.clone(), "username": username.clone() }),
+            &["username"],
+        ),
+        tool(
+            "bot_goals",
+            "A GOAP bot's goals with their insistence now and whether each is satisfied.",
+            json!({ "run": run_id.clone(), "username": username.clone() }),
+            &["username"],
+        ),
+        tool(
+            "bot_actions",
+            "A GOAP bot's actions with whether their preconditions hold and their cost.",
+            json!({ "run": run_id.clone(), "username": username.clone() }),
+            &["username"],
+        ),
+        tool(
+            "bot_current",
+            "A GOAP bot's current goal, plan and step.",
+            json!({ "run": run_id.clone(), "username": username.clone() }),
+            &["username"],
+        ),
+        tool(
+            "bot_set_goal",
+            "Force a GOAP bot's goal.",
+            json!({ "run": run_id.clone(), "username": username.clone(), "goal_id": { "type": "string" } }),
+            &["username", "goal_id"],
+        ),
+        tool(
+            "bot_clear_goal",
+            "Clear a forced goal.",
+            json!({ "run": run_id.clone(), "username": username.clone() }),
+            &["username"],
+        ),
+        tool(
+            "bot_path_to",
+            "Send a GOAP bot to x, z.",
+            json!({ "run": run_id.clone(), "username": username.clone(), "x": { "type": "number" }, "z": { "type": "number" }, "arrival_radius": { "type": "number", "default": 1.5 } }),
+            &["username", "x", "z"],
+        ),
+        tool(
+            "bot_cancel",
+            "Stop a GOAP bot's walk and plan.",
+            json!({ "run": run_id.clone(), "username": username }),
+            &["username"],
+        ),
         tool("bot_predicates", "The GOAP predicate names.", json!({ "run": run_id }), &[]),
     ]
 }
@@ -200,7 +407,9 @@ impl Server {
     /// The run a tool names (`run`), else the newest.
     fn run_id(&self, input: &Value) -> Result<u32> {
         match input.get("run") {
-            None | Some(Value::Null) => self.runs.keys().last().copied().ok_or_else(|| anyhow!("no run yet; start one with bots_run")),
+            None | Some(Value::Null) => {
+                self.runs.keys().last().copied().ok_or_else(|| anyhow!("no run yet; start one with bots_run"))
+            }
             Some(given) => given
                 .as_u64()
                 .and_then(|id| u32::try_from(id).ok())
@@ -229,8 +438,14 @@ impl Server {
         if let Some(server) = input.get("server").and_then(Value::as_str) {
             connect.server = Some(server.to_owned());
         }
-        let threads = input.get("threads").and_then(Value::as_u64).map(|threads| threads as usize).unwrap_or(self.threads);
-        let started = common::start(threads.clamp(1, common::THREADS_MAX), vec![self.scripts.clone()], self.scripts.clone(), None)?;
+        let threads =
+            input.get("threads").and_then(Value::as_u64).map(|threads| threads as usize).unwrap_or(self.threads);
+        let started = common::start(
+            threads.clamp(1, common::THREADS_MAX),
+            vec![self.scripts.clone()],
+            self.scripts.clone(),
+            None,
+        )?;
         let host = Arc::new(started.host);
         *host.shared.connection.write() = common::connection(&connect)?;
         let mut settings = common::settings(None, false);
@@ -257,7 +472,8 @@ impl Server {
             .spawn(move || run::run(&worker_host, &spec, |line| worker_host.shared.log("", "run", line)))?;
         let id = self.next_run;
         self.next_run += 1;
-        self.runs.insert(id, RunHandle { host, thread: Some(thread), outcome: None, started: Instant::now(), description });
+        self.runs
+            .insert(id, RunHandle { host, thread: Some(thread), outcome: None, started: Instant::now(), description });
         Ok(id)
     }
 
@@ -290,7 +506,8 @@ impl Server {
     fn bot_statuses(host: &Host) -> Vec<Value> {
         let mut out = Vec::new();
         for index in 0..host.runtimes.len() {
-            if let Ok(Value::Array(list)) = host.call(index, "__azaleajs_botStatus", json!({}), Duration::from_secs(10)) {
+            if let Ok(Value::Array(list)) = host.call(index, "__azaleajs_botStatus", json!({}), Duration::from_secs(10))
+            {
                 out.extend(list);
             }
         }
@@ -332,7 +549,9 @@ impl Server {
             let driver = self.driver()?;
             let value = driver.call(0, "__azaleajs_mc", json!({ "tool": name, "input": input }), TOOL_TIMEOUT)?;
             if let Some(pngs) = value.get("pngs").and_then(Value::as_array) {
-                let mut content = vec![json!({ "type": "text", "text": value.get("text").and_then(Value::as_str).unwrap_or_default() })];
+                let mut content = vec![
+                    json!({ "type": "text", "text": value.get("text").and_then(Value::as_str).unwrap_or_default() }),
+                ];
                 for png in pngs {
                     content.push(json!({ "type": "image", "data": png, "mimeType": "image/png" }));
                 }
@@ -406,7 +625,8 @@ impl Server {
                 }
                 let mut files = Vec::new();
                 list_files(&self.scripts, &self.scripts, &mut files);
-                let mut names: Vec<String> = files.iter().filter_map(|file| file["name"].as_str().map(str::to_owned)).collect();
+                let mut names: Vec<String> =
+                    files.iter().filter_map(|file| file["name"].as_str().map(str::to_owned)).collect();
                 names.sort();
                 json!(names)
             }
@@ -418,8 +638,14 @@ impl Server {
                             "azaleajs" => format!("azaleajs:{}", path.trim_start_matches("azaleajs/")),
                             _ => format!("azaleajs:{path}"),
                         };
-                        let summary = source.lines().take_while(|line| line.starts_with("//")).map(|line| line.trim_start_matches("//").trim()).collect::<Vec<_>>().join(" ");
-                        bundled.push(json!({ "name": specifier, "about": summary.chars().take(240).collect::<String>() }));
+                        let summary = source
+                            .lines()
+                            .take_while(|line| line.starts_with("//"))
+                            .map(|line| line.trim_start_matches("//").trim())
+                            .collect::<Vec<_>>()
+                            .join(" ");
+                        bundled
+                            .push(json!({ "name": specifier, "about": summary.chars().take(240).collect::<String>() }));
                     }
                 }
                 json!(bundled)
@@ -428,7 +654,9 @@ impl Server {
             "script_read" => {
                 let name = input.get("name").and_then(Value::as_str).unwrap_or_default();
                 if name.starts_with("azaleajs:") {
-                    match azaleajs_js::modules::bundled_path(name).and_then(|path| azaleajs_js::modules::bundled_source(&path)) {
+                    match azaleajs_js::modules::bundled_path(name)
+                        .and_then(|path| azaleajs_js::modules::bundled_source(&path))
+                    {
                         Some((_, source)) => json!(source),
                         None => json!(format!("script not found: {name}")),
                     }
@@ -444,7 +672,8 @@ impl Server {
             "script_write" => {
                 let mut name = input.get("name").and_then(Value::as_str).unwrap_or_default().to_owned();
                 let content = input.get("content").and_then(Value::as_str).unwrap_or_default();
-                let has_extension = [".ts", ".mts", ".js", ".mjs", ".json"].iter().any(|extension| name.ends_with(extension));
+                let has_extension =
+                    [".ts", ".mts", ".js", ".mjs", ".json"].iter().any(|extension| name.ends_with(extension));
                 if !has_extension {
                     name.push_str(".ts");
                 }
@@ -460,8 +689,10 @@ impl Server {
             }
             "script_copy" => {
                 let from = input.get("from").and_then(Value::as_str).context("from")?;
-                let path = azaleajs_js::modules::bundled_path(from).ok_or_else(|| anyhow!("from is an azaleajs: specifier"))?;
-                let (file, source) = azaleajs_js::modules::bundled_source(&path).ok_or_else(|| anyhow!("no bundled {from}"))?;
+                let path = azaleajs_js::modules::bundled_path(from)
+                    .ok_or_else(|| anyhow!("from is an azaleajs: specifier"))?;
+                let (file, source) =
+                    azaleajs_js::modules::bundled_source(&path).ok_or_else(|| anyhow!("no bundled {from}"))?;
                 let target = match input.get("to").and_then(Value::as_str) {
                     Some(to) => to.to_owned(),
                     None => file.clone(),
@@ -474,7 +705,8 @@ impl Server {
                 let note = if input.get("to").is_none() {
                     format!("this file now overrides {from} in every run")
                 } else {
-                    "change its static id so it does not replace the bundled archetype, unless that is what you want".to_owned()
+                    "change its static id so it does not replace the bundled archetype, unless that is what you want"
+                        .to_owned()
                 };
                 json!({ "copied": from, "to": destination, "note": note })
             }
@@ -489,7 +721,11 @@ impl Server {
             }
             "script_check" => {
                 let name = input.get("name").and_then(Value::as_str).context("name")?;
-                let specifier = if name.starts_with("azaleajs:") { name.to_owned() } else { self.scripts_path(name)?.to_string_lossy().to_string() };
+                let specifier = if name.starts_with("azaleajs:") {
+                    name.to_owned()
+                } else {
+                    self.scripts_path(name)?.to_string_lossy().to_string()
+                };
                 let started = common::start(1, vec![self.scripts.clone()], self.scripts.clone(), None)?;
                 match started.host.call(0, "__azaleajs_import", json!({ "specifier": specifier }), TOOL_TIMEOUT) {
                     Ok(exports) => json!({ "ok": true, "exports": exports }),
@@ -497,7 +733,8 @@ impl Server {
                 }
             }
             "types_snapshot" => {
-                let (_, text) = azaleajs_js::modules::bundled_source("types/azaleajs.d.ts").ok_or_else(|| anyhow!("no bundled types"))?;
+                let (_, text) = azaleajs_js::modules::bundled_source("types/azaleajs.d.ts")
+                    .ok_or_else(|| anyhow!("no bundled types"))?;
                 json!(text)
             }
             "metrics_snapshot" => {
@@ -528,9 +765,8 @@ impl Server {
                 let id = self.run_id(input)?;
                 pathfinder_stats(&self.runs[&id].host)
             }
-            "goap_scripts" | "bot_facts" | "bot_goals" | "bot_actions" | "bot_current" | "bot_set_goal" | "bot_clear_goal" | "bot_path_to" | "bot_cancel" | "bot_predicates" => {
-                self.goap_call(name, input)?
-            }
+            "goap_scripts" | "bot_facts" | "bot_goals" | "bot_actions" | "bot_current" | "bot_set_goal"
+            | "bot_clear_goal" | "bot_path_to" | "bot_cancel" | "bot_predicates" => self.goap_call(name, input)?,
             other => return Err(anyhow::Error::new(UnknownTool(other.to_owned()))),
         };
         Ok(value)
@@ -561,7 +797,9 @@ impl Server {
         let handle = self.runs.get_mut(&id).ok_or_else(|| anyhow!("no run {id}"))?;
         let state = Self::run_state(handle);
         Ok(match &handle.outcome {
-            Some(Ok(outcome)) => json!({ "run": id, "state": state, "summary": outcome.summary, "report": outcome.report }),
+            Some(Ok(outcome)) => {
+                json!({ "run": id, "state": state, "summary": outcome.summary, "report": outcome.report })
+            }
             Some(Err(error)) => json!({ "run": id, "state": state, "error": error }),
             None => {
                 let allow = handle.host.shared.allow.read().clone();
@@ -629,7 +867,8 @@ fn handle(server: &mut Server, message: &Value) -> Option<Value> {
 fn pathfinder_stats(host: &Host) -> Value {
     let stats = &host.shared.engine.stats;
     let load = |counter: &std::sync::atomic::AtomicU64| counter.load(Ordering::Relaxed);
-    let in_flight: u64 = host.shared.engines.iter().map(|engine| azaleajs_engine::measure::paths_in_flight(&engine.ecs)).sum();
+    let in_flight: u64 =
+        host.shared.engines.iter().map(|engine| azaleajs_engine::measure::paths_in_flight(&engine.ecs)).sum();
     json!({
         "in_flight": in_flight,
         "total_requests": load(&stats.path_requests),
@@ -648,7 +887,9 @@ fn serve_lines(server: &parking_lot::Mutex<Server>, reader: impl BufRead, mut wr
         }
         let answer = match serde_json::from_str::<Value>(&line) {
             Ok(message) => handle(&mut server.lock(), &message),
-            Err(error) => Some(json!({ "jsonrpc": "2.0", "id": Value::Null, "error": { "code": -32700, "message": format!("parse error: {error}") } })),
+            Err(error) => Some(
+                json!({ "jsonrpc": "2.0", "id": Value::Null, "error": { "code": -32700, "message": format!("parse error: {error}") } }),
+            ),
         };
         if let Some(answer) = answer {
             writeln!(writer, "{answer}")?;
@@ -712,7 +953,13 @@ impl Drop for TcpServer {
 }
 
 /// Serves the tools for `host` (the live run) on `port`.
-pub fn serve_tcp(port: u16, host: Arc<Host>, connect: ConnectArgs, scripts: PathBuf, description: String) -> Result<TcpServer> {
+pub fn serve_tcp(
+    port: u16,
+    host: Arc<Host>,
+    connect: ConnectArgs,
+    scripts: PathBuf,
+    description: String,
+) -> Result<TcpServer> {
     let listener = std::net::TcpListener::bind(("0.0.0.0", port))?;
     listener.set_nonblocking(true)?;
     let port = listener.local_addr()?.port();

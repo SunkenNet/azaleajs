@@ -26,28 +26,17 @@ impl Readback {
             flags: AllocationCreateFlags::MAPPED | AllocationCreateFlags::HOST_ACCESS_RANDOM,
             ..Default::default()
         };
-        let (buffer, allocation) = unsafe {
-            ctx.allocator()
-                .create_buffer(&info, &alloc)
-                .expect("creating the screenshot buffer")
-        };
-        Self {
-            buffer,
-            allocation,
-            width,
-            height,
-            format,
-        }
+        let (buffer, allocation) =
+            unsafe { ctx.allocator().create_buffer(&info, &alloc).expect("creating the screenshot buffer") };
+        Self { buffer, allocation, width, height, format }
     }
 
     /// Record copying `image` (in `PRESENT_SRC_KHR`, after the UI pass) into
     /// this buffer, leaving the image in `PRESENT_SRC_KHR` again.
     pub fn record_copy(&self, ctx: &VkContext, cmd: vk::CommandBuffer, image: vk::Image) {
         let device = ctx.device();
-        let range = vk::ImageSubresourceRange::default()
-            .aspect_mask(vk::ImageAspectFlags::COLOR)
-            .level_count(1)
-            .layer_count(1);
+        let range =
+            vk::ImageSubresourceRange::default().aspect_mask(vk::ImageAspectFlags::COLOR).level_count(1).layer_count(1);
         let to_src = vk::ImageMemoryBarrier::default()
             .src_access_mask(vk::AccessFlags::COLOR_ATTACHMENT_WRITE)
             .dst_access_mask(vk::AccessFlags::TRANSFER_READ)
@@ -75,15 +64,9 @@ impl Readback {
             .size(vk::WHOLE_SIZE);
         let region = vk::BufferImageCopy::default()
             .image_subresource(
-                vk::ImageSubresourceLayers::default()
-                    .aspect_mask(vk::ImageAspectFlags::COLOR)
-                    .layer_count(1),
+                vk::ImageSubresourceLayers::default().aspect_mask(vk::ImageAspectFlags::COLOR).layer_count(1),
             )
-            .image_extent(vk::Extent3D {
-                width: self.width,
-                height: self.height,
-                depth: 1,
-            });
+            .image_extent(vk::Extent3D { width: self.width, height: self.height, depth: 1 });
         unsafe {
             device.cmd_pipeline_barrier(
                 cmd,
@@ -94,13 +77,7 @@ impl Readback {
                 &[],
                 &[to_src],
             );
-            device.cmd_copy_image_to_buffer(
-                cmd,
-                image,
-                vk::ImageLayout::TRANSFER_SRC_OPTIMAL,
-                self.buffer,
-                &[region],
-            );
+            device.cmd_copy_image_to_buffer(cmd, image, vk::ImageLayout::TRANSFER_SRC_OPTIMAL, self.buffer, &[region]);
             device.cmd_pipeline_barrier(
                 cmd,
                 vk::PipelineStageFlags::TRANSFER,
@@ -121,24 +98,18 @@ impl Readback {
         let mut pixels = vec![0u8; len];
         unsafe {
             let _ = allocator.invalidate_allocation(&self.allocation, 0, vk::WHOLE_SIZE);
-            let ptr = allocator
-                .map_memory(&mut self.allocation)
-                .expect("mapping the screenshot buffer");
+            let ptr = allocator.map_memory(&mut self.allocation).expect("mapping the screenshot buffer");
             std::ptr::copy_nonoverlapping(ptr, pixels.as_mut_ptr(), len);
             allocator.unmap_memory(&mut self.allocation);
             allocator.destroy_buffer(self.buffer, &mut self.allocation);
         }
-        let bgra = matches!(
-            self.format,
-            vk::Format::B8G8R8A8_SRGB | vk::Format::B8G8R8A8_UNORM
-        );
+        let bgra = matches!(self.format, vk::Format::B8G8R8A8_SRGB | vk::Format::B8G8R8A8_UNORM);
         for px in pixels.as_chunks_mut::<4>().0 {
             if bgra {
                 px.swap(0, 2);
             }
             px[3] = 255;
         }
-        image::RgbaImage::from_raw(self.width, self.height, pixels)
-            .expect("screenshot buffer has the image's size")
+        image::RgbaImage::from_raw(self.width, self.height, pixels).expect("screenshot buffer has the image's size")
     }
 }

@@ -133,7 +133,12 @@ impl Converter {
                 if let Some(last) = self.last_tick_at {
                     let gap = now.duration_since(last);
                     if gap.as_millis() > 1000 && std::env::var_os("AZALEAJS_DEBUG_TICKS").is_some() {
-                        eprintln!("[engine] bot {} waited {} ms between ticks (t={:.1}s)", self.id, gap.as_millis(), self.started.elapsed().as_secs_f64());
+                        eprintln!(
+                            "[engine] bot {} waited {} ms between ticks (t={:.1}s)",
+                            self.id,
+                            gap.as_millis(),
+                            self.started.elapsed().as_secs_f64()
+                        );
                     }
                 }
                 self.last_tick_at = Some(now);
@@ -173,10 +178,18 @@ impl Converter {
                 let configuring = self.stats.configuring.lock().remove(&self.client.entity.to_bits());
                 if kicked {
                     self.stats.kicks.fetch_add(1, Ordering::Relaxed);
-                    let state = if self.in_game { "play" } else if configuring { "config" } else { "login" };
+                    let state = if self.in_game {
+                        "play"
+                    } else if configuring {
+                        "config"
+                    } else {
+                        "login"
+                    };
                     self.stats.record_disconnected(&self.name, state, &reason_text);
                 }
-                out.push(self.event("disconnect", json!({ "reason": reason_text, "json": reason_json, "kicked": kicked })));
+                out.push(
+                    self.event("disconnect", json!({ "reason": reason_text, "json": reason_json, "kicked": kicked })),
+                );
                 // A bot that quit on its own did not get lost.
                 let quit = self.stats.quitting.lock().remove(&self.client.entity.to_bits());
                 if !quit {
@@ -234,10 +247,9 @@ impl Converter {
                 if p.health > 0.0 {
                     self.dead = false;
                 }
-                out.push(self.event(
-                    "setHealth",
-                    json!({ "health": p.health, "food": p.food, "saturation": p.saturation }),
-                ));
+                out.push(
+                    self.event("setHealth", json!({ "health": p.health, "food": p.food, "saturation": p.saturation })),
+                );
             }
             ClientboundGamePacket::AddEntity(p) => {
                 self.stats.entities_added.fetch_add(1, Ordering::Relaxed);
@@ -362,7 +374,9 @@ impl Converter {
                         day_rate = json!(state.rate);
                     }
                 }
-                out.push(self.event("setTime", json!({ "gameTime": p.game_time, "dayTime": day_time, "dayRate": day_rate })));
+                out.push(
+                    self.event("setTime", json!({ "gameTime": p.game_time, "dayTime": day_time, "dayRate": day_rate })),
+                );
             }
             ClientboundGamePacket::PongResponse(p) => {
                 let now = crate::measure::ping_time(&self.stats);
@@ -377,10 +391,14 @@ impl Converter {
                 out.push(self.event("setTitleText", json!({ "text": text(&p.text), "json": component_json(&p.text) })));
             }
             ClientboundGamePacket::SetSubtitleText(p) => {
-                out.push(self.event("setSubtitleText", json!({ "text": text(&p.text), "json": component_json(&p.text) })));
+                out.push(
+                    self.event("setSubtitleText", json!({ "text": text(&p.text), "json": component_json(&p.text) })),
+                );
             }
             ClientboundGamePacket::SetActionBarText(p) => {
-                out.push(self.event("setActionBarText", json!({ "text": text(&p.text), "json": component_json(&p.text) })));
+                out.push(
+                    self.event("setActionBarText", json!({ "text": text(&p.text), "json": component_json(&p.text) })),
+                );
             }
             ClientboundGamePacket::ClearTitles(_) => {
                 out.push(self.event("clearTitles", Value::Null));
@@ -388,18 +406,23 @@ impl Converter {
             ClientboundGamePacket::BossEvent(p) => {
                 let id = p.id.to_string();
                 let data = match &p.operation {
-                    Operation::Add(add) => json!({ "op": "add", "id": id, "title": text(&add.name), "progress": add.progress, "color": format!("{:?}", add.style.color).to_lowercase() }),
+                    Operation::Add(add) => {
+                        json!({ "op": "add", "id": id, "title": text(&add.name), "progress": add.progress, "color": format!("{:?}", add.style.color).to_lowercase() })
+                    }
                     Operation::Remove => json!({ "op": "remove", "id": id }),
                     Operation::UpdateProgress(progress) => json!({ "op": "progress", "id": id, "progress": progress }),
                     Operation::UpdateName(name) => json!({ "op": "name", "id": id, "title": text(name) }),
-                    Operation::UpdateStyle(style) => json!({ "op": "style", "id": id, "color": format!("{:?}", style.color).to_lowercase() }),
+                    Operation::UpdateStyle(style) => {
+                        json!({ "op": "style", "id": id, "color": format!("{:?}", style.color).to_lowercase() })
+                    }
                     Operation::UpdateProperties(_) => json!({ "op": "properties", "id": id }),
                 };
                 out.push(self.event("bossEvent", data));
             }
             ClientboundGamePacket::SetObjective(p) => {
                 let data = match &p.method {
-                    Method::Add { display_name, number_format, .. } | Method::Change { display_name, number_format, .. } => {
+                    Method::Add { display_name, number_format, .. }
+                    | Method::Change { display_name, number_format, .. } => {
                         json!({ "op": "set", "name": p.objective_name, "title": text(display_name), "numberFormat": number_format_json(number_format.as_ref()) })
                     }
                     Method::Remove => json!({ "op": "remove", "name": p.objective_name }),
@@ -433,9 +456,13 @@ impl Converter {
                     })
                 };
                 let data = match &p.method {
-                    TeamMethod::Add((params, players)) => json!({ "op": "add", "team": p.name, "params": params_json(params), "players": players }),
+                    TeamMethod::Add((params, players)) => {
+                        json!({ "op": "add", "team": p.name, "params": params_json(params), "players": players })
+                    }
                     TeamMethod::Remove => json!({ "op": "remove", "team": p.name }),
-                    TeamMethod::Change(params) => json!({ "op": "change", "team": p.name, "params": params_json(params) }),
+                    TeamMethod::Change(params) => {
+                        json!({ "op": "change", "team": p.name, "params": params_json(params) })
+                    }
                     TeamMethod::Join(players) => json!({ "op": "join", "team": p.name, "players": players }),
                     TeamMethod::Leave(players) => json!({ "op": "leave", "team": p.name, "players": players }),
                 };
@@ -521,10 +548,14 @@ fn player_info_json(info: &azalea_client::player::PlayerInfo) -> Value {
 fn parser_json(parser: &BrigadierParser) -> Value {
     match parser {
         BrigadierParser::Bool => json!({ "parser": "brigadier:bool" }),
-        BrigadierParser::Integer(number) => json!({ "parser": "brigadier:integer", "min": number.min, "max": number.max }),
+        BrigadierParser::Integer(number) => {
+            json!({ "parser": "brigadier:integer", "min": number.min, "max": number.max })
+        }
         BrigadierParser::Long(number) => json!({ "parser": "brigadier:long", "min": number.min, "max": number.max }),
         BrigadierParser::Float(number) => json!({ "parser": "brigadier:float", "min": number.min, "max": number.max }),
-        BrigadierParser::Double(number) => json!({ "parser": "brigadier:double", "min": number.min, "max": number.max }),
+        BrigadierParser::Double(number) => {
+            json!({ "parser": "brigadier:double", "min": number.min, "max": number.max })
+        }
         BrigadierParser::String(kind) => {
             let kind = match kind {
                 BrigadierString::SingleWord => "single_word",

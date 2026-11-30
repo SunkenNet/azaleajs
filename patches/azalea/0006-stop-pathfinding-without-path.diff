@@ -9,11 +9,11 @@
 # goal and is_calculating whether or not there is a path.
 # Test: crates/azaleajs-js/tests/miner.rs (a stop ends a walk to a goal in the air).
 # Drop this patch once upstream azalea handles a stop without an ExecutingPath.
-# Applied by scripts/sync-azalea.sh with `git apply` from the repo root.
-diff --git a/vendor/azalea/azalea/src/pathfinder/mod.rs b/vendor/azalea/azalea/src/pathfinder/mod.rs
+# Applied inside vendor/azalea by scripts/patch-azalea.sh.
+diff --git a/azalea/src/pathfinder/mod.rs b/azalea/src/pathfinder/mod.rs
 index 1c4e63ca..90101614 100644
---- a/vendor/azalea/azalea/src/pathfinder/mod.rs
-+++ b/vendor/azalea/azalea/src/pathfinder/mod.rs
+--- a/azalea/src/pathfinder/mod.rs
++++ b/azalea/src/pathfinder/mod.rs
 @@ -782,7 +782,7 @@ pub struct StopPathfindingEvent {
  
  pub fn handle_stop_pathfinding_event(

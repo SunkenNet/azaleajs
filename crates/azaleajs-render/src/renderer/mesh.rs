@@ -33,13 +33,7 @@ impl<V> Mesh<V> {
         buffer.upload_data(ctx, 0, vertices);
         buffer.upload_data(ctx, index_offset, indices);
 
-        Self {
-            buffer,
-            vertex_offset: 0,
-            index_offset,
-            index_count: indices.len() as u32,
-            _marker: PhantomData,
-        }
+        Self { buffer, vertex_offset: 0, index_offset, index_count: indices.len() as u32, _marker: PhantomData }
     }
 
     pub fn new_staging(ctx: &VkContext, vertices: &[V], indices: &[u32]) -> Self {
@@ -55,13 +49,7 @@ impl<V> Mesh<V> {
         buffer.upload_data(ctx, 0, vertices);
         buffer.upload_data(ctx, index_offset, indices);
 
-        Self {
-            buffer,
-            vertex_offset: 0,
-            index_offset,
-            index_count: indices.len() as u32,
-            _marker: PhantomData,
-        }
+        Self { buffer, vertex_offset: 0, index_offset, index_count: indices.len() as u32, _marker: PhantomData }
     }
 
     /// Upload staging mesh into GPU-local memory

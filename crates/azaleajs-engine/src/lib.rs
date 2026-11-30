@@ -32,11 +32,11 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow};
 use azalea::Client;
+use azalea::StartClientOpts;
 use azalea::app::{App, PluginGroup};
 use azalea::ecs::schedule::IntoScheduleConfigs;
 use azalea::ecs::world::World;
 use azalea::protocol::address::{ResolvedAddr, ServerAddr};
-use azalea::StartClientOpts;
 use azalea_client::account::Account;
 use azalea_client::join::ConnectOpts;
 use crossbeam_channel::Sender;
@@ -163,7 +163,15 @@ impl Engine {
         thread::Builder::new()
             .name("azaleajs-engine".to_owned())
             .spawn(move || {
-                run_engine_thread(hook, cmd_rx, ready_tx, thread_stats, thread_simulated, (thread_sent, thread_sent_config), thread_snapshots)
+                run_engine_thread(
+                    hook,
+                    cmd_rx,
+                    ready_tx,
+                    thread_stats,
+                    thread_simulated,
+                    (thread_sent, thread_sent_config),
+                    thread_snapshots,
+                )
             })
             .context("could not start the engine thread")?;
         let ecs = ready_rx
@@ -244,8 +252,16 @@ fn run_engine_thread(
         // starve a joining bot's handshake.
         let pools = azalea_client::task_pool::TaskPoolPlugin {
             task_pool_options: azalea_client::task_pool::TaskPoolOptions {
-                io: azalea_client::task_pool::TaskPoolThreadAssignmentPolicy { min_threads: 2, max_threads: 16, percent: 0.25 },
-                async_compute: azalea_client::task_pool::TaskPoolThreadAssignmentPolicy { min_threads: 2, max_threads: 16, percent: 0.25 },
+                io: azalea_client::task_pool::TaskPoolThreadAssignmentPolicy {
+                    min_threads: 2,
+                    max_threads: 16,
+                    percent: 0.25,
+                },
+                async_compute: azalea_client::task_pool::TaskPoolThreadAssignmentPolicy {
+                    min_threads: 2,
+                    max_threads: 16,
+                    percent: 0.25,
+                },
                 ..Default::default()
             },
         };
@@ -284,8 +300,7 @@ fn run_engine_thread(
             hook(&mut app);
         }
         let (ecs, start_running_systems, _appexit_rx) = azalea_client::start_ecs_runner(app.main_mut());
-        ecs.write()
-            .insert_resource(azalea::TokioRuntimeHandle(tokio::runtime::Handle::current()));
+        ecs.write().insert_resource(azalea::TokioRuntimeHandle(tokio::runtime::Handle::current()));
         start_running_systems();
         let _ = ready_tx.send(ecs.clone());
         command_loop(ecs, cmd_rx, stats, simulated, sent).await;
@@ -314,15 +329,20 @@ async fn command_loop(
                     let (event_tx, event_rx) = mpsc::unbounded_channel();
                     let username = spec.username.clone();
                     let spawn_ecs = ecs.clone();
-                    let entity = tokio::task::spawn_blocking(move || sim::spawn_entity(&spawn_ecs, &username, event_tx))
-                        .await
-                        .expect("simulated bot entity");
+                    let entity =
+                        tokio::task::spawn_blocking(move || sim::spawn_entity(&spawn_ecs, &username, event_tx))
+                            .await
+                            .expect("simulated bot entity");
                     let client = Client::new(entity, ecs);
-                    simulated.lock().insert(id, sim::SimulatedBot { entity, client: client.clone(), sent, sent_config });
+                    simulated
+                        .lock()
+                        .insert(id, sim::SimulatedBot { entity, client: client.clone(), sent, sent_config });
                     stats.connected.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                     let _ = sink.send(BotMsg::Started { id, client: client.clone() });
                     let started = std::time::Instant::now();
-                    let _ = tokio::spawn(forward_events(id, spec.username.clone(), client, event_rx, sink, stats, started)).await;
+                    let _ =
+                        tokio::spawn(forward_events(id, spec.username.clone(), client, event_rx, sink, stats, started))
+                            .await;
                 });
             }
             Cmd::Spawn { id, spec, sink } => {
@@ -343,18 +363,14 @@ async fn command_loop(
 }
 
 /// Resolves an address the way the vanilla client does (SRV, then A), once per distinct address.
-async fn resolve(
-    cache: &tokio::sync::Mutex<HashMap<String, ResolvedAddr>>,
-    address: &str,
-) -> Result<ResolvedAddr> {
+async fn resolve(cache: &tokio::sync::Mutex<HashMap<String, ResolvedAddr>>, address: &str) -> Result<ResolvedAddr> {
     let mut cache = cache.lock().await;
     if let Some(found) = cache.get(address) {
         return Ok(found.clone());
     }
     let server_addr = ServerAddr::try_from(address).map_err(|_| anyhow!("not a server address: {address}"))?;
-    let resolved = ResolvedAddr::new(server_addr)
-        .await
-        .map_err(|error| anyhow!("could not resolve {address}: {error}"))?;
+    let resolved =
+        ResolvedAddr::new(server_addr).await.map_err(|error| anyhow!("could not resolve {address}: {error}"))?;
     cache.insert(address.to_owned(), resolved.clone());
     Ok(resolved)
 }
@@ -362,9 +378,9 @@ async fn resolve(
 async fn make_account(spec: &BotSpec) -> Result<Account> {
     match &spec.auth {
         Auth::Offline => Ok(Account::offline(&spec.username)),
-        Auth::Microsoft { email } => Account::microsoft(email)
-            .await
-            .map_err(|error| anyhow!("Microsoft login for {email} failed: {error}")),
+        Auth::Microsoft { email } => {
+            Account::microsoft(email).await.map_err(|error| anyhow!("Microsoft login for {email} failed: {error}"))
+        }
     }
 }
 
@@ -409,7 +425,8 @@ async fn run_bot(
     let _ = sink.send(BotMsg::Started { id, client: client.clone() });
     // Converting a bot's events is the heaviest per-bot work outside the ECS (every packet is an event): it runs on
     // the multi-threaded pool, so the engine thread only runs the ECS.
-    let _ = tokio::spawn(forward_events(id, spec.username.clone(), client, event_rx, sink, stats, connect_started)).await;
+    let _ =
+        tokio::spawn(forward_events(id, spec.username.clone(), client, event_rx, sink, stats, connect_started)).await;
     Ok(())
 }
 

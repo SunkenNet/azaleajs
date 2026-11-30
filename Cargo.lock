@@ -727,12 +727,17 @@ dependencies = [
  "base64 0.22.1",
  "clap",
  "crossbeam-channel",
+ "ctrlc",
+ "hex",
  "libc",
  "parking_lot 0.13.0",
+ "semver",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "tracing",
  "tracing-subscriber",
+ "ureq",
 ]
 
 [[package]]

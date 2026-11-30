@@ -148,8 +148,23 @@ pub fn publish(
     )>,
 ) {
     let mut next = Snapshot::default();
-    for (entity, position, look, physics, health, hunger, experience, air, dimensions, minecraft_id, world_name, inventory, dead, game_mode, holder) in
-        &bots
+    for (
+        entity,
+        position,
+        look,
+        physics,
+        health,
+        hunger,
+        experience,
+        air,
+        dimensions,
+        minecraft_id,
+        world_name,
+        inventory,
+        dead,
+        game_mode,
+        holder,
+    ) in &bots
     {
         let dimensions = dimensions.cloned().unwrap_or(EntityDimensions::new(0.6, 1.8));
         let state = json!({
@@ -185,8 +200,23 @@ pub fn publish(
             },
         );
     }
-    for (entity, minecraft_id, position, kind, world_name, look, physics, dimensions, profile, custom_name, health, uuid, item, dead, local) in
-        &entities
+    for (
+        entity,
+        minecraft_id,
+        position,
+        kind,
+        world_name,
+        look,
+        physics,
+        dimensions,
+        profile,
+        custom_name,
+        health,
+        uuid,
+        item,
+        dead,
+        local,
+    ) in &entities
     {
         let dimensions = dimensions.cloned().unwrap_or(EntityDimensions::new(0.6, 1.8));
         let column = ((position.x / 16.0).floor() as i32, (position.z / 16.0).floor() as i32);

@@ -18,12 +18,7 @@ mod plugin;
 // state fields the fork kept for later (dead code), and its Vulkan setup
 // functions take many arguments; allow those style lints for that module only.
 #[cfg(feature = "render")]
-#[allow(
-    dead_code,
-    clippy::too_many_arguments,
-    clippy::type_complexity,
-    clippy::needless_range_loop
-)]
+#[allow(dead_code, clippy::too_many_arguments, clippy::type_complexity, clippy::needless_range_loop)]
 mod renderer;
 
 #[cfg(feature = "render")]

@@ -44,17 +44,11 @@ impl Rect {
     }
     #[inline]
     fn contains(&self, other: &Rect) -> bool {
-        self.x <= other.x
-            && self.y <= other.y
-            && self.right() >= other.right()
-            && self.bottom() >= other.bottom()
+        self.x <= other.x && self.y <= other.y && self.right() >= other.right() && self.bottom() >= other.bottom()
     }
     #[inline]
     fn intersects(&self, other: &Rect) -> bool {
-        !(other.x >= self.right()
-            || other.right() <= self.x
-            || other.y >= self.bottom()
-            || other.bottom() <= self.y)
+        !(other.x >= self.right() || other.right() <= self.x || other.y >= self.bottom() || other.bottom() <= self.y)
     }
 }
 
@@ -66,36 +60,16 @@ fn split_and_prune_free_list(free: &mut Vec<Rect>, used: Rect) {
             continue;
         }
         if used.x > fr.x {
-            new_free.push(Rect {
-                x: fr.x,
-                y: fr.y,
-                w: used.x - fr.x,
-                h: fr.h,
-            });
+            new_free.push(Rect { x: fr.x, y: fr.y, w: used.x - fr.x, h: fr.h });
         }
         if used.right() < fr.right() {
-            new_free.push(Rect {
-                x: used.right(),
-                y: fr.y,
-                w: fr.right() - used.right(),
-                h: fr.h,
-            });
+            new_free.push(Rect { x: used.right(), y: fr.y, w: fr.right() - used.right(), h: fr.h });
         }
         if used.y > fr.y {
-            new_free.push(Rect {
-                x: fr.x,
-                y: fr.y,
-                w: fr.w,
-                h: used.y - fr.y,
-            });
+            new_free.push(Rect { x: fr.x, y: fr.y, w: fr.w, h: used.y - fr.y });
         }
         if used.bottom() < fr.bottom() {
-            new_free.push(Rect {
-                x: fr.x,
-                y: used.bottom(),
-                w: fr.w,
-                h: fr.bottom() - used.bottom(),
-            });
+            new_free.push(Rect { x: fr.x, y: used.bottom(), w: fr.w, h: fr.bottom() - used.bottom() });
         }
     }
     new_free.retain(|r| r.w > 0 && r.h > 0);
@@ -120,17 +94,7 @@ fn choose_position(free: &[Rect], w: u32, h: u32) -> Option<(usize, Rect, i32, i
         if w <= fr.w && h <= fr.h {
             let short = (fr.w as i32 - w as i32).min(fr.h as i32 - h as i32);
             let long = (fr.w as i32 - w as i32).max(fr.h as i32 - h as i32);
-            let cand = (
-                idx,
-                Rect {
-                    x: fr.x,
-                    y: fr.y,
-                    w,
-                    h,
-                },
-                short,
-                long,
-            );
+            let cand = (idx, Rect { x: fr.x, y: fr.y, w, h }, short, long);
             best = Some(match best {
                 None => cand,
                 Some(cur) => {
@@ -138,8 +102,7 @@ fn choose_position(free: &[Rect], w: u32, h: u32) -> Option<(usize, Rect, i32, i
                         || (cand.2 == cur.2
                             && (cand.3 < cur.3
                                 || (cand.3 == cur.3
-                                    && (cand.1.y < cur.1.y
-                                        || (cand.1.y == cur.1.y && cand.1.x < cur.1.x)))))
+                                    && (cand.1.y < cur.1.y || (cand.1.y == cur.1.y && cand.1.x < cur.1.x)))))
                     {
                         cand
                     } else {
@@ -158,20 +121,13 @@ pub fn stitch_sprites(
     max_height: u32,
 ) -> Result<Atlas, StitchError> {
     if textures.is_empty() {
-        return Ok(Atlas {
-            width: 0,
-            height: 0,
-            sprites: HashMap::new(),
-        });
+        return Ok(Atlas { width: 0, height: 0, sprites: HashMap::new() });
     }
 
     for entry in textures.values() {
         let (w, h) = entry.size();
         if w == 0 || h == 0 || w > max_width || h > max_height {
-            return Err(StitchError::CannotFit {
-                max_width,
-                max_height,
-            });
+            return Err(StitchError::CannotFit { max_width, max_height });
         }
     }
 
@@ -181,12 +137,7 @@ pub fn stitch_sprites(
         std::cmp::Reverse((w as u64 * h as u64, h, w))
     });
 
-    let mut free: Vec<Rect> = vec![Rect {
-        x: 0,
-        y: 0,
-        w: max_width,
-        h: max_height,
-    }];
+    let mut free: Vec<Rect> = vec![Rect { x: 0, y: 0, w: max_width, h: max_height }];
 
     let mut placed = HashMap::with_capacity(tex_list.len());
     let mut used_right = 0u32;
@@ -198,28 +149,16 @@ pub fn stitch_sprites(
         if let Some((_idx, pos_rect, _short, _long)) = choose_position(&free, w, h) {
             placed.insert(
                 name.clone(),
-                PlacedSprite {
-                    x: pos_rect.x,
-                    y: pos_rect.y,
-                    width: pos_rect.w,
-                    height: pos_rect.h,
-                },
+                PlacedSprite { x: pos_rect.x, y: pos_rect.y, width: pos_rect.w, height: pos_rect.h },
             );
             used_right = used_right.max(pos_rect.right());
             used_bottom = used_bottom.max(pos_rect.bottom());
 
             split_and_prune_free_list(&mut free, pos_rect);
         } else {
-            return Err(StitchError::CannotFit {
-                max_width,
-                max_height,
-            });
+            return Err(StitchError::CannotFit { max_width, max_height });
         }
     }
 
-    Ok(Atlas {
-        width: used_right,
-        height: used_bottom,
-        sprites: placed,
-    })
+    Ok(Atlas { width: used_right, height: used_bottom, sprites: placed })
 }

@@ -36,7 +36,10 @@ fn usage_errors_exit_2() {
         (&["run", "--mix", "wanderer:1.5"][..], "--mix is ARCHETYPE[:WEIGHT],..."),
         (&["run", "idle", "--watch"][..], "--watch needs a --scripts folder"),
         (&["run", "idle", "-o", "radius"][..], "-o radius: give key=value"),
-        (&["run", "idle", "--handshake-secret", "not hex!"][..], "--handshake-secret: handshake secret is neither hex nor base64"),
+        (
+            &["run", "idle", "--handshake-secret", "not hex!"][..],
+            "--handshake-secret: handshake secret is neither hex nor base64",
+        ),
         (&["run", "idle", "--auth", "microsoft"][..], "--auth microsoft needs --email"),
     ] {
         let (code, _, stderr) = azaleajs(args);
@@ -53,7 +56,8 @@ fn usage_errors_exit_2() {
 #[test]
 fn errors_and_failed_runs_exit_1() {
     let server = format!("127.0.0.1:{}", closed_port());
-    let (code, _, stderr) = azaleajs(&["run", "nosuch-archetype:1", "--server", &server, "--duration", "1s", "--report", "/dev/null"]);
+    let (code, _, stderr) =
+        azaleajs(&["run", "nosuch-archetype:1", "--server", &server, "--duration", "1s", "--report", "/dev/null"]);
     assert_eq!(code, 1, "{stderr}");
     assert!(stderr.contains("no archetype \"nosuch-archetype\""), "{stderr}");
     let (code, _, stderr) = azaleajs(&["run", "idle", "--scripts", "/no/such/folder"]);
@@ -68,7 +72,8 @@ fn errors_and_failed_runs_exit_1() {
 fn a_refused_join_fails_the_run_at_once() {
     let server = format!("127.0.0.1:{}", closed_port());
     let started = Instant::now();
-    let (code, stdout, stderr) = azaleajs(&["run", "idle:1", "--server", &server, "--duration", "20s", "--report", "/dev/null"]);
+    let (code, stdout, stderr) =
+        azaleajs(&["run", "idle:1", "--server", &server, "--duration", "20s", "--report", "/dev/null"]);
     let took = started.elapsed();
     assert_eq!(code, 1, "{stdout}{stderr}");
     assert!(took < Duration::from_secs(10), "took {took:?}: {stdout}{stderr}");
@@ -83,8 +88,20 @@ fn a_refused_join_fails_the_run_at_once() {
 #[test]
 fn json_prints_the_report() {
     let server = format!("127.0.0.1:{}", closed_port());
-    let (code, stdout, stderr) =
-        azaleajs(&["run", "--mix", "idle:1", "--count", "2", "--server", &server, "--duration", "1s", "--json", "--report", "/dev/null"]);
+    let (code, stdout, stderr) = azaleajs(&[
+        "run",
+        "--mix",
+        "idle:1",
+        "--count",
+        "2",
+        "--server",
+        &server,
+        "--duration",
+        "1s",
+        "--json",
+        "--report",
+        "/dev/null",
+    ]);
     assert_eq!(code, 1, "{stderr}");
     let report: serde_json::Value = serde_json::from_str(&stdout).expect("JSON on stdout");
     assert_eq!(report["passed"], false);
@@ -163,6 +180,7 @@ fn silent_server() -> (u16, std::thread::JoinHandle<()>) {
     (port, thread)
 }
 
+#[cfg(unix)]
 fn signal(child: &std::process::Child, signal: i32) {
     // SAFETY: kill(2) on our own child.
     unsafe {
@@ -171,6 +189,7 @@ fn signal(child: &std::process::Child, signal: i32) {
 }
 
 // The first Ctrl-C stops the run gracefully and says so; it still reports (exit 1: the bot never played).
+#[cfg(unix)]
 #[test]
 fn ctrl_c_stops_the_run_gracefully() {
     let (port, _server) = silent_server();
@@ -191,5 +210,4 @@ fn ctrl_c_stops_the_run_gracefully() {
     assert_eq!(output.status.code(), Some(1), "{stderr}");
     assert!(stderr.contains("stopping the bots (again to quit at once)"), "{stderr}");
     assert!(String::from_utf8_lossy(&output.stdout).contains("FAILED"), "the report still printed");
-
 }

@@ -40,7 +40,11 @@ pub fn alias(name: &str) -> Option<&'static str> {
 /// The bundled path of a `azaleajs:` specifier (without extension), e.g. `archetypes/miner` or `azaleajs/player`.
 pub fn bundled_path(specifier: &str) -> Option<String> {
     let rest = specifier.strip_prefix("azaleajs:")?;
-    if rest.starts_with("archetypes/") || rest.starts_with("scenarios/") || rest.starts_with("types/") || rest.starts_with("examples/") {
+    if rest.starts_with("archetypes/")
+        || rest.starts_with("scenarios/")
+        || rest.starts_with("types/")
+        || rest.starts_with("examples/")
+    {
         return Some(rest.to_owned());
     }
     Some(format!("azaleajs/{rest}"))
@@ -146,7 +150,13 @@ fn normalize(path: &Path) -> PathBuf {
 }
 
 impl Resolver for ScriptResolver {
-    fn resolve<'js>(&mut self, ctx: &Ctx<'js>, base: &str, name: &str, _attributes: Option<ImportAttributes<'js>>) -> Result<String> {
+    fn resolve<'js>(
+        &mut self,
+        ctx: &Ctx<'js>,
+        base: &str,
+        name: &str,
+        _attributes: Option<ImportAttributes<'js>>,
+    ) -> Result<String> {
         self.resolve_name(base, name).map_err(|message| {
             let _ = ctx;
             Error::new_resolving_message(base, name, message)
@@ -177,7 +187,12 @@ pub fn module_source(name: &str) -> std::result::Result<String, String> {
 }
 
 impl Loader for ScriptLoader {
-    fn load<'js>(&mut self, ctx: &Ctx<'js>, name: &str, _attributes: Option<ImportAttributes<'js>>) -> Result<Module<'js, Declared>> {
+    fn load<'js>(
+        &mut self,
+        ctx: &Ctx<'js>,
+        name: &str,
+        _attributes: Option<ImportAttributes<'js>>,
+    ) -> Result<Module<'js, Declared>> {
         let source = module_source(name).map_err(|message| Error::new_loading_message(name, message))?;
         Module::declare(ctx.clone(), name, source)
     }

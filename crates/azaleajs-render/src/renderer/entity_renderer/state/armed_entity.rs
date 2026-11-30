@@ -1,8 +1,6 @@
 use std::ops::Deref;
 
-use crate::renderer::entity_renderer::{
-    ArmPose, state::Arm, state::living_entity::LivingEntityRenderState,
-};
+use crate::renderer::entity_renderer::{ArmPose, state::Arm, state::living_entity::LivingEntityRenderState};
 
 #[derive(Debug, Clone)]
 pub struct ArmedEntityRenderState {
@@ -16,12 +14,7 @@ pub struct ArmedEntityRenderState {
 
 impl ArmedEntityRenderState {
     pub fn new(parent: LivingEntityRenderState) -> Self {
-        Self {
-            parent,
-            main_arm: Arm::Right,
-            left_arm_pose: ArmPose::Empty,
-            right_arm_pose: ArmPose::Empty,
-        }
+        Self { parent, main_arm: Arm::Right, left_arm_pose: ArmPose::Empty, right_arm_pose: ArmPose::Empty }
     }
 }
 

@@ -1,5 +1,5 @@
-use glam::{Mat4, Vec3};
 use azaleajs_assets::processed::entity_model::{Model, ModelPart, Transform};
+use glam::{Mat4, Vec3};
 
 pub struct ModelTransforms {
     transforms: Vec<Transform>,
@@ -7,9 +7,7 @@ pub struct ModelTransforms {
 
 impl ModelTransforms {
     pub fn new(model: &Model) -> Self {
-        Self {
-            transforms: model.default_transforms.clone(),
-        }
+        Self { transforms: model.default_transforms.clone() }
     }
 
     pub fn to_transforms(&self, model: &Model, transform: Mat4) -> Vec<Mat4> {
@@ -38,22 +36,12 @@ impl ModelTransforms {
 
     /// Get a part accessor by name from root
     pub fn part<'a>(&'a self, model: &'a ModelPart, name: &str) -> Option<PartAccessor<'a>> {
-        model.children.get(name).map(|part| PartAccessor {
-            transforms: &self.transforms,
-            part,
-        })
+        model.children.get(name).map(|part| PartAccessor { transforms: &self.transforms, part })
     }
 
     /// Get a mutable part accessor by name from root
-    pub fn part_mut<'a>(
-        &'a mut self,
-        model: &'a ModelPart,
-        name: &str,
-    ) -> Option<PartAccessorMut<'a>> {
-        model.children.get(name).map(|part| PartAccessorMut {
-            transforms: &mut self.transforms,
-            part,
-        })
+    pub fn part_mut<'a>(&'a mut self, model: &'a ModelPart, name: &str) -> Option<PartAccessorMut<'a>> {
+        model.children.get(name).map(|part| PartAccessorMut { transforms: &mut self.transforms, part })
     }
 
     pub fn reset(&mut self, model: &Model) {
@@ -74,10 +62,7 @@ pub struct PartAccessor<'a> {
 impl<'a> PartAccessor<'a> {
     /// Navigate to a child part
     pub fn child(&self, name: &str) -> Option<PartAccessor<'a>> {
-        self.part.children.get(name).map(|part| PartAccessor {
-            transforms: self.transforms,
-            part,
-        })
+        self.part.children.get(name).map(|part| PartAccessor { transforms: self.transforms, part })
     }
 
     /// Get this part's transform
@@ -95,10 +80,7 @@ pub struct PartAccessorMut<'a> {
 impl<'a> PartAccessorMut<'a> {
     /// Navigate to a child part
     pub fn child_mut(&mut self, name: &str) -> Option<PartAccessorMut<'_>> {
-        self.part.children.get(name).map(|part| PartAccessorMut {
-            transforms: self.transforms,
-            part,
-        })
+        self.part.children.get(name).map(|part| PartAccessorMut { transforms: self.transforms, part })
     }
 
     pub fn transform_mut(&mut self) -> &mut Transform {

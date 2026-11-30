@@ -4,6 +4,7 @@ description = "azaleajs: run bots (scenarios, crowds, mixes, scripts); MCP serve
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 
 [[bin]]
 name = "azaleajs"
@@ -27,7 +28,16 @@ tracing.workspace = true
 tracing-subscriber.workspace = true
 azaleajs-render = { path = "../azaleajs-render", optional = true }
 azaleajs-assets = { path = "../azaleajs-assets" }
+ureq = "3"
+semver = "1"
+sha2.workspace = true
+hex.workspace = true
+
+[target.'cfg(unix)'.dependencies]
 libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+ctrlc = { version = "3.4", features = ["termination"] }
 
 [dev-dependencies]
 base64.workspace = true

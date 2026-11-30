@@ -87,7 +87,8 @@ fn a_stream_that_cannot_be_read_is_a_bad_stream() {
             game_profile: GameProfile::new(uuid, "sim_badstream".to_owned()),
             session_id: uuid,
         });
-        let compression = ClientboundLoginPacket::LoginCompression(ClientboundLoginCompression { compression_threshold: 256 });
+        let compression =
+            ClientboundLoginPacket::LoginCompression(ClientboundLoginCompression { compression_threshold: 256 });
         let raw = azalea::protocol::write::serialize_packet(&compression).expect("encode");
         socket.write_all(&frame(&raw)).expect("login_compression");
         // Under the threshold: a data length of 0, then the packet as is.

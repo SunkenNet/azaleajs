@@ -51,11 +51,7 @@ impl LocalChunk {
             self.neighbors[SW].as_ref().map(|c| c.read()),
         ];
 
-        BorrowedChunks {
-            center,
-            neighbors,
-            min_y: self.min_y,
-        }
+        BorrowedChunks { center, neighbors, min_y: self.min_y }
     }
 }
 
@@ -89,11 +85,7 @@ impl<'a> BorrowedChunks<'a> {
             }
         }
 
-        LocalSection {
-            blocks,
-            biomes,
-            spos,
-        }
+        LocalSection { blocks, biomes, spos }
     }
 
     pub fn get_block_local(&self, base_y: i32, lx: i32, ly: i32, lz: i32) -> Option<BlockState> {
@@ -122,11 +114,7 @@ impl<'a> BorrowedChunks<'a> {
         if let Some(chunk) = chunk_ref {
             let section_index = (base_y + cy_off) as usize;
             if let Some(section) = chunk.sections.get(section_index) {
-                return Some(section.get_block_state(ChunkSectionBlockPos {
-                    x: sx,
-                    y: sy,
-                    z: sz,
-                }));
+                return Some(section.get_block_state(ChunkSectionBlockPos { x: sx, y: sy, z: sz }));
             }
         }
         None

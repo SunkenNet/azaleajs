@@ -22,10 +22,7 @@ pub enum JsonGoal {
 }
 
 fn number(value: &Value, key: &str) -> Result<f64> {
-    value
-        .get(key)
-        .and_then(Value::as_f64)
-        .ok_or_else(|| anyhow!("goal needs a number `{key}`: {value}"))
+    value.get(key).and_then(Value::as_f64).ok_or_else(|| anyhow!("goal needs a number `{key}`: {value}"))
 }
 
 fn number_or(value: &Value, key: &str, default: f64) -> f64 {
@@ -53,20 +50,17 @@ impl JsonGoal {
                 z: number(value, "z")?.floor() + 0.5,
                 range: number_or(value, "range", 1.0).max(0.5),
             },
-            "xz" => JsonGoal::Xz(XZGoal {
-                x: number(value, "x")?.floor() as i32,
-                z: number(value, "z")?.floor() as i32,
-            }),
+            "xz" => {
+                JsonGoal::Xz(XZGoal { x: number(value, "x")?.floor() as i32, z: number(value, "z")?.floor() as i32 })
+            }
             "y" => JsonGoal::Y(YGoal { y: number(value, "y")?.floor() as i32 }),
             "invert" => {
                 let inner = value.get("goal").ok_or_else(|| anyhow!("invert goal needs `goal`"))?;
                 JsonGoal::Invert(Box::new(JsonGoal::parse(inner)?))
             }
             "any" | "all" => {
-                let list = value
-                    .get("goals")
-                    .and_then(Value::as_array)
-                    .ok_or_else(|| anyhow!("{kind} goal needs `goals`"))?;
+                let list =
+                    value.get("goals").and_then(Value::as_array).ok_or_else(|| anyhow!("{kind} goal needs `goals`"))?;
                 let mut goals = Vec::with_capacity(list.len());
                 for item in list {
                     goals.push(JsonGoal::parse(item)?);
@@ -91,7 +85,8 @@ impl JsonGoal {
 
     /// Whether a player standing at `position` has reached the goal (the same test the pathfinder uses on blocks).
     pub fn reached(&self, position: Vec3) -> bool {
-        let block = BlockPos::new(position.x.floor() as i32, (position.y + 0.1).floor() as i32, position.z.floor() as i32);
+        let block =
+            BlockPos::new(position.x.floor() as i32, (position.y + 0.1).floor() as i32, position.z.floor() as i32);
         self.success(block)
     }
 }
@@ -101,9 +96,7 @@ impl Goal for JsonGoal {
         match self {
             JsonGoal::Block(goal) => goal.heuristic(n),
             JsonGoal::Near(goal) => goal.heuristic(n),
-            JsonGoal::NearXz { x, z, .. } => {
-                XZGoal { x: x.floor() as i32, z: z.floor() as i32 }.heuristic(n)
-            }
+            JsonGoal::NearXz { x, z, .. } => XZGoal { x: x.floor() as i32, z: z.floor() as i32 }.heuristic(n),
             JsonGoal::Xz(goal) => goal.heuristic(n),
             JsonGoal::Y(goal) => goal.heuristic(n),
             JsonGoal::Invert(goal) => -goal.heuristic(n),
@@ -147,7 +140,9 @@ mod tests {
         ] }))
         .unwrap();
         assert!(any.success(BlockPos::new(5, 70, 5)));
-        let invert = JsonGoal::parse(&json!({ "type": "invert", "goal": { "type": "nearXZ", "x": 0, "z": 0, "range": 4 } })).unwrap();
+        let invert =
+            JsonGoal::parse(&json!({ "type": "invert", "goal": { "type": "nearXZ", "x": 0, "z": 0, "range": 4 } }))
+                .unwrap();
         assert!(!invert.success(BlockPos::new(1, 0, 1)));
         assert!(invert.success(BlockPos::new(10, 0, 1)));
     }

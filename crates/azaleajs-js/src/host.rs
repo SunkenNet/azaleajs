@@ -17,11 +17,11 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use anyhow::{Result, anyhow};
+use azaleajs_engine::ops::{self, BotCtl, OpResult, Pending};
+use azaleajs_engine::{Admission, Auth, BotId, BotMsg, BotSpec, Engine};
 use crossbeam_channel::{Receiver, Sender, select, unbounded};
 use parking_lot::{Mutex, RwLock};
 use rquickjs::{CatchResultExt, CaughtError, Context, Ctx, Function, Object, Runtime, Value as JsValue};
-use azaleajs_engine::ops::{self, BotCtl, OpResult, Pending};
-use azaleajs_engine::{Admission, Auth, BotId, BotMsg, BotSpec, Engine};
 use serde_json::{Value, json};
 
 use crate::modules::{ScriptDirs, ScriptLoader, ScriptResolver};
@@ -137,7 +137,11 @@ impl Shared {
 /// A message to a runtime thread.
 pub enum RtMsg {
     /// Calls `globalThis[function](argument, replyId)`; the script answers with `__azaleajs.reply`.
-    Call { function: String, argument: Value, reply: Option<Sender<Result<Value, String>>> },
+    Call {
+        function: String,
+        argument: Value,
+        reply: Option<Sender<Result<Value, String>>>,
+    },
     Stop,
 }
 
@@ -226,7 +230,12 @@ impl Host {
     }
 
     /// Calls a global function on one runtime; the answer arrives on the returned channel.
-    pub fn call_async(&self, runtime: usize, function: &str, argument: Value) -> Result<Receiver<Result<Value, String>>> {
+    pub fn call_async(
+        &self,
+        runtime: usize,
+        function: &str,
+        argument: Value,
+    ) -> Result<Receiver<Result<Value, String>>> {
         let handle = self.runtimes.get(runtime).ok_or_else(|| anyhow!("no runtime {runtime}"))?;
         let (reply_tx, reply_rx) = unbounded();
         handle
@@ -328,9 +337,8 @@ fn runtime_main(index: usize, shared: Arc<Shared>, rx: Receiver<RtMsg>, ready: S
     // Load the runtime module, which defines the globals the rest of this loop calls.
     let boot = context.with(|ctx| -> std::result::Result<(), String> {
         let source = "import 'azaleajs:runtime';";
-        let promise = rquickjs::Module::evaluate(ctx.clone(), "<boot>", source)
-            .catch(&ctx)
-            .map_err(|error| describe(&error))?;
+        let promise =
+            rquickjs::Module::evaluate(ctx.clone(), "<boot>", source).catch(&ctx).map_err(|error| describe(&error))?;
         promise.finish::<()>().catch(&ctx).map_err(|error| describe(&error))?;
         Ok(())
     });
@@ -501,10 +509,8 @@ fn run_jobs(runtime: &Runtime, context: &Context) {
                         .flatten()
                         .and_then(|text| text.to_string().ok())
                         .unwrap_or_default();
-                    let message = value
-                        .as_object()
-                        .and_then(|object| object.get::<_, String>("stack").ok())
-                        .unwrap_or(text);
+                    let message =
+                        value.as_object().and_then(|object| object.get::<_, String>("stack").ok()).unwrap_or(text);
                     eprintln!("[js] unhandled error in a job: {message}");
                 });
                 let _ = job_error;
@@ -513,7 +519,11 @@ fn run_jobs(runtime: &Runtime, context: &Context) {
     }
 }
 
-fn call_global<'js>(ctx: &Ctx<'js>, name: &str, arguments: impl rquickjs::function::IntoArgs<'js>) -> std::result::Result<(), String> {
+fn call_global<'js>(
+    ctx: &Ctx<'js>,
+    name: &str,
+    arguments: impl rquickjs::function::IntoArgs<'js>,
+) -> std::result::Result<(), String> {
     let result = (|| -> rquickjs::Result<()> {
         let function: Function = ctx.globals().get(name)?;
         function.call::<_, ()>(arguments)
@@ -569,7 +579,9 @@ fn handle_bot_message(context: &Context, state: &Rc<RefCell<RtState>>, shared: &
                 shared.log(&bot, "chat", text);
             }
             let json_text = data.to_string();
-            context.with(|ctx| report_error(shared, call_global(&ctx, "__azaleajs_dispatch", (id as f64, name, json_text))));
+            context.with(|ctx| {
+                report_error(shared, call_global(&ctx, "__azaleajs_dispatch", (id as f64, name, json_text)))
+            });
         }
         BotMsg::Tick { id, ticks } => {
             let count = ticks.swap(0, Ordering::AcqRel).max(1);
@@ -714,16 +726,18 @@ fn spec_from(shared: &Shared, options: &Value) -> std::result::Result<BotSpec, S
         .and_then(Value::as_u64)
         .map(|distance| distance.min(u8::MAX as u64) as u8)
         .unwrap_or(connection.view_distance);
-    let handshake_host = options
-        .get("handshakeHost")
-        .and_then(Value::as_str)
-        .map(str::to_owned)
-        .or(connection.handshake_host);
+    let handshake_host =
+        options.get("handshakeHost").and_then(Value::as_str).map(str::to_owned).or(connection.handshake_host);
     let simulated = options.get("simulated").and_then(Value::as_bool).unwrap_or(false);
     Ok(BotSpec { username, address, handshake_host, admission, auth, view_distance, simulated })
 }
 
-fn install<'js>(ctx: &Ctx<'js>, state: Rc<RefCell<RtState>>, shared: Arc<Shared>, bot_tx: Sender<BotMsg>) -> rquickjs::Result<()> {
+fn install<'js>(
+    ctx: &Ctx<'js>,
+    state: Rc<RefCell<RtState>>,
+    shared: Arc<Shared>,
+    bot_tx: Sender<BotMsg>,
+) -> rquickjs::Result<()> {
     let native = Object::new(ctx.clone())?;
     let index = state.borrow().index;
     native.set("runtimeIndex", index as f64)?;
@@ -732,32 +746,35 @@ fn install<'js>(ctx: &Ctx<'js>, state: Rc<RefCell<RtState>>, shared: Arc<Shared>
         let state = state.clone();
         native.set(
             "op",
-            Function::new(ctx.clone(), move |ctx: Ctx<'js>, bot: f64, name: String, args: String| -> rquickjs::Result<String> {
-                let bot = bot as BotId;
-                let args: Value = serde_json::from_str(&args).unwrap_or(Value::Null);
-                let mut borrowed = state.borrow_mut();
-                let Some(ctl) = borrowed.ctls.get_mut(&bot) else {
-                    if name == "disconnect" {
-                        borrowed.quit_before_start.insert(bot);
-                        return Ok("null".to_owned());
+            Function::new(
+                ctx.clone(),
+                move |ctx: Ctx<'js>, bot: f64, name: String, args: String| -> rquickjs::Result<String> {
+                    let bot = bot as BotId;
+                    let args: Value = serde_json::from_str(&args).unwrap_or(Value::Null);
+                    let mut borrowed = state.borrow_mut();
+                    let Some(ctl) = borrowed.ctls.get_mut(&bot) else {
+                        if name == "disconnect" {
+                            borrowed.quit_before_start.insert(bot);
+                            return Ok("null".to_owned());
+                        }
+                        return Err(js_error(&ctx, format!("bot {bot} is not connected (op {name})")));
+                    };
+                    let started = Instant::now();
+                    let result = ops::call(ctl, &name, &args);
+                    if op_stats_enabled() {
+                        record_op(&name, started.elapsed());
                     }
-                    return Err(js_error(&ctx, format!("bot {bot} is not connected (op {name})")));
-                };
-                let started = Instant::now();
-                let result = ops::call(ctl, &name, &args);
-                if op_stats_enabled() {
-                    record_op(&name, started.elapsed());
-                }
-                match result {
-                    Ok(OpResult::Done(value)) => Ok(value.to_string()),
-                    Ok(OpResult::Pending(pending)) => {
-                        let id = borrowed.next();
-                        borrowed.pendings.push((id, bot, pending));
-                        Ok(json!({ "$pending": id }).to_string())
+                    match result {
+                        Ok(OpResult::Done(value)) => Ok(value.to_string()),
+                        Ok(OpResult::Pending(pending)) => {
+                            let id = borrowed.next();
+                            borrowed.pendings.push((id, bot, pending));
+                            Ok(json!({ "$pending": id }).to_string())
+                        }
+                        Err(error) => Err(js_error(&ctx, format!("{error:#}"))),
                     }
-                    Err(error) => Err(js_error(&ctx, format!("{error:#}"))),
-                }
-            })?,
+                },
+            )?,
         )?;
     }
     {
@@ -824,7 +841,11 @@ fn install<'js>(ctx: &Ctx<'js>, state: Rc<RefCell<RtState>>, shared: Arc<Shared>
             Function::new(ctx.clone(), move |id: f64, ok: bool, text: String| {
                 if let Some(sender) = state.borrow_mut().replies.remove(&(id as u64)) {
                     let value: Value = serde_json::from_str(&text).unwrap_or(Value::String(text));
-                    let _ = sender.send(if ok { Ok(value) } else { Err(value.as_str().map(str::to_owned).unwrap_or_else(|| value.to_string())) });
+                    let _ = sender.send(if ok {
+                        Ok(value)
+                    } else {
+                        Err(value.as_str().map(str::to_owned).unwrap_or_else(|| value.to_string()))
+                    });
                 }
             })?,
         )?;
@@ -910,10 +931,8 @@ fn install<'js>(ctx: &Ctx<'js>, state: Rc<RefCell<RtState>>, shared: Arc<Shared>
     }
     {
         let shared = shared.clone();
-        native.set(
-            "settings",
-            Function::new(ctx.clone(), move || -> String { shared.settings.read().to_string() })?,
-        )?;
+        native
+            .set("settings", Function::new(ctx.clone(), move || -> String { shared.settings.read().to_string() })?)?;
     }
     {
         // Where the run's bots go and how they get in; the secret itself stays on this side.
@@ -937,7 +956,10 @@ fn install<'js>(ctx: &Ctx<'js>, state: Rc<RefCell<RtState>>, shared: Arc<Shared>
     }
     {
         let shared = shared.clone();
-        native.set("stopping", Function::new(ctx.clone(), move || -> bool { shared.stopping.load(Ordering::Relaxed) })?)?;
+        native.set(
+            "stopping",
+            Function::new(ctx.clone(), move || -> bool { shared.stopping.load(Ordering::Relaxed) })?,
+        )?;
     }
     {
         let shared = shared.clone();
@@ -1017,10 +1039,7 @@ fn install<'js>(ctx: &Ctx<'js>, state: Rc<RefCell<RtState>>, shared: Arc<Shared>
             })?,
         )?;
     }
-    native.set(
-        "env",
-        Function::new(ctx.clone(), |name: String| -> Option<String> { std::env::var(name).ok() })?,
-    )?;
+    native.set("env", Function::new(ctx.clone(), |name: String| -> Option<String> { std::env::var(name).ok() })?)?;
     native.set(
         "readFile",
         Function::new(ctx.clone(), |path: String| -> Option<String> { std::fs::read_to_string(path).ok() })?,
@@ -1032,7 +1051,8 @@ fn install<'js>(ctx: &Ctx<'js>, state: Rc<RefCell<RtState>>, shared: Arc<Shared>
             if let Some(parent) = path.parent() {
                 let _ = std::fs::create_dir_all(parent);
             }
-            std::fs::write(&path, text).map_err(|error| js_error(&ctx, format!("could not write {}: {error}", path.display())))
+            std::fs::write(&path, text)
+                .map_err(|error| js_error(&ctx, format!("could not write {}: {error}", path.display())))
         })?,
     )?;
     native.set(
@@ -1053,14 +1073,16 @@ fn install<'js>(ctx: &Ctx<'js>, state: Rc<RefCell<RtState>>, shared: Arc<Shared>
     )?;
     {
         let shared = shared.clone();
-        native.set("cwd", Function::new(ctx.clone(), move || -> String { shared.cwd.to_string_lossy().to_string() })?)?;
+        native
+            .set("cwd", Function::new(ctx.clone(), move || -> String { shared.cwd.to_string_lossy().to_string() })?)?;
     }
     {
         let shared = shared.clone();
         native.set(
             "scriptDirs",
             Function::new(ctx.clone(), move || -> String {
-                let dirs: Vec<String> = shared.dirs.0.read().iter().map(|dir| dir.to_string_lossy().to_string()).collect();
+                let dirs: Vec<String> =
+                    shared.dirs.0.read().iter().map(|dir| dir.to_string_lossy().to_string()).collect();
                 json!(dirs).to_string()
             })?,
         )?;
@@ -1068,20 +1090,21 @@ fn install<'js>(ctx: &Ctx<'js>, state: Rc<RefCell<RtState>>, shared: Arc<Shared>
     native.set(
         "bundled",
         Function::new(ctx.clone(), |folder: String| -> String {
-            let list: Vec<Value> = crate::modules::bundled_folder(&folder)
-                .into_iter()
-                .map(|(path, _)| json!(path))
-                .collect();
+            let list: Vec<Value> =
+                crate::modules::bundled_folder(&folder).into_iter().map(|(path, _)| json!(path)).collect();
             Value::Array(list).to_string()
         })?,
     )?;
     // The v1 handshake host a bot with this secret (hex or base64) sends: `<host>\u{1}<token>`.
     native.set(
         "handshakeHost",
-        Function::new(ctx.clone(), move |ctx: Ctx<'js>, secret: String, host: String, name: String| -> rquickjs::Result<String> {
-            let key = azaleajs_handshake::parse_secret(&secret).map_err(|message| js_error(&ctx, message))?;
-            Ok(azaleajs_handshake::handshake_host(&host, &key, &name))
-        })?,
+        Function::new(
+            ctx.clone(),
+            move |ctx: Ctx<'js>, secret: String, host: String, name: String| -> rquickjs::Result<String> {
+                let key = azaleajs_handshake::parse_secret(&secret).map_err(|message| js_error(&ctx, message))?;
+                Ok(azaleajs_handshake::handshake_host(&host, &key, &name))
+            },
+        )?,
     )?;
     native.set(
         "stripTypes",

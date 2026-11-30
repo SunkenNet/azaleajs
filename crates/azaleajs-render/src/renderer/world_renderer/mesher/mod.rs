@@ -13,10 +13,10 @@ use azalea::{
     core::position::{ChunkPos, ChunkSectionPos},
     registry::builtin::BlockKind,
 };
+use azaleajs_assets::Assets;
 use crossbeam::channel::{Receiver, Sender, unbounded};
 use glam::IVec3;
 use parking_lot::{Mutex, RwLock};
-use azaleajs_assets::Assets;
 
 use crate::renderer::{
     chunk::{LocalChunk, LocalSection},
@@ -207,8 +207,7 @@ impl Mesher {
                     match visibility_rx.recv() {
                         Ok(new_vis) => {
                             let dirty_set = ctx.dirty.lock().clone();
-                            ctx.shared_queue
-                                .clear_and_reprioritize(&new_vis, &dirty_set);
+                            ctx.shared_queue.clear_and_reprioritize(&new_vis, &dirty_set);
                             *ctx.current_visibility.lock() = Some(new_vis);
                         }
                         Err(_) => break,
@@ -240,10 +239,7 @@ impl Mesher {
         if count == 0 {
             return 0.0;
         }
-        let total_ns = self
-            .worker_ctx
-            .total_mesh_time_ns
-            .load(AtomicOrdering::Relaxed);
+        let total_ns = self.worker_ctx.total_mesh_time_ns.load(AtomicOrdering::Relaxed);
         total_ns as f32 / count as f32
     }
 
@@ -292,8 +288,7 @@ impl Mesher {
 
                         let nanos = elapsed.as_nanos() as u64;
 
-                        ctx.total_mesh_time_ns
-                            .fetch_add(nanos, AtomicOrdering::Relaxed);
+                        ctx.total_mesh_time_ns.fetch_add(nanos, AtomicOrdering::Relaxed);
                         ctx.total_meshes.fetch_add(1, AtomicOrdering::Relaxed);
 
                         let _ = ctx.result_tx.send(mesh);
@@ -317,11 +312,7 @@ impl Mesher {
         }
 
         self.worker_count = new_thread_count;
-        tracing::info!(
-            "Worker thread count changed from {} to {}",
-            current,
-            new_thread_count
-        );
+        tracing::info!("Worker thread count changed from {} to {}", current, new_thread_count);
     }
 
     pub fn get_worker_thread_count(&self) -> u32 {
@@ -331,9 +322,7 @@ impl Mesher {
 
 impl Drop for Mesher {
     fn drop(&mut self) {
-        self.worker_ctx
-            .should_stop
-            .store(true, AtomicOrdering::Release);
+        self.worker_ctx.should_stop.store(true, AtomicOrdering::Release);
 
         let parked = self.worker_ctx.shared_queue.parked_threads.lock();
         for thread in parked.iter() {
@@ -342,41 +331,23 @@ impl Drop for Mesher {
     }
 }
 
-fn build_local_section(
-    world: &Arc<RwLock<azalea::world::World>>,
-    spos: ChunkSectionPos,
-) -> Option<LocalSection> {
+fn build_local_section(world: &Arc<RwLock<azalea::world::World>>, spos: ChunkSectionPos) -> Option<LocalSection> {
     let world_guard = world.read();
 
-    let center = world_guard
-        .chunks
-        .get(&ChunkPos::new(spos.x, spos.z))?
-        .clone();
+    let center = world_guard.chunks.get(&ChunkPos::new(spos.x, spos.z))?.clone();
 
     let neighbors = [
         world_guard.chunks.get(&ChunkPos::new(spos.x, spos.z - 1)), // North
         world_guard.chunks.get(&ChunkPos::new(spos.x, spos.z + 1)), // South
         world_guard.chunks.get(&ChunkPos::new(spos.x + 1, spos.z)), // East
         world_guard.chunks.get(&ChunkPos::new(spos.x - 1, spos.z)), // West
-        world_guard
-            .chunks
-            .get(&ChunkPos::new(spos.x + 1, spos.z - 1)), // NE
-        world_guard
-            .chunks
-            .get(&ChunkPos::new(spos.x - 1, spos.z - 1)), // NW
-        world_guard
-            .chunks
-            .get(&ChunkPos::new(spos.x + 1, spos.z + 1)), // SE
-        world_guard
-            .chunks
-            .get(&ChunkPos::new(spos.x - 1, spos.z + 1)), // SW
+        world_guard.chunks.get(&ChunkPos::new(spos.x + 1, spos.z - 1)), // NE
+        world_guard.chunks.get(&ChunkPos::new(spos.x - 1, spos.z - 1)), // NW
+        world_guard.chunks.get(&ChunkPos::new(spos.x + 1, spos.z + 1)), // SE
+        world_guard.chunks.get(&ChunkPos::new(spos.x - 1, spos.z + 1)), // SW
     ];
 
-    let local_chunk = LocalChunk {
-        center,
-        neighbors,
-        min_y: world_guard.chunks.min_y() / 16,
-    };
+    let local_chunk = LocalChunk { center, neighbors, min_y: world_guard.chunks.min_y() / 16 };
     drop(world_guard);
 
     Some(local_chunk.borrow_chunks().build_local_section(spos))
@@ -408,27 +379,13 @@ impl<'a> MeshBuilder<'a> {
     pub fn push_block_quad(&mut self, verts: [BlockVertex; 4]) {
         let start = self.block_vertices.len() as u32;
         self.block_vertices.extend_from_slice(&verts);
-        self.block_indices.extend_from_slice(&[
-            start,
-            start + 1,
-            start + 2,
-            start,
-            start + 2,
-            start + 3,
-        ]);
+        self.block_indices.extend_from_slice(&[start, start + 1, start + 2, start, start + 2, start + 3]);
     }
 
     pub fn push_water_quad(&mut self, verts: [BlockVertex; 4]) {
         let start = self.water_vertices.len() as u32;
         self.water_vertices.extend_from_slice(&verts);
-        self.water_indices.extend_from_slice(&[
-            start,
-            start + 1,
-            start + 2,
-            start,
-            start + 2,
-            start + 3,
-        ]);
+        self.water_indices.extend_from_slice(&[start, start + 1, start + 2, start, start + 2, start + 3]);
     }
 
     pub fn finish(self) -> MeshResult {
@@ -447,11 +404,7 @@ impl<'a> MeshBuilder<'a> {
     }
 }
 
-pub fn mesh_section(
-    section: &LocalSection,
-    biome_registry: &[WorldTypeElement],
-    assets: &Assets,
-) -> MeshResult {
+pub fn mesh_section(section: &LocalSection, biome_registry: &[WorldTypeElement], assets: &Assets) -> MeshResult {
     let block_colors = block_colors::BlockColors::create_default();
 
     let mut builder = MeshBuilder {
@@ -469,8 +422,8 @@ pub fn mesh_section(
         for x in 0..16 {
             for z in 0..16 {
                 let local = IVec3::new(x + 1, y + 1, z + 1);
-                let block = section.blocks[local.x as usize][local.y as usize][local.z as usize]
-                    .unwrap_or(BlockState::AIR);
+                let block =
+                    section.blocks[local.x as usize][local.y as usize][local.z as usize].unwrap_or(BlockState::AIR);
 
                 if !block.is_air() {
                     if BlockKind::from(block) == BlockKind::Water {

@@ -17,10 +17,7 @@ impl Swapchain {
         let formats = unsafe {
             context
                 .surface()
-                .get_physical_device_surface_formats(
-                    context.physical_device(),
-                    context.surface_khr(),
-                )
+                .get_physical_device_surface_formats(context.physical_device(), context.surface_khr())
                 .expect("Failed to query surface formats")
         };
         let surface_format = choose_surface_format(&formats);
@@ -29,10 +26,7 @@ impl Swapchain {
         let capabilities = unsafe {
             context
                 .surface()
-                .get_physical_device_surface_capabilities(
-                    context.physical_device(),
-                    context.surface_khr(),
-                )
+                .get_physical_device_surface_capabilities(context.physical_device(), context.surface_khr())
                 .unwrap()
         };
         let mut image_count = capabilities.min_image_count + 1;
@@ -40,14 +34,7 @@ impl Swapchain {
             image_count = capabilities.max_image_count;
         }
 
-        Self::from_old(
-            context,
-            width,
-            height,
-            vk::SwapchainKHR::null(),
-            surface_format.format,
-            image_count,
-        )
+        Self::from_old(context, width, height, vk::SwapchainKHR::null(), surface_format.format, image_count)
     }
 
     pub fn from_old(
@@ -63,20 +50,14 @@ impl Swapchain {
         let capabilities = unsafe {
             context
                 .surface()
-                .get_physical_device_surface_capabilities(
-                    context.physical_device(),
-                    context.surface_khr(),
-                )
+                .get_physical_device_surface_capabilities(context.physical_device(), context.surface_khr())
                 .unwrap()
         };
 
         let present_modes = unsafe {
             context
                 .surface()
-                .get_physical_device_surface_present_modes(
-                    context.physical_device(),
-                    context.surface_khr(),
-                )
+                .get_physical_device_surface_present_modes(context.physical_device(), context.surface_khr())
                 .unwrap()
         };
 
@@ -130,19 +111,12 @@ impl Swapchain {
                         .level_count(1)
                         .layer_count(1),
                 );
-            let view = unsafe {
-                context
-                    .device()
-                    .create_image_view(&view_info, None)
-                    .unwrap()
-            };
+            let view = unsafe { context.device().create_image_view(&view_info, None).unwrap() };
             image_views.push(view);
         }
 
         Self {
-            can_copy: capabilities
-                .supported_usage_flags
-                .contains(vk::ImageUsageFlags::TRANSFER_SRC),
+            can_copy: capabilities.supported_usage_flags.contains(vk::ImageUsageFlags::TRANSFER_SRC),
             loader,
             swapchain_khr,
             format,
@@ -158,24 +132,12 @@ impl Swapchain {
                 context.device().destroy_image_view(view, None);
             }
         }
-        *self = Swapchain::from_old(
-            context,
-            width,
-            height,
-            self.swapchain_khr,
-            self.format,
-            self.images.len() as u32,
-        );
+        *self = Swapchain::from_old(context, width, height, self.swapchain_khr, self.format, self.images.len() as u32);
     }
 
     pub fn acquire_next_image(&self, sync: &FrameSync, frame: usize) -> Result<u32, bool> {
         match unsafe {
-            self.loader.acquire_next_image(
-                self.swapchain_khr,
-                u64::MAX,
-                sync.image_available[frame],
-                vk::Fence::null(),
-            )
+            self.loader.acquire_next_image(self.swapchain_khr, u64::MAX, sync.image_available[frame], vk::Fence::null())
         } {
             Ok((index, _)) => Ok(index),
             Err(vk::Result::ERROR_OUT_OF_DATE_KHR) => Err(true),
@@ -183,12 +145,7 @@ impl Swapchain {
         }
     }
 
-    pub fn present(
-        &self,
-        queue: vk::Queue,
-        sync: &FrameSync,
-        image_index: u32,
-    ) -> Result<bool, vk::Result> {
+    pub fn present(&self, queue: vk::Queue, sync: &FrameSync, image_index: u32) -> Result<bool, vk::Result> {
         let wait_semaphores = [sync.render_finished[image_index as usize]];
         let swapchains = [self.swapchain_khr];
         let indices = [image_index];
@@ -220,10 +177,7 @@ fn choose_surface_format(available: &[vk::SurfaceFormatKHR]) -> vk::SurfaceForma
     available
         .iter()
         .cloned()
-        .find(|fmt| {
-            fmt.format == vk::Format::B8G8R8A8_SRGB
-                && fmt.color_space == vk::ColorSpaceKHR::SRGB_NONLINEAR
-        })
+        .find(|fmt| fmt.format == vk::Format::B8G8R8A8_SRGB && fmt.color_space == vk::ColorSpaceKHR::SRGB_NONLINEAR)
         .unwrap_or(available[0])
 }
 
@@ -235,23 +189,13 @@ fn choose_present_mode(available: &[vk::PresentModeKHR]) -> vk::PresentModeKHR {
     }
 }
 
-fn choose_extent(
-    capabilities: &vk::SurfaceCapabilitiesKHR,
-    width: u32,
-    height: u32,
-) -> vk::Extent2D {
+fn choose_extent(capabilities: &vk::SurfaceCapabilitiesKHR, width: u32, height: u32) -> vk::Extent2D {
     if capabilities.current_extent.width != u32::MAX {
         capabilities.current_extent
     } else {
         vk::Extent2D {
-            width: width.clamp(
-                capabilities.min_image_extent.width,
-                capabilities.max_image_extent.width,
-            ),
-            height: height.clamp(
-                capabilities.min_image_extent.height,
-                capabilities.max_image_extent.height,
-            ),
+            width: width.clamp(capabilities.min_image_extent.width, capabilities.max_image_extent.width),
+            height: height.clamp(capabilities.min_image_extent.height, capabilities.max_image_extent.height),
         }
     }
 }

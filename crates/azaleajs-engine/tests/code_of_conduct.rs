@@ -24,8 +24,11 @@ fn a_bot_accepts_the_code_of_conduct() {
     engine.spawn(id, spec, sink);
     let bot = engine.simulated_bot(id, Duration::from_secs(10)).expect("the simulated bot's entity");
     assert!(
-        bot.wait_sent_config(Duration::from_millis(500), |packet| matches!(packet, ServerboundConfigPacket::AcceptCodeOfConduct(_)))
-            .is_none(),
+        bot.wait_sent_config(Duration::from_millis(500), |packet| matches!(
+            packet,
+            ServerboundConfigPacket::AcceptCodeOfConduct(_)
+        ))
+        .is_none(),
         "nothing to accept yet"
     );
     bot.receive(ClientboundCodeOfConduct { code_of_conduct: "Be nice.".to_owned() }).expect("inject");

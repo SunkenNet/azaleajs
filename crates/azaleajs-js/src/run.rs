@@ -238,7 +238,13 @@ impl Drop for RestoreConnection<'_> {
 }
 
 /// The start line: `<name>: <n> bots to <address> for <duration>, <threads> threads[, handshake]`.
-pub fn start_line(name: &str, count: usize, connection: &crate::host::Connection, duration: Duration, threads: usize) -> String {
+pub fn start_line(
+    name: &str,
+    count: usize,
+    connection: &crate::host::Connection,
+    duration: Duration,
+    threads: usize,
+) -> String {
     let handshake = match connection.admission {
         azaleajs_engine::Admission::Handshake { .. } => ", signing the bot handshake",
         azaleajs_engine::Admission::None => "",
@@ -294,9 +300,12 @@ pub fn run(host: &Host, spec: &RunSpec, mut on_line: impl FnMut(&str)) -> Result
 
     let stats = shared.engine.stats.clone();
     let workers = host.runtimes.len();
-    stats.set_workers(entries.iter().enumerate().filter_map(|(index, entry)| {
-        entry["name"].as_str().map(|bot| (bot.to_owned(), worker_of(index, workers)))
-    }));
+    stats.set_workers(
+        entries
+            .iter()
+            .enumerate()
+            .filter_map(|(index, entry)| entry["name"].as_str().map(|bot| (bot.to_owned(), worker_of(index, workers)))),
+    );
     let mut last = Snapshot::take(&stats);
     let progress_every = if spec.progress_every.is_zero() { Duration::from_secs(5) } else { spec.progress_every };
     let mut next_report = Instant::now() + progress_every;
@@ -462,9 +471,15 @@ mod tests {
     fn the_start_line() {
         use crate::host::Connection;
         let plain = Connection { address: "localhost:25565".to_owned(), ..Default::default() };
-        assert_eq!(start_line("smoke", 3, &plain, Duration::from_millis(89_600), 4), "smoke: 3 bots to localhost:25565 for 90s, 4 threads");
+        assert_eq!(
+            start_line("smoke", 3, &plain, Duration::from_millis(89_600), 4),
+            "smoke: 3 bots to localhost:25565 for 90s, 4 threads"
+        );
         let signed = Connection { admission: azaleajs_engine::Admission::Handshake { secret: vec![1, 2] }, ..plain };
-        assert_eq!(start_line("x", 1, &signed, Duration::from_secs(10), 1), "x: 1 bot to localhost:25565 for 10s, 1 threads, signing the bot handshake");
+        assert_eq!(
+            start_line("x", 1, &signed, Duration::from_secs(10), 1),
+            "x: 1 bot to localhost:25565 for 10s, 1 threads, signing the bot handshake"
+        );
     }
 
     #[test]

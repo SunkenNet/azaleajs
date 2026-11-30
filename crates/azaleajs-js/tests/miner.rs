@@ -74,7 +74,11 @@ fn miner_picks_open_blocks_and_a_stop_ends_a_hopeless_walk() {
     }
     set_block(&bot, 5, 64, 0, BlockKind::Dirt);
     set_block(&bot, 2, 64, 2, BlockKind::CoalOre);
-    wait_js(&host, "return client.world().getBlockState({ x: 2, y: 64, z: 2 })?.kind === 'coal_ore';", Duration::from_secs(5));
+    wait_js(
+        &host,
+        "return client.world().getBlockState({ x: 2, y: 64, z: 2 })?.kind === 'coal_ore';",
+        Duration::from_secs(5),
+    );
 
     let chosen = eval(
         &host,

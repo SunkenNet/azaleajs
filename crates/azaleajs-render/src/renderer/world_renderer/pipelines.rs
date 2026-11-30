@@ -15,11 +15,7 @@ pub fn create_world_pipeline_layout(
 
     let pipeline_layout_info = vk::PipelineLayoutCreateInfo::default().set_layouts(&layouts);
 
-    unsafe {
-        device
-            .create_pipeline_layout(&pipeline_layout_info, None)
-            .unwrap()
-    }
+    unsafe { device.create_pipeline_layout(&pipeline_layout_info, None).unwrap() }
 }
 
 pub struct PipelineConfig {
@@ -64,9 +60,7 @@ pub fn create_world_pipeline(
         .topology(vk::PrimitiveTopology::TRIANGLE_LIST)
         .primitive_restart_enable(false);
 
-    let viewport_state = vk::PipelineViewportStateCreateInfo::default()
-        .viewport_count(1)
-        .scissor_count(1);
+    let viewport_state = vk::PipelineViewportStateCreateInfo::default().viewport_count(1).scissor_count(1);
 
     let rasterizer = vk::PipelineRasterizationStateCreateInfo::default()
         .polygon_mode(config.polygon_mode)
@@ -74,8 +68,8 @@ pub fn create_world_pipeline(
         .front_face(vk::FrontFace::COUNTER_CLOCKWISE)
         .line_width(1.0);
 
-    let multisampling = vk::PipelineMultisampleStateCreateInfo::default()
-        .rasterization_samples(vk::SampleCountFlags::TYPE_1);
+    let multisampling =
+        vk::PipelineMultisampleStateCreateInfo::default().rasterization_samples(vk::SampleCountFlags::TYPE_1);
 
     let mut color_blend_attachment = vk::PipelineColorBlendAttachmentState::default()
         .color_write_mask(
@@ -105,8 +99,7 @@ pub fn create_world_pipeline(
     let color_blending = vk::PipelineColorBlendStateCreateInfo::default().attachments(&attachments);
 
     let dynamic_states = [vk::DynamicState::VIEWPORT, vk::DynamicState::SCISSOR];
-    let dynamic_state =
-        vk::PipelineDynamicStateCreateInfo::default().dynamic_states(&dynamic_states);
+    let dynamic_state = vk::PipelineDynamicStateCreateInfo::default().dynamic_states(&dynamic_states);
 
     let pipeline_info = vk::GraphicsPipelineCreateInfo::default()
         .stages(&shader_stages)
@@ -160,11 +153,7 @@ impl Pipelines {
             module,
             "terrain::block_vert",
             "terrain::block_frag",
-            PipelineConfig {
-                polygon_mode: vk::PolygonMode::FILL,
-                enable_blend: false,
-                depth_write: true,
-            },
+            PipelineConfig { polygon_mode: vk::PolygonMode::FILL, enable_blend: false, depth_write: true },
         );
         let block_wire = if opts.wireframe_enabled {
             Some(create_world_pipeline(
@@ -174,11 +163,7 @@ impl Pipelines {
                 module,
                 "terrain::block_vert",
                 "terrain::block_frag",
-                PipelineConfig {
-                    polygon_mode: vk::PolygonMode::LINE,
-                    enable_blend: false,
-                    depth_write: true,
-                },
+                PipelineConfig { polygon_mode: vk::PolygonMode::LINE, enable_blend: false, depth_write: true },
             ))
         } else {
             None
@@ -191,11 +176,7 @@ impl Pipelines {
             module,
             "terrain::water_vert",
             "terrain::water_frag",
-            PipelineConfig {
-                polygon_mode: vk::PolygonMode::FILL,
-                enable_blend: true,
-                depth_write: false,
-            },
+            PipelineConfig { polygon_mode: vk::PolygonMode::FILL, enable_blend: true, depth_write: false },
         );
         let water_wire = if opts.wireframe_enabled {
             Some(create_world_pipeline(
@@ -215,28 +196,14 @@ impl Pipelines {
             None
         };
 
-        Self {
-            layout,
-            block,
-            block_wire,
-            water,
-            water_wire,
-        }
+        Self { layout, block, block_wire, water, water_wire }
     }
 
     pub fn block_pipeline(&self, wireframe_mode: bool) -> vk::Pipeline {
-        if wireframe_mode {
-            self.block_wire.unwrap_or(self.block)
-        } else {
-            self.block
-        }
+        if wireframe_mode { self.block_wire.unwrap_or(self.block) } else { self.block }
     }
     pub fn water_pipeline(&self, wireframe_mode: bool) -> vk::Pipeline {
-        if wireframe_mode {
-            self.water_wire.unwrap_or(self.water)
-        } else {
-            self.water
-        }
+        if wireframe_mode { self.water_wire.unwrap_or(self.water) } else { self.water }
     }
 
     pub fn destroy(&mut self, device: &Device) {

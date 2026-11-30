@@ -4,11 +4,11 @@
 # as ABORT and was never broken, eating's release went out as DROP_ITEM, and
 # swapping hands as RELEASE_USE_ITEM. Ids checked against the 26.3 server jar's
 # enum order (javap). Drop this patch once upstream azalea has the new ids.
-# Applied by scripts/sync-azalea.sh with `git apply` from the repo root.
-diff --git a/vendor/azalea/azalea-protocol/src/packets/game/s_player_action.rs b/vendor/azalea/azalea-protocol/src/packets/game/s_player_action.rs
+# Applied inside vendor/azalea by scripts/patch-azalea.sh.
+diff --git a/azalea-protocol/src/packets/game/s_player_action.rs b/azalea-protocol/src/packets/game/s_player_action.rs
 index ba17f525..1d770c49 100644
---- a/vendor/azalea/azalea-protocol/src/packets/game/s_player_action.rs
-+++ b/vendor/azalea/azalea-protocol/src/packets/game/s_player_action.rs
+--- a/azalea-protocol/src/packets/game/s_player_action.rs
++++ b/azalea-protocol/src/packets/game/s_player_action.rs
 @@ -14,10 +14,12 @@ pub struct ServerboundPlayerAction {
  #[derive(AzBuf, Clone, Copy, Debug, Eq, PartialEq)]
  pub enum Action {

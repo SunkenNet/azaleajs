@@ -28,8 +28,7 @@ use azalea::{
         system::{Query, Res, ResMut},
     },
     entity::{
-        Dead, EntityKindComponent, LocalEntity, LookDirection, Position,
-        dimensions::EntityDimensions, metadata::Health,
+        Dead, EntityKindComponent, LocalEntity, LookDirection, Position, dimensions::EntityDimensions, metadata::Health,
     },
     local_player::{Hunger, WorldHolder},
     player::GameProfileComponent,
@@ -112,18 +111,16 @@ struct FollowState {
 
 impl Plugin for RenderPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(RenderShared(self.shared.clone()))
-            .init_resource::<FollowState>()
-            .add_systems(
-                Update,
-                (
-                    // only reads components other systems write; any order is fine
-                    follow_and_snapshot.ambiguous_with_all(),
-                    forward_block_updates.before(handle_block_update_event),
-                    forward_chunks.after(handle_receive_chunk_event),
-                )
-                    .chain(),
-            );
+        app.insert_resource(RenderShared(self.shared.clone())).init_resource::<FollowState>().add_systems(
+            Update,
+            (
+                // only reads components other systems write; any order is fine
+                follow_and_snapshot.ambiguous_with_all(),
+                forward_block_updates.before(handle_block_update_event),
+                forward_chunks.after(handle_receive_chunk_event),
+            )
+                .chain(),
+        );
     }
 }
 
@@ -177,10 +174,7 @@ fn follow_and_snapshot(
     let presses = cycle.wrapping_sub(state.seen_cycle);
     state.seen_cycle = cycle;
     if !names.is_empty() {
-        let current = state
-            .followed
-            .as_deref()
-            .and_then(|f| names.iter().position(|n| *n == f));
+        let current = state.followed.as_deref().and_then(|f| names.iter().position(|n| *n == f));
         let index = match current {
             Some(i) => (i + presses as usize) % names.len(),
             None => 0,
@@ -190,13 +184,9 @@ fn follow_and_snapshot(
         }
     }
 
-    let followed = state
-        .followed
-        .as_deref()
-        .and_then(|name| bots.iter().find(|b| b.1.0.name == name));
+    let followed = state.followed.as_deref().and_then(|name| bots.iter().find(|b| b.1.0.name == name));
 
-    let Some((entity, profile, holder, pos, look, dims, world_name, health, hunger)) = followed
-    else {
+    let Some((entity, profile, holder, pos, look, dims, world_name, health, hunger)) = followed else {
         let mut scene = shared.scene.lock();
         scene.bots = names.iter().map(|n| (*n).to_owned()).collect();
         scene.followed = None;
@@ -206,15 +196,10 @@ fn follow_and_snapshot(
 
     // a different world (first bot, a dimension change or Tab to a bot
     // elsewhere): hand the mesher the new world and the chunks it has loaded
-    let world_changed = !state
-        .world
-        .as_ref()
-        .is_some_and(|w| Arc::ptr_eq(w, &holder.shared));
+    let world_changed = !state.world.as_ref().is_some_and(|w| Arc::ptr_eq(w, &holder.shared));
     if world_changed {
         state.world = Some(holder.shared.clone());
-        let _ = shared
-            .world_tx
-            .send(WorldUpdate::WorldAdded(holder.shared.clone()));
+        let _ = shared.world_tx.send(WorldUpdate::WorldAdded(holder.shared.clone()));
         let center = ChunkPos::from(**pos);
         let world = holder.shared.read();
         for dx in -RESEND_CHUNK_RADIUS..=RESEND_CHUNK_RADIUS {

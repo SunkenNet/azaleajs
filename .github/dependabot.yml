@@ -1,0 +1,14 @@
+version: 2
+updates:
+  # vendor/azalea follows upstream main (.gitmodules). Each bump runs CI, which applies patches/azalea and fails on a
+  # patch that no longer applies (scripts/sync-azalea.sh explains the fix).
+  - package-ecosystem: gitsubmodule
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: azalea
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

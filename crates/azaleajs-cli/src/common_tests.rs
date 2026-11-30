@@ -72,7 +72,21 @@ fn a_handshake_secret_is_hex_or_base64() {
 
 #[test]
 fn settings_carry_the_options_seed_and_sessions() {
-    let args = run_args(&["idle", "-o", "radius=8", "-o", "blocks=[\"stone\"]", "-o", "name=plain text", "--seed", "7", "--session", "5m", "--rejoin", "10s"]);
+    let args = run_args(&[
+        "idle",
+        "-o",
+        "radius=8",
+        "-o",
+        "blocks=[\"stone\"]",
+        "-o",
+        "name=plain text",
+        "--seed",
+        "7",
+        "--session",
+        "5m",
+        "--rejoin",
+        "10s",
+    ]);
     check_usage(&args).unwrap();
     let value = settings(Some(&args), false);
     assert_eq!(value["options"], json!({ "seed": 7, "radius": 8, "blocks": ["stone"], "name": "plain text" }));

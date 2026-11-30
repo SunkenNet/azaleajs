@@ -2,9 +2,7 @@ use std::f32::consts::PI;
 
 use azaleajs_assets::processed::entity_model::{Model, ModelPart};
 
-use crate::renderer::entity_renderer::{
-    ArmPose, state::humanoid::BipedRenderState, transform::ModelTransforms,
-};
+use crate::renderer::entity_renderer::{ArmPose, state::humanoid::BipedRenderState, transform::ModelTransforms};
 
 pub struct HumanoidModel<'a> {
     pub head: &'a ModelPart,
@@ -20,44 +18,15 @@ impl<'a> HumanoidModel<'a> {
     pub fn new(model: &'a Model) -> Self {
         let root = &model.part;
 
-        let head = root
-            .children
-            .get("head")
-            .expect("Biped model missing 'head' part");
-        let hat = head
-            .children
-            .get("hat")
-            .expect("Biped model missing 'hat' part");
-        let body = root
-            .children
-            .get("body")
-            .expect("Biped model missing 'body' part");
-        let right_arm = root
-            .children
-            .get("right_arm")
-            .expect("Biped model missing 'right_arm' part");
-        let left_arm = root
-            .children
-            .get("left_arm")
-            .expect("Biped model missing 'left_arm' part");
-        let right_leg = root
-            .children
-            .get("right_leg")
-            .expect("Biped model missing 'right_leg' part");
-        let left_leg = root
-            .children
-            .get("left_leg")
-            .expect("Biped model missing 'left_leg' part");
+        let head = root.children.get("head").expect("Biped model missing 'head' part");
+        let hat = head.children.get("hat").expect("Biped model missing 'hat' part");
+        let body = root.children.get("body").expect("Biped model missing 'body' part");
+        let right_arm = root.children.get("right_arm").expect("Biped model missing 'right_arm' part");
+        let left_arm = root.children.get("left_arm").expect("Biped model missing 'left_arm' part");
+        let right_leg = root.children.get("right_leg").expect("Biped model missing 'right_leg' part");
+        let left_leg = root.children.get("left_leg").expect("Biped model missing 'left_leg' part");
 
-        Self {
-            head,
-            hat,
-            body,
-            right_arm,
-            left_arm,
-            right_leg,
-            left_leg,
-        }
+        Self { head, hat, body, right_arm, left_arm, right_leg, left_leg }
     }
 
     pub fn set_angles(&self, transforms: &mut ModelTransforms, state: &BipedRenderState) {
@@ -83,12 +52,10 @@ impl<'a> HumanoidModel<'a> {
         let limb_inverse = state.limb_amplitude_inverse;
 
         let right_arm = transforms.get_mut(self.right_arm);
-        right_arm.rotation.x =
-            (limb_swing * 0.6662 + PI).cos() * 2.0 * limb_amplitude * 0.5 / limb_inverse;
+        right_arm.rotation.x = (limb_swing * 0.6662 + PI).cos() * 2.0 * limb_amplitude * 0.5 / limb_inverse;
 
         let left_arm = transforms.get_mut(self.left_arm);
-        left_arm.rotation.x =
-            (limb_swing * 0.6662).cos() * 2.0 * limb_amplitude * 0.5 / limb_inverse;
+        left_arm.rotation.x = (limb_swing * 0.6662).cos() * 2.0 * limb_amplitude * 0.5 / limb_inverse;
 
         let right_leg = transforms.get_mut(self.right_leg);
         right_leg.rotation.x = (limb_swing * 0.6662).cos() * 1.4 * limb_amplitude / limb_inverse;
@@ -96,8 +63,7 @@ impl<'a> HumanoidModel<'a> {
         right_leg.rotation.z = 0.005;
 
         let left_leg = transforms.get_mut(self.left_leg);
-        left_leg.rotation.x =
-            (limb_swing * 0.6662 + PI).cos() * 1.4 * limb_amplitude / limb_inverse;
+        left_leg.rotation.x = (limb_swing * 0.6662 + PI).cos() * 1.4 * limb_amplitude / limb_inverse;
         left_leg.rotation.y = -0.005;
         left_leg.rotation.z = -0.005;
 
@@ -127,11 +93,8 @@ impl<'a> HumanoidModel<'a> {
             self.position_right_arm(transforms, state, right_arm_pose);
             self.position_left_arm(transforms, state, left_arm_pose);
         } else {
-            let two_handed = if main_arm_right {
-                left_arm_pose.is_two_handed()
-            } else {
-                right_arm_pose.is_two_handed()
-            };
+            let two_handed =
+                if main_arm_right { left_arm_pose.is_two_handed() } else { right_arm_pose.is_two_handed() };
 
             if main_arm_right != two_handed {
                 self.position_left_arm(transforms, state, left_arm_pose);
@@ -185,44 +148,23 @@ impl<'a> HumanoidModel<'a> {
                 let left_arm = transforms.get_mut(self.left_arm);
                 left_arm.rotation.x = lerp_angle(leaning_pitch, left_arm.rotation.x, 0.0);
                 left_arm.rotation.y = lerp_angle(leaning_pitch, left_arm.rotation.y, PI);
-                left_arm.rotation.z = lerp_angle(
-                    leaning_pitch,
-                    left_arm.rotation.z,
-                    PI + 1.8707964 * curve_value,
-                );
+                left_arm.rotation.z = lerp_angle(leaning_pitch, left_arm.rotation.z, PI + 1.8707964 * curve_value);
 
                 let right_arm = transforms.get_mut(self.right_arm);
                 right_arm.rotation.x = lerp(leaning_pitch, right_arm.rotation.x, 0.0);
                 right_arm.rotation.y = lerp(leaning_pitch, right_arm.rotation.y, PI);
-                right_arm.rotation.z = lerp(
-                    leaning_pitch,
-                    right_arm.rotation.z,
-                    PI - 1.8707964 * curve_value,
-                );
+                right_arm.rotation.z = lerp(leaning_pitch, right_arm.rotation.z, PI - 1.8707964 * curve_value);
             }
 
             let left_leg = transforms.get_mut(self.left_leg);
-            left_leg.rotation.x = lerp(
-                leaning_pitch,
-                left_leg.rotation.x,
-                0.3 * (limb_swing * 0.33333334 + PI).cos(),
-            );
+            left_leg.rotation.x = lerp(leaning_pitch, left_leg.rotation.x, 0.3 * (limb_swing * 0.33333334 + PI).cos());
 
             let right_leg = transforms.get_mut(self.right_leg);
-            right_leg.rotation.x = lerp(
-                leaning_pitch,
-                right_leg.rotation.x,
-                0.3 * (limb_swing * 0.33333334).cos(),
-            );
+            right_leg.rotation.x = lerp(leaning_pitch, right_leg.rotation.x, 0.3 * (limb_swing * 0.33333334).cos());
         }
     }
 
-    fn position_right_arm(
-        &self,
-        transforms: &mut ModelTransforms,
-        state: &BipedRenderState,
-        arm_pose: &ArmPose,
-    ) {
+    fn position_right_arm(&self, transforms: &mut ModelTransforms, state: &BipedRenderState, arm_pose: &ArmPose) {
         match arm_pose {
             ArmPose::Empty => {
                 transforms.get_mut(self.right_arm).rotation.y = 0.0;
@@ -248,11 +190,7 @@ impl<'a> HumanoidModel<'a> {
                 right_arm.rotation.y = 0.0;
             }
             ArmPose::Spyglass => {
-                let is_sneaking = if state.is_in_sneaking_pose {
-                    0.2617994
-                } else {
-                    0.0
-                };
+                let is_sneaking = if state.is_in_sneaking_pose { 0.2617994 } else { 0.0 };
                 // Read head values first
                 let head_rot = transforms.get(self.head).rotation;
                 let right_arm = transforms.get_mut(self.right_arm);
@@ -275,12 +213,7 @@ impl<'a> HumanoidModel<'a> {
         }
     }
 
-    fn position_left_arm(
-        &self,
-        transforms: &mut ModelTransforms,
-        state: &BipedRenderState,
-        arm_pose: &ArmPose,
-    ) {
+    fn position_left_arm(&self, transforms: &mut ModelTransforms, state: &BipedRenderState, arm_pose: &ArmPose) {
         match arm_pose {
             ArmPose::Empty => {
                 transforms.get_mut(self.left_arm).rotation.y = 0.0;
@@ -306,11 +239,7 @@ impl<'a> HumanoidModel<'a> {
                 left_arm.rotation.y = 0.0;
             }
             ArmPose::Spyglass => {
-                let is_sneaking = if state.is_in_sneaking_pose {
-                    0.2617994
-                } else {
-                    0.0
-                };
+                let is_sneaking = if state.is_in_sneaking_pose { 0.2617994 } else { 0.0 };
                 // Read head values first
                 let head_rot = transforms.get(self.head).rotation;
                 let left_arm = transforms.get_mut(self.left_arm);
@@ -346,8 +275,8 @@ impl<'a> HumanoidModel<'a> {
 
         arm_transform.rotation.x =
             arm_transform.rotation.x * 0.5 - 0.9424779 + head_rot.x.clamp(-1.3962634, 0.43633232);
-        arm_transform.rotation.y = (if is_right { -30.0 } else { 30.0 }) * (PI / 180.0)
-            + head_rot.y.clamp(-PI / 6.0, PI / 6.0);
+        arm_transform.rotation.y =
+            (if is_right { -30.0 } else { 30.0 }) * (PI / 180.0) + head_rot.y.clamp(-PI / 6.0, PI / 6.0);
     }
 
     fn animate_arms(&self, transforms: &mut ModelTransforms, state: &BipedRenderState) {
@@ -377,12 +306,11 @@ impl<'a> HumanoidModel<'a> {
         left_arm.rotation.y += body_yaw;
         left_arm.rotation.x += body_yaw;
 
-        let swinging_arm =
-            if state.preferred_arm == crate::renderer::entity_renderer::state::Arm::Right {
-                self.right_arm
-            } else {
-                self.left_arm
-            };
+        let swinging_arm = if state.preferred_arm == crate::renderer::entity_renderer::state::Arm::Right {
+            self.right_arm
+        } else {
+            self.left_arm
+        };
 
         let mut g = 1.0 - swing_progress;
         g *= g;

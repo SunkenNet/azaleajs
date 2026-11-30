@@ -224,7 +224,9 @@ pub enum ConnectionNote {
 impl ConnectionNote {
     pub fn bot(&self) -> &str {
         match self {
-            ConnectionNote::ConnectFailed { bot, .. } | ConnectionNote::Disconnected { bot, .. } | ConnectionNote::Encryption { bot } => bot,
+            ConnectionNote::ConnectFailed { bot, .. }
+            | ConnectionNote::Disconnected { bot, .. }
+            | ConnectionNote::Encryption { bot } => bot,
         }
     }
 
@@ -238,7 +240,9 @@ impl ConnectionNote {
                 format!("{bot}: disconnected in {state}: {text}")
             }
             ConnectionNote::Encryption { bot } => {
-                format!("{bot}: the server asked for encryption: it is in online mode (use --handshake-secret with a verifier, or online-mode=false)")
+                format!(
+                    "{bot}: the server asked for encryption: it is in online mode (use --handshake-secret with a verifier, or online-mode=false)"
+                )
             }
         }
     }
@@ -542,7 +546,14 @@ mod tests {
         let notes = std::mem::take(&mut *stats.notes.lock());
         let lines: Vec<String> = notes.iter().map(ConnectionNote::line).collect();
         assert_eq!(lines.len(), 5, "{lines:?}");
-        assert_eq!(&lines[..3], ["bot_0: connect failed: CONNREFUSED", "bot_1: connect failed: CONNREFUSED", "bot_2: connect failed: CONNREFUSED"]);
+        assert_eq!(
+            &lines[..3],
+            [
+                "bot_0: connect failed: CONNREFUSED",
+                "bot_1: connect failed: CONNREFUSED",
+                "bot_2: connect failed: CONNREFUSED"
+            ]
+        );
         assert!(lines[3].starts_with("bot_7: the server asked for encryption"), "{}", lines[3]);
         assert_eq!(lines[4], "bot_8: disconnected in config: You are bannedfrom this server");
         assert_eq!(stats.failed_connect.load(Ordering::Relaxed), 5);

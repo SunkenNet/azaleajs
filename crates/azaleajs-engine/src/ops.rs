@@ -6,8 +6,8 @@
 
 use std::collections::HashMap;
 use std::str::FromStr;
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 use anyhow::{Context, Result, anyhow, bail};
 use azalea::BlockPos;
@@ -30,13 +30,13 @@ use azalea::protocol::packets::game::s_player_action::{Action as PlayerActionKin
 use azalea::protocol::packets::game::s_use_item::ServerboundUseItem;
 use azalea::protocol::packets::game::s_use_item_on::{BlockHit, ServerboundUseItemOn};
 use azalea::registry::builtin::BlockKind;
-use azalea_client::player::GameProfileComponent;
-use azalea_client::interact::BlockStatePredictionHandler;
+use azalea::registry::item::ItemStack;
 use azalea_client::client_inventory::{ContainerClickEvent, SetSelectedHotbarSlotEvent};
+use azalea_client::interact::BlockStatePredictionHandler;
 use azalea_client::local_player::{Experience, Hunger};
+use azalea_client::player::GameProfileComponent;
 use azalea_core::delta::LpVec3;
 use azalea_core::entity_id::MinecraftEntityId;
-use azalea::registry::item::ItemStack;
 use azalea_inventory::operations::{
     ClickOperation, CloneClick, PickupAllClick, PickupClick, QuickMoveClick, SwapClick, ThrowClick,
 };
@@ -110,12 +110,10 @@ pub fn item_json(slot: usize, item: &ItemStack) -> Value {
         return Value::Null;
     };
     let name = classify::short_name(&data.kind.to_string()).to_owned();
-    let custom_name = item
-        .get_component::<azalea::registry::item::components::CustomName>()
-        .map(|component| text(&component.name));
-    let item_name = item
-        .get_component::<azalea::registry::item::components::ItemName>()
-        .map(|component| text(&component.name));
+    let custom_name =
+        item.get_component::<azalea::registry::item::components::CustomName>().map(|component| text(&component.name));
+    let item_name =
+        item.get_component::<azalea::registry::item::components::ItemName>().map(|component| text(&component.name));
     let lore: Vec<String> = item
         .get_component::<azalea::registry::item::components::Lore>()
         .map(|component| component.lines.iter().map(text).collect())
@@ -261,9 +259,7 @@ pub fn self_state(client: &Client) -> Result<Value> {
     let world_name = ecs.get::<WorldName>(entity).map(|name| name.0.to_string());
     let held_slot = ecs.get::<Inventory>(entity).map(|inventory| inventory.selected_hotbar_slot);
     let dead = ecs.get::<Dead>(entity).is_some();
-    let game_mode = ecs
-        .get::<azalea_core::game_type::GameMode>(entity)
-        .map(|mode| format!("{mode:?}").to_lowercase());
+    let game_mode = ecs.get::<azalea_core::game_type::GameMode>(entity).map(|mode| format!("{mode:?}").to_lowercase());
     Ok(json!({
         "position": vec3_json(**position),
         "velocity": vec3_json(physics.velocity),
@@ -409,10 +405,8 @@ pub fn window(client: &Client) -> Result<Value> {
         }
     }
     let title = inventory.container_menu_title.as_ref().map(|title| text(title));
-    let title_json = inventory
-        .container_menu_title
-        .as_ref()
-        .map(|title| serde_json::to_value(&**title).unwrap_or(Value::Null));
+    let title_json =
+        inventory.container_menu_title.as_ref().map(|title| serde_json::to_value(&**title).unwrap_or(Value::Null));
     Ok(json!({
         "id": inventory.id,
         "type": format!("{:?}", std::mem::discriminant(&**menu)),
@@ -453,7 +447,11 @@ fn click_operation(slot: i64, button: i64, mode: i64) -> Result<ClickOperation> 
                 ThrowClick::Single { slot: slot as u16 }.into()
             }
         }
-        6 => PickupAllClick { slot: u16::try_from(slot).map_err(|_| anyhow!("double click needs a slot"))?, reversed: false }.into(),
+        6 => PickupAllClick {
+            slot: u16::try_from(slot).map_err(|_| anyhow!("double click needs a slot"))?,
+            reversed: false,
+        }
+        .into(),
         other => bail!("click mode {other} is not supported"),
     };
     Ok(operation)
@@ -527,16 +525,22 @@ pub fn call(ctl: &mut BotCtl, op: &str, args: &Value) -> Result<OpResult> {
             None => done(self_state(&client)?),
         },
         "worldEntities" => match &ctl.snapshots {
-            Some(snapshots) if snapshots.state(client.entity).is_some() => done(snapshots.world_entities(client.entity)),
+            Some(snapshots) if snapshots.state(client.entity).is_some() => {
+                done(snapshots.world_entities(client.entity))
+            }
             _ => done(json!({ "tick": 0, "world": null, "entities": entities(&client, Some(ENTITY_RANGE))? })),
         },
         "entity" => {
             let id = args.get("id").and_then(Value::as_i64).context("entity needs an id")? as i32;
             match &ctl.snapshots {
-                Some(snapshots) if snapshots.state(client.entity).is_some() => done(snapshots.entity(client.entity, id, ENTITY_RANGE)),
+                Some(snapshots) if snapshots.state(client.entity).is_some() => {
+                    done(snapshots.entity(client.entity, id, ENTITY_RANGE))
+                }
                 _ => {
                     let list = entities(&client, Some(ENTITY_RANGE))?;
-                    let found = list.as_array().and_then(|list| list.iter().find(|entity| entity["id"].as_i64() == Some(id as i64)));
+                    let found = list
+                        .as_array()
+                        .and_then(|list| list.iter().find(|entity| entity["id"].as_i64() == Some(id as i64)));
                     done(found.cloned().unwrap_or(Value::Null))
                 }
             }
@@ -544,7 +548,9 @@ pub fn call(ctl: &mut BotCtl, op: &str, args: &Value) -> Result<OpResult> {
         "entities" => {
             let range = args.get("maxDistance").and_then(Value::as_f64).unwrap_or(ENTITY_RANGE).min(ENTITY_RANGE);
             match &ctl.snapshots {
-                Some(snapshots) if snapshots.state(client.entity).is_some() => done(snapshots.entities(client.entity, range)),
+                Some(snapshots) if snapshots.state(client.entity).is_some() => {
+                    done(snapshots.entities(client.entity, range))
+                }
                 _ => done(entities(&client, Some(range))?),
             }
         }
@@ -623,7 +629,9 @@ pub fn call(ctl: &mut BotCtl, op: &str, args: &Value) -> Result<OpResult> {
             let max_distance = args.get("maxDistance").and_then(Value::as_f64).unwrap_or(16.0);
             let count = args.get("count").and_then(Value::as_u64).unwrap_or(1) as usize;
             let origin = match args.get("point") {
-                Some(point) if point.is_object() => Vec3::new(arg_f64(point, "x")?, arg_f64(point, "y")?, arg_f64(point, "z")?),
+                Some(point) if point.is_object() => {
+                    Vec3::new(arg_f64(point, "x")?, arg_f64(point, "y")?, arg_f64(point, "z")?)
+                }
                 // A bot that is not in a world just now (dead, respawning, between connections) finds nothing.
                 _ => match client.entity().position() {
                     Ok(position) => position,
@@ -835,7 +843,12 @@ pub fn call(ctl: &mut BotCtl, op: &str, args: &Value) -> Result<OpResult> {
             // nothing with this packet, so a bot facing a block within reach could never eat.
             let look = client.component::<LookDirection>().map(|look| *look).unwrap_or_default();
             let seq = next_sequence(&client);
-            client.write_packet(ServerboundUseItem { hand: hand_for(args), seq, y_rot: look.y_rot(), x_rot: look.x_rot() });
+            client.write_packet(ServerboundUseItem {
+                hand: hand_for(args),
+                seq,
+                y_rot: look.y_rot(),
+                x_rot: look.x_rot(),
+            });
             done(json!({ "seq": seq }))
         }
         // Raw packets for scripts: a dig action on a block face, an attack or a right click on an entity by its
@@ -901,13 +914,22 @@ pub fn call(ctl: &mut BotCtl, op: &str, args: &Value) -> Result<OpResult> {
             // Where on the block the click lands, relative to its corner: the middle of the face unless given.
             let offset = match args.get("cursor") {
                 Some(cursor) => Vec3::new(arg_f64(cursor, "x")?, arg_f64(cursor, "y")?, arg_f64(cursor, "z")?),
-                None => Vec3::new(0.5 + normal.x as f64 * 0.5, 0.5 + normal.y as f64 * 0.5, 0.5 + normal.z as f64 * 0.5),
+                None => {
+                    Vec3::new(0.5 + normal.x as f64 * 0.5, 0.5 + normal.y as f64 * 0.5, 0.5 + normal.z as f64 * 0.5)
+                }
             };
-            let cursor = Vec3::new(position.x as f64 + offset.x, position.y as f64 + offset.y, position.z as f64 + offset.z);
+            let cursor =
+                Vec3::new(position.x as f64 + offset.x, position.y as f64 + offset.y, position.z as f64 + offset.z);
             let seq = next_sequence(&client);
             client.write_packet(ServerboundUseItemOn {
                 hand: hand_for(args),
-                block_hit: BlockHit { block_pos: position, direction, location: cursor, inside: false, world_border: false },
+                block_hit: BlockHit {
+                    block_pos: position,
+                    direction,
+                    location: cursor,
+                    inside: false,
+                    world_border: false,
+                },
                 seq,
             });
             client.ecs.write().trigger(azalea_client::interact::SwingArmEvent { entity: client.entity });
@@ -946,7 +968,11 @@ pub fn call(ctl: &mut BotCtl, op: &str, args: &Value) -> Result<OpResult> {
                     return Some(Ok(json!({ "broken": true, "stateId": state.id() })));
                 }
                 if std::env::var_os("AZALEAJS_DEBUG_DIG").is_some() {
-                    eprintln!("dig tick {ticks} mining={} state={:?}", client.is_mining(), current.map(|state| state.id()));
+                    eprintln!(
+                        "dig tick {ticks} mining={} state={:?}",
+                        client.is_mining(),
+                        current.map(|state| state.id())
+                    );
                 }
                 if client.is_mining() {
                     seen_mining = true;
@@ -1014,22 +1040,36 @@ pub fn call(ctl: &mut BotCtl, op: &str, args: &Value) -> Result<OpResult> {
             let slot = arg_i64(args, "slot")?;
             let button = args.get("button").and_then(Value::as_i64).unwrap_or(0);
             let mode = args.get("mode").and_then(Value::as_i64).unwrap_or(0);
-            let window = args.get("window").and_then(Value::as_i64).map(|id| id as i32).unwrap_or_else(|| current_window_id(&client));
+            let window = args
+                .get("window")
+                .and_then(Value::as_i64)
+                .map(|id| id as i32)
+                .unwrap_or_else(|| current_window_id(&client));
             let operation = click_operation(slot, button, mode)?;
             container_click(&client, window, operation);
             done(Value::Null)
         }
         "closeContainer" => {
             let id = current_window_id(&client);
-            client.ecs.write().trigger(azalea_client::client_inventory::CloseContainerEvent { entity: client.entity, id });
+            client
+                .ecs
+                .write()
+                .trigger(azalea_client::client_inventory::CloseContainerEvent { entity: client.entity, id });
             done(json!({ "id": id }))
         }
         "swapHands" => {
-            send_player_action(&client, PlayerActionKind::SwapItemWithOffhand, BlockPos::new(0, 0, 0), Direction::Down, 0);
+            send_player_action(
+                &client,
+                PlayerActionKind::SwapItemWithOffhand,
+                BlockPos::new(0, 0, 0),
+                Direction::Down,
+                0,
+            );
             done(Value::Null)
         }
         "dropHeld" => {
-            let action = if arg_bool(args, "all") { PlayerActionKind::DropAllItems } else { PlayerActionKind::DropItem };
+            let action =
+                if arg_bool(args, "all") { PlayerActionKind::DropAllItems } else { PlayerActionKind::DropItem };
             send_player_action(&client, action, BlockPos::new(0, 0, 0), Direction::Down, 0);
             done(Value::Null)
         }
@@ -1059,11 +1099,14 @@ pub fn call(ctl: &mut BotCtl, op: &str, args: &Value) -> Result<OpResult> {
             let name = arg_str(args, "item")?;
             let count = args.get("count").and_then(Value::as_i64).unwrap_or(1) as i32;
             let full = if name.contains(':') { name.to_owned() } else { format!("minecraft:{name}") };
-            let kind = azalea::registry::builtin::ItemKind::from_str(&full).map_err(|_| anyhow!("unknown item `{name}`"))?;
-            client.write_packet(azalea::protocol::packets::game::s_set_creative_mode_slot::ServerboundSetCreativeModeSlot {
-                slot_num: slot,
-                item_stack: ItemStack::new(kind, count),
-            });
+            let kind =
+                azalea::registry::builtin::ItemKind::from_str(&full).map_err(|_| anyhow!("unknown item `{name}`"))?;
+            client.write_packet(
+                azalea::protocol::packets::game::s_set_creative_mode_slot::ServerboundSetCreativeModeSlot {
+                    slot_num: slot,
+                    item_stack: ItemStack::new(kind, count),
+                },
+            );
             done(Value::Null)
         }
         "goto" | "startGoto" => {
@@ -1171,7 +1214,12 @@ pub fn call(ctl: &mut BotCtl, op: &str, args: &Value) -> Result<OpResult> {
 /// The blocks among `states` within `max_distance` of `origin`, nearest first. Unlike azalea's `find_blocks`, it
 /// only looks at the chunk sections the sphere touches, so a search for a block that isn't there costs those
 /// sections, not every loaded chunk (and it holds the world's read lock that much shorter).
-fn find_blocks_within(world: &azalea_world::World, origin: Vec3, max_distance: f64, states: &BlockStates) -> Vec<(f64, BlockPos)> {
+fn find_blocks_within(
+    world: &azalea_world::World,
+    origin: Vec3,
+    max_distance: f64,
+    states: &BlockStates,
+) -> Vec<(f64, BlockPos)> {
     use azalea_world::palette::Palette;
     let mut found = Vec::new();
     if states.set.is_empty() {
@@ -1279,7 +1327,8 @@ fn json_to_tag(value: &Value) -> simdnbt::owned::NbtTag {
         }
         Value::String(text) => NbtTag::String(text.as_str().into()),
         Value::Array(items) => {
-            let strings: Vec<simdnbt::Mutf8String> = items.iter().map(|item| item.to_string().as_str().into()).collect();
+            let strings: Vec<simdnbt::Mutf8String> =
+                items.iter().map(|item| item.to_string().as_str().into()).collect();
             NbtTag::List(NbtList::String(strings))
         }
         Value::Object(map) if map.contains_key("$nbt") => {
@@ -1292,7 +1341,9 @@ fn json_to_tag(value: &Value) -> simdnbt::owned::NbtTag {
                 "long" => NbtTag::Long(number as i64),
                 "float" => NbtTag::Float(number as f32),
                 "double" => NbtTag::Double(number),
-                _ => NbtTag::String(item.as_str().map(str::to_owned).unwrap_or_else(|| item.to_string()).as_str().into()),
+                _ => {
+                    NbtTag::String(item.as_str().map(str::to_owned).unwrap_or_else(|| item.to_string()).as_str().into())
+                }
             }
         }
         Value::Object(map) => {

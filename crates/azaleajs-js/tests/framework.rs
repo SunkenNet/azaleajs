@@ -13,8 +13,11 @@ use serde_json::{Value, json};
 
 fn host() -> Host {
     let engine = Engine::start(None).expect("engine");
-    Host::start(engine, HostConfig { threads: 1, script_dirs: vec![], cwd: std::env::temp_dir(), scenario: "framework".to_owned() })
-        .expect("host")
+    Host::start(
+        engine,
+        HostConfig { threads: 1, script_dirs: vec![], cwd: std::env::temp_dir(), scenario: "framework".to_owned() },
+    )
+    .expect("host")
 }
 
 fn eval(host: &Host, code: &str) -> Value {
@@ -206,8 +209,12 @@ fn seed_gives_every_bot_its_own_stream() {
     let golden: u64 = 0x9e37_79b9_7f4a_7c15;
     let session: u64 = 0x2545_f491_4f6c_dd1d;
     assert_eq!(result["plain"], json!(golden.to_string()));
-    assert_eq!(result["withSession"], json!(7u64.wrapping_mul(golden).wrapping_add(3).wrapping_add(session).to_string()));
-    for key in ["same", "otherIndex", "otherSeed", "inRange", "archetypeSame", "archetypeDiffers", "noSeedIsMathRandom"] {
+    assert_eq!(
+        result["withSession"],
+        json!(7u64.wrapping_mul(golden).wrapping_add(3).wrapping_add(session).to_string())
+    );
+    for key in ["same", "otherIndex", "otherSeed", "inRange", "archetypeSame", "archetypeDiffers", "noSeedIsMathRandom"]
+    {
         assert_eq!(result[key], true, "{key}: {result}");
     }
     let mean = result["mean"].as_f64().unwrap();
@@ -310,13 +317,22 @@ fn brain_chooses_by_utility_times_weight_and_switches() {
         }
         "#,
     );
-    assert_eq!(result["traits"], json!({ "aggression": 0.5, "courage": 0.9, "curiosity": 0.5, "sociability": 0.5, "greed": 0.5, "patience": 0.5 }));
+    assert_eq!(
+        result["traits"],
+        json!({ "aggression": 0.5, "courage": 0.9, "curiosity": 0.5, "sociability": 0.5, "greed": 0.5, "patience": 0.5 })
+    );
     assert_eq!(result["shared"], true, "every behaviour reads the brain's traits");
     assert_eq!(result["behaviourOptions"], 40, "run options reach the behaviours");
     assert_eq!(result["configured"], json!({ "sightRange": 10 }), "the senses option configures the senses");
     assert_eq!(result["friends"], json!(["friend"]), "the run's other bots are friends");
     // score = clamp(utility) × weight (+ noise, 0 here); a utility that throws scores 0 and is a problem.
-    assert!(close(&result["scores"]["walker"], 0.8) && close(&result["scores"]["fleer"], 0.2) && close(&result["scores"]["broken"], 0.0), "{}", result["scores"]);
+    assert!(
+        close(&result["scores"]["walker"], 0.8)
+            && close(&result["scores"]["fleer"], 0.2)
+            && close(&result["scores"]["broken"], 0.0),
+        "{}",
+        result["scores"]
+    );
     assert_eq!(result["problems"], json!(["broken utility: no utility"]));
     assert_eq!(result["first"], "walker");
     assert_eq!(result["stillWalking"], "walker", "a behaviour less than switchMargin better does not interrupt");
@@ -335,7 +351,11 @@ fn brain_chooses_by_utility_times_weight_and_switches() {
     assert_eq!(result["counters"]["tester.interrupted.walker"], 1);
     assert_eq!(result["times"], json!(["tester.walker", "tester.fleer"]), "time in each behaviour is reported");
     assert_eq!(result["actions"], 2, "the brain's actions are its behaviours'");
-    assert!(result["stops"].as_u64().unwrap() >= 3, "each switch and the interruption stop the player: {}", result["stops"]);
+    assert!(
+        result["stops"].as_u64().unwrap() >= 3,
+        "each switch and the interruption stop the player: {}",
+        result["stops"]
+    );
 }
 
 #[test]
@@ -390,7 +410,14 @@ fn traits_roll_around_the_personality_within_range() {
     // The same random draws give the same personality: value = base + (draw × 2 − 1) × jitter.
     assert_eq!(result["fixedA"], result["fixedB"]);
     let fixed = &result["fixedA"];
-    for (name, expected) in [("aggression", 0.75), ("courage", 0.25), ("curiosity", 0.7), ("sociability", 0.4), ("greed", 0.6), ("patience", 0.66)] {
+    for (name, expected) in [
+        ("aggression", 0.75),
+        ("courage", 0.25),
+        ("curiosity", 0.7),
+        ("sociability", 0.4),
+        ("greed", 0.6),
+        ("patience", 0.66),
+    ] {
         assert!(close(&fixed[name], expected), "{name}: {} (expected {expected})", fixed[name]);
     }
     // No jitter: exactly the personality over neutral 0.5.
@@ -400,7 +427,10 @@ fn traits_roll_around_the_personality_within_range() {
     assert_eq!(result["exact"]["patience"], 1);
     assert_eq!(result["exact"]["greed"], 0);
     assert_eq!(result["exact"]["courage"], 0.33);
-    assert_eq!(result["neutral"], json!({ "aggression": 0.5, "courage": 0.5, "curiosity": 0.5, "sociability": 0.5, "greed": 0.5, "patience": 0.5 }));
+    assert_eq!(
+        result["neutral"],
+        json!({ "aggression": 0.5, "courage": 0.5, "curiosity": 0.5, "sociability": 0.5, "greed": 0.5, "patience": 0.5 })
+    );
 }
 
 #[test]
@@ -534,7 +564,10 @@ fn senses_report_sight_pain_sound_chat_and_body() {
     assert_eq!(first["threatDistance"], 3.5);
     assert_eq!(first["attacker"], Value::Null);
     assert_eq!(first["hurtRecently"], false);
-    assert_eq!(result["body"], json!({ "health": 20, "healthFraction": 1, "food": 15, "air": 280, "inWater": true, "isDay": true, "foodItem": "bread" }));
+    assert_eq!(
+        result["body"],
+        json!({ "health": 20, "healthFraction": 1, "food": 15, "air": 280, "inWater": true, "isDay": true, "foodItem": "bread" })
+    );
 
     assert_eq!(result["otherHurt"], Value::Null);
     let hurt = &result["hurt"];
@@ -549,7 +582,11 @@ fn senses_report_sight_pain_sound_chat_and_body() {
     assert_eq!(result["quiet"], 0, "ambient, felt and far sounds are not disturbances");
     assert_eq!(result["sound"], json!({ "kind": "sound", "source": "block.chest.open" }));
     assert_eq!(result["swing"], json!({ "kind": "swing", "source": "friend" }));
-    assert_eq!(result["afterDismiss"], json!({ "kind": "sound", "source": "block.chest.open" }), "a checked disturbance gives way to the next freshest");
+    assert_eq!(
+        result["afterDismiss"],
+        json!({ "kind": "sound", "source": "block.chest.open" }),
+        "a checked disturbance gives way to the next freshest"
+    );
 
     assert_eq!(result["noMention"], Value::Null);
     assert_eq!(result["mention"], "alex");
@@ -672,9 +709,12 @@ fn fighter_targets_follow_its_flavour() {
 
     // A --mix plan is not a load run; a scenario with load: true is.
     eval(&host, "await import('azaleajs:run'); return null;");
-    let mix = host.call(0, "__azaleajs_plan", json!({ "mix": "fighter:1", "count": 2 }), Duration::from_secs(60)).expect("plan");
+    let mix = host
+        .call(0, "__azaleajs_plan", json!({ "mix": "fighter:1", "count": 2 }), Duration::from_secs(60))
+        .expect("plan");
     assert_eq!(mix["load"], false);
-    let scenario = scratch_file("load.scenario.mjs", "export default { bots: [{ archetype: 'fighter', count: 2 }], load: true };");
+    let scenario =
+        scratch_file("load.scenario.mjs", "export default { bots: [{ archetype: 'fighter', count: 2 }], load: true };");
     let load = host.call(0, "__azaleajs_plan", json!({ "spec": scenario.to_string_lossy() }), Duration::from_secs(60));
     let _ = std::fs::remove_file(&scenario);
     let load = load.expect("plan");
@@ -804,7 +844,9 @@ fn explorer_legs_and_follower_leaders() {
         return { load, unbounded, bounded, plain, plainZero, leader, leaders, fallback, nearestLeader };
         "#,
     );
-    let lengths = |key: &str| -> Vec<f64> { result[key]["lengths"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect() };
+    let lengths = |key: &str| -> Vec<f64> {
+        result[key]["lengths"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect()
+    };
     let load = lengths("load");
     assert!(load.iter().all(|leg| (47.9..=128.1).contains(leg)), "load-run legs are 48-128 blocks: {load:?}");
     assert!(load.iter().any(|leg| *leg > 64.0), "{load:?}");
@@ -827,7 +869,8 @@ fn a_failed_session_rejoin_is_retried() {
     let host = host();
     // Nothing listens on port 1: every join is refused at once.
     host.shared.connection.write().address = "127.0.0.1:1".to_owned();
-    *host.shared.settings.write() = json!({ "session": { "seconds": 0, "rejoinSeconds": 0.3 }, "joinTimeoutMillis": 3000 });
+    *host.shared.settings.write() =
+        json!({ "session": { "seconds": 0, "rejoinSeconds": 0.3 }, "joinTimeoutMillis": 3000 });
     let result = eval(
         &host,
         r#"
@@ -930,7 +973,11 @@ fn fixed_targets_from_options() {
         result["parsed"],
         json!([{ "x": 10, "y": 70, "z": -20 }, { "x": 10, "y": null, "z": -20 }, { "x": 1, "y": 2, "z": 3 }, { "x": 5, "y": null, "z": 6 }, null])
     );
-    assert_eq!(result["roam"], json!([["goto", 10, 70, -20, 1.5, 30000]]), "roam walks there once, then stays: {result}");
+    assert_eq!(
+        result["roam"],
+        json!([["goto", 10, 70, -20, 1.5, 30000]]),
+        "roam walks there once, then stays: {result}"
+    );
     assert_eq!(result["roamCounters"]["roam.reached-target"], 1);
     assert_eq!(result["flat"], json!([["gotoXZ", 7, 8, 1.5, 30000]]));
     // Squads of four: the first at the anchor, the second 8 blocks east.
@@ -1000,9 +1047,19 @@ fn bots_are_named_by_prefix_and_index() {
     assert_eq!(names(mix(None)), ["bot_0", "bot_1", "bot_2"]);
     assert_eq!(names(mix(Some("load_"))), ["load_0", "load_1", "load_2"]);
     assert_eq!(names(mix(Some("abcdefghijklmno"))), ["abcdefghijklmno0", "abcdefghijklmno1", "abcdefghijklmno2"]);
-    assert_eq!(names(RunSpec { spec: Some("idle:2,wanderer".to_owned()), ..Default::default() }), ["bot_0", "bot_1", "bot_2"]);
-    let scenario = scratch_file("named.scenario.mjs", "export default { namePrefix: 'tester_', bots: [{ archetype: 'idle', count: 2 }] };");
-    let spec = |prefix: Option<&str>| RunSpec { spec: Some(scenario.to_string_lossy().into_owned()), name_prefix: prefix.map(str::to_owned), ..Default::default() };
+    assert_eq!(
+        names(RunSpec { spec: Some("idle:2,wanderer".to_owned()), ..Default::default() }),
+        ["bot_0", "bot_1", "bot_2"]
+    );
+    let scenario = scratch_file(
+        "named.scenario.mjs",
+        "export default { namePrefix: 'tester_', bots: [{ archetype: 'idle', count: 2 }] };",
+    );
+    let spec = |prefix: Option<&str>| RunSpec {
+        spec: Some(scenario.to_string_lossy().into_owned()),
+        name_prefix: prefix.map(str::to_owned),
+        ..Default::default()
+    };
     let (own, given) = (names(spec(None)), names(spec(Some("cli_"))));
     let _ = std::fs::remove_file(&scenario);
     assert_eq!(own, ["tester_0", "tester_1"]);
@@ -1238,13 +1295,20 @@ fn load_flavour_archetypes() {
     assert_eq!(result["answered"], false, "a load-run chatter answers no mention");
     assert_eq!(result["mute"], 0, "chatterEvery 0 never talks");
     assert_eq!(result["plainAnswers"], json!(["say", "yes?"]), "a plain chatter answers its name first");
-    assert_eq!(result["caps"], json!({ "miner": ["load", 0, false], "lumberjack": ["load", 0, false], "plain": [null, 32] }));
+    assert_eq!(
+        result["caps"],
+        json!({ "miner": ["load", 0, false], "lumberjack": ["load", 0, false], "plain": [null, 32] })
+    );
     assert_eq!(result["dig"]["any"], json!([0, 63, 3]), "ground before stone, the ore too slow by hand: {result}");
     assert_eq!(result["dig"]["creative"], json!([2, 63, 0]), "in creative the ore comes first: {result}");
     assert_eq!(result["dig"]["log"], json!([-2, 64, 0]));
     assert_eq!(result["dig"]["ground"], json!([0, 63, 3]), "quick ground only: {result}");
     assert_eq!(result["place"], json!({ "target": [2, 64, 0], "against": [2, 63, 0], "face": "up" }), "{result}");
-    assert_eq!(result["nearPick"], json!([0, 64, 0]), "the pillar in the middle first when it is in reach (the ring next to it is left open)");
+    assert_eq!(
+        result["nearPick"],
+        json!([0, 64, 0]),
+        "the pillar in the middle first when it is in reach (the ring next to it is left open)"
+    );
     assert_eq!(result["builderRules"], json!(["load", null]));
     assert_eq!(result["builderLeavesItStanding"], 0);
     assert_eq!(result["leader"], "a", "{result}");
@@ -1378,7 +1442,8 @@ fn survival_roam_autonomous_and_squad() {
     assert_eq!(result["ateFromHotbar"], 2, "the hotbar's food (slot 38) selected first: {result}");
     assert_eq!(result["fullEats"], 0, "not when food is 18 or more");
     assert_eq!(result["rolls"], json!(["dig", "use", "roam", "use", "dig", "roam"]), "{result}");
-    let (day, night, wide) = (result["day"].as_i64().unwrap(), result["night"].as_i64().unwrap(), result["nightWide"].as_i64().unwrap());
+    let (day, night, wide) =
+        (result["day"].as_i64().unwrap(), result["night"].as_i64().unwrap(), result["nightWide"].as_i64().unwrap());
     assert!(day > 64 && day <= 128, "the whole home radius, no cap at 32: {result}");
     assert!(night <= 8 && night > 4, "max(8, 16 / 4) at night: {result}");
     assert!(wide > 8 && wide <= 50, "200 / 4 at night: {result}");
@@ -1510,7 +1575,11 @@ fn silent_server() -> (String, std::sync::Arc<parking_lot::Mutex<Vec<std::time::
 }
 
 /// A run against `address` with `settings`; how long it took and its outcome.
-fn timed_run(address: &str, settings: Value, spec: azaleajs_js::run::RunSpec) -> (Duration, azaleajs_js::run::RunOutcome) {
+fn timed_run(
+    address: &str,
+    settings: Value,
+    spec: azaleajs_js::run::RunSpec,
+) -> (Duration, azaleajs_js::run::RunOutcome) {
     let host = host();
     host.shared.connection.write().address = address.to_owned();
     *host.shared.settings.write() = settings;
@@ -1526,15 +1595,21 @@ fn timed_run(address: &str, settings: Value, spec: azaleajs_js::run::RunSpec) ->
 #[test]
 fn joins_are_paced_and_a_run_ends_when_nobody_is_left() {
     let settings = json!({ "options": {}, "joinTimeoutMillis": 1200 });
-    let gaps = |times: &[std::time::Instant]| -> Vec<Duration> { times.windows(2).map(|pair| pair[1].duration_since(pair[0])).collect() };
+    let gaps = |times: &[std::time::Instant]| -> Vec<Duration> {
+        times.windows(2).map(|pair| pair[1].duration_since(pair[0])).collect()
+    };
     // Three bots whose joins each wait out 1.2 s, at the default 100 ms: they all start while the first one waits.
     let (address, accepted) = silent_server();
-    let spec = RunSpec { spec: Some("idle:3".to_owned()), duration: Some(Duration::from_secs(60)), ..Default::default() };
+    let spec =
+        RunSpec { spec: Some("idle:3".to_owned()), duration: Some(Duration::from_secs(60)), ..Default::default() };
     let (took, outcome) = timed_run(&address, settings.clone(), spec);
     let times = accepted.lock().clone();
     assert_eq!(times.len(), 3, "{times:?}");
     for gap in gaps(&times) {
-        assert!(gap >= Duration::from_millis(80) && gap < Duration::from_millis(600), "100 ms apart, the joins not awaited: {gap:?}");
+        assert!(
+            gap >= Duration::from_millis(80) && gap < Duration::from_millis(600),
+            "100 ms apart, the joins not awaited: {gap:?}"
+        );
     }
     // Nobody got in: it ends once the joins gave up, well before its 60 s.
     assert!(took < Duration::from_secs(8), "a run ends when nobody is online: {took:?}");
@@ -1542,7 +1617,13 @@ fn joins_are_paced_and_a_run_ends_when_nobody_is_left() {
 
     // --join-rate 2: 500 ms apart.
     let (address, accepted) = silent_server();
-    let spec = RunSpec { mix: Some("idle:1".to_owned()), count: Some(3), join_rate: Some(2.0), duration: Some(Duration::from_secs(60)), ..Default::default() };
+    let spec = RunSpec {
+        mix: Some("idle:1".to_owned()),
+        count: Some(3),
+        join_rate: Some(2.0),
+        duration: Some(Duration::from_secs(60)),
+        ..Default::default()
+    };
     timed_run(&address, settings.clone(), spec);
     let times = accepted.lock().clone();
     assert_eq!(times.len(), 3, "{times:?}");
@@ -1568,8 +1649,15 @@ fn joins_are_paced_and_a_run_ends_when_nobody_is_left() {
     }
 
     // With a session rejoin configured nobody online does not end the run: three bots 250 ms apart, then 1.5 s.
-    let settings = json!({ "options": {}, "joinTimeoutMillis": 1200, "session": { "seconds": 0, "rejoinSeconds": 0.3 } });
-    let spec = RunSpec { mix: Some("idle:1".to_owned()), count: Some(3), join_rate: Some(4.0), duration: Some(Duration::from_millis(1500)), ..Default::default() };
+    let settings =
+        json!({ "options": {}, "joinTimeoutMillis": 1200, "session": { "seconds": 0, "rejoinSeconds": 0.3 } });
+    let spec = RunSpec {
+        mix: Some("idle:1".to_owned()),
+        count: Some(3),
+        join_rate: Some(4.0),
+        duration: Some(Duration::from_millis(1500)),
+        ..Default::default()
+    };
     let (took, _) = timed_run("127.0.0.1:1", settings, spec);
     assert!(took >= Duration::from_millis(1950), "the duration after the last join started: {took:?}");
     assert!(took < Duration::from_millis(4500), "{took:?}");
@@ -1579,7 +1667,8 @@ fn joins_are_paced_and_a_run_ends_when_nobody_is_left() {
 /// until the run ends, and only a bot that never got in fails the run; without it the failure is a join-failed at once.
 #[test]
 fn a_failed_first_join_is_retried_with_rejoin() {
-    let settings = json!({ "options": {}, "joinTimeoutMillis": 2000, "session": { "seconds": 0, "rejoinSeconds": 0.3 } });
+    let settings =
+        json!({ "options": {}, "joinTimeoutMillis": 2000, "session": { "seconds": 0, "rejoinSeconds": 0.3 } });
     let spec = RunSpec {
         mix: Some("idle:1".to_owned()),
         count: Some(1),
@@ -1596,10 +1685,15 @@ fn a_failed_first_join_is_retried_with_rejoin() {
 
     // Without a rejoin there is no retry: the failure is a join-failed at once.
     let settings = json!({ "options": {}, "joinTimeoutMillis": 2000 });
-    let crowd = RunSpec { spec: Some("idle:1".to_owned()), duration: Some(Duration::from_secs(2)), ..Default::default() };
+    let crowd =
+        RunSpec { spec: Some("idle:1".to_owned()), duration: Some(Duration::from_secs(2)), ..Default::default() };
     let (_, outcome) = timed_run("127.0.0.1:1", settings, crowd);
     assert!(outcome.report["counters"]["join-retries"].is_null(), "{}", outcome.report);
-    assert!(!outcome.report["problems"]["join-failed"]["examples"][0]["detail"].as_str().unwrap().contains("never joined"), "{}", outcome.report);
+    assert!(
+        !outcome.report["problems"]["join-failed"]["examples"][0]["detail"].as_str().unwrap().contains("never joined"),
+        "{}",
+        outcome.report
+    );
 }
 
 /// A server that takes each connection and hangs up at once (a join fails "could not join"); when each came in.
@@ -1625,7 +1719,8 @@ fn a_session_rejoin_comes_when_due_and_an_archetype_rejoin_a_second_after() {
     let host = host();
     let (address, accepted) = closing_server();
     host.shared.connection.write().address = address;
-    *host.shared.settings.write() = json!({ "options": {}, "joinTimeoutMillis": 2000, "session": { "seconds": 0, "rejoinSeconds": 0.6 } });
+    *host.shared.settings.write() =
+        json!({ "options": {}, "joinTimeoutMillis": 2000, "session": { "seconds": 0, "rejoinSeconds": 0.6 } });
     eval(&host, "await import('azaleajs:run'); return null;");
     let dropped = std::time::Instant::now();
     eval_with_fakes(
@@ -1649,9 +1744,15 @@ fn a_session_rejoin_comes_when_due_and_an_archetype_rejoin_a_second_after() {
     let times = accepted.lock().clone();
     assert!(times.len() >= 2, "the rejoin connected, failed and came back: {times:?}");
     let first = times[0].duration_since(dropped);
-    assert!(first >= Duration::from_millis(290) && first < Duration::from_millis(800), "half the delay and no more: {first:?}");
+    assert!(
+        first >= Duration::from_millis(290) && first < Duration::from_millis(800),
+        "half the delay and no more: {first:?}"
+    );
     let again = times[1].duration_since(times[0]);
-    assert!(again >= Duration::from_millis(590) && again < Duration::from_millis(1100), "a failed rejoin waits the delay itself: {again:?}");
+    assert!(
+        again >= Duration::from_millis(590) && again < Duration::from_millis(1100),
+        "a failed rejoin waits the delay itself: {again:?}"
+    );
 
     // An archetype's own rejoin: quit, a second, then join again.
     let host = self::host();
@@ -1780,13 +1881,21 @@ fn idler_and_afk_players() {
     assert_eq!(result["idlerLooks"], 4, "{result}");
     for gap in result["idlerGaps"].as_array().unwrap() {
         let gap = gap.as_f64().unwrap();
-        assert!((95.0..=330.0).contains(&gap), "a look every 200 ms, give or take half (and the step's floor): {result}");
+        assert!(
+            (95.0..=330.0).contains(&gap),
+            "a look every 200 ms, give or take half (and the step's floor): {result}"
+        );
     }
     assert_eq!(result["idlerCounted"], 4);
     assert_eq!(result["idlerUtility"], json!([true, 0, 0]), "nobody stands still while hurt or threatened: {result}");
 
     // The look is turned to over ticks, at most the bot's turn speed (8 + 0.2 x 14 = 10.8 degrees) a tick.
-    let looks: Vec<(i64, i64)> = result["afkLooks"].as_array().unwrap().iter().map(|look| (look[0].as_i64().unwrap(), look[1].as_i64().unwrap())).collect();
+    let looks: Vec<(i64, i64)> = result["afkLooks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|look| (look[0].as_i64().unwrap(), look[1].as_i64().unwrap()))
+        .collect();
     assert_eq!(looks.first(), Some(&(-11, -11)), "the first tick turns 10.8 degrees: {result}");
     assert_eq!(looks.last(), Some(&(-36, -12)), "and it gets there: {result}");
     assert!(looks.len() >= 4, "{result}");
@@ -1861,9 +1970,12 @@ fn mix_runs_weighted_parts() {
     assert_eq!(
         result["after"],
         json!([
-            ["message", "talker", "hi"], ["message", "walker", "hi"],
-            ["death", "talker"], ["death", "walker"],
-            ["teardown", "talker", "again"], ["teardown", "walker", "again"],
+            ["message", "talker", "hi"],
+            ["message", "walker", "hi"],
+            ["death", "talker"],
+            ["death", "walker"],
+            ["teardown", "talker", "again"],
+            ["teardown", "walker", "again"],
         ]),
         "{result}"
     );
@@ -1880,7 +1992,10 @@ fn an_unknown_brain_profile_is_refused() {
         host.call(0, "__azaleajs_plan", json!({ "mix": "autonomous:1", "count": 2 }), Duration::from_secs(60))
     };
     let error = plan(json!({ "profile": "berserker" })).expect_err("an unknown profile");
-    assert!(error.to_string().contains("unknown brain profile 'berserker'; registered: default, forager, skirmisher"), "{error}");
+    assert!(
+        error.to_string().contains("unknown brain profile 'berserker'; registered: default, forager, skirmisher"),
+        "{error}"
+    );
     let error = plan(json!({ "profiles": ["forager", "nope"] })).expect_err("an unknown profile among several");
     assert!(error.to_string().contains("unknown brain profile 'nope'"), "{error}");
     assert!(plan(json!({ "profiles": ["forager", "skirmisher"] })).is_ok());
@@ -2059,7 +2174,11 @@ fn run_honours_its_settings() {
 
     // No handshakeHost: the server's host.
     let port: u64 = address.rsplit(':').next().unwrap().parse().unwrap();
-    assert_eq!(result["plain"]["options"], json!({ "host": "127.0.0.1", "port": port, "handshakeHost": "127.0.0.1" }), "{result}");
+    assert_eq!(
+        result["plain"]["options"],
+        json!({ "host": "127.0.0.1", "port": port, "handshakeHost": "127.0.0.1" }),
+        "{result}"
+    );
     signed(&hosts[1], "127.0.0.1", "xx0");
 }
 
@@ -2232,7 +2351,11 @@ fn archetype_defaults_and_plain_behaviour() {
     assert_eq!(result["differ"], json!({}), "the defaults, exactly: {result}");
     assert_eq!(result["minerSearch"], json!(["gotoXZ"]), "nothing to mine: a walk, no tunnel: {result}");
     assert_eq!(result["minerCounters"], json!(["miner.nothing-to-mine", "miner.search"]), "{result}");
-    assert_eq!(result["minerApproach"], json!([["goto", 9, 63, 0, 2, 15000]]), "an ordinary route to the block: {result}");
+    assert_eq!(
+        result["minerApproach"],
+        json!([["goto", 9, 63, 0, 2, 15000]]),
+        "an ordinary route to the block: {result}"
+    );
     assert_eq!(result["builder"], json!({ "calls": [], "counters": ["builder.no-blocks"] }), "{result}");
     assert_eq!(result["loadBuilder"], json!(["load", "cobblestone", true]));
     assert_eq!(result["wanderer"], json!(["gotoXZ"]), "the wanderer gives a route up: {result}");
@@ -2299,7 +2422,10 @@ fn load_fighter_watches_for_monsters_and_aims_in_mouse_counts() {
     );
     let near = &result["near"];
     assert_eq!(near["seen"], 1, "a monster within 16 is seen: {result}");
-    assert!(near["millis"].as_u64().unwrap() < 1600, "within the second after it came (first look at 150 ms, then every 1 s): {result}");
+    assert!(
+        near["millis"].as_u64().unwrap() < 1600,
+        "within the second after it came (first look at 150 ms, then every 1 s): {result}"
+    );
     assert_eq!(near["next"], "zombie", "and fought next: {result}");
     let far = &result["far"];
     assert_eq!(far["seen"], 0, "20 blocks off is not near: {result}");
@@ -2361,7 +2487,8 @@ fn after_gets_the_live_bot_records() {
         { "name": "there_1", "archetype": "wanderer", "joined": true, "actions": 5, "errors": 0, "ended": "online" },
     ]);
     let plan = json!({ "name": "after", "kind": "scenario", "file": file.to_string_lossy() });
-    host.call(0, "__azaleajs_after", json!({ "plan": plan, "bots": summaries }), Duration::from_secs(60)).expect("after");
+    host.call(0, "__azaleajs_after", json!({ "plan": plan, "bots": summaries }), Duration::from_secs(60))
+        .expect("after");
     let saw = eval(&host, "return { saw: globalThis.afterSaw, kinds: globalThis.kinds };");
     assert_eq!(
         saw["saw"],

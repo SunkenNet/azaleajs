@@ -14,8 +14,7 @@ use crate::renderer::chunk::LocalSection;
 /// Function signature for block color providers
 /// Takes block_state, section, the biome registry (as a slice), local_pos,
 /// tint_index, and assets
-pub type BlockColorFn =
-    fn(BlockState, &LocalSection, &[WorldTypeElement], IVec3, i32, &Assets) -> [f32; 3];
+pub type BlockColorFn = fn(BlockState, &LocalSection, &[WorldTypeElement], IVec3, i32, &Assets) -> [f32; 3];
 
 /// Block color registry similar to Minecraft's BlockColors
 pub struct BlockColors {
@@ -25,24 +24,14 @@ pub struct BlockColors {
 impl BlockColors {
     /// Create default block color mappings
     pub fn create_default() -> Self {
-        let mut block_colors = BlockColors {
-            color_providers: HashMap::new(),
-        };
+        let mut block_colors = BlockColors { color_providers: HashMap::new() };
 
         block_colors.register(
             grass_color_provider,
-            &[
-                BlockKind::GrassBlock,
-                BlockKind::Fern,
-                BlockKind::ShortGrass,
-                BlockKind::SugarCane,
-            ],
+            &[BlockKind::GrassBlock, BlockKind::Fern, BlockKind::ShortGrass, BlockKind::SugarCane],
         );
 
-        block_colors.register(
-            double_plant_grass_color_provider,
-            &[BlockKind::TallGrass, BlockKind::LargeFern],
-        );
+        block_colors.register(double_plant_grass_color_provider, &[BlockKind::TallGrass, BlockKind::LargeFern]);
 
         block_colors.register(
             foliage_color_provider,
@@ -58,17 +47,12 @@ impl BlockColors {
 
         block_colors.register(birch_foliage_color_provider, &[BlockKind::BirchLeaves]);
         block_colors.register(spruce_foliage_color_provider, &[BlockKind::SpruceLeaves]);
-        block_colors.register(
-            water_color_provider,
-            &[BlockKind::Water, BlockKind::BubbleColumn],
-        );
+        block_colors.register(water_color_provider, &[BlockKind::Water, BlockKind::BubbleColumn]);
         block_colors.register(redstone_wire_color_provider, &[BlockKind::RedstoneWire]);
         block_colors.register(pumpkin_stem_color_provider, &[BlockKind::PumpkinStem]);
         block_colors.register(melon_stem_color_provider, &[BlockKind::MelonStem]);
-        block_colors.register(
-            attached_stem_color_provider,
-            &[BlockKind::AttachedPumpkinStem, BlockKind::AttachedMelonStem],
-        );
+        block_colors
+            .register(attached_stem_color_provider, &[BlockKind::AttachedPumpkinStem, BlockKind::AttachedMelonStem]);
         block_colors.register(lily_pad_color_provider, &[BlockKind::LilyPad]);
 
         block_colors
@@ -93,14 +77,7 @@ impl BlockColors {
         let block = BlockKind::from(block_state);
 
         if let Some(&color_fn) = self.color_providers.get(&block) {
-            color_fn(
-                block_state,
-                section,
-                biome_registry,
-                local_pos,
-                tint_index,
-                assets,
-            )
+            color_fn(block_state, section, biome_registry, local_pos, tint_index, assets)
         } else {
             [1.0; 3]
         }
@@ -226,9 +203,7 @@ fn pumpkin_stem_color_provider(
     _assets: &Assets,
 ) -> [f32; 3] {
     use azalea::block::properties::PumpkinStemAge;
-    let age = state
-        .property::<PumpkinStemAge>()
-        .unwrap_or(PumpkinStemAge::_0) as i32;
+    let age = state.property::<PumpkinStemAge>().unwrap_or(PumpkinStemAge::_0) as i32;
     color(age * 32, 255 - age * 8, age * 4)
 }
 
@@ -289,11 +264,7 @@ fn get_biome_grass_color(biome: Biome, registry: &[WorldTypeElement], assets: &A
     [1.0; 3]
 }
 
-fn get_biome_foliage_color(
-    biome: Biome,
-    registry: &[WorldTypeElement],
-    assets: &Assets,
-) -> [f32; 3] {
+fn get_biome_foliage_color(biome: Biome, registry: &[WorldTypeElement], assets: &Assets) -> [f32; 3] {
     if let Some(data) = registry.get(biome.protocol_id() as usize) {
         if let Some(c) = data.effects.foliage_color {
             return int_color_to_rgb(c);
@@ -334,26 +305,14 @@ fn get_biome_at_local_pos(section: &LocalSection, pos: IVec3) -> Biome {
 }
 
 fn int_color_to_rgb(c: i32) -> [f32; 3] {
-    [
-        ((c >> 16) & 0xFF) as f32 / 255.0,
-        ((c >> 8) & 0xFF) as f32 / 255.0,
-        (c & 0xFF) as f32 / 255.0,
-    ]
+    [((c >> 16) & 0xFF) as f32 / 255.0, ((c >> 8) & 0xFF) as f32 / 255.0, (c & 0xFF) as f32 / 255.0]
 }
 
 pub fn get_color_for_power(p: i32) -> [f32; 3] {
-    let r = if p == 0 {
-        0.3125
-    } else {
-        (p as f32 / 15.0) * 0.6875 + 0.3125
-    };
+    let r = if p == 0 { 0.3125 } else { (p as f32 / 15.0) * 0.6875 + 0.3125 };
     [r, 0.0, 0.0]
 }
 
 pub fn color(r: i32, g: i32, b: i32) -> [f32; 3] {
-    [
-        r.clamp(0, 255) as f32 / 255.0,
-        g.clamp(0, 255) as f32 / 255.0,
-        b.clamp(0, 255) as f32 / 255.0,
-    ]
+    [r.clamp(0, 255) as f32 / 255.0, g.clamp(0, 255) as f32 / 255.0, b.clamp(0, 255) as f32 / 255.0]
 }

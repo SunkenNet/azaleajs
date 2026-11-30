@@ -13,8 +13,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use base64::Engine;
 use base64::alphabet;
-use base64::engine::general_purpose::{GeneralPurpose, GeneralPurposeConfig, URL_SAFE_NO_PAD};
 use base64::engine::DecodePaddingMode;
+use base64::engine::general_purpose::{GeneralPurpose, GeneralPurposeConfig, URL_SAFE_NO_PAD};
 use hmac::{Hmac, Mac};
 use sha2::Sha256;
 
@@ -30,8 +30,9 @@ pub const DELIMITER: char = '\u{1}';
 pub const DEFAULT_MAX_AGE: Duration = Duration::from_secs(30);
 
 /// Decoders that take input with or without padding and ignore unused trailing bits, like `java.util.Base64`.
-const LENIENT: GeneralPurposeConfig =
-    GeneralPurposeConfig::new().with_decode_padding_mode(DecodePaddingMode::Indifferent).with_decode_allow_trailing_bits(true);
+const LENIENT: GeneralPurposeConfig = GeneralPurposeConfig::new()
+    .with_decode_padding_mode(DecodePaddingMode::Indifferent)
+    .with_decode_allow_trailing_bits(true);
 const STANDARD_LENIENT: GeneralPurpose = GeneralPurpose::new(&alphabet::STANDARD, LENIENT);
 const URL_SAFE_LENIENT: GeneralPurpose = GeneralPurpose::new(&alphabet::URL_SAFE, LENIENT);
 
@@ -80,7 +81,8 @@ impl Token {
 
     /// The token as it goes on the wire after the delimiter.
     pub fn encode(&self) -> String {
-        let payload = format!("{}|{}|{}|{}", self.version, self.username, self.timestamp_millis, hex::encode(&self.signature));
+        let payload =
+            format!("{}|{}|{}|{}", self.version, self.username, self.timestamp_millis, hex::encode(&self.signature));
         URL_SAFE_NO_PAD.encode(payload.as_bytes())
     }
 }
@@ -182,7 +184,8 @@ impl Admission {
 mod tests {
     use super::*;
 
-    const SECRET: &[u8] = &[0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff];
+    const SECRET: &[u8] =
+        &[0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff];
     const NOW: i64 = 1_700_000_000_000;
 
     fn bot(host: &str) -> (String, Token) {
@@ -235,14 +238,20 @@ mod tests {
         assert_eq!(verify(SECRET, &token, NOW + 30_000, max), Ok("Alice"));
         assert_eq!(verify(SECRET, &token, NOW - 30_000, max), Ok("Alice"));
         assert_eq!(verify(SECRET, &token, NOW + 30_001, max), Err("token expired by 1ms".to_owned()));
-        assert_eq!(verify(SECRET, &token, NOW - 30_001, max), Err("token timestamp is in the future by 30001ms".to_owned()));
+        assert_eq!(
+            verify(SECRET, &token, NOW - 30_001, max),
+            Err("token timestamp is in the future by 30001ms".to_owned())
+        );
     }
 
     #[test]
     fn the_timestamp_must_be_digits() {
         for timestamp in ["+5", "-5", "", "1e3", " 5"] {
             let encoded = URL_SAFE_NO_PAD.encode(format!("v1|Alice|{timestamp}|abcd"));
-            assert_eq!(parse_host(&format!("h\u{1}{encoded}")), Parsed::Malformed(format!("timestamp is not a number: {timestamp}")));
+            assert_eq!(
+                parse_host(&format!("h\u{1}{encoded}")),
+                Parsed::Malformed(format!("timestamp is not a number: {timestamp}"))
+            );
         }
     }
 

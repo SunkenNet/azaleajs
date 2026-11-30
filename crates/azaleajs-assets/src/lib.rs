@@ -56,15 +56,11 @@ impl Assets {
     }
 
     pub fn sample_grass_colormap(&self, temperature: f64, downfall: f64) -> Option<[f32; 3]> {
-        self.grass_colormap
-            .as_ref()
-            .map(|colormap| sample_colormap_at_climate(colormap, temperature, downfall))
+        self.grass_colormap.as_ref().map(|colormap| sample_colormap_at_climate(colormap, temperature, downfall))
     }
 
     pub fn sample_foliage_colormap(&self, temperature: f64, downfall: f64) -> Option<[f32; 3]> {
-        self.foliage_colormap
-            .as_ref()
-            .map(|colormap| sample_colormap_at_climate(colormap, temperature, downfall))
+        self.foliage_colormap.as_ref().map(|colormap| sample_colormap_at_climate(colormap, temperature, downfall))
     }
 
     pub fn get_path(&self, id: &str) -> PathBuf {
@@ -72,11 +68,7 @@ impl Assets {
     }
 }
 
-fn sample_colormap_at_climate(
-    colormap: &image::RgbaImage,
-    temperature: f64,
-    downfall: f64,
-) -> [f32; 3] {
+fn sample_colormap_at_climate(colormap: &image::RgbaImage, temperature: f64, downfall: f64) -> [f32; 3] {
     let width = colormap.width() as f64;
     let height = colormap.height() as f64;
 
@@ -91,11 +83,7 @@ fn sample_colormap_at_climate(
     let y = y.min(colormap.height() - 1);
 
     let pixel = colormap.get_pixel(x, y);
-    [
-        pixel[0] as f32 / 255.0,
-        pixel[1] as f32 / 255.0,
-        pixel[2] as f32 / 255.0,
-    ]
+    [pixel[0] as f32 / 255.0, pixel[1] as f32 / 255.0, pixel[2] as f32 / 255.0]
 }
 
 /// Load the assets from `path`, the `minecraft` directory of an extracted
@@ -109,9 +97,7 @@ pub fn load_assets(path: impl Into<PathBuf>, max_tex: u32) -> anyhow::Result<Ass
     let block_model_path = path.join("models/block");
     let mut raw_models = HashMap::new();
 
-    for entry in fs::read_dir(&block_model_path)
-        .with_context(|| format!("reading {}", block_model_path.display()))?
-    {
+    for entry in fs::read_dir(&block_model_path).with_context(|| format!("reading {}", block_model_path.display()))? {
         let entry = entry?;
         let path = entry.path();
 
@@ -125,16 +111,9 @@ pub fn load_assets(path: impl Into<PathBuf>, max_tex: u32) -> anyhow::Result<Ass
         let name = format!("block/{stem}");
 
         let s = fs::read_to_string(&path)?;
-        raw_models.insert(
-            name,
-            RawBlockModel::from_str(&s).with_context(|| format!("parsing {}", path.display()))?,
-        );
+        raw_models.insert(name, RawBlockModel::from_str(&s).with_context(|| format!("parsing {}", path.display()))?);
     }
-    tracing::info!(
-        "Loaded {} raw block models in {:?}",
-        raw_models.len(),
-        start.elapsed()
-    );
+    tracing::info!("Loaded {} raw block models in {:?}", raw_models.len(), start.elapsed());
 
     let start = Instant::now();
     let mut block_models = HashMap::new();
@@ -142,19 +121,13 @@ pub fn load_assets(path: impl Into<PathBuf>, max_tex: u32) -> anyhow::Result<Ass
         let resolved = model::BlockModel::resolve(raw, &raw_models);
         block_models.insert(name.clone(), Arc::new(resolved));
     }
-    tracing::info!(
-        "Resolved {} block models in {:?}",
-        block_models.len(),
-        start.elapsed()
-    );
+    tracing::info!("Resolved {} block models in {:?}", block_models.len(), start.elapsed());
 
     let start = Instant::now();
     let block_state_path = path.join("blockstates");
     let mut blockstate_defs = HashMap::new();
 
-    for entry in fs::read_dir(&block_state_path)
-        .with_context(|| format!("reading {}", block_state_path.display()))?
-    {
+    for entry in fs::read_dir(&block_state_path).with_context(|| format!("reading {}", block_state_path.display()))? {
         let entry = entry?;
         let path = entry.path();
 
@@ -166,15 +139,10 @@ pub fn load_assets(path: impl Into<PathBuf>, max_tex: u32) -> anyhow::Result<Ass
             continue;
         };
         let s = fs::read_to_string(&path)?;
-        let state = BlockRenderState::from_str(&s)
-            .with_context(|| format!("parsing {}", path.display()))?;
+        let state = BlockRenderState::from_str(&s).with_context(|| format!("parsing {}", path.display()))?;
         blockstate_defs.insert(name, state);
     }
-    tracing::info!(
-        "Loaded {} blockstate definitions in {:?}",
-        blockstate_defs.len(),
-        start.elapsed()
-    );
+    tracing::info!("Loaded {} blockstate definitions in {:?}", blockstate_defs.len(), start.elapsed());
 
     let start = Instant::now();
     let blockstate_to_models: Vec<Vec<VariantDesc>> = (0..=BlockState::MAX_STATE)
@@ -203,8 +171,7 @@ pub fn load_assets(path: impl Into<PathBuf>, max_tex: u32) -> anyhow::Result<Ass
 
                     match variant {
                         Variant::Single(desc) => {
-                            let model_name =
-                                desc.model.strip_prefix("minecraft:").unwrap_or(&desc.model);
+                            let model_name = desc.model.strip_prefix("minecraft:").unwrap_or(&desc.model);
                             vec![VariantDesc {
                                 model: block_models[model_name].clone(),
                                 x_rotation: desc.x_rotation,
@@ -216,8 +183,7 @@ pub fn load_assets(path: impl Into<PathBuf>, max_tex: u32) -> anyhow::Result<Ass
                             .first()
                             .iter()
                             .map(|desc| {
-                                let model_name =
-                                    desc.model.strip_prefix("minecraft:").unwrap_or(&desc.model);
+                                let model_name = desc.model.strip_prefix("minecraft:").unwrap_or(&desc.model);
                                 VariantDesc {
                                     model: block_models[model_name].clone(),
                                     x_rotation: desc.x_rotation,
@@ -230,18 +196,13 @@ pub fn load_assets(path: impl Into<PathBuf>, max_tex: u32) -> anyhow::Result<Ass
                 }
                 BlockRenderState::MultiPart(multi_part) => multi_part
                     .iter()
-                    .filter(|case| {
-                        case.when
-                            .as_ref()
-                            .is_none_or(|cond| cond.matches(dyn_block))
-                    })
+                    .filter(|case| case.when.as_ref().is_none_or(|cond| cond.matches(dyn_block)))
                     .filter_map(|case| match &case.apply {
                         Variant::Single(desc) => Some(desc),
                         Variant::Multiple(arr) => arr.first(),
                     })
                     .map(|desc| {
-                        let model_name =
-                            desc.model.strip_prefix("minecraft:").unwrap_or(&desc.model);
+                        let model_name = desc.model.strip_prefix("minecraft:").unwrap_or(&desc.model);
                         VariantDesc {
                             model: block_models[model_name].clone(),
                             x_rotation: desc.x_rotation,
@@ -267,32 +228,23 @@ pub fn load_assets(path: impl Into<PathBuf>, max_tex: u32) -> anyhow::Result<Ass
         raw_entity_models.entry(name).or_insert(layer);
     }
 
-    let entity_models: HashMap<String, Model> = raw_entity_models
-        .into_iter()
-        .map(|(name, raw)| (name, Model::from_raw(raw)))
-        .collect();
+    let entity_models: HashMap<String, Model> =
+        raw_entity_models.into_iter().map(|(name, raw)| (name, Model::from_raw(raw))).collect();
 
     let start = Instant::now();
 
     let blocks_atlas_path = path.join("atlases/blocks.json");
-    let blocks_atlas_json = fs::read_to_string(&blocks_atlas_path)
-        .with_context(|| format!("missing {}", blocks_atlas_path.display()))?;
-    let blocks_atlas =
-        SpriteAtlas::from_str(&blocks_atlas_json).context("invalid atlases/blocks.json")?;
+    let blocks_atlas_json =
+        fs::read_to_string(&blocks_atlas_path).with_context(|| format!("missing {}", blocks_atlas_path.display()))?;
+    let blocks_atlas = SpriteAtlas::from_str(&blocks_atlas_json).context("invalid atlases/blocks.json")?;
 
     let textures_root = path.join("textures");
-    let block_textures =
-        build_atlas(&textures_root, &blocks_atlas).context("building atlas entries")?;
+    let block_textures = build_atlas(&textures_root, &blocks_atlas).context("building atlas entries")?;
 
     let (max_w, max_h) = (max_tex, max_tex);
     let block_atlas = stitch_sprites(&block_textures, max_w, max_h).context("stitching sprites")?;
 
-    tracing::info!(
-        "Built blocks atlas {}x{} in {:?}",
-        block_atlas.width,
-        block_atlas.height,
-        start.elapsed()
-    );
+    tracing::info!("Built blocks atlas {}x{} in {:?}", block_atlas.width, block_atlas.height, start.elapsed());
 
     let start = Instant::now();
     let grass_colormap = load_colormap(&textures_root, "colormap/grass.png");
@@ -334,12 +286,7 @@ fn load_colormap(textures_root: &std::path::Path, relative_path: &str) -> Option
     match image::open(&colormap_path) {
         Ok(img) => {
             let rgba_img = img.to_rgba8();
-            tracing::info!(
-                "Loaded colormap: {} ({}x{})",
-                relative_path,
-                rgba_img.width(),
-                rgba_img.height()
-            );
+            tracing::info!("Loaded colormap: {} ({}x{})", relative_path, rgba_img.width(), rgba_img.height());
             Some(rgba_img)
         }
         Err(e) => {

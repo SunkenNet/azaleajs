@@ -22,17 +22,39 @@ const SKY: [f32; 3] = [0.53, 0.71, 0.96];
 
 fn colour_of(name: &str) -> Option<[f32; 3]> {
     let exact: &[(&str, [f32; 3])] = &[
-        ("grass_block", [0.36, 0.62, 0.23]), ("dirt", [0.53, 0.38, 0.26]), ("coarse_dirt", [0.47, 0.33, 0.23]),
-        ("podzol", [0.40, 0.28, 0.16]), ("sand", [0.86, 0.81, 0.62]), ("red_sand", [0.75, 0.40, 0.15]),
-        ("gravel", [0.52, 0.50, 0.49]), ("stone", [0.49, 0.49, 0.49]), ("cobblestone", [0.45, 0.45, 0.45]),
-        ("deepslate", [0.30, 0.30, 0.32]), ("bedrock", [0.20, 0.20, 0.20]), ("water", [0.20, 0.35, 0.80]),
-        ("lava", [0.90, 0.40, 0.05]), ("snow", [0.95, 0.97, 0.98]), ("snow_block", [0.95, 0.97, 0.98]),
-        ("ice", [0.60, 0.75, 0.95]), ("clay", [0.62, 0.64, 0.70]), ("mud", [0.24, 0.22, 0.24]),
-        ("short_grass", [0.40, 0.65, 0.25]), ("tall_grass", [0.40, 0.65, 0.25]), ("fern", [0.35, 0.60, 0.25]),
-        ("glass", [0.75, 0.85, 0.90]), ("obsidian", [0.08, 0.06, 0.12]), ("netherrack", [0.45, 0.17, 0.17]),
-        ("end_stone", [0.86, 0.87, 0.62]), ("andesite", [0.53, 0.53, 0.53]), ("diorite", [0.75, 0.75, 0.75]),
-        ("granite", [0.58, 0.41, 0.34]), ("tuff", [0.42, 0.43, 0.39]), ("calcite", [0.86, 0.87, 0.85]),
-        ("terracotta", [0.60, 0.37, 0.27]), ("moss_block", [0.35, 0.43, 0.18]), ("vine", [0.25, 0.50, 0.15]),
+        ("grass_block", [0.36, 0.62, 0.23]),
+        ("dirt", [0.53, 0.38, 0.26]),
+        ("coarse_dirt", [0.47, 0.33, 0.23]),
+        ("podzol", [0.40, 0.28, 0.16]),
+        ("sand", [0.86, 0.81, 0.62]),
+        ("red_sand", [0.75, 0.40, 0.15]),
+        ("gravel", [0.52, 0.50, 0.49]),
+        ("stone", [0.49, 0.49, 0.49]),
+        ("cobblestone", [0.45, 0.45, 0.45]),
+        ("deepslate", [0.30, 0.30, 0.32]),
+        ("bedrock", [0.20, 0.20, 0.20]),
+        ("water", [0.20, 0.35, 0.80]),
+        ("lava", [0.90, 0.40, 0.05]),
+        ("snow", [0.95, 0.97, 0.98]),
+        ("snow_block", [0.95, 0.97, 0.98]),
+        ("ice", [0.60, 0.75, 0.95]),
+        ("clay", [0.62, 0.64, 0.70]),
+        ("mud", [0.24, 0.22, 0.24]),
+        ("short_grass", [0.40, 0.65, 0.25]),
+        ("tall_grass", [0.40, 0.65, 0.25]),
+        ("fern", [0.35, 0.60, 0.25]),
+        ("glass", [0.75, 0.85, 0.90]),
+        ("obsidian", [0.08, 0.06, 0.12]),
+        ("netherrack", [0.45, 0.17, 0.17]),
+        ("end_stone", [0.86, 0.87, 0.62]),
+        ("andesite", [0.53, 0.53, 0.53]),
+        ("diorite", [0.75, 0.75, 0.75]),
+        ("granite", [0.58, 0.41, 0.34]),
+        ("tuff", [0.42, 0.43, 0.39]),
+        ("calcite", [0.86, 0.87, 0.85]),
+        ("terracotta", [0.60, 0.37, 0.27]),
+        ("moss_block", [0.35, 0.43, 0.18]),
+        ("vine", [0.25, 0.50, 0.15]),
     ];
     for (key, colour) in exact {
         if *key == name {
@@ -40,13 +62,27 @@ fn colour_of(name: &str) -> Option<[f32; 3]> {
         }
     }
     let partial: &[(&str, [f32; 3])] = &[
-        ("leaves", [0.22, 0.50, 0.15]), ("log", [0.42, 0.32, 0.20]), ("wood", [0.42, 0.32, 0.20]),
-        ("stem", [0.45, 0.25, 0.35]), ("planks", [0.66, 0.53, 0.33]), ("ore", [0.55, 0.52, 0.47]),
-        ("wool", [0.85, 0.85, 0.85]), ("concrete", [0.6, 0.6, 0.6]), ("brick", [0.60, 0.33, 0.27]),
-        ("flower", [0.85, 0.30, 0.40]), ("tulip", [0.90, 0.40, 0.30]), ("glass", [0.75, 0.85, 0.90]),
-        ("sandstone", [0.85, 0.79, 0.58]), ("copper", [0.75, 0.45, 0.30]), ("slab", [0.55, 0.55, 0.55]),
-        ("stairs", [0.55, 0.55, 0.55]), ("wall", [0.50, 0.50, 0.50]), ("fence", [0.60, 0.48, 0.30]),
-        ("door", [0.60, 0.48, 0.30]), ("chest", [0.65, 0.47, 0.20]), ("mushroom", [0.75, 0.25, 0.20]),
+        ("leaves", [0.22, 0.50, 0.15]),
+        ("log", [0.42, 0.32, 0.20]),
+        ("wood", [0.42, 0.32, 0.20]),
+        ("stem", [0.45, 0.25, 0.35]),
+        ("planks", [0.66, 0.53, 0.33]),
+        ("ore", [0.55, 0.52, 0.47]),
+        ("wool", [0.85, 0.85, 0.85]),
+        ("concrete", [0.6, 0.6, 0.6]),
+        ("brick", [0.60, 0.33, 0.27]),
+        ("flower", [0.85, 0.30, 0.40]),
+        ("tulip", [0.90, 0.40, 0.30]),
+        ("glass", [0.75, 0.85, 0.90]),
+        ("sandstone", [0.85, 0.79, 0.58]),
+        ("copper", [0.75, 0.45, 0.30]),
+        ("slab", [0.55, 0.55, 0.55]),
+        ("stairs", [0.55, 0.55, 0.55]),
+        ("wall", [0.50, 0.50, 0.50]),
+        ("fence", [0.60, 0.48, 0.30]),
+        ("door", [0.60, 0.48, 0.30]),
+        ("chest", [0.65, 0.47, 0.20]),
+        ("mushroom", [0.75, 0.25, 0.20]),
     ];
     for (key, colour) in partial {
         if name.contains(key) {
@@ -139,7 +175,13 @@ pub fn screenshot(client: &Client, width: u32, height: u32, fov_degrees: f64, re
     {
         let mut ecs = client.ecs.write();
         let my_world = ecs.get::<WorldName>(me).cloned();
-        let mut query = ecs.query::<(azalea::ecs::entity::Entity, &Position, &EntityKindComponent, &WorldName, Option<&EntityDimensions>)>();
+        let mut query = ecs.query::<(
+            azalea::ecs::entity::Entity,
+            &Position,
+            &EntityKindComponent,
+            &WorldName,
+            Option<&EntityDimensions>,
+        )>();
         for (entity, position, kind, world_name, dimensions) in query.iter(&ecs) {
             if entity == me || Some(world_name) != my_world.as_ref() || position.distance_to(eye) > reach {
                 continue;
@@ -172,7 +214,12 @@ pub fn screenshot(client: &Client, width: u32, height: u32, fov_degrees: f64, re
             }
             let block: &dyn BlockTrait = state.to_trait();
             let name = block.id();
-            if name == "cave_air" || name == "void_air" || name == "light" || name == "barrier" || name == "structure_void" {
+            if name == "cave_air"
+                || name == "void_air"
+                || name == "light"
+                || name == "barrier"
+                || name == "structure_void"
+            {
                 return None;
             }
             Some(colour_of(name).unwrap_or_else(|| hashed_colour(name)))
@@ -240,7 +287,13 @@ pub fn screenshot(client: &Client, width: u32, height: u32, fov_degrees: f64, re
                     }
                     _ => {}
                 }
-                let axis = if next[0] < next[1] && next[0] < next[2] { 0 } else if next[1] < next[2] { 1 } else { 2 };
+                let axis = if next[0] < next[1] && next[0] < next[2] {
+                    0
+                } else if next[1] < next[2] {
+                    1
+                } else {
+                    2
+                };
                 distance = next[axis];
                 next[axis] += delta[axis];
                 cell[axis] += step[axis];
@@ -258,7 +311,13 @@ pub fn screenshot(client: &Client, width: u32, height: u32, fov_degrees: f64, re
                     let shade = match axis {
                         // Already shaded by its face (a textured block).
                         usize::MAX => 1.0,
-                        1 => if direction.y < 0.0 { 1.0 } else { 0.55 },
+                        1 => {
+                            if direction.y < 0.0 {
+                                1.0
+                            } else {
+                                0.55
+                            }
+                        }
                         0 => 0.8,
                         _ => 0.68,
                     };
@@ -285,6 +344,11 @@ pub fn screenshot(client: &Client, width: u32, height: u32, fov_degrees: f64, re
     image.write_to(&mut Cursor::new(&mut bytes), image::ImageFormat::Png)?;
     Ok(match textures {
         Ok(textures) => Shot { png: bytes, textured: true, note: None, packs: textures.packs.clone() },
-        Err(error) => Shot { png: bytes, textured: false, note: Some(format!("flat colours: no block textures ({error})")), packs: Vec::new() },
+        Err(error) => Shot {
+            png: bytes,
+            textured: false,
+            note: Some(format!("flat colours: no block textures ({error})")),
+            packs: Vec::new(),
+        },
     })
 }

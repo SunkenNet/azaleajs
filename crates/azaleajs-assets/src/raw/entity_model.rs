@@ -14,12 +14,8 @@ impl Transform {
         let translation = Mat4::from_translation(self.pivot);
 
         // vanilla ModelPart: Quaternionf().rotationZYX(zRot, yRot, xRot)
-        let rotation = Mat4::from_quat(Quat::from_euler(
-            glam::EulerRot::ZYX,
-            self.rotation.z,
-            self.rotation.y,
-            self.rotation.x,
-        ));
+        let rotation =
+            Mat4::from_quat(Quat::from_euler(glam::EulerRot::ZYX, self.rotation.z, self.rotation.y, self.rotation.x));
 
         let scale = Mat4::from_scale(self.scale);
 

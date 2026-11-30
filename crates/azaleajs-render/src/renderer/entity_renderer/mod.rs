@@ -5,16 +5,16 @@ use std::{
 
 use ash::vk;
 use azalea::{ecs::entity::Entity, registry::builtin::EntityKind};
-use glam::{Mat4, Vec2, Vec3};
 use azaleajs_assets::Assets;
+use glam::{Mat4, Vec2, Vec3};
 use vk_mem::MemoryUsage;
 
 use self::{
     models::humanoid::HumanoidModel,
     pipelines::create_entity_pipeline,
     state::{
-        armed_entity::ArmedEntityRenderState, entity::EntityRenderState,
-        humanoid::BipedRenderState, living_entity::LivingEntityRenderState,
+        armed_entity::ArmedEntityRenderState, entity::EntityRenderState, humanoid::BipedRenderState,
+        living_entity::LivingEntityRenderState,
     },
     transform::ModelTransforms,
     types::{EntityPushConstants, EntityVertex},
@@ -78,26 +78,10 @@ const PATH_COLOR: [u8; 3] = [255, 214, 0];
 /// The humanoid model, skin and scale for entities drawn as humanoids.
 fn humanoid_model(kind: EntityKind) -> Option<(&'static str, &'static str, f32)> {
     Some(match kind {
-        EntityKind::Player => (
-            "minecraft:player#main",
-            "textures/entity/player/wide/steve.png",
-            0.9375,
-        ),
-        EntityKind::Zombie => (
-            "minecraft:zombie#main",
-            "textures/entity/zombie/zombie.png",
-            1.0,
-        ),
-        EntityKind::Husk => (
-            "minecraft:zombie#main",
-            "textures/entity/zombie/husk.png",
-            1.0625,
-        ),
-        EntityKind::Drowned => (
-            "minecraft:zombie#main",
-            "textures/entity/zombie/drowned.png",
-            1.0,
-        ),
+        EntityKind::Player => ("minecraft:player#main", "textures/entity/player/wide/steve.png", 0.9375),
+        EntityKind::Zombie => ("minecraft:zombie#main", "textures/entity/zombie/zombie.png", 1.0),
+        EntityKind::Husk => ("minecraft:zombie#main", "textures/entity/zombie/husk.png", 1.0625),
+        EntityKind::Drowned => ("minecraft:zombie#main", "textures/entity/zombie/drowned.png", 1.0),
         _ => return None,
     })
 }
@@ -122,26 +106,15 @@ fn kind_color(kind: EntityKind) -> [u8; 3] {
         _ => (c, 0.0, x),
     };
     let m = v - c;
-    [
-        ((r + m) * 255.0) as u8,
-        ((g + m) * 255.0) as u8,
-        ((b + m) * 255.0) as u8,
-    ]
+    [((r + m) * 255.0) as u8, ((g + m) * 255.0) as u8, ((b + m) * 255.0) as u8]
 }
 
 /// Face brightness of the box texture: down, up, north, south, west, east.
 const FACE_SHADE: [f32; 6] = [0.5, 1.0, 0.8, 0.8, 0.6, 0.6];
 
 /// A 6x1 texture with one shade of `color` per box face.
-fn shaded_texture(
-    texture_manager: &mut TextureManager,
-    frame_ctx: &mut FrameCtx,
-    color: [u8; 3],
-) -> u32 {
-    let key = format!(
-        "azaleajs:solid/{:02x}{:02x}{:02x}",
-        color[0], color[1], color[2]
-    );
+fn shaded_texture(texture_manager: &mut TextureManager, frame_ctx: &mut FrameCtx, color: [u8; 3]) -> u32 {
+    let key = format!("azaleajs:solid/{:02x}{:02x}{:02x}", color[0], color[1], color[2]);
     let mut pixels = Vec::with_capacity(6 * 4);
     for shade in FACE_SHADE {
         pixels.extend(color.map(|c| (c as f32 * shade) as u8));
@@ -155,57 +128,23 @@ fn shaded_texture(
 fn box_vertices() -> Vec<EntityVertex> {
     let faces: [[Vec3; 4]; 6] = [
         // down
-        [
-            Vec3::new(-0.5, 0., -0.5),
-            Vec3::new(0.5, 0., -0.5),
-            Vec3::new(0.5, 0., 0.5),
-            Vec3::new(-0.5, 0., 0.5),
-        ],
+        [Vec3::new(-0.5, 0., -0.5), Vec3::new(0.5, 0., -0.5), Vec3::new(0.5, 0., 0.5), Vec3::new(-0.5, 0., 0.5)],
         // up
-        [
-            Vec3::new(-0.5, 1., -0.5),
-            Vec3::new(-0.5, 1., 0.5),
-            Vec3::new(0.5, 1., 0.5),
-            Vec3::new(0.5, 1., -0.5),
-        ],
+        [Vec3::new(-0.5, 1., -0.5), Vec3::new(-0.5, 1., 0.5), Vec3::new(0.5, 1., 0.5), Vec3::new(0.5, 1., -0.5)],
         // north (-z)
-        [
-            Vec3::new(-0.5, 0., -0.5),
-            Vec3::new(-0.5, 1., -0.5),
-            Vec3::new(0.5, 1., -0.5),
-            Vec3::new(0.5, 0., -0.5),
-        ],
+        [Vec3::new(-0.5, 0., -0.5), Vec3::new(-0.5, 1., -0.5), Vec3::new(0.5, 1., -0.5), Vec3::new(0.5, 0., -0.5)],
         // south (+z)
-        [
-            Vec3::new(-0.5, 0., 0.5),
-            Vec3::new(0.5, 0., 0.5),
-            Vec3::new(0.5, 1., 0.5),
-            Vec3::new(-0.5, 1., 0.5),
-        ],
+        [Vec3::new(-0.5, 0., 0.5), Vec3::new(0.5, 0., 0.5), Vec3::new(0.5, 1., 0.5), Vec3::new(-0.5, 1., 0.5)],
         // west (-x)
-        [
-            Vec3::new(-0.5, 0., -0.5),
-            Vec3::new(-0.5, 0., 0.5),
-            Vec3::new(-0.5, 1., 0.5),
-            Vec3::new(-0.5, 1., -0.5),
-        ],
+        [Vec3::new(-0.5, 0., -0.5), Vec3::new(-0.5, 0., 0.5), Vec3::new(-0.5, 1., 0.5), Vec3::new(-0.5, 1., -0.5)],
         // east (+x)
-        [
-            Vec3::new(0.5, 0., -0.5),
-            Vec3::new(0.5, 1., -0.5),
-            Vec3::new(0.5, 1., 0.5),
-            Vec3::new(0.5, 0., 0.5),
-        ],
+        [Vec3::new(0.5, 0., -0.5), Vec3::new(0.5, 1., -0.5), Vec3::new(0.5, 1., 0.5), Vec3::new(0.5, 0., 0.5)],
     ];
     let mut out = Vec::with_capacity(36);
     for (i, quad) in faces.iter().enumerate() {
         let uv = Vec2::new((i as f32 + 0.5) / 6.0, 0.5);
         for idx in [0, 1, 2, 0, 2, 3] {
-            out.push(EntityVertex {
-                pos: quad[idx],
-                transform_id: 0,
-                uv,
-            });
+            out.push(EntityVertex { pos: quad[idx], transform_id: 0, uv });
         }
     }
     out
@@ -240,27 +179,15 @@ impl EntityRenderer {
                     transform_id: v.transform_id,
                 }));
                 let end = buf.len();
-                (
-                    name.clone(),
-                    EntityModel {
-                        offset: start as u32,
-                        size: (end - start) as u32,
-                    },
-                )
+                (name.clone(), EntityModel { offset: start as u32, size: (end - start) as u32 })
             })
             .collect();
 
         let box_start = buf.len();
         buf.extend(box_vertices());
-        let box_model = EntityModel {
-            offset: box_start as u32,
-            size: (buf.len() - box_start) as u32,
-        };
+        let box_model = EntityModel { offset: box_start as u32, size: (buf.len() - box_start) as u32 };
 
-        let mut staging = Buffer::new_staging(
-            ctx,
-            (buf.len() * size_of::<EntityVertex>()) as vk::DeviceSize,
-        );
+        let mut staging = Buffer::new_staging(ctx, (buf.len() * size_of::<EntityVertex>()) as vk::DeviceSize);
         let cmd = ctx.begin_one_time_commands();
 
         staging.upload_data(ctx, 0, &buf);
@@ -315,18 +242,16 @@ impl EntityRenderer {
         let world_descriptor_pool = unsafe {
             ctx.device()
                 .create_descriptor_pool(
-                    &vk::DescriptorPoolCreateInfo::default()
-                        .max_sets(MAX_FRAMES_IN_FLIGHT as u32)
-                        .pool_sizes(&[
-                            vk::DescriptorPoolSize {
-                                ty: vk::DescriptorType::UNIFORM_BUFFER,
-                                descriptor_count: MAX_FRAMES_IN_FLIGHT as u32,
-                            },
-                            vk::DescriptorPoolSize {
-                                ty: vk::DescriptorType::STORAGE_BUFFER,
-                                descriptor_count: MAX_FRAMES_IN_FLIGHT as u32,
-                            },
-                        ]),
+                    &vk::DescriptorPoolCreateInfo::default().max_sets(MAX_FRAMES_IN_FLIGHT as u32).pool_sizes(&[
+                        vk::DescriptorPoolSize {
+                            ty: vk::DescriptorType::UNIFORM_BUFFER,
+                            descriptor_count: MAX_FRAMES_IN_FLIGHT as u32,
+                        },
+                        vk::DescriptorPoolSize {
+                            ty: vk::DescriptorType::STORAGE_BUFFER,
+                            descriptor_count: MAX_FRAMES_IN_FLIGHT as u32,
+                        },
+                    ]),
                     None,
                 )
                 .unwrap()
@@ -402,10 +327,7 @@ impl EntityRenderer {
     fn render_model(&self, frame_ctx: &mut FrameCtx, draw: &PendingDraw) {
         let device = frame_ctx.ctx.device();
 
-        let push_constants = EntityPushConstants {
-            tex_id: draw.texture,
-            transform_offset: draw.transform_offset,
-        };
+        let push_constants = EntityPushConstants { tex_id: draw.texture, transform_offset: draw.transform_offset };
         unsafe {
             device.cmd_push_constants(
                 frame_ctx.cmd,
@@ -440,17 +362,9 @@ impl EntityRenderer {
 
         for snap in entities {
             let target = Vec3::new(snap.pos[0] as f32, snap.pos[1] as f32, snap.pos[2] as f32);
-            let anim = self.anim.entry(snap.entity).or_insert(AnimState {
-                pos: target,
-                limb_pos: 0.0,
-                limb_amp: 0.0,
-            });
+            let anim = self.anim.entry(snap.entity).or_insert(AnimState { pos: target, limb_pos: 0.0, limb_amp: 0.0 });
             let prev = anim.pos;
-            anim.pos = if anim.pos.distance_squared(target) > 64.0 {
-                target
-            } else {
-                anim.pos.lerp(target, smoothing)
-            };
+            anim.pos = if anim.pos.distance_squared(target) > 64.0 { target } else { anim.pos.lerp(target, smoothing) };
             // vanilla-ish limb swing from horizontal speed (blocks per tick)
             let moved = Vec2::new(anim.pos.x - prev.x, anim.pos.z - prev.z).length();
             let speed = if dt > 0.0 { moved / (dt * 20.0) } else { 0.0 };
@@ -465,15 +379,13 @@ impl EntityRenderer {
             }
 
             if let Some((model_name, texture_path, scale)) = humanoid_model(snap.kind)
-                && let (Some(model_data), Some(model)) = (
-                    self.assets.entity_models.get(model_name),
-                    self.loaded_models.get(model_name).copied(),
-                )
+                && let (Some(model_data), Some(model)) =
+                    (self.assets.entity_models.get(model_name), self.loaded_models.get(model_name).copied())
                 && let Some(texture) = texture_manager.get_texture(frame_ctx, texture_path)
             {
-                let mut state = BipedRenderState::new(ArmedEntityRenderState::new(
-                    LivingEntityRenderState::new(EntityRenderState::new(snap.kind, pos)),
-                ));
+                let mut state = BipedRenderState::new(ArmedEntityRenderState::new(LivingEntityRenderState::new(
+                    EntityRenderState::new(snap.kind, pos),
+                )));
                 state.parent.parent.body_yaw = snap.yaw;
                 state.parent.parent.pitch = snap.pitch;
                 state.parent.parent.limb_swing_animation_progress = limb_pos;
@@ -520,10 +432,8 @@ impl EntityRenderer {
         // the followed bot's path: a thin box per segment and a marker per node
         if !path.is_empty() {
             let texture = shaded_texture(texture_manager, frame_ctx, PATH_COLOR);
-            let points: Vec<Vec3> = path
-                .iter()
-                .map(|p| Vec3::new(p[0] as f32, p[1] as f32 + 0.05, p[2] as f32))
-                .collect();
+            let points: Vec<Vec3> =
+                path.iter().map(|p| Vec3::new(p[0] as f32, p[1] as f32 + 0.05, p[2] as f32)).collect();
             for (i, &a) in points.iter().enumerate() {
                 if all_transforms.len() + 2 > MAX_TRANSFORMS {
                     break;
@@ -537,19 +447,13 @@ impl EntityRenderer {
                     });
                     all_transforms.push(m);
                 };
-                push(
-                    Mat4::from_translation(a - Vec3::Y * 0.1) * Mat4::from_scale(Vec3::splat(0.2)),
-                );
+                push(Mat4::from_translation(a - Vec3::Y * 0.1) * Mat4::from_scale(Vec3::splat(0.2)));
                 if let Some(&b) = points.get(i + 1) {
                     let d = b - a;
                     let len = d.length();
                     if len > 1e-4 {
                         let rot = glam::Quat::from_rotation_arc(Vec3::Y, d / len);
-                        push(Mat4::from_scale_rotation_translation(
-                            Vec3::new(0.06, len, 0.06),
-                            rot,
-                            a,
-                        ));
+                        push(Mat4::from_scale_rotation_translation(Vec3::new(0.06, len, 0.06), rot, a));
                     }
                 }
             }
@@ -560,21 +464,14 @@ impl EntityRenderer {
         }
 
         // Upload transforms to GPU
-        frame_ctx.upload_to(
-            &all_transforms,
-            &self.transform_buffers[frame_ctx.frame_index],
-        );
+        frame_ctx.upload_to(&all_transforms, &self.transform_buffers[frame_ctx.frame_index]);
 
         let device = frame_ctx.ctx.device();
         self.begin(frame_ctx);
 
         unsafe {
             device.cmd_bind_vertex_buffers(frame_ctx.cmd, 0, &[self.model_vertices.buffer], &[0]);
-            device.cmd_bind_pipeline(
-                frame_ctx.cmd,
-                vk::PipelineBindPoint::GRAPHICS,
-                self.entity_pipeline,
-            );
+            device.cmd_bind_pipeline(frame_ctx.cmd, vk::PipelineBindPoint::GRAPHICS, self.entity_pipeline);
             device.cmd_bind_descriptor_sets(
                 frame_ctx.cmd,
                 vk::PipelineBindPoint::GRAPHICS,
@@ -601,26 +498,14 @@ impl EntityRenderer {
         let cmd = frame_ctx.cmd;
         let extent = frame_ctx.render_targets.extent();
         let clear_values = [
-            vk::ClearValue {
-                color: vk::ClearColorValue {
-                    float32: [0.0, 0.0, 0.0, 1.0],
-                },
-            },
-            vk::ClearValue {
-                depth_stencil: vk::ClearDepthStencilValue {
-                    depth: 0.0,
-                    stencil: 0,
-                },
-            },
+            vk::ClearValue { color: vk::ClearColorValue { float32: [0.0, 0.0, 0.0, 1.0] } },
+            vk::ClearValue { depth_stencil: vk::ClearDepthStencilValue { depth: 0.0, stencil: 0 } },
         ];
 
         let rp_info = vk::RenderPassBeginInfo::default()
             .render_pass(self.render_pass)
             .framebuffer(self.framebuffers[frame_ctx.image_index as usize])
-            .render_area(vk::Rect2D {
-                offset: vk::Offset2D { x: 0, y: 0 },
-                extent,
-            })
+            .render_area(vk::Rect2D { offset: vk::Offset2D { x: 0, y: 0 }, extent })
             .clear_values(&clear_values);
 
         unsafe {
@@ -637,14 +522,7 @@ impl EntityRenderer {
                     max_depth: 1.0,
                 }],
             );
-            device.cmd_set_scissor(
-                cmd,
-                0,
-                &[vk::Rect2D {
-                    offset: vk::Offset2D { x: 0, y: 0 },
-                    extent,
-                }],
-            );
+            device.cmd_set_scissor(cmd, 0, &[vk::Rect2D { offset: vk::Offset2D { x: 0, y: 0 }, extent }]);
         }
     }
 
@@ -670,13 +548,10 @@ impl EntityRenderer {
             }
         }
         unsafe {
-            ctx.device()
-                .destroy_pipeline_layout(self.entity_pipeline_layout, None);
+            ctx.device().destroy_pipeline_layout(self.entity_pipeline_layout, None);
             ctx.device().destroy_pipeline(self.entity_pipeline, None);
-            ctx.device()
-                .destroy_descriptor_set_layout(self.world_descriptor_layout, None);
-            ctx.device()
-                .destroy_descriptor_pool(self.world_descriptor_pool, None);
+            ctx.device().destroy_descriptor_set_layout(self.world_descriptor_layout, None);
+            ctx.device().destroy_descriptor_pool(self.world_descriptor_pool, None);
         }
         self.model_vertices.destroy(ctx);
         for buffer in &mut self.transform_buffers {

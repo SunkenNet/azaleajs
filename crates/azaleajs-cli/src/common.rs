@@ -43,14 +43,16 @@ pub const DEFAULT_SERVER: &str = "localhost:25565";
 /// handshake host, the v1 handshake when a secret is given, the login and the view distance.
 pub fn connection(connect: &ConnectArgs) -> Result<Connection> {
     let admission = match connect.handshake_secret.as_deref().map(str::trim).filter(|secret| !secret.is_empty()) {
-        Some(secret) => Admission::Handshake { secret: parse_secret(secret).map_err(|error| usage(format!("--handshake-secret: {error}")))? },
+        Some(secret) => Admission::Handshake {
+            secret: parse_secret(secret).map_err(|error| usage(format!("--handshake-secret: {error}")))?,
+        },
         None => Admission::None,
     };
     let auth = match connect.auth {
         AuthKind::Offline => Auth::Offline,
-        AuthKind::Microsoft => Auth::Microsoft {
-            email: connect.email.clone().ok_or_else(|| usage("--auth microsoft needs --email"))?,
-        },
+        AuthKind::Microsoft => {
+            Auth::Microsoft { email: connect.email.clone().ok_or_else(|| usage("--auth microsoft needs --email"))? }
+        }
     };
     let server = connect.server.as_deref().map(str::trim).filter(|server| !server.is_empty());
     Ok(Connection {
@@ -72,7 +74,9 @@ pub const NAME_MAX: usize = 16 - 5;
 /// The checks on a run's flags that clap does not make; each failure exits 2.
 pub fn check_usage(args: &RunArgs) -> Result<()> {
     if args.spec.is_none() && args.mix.is_none() {
-        return Err(usage("nothing to run: give a scenario, an archetype crowd (wanderer:3,miner:2), a file, or --mix (azaleajs list shows what there is)"));
+        return Err(usage(
+            "nothing to run: give a scenario, an archetype crowd (wanderer:3,miner:2), a file, or --mix (azaleajs list shows what there is)",
+        ));
     }
     if args.spec.is_some() && args.mix.is_some() {
         return Err(usage("give a spec or --mix, not both"));
@@ -94,7 +98,9 @@ pub fn check_usage(args: &RunArgs) -> Result<()> {
     if let Some(name) = &args.name
         && (name.len() > NAME_MAX || !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'))
     {
-        return Err(usage(format!("--name is at most {NAME_MAX} letters, digits or _ (a player name is at most 16 characters)")));
+        return Err(usage(format!(
+            "--name is at most {NAME_MAX} letters, digits or _ (a player name is at most 16 characters)"
+        )));
     }
     if args.session.is_some() && args.rejoin.is_none() {
         return Err(usage("--session needs --rejoin (how long a bot stays away)"));
@@ -132,7 +138,8 @@ fn mix_is_valid(mix: &str) -> bool {
 }
 
 /// Raises the open-file limit to the hard limit: every bot is a socket, and the usual soft limit (1024) is under a big
-/// run. Returns the soft limit after.
+/// run. Returns the soft limit after. Windows has no such limit on sockets.
+#[cfg(unix)]
 pub fn raise_file_limit() -> Option<u64> {
     let mut limit = libc::rlimit { rlim_cur: 0, rlim_max: 0 };
     // SAFETY: getrlimit and setrlimit only read and write the struct passed.
@@ -146,7 +153,19 @@ pub fn raise_file_limit() -> Option<u64> {
     file_limit()
 }
 
+#[cfg(not(unix))]
+pub fn raise_file_limit() -> Option<u64> {
+    None
+}
+
 /// The soft open-file limit.
+#[cfg(not(unix))]
+pub fn file_limit() -> Option<u64> {
+    None
+}
+
+/// The soft open-file limit.
+#[cfg(unix)]
 pub fn file_limit() -> Option<u64> {
     let mut limit = libc::rlimit { rlim_cur: 0, rlim_max: 0 };
     // SAFETY: getrlimit only writes the struct passed.
@@ -159,7 +178,8 @@ pub fn file_limit() -> Option<u64> {
 /// A warning when the file limit is under the bots (plus 64 for everything else).
 pub fn file_limit_warning(count: usize) -> Option<String> {
     let limit = file_limit()?;
-    (limit < count as u64 + 64).then(|| format!("warning: the open-file limit ({limit}) is under {count} bots; raise it with ulimit -n"))
+    (limit < count as u64 + 64)
+        .then(|| format!("warning: the open-file limit ({limit}) is under {count} bots; raise it with ulimit -n"))
 }
 
 /// What the scripts read with `native.settings()`: the archetype options (`-o`, `--seed`), the sessions, whether the
@@ -211,7 +231,12 @@ pub struct RenderRequest {
 }
 
 /// Starts the engine (with the renderer plugged in when asked) and the runtime threads.
-pub fn start(threads: usize, script_dirs: Vec<PathBuf>, cwd: PathBuf, render: Option<RenderRequest>) -> Result<Started> {
+pub fn start(
+    threads: usize,
+    script_dirs: Vec<PathBuf>,
+    cwd: PathBuf,
+    render: Option<RenderRequest>,
+) -> Result<Started> {
     #[cfg(feature = "render")]
     {
         if let Some(request) = render {
@@ -235,7 +260,8 @@ pub fn start(threads: usize, script_dirs: Vec<PathBuf>, cwd: PathBuf, render: Op
             let host = Host::start(engine, HostConfig { threads, script_dirs, cwd, scenario: "run".to_owned() })?;
             return Ok(Started { host, render: Some(handle), hud: Some(hud) });
         }
-        let host = Host::start_with(engines(threads)?, HostConfig { threads, script_dirs, cwd, scenario: "run".to_owned() })?;
+        let host =
+            Host::start_with(engines(threads)?, HostConfig { threads, script_dirs, cwd, scenario: "run".to_owned() })?;
         Ok(Started { host, render: None, hud: None })
     }
     #[cfg(not(feature = "render"))]
@@ -243,7 +269,8 @@ pub fn start(threads: usize, script_dirs: Vec<PathBuf>, cwd: PathBuf, render: Op
         if render.is_some() {
             return Err(anyhow!("this build has no renderer: rebuild with `--features azaleajs-cli/render`"));
         }
-        let host = Host::start_with(engines(threads)?, HostConfig { threads, script_dirs, cwd, scenario: "run".to_owned() })?;
+        let host =
+            Host::start_with(engines(threads)?, HostConfig { threads, script_dirs, cwd, scenario: "run".to_owned() })?;
         Ok(Started { host })
     }
 }
@@ -307,9 +334,11 @@ pub fn report_path(args: &RunArgs, name: &str) -> PathBuf {
     if let Some(path) = &args.report {
         return path.clone();
     }
-    let millis = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0);
+    let millis =
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0);
     let stamp: String = azaleajs_js::report::iso_time(millis).chars().take(19).collect::<String>().replace(':', "-");
-    let safe: String = name.chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '-' }).collect();
+    let safe: String =
+        name.chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '-' }).collect();
     PathBuf::from(".azaleajs/reports").join(format!("{safe}-{stamp}.json"))
 }
 
@@ -358,9 +387,11 @@ pub fn run_command(args: RunArgs) -> Result<i32> {
     };
     let _watcher = if args.watch {
         let watched = host.clone();
-        Some(crate::watch::watch(script_dirs.clone(), move |changes| match crate::watch::reload_into(&watched, changes) {
-            Ok(brains) => eprintln!("{}", crate::watch::applied_line(changes, brains)),
-            Err(error) => eprintln!("scripts: reload failed: {error:#}"),
+        Some(crate::watch::watch(script_dirs.clone(), move |changes| {
+            match crate::watch::reload_into(&watched, changes) {
+                Ok(brains) => eprintln!("{}", crate::watch::applied_line(changes, brains)),
+                Err(error) => eprintln!("scripts: reload failed: {error:#}"),
+            }
         })?)
     } else {
         None

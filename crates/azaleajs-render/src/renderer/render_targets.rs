@@ -23,12 +23,7 @@ impl RenderTargets {
 
         let mip_levels = depth_pyramids.first().map(|p| p.mip_levels).unwrap_or(1);
 
-        Self {
-            depth_images,
-            depth_pyramids,
-            mip_levels,
-            swapchain,
-        }
+        Self { depth_images, depth_pyramids, mip_levels, swapchain }
     }
 
     pub fn extent(&self) -> vk::Extent2D {
@@ -40,14 +35,9 @@ impl RenderTargets {
         self.destory_frame_resources(ctx);
 
         self.depth_images = create_depth_resources(ctx, &self.swapchain);
-        self.depth_pyramids = (0..self.swapchain.image_views.len())
-            .map(|_| HiZPyramid::new(ctx, width, height))
-            .collect();
-        self.mip_levels = self
-            .depth_pyramids
-            .first()
-            .map(|p| p.mip_levels)
-            .unwrap_or(1);
+        self.depth_pyramids =
+            (0..self.swapchain.image_views.len()).map(|_| HiZPyramid::new(ctx, width, height)).collect();
+        self.mip_levels = self.depth_pyramids.first().map(|p| p.mip_levels).unwrap_or(1);
     }
 
     pub fn destory_frame_resources(&mut self, ctx: &VkContext) {

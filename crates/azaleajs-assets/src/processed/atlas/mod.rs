@@ -42,10 +42,7 @@ impl TextureEntry {
     pub fn size(&self) -> (u32, u32) {
         let image_size = self.data.dimensions();
 
-        self.animation
-            .as_ref()
-            .map(|animation| animation.size(image_size))
-            .unwrap_or(image_size)
+        self.animation.as_ref().map(|animation| animation.size(image_size)).unwrap_or(image_size)
     }
 }
 
@@ -94,12 +91,7 @@ pub fn build_atlas(
                 todo!("unstitch is not used in minecraft, we dont need it for now")
             }
 
-            SpriteSource::PalettedPermutations {
-                textures: bases,
-                separator,
-                palette_key: _,
-                permutations,
-            } => {
+            SpriteSource::PalettedPermutations { textures: bases, separator, palette_key: _, permutations } => {
                 for base in bases {
                     let base = strip_namespace(base);
                     let base_path = textures_root.join(format!("{base}.png"));
@@ -155,10 +147,7 @@ where
             let path = entry.path();
             if path.is_dir() {
                 walk(base, &path, f)?;
-            } else if path
-                .extension()
-                .is_some_and(|e| e.eq_ignore_ascii_case("png"))
-            {
+            } else if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("png")) {
                 let rel = path.strip_prefix(base).unwrap().to_owned();
                 let mut rel = rel.to_string_lossy().to_string();
                 if rel.ends_with(".png") {
@@ -175,9 +164,5 @@ where
 
 #[inline]
 fn strip_namespace(s: &str) -> &str {
-    if let Some((_, rest)) = s.split_once(':') {
-        rest
-    } else {
-        s
-    }
+    if let Some((_, rest)) = s.split_once(':') { rest } else { s }
 }

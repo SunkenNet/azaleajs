@@ -34,13 +34,7 @@ impl FrameSync {
 
         let deletion_queues = [(); MAX_FRAMES_IN_FLIGHT].map(|_| Vec::new());
 
-        Self {
-            image_available,
-            in_flight,
-            render_finished,
-            deletion_queues,
-            current_frame: 0,
-        }
+        Self { image_available, in_flight, render_finished, deletion_queues, current_frame: 0 }
     }
 
     pub fn next_frame(&mut self) -> usize {
@@ -51,9 +45,7 @@ impl FrameSync {
 
     pub fn wait_for_fence(&self, device: &ash::Device, frame: usize) {
         unsafe {
-            device
-                .wait_for_fences(&[self.in_flight[frame]], true, u64::MAX)
-                .unwrap();
+            device.wait_for_fences(&[self.in_flight[frame]], true, u64::MAX).unwrap();
             device.reset_fences(&[self.in_flight[frame]]).unwrap();
         }
     }
@@ -76,8 +68,7 @@ impl FrameSync {
                 }
             }
             for i in 0..MAX_FRAMES_IN_FLIGHT {
-                ctx.device()
-                    .destroy_semaphore(self.image_available[i], None);
+                ctx.device().destroy_semaphore(self.image_available[i], None);
                 ctx.device().destroy_fence(self.in_flight[i], None);
             }
             for sempahore in &self.render_finished {

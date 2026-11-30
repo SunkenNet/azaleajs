@@ -36,6 +36,21 @@ pub enum Command {
         #[command(subcommand)]
         action: AssetsAction,
     },
+    /// Replace this binary with the latest release (or --version), checked against the release's SHA256SUMS.
+    Update(UpdateArgs),
+}
+
+#[derive(clap::Args, Debug)]
+pub struct UpdateArgs {
+    /// Only say whether a newer release is out.
+    #[arg(long)]
+    pub check: bool,
+    /// Install this release (e.g. 0.2.0 or v0.2.0) instead of the latest, even an older one.
+    #[arg(long)]
+    pub version: Option<String>,
+    /// Reinstall even when this is already the latest release.
+    #[arg(long)]
+    pub force: bool,
 }
 
 pub const RUN_EXAMPLES: &str = "\
@@ -54,7 +69,8 @@ pub fn parse_duration(text: &str) -> Result<Duration, String> {
     let text = text.trim();
     let split = text.find(|c: char| c.is_ascii_alphabetic()).unwrap_or(text.len());
     let (number, unit) = text.split_at(split);
-    let value: f64 = number.trim().parse().map_err(|_| format!("not a duration: {text} (90s, 2m, 1h, 500ms or seconds)"))?;
+    let value: f64 =
+        number.trim().parse().map_err(|_| format!("not a duration: {text} (90s, 2m, 1h, 500ms or seconds)"))?;
     if !value.is_finite() || value < 0.0 {
         return Err(format!("not a duration: {text}"));
     }

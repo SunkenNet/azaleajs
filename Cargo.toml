@@ -7,6 +7,7 @@ exclude = ["vendor", "crates/azaleajs-shaders"]
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
+repository = "https://github.com/SunkenNet/azaleajs"
 
 [workspace.dependencies]
 azalea = { path = "vendor/azalea/azalea", default-features = false, features = ["packet-event", "serde", "online-mode"] }

@@ -127,9 +127,7 @@ impl Renderer {
         let render_targets = RenderTargets::new(&context, size.width, size.height);
 
         let max_tex = unsafe {
-            let props = context
-                .instance()
-                .get_physical_device_properties(context.physical_device());
+            let props = context.instance().get_physical_device_properties(context.physical_device());
             props.limits.max_image_dimension2_d
         };
 
@@ -142,10 +140,7 @@ impl Renderer {
 
         let spirv = read_spv(&mut Cursor::new(include_bytes!(env!("SHADERS")))).unwrap();
         let module = unsafe {
-            context
-                .device()
-                .create_shader_module(&vk::ShaderModuleCreateInfo::default().code(&spirv), None)
-                .unwrap()
+            context.device().create_shader_module(&vk::ShaderModuleCreateInfo::default().code(&spirv), None).unwrap()
         };
         let uniforms: [_; MAX_FRAMES_IN_FLIGHT] = from_fn(|_i| {
             Buffer::new(
@@ -157,14 +152,8 @@ impl Renderer {
             )
         });
 
-        let entity_renderer = EntityRenderer::new(
-            &context,
-            module,
-            assets.clone(),
-            &render_targets,
-            &texture_manager,
-            &uniforms,
-        );
+        let entity_renderer =
+            EntityRenderer::new(&context, module, assets.clone(), &render_targets, &texture_manager, &uniforms);
 
         let world = WorldRenderer::new(
             assets.clone(),
@@ -172,9 +161,7 @@ impl Renderer {
             module,
             &render_targets,
             &uniforms,
-            WorldRendererFeatures {
-                fill_mode_non_solid: context.features().fill_mode_non_solid,
-            },
+            WorldRendererFeatures { fill_mode_non_solid: context.features().fill_mode_non_solid },
         );
 
         let command_pool = create_command_pool(&context);
@@ -186,13 +173,7 @@ impl Renderer {
         let projection = Projection::new(size.width, size.height, 90.0, 0.1);
         let camera_controller = CameraController::new(4.0, 1.0);
 
-        let egui = EguiVulkan::new(
-            event_loop,
-            &context,
-            module,
-            &render_targets.swapchain,
-            None,
-        )?;
+        let egui = EguiVulkan::new(event_loop, &context, module, &render_targets.swapchain, None)?;
 
         unsafe { context.device().destroy_shader_module(module, None) };
 
@@ -244,17 +225,11 @@ impl Renderer {
             let mut raw_timestamps = [0u64; timings::TIMESTAMP_COUNT];
             timestamps[frame].get_results(self.context.device(), &mut raw_timestamps);
 
-            let properties = unsafe {
-                self.context
-                    .instance()
-                    .get_physical_device_properties(self.context.physical_device())
-            };
+            let properties =
+                unsafe { self.context.instance().get_physical_device_properties(self.context.physical_device()) };
             let timestamp_period = properties.limits.timestamp_period;
 
-            Some(timings::Timings::from_ticks(
-                raw_timestamps,
-                timestamp_period,
-            ))
+            Some(timings::Timings::from_ticks(raw_timestamps, timestamp_period))
         } else {
             None
         }
@@ -262,13 +237,7 @@ impl Renderer {
 
     /// Build the egui HUD: the followed bot's [`HudInfo`] (falling back to
     /// what azalea knows), the bot list, the keys, and renderer debug info.
-    pub fn run_ui(
-        &mut self,
-        window: Option<&Window>,
-        scene: &Scene,
-        hud: Option<&HudInfo>,
-        frame_time_ms: f64,
-    ) {
+    pub fn run_ui(&mut self, window: Option<&Window>, scene: &Scene, hud: Option<&HudInfo>, frame_time_ms: f64) {
         let wireframe_available = self.context.features().fill_mode_non_solid;
         let timings = self.collect_timings(self.sync.current_frame);
         let view_mode = self.view_mode;
@@ -288,19 +257,10 @@ impl Renderer {
 
                 if let Some(timings) = timings {
                     ui.collapsing("GPU Timings", |ui| {
-                        ui.label(format!(
-                            "Upload Dirty: {:.2}ms",
-                            timings.upload_dirty_time()
-                        ));
-                        ui.label(format!(
-                            "Terrain Pass: {:.2}ms",
-                            timings.terrain_pass_time()
-                        ));
+                        ui.label(format!("Upload Dirty: {:.2}ms", timings.upload_dirty_time()));
+                        ui.label(format!("Terrain Pass: {:.2}ms", timings.terrain_pass_time()));
                         ui.label(format!("HiZ Compute: {:.2}ms", timings.hiz_compute_time()));
-                        ui.label(format!(
-                            "Visibility Compute: {:.2}ms",
-                            timings.visibility_compute_time()
-                        ));
+                        ui.label(format!("Visibility Compute: {:.2}ms", timings.visibility_compute_time()));
                         ui.label(format!("UI Pass: {:.2}ms", timings.ui_time()));
                         ui.label(format!("Total GPU: {:.2}ms", timings.frame_time()));
                     });
@@ -312,50 +272,31 @@ impl Renderer {
 
                 ui.add_enabled(
                     wireframe_available,
-                    egui::Checkbox::new(
-                        &mut self.renderer_config.wireframe_mode,
-                        "Wireframe mode (F3)",
-                    ),
+                    egui::Checkbox::new(&mut self.renderer_config.wireframe_mode, "Wireframe mode (F3)"),
                 );
 
                 ui.add_enabled(
                     wireframe_available,
-                    egui::Checkbox::new(
-                        &mut self.renderer_config.render_aabbs,
-                        "Render aabbs (F2)",
-                    ),
+                    egui::Checkbox::new(&mut self.renderer_config.render_aabbs, "Render aabbs (F2)"),
                 );
-                ui.checkbox(
-                    &mut self.renderer_config.disable_visibilty,
-                    "Disable visibility calculation (F4)",
-                );
-                let response = ui.add(
-                    egui::Slider::new(&mut self.renderer_config.render_distance, 0..=64)
-                        .text("Render distance"),
-                );
+                ui.checkbox(&mut self.renderer_config.disable_visibilty, "Disable visibility calculation (F4)");
+                let response = ui
+                    .add(egui::Slider::new(&mut self.renderer_config.render_distance, 0..=64).text("Render distance"));
 
                 if response.changed() {
-                    self.world
-                        .set_render_distance(&self.context, self.renderer_config.render_distance);
+                    self.world.set_render_distance(&self.context, self.renderer_config.render_distance);
                 }
                 let worker_threads = self.renderer_config.worker_threads;
                 let response = ui.add(
-                    egui::Slider::new(
-                        &mut self.renderer_config.worker_threads,
-                        1..=num_cpus::get() as u32,
-                    )
-                    .text(format!("Worker threads (current: {})", worker_threads)),
+                    egui::Slider::new(&mut self.renderer_config.worker_threads, 1..=num_cpus::get() as u32)
+                        .text(format!("Worker threads (current: {})", worker_threads)),
                 );
 
                 if response.changed() {
-                    self.world
-                        .set_worker_threads(&self.context, self.renderer_config.worker_threads);
+                    self.world.set_worker_threads(&self.context, self.renderer_config.worker_threads);
                 }
 
-                ui.label(format!(
-                    "Average mesh time: {}ms",
-                    self.world.average_mesh_time_ms()
-                ))
+                ui.label(format!("Average mesh time: {}ms", self.world.average_mesh_time_ms()))
             });
         });
     }
@@ -400,8 +341,7 @@ impl Renderer {
     }
 
     pub fn update_world(&mut self, update: WorldUpdate) {
-        self.world
-            .update(&self.context, &self.renderer_config, update, &mut self.sync);
+        self.world.update(&self.context, &self.renderer_config, update, &mut self.sync);
     }
 
     /// Move the camera (following the bot unless in free mode) and tick
@@ -410,11 +350,7 @@ impl Renderer {
         self.last_dt = dt.as_secs_f32();
         match (&scene.followed, self.view_mode) {
             (Some(bot), ViewMode::ThirdPerson | ViewMode::FirstPerson) => {
-                let target = Vec3::new(
-                    bot.pos[0] as f32,
-                    bot.pos[1] as f32 + bot.eye_height,
-                    bot.pos[2] as f32,
-                );
+                let target = Vec3::new(bot.pos[0] as f32, bot.pos[1] as f32 + bot.eye_height, bot.pos[2] as f32);
                 // positions move per game tick (20/s); smooth them for the
                 // camera, but jump on teleports and when switching bots
                 let eye = match self.follow_eye {
@@ -500,11 +436,7 @@ impl Renderer {
 
     /// Record, submit and present one frame. Returns the frame's pixels when
     /// `input.capture` is set (and the swapchain allows copying).
-    pub fn draw_frame(
-        &mut self,
-        cmd_rx: &Receiver<WorldUpdate>,
-        input: FrameInput,
-    ) -> Option<image::RgbaImage> {
+    pub fn draw_frame(&mut self, cmd_rx: &Receiver<WorldUpdate>, input: FrameInput) -> Option<image::RgbaImage> {
         while let Ok(spos) = cmd_rx.try_recv() {
             self.update_world(spos);
         }
@@ -513,16 +445,11 @@ impl Renderer {
 
         self.sync.wait_for_fence(device, frame);
         self.sync.process_deletion_queue(&self.context, frame);
-        self.world
-            .update_visibility(&self.context, frame, self.camera.position);
+        self.world.update_visibility(&self.context, frame, self.camera.position);
 
         let device = self.context.device();
 
-        let image_index = match self
-            .render_targets
-            .swapchain
-            .acquire_next_image(&self.sync, frame)
-        {
+        let image_index = match self.render_targets.swapchain.acquire_next_image(&self.sync, frame) {
             Ok(idx) => idx,
             Err(true) => {
                 self.should_recreate = true;
@@ -533,9 +460,7 @@ impl Renderer {
 
         let cmd = self.command_buffers[frame];
         unsafe {
-            device
-                .reset_command_buffer(cmd, vk::CommandBufferResetFlags::empty())
-                .unwrap();
+            device.reset_command_buffer(cmd, vk::CommandBufferResetFlags::empty()).unwrap();
 
             let begin_info = vk::CommandBufferBeginInfo::default();
             device.begin_command_buffer(cmd, &begin_info).unwrap();
@@ -557,12 +482,7 @@ impl Renderer {
             frame_sync: &mut self.sync,
             render_targets: &self.render_targets,
         };
-        frame_ctx.upload_to(
-            &[Uniform {
-                view_proj: frame_ctx.view_proj,
-            }],
-            &self.uniforms[frame_ctx.frame_index],
-        );
+        frame_ctx.upload_to(&[Uniform { view_proj: frame_ctx.view_proj }], &self.uniforms[frame_ctx.frame_index]);
         frame_ctx.begin_timestamp(timings::START_FRAME);
 
         self.world.render(&mut frame_ctx);
@@ -575,26 +495,11 @@ impl Renderer {
             .filter(|e| !(e.is_followed && self.view_mode == ViewMode::FirstPerson))
             .cloned()
             .collect();
-        self.entity_renderer.render(
-            &mut frame_ctx,
-            &mut self.texture_manager,
-            &entities,
-            path,
-            self.last_dt,
-        );
+        self.entity_renderer.render(&mut frame_ctx, &mut self.texture_manager, &entities, path, self.last_dt);
         frame_ctx.begin_timestamp(timings::START_UI_PASS);
-        let dimensions = [
-            self.render_targets.swapchain.extent.width,
-            self.render_targets.swapchain.extent.height,
-        ];
+        let dimensions = [self.render_targets.swapchain.extent.width, self.render_targets.swapchain.extent.height];
 
-        if let Err(e) = self.egui.paint(
-            &self.context,
-            cmd,
-            dimensions,
-            image_index,
-            frame_ctx.frame_index,
-        ) {
+        if let Err(e) = self.egui.paint(&self.context, cmd, dimensions, image_index, frame_ctx.frame_index) {
             tracing::warn!("Failed to render egui: {}", e);
         }
 
@@ -608,11 +513,7 @@ impl Renderer {
                 extent.height,
                 self.render_targets.swapchain.format,
             );
-            readback.record_copy(
-                &self.context,
-                cmd,
-                self.render_targets.swapchain.images[image_index as usize],
-            );
+            readback.record_copy(&self.context, cmd, self.render_targets.swapchain.images[image_index as usize]);
             readback
         });
         if input.capture && readback.is_none() {
@@ -638,13 +539,7 @@ impl Renderer {
             .signal_semaphores(&signal_semaphores);
 
         unsafe {
-            device
-                .queue_submit(
-                    self.context.graphics_queue(),
-                    &[submit_info],
-                    self.sync.in_flight[frame],
-                )
-                .unwrap();
+            device.queue_submit(self.context.graphics_queue(), &[submit_info], self.sync.in_flight[frame]).unwrap();
         }
 
         let captured = readback.map(|readback| {
@@ -659,11 +554,7 @@ impl Renderer {
             readback.finish(&self.context)
         });
 
-        match self.render_targets.swapchain.present(
-            self.context.present_queue(),
-            &self.sync,
-            image_index,
-        ) {
+        match self.render_targets.swapchain.present(self.context.present_queue(), &self.sync, image_index) {
             Ok(true) => {}
             Ok(false) => self.should_recreate = true,
             Err(e) => panic!("Present failed: {:?}", e),
@@ -685,27 +576,17 @@ impl Renderer {
     pub fn maybe_recreate(&mut self) {
         if self.should_recreate {
             unsafe {
-                self.context
-                    .device()
-                    .queue_wait_idle(self.context.present_queue())
-                    .unwrap();
-                self.context
-                    .device()
-                    .queue_wait_idle(self.context.graphics_queue())
-                    .unwrap();
+                self.context.device().queue_wait_idle(self.context.present_queue()).unwrap();
+                self.context.device().queue_wait_idle(self.context.graphics_queue()).unwrap();
             }
-            self.render_targets
-                .recreate(&self.context, self.width, self.height);
+            self.render_targets.recreate(&self.context, self.width, self.height);
 
             // Let the world renderer handle its own swapchain recreation
-            self.world
-                .recreate_swapchain(&self.context, &self.render_targets);
-            self.entity_renderer
-                .recreate_swapchain(&self.context, &self.render_targets);
+            self.world.recreate_swapchain(&self.context, &self.render_targets);
+            self.entity_renderer.recreate_swapchain(&self.context, &self.render_targets);
 
             // Resize egui
-            self.egui
-                .resize(&self.context, &self.render_targets.swapchain);
+            self.egui.resize(&self.context, &self.render_targets.swapchain);
 
             self.should_recreate = false;
         }
@@ -758,10 +639,7 @@ pub fn create_command_pool(ctx: &VkContext) -> vk::CommandPool {
     unsafe { device.create_command_pool(&info, None).unwrap() }
 }
 
-pub fn allocate_command_buffers(
-    ctx: &VkContext,
-    pool: vk::CommandPool,
-) -> [vk::CommandBuffer; MAX_FRAMES_IN_FLIGHT] {
+pub fn allocate_command_buffers(ctx: &VkContext, pool: vk::CommandPool) -> [vk::CommandBuffer; MAX_FRAMES_IN_FLIGHT] {
     let device = ctx.device();
 
     let alloc_info = vk::CommandBufferAllocateInfo::default()
@@ -772,13 +650,9 @@ pub fn allocate_command_buffers(
     let mut buffers = [vk::CommandBuffer::null(); MAX_FRAMES_IN_FLIGHT];
 
     unsafe {
-        (device.fp_v1_0().allocate_command_buffers)(
-            device.handle(),
-            &alloc_info,
-            buffers.as_mut_ptr(),
-        )
-        .result()
-        .unwrap()
+        (device.fp_v1_0().allocate_command_buffers)(device.handle(), &alloc_info, buffers.as_mut_ptr())
+            .result()
+            .unwrap()
     };
 
     buffers
@@ -789,11 +663,7 @@ pub fn allocate_command_buffers(
 fn draw_hud(ctx: &egui::Context, scene: &Scene, hud: Option<&HudInfo>, view_mode: ViewMode) {
     egui::Window::new("bot")
         .title_bar(false)
-        .frame(
-            egui::Frame::window(&ctx.style())
-                .fill(egui::Color32::from_black_alpha(200))
-                .inner_margin(10.0),
-        )
+        .frame(egui::Frame::window(&ctx.style()).fill(egui::Color32::from_black_alpha(200)).inner_margin(10.0))
         .resizable(false)
         .anchor(egui::Align2::LEFT_TOP, [8.0, 8.0])
         .default_width(260.0)
@@ -826,10 +696,7 @@ fn draw_hud(ctx: &egui::Context, scene: &Scene, hud: Option<&HudInfo>, view_mode
                     .text(format!("food {food}"))
                     .fill(egui::Color32::from_rgb(160, 110, 40)),
             );
-            ui.label(format!(
-                "pos {:.1} {:.1} {:.1}  {}",
-                bot.pos[0], bot.pos[1], bot.pos[2], bot.world
-            ));
+            ui.label(format!("pos {:.1} {:.1} {:.1}  {}", bot.pos[0], bot.pos[1], bot.pos[2], bot.world));
             if let Some(hud) = hud {
                 if !hud.perception.is_empty() {
                     ui.separator();

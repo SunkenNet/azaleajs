@@ -2,8 +2,8 @@ use azalea::{
     block::{BlockState, properties::WaterLevel},
     registry::builtin::BlockKind,
 };
-use glam::{IVec3, Vec3};
 use azaleajs_assets::processed::atlas::PlacedSprite;
+use glam::{IVec3, Vec3};
 
 use crate::renderer::world_renderer::{
     mesher::{MeshBuilder, helpers::quad_uvs},
@@ -11,14 +11,7 @@ use crate::renderer::world_renderer::{
 };
 
 pub fn mesh_water(block: BlockState, local: IVec3, builder: &mut MeshBuilder) {
-    let tint = builder.block_colors.get_color(
-        block,
-        builder.section,
-        builder.biome_registry,
-        local,
-        0,
-        builder.assets,
-    );
+    let tint = builder.block_colors.get_color(block, builder.section, builder.biome_registry, local, 0, builder.assets);
 
     let center_height = fluid_height(local, block, builder);
 
@@ -35,21 +28,11 @@ pub fn mesh_water(block: BlockState, local: IVec3, builder: &mut MeshBuilder) {
     let still = builder.assets.get_sprite_rect("block/water_still").unwrap();
     let flow = builder.assets.get_sprite_rect("block/water_flow").unwrap();
 
-    if builder
-        .block_state_at(local + IVec3::Y)
-        .map(BlockKind::from)
-        .unwrap_or(BlockKind::Water)
-        != BlockKind::Water
-    {
+    if builder.block_state_at(local + IVec3::Y).map(BlockKind::from).unwrap_or(BlockKind::Water) != BlockKind::Water {
         mesh_water_top(local, h_ne, h_nw, h_sw, h_se, still, flow, tint, builder);
     }
 
-    if builder
-        .block_state_at(local - IVec3::Y)
-        .map(BlockKind::from)
-        .unwrap_or(BlockKind::Water)
-        != BlockKind::Water
-    {
+    if builder.block_state_at(local - IVec3::Y).map(BlockKind::from).unwrap_or(BlockKind::Water) != BlockKind::Water {
         mesh_water_bottom(local, still, tint, builder);
     }
 
@@ -57,15 +40,10 @@ pub fn mesh_water(block: BlockState, local: IVec3, builder: &mut MeshBuilder) {
 }
 
 fn fluid_height(local: IVec3, _block: BlockState, builder: &MeshBuilder) -> f32 {
-    let state = builder.section.blocks[local.x as usize][local.y as usize][local.z as usize]
-        .unwrap_or(BlockState::AIR);
+    let state = builder.section.blocks[local.x as usize][local.y as usize][local.z as usize].unwrap_or(BlockState::AIR);
     if BlockKind::from(state) == BlockKind::Water {
         let level = state.property::<WaterLevel>().unwrap() as u32;
-        if level == 0 {
-            1.0
-        } else {
-            (8 - level) as f32 / 8.0
-        }
+        if level == 0 { 1.0 } else { (8 - level) as f32 / 8.0 }
     } else {
         1.0
     }
@@ -110,28 +88,15 @@ fn mesh_water_top(
         base + Vec3::new(1.0, h_se, 0.0),
     ];
 
-    let uvs = quad_uvs(
-        still,
-        builder.assets.block_atlas.width,
-        builder.assets.block_atlas.height,
-    );
+    let uvs = quad_uvs(still, builder.assets.block_atlas.width, builder.assets.block_atlas.height);
 
-    let quad: [BlockVertex; 4] = std::array::from_fn(|i| BlockVertex {
-        position: positions[i].into(),
-        ao: 3.0,
-        uv: uvs[i],
-        tint,
-    });
+    let quad: [BlockVertex; 4] =
+        std::array::from_fn(|i| BlockVertex { position: positions[i].into(), ao: 3.0, uv: uvs[i], tint });
 
     builder.push_water_quad(quad);
 }
 
-fn mesh_water_bottom(
-    local: IVec3,
-    still: &PlacedSprite,
-    tint: [f32; 3],
-    builder: &mut MeshBuilder,
-) {
+fn mesh_water_bottom(local: IVec3, still: &PlacedSprite, tint: [f32; 3], builder: &mut MeshBuilder) {
     let base = Vec3::new(
         (local.x - 1) as f32 + builder.section.spos.x as f32 * 16.0,
         (local.y - 1) as f32 + builder.section.spos.y as f32 * 16.0,
@@ -145,18 +110,10 @@ fn mesh_water_bottom(
         base + Vec3::new(0.0, 0.0, 1.0),
     ];
 
-    let uvs = quad_uvs(
-        still,
-        builder.assets.block_atlas.width,
-        builder.assets.block_atlas.height,
-    );
+    let uvs = quad_uvs(still, builder.assets.block_atlas.width, builder.assets.block_atlas.height);
 
-    let quad: [BlockVertex; 4] = std::array::from_fn(|i| BlockVertex {
-        position: positions[i].into(),
-        ao: 3.0,
-        uv: uvs[i],
-        tint,
-    });
+    let quad: [BlockVertex; 4] =
+        std::array::from_fn(|i| BlockVertex { position: positions[i].into(), ao: 3.0, uv: uvs[i], tint });
 
     builder.push_water_quad(quad);
 }
@@ -176,34 +133,17 @@ fn mesh_water_sides(
     );
 
     let dirs = [
-        (
-            IVec3::new(0, 0, -1),
-            [Vec3::new(0.0, 0.0, 0.0), Vec3::new(1.0, 0.0, 0.0)],
-        ),
-        (
-            IVec3::new(0, 0, 1),
-            [Vec3::new(0.0, 0.0, 1.0), Vec3::new(1.0, 0.0, 1.0)],
-        ),
-        (
-            IVec3::new(-1, 0, 0),
-            [Vec3::new(0.0, 0.0, 0.0), Vec3::new(0.0, 0.0, 1.0)],
-        ),
-        (
-            IVec3::new(1, 0, 0),
-            [Vec3::new(1.0, 0.0, 0.0), Vec3::new(1.0, 0.0, 1.0)],
-        ),
+        (IVec3::new(0, 0, -1), [Vec3::new(0.0, 0.0, 0.0), Vec3::new(1.0, 0.0, 0.0)]),
+        (IVec3::new(0, 0, 1), [Vec3::new(0.0, 0.0, 1.0), Vec3::new(1.0, 0.0, 1.0)]),
+        (IVec3::new(-1, 0, 0), [Vec3::new(0.0, 0.0, 0.0), Vec3::new(0.0, 0.0, 1.0)]),
+        (IVec3::new(1, 0, 0), [Vec3::new(1.0, 0.0, 0.0), Vec3::new(1.0, 0.0, 1.0)]),
     ];
 
-    let uvs = quad_uvs(
-        sprite,
-        builder.assets.block_atlas.width,
-        builder.assets.block_atlas.height,
-    );
+    let uvs = quad_uvs(sprite, builder.assets.block_atlas.width, builder.assets.block_atlas.height);
 
     for (offset, [low_a, low_b]) in dirs {
         let neighbor = local + offset;
-        let maybe_state =
-            builder.section.blocks[neighbor.x as usize][neighbor.y as usize][neighbor.z as usize];
+        let maybe_state = builder.section.blocks[neighbor.x as usize][neighbor.y as usize][neighbor.z as usize];
 
         if let Some(state) = maybe_state
             && BlockKind::from(state) != BlockKind::Water
@@ -215,12 +155,8 @@ fn mesh_water_sides(
                 base + low_b,
             ];
 
-            let quad: [BlockVertex; 4] = std::array::from_fn(|i| BlockVertex {
-                position: positions[i].into(),
-                ao: 3.0,
-                uv: uvs[i],
-                tint,
-            });
+            let quad: [BlockVertex; 4] =
+                std::array::from_fn(|i| BlockVertex { position: positions[i].into(), ao: 3.0, uv: uvs[i], tint });
 
             builder.push_water_quad(quad);
         }

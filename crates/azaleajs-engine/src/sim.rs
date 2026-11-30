@@ -55,9 +55,8 @@ impl SimulatedBot {
         let buffer = azalea::protocol::write::serialize_packet(&packet.into_variant())
             .map_err(|error| anyhow!("could not encode the packet: {error}"))?;
         let mut ecs = self.client.ecs.write();
-        let mut connection = ecs
-            .get_mut::<RawConnection>(self.entity)
-            .ok_or_else(|| anyhow!("the simulated bot has no connection"))?;
+        let mut connection =
+            ecs.get_mut::<RawConnection>(self.entity).ok_or_else(|| anyhow!("the simulated bot has no connection"))?;
         connection.injected_clientbound_packets.push(buffer);
         Ok(())
     }
@@ -68,7 +67,11 @@ impl SimulatedBot {
     }
 
     /// Waits until a sent packet matches, up to `timeout`; returns it.
-    pub fn wait_sent(&self, timeout: Duration, matches: impl Fn(&ServerboundGamePacket) -> bool) -> Option<ServerboundGamePacket> {
+    pub fn wait_sent(
+        &self,
+        timeout: Duration,
+        matches: impl Fn(&ServerboundGamePacket) -> bool,
+    ) -> Option<ServerboundGamePacket> {
         let until = std::time::Instant::now() + timeout;
         while std::time::Instant::now() < until {
             {
@@ -125,8 +128,8 @@ impl SimulatedBot {
         use azalea::protocol::packets::game::{
             ClientboundBlockUpdate, ClientboundLogin, ClientboundPlayerPosition, ClientboundSetChunkCacheCenter,
         };
-        use azalea::registry::builtin::BlockKind;
         use azalea::registry::DataRegistry;
+        use azalea::registry::builtin::BlockKind;
         use azalea::registry::data::DimensionKind;
         use azalea::registry::registry_holder::dimension_type::DimensionKindElement;
         use azalea_codec::Codec;
@@ -154,7 +157,9 @@ impl SimulatedBot {
         pause();
         let dimension_type = self
             .client
-            .with_registry_holder(|registry| registry.identifier_to_protocol_id("dimension_type", Identifier::new("minecraft:overworld")))
+            .with_registry_holder(|registry| {
+                registry.identifier_to_protocol_id("dimension_type", Identifier::new("minecraft:overworld"))
+            })
             .map_err(|error| anyhow!("{error}"))?
             .ok_or_else(|| anyhow!("the overworld dimension type was not registered"))?;
         self.receive(ClientboundLogin {
@@ -188,17 +193,17 @@ impl SimulatedBot {
         self.receive(ClientboundSetChunkCacheCenter { x: chunk_x, z: chunk_z })?;
         for dx in -1..=1 {
             for dz in -1..=1 {
-                self.receive(empty_chunk(
-                    ChunkPos::new(chunk_x + dx, chunk_z + dz),
-                    (384 + 64) / 16,
-                ))?;
+                self.receive(empty_chunk(ChunkPos::new(chunk_x + dx, chunk_z + dz), (384 + 64) / 16))?;
             }
         }
         pause();
         // A stone floor at y = 63 round the spawn (one block update per block, as a server sends changes).
         for floor_x in x - 12..=x + 12 {
             for floor_z in z - 12..=z + 12 {
-                self.receive(ClientboundBlockUpdate { pos: BlockPos::new(floor_x, 63, floor_z), block_state: BlockKind::Stone.into() })?;
+                self.receive(ClientboundBlockUpdate {
+                    pos: BlockPos::new(floor_x, 63, floor_z),
+                    block_state: BlockKind::Stone.into(),
+                })?;
             }
         }
         self.receive(ClientboundPlayerPosition {
@@ -222,9 +227,9 @@ pub fn spawn_entity(
     username: &str,
     events: tokio::sync::mpsc::UnboundedSender<azalea::Event>,
 ) -> Entity {
+    use azalea::events::LocalPlayerEvents;
     use azalea::protocol::packets::ConnectionProtocol;
     use azalea_client::{InConfigState, LocalPlayerBundle, player::GameProfileComponent};
-    use azalea::events::LocalPlayerEvents;
 
     let entity = {
         let mut world = ecs.write();
@@ -263,7 +268,12 @@ fn empty_chunk(
     let mut bytes = Vec::new();
     let mut sections = Vec::new();
     for _ in 0..section_count {
-        sections.push(Section { block_count: 0, fluid_count: 0, states: PalettedContainer::new(), biomes: PalettedContainer::new() });
+        sections.push(Section {
+            block_count: 0,
+            fluid_count: 0,
+            states: PalettedContainer::new(),
+            biomes: PalettedContainer::new(),
+        });
     }
     sections.azalea_write(&mut bytes).expect("writing to a Vec does not fail");
     azalea::protocol::packets::game::ClientboundLevelChunkWithLight {

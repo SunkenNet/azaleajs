@@ -10,11 +10,7 @@ pub struct ZombieRenderState {
 
 impl ZombieRenderState {
     pub fn new(parent: BipedRenderState) -> Self {
-        Self {
-            parent,
-            attacking: false,
-            converting_in_water: false,
-        }
+        Self { parent, attacking: false, converting_in_water: false }
     }
 }
 

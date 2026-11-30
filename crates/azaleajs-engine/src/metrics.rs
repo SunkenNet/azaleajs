@@ -89,10 +89,30 @@ impl Metrics {
         metric("azaleajs_reconnects_total", "counter", "Cumulative reconnect attempts", self.reconnects);
         metric("azaleajs_kicks_total", "counter", "Cumulative kicks (server-initiated disconnects)", self.kicks);
         metric("azaleajs_errors_total", "counter", "Cumulative bot errors", self.errors);
-        metric("azaleajs_position_packets_total", "counter", "Cumulative position packets sent", self.position_packets_sent);
-        metric("azaleajs_pathfinder_invocations_total", "counter", "Cumulative pathfinder calls", self.pathfinder_invocations);
-        metric("azaleajs_pathfinder_failures_total", "counter", "Cumulative pathfinder failures", self.pathfinder_failures);
-        metric("azaleajs_planner_invocations_total", "counter", "Cumulative GOAP planner calls", self.planner_invocations);
+        metric(
+            "azaleajs_position_packets_total",
+            "counter",
+            "Cumulative position packets sent",
+            self.position_packets_sent,
+        );
+        metric(
+            "azaleajs_pathfinder_invocations_total",
+            "counter",
+            "Cumulative pathfinder calls",
+            self.pathfinder_invocations,
+        );
+        metric(
+            "azaleajs_pathfinder_failures_total",
+            "counter",
+            "Cumulative pathfinder failures",
+            self.pathfinder_failures,
+        );
+        metric(
+            "azaleajs_planner_invocations_total",
+            "counter",
+            "Cumulative GOAP planner calls",
+            self.planner_invocations,
+        );
         metric("azaleajs_planner_failures_total", "counter", "Cumulative GOAP planner failures", self.planner_failures);
         metric("azaleajs_place_attempts_total", "counter", "Cumulative block place attempts", self.place_attempts);
         metric("azaleajs_break_attempts_total", "counter", "Cumulative block break attempts", self.break_attempts);

@@ -21,9 +21,7 @@ fn build_shaders() -> anyhow::Result<()> {
     let crate_path = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR")?).join("../azaleajs-shaders");
     let crate_path = crate_path.canonicalize()?;
 
-    let install = Install::from_shader_crate(crate_path.clone())
-        .within_build_script()
-        .run()?;
+    let install = Install::from_shader_crate(crate_path.clone()).within_build_script().run()?;
     let mut builder = install
         .to_spirv_builder(crate_path, "spirv-unknown-vulkan1.3")
         .capability(Capability::ImageQuery)

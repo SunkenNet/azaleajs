@@ -18,10 +18,7 @@ use crate::app::RendererArgs;
 /// What the swapchain presents to.
 pub enum SurfaceTarget<'a> {
     /// A winit window.
-    Window {
-        window: &'a WindowHandle<'a>,
-        display: &'a DisplayHandle<'a>,
-    },
+    Window { window: &'a WindowHandle<'a>, display: &'a DisplayHandle<'a> },
     /// No window at all (`VK_EXT_headless_surface`): frames are rendered and
     /// presented nowhere, for screenshots on machines without a display.
     Headless,
@@ -65,53 +62,31 @@ pub struct VkContext {
 
 impl VkContext {
     pub fn new(target: SurfaceTarget, args: &RendererArgs) -> anyhow::Result<Self> {
-        let entry = unsafe { Entry::load() }
-            .map_err(|e| anyhow::anyhow!("loading the Vulkan loader (libvulkan): {e}"))?;
+        let entry =
+            unsafe { Entry::load() }.map_err(|e| anyhow::anyhow!("loading the Vulkan loader (libvulkan): {e}"))?;
         let instance = Self::create_instance(&entry, &target, args.debug)?;
         let surface = surface::Instance::new(&entry, &instance);
         let surface_khr = unsafe {
             match target {
-                SurfaceTarget::Window { window, display } => ash_window::create_surface(
-                    &entry,
-                    &instance,
-                    display.as_raw(),
-                    window.as_raw(),
-                    None,
-                )?,
-                SurfaceTarget::Headless => {
-                    ash::ext::headless_surface::Instance::new(&entry, &instance)
-                        .create_headless_surface(
-                            &vk::HeadlessSurfaceCreateInfoEXT::default(),
-                            None,
-                        )?
+                SurfaceTarget::Window { window, display } => {
+                    ash_window::create_surface(&entry, &instance, display.as_raw(), window.as_raw(), None)?
                 }
+                SurfaceTarget::Headless => ash::ext::headless_surface::Instance::new(&entry, &instance)
+                    .create_headless_surface(&vk::HeadlessSurfaceCreateInfoEXT::default(), None)?,
             }
         };
 
         // Instance-level messenger first
-        let debug_utils = if args.debug {
-            Some(debug_utils::Instance::new(&entry, &instance))
-        } else {
-            None
-        };
+        let debug_utils = if args.debug { Some(debug_utils::Instance::new(&entry, &instance)) } else { None };
         let debug_messenger = debug_utils.as_ref().map(setup_debug_messenger);
 
-        let (physical_device, queue_families) =
-            Self::pick_physical_device(&instance, &surface, surface_khr)?;
-        let (device, graphics_queue, present_queue, features) = Self::create_logical_device(
-            &instance,
-            physical_device,
-            queue_families,
-            args.timestamps,
-        );
+        let (physical_device, queue_families) = Self::pick_physical_device(&instance, &surface, surface_khr)?;
+        let (device, graphics_queue, present_queue, features) =
+            Self::create_logical_device(&instance, physical_device, queue_families, args.timestamps);
 
         let allocator = ManuallyDrop::new(unsafe {
-            Allocator::new(AllocatorCreateInfo::new(
-                &instance,
-                &device,
-                physical_device,
-            ))
-            .expect("Failed to create VMA allocator.")
+            Allocator::new(AllocatorCreateInfo::new(&instance, &device, physical_device))
+                .expect("Failed to create VMA allocator.")
         });
 
         let command_pool = unsafe {
@@ -127,11 +102,7 @@ impl VkContext {
         // Only build full Debug struct if enabled
         let debug = if let (Some(utils), Some(messenger)) = (debug_utils, debug_messenger) {
             let utils_device = debug_utils::Device::new(&instance, &device);
-            Some(Debug {
-                utils,
-                messenger,
-                utils_device,
-            })
+            Some(Debug { utils, messenger, utils_device })
         } else {
             None
         };
@@ -192,15 +163,10 @@ impl VkContext {
         if let Some(debug) = &self.debug {
             let cname = CString::new(name.as_ref()).expect("object name contained a null byte");
 
-            let info = vk::DebugUtilsObjectNameInfoEXT::default()
-                .object_handle(object)
-                .object_name(&cname);
+            let info = vk::DebugUtilsObjectNameInfoEXT::default().object_handle(object).object_name(&cname);
 
             unsafe {
-                debug
-                    .utils_device
-                    .set_debug_utils_object_name(&info)
-                    .unwrap();
+                debug.utils_device.set_debug_utils_object_name(&info).unwrap();
             }
         }
     }
@@ -208,9 +174,7 @@ impl VkContext {
     pub fn cmd_begin_debug_label(&self, cmd: vk::CommandBuffer, name: impl AsRef<str>) {
         if let Some(debug) = &self.debug {
             let cname = CString::new(name.as_ref()).expect("label name contained a null byte");
-            let info = vk::DebugUtilsLabelEXT::default()
-                .label_name(&cname)
-                .color([0.0, 0.0, 0.0, 1.0]); // Default color
+            let info = vk::DebugUtilsLabelEXT::default().label_name(&cname).color([0.0, 0.0, 0.0, 1.0]); // Default color
 
             unsafe {
                 debug.utils_device.cmd_begin_debug_utils_label(cmd, &info);
@@ -229,9 +193,7 @@ impl VkContext {
     pub fn cmd_insert_debug_label(&self, cmd: vk::CommandBuffer, name: impl AsRef<str>) {
         if let Some(debug) = &self.debug {
             let cname = CString::new(name.as_ref()).expect("label name contained a null byte");
-            let info = vk::DebugUtilsLabelEXT::default()
-                .label_name(&cname)
-                .color([0.0, 0.0, 0.0, 1.0]); // Default color
+            let info = vk::DebugUtilsLabelEXT::default().label_name(&cname).color([0.0, 0.0, 0.0, 1.0]); // Default color
 
             unsafe {
                 debug.utils_device.cmd_insert_debug_utils_label(cmd, &info);
@@ -247,12 +209,9 @@ impl VkContext {
 
         let cmd_buf = unsafe { self.device().allocate_command_buffers(&alloc_info).unwrap()[0] };
 
-        let begin_info = vk::CommandBufferBeginInfo::default()
-            .flags(vk::CommandBufferUsageFlags::ONE_TIME_SUBMIT);
+        let begin_info = vk::CommandBufferBeginInfo::default().flags(vk::CommandBufferUsageFlags::ONE_TIME_SUBMIT);
         unsafe {
-            self.device
-                .begin_command_buffer(cmd_buf, &begin_info)
-                .unwrap();
+            self.device.begin_command_buffer(cmd_buf, &begin_info).unwrap();
         }
 
         cmd_buf
@@ -262,23 +221,15 @@ impl VkContext {
         unsafe {
             self.device.end_command_buffer(cmd_buf).unwrap();
 
-            let submit_info =
-                vk::SubmitInfo::default().command_buffers(std::slice::from_ref(&cmd_buf));
-            self.device
-                .queue_submit(self.graphics_queue(), &[submit_info], vk::Fence::null())
-                .unwrap();
+            let submit_info = vk::SubmitInfo::default().command_buffers(std::slice::from_ref(&cmd_buf));
+            self.device.queue_submit(self.graphics_queue(), &[submit_info], vk::Fence::null()).unwrap();
             self.device.queue_wait_idle(self.graphics_queue()).unwrap();
 
-            self.device
-                .free_command_buffers(self.command_pool, &[cmd_buf]);
+            self.device.free_command_buffers(self.command_pool, &[cmd_buf]);
         }
     }
 
-    fn create_instance(
-        entry: &Entry,
-        target: &SurfaceTarget,
-        debug: bool,
-    ) -> anyhow::Result<Instance> {
+    fn create_instance(entry: &Entry, target: &SurfaceTarget, debug: bool) -> anyhow::Result<Instance> {
         let app_name = CString::new("azaleajs-render").unwrap();
         let engine_name = CString::new("Custom").unwrap();
 
@@ -293,19 +244,15 @@ impl VkContext {
             SurfaceTarget::Window { display, .. } => {
                 ash_window::enumerate_required_extensions(display.as_raw())?.to_vec()
             }
-            SurfaceTarget::Headless => vec![
-                surface::NAME.as_ptr(),
-                ash::ext::headless_surface::NAME.as_ptr(),
-            ],
+            SurfaceTarget::Headless => vec![surface::NAME.as_ptr(), ash::ext::headless_surface::NAME.as_ptr()],
         };
         if debug {
             extensions.push(debug_utils::NAME.as_ptr());
         }
 
         let (_layer_names, layer_ptrs) = get_layer_names_and_pointers();
-        let mut create_info = vk::InstanceCreateInfo::default()
-            .application_info(&app_info)
-            .enabled_extension_names(&extensions);
+        let mut create_info =
+            vk::InstanceCreateInfo::default().application_info(&app_info).enabled_extension_names(&extensions);
 
         if debug {
             check_validation_layer_support(entry);
@@ -335,10 +282,7 @@ impl VkContext {
             })?;
 
         let (graphics, present) = Self::find_queue_families(instance, surface, surface_khr, device);
-        let indices = QueueFamiliesIndices {
-            graphics_index: graphics.unwrap(),
-            present_index: present.unwrap(),
-        };
+        let indices = QueueFamiliesIndices { graphics_index: graphics.unwrap(), present_index: present.unwrap() };
 
         Ok((device, indices))
     }
@@ -358,11 +302,8 @@ impl VkContext {
             if fam.queue_flags.contains(vk::QueueFlags::GRAPHICS) && graphics.is_none() {
                 graphics = Some(idx);
             }
-            let supports_present = unsafe {
-                surface
-                    .get_physical_device_surface_support(device, idx, surface_khr)
-                    .unwrap()
-            };
+            let supports_present =
+                unsafe { surface.get_physical_device_surface_support(device, idx, surface_khr).unwrap() };
             if supports_present && present.is_none() {
                 present = Some(idx);
             }
@@ -382,17 +323,12 @@ impl VkContext {
 
         let queue_infos: Vec<_> = unique_indices
             .iter()
-            .map(|&idx| {
-                vk::DeviceQueueCreateInfo::default()
-                    .queue_family_index(idx)
-                    .queue_priorities(&priorities)
-            })
+            .map(|&idx| vk::DeviceQueueCreateInfo::default().queue_family_index(idx).queue_priorities(&priorities))
             .collect();
 
         let base_features = unsafe { instance.get_physical_device_features(physical) };
         let properties = unsafe { instance.get_physical_device_properties(physical) };
-        let family_props =
-            unsafe { instance.get_physical_device_queue_family_properties(physical) };
+        let family_props = unsafe { instance.get_physical_device_queue_family_properties(physical) };
         let graphics_family_props = family_props[families.graphics_index as usize];
 
         let fill_mode_non_solid = base_features.fill_mode_non_solid == vk::TRUE;
@@ -429,10 +365,7 @@ impl VkContext {
             }
         }
 
-        let device_features = DeviceFeatures {
-            fill_mode_non_solid,
-            timestamp_queries,
-        };
+        let device_features = DeviceFeatures { fill_mode_non_solid, timestamp_queries };
 
         let mut vulkan_memory_model_features =
             vk::PhysicalDeviceVulkanMemoryModelFeatures::default().vulkan_memory_model(true);
@@ -456,11 +389,8 @@ impl VkContext {
             .enabled_extension_names(&extensions)
             .enabled_features(&enabled_features);
 
-        let device = unsafe {
-            instance
-                .create_device(physical, &create_info, None)
-                .expect("Failed to create logical device.")
-        };
+        let device =
+            unsafe { instance.create_device(physical, &create_info, None).expect("Failed to create logical device.") };
 
         let graphics_queue = unsafe { device.get_device_queue(families.graphics_index, 0) };
         let present_queue = unsafe { device.get_device_queue(families.present_index, 0) };
@@ -481,9 +411,7 @@ impl Drop for VkContext {
             self.surface.destroy_surface(self.surface_khr, None);
 
             if let Some(debug) = self.debug.take() {
-                debug
-                    .utils
-                    .destroy_debug_utils_messenger(debug.messenger, None);
+                debug.utils.destroy_debug_utils_messenger(debug.messenger, None);
             }
             self.instance.destroy_instance(None);
         }
@@ -511,14 +439,8 @@ unsafe extern "system" fn vulkan_debug_callback(
 }
 
 pub fn get_layer_names_and_pointers() -> (Vec<CString>, Vec<*const c_char>) {
-    let layer_names = REQUIRED_LAYERS
-        .iter()
-        .map(|name| CString::new(*name).unwrap())
-        .collect::<Vec<_>>();
-    let layer_names_ptrs = layer_names
-        .iter()
-        .map(|name| name.as_ptr())
-        .collect::<Vec<_>>();
+    let layer_names = REQUIRED_LAYERS.iter().map(|name| CString::new(*name).unwrap()).collect::<Vec<_>>();
+    let layer_names_ptrs = layer_names.iter().map(|name| name.as_ptr()).collect::<Vec<_>>();
     (layer_names, layer_names_ptrs)
 }
 
@@ -552,9 +474,5 @@ pub fn setup_debug_messenger(debug_utils: &debug_utils::Instance) -> vk::DebugUt
         )
         .pfn_user_callback(Some(vulkan_debug_callback));
 
-    unsafe {
-        debug_utils
-            .create_debug_utils_messenger(&create_info, None)
-            .unwrap()
-    }
+    unsafe { debug_utils.create_debug_utils_messenger(&create_info, None).unwrap() }
 }

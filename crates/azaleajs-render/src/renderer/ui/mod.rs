@@ -74,12 +74,7 @@ impl EguiVulkan {
 
     /// Call [`Self::paint`] later to paint. `window` is `None` when headless;
     /// then `size` (in pixels) is the screen.
-    pub fn run(
-        &mut self,
-        window: Option<&winit::window::Window>,
-        size: [u32; 2],
-        run_ui: impl FnMut(&egui::Context),
-    ) {
+    pub fn run(&mut self, window: Option<&winit::window::Window>, size: [u32; 2], run_ui: impl FnMut(&egui::Context)) {
         let raw_input = match (window, &mut self.egui_winit) {
             (Some(window), Some(state)) => state.take_egui_input(window),
             _ => egui::RawInput {
@@ -91,13 +86,8 @@ impl EguiVulkan {
             },
         };
 
-        let egui::FullOutput {
-            platform_output,
-            textures_delta,
-            shapes,
-            pixels_per_point,
-            viewport_output,
-        } = self.egui_ctx.run(raw_input, run_ui);
+        let egui::FullOutput { platform_output, textures_delta, shapes, pixels_per_point, viewport_output } =
+            self.egui_ctx.run(raw_input, run_ui);
 
         if viewport_output.len() > 1 {
             tracing::warn!("Multiple viewports not yet supported by EguiVulkan");
@@ -142,8 +132,7 @@ impl EguiVulkan {
         let mut textures_delta = std::mem::take(&mut self.textures_delta);
 
         for (id, image_delta) in textures_delta.set {
-            self.painter
-                .set_texture(ctx, id, &image_delta, frame_index)?;
+            self.painter.set_texture(ctx, id, &image_delta, frame_index)?;
         }
 
         let pixels_per_point = self.pixels_per_point;

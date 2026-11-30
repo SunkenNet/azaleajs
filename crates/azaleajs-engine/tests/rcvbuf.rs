@@ -1,5 +1,6 @@
 //! `--rcvbuf`: every bot socket gets SO_RCVBUF set before it connects,
 //! through azalea's connect (patches/azalea/0011-receive-buffer.diff).
+#![cfg(unix)]
 
 use std::os::fd::AsRawFd;
 
@@ -7,7 +8,13 @@ fn receive_buffer(stream: &tokio::net::TcpStream) -> i32 {
     let mut value: libc::c_int = 0;
     let mut length = std::mem::size_of::<libc::c_int>() as libc::socklen_t;
     let result = unsafe {
-        libc::getsockopt(stream.as_raw_fd(), libc::SOL_SOCKET, libc::SO_RCVBUF, (&mut value as *mut libc::c_int).cast(), &mut length)
+        libc::getsockopt(
+            stream.as_raw_fd(),
+            libc::SOL_SOCKET,
+            libc::SO_RCVBUF,
+            (&mut value as *mut libc::c_int).cast(),
+            &mut length,
+        )
     };
     assert_eq!(result, 0, "getsockopt");
     value

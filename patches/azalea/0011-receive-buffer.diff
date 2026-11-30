@@ -2,11 +2,11 @@
 # process-wide RECEIVE_BUFFER (0: the system's default) and connect_stream(), which sets it on the socket before
 # connecting; Connection::new uses it.
 # Test: crates/azaleajs-engine/tests/rcvbuf.rs.
-# Applied by scripts/sync-azalea.sh with `git apply` from the repo root.
-diff --git a/vendor/azalea/azalea-protocol/src/connect.rs b/vendor/azalea/azalea-protocol/src/connect.rs
+# Applied inside vendor/azalea by scripts/patch-azalea.sh.
+diff --git a/azalea-protocol/src/connect.rs b/azalea-protocol/src/connect.rs
 index 23c415ff..02178b31 100644
---- a/vendor/azalea/azalea-protocol/src/connect.rs
-+++ b/vendor/azalea/azalea-protocol/src/connect.rs
+--- a/azalea-protocol/src/connect.rs
++++ b/azalea-protocol/src/connect.rs
 @@ -344,10 +344,24 @@ impl From<Proxy> for reqwest::Proxy {
      }
  }

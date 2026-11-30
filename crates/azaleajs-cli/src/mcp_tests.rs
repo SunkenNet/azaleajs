@@ -14,7 +14,9 @@ fn text_of(answer: &Value) -> String {
 
 /// A scripts folder under the repository's run/ (not /tmp), empty.
 fn scripts_folder(label: &str) -> PathBuf {
-    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../run/test-mcp").join(format!("{label}-{}", std::process::id()));
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../run/test-mcp")
+        .join(format!("{label}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&folder);
     std::fs::create_dir_all(&folder).unwrap();
     std::fs::canonicalize(&folder).unwrap()
@@ -22,7 +24,12 @@ fn scripts_folder(label: &str) -> PathBuf {
 
 fn host() -> Arc<Host> {
     let engine = azaleajs_engine::Engine::start(None).unwrap();
-    let config = azaleajs_js::HostConfig { threads: 1, script_dirs: vec![], cwd: std::env::temp_dir(), scenario: "mcp".to_owned() };
+    let config = azaleajs_js::HostConfig {
+        threads: 1,
+        script_dirs: vec![],
+        cwd: std::env::temp_dir(),
+        scenario: "mcp".to_owned(),
+    };
     Arc::new(Host::start(engine, config).unwrap())
 }
 
@@ -32,7 +39,8 @@ fn json_rpc_over_lines() {
     let input = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\"}\n{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\nnot json\n";
     let mut output = Vec::new();
     serve_lines(&server, input.as_bytes(), &mut output).unwrap();
-    let lines: Vec<Value> = String::from_utf8(output).unwrap().lines().map(|line| serde_json::from_str(line).unwrap()).collect();
+    let lines: Vec<Value> =
+        String::from_utf8(output).unwrap().lines().map(|line| serde_json::from_str(line).unwrap()).collect();
     assert_eq!(lines.len(), 2);
     assert_eq!(lines[0]["result"]["protocolVersion"], PROTOCOL_VERSION);
     assert_eq!(lines[0]["result"]["serverInfo"]["name"], "azaleajs");
@@ -56,13 +64,25 @@ fn tool_names_are_mcp_names_and_unknown_ones_are_rpc_errors() {
 fn script_tools() {
     let folder = scripts_folder("scripts");
     let mut stdio = Server::new(ConnectArgs::default(), folder.clone(), 1);
-    assert_eq!(text_of(&rpc(&mut stdio, "script_write", json!({ "name": "greeter", "content": "// héllo\n" }))), "wrote greeter.ts (9 chars)");
-    assert_eq!(text_of(&rpc(&mut stdio, "script_write", json!({ "name": "archetypes/pacer.js", "content": "a" }))), "wrote archetypes/pacer.js (1 chars)");
+    assert_eq!(
+        text_of(&rpc(&mut stdio, "script_write", json!({ "name": "greeter", "content": "// héllo\n" }))),
+        "wrote greeter.ts (9 chars)"
+    );
+    assert_eq!(
+        text_of(&rpc(&mut stdio, "script_write", json!({ "name": "archetypes/pacer.js", "content": "a" }))),
+        "wrote archetypes/pacer.js (1 chars)"
+    );
     let listed: Value = serde_json::from_str(&text_of(&rpc(&mut stdio, "script_list", json!({})))).unwrap();
     assert_eq!(listed, json!(["archetypes/pacer.js", "greeter.ts"]));
     assert_eq!(text_of(&rpc(&mut stdio, "script_read", json!({ "name": "greeter.ts" }))), "// héllo\n");
-    assert_eq!(text_of(&rpc(&mut stdio, "script_read", json!({ "name": "missing.ts" }))), "script not found: missing.ts");
-    assert!(text_of(&rpc(&mut stdio, "script_read", json!({ "name": "azaleajs:archetypes/wanderer" }))).contains("class Wanderer"));
+    assert_eq!(
+        text_of(&rpc(&mut stdio, "script_read", json!({ "name": "missing.ts" }))),
+        "script not found: missing.ts"
+    );
+    assert!(
+        text_of(&rpc(&mut stdio, "script_read", json!({ "name": "azaleajs:archetypes/wanderer" })))
+            .contains("class Wanderer")
+    );
     let bundled = text_of(&rpc(&mut stdio, "script_bundled", json!({})));
     assert!(bundled.contains("azaleajs:archetypes/wanderer") && bundled.contains("azaleajs:player"), "{bundled}");
     assert_eq!(text_of(&rpc(&mut stdio, "script_delete", json!({ "name": "greeter.ts" }))), "deleted greeter.ts");
@@ -77,8 +97,20 @@ fn script_tools() {
 fn runs_are_named_by_id_else_the_newest() {
     let mut stdio = server();
     let answer = rpc(&mut stdio, "bots_report", json!({}));
-    assert_eq!((answer["result"]["isError"].clone(), text_of(&answer)), (json!(true), "no run yet; start one with bots_run".to_owned()));
-    stdio.runs.insert(1, RunHandle { host: host(), thread: None, outcome: None, started: Instant::now(), description: "idle:1".to_owned() });
+    assert_eq!(
+        (answer["result"]["isError"].clone(), text_of(&answer)),
+        (json!(true), "no run yet; start one with bots_run".to_owned())
+    );
+    stdio.runs.insert(
+        1,
+        RunHandle {
+            host: host(),
+            thread: None,
+            outcome: None,
+            started: Instant::now(),
+            description: "idle:1".to_owned(),
+        },
+    );
     assert_eq!(stdio.run_id(&json!({ "run": 1 })).unwrap(), 1);
     assert_eq!(stdio.run_id(&json!({})).unwrap(), 1, "no run given: the newest");
     assert_eq!(stdio.run_id(&json!({ "run": 2 })).unwrap_err().to_string(), "no run 2");
@@ -111,11 +143,14 @@ fn mcp_port_serves_the_run_over_tcp() {
     let listed = ask(json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list" }));
     assert_eq!(listed["result"]["tools"].as_array().unwrap().len(), tools().len());
     let call = |name: &str| json!({ "jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": { "name": name, "arguments": {} } });
-    let metrics: Value = serde_json::from_str(ask(call("metrics_snapshot"))["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    let metrics: Value =
+        serde_json::from_str(ask(call("metrics_snapshot"))["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
     assert_eq!((metrics["run"].clone(), metrics["in_play"].clone()), (json!(1), json!(0)));
-    let paths: Value = serde_json::from_str(ask(call("pathfinder_stats"))["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    let paths: Value =
+        serde_json::from_str(ask(call("pathfinder_stats"))["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
     let keys: Vec<&str> = paths.as_object().unwrap().keys().map(String::as_str).collect();
     assert_eq!(keys, ["in_flight", "total_requests", "total_successes", "total_failures", "total_cancels"]);
-    let runs: Value = serde_json::from_str(ask(call("bots_runs"))["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    let runs: Value =
+        serde_json::from_str(ask(call("bots_runs"))["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
     assert_eq!(runs[0]["state"], "running");
 }

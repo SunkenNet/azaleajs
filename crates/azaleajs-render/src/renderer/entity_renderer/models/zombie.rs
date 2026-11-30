@@ -12,9 +12,7 @@ pub struct ZombieModel<'a> {
 
 impl<'a> ZombieModel<'a> {
     pub fn new(model: &'a Model) -> Self {
-        Self {
-            biped: HumanoidModel::new(model),
-        }
+        Self { biped: HumanoidModel::new(model) }
     }
 
     pub fn set_angles(&self, _transforms: &mut ModelTransforms, state: &ZombieRenderState) {

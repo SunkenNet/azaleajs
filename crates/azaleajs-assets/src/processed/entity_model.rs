@@ -17,17 +17,8 @@ impl Model {
         let mut vertices = Vec::new();
         let mut default_transforms = Vec::new();
         let texture_size = Vec2::new(raw.texture_size[0] as f32, raw.texture_size[1] as f32);
-        let part = ModelPart::from_raw(
-            raw.root,
-            texture_size,
-            &mut vertices,
-            &mut default_transforms,
-        );
-        Self {
-            vertices,
-            part,
-            default_transforms,
-        }
+        let part = ModelPart::from_raw(raw.root, texture_size, &mut vertices, &mut default_transforms);
+        Self { vertices, part, default_transforms }
     }
 }
 
@@ -68,13 +59,7 @@ pub struct Vertex {
     pub transform_id: u32,
 }
 
-fn bake_cube(
-    cube: &raw::CubeDefinition,
-    texture_size: Vec2,
-
-    transform_id: u32,
-    vertices: &mut Vec<Vertex>,
-) {
+fn bake_cube(cube: &raw::CubeDefinition, texture_size: Vec2, transform_id: u32, vertices: &mut Vec<Vertex>) {
     let mut min_x = cube.origin.x;
     let mut min_y = cube.origin.y;
     let mut min_z = cube.origin.z;
@@ -148,38 +133,14 @@ fn bake_cube(
         // worldX() = x / 16.0F
 
         // triangle 1
-        vertices.push(Vertex {
-            pos: points[0],
-            uv: uvs[0],
-            transform_id,
-        });
-        vertices.push(Vertex {
-            pos: points[1],
-            uv: uvs[1],
-            transform_id,
-        });
-        vertices.push(Vertex {
-            pos: points[2],
-            uv: uvs[2],
-            transform_id,
-        });
+        vertices.push(Vertex { pos: points[0], uv: uvs[0], transform_id });
+        vertices.push(Vertex { pos: points[1], uv: uvs[1], transform_id });
+        vertices.push(Vertex { pos: points[2], uv: uvs[2], transform_id });
 
         // triangle 2
-        vertices.push(Vertex {
-            pos: points[0],
-            uv: uvs[0],
-            transform_id,
-        });
-        vertices.push(Vertex {
-            pos: points[2],
-            uv: uvs[2],
-            transform_id,
-        });
-        vertices.push(Vertex {
-            pos: points[3],
-            uv: uvs[3],
-            transform_id,
-        });
+        vertices.push(Vertex { pos: points[0], uv: uvs[0], transform_id });
+        vertices.push(Vertex { pos: points[2], uv: uvs[2], transform_id });
+        vertices.push(Vertex { pos: points[3], uv: uvs[3], transform_id });
     };
 
     if cube.visible_faces[0] {

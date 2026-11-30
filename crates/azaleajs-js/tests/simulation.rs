@@ -11,13 +11,13 @@ use std::time::{Duration, Instant};
 
 use azalea::core::entity_id::{MinecraftEntityId, OptionalEntityId};
 use azalea::core::position::{BlockPos, Vec3};
-use azalea::protocol::packets::game::{
-    ClientboundAddEntity, ClientboundBlockUpdate, ClientboundCommandSuggestions, ClientboundContainerClose,
-    ClientboundContainerSetContent, ClientboundDamageEvent, ClientboundOpenScreen, ClientboundPlayerCombatKill,
-    ClientboundCommands, ClientboundRemoveEntities, ClientboundResourcePackPush, ClientboundSetHealth, ClientboundSetTime,
-    ClientboundSystemChat, ServerboundGamePacket,
-};
 use azalea::protocol::packets::game::c_commands::{BrigadierNodeStub, NodeType};
+use azalea::protocol::packets::game::{
+    ClientboundAddEntity, ClientboundBlockUpdate, ClientboundCommandSuggestions, ClientboundCommands,
+    ClientboundContainerClose, ClientboundContainerSetContent, ClientboundDamageEvent, ClientboundOpenScreen,
+    ClientboundPlayerCombatKill, ClientboundRemoveEntities, ClientboundResourcePackPush, ClientboundSetHealth,
+    ClientboundSetTime, ClientboundSystemChat, ServerboundGamePacket,
+};
 use azalea::registry::builtin::{BlockKind, EntityKind, ItemKind, MenuKind};
 use azalea::registry::item::ItemStack;
 use azaleajs_engine::Engine;
@@ -139,7 +139,11 @@ fn events_reach_javascript() {
     assert_eq!(spawned[1]["kind"], "zombie");
     assert_eq!(spawned[1]["category"], "hostile");
     // One entity by its id, looked up alone (no copy of the whole world), as of the last tick; never the bot itself.
-    let found = wait_js(host, "const e = client.entity(77); return e ? { kind: e.kind, x: e.position.x } : null;", Duration::from_secs(5));
+    let found = wait_js(
+        host,
+        "const e = client.entity(77); return e ? { kind: e.kind, x: e.position.x } : null;",
+        Duration::from_secs(5),
+    );
     assert_eq!(found["kind"], "zombie");
     assert_eq!(found["x"], 3.5);
     assert_eq!(eval(host, "return client.entity(client.entityId());"), Value::Null);
@@ -185,10 +189,16 @@ fn events_reach_javascript() {
     let damage = event_seen(host, "damageEvent");
     assert_eq!(damage[1]["id"], 77);
 
-    bot.receive(ClientboundBlockUpdate { pos: BlockPos::new(2, 64, 2), block_state: BlockKind::OakPlanks.into() }).unwrap();
-    wait_js(host, "return events.find((e) => e[0] === 'blockUpdate' && e[1].kind === 'oak_planks') ?? null;", Duration::from_secs(5));
+    bot.receive(ClientboundBlockUpdate { pos: BlockPos::new(2, 64, 2), block_state: BlockKind::OakPlanks.into() })
+        .unwrap();
+    wait_js(
+        host,
+        "return events.find((e) => e[0] === 'blockUpdate' && e[1].kind === 'oak_planks') ?? null;",
+        Duration::from_secs(5),
+    );
 
-    bot.receive(ClientboundOpenScreen { container_id: 5, menu_type: MenuKind::Generic9x3, title: "Loot".into() }).unwrap();
+    bot.receive(ClientboundOpenScreen { container_id: 5, menu_type: MenuKind::Generic9x3, title: "Loot".into() })
+        .unwrap();
     let opened = event_seen(host, "openScreen");
     assert_eq!(opened[1]["id"], 5);
     assert_eq!(opened[1]["title"], "Loot");
@@ -218,7 +228,8 @@ fn events_reach_javascript() {
         assert_eq!(held["dayTime"], 109_000, "a frozen clock holds: {held}");
         bot.receive(ClientboundSetTime { game_time: 1200, clock_updates: clock(2000, 1.0) }).unwrap();
         bot.receive(ClientboundSetTime { game_time: 1240, clock_updates: Default::default() }).unwrap();
-        let running = wait_js(host, "return client.time.gameTime === 1240 ? client.time : null;", Duration::from_secs(5));
+        let running =
+            wait_js(host, "return client.time.gameTime === 1240 ? client.time : null;", Duration::from_secs(5));
         assert_eq!(running["dayTime"], 2040, "a running clock moves on with the game: {running}");
     }
 
@@ -229,7 +240,13 @@ fn events_reach_javascript() {
     // The command tree, in azalea's node shape: a root with one executable literal.
     bot.receive(ClientboundCommands {
         entries: vec![
-            BrigadierNodeStub { is_executable: false, children: vec![1], redirect_node: None, node_type: NodeType::Root, is_restricted: false },
+            BrigadierNodeStub {
+                is_executable: false,
+                children: vec![1],
+                redirect_node: None,
+                node_type: NodeType::Root,
+                is_restricted: false,
+            },
             BrigadierNodeStub {
                 is_executable: true,
                 children: vec![],
@@ -261,7 +278,8 @@ fn events_reach_javascript() {
     // Death, then the automatic respawn (azalea's AutoRespawnPlugin): the bot asks to respawn by itself.
     // A vanilla death is health 0 and then PlayerCombatKill; azalea raises a death for each, and it is one death.
     bot.receive(ClientboundSetHealth { health: 0.0, food: 17, saturation: 0.0 }).unwrap();
-    bot.receive(ClientboundPlayerCombatKill { player_id: MinecraftEntityId(0), message: "sim_bot fell".into() }).unwrap();
+    bot.receive(ClientboundPlayerCombatKill { player_id: MinecraftEntityId(0), message: "sim_bot fell".into() })
+        .unwrap();
     event_seen(host, "death");
     std::thread::sleep(Duration::from_millis(300));
     let deaths = eval(host, "return events.filter((e) => e[0] === 'death').length;");
@@ -291,16 +309,32 @@ fn state_reads_the_engine() {
     assert!((state["eyes"].as_f64().unwrap() - 1.62).abs() < 0.01, "{state}");
 
     world.bot.receive(ClientboundSetHealth { health: 11.0, food: 9, saturation: 0.0 }).unwrap();
-    let vitals = wait_js(host, "return client.health() === 11 ? { health: client.health(), food: client.hunger().food } : null;", Duration::from_secs(5));
+    let vitals = wait_js(
+        host,
+        "return client.health() === 11 ? { health: client.health(), food: client.hunger().food } : null;",
+        Duration::from_secs(5),
+    );
     assert_eq!(vitals["food"], 9);
 
-    world.bot.receive(ClientboundContainerSetContent {
-        container_id: 0,
-        state_id: 1,
-        items: (0..46).map(|slot| if slot == 36 { ItemStack::new(ItemKind::Bread, 5) } else if slot == 37 { ItemStack::new(ItemKind::IronSword, 1) } else { ItemStack::Empty }).collect(),
-        carried_item: ItemStack::Empty,
-    })
-    .unwrap();
+    world
+        .bot
+        .receive(ClientboundContainerSetContent {
+            container_id: 0,
+            state_id: 1,
+            items: (0..46)
+                .map(|slot| {
+                    if slot == 36 {
+                        ItemStack::new(ItemKind::Bread, 5)
+                    } else if slot == 37 {
+                        ItemStack::new(ItemKind::IronSword, 1)
+                    } else {
+                        ItemStack::Empty
+                    }
+                })
+                .collect(),
+            carried_item: ItemStack::Empty,
+        })
+        .unwrap();
     let inventory = wait_js(
         host,
         "const items = client.inventory().playerItems(); return items.length === 2 ? { kinds: items.map((i) => i.kind).sort(), held: client.heldItem()?.kind, count: client.inventory().count('bread'), food: client.heldItem()?.food } : null;",
@@ -311,19 +345,25 @@ fn state_reads_the_engine() {
     assert_eq!(inventory["held"], "bread");
     assert_eq!(inventory["count"], 5);
 
-    world.bot.receive(ClientboundAddEntity {
-        id: MinecraftEntityId(88),
-        uuid: uuid::Uuid::from_u128(88),
-        entity_type: EntityKind::Cow,
-        position: Vec3::new(-4.5, 64.0, 0.5),
-        movement: Default::default(),
-        x_rot: 0,
-        y_rot: 0,
-        y_head_rot: 0,
-        data: 0,
-    })
-    .unwrap();
-    let nearest = wait_js(host, "const cow = client.nearestEntity((e) => e.kind === 'cow'); return cow ? { id: cow.id, category: cow.category, x: cow.position.x } : null;", Duration::from_secs(5));
+    world
+        .bot
+        .receive(ClientboundAddEntity {
+            id: MinecraftEntityId(88),
+            uuid: uuid::Uuid::from_u128(88),
+            entity_type: EntityKind::Cow,
+            position: Vec3::new(-4.5, 64.0, 0.5),
+            movement: Default::default(),
+            x_rot: 0,
+            y_rot: 0,
+            y_head_rot: 0,
+            data: 0,
+        })
+        .unwrap();
+    let nearest = wait_js(
+        host,
+        "const cow = client.nearestEntity((e) => e.kind === 'cow'); return cow ? { id: cow.id, category: cow.category, x: cow.position.x } : null;",
+        Duration::from_secs(5),
+    );
     assert_eq!(nearest["id"], 88);
     assert_eq!(nearest["category"], "animal");
     let found = eval(host, "return client.world().findBlocks(['stone'], { maxDistance: 4, count: 3 }).length;");
@@ -344,10 +384,16 @@ fn actions_send_vanilla_packets() {
 
     eval(host, "client.setDirection(90, 20); await client.waitTicks(1);");
     // A turn on its own is MovePlayerRot; on the tick of the position heartbeat vanilla folds it into MovePlayerPosRot.
-    bot.wait_sent(Duration::from_secs(5), |packet| matches!(variant(packet).as_str(), "MovePlayerRot" | "MovePlayerPosRot"))
-        .expect("the bot did not send its new rotation");
+    bot.wait_sent(Duration::from_secs(5), |packet| {
+        matches!(variant(packet).as_str(), "MovePlayerRot" | "MovePlayerPosRot")
+    })
+    .expect("the bot did not send its new rotation");
     // azalea rounds a rotation to what a mouse can turn by, as vanilla does (20 becomes 19.95).
-    let direction = wait_js(host, "const d = client.direction(); return Math.abs(d.yRot - 90) < 0.1 ? d : null;", Duration::from_secs(5));
+    let direction = wait_js(
+        host,
+        "const d = client.direction(); return Math.abs(d.yRot - 90) < 0.1 ? d : null;",
+        Duration::from_secs(5),
+    );
     assert!((direction["xRot"].as_f64().unwrap() - 20.0).abs() < 0.1, "{direction}");
 
     eval(host, "client.walk('forward');");
@@ -384,7 +430,10 @@ fn actions_send_vanilla_packets() {
     wait_sent(bot, "ClientCommand");
 
     // A dialog's custom action: custom_click_action with the action's id and the inputs as an NBT payload.
-    eval(host, "const { Dialogs } = await import('azaleajs:dialogs'); const nbt = await import('azaleajs:nbt'); new Dialogs(null).sendCustomClick(client, 'azaleajs:pick', nbt.comp({ choice: nbt.string('north') }));");
+    eval(
+        host,
+        "const { Dialogs } = await import('azaleajs:dialogs'); const nbt = await import('azaleajs:nbt'); new Dialogs(null).sendCustomClick(client, 'azaleajs:pick', nbt.comp({ choice: nbt.string('north') }));",
+    );
     let click = wait_sent(bot, "CustomClickAction");
     let ServerboundGamePacket::CustomClickAction(click) = click else { unreachable!() };
     assert_eq!(click.id.to_string(), "azaleajs:pick");
@@ -436,10 +485,18 @@ fn chat_keeps_to_the_spam_budget() {
 }
 
 /// Runs `code` and waits for the first packet it makes the bot send that `matches` accepts.
-fn sends(world: &World, code: &str, what: &str, matches: impl Fn(&ServerboundGamePacket) -> bool) -> ServerboundGamePacket {
+fn sends(
+    world: &World,
+    code: &str,
+    what: &str,
+    matches: impl Fn(&ServerboundGamePacket) -> bool,
+) -> ServerboundGamePacket {
     world.bot.take_sent();
     eval(&world.host, code);
-    world.bot.wait_sent(Duration::from_secs(5), matches).unwrap_or_else(|| panic!("{code}: the bot did not send {what}"))
+    world
+        .bot
+        .wait_sent(Duration::from_secs(5), matches)
+        .unwrap_or_else(|| panic!("{code}: the bot did not send {what}"))
 }
 
 /// azalea ends every client tick with ServerboundClientTickEnd, as vanilla does (the server counts ticks by it): in a
@@ -452,7 +509,8 @@ fn client_tick_end_every_tick() {
     wait_js(host, &format!("return globalThis.ticks >= {};", start + 60), Duration::from_secs(10));
     let end = eval(host, "return globalThis.ticks;").as_u64().expect("ticks");
     let sent = world.bot.take_sent();
-    let tick_ends = sent.iter().filter(|packet| matches!(packet, ServerboundGamePacket::ClientTickEnd(_))).count() as i64;
+    let tick_ends =
+        sent.iter().filter(|packet| matches!(packet, ServerboundGamePacket::ClientTickEnd(_))).count() as i64;
     let ticks = (end - start) as i64;
     println!("ClientTickEnd: {tick_ends} packets in {ticks} ticks");
     // The window's edges can each hold one tick whose packet fell on the other side of a take_sent.
@@ -506,7 +564,12 @@ fn pathfinder_walks_the_floor() {
     // The planner time (`plan=` on the progress line) is the route searches' time; no GOAP brain runs here.
     assert!(stats.get("plan_ns") > 0, "plan_ns {} after {searches} route searches", stats.get("plan_ns"));
     // `moves` are body packets sent: at least the position packets of the walk.
-    assert!(stats.get("moves") >= stats.get("position_packets"), "moves {} < position packets {}", stats.get("moves"), stats.get("position_packets"));
+    assert!(
+        stats.get("moves") >= stats.get("position_packets"),
+        "moves {} < position packets {}",
+        stats.get("moves"),
+        stats.get("position_packets")
+    );
     assert!(stats.get("moves") > 0);
 }
 
@@ -559,11 +622,14 @@ fn player_verbs() {
         globalThis.pendingWindow = player.waitForWindow(5000);
         "#,
     );
-    bot.receive(ClientboundOpenScreen { container_id: 6, menu_type: MenuKind::Generic9x3, title: "Shop".into() }).unwrap();
+    bot.receive(ClientboundOpenScreen { container_id: 6, menu_type: MenuKind::Generic9x3, title: "Shop".into() })
+        .unwrap();
     bot.receive(ClientboundContainerSetContent {
         container_id: 6,
         state_id: 2,
-        items: (0..63).map(|slot| if slot == 0 { ItemStack::new(ItemKind::Diamond, 2) } else { ItemStack::Empty }).collect(),
+        items: (0..63)
+            .map(|slot| if slot == 0 { ItemStack::new(ItemKind::Diamond, 2) } else { ItemStack::Empty })
+            .collect(),
         carried_item: ItemStack::Empty,
     })
     .unwrap();
@@ -592,9 +658,15 @@ fn player_verbs() {
     bot.take_sent();
     eval(host, "globalThis.held = testPlayer.hold('forward', 400);");
     wait_sent(bot, "PlayerInput");
-    let controls = eval(host, "const during = testPlayer.getControlState('forward'); await held; return [during, testPlayer.getControlState('forward')];");
+    let controls = eval(
+        host,
+        "const during = testPlayer.getControlState('forward'); await held; return [during, testPlayer.getControlState('forward')];",
+    );
     assert_eq!(controls, json!([true, false]));
-    let refused = eval(host, "try { testPlayer.setControlState('fly', true); return null; } catch (error) { return error.message; }");
+    let refused = eval(
+        host,
+        "try { testPlayer.setControlState('fly', true); return null; } catch (error) { return error.message; }",
+    );
     assert!(refused.as_str().unwrap().contains("no control"), "{refused}");
 
     // walk(goal, timeoutMillis): the path finder to a goal, 'arrived'; a walk the time runs out on says so.
@@ -643,8 +715,10 @@ fn player_verbs() {
           window: facade.currentWindow, entities: typeof facade.entities, chat: typeof facade.chat };
         "#,
     );
-    bot.wait_sent(Duration::from_secs(5), |packet| matches!(variant(packet).as_str(), "MovePlayerRot" | "MovePlayerPosRot"))
-        .expect("the bot turned");
+    bot.wait_sent(Duration::from_secs(5), |packet| {
+        matches!(variant(packet).as_str(), "MovePlayerRot" | "MovePlayerPosRot")
+    })
+    .expect("the bot turned");
     assert_eq!(state["username"], "sim_bot");
     assert_eq!(state["same"], true);
     assert!((state["yRot"].as_f64().unwrap() - 90.0).abs() < 0.1, "{state}");
@@ -665,7 +739,17 @@ fn mineflayer_bot_members() {
     bot.receive(ClientboundContainerSetContent {
         container_id: 0,
         state_id: 3,
-        items: (0..46).map(|slot| if slot == 36 { ItemStack::new(ItemKind::Bread, 5) } else if slot == 37 { ItemStack::new(ItemKind::IronSword, 1) } else { ItemStack::Empty }).collect(),
+        items: (0..46)
+            .map(|slot| {
+                if slot == 36 {
+                    ItemStack::new(ItemKind::Bread, 5)
+                } else if slot == 37 {
+                    ItemStack::new(ItemKind::IronSword, 1)
+                } else {
+                    ItemStack::Empty
+                }
+            })
+            .collect(),
         carried_item: ItemStack::Empty,
     })
     .unwrap();
@@ -720,39 +804,68 @@ fn mineflayer_bot_members() {
     assert!(read["unknown"].as_str().unwrap().contains("no packet flying"), "{read}");
 
     // block_dig status 6 swaps the hands; status 0 starts digging where it says (the chaos archetype).
-    let packet = sends(world, "facade._client.write('block_dig', { status: 6, location: { x: 0, y: 0, z: 0 }, face: 0, sequence: 0 });", "PlayerAction", |p| matches!(p, ServerboundGamePacket::PlayerAction(_)));
+    let packet = sends(
+        world,
+        "facade._client.write('block_dig', { status: 6, location: { x: 0, y: 0, z: 0 }, face: 0, sequence: 0 });",
+        "PlayerAction",
+        |p| matches!(p, ServerboundGamePacket::PlayerAction(_)),
+    );
     let ServerboundGamePacket::PlayerAction(packet) = packet else { unreachable!() };
     assert_eq!(packet.action, Action::SwapItemWithOffhand);
-    let packet = sends(world, "facade._client.write('block_dig', { status: 0, location: { x: 3, y: 63, z: 4 }, face: 1 });", "PlayerAction", |p| matches!(p, ServerboundGamePacket::PlayerAction(_)));
+    let packet = sends(
+        world,
+        "facade._client.write('block_dig', { status: 0, location: { x: 3, y: 63, z: 4 }, face: 1 });",
+        "PlayerAction",
+        |p| matches!(p, ServerboundGamePacket::PlayerAction(_)),
+    );
     let ServerboundGamePacket::PlayerAction(packet) = packet else { unreachable!() };
     assert_eq!((packet.action, packet.pos), (Action::StartDestroyBlock, BlockPos::new(3, 63, 4)));
-    let packet = sends(world, "facade._client.write('block_dig', { status: 4 });", "PlayerAction", |p| matches!(p, ServerboundGamePacket::PlayerAction(_)));
+    let packet = sends(world, "facade._client.write('block_dig', { status: 4 });", "PlayerAction", |p| {
+        matches!(p, ServerboundGamePacket::PlayerAction(_))
+    });
     let ServerboundGamePacket::PlayerAction(packet) = packet else { unreachable!() };
     assert_eq!(packet.action, Action::DropItem);
     sends(world, "facade._client.write('arm_animation', { hand: 0 });", "Punch", |p| variant(p) == "Punch");
-    let packet = sends(world, "facade._client.write('held_item_slot', { slotId: 4 });", "SetCarriedItem", |p| matches!(p, ServerboundGamePacket::SetCarriedItem(_)));
+    let packet = sends(world, "facade._client.write('held_item_slot', { slotId: 4 });", "SetCarriedItem", |p| {
+        matches!(p, ServerboundGamePacket::SetCarriedItem(_))
+    });
     let ServerboundGamePacket::SetCarriedItem(packet) = packet else { unreachable!() };
     assert_eq!(packet.slot, 4);
-    let packet = sends(world, "facade._client.write('use_entity', { target: 4244, mouse: 1 });", "Attack", |p| matches!(p, ServerboundGamePacket::Attack(_)));
+    let packet = sends(world, "facade._client.write('use_entity', { target: 4244, mouse: 1 });", "Attack", |p| {
+        matches!(p, ServerboundGamePacket::Attack(_))
+    });
     let ServerboundGamePacket::Attack(packet) = packet else { unreachable!() };
     assert_eq!(packet.entity_id, MinecraftEntityId(4244));
-    let packet = sends(world, "facade._client.write('chat_command', { command: 'spawn' });", "ChatCommand", |p| matches!(p, ServerboundGamePacket::ChatCommand(_)));
+    let packet = sends(world, "facade._client.write('chat_command', { command: 'spawn' });", "ChatCommand", |p| {
+        matches!(p, ServerboundGamePacket::ChatCommand(_))
+    });
     let ServerboundGamePacket::ChatCommand(packet) = packet else { unreachable!() };
     assert_eq!(packet.command, "spawn");
     sends(world, "facade._client.write('use_item', { hand: 0 });", "UseItem", |p| variant(p) == "UseItem");
 
     // equip(item, 'hand') puts the stack in the hand (eat, builder); consume() eats it (UseItem).
-    sends(world, "globalThis.equipped = facade.equip(facade.inventory.items().find((item) => item.name === 'iron_sword'), 'hand');", "SetCarriedItem", |p| {
-        matches!(p, ServerboundGamePacket::SetCarriedItem(packet) if packet.slot == 1)
-    });
+    sends(
+        world,
+        "globalThis.equipped = facade.equip(facade.inventory.items().find((item) => item.name === 'iron_sword'), 'hand');",
+        "SetCarriedItem",
+        |p| matches!(p, ServerboundGamePacket::SetCarriedItem(packet) if packet.slot == 1),
+    );
     assert_eq!(eval(host, "await equipped; return facade.heldItem?.name;"), "iron_sword");
-    let refused = eval(host, "try { await facade.equip('diamond_hoe', 'hand'); return null; } catch (error) { return error.message; }");
+    let refused = eval(
+        host,
+        "try { await facade.equip('diamond_hoe', 'hand'); return null; } catch (error) { return error.message; }",
+    );
     assert!(refused.as_str().unwrap().contains("Can't find diamond_hoe"), "{refused}");
     sends(world, "facade.consume().catch(() => {});", "UseItem", |p| variant(p) == "UseItem");
     // toss(type, null, 1): one of the stack thrown, a throw click on its slot (chaos).
-    sends(world, "facade.toss(facade.registry.itemsByName.bread.id, null, 1);", "ContainerClick", |p| variant(p) == "ContainerClick");
+    sends(world, "facade.toss(facade.registry.itemsByName.bread.id, null, 1);", "ContainerClick", |p| {
+        variant(p) == "ContainerClick"
+    });
     // clickWindow on a slot outside the window is refused, as mineflayer refuses it (chaos counts that).
-    let bad = eval(host, "try { await facade.clickWindow(facade.inventory.slots.length + 10, 0, 0); return null; } catch (error) { return error.message; }");
+    let bad = eval(
+        host,
+        "try { await facade.clickWindow(facade.inventory.slots.length + 10, 0, 0); return null; } catch (error) { return error.message; }",
+    );
     assert!(bad.as_str().unwrap().contains("outside the menu"), "{bad}");
 
     // tabComplete answers in mineflayer 4's shape, { match } (the fuzzer).
@@ -760,7 +873,10 @@ fn mineflayer_bot_members() {
     let request = wait_sent(bot, "CommandSuggestion");
     let ServerboundGamePacket::CommandSuggestion(request) = request else { unreachable!() };
     let range = azalea::brigadier::context::StringRange::new(1, 3);
-    let suggestions = azalea::brigadier::suggestion::Suggestions::new(range, vec![azalea::brigadier::suggestion::Suggestion::new(range, "help")]);
+    let suggestions = azalea::brigadier::suggestion::Suggestions::new(
+        range,
+        vec![azalea::brigadier::suggestion::Suggestion::new(range, "help")],
+    );
     bot.receive(ClientboundCommandSuggestions { id: request.id, suggestions }).unwrap();
     assert_eq!(eval(host, "return (await completed).map((s) => s.match);"), json!(["help"]));
 }

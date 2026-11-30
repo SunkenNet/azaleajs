@@ -13,19 +13,17 @@ use std::{collections::BTreeMap, path::PathBuf, sync::Arc, thread, time::Duratio
 
 use anyhow::Context;
 use azalea::{
-    Client, ClientInformation, StartClientOpts, TokioRuntimeHandle, account::Account, app::App,
-    bot::DefaultBotPlugins, join::ConnectOpts, protocol::address::ResolvableAddr,
-    swarm::DefaultSwarmPlugins,
+    Client, ClientInformation, StartClientOpts, TokioRuntimeHandle, account::Account, app::App, bot::DefaultBotPlugins,
+    join::ConnectOpts, protocol::address::ResolvableAddr, swarm::DefaultSwarmPlugins,
 };
 use azalea_client::{DefaultPlugins, start_ecs_runner};
-use parking_lot::RwLock;
 use azaleajs_render::{HudInfo, RenderOptions, render_plugin, run_window};
+use parking_lot::RwLock;
 
 fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "info,wgpu=warn,naga=warn".into()),
+            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info,wgpu=warn,naga=warn".into()),
         )
         .init();
 
@@ -35,10 +33,7 @@ fn main() -> anyhow::Result<()> {
     let out = PathBuf::from(args.next().context(usage)?);
     let frames: u32 = args.next().map(|f| f.parse()).transpose()?.unwrap_or(600);
 
-    let assets_dir = azaleajs_assets::fetch(
-        azaleajs_assets::MC_VERSION,
-        &azaleajs_assets::default_assets_root(),
-    )?;
+    let assets_dir = azaleajs_assets::fetch(azaleajs_assets::MC_VERSION, &azaleajs_assets::default_assets_root())?;
 
     let hud = Arc::new(RwLock::new(BTreeMap::new()));
     hud.write().insert(
@@ -54,44 +49,27 @@ fn main() -> anyhow::Result<()> {
         },
     );
 
-    let opts = RenderOptions {
-        assets_dir,
-        screenshot: Some(out),
-        exit_after_frames: Some(frames),
-        width: 1280,
-        height: 720,
-    };
+    let opts =
+        RenderOptions { assets_dir, screenshot: Some(out), exit_after_frames: Some(frames), width: 1280, height: 720 };
     let (plugin, handle) = render_plugin(&opts, hud.clone());
 
     // the bot engine: one App, the ECS runner on a background thread
     let ecs_thread = thread::spawn(move || -> anyhow::Result<()> {
-        let rt = tokio::runtime::Builder::new_current_thread()
-            .enable_all()
-            .build()?;
+        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build()?;
         let local = tokio::task::LocalSet::new();
         local.block_on(&rt, async move {
             let mut app = App::new();
-            app.add_plugins((DefaultPlugins, DefaultBotPlugins, DefaultSwarmPlugins))
-                .add_plugins(plugin);
+            app.add_plugins((DefaultPlugins, DefaultBotPlugins, DefaultSwarmPlugins)).add_plugins(plugin);
             let (ecs, start_running_systems, _appexit_rx) = start_ecs_runner(app.main_mut());
-            ecs.write()
-                .insert_resource(TokioRuntimeHandle(tokio::runtime::Handle::current()));
+            ecs.write().insert_resource(TokioRuntimeHandle(tokio::runtime::Handle::current()));
             start_running_systems();
 
-            let address = address
-                .as_str()
-                .resolve()
-                .await
-                .with_context(|| format!("resolving {address}"))?;
+            let address = address.as_str().resolve().await.with_context(|| format!("resolving {address}"))?;
             let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
             let client = Client::start_client(StartClientOpts {
                 ecs_lock: ecs.clone(),
                 account: Account::offline("render_smoke"),
-                connect_opts: ConnectOpts {
-                    address,
-                    server_proxy: None,
-                    sessionserver_proxy: None,
-                },
+                connect_opts: ConnectOpts { address, server_proxy: None, sessionserver_proxy: None },
                 event_sender: Some(tx),
             })
             .await;

@@ -22,19 +22,11 @@ impl Texture {
         tex
     }
 
-    pub fn from_egui_image(
-        ctx: &VkContext,
-        image: &egui::ColorImage,
-        options: egui::TextureOptions,
-    ) -> Self {
+    pub fn from_egui_image(ctx: &VkContext, image: &egui::ColorImage, options: egui::TextureOptions) -> Self {
         let width = image.width() as u32;
         let height = image.height() as u32;
 
-        let rgba_data: Vec<u8> = image
-            .pixels
-            .iter()
-            .flat_map(|c| [c.r(), c.g(), c.b(), c.a()])
-            .collect();
+        let rgba_data: Vec<u8> = image.pixels.iter().flat_map(|c| [c.r(), c.g(), c.b(), c.a()]).collect();
 
         let mag_filter = match options.magnification {
             egui::TextureFilter::Linear => vk::Filter::LINEAR,
@@ -50,19 +42,9 @@ impl Texture {
         tex
     }
 
-    pub fn new(
-        ctx: &VkContext,
-        width: u32,
-        height: u32,
-        mag_filter: vk::Filter,
-        min_filter: vk::Filter,
-    ) -> Self {
+    pub fn new(ctx: &VkContext, width: u32, height: u32, mag_filter: vk::Filter, min_filter: vk::Filter) -> Self {
         let allocator = ctx.allocator();
-        let extent = vk::Extent3D {
-            width,
-            height,
-            depth: 1,
-        };
+        let extent = vk::Extent3D { width, height, depth: 1 };
 
         let image_info = vk::ImageCreateInfo::default()
             .image_type(vk::ImageType::TYPE_2D)
@@ -113,21 +95,10 @@ impl Texture {
 
         let sampler = unsafe { ctx.device().create_sampler(&sampler_info, None).unwrap() };
 
-        Self {
-            image,
-            allocation,
-            view,
-            sampler,
-        }
+        Self { image, allocation, view, sampler }
     }
 
-    pub fn upload_data_one_time(
-        &mut self,
-        ctx: &VkContext,
-        rgba_data: &[u8],
-        width: u32,
-        height: u32,
-    ) {
+    pub fn upload_data_one_time(&mut self, ctx: &VkContext, rgba_data: &[u8], width: u32, height: u32) {
         let _allocator = ctx.allocator();
         let image_size = rgba_data.len() as vk::DeviceSize;
 
@@ -146,14 +117,7 @@ impl Texture {
     pub fn upload_data(&mut self, frame: &mut FrameCtx, rgba_data: &[u8], width: u32, height: u32) {
         let staging_buf = Buffer::new_staging(frame.ctx, rgba_data.len() as u64);
 
-        Self::record_image_upload(
-            frame.ctx.device(),
-            frame.cmd,
-            &staging_buf,
-            self.image,
-            width,
-            height,
-        );
+        Self::record_image_upload(frame.ctx.device(), frame.cmd, &staging_buf, self.image, width, height);
 
         frame.delete(staging_buf);
     }
@@ -182,11 +146,7 @@ impl Texture {
                 base_array_layer: 0,
                 layer_count: 1,
             })
-            .image_extent(vk::Extent3D {
-                width,
-                height,
-                depth: 1,
-            });
+            .image_extent(vk::Extent3D { width, height, depth: 1 });
 
         let barrier_to_transfer = vk::ImageMemoryBarrier::default()
             .old_layout(vk::ImageLayout::UNDEFINED)
@@ -239,8 +199,7 @@ impl Texture {
         unsafe {
             ctx.device().destroy_sampler(self.sampler, None);
             ctx.device().destroy_image_view(self.view, None);
-            ctx.allocator()
-                .destroy_image(self.image, &mut self.allocation);
+            ctx.allocator().destroy_image(self.image, &mut self.allocation);
         }
     }
 }

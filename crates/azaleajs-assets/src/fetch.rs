@@ -15,8 +15,7 @@ use anyhow::{Context, bail};
 use sha1::{Digest, Sha1};
 
 /// Mojang's version manifest.
-pub const VERSION_MANIFEST_URL: &str =
-    "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
+pub const VERSION_MANIFEST_URL: &str = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 
 /// The Minecraft version azalea speaks, e.g. `26.3`.
 pub const MC_VERSION: &str = azalea_protocol::packets::VERSION_NAME;
@@ -78,10 +77,7 @@ pub fn fetch(mc_version: &str, dest: &Path) -> anyhow::Result<PathBuf> {
         fs::remove_dir_all(&out)?;
     }
     fs::rename(&tmp, &out)?;
-    fs::write(
-        out.join(MARKER),
-        format!("version={mc_version}\nsha1={sha1}\nfiles={count}\n"),
-    )?;
+    fs::write(out.join(MARKER), format!("version={mc_version}\nsha1={sha1}\nfiles={count}\n"))?;
     tracing::info!("extracted {count} asset files into {}", out.display());
     Ok(out)
 }
@@ -106,12 +102,8 @@ pub fn download_info(mc_version: &str, kind: &str) -> anyhow::Result<(String, St
         .to_owned();
     let version: serde_json::Value = get_json(&version_url)?;
     let download = &version["downloads"][kind];
-    let url = download["url"]
-        .as_str()
-        .with_context(|| format!("version {mc_version} has no {kind} download"))?;
-    let sha1 = download["sha1"]
-        .as_str()
-        .with_context(|| format!("version {mc_version} has no {kind} sha1"))?;
+    let url = download["url"].as_str().with_context(|| format!("version {mc_version} has no {kind} download"))?;
+    let sha1 = download["sha1"].as_str().with_context(|| format!("version {mc_version} has no {kind} sha1"))?;
     Ok((url.to_owned(), sha1.to_owned()))
 }
 
@@ -169,9 +161,7 @@ fn extract_assets(jar: &[u8], out: &Path) -> anyhow::Result<usize> {
         }
         let mut buf = Vec::with_capacity(entry.size() as usize);
         entry.read_to_end(&mut buf)?;
-        fs::File::create(&path)
-            .with_context(|| format!("creating {}", path.display()))?
-            .write_all(&buf)?;
+        fs::File::create(&path).with_context(|| format!("creating {}", path.display()))?.write_all(&buf)?;
         count += 1;
     }
     if count == 0 {

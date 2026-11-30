@@ -29,11 +29,7 @@ impl Default for WorldTypeElement {
         Self {
             temperature: 0.8,
             downfall: 0.4,
-            effects: BiomeEffects {
-                water_color: 0x3f76e4,
-                foliage_color: None,
-                grass_color: None,
-            },
+            effects: BiomeEffects { water_color: 0x3f76e4, foliage_color: None, grass_color: None },
         }
     }
 }
@@ -68,9 +64,7 @@ impl WorldTypeElement {
             temperature: float(c, "temperature").unwrap_or(default.temperature),
             downfall: float(c, "downfall").unwrap_or(default.downfall),
             effects: BiomeEffects {
-                water_color: effects
-                    .and_then(|e| color(e.get("water_color")))
-                    .unwrap_or(default.effects.water_color),
+                water_color: effects.and_then(|e| color(e.get("water_color"))).unwrap_or(default.effects.water_color),
                 foliage_color: effects.and_then(|e| color(e.get("foliage_color"))),
                 grass_color: effects.and_then(|e| color(e.get("grass_color"))),
             },

@@ -23,31 +23,17 @@ impl HiZPyramid {
         let image_info = vk::ImageCreateInfo::default()
             .image_type(vk::ImageType::TYPE_2D)
             .format(vk::Format::R32_SFLOAT)
-            .extent(vk::Extent3D {
-                width,
-                height,
-                depth: 1,
-            })
+            .extent(vk::Extent3D { width, height, depth: 1 })
             .mip_levels(mip_levels)
             .array_layers(1)
             .samples(vk::SampleCountFlags::TYPE_1)
             .tiling(vk::ImageTiling::OPTIMAL)
-            .usage(
-                vk::ImageUsageFlags::STORAGE
-                    | vk::ImageUsageFlags::SAMPLED
-                    | vk::ImageUsageFlags::TRANSFER_DST,
-            )
+            .usage(vk::ImageUsageFlags::STORAGE | vk::ImageUsageFlags::SAMPLED | vk::ImageUsageFlags::TRANSFER_DST)
             .sharing_mode(vk::SharingMode::EXCLUSIVE);
 
-        let alloc_info = vk_mem::AllocationCreateInfo {
-            usage: vk_mem::MemoryUsage::AutoPreferDevice,
-            ..Default::default()
-        };
-        let (image, allocation) = unsafe {
-            ctx.allocator()
-                .create_image(&image_info, &alloc_info)
-                .unwrap()
-        };
+        let alloc_info =
+            vk_mem::AllocationCreateInfo { usage: vk_mem::MemoryUsage::AutoPreferDevice, ..Default::default() };
+        let (image, allocation) = unsafe { ctx.allocator().create_image(&image_info, &alloc_info).unwrap() };
 
         ctx.label_object(image, "HiZ Image");
         let sampler_info = vk::SamplerCreateInfo::default()
@@ -71,11 +57,7 @@ impl HiZPyramid {
                 base_array_layer: 0,
                 layer_count: 1,
             });
-        let full_view = unsafe {
-            ctx.device()
-                .create_image_view(&full_view_info, None)
-                .unwrap()
-        };
+        let full_view = unsafe { ctx.device().create_image_view(&full_view_info, None).unwrap() };
 
         let mut mip_views = Vec::with_capacity(mip_levels as usize);
         for level in 0..mip_levels {
@@ -94,14 +76,7 @@ impl HiZPyramid {
             mip_views.push(view);
         }
 
-        Self {
-            image,
-            allocation,
-            sampler,
-            mip_levels,
-            mip_views,
-            full_view,
-        }
+        Self { image, allocation, sampler, mip_levels, mip_views, full_view }
     }
 
     pub fn destroy(&mut self, ctx: &VkContext) {
@@ -113,8 +88,7 @@ impl HiZPyramid {
                 d.destroy_image_view(v, None);
             }
             d.destroy_sampler(self.sampler, None);
-            ctx.allocator()
-                .destroy_image(self.image, &mut self.allocation);
+            ctx.allocator().destroy_image(self.image, &mut self.allocation);
         }
     }
 }
@@ -159,13 +133,8 @@ impl HiZCompute {
                 .descriptor_count(1)
                 .stage_flags(vk::ShaderStageFlags::COMPUTE),
         ];
-        let copy_layout_info =
-            vk::DescriptorSetLayoutCreateInfo::default().bindings(&copy_bindings);
-        let copy_layout = unsafe {
-            ctx.device()
-                .create_descriptor_set_layout(&copy_layout_info, None)
-                .unwrap()
-        };
+        let copy_layout_info = vk::DescriptorSetLayoutCreateInfo::default().bindings(&copy_bindings);
+        let copy_layout = unsafe { ctx.device().create_descriptor_set_layout(&copy_layout_info, None).unwrap() };
 
         let reduce_bindings = [
             vk::DescriptorSetLayoutBinding::default()
@@ -179,32 +148,23 @@ impl HiZCompute {
                 .descriptor_count(1)
                 .stage_flags(vk::ShaderStageFlags::COMPUTE),
         ];
-        let reduce_layout_info =
-            vk::DescriptorSetLayoutCreateInfo::default().bindings(&reduce_bindings);
-        let reduce_layout = unsafe {
-            ctx.device()
-                .create_descriptor_set_layout(&reduce_layout_info, None)
-                .unwrap()
-        };
+        let reduce_layout_info = vk::DescriptorSetLayoutCreateInfo::default().bindings(&reduce_bindings);
+        let reduce_layout = unsafe { ctx.device().create_descriptor_set_layout(&reduce_layout_info, None).unwrap() };
 
         let copy_pipeline_layout = unsafe {
-            let pli = vk::PipelineLayoutCreateInfo::default()
-                .set_layouts(std::slice::from_ref(&copy_layout));
+            let pli = vk::PipelineLayoutCreateInfo::default().set_layouts(std::slice::from_ref(&copy_layout));
             ctx.device().create_pipeline_layout(&pli, None).unwrap()
         };
 
         let reduce_pipeline_layout = unsafe {
-            let pli = vk::PipelineLayoutCreateInfo::default()
-                .set_layouts(std::slice::from_ref(&reduce_layout));
+            let pli = vk::PipelineLayoutCreateInfo::default().set_layouts(std::slice::from_ref(&reduce_layout));
             ctx.device().create_pipeline_layout(&pli, None).unwrap()
         };
 
         let copy_pipeline = create_compute_pipeline(ctx, module, "hiz::copy", copy_pipeline_layout);
-        let reduce_pipeline =
-            create_compute_pipeline(ctx, module, "hiz::reduce", reduce_pipeline_layout);
+        let reduce_pipeline = create_compute_pipeline(ctx, module, "hiz::reduce", reduce_pipeline_layout);
 
-        let (pool, copy_sets, reduce_sets) =
-            Self::alloc_sets(ctx, copy_layout, reduce_layout, frames, mip_levels);
+        let (pool, copy_sets, reduce_sets) = Self::alloc_sets(ctx, copy_layout, reduce_layout, frames, mip_levels);
 
         let depth_sampler_info = vk::SamplerCreateInfo::default()
             .mag_filter(vk::Filter::NEAREST)
@@ -215,11 +175,7 @@ impl HiZCompute {
             .address_mode_w(vk::SamplerAddressMode::CLAMP_TO_EDGE)
             .min_lod(0.0)
             .max_lod(0.0);
-        let depth_sampler = unsafe {
-            ctx.device()
-                .create_sampler(&depth_sampler_info, None)
-                .unwrap()
-        };
+        let depth_sampler = unsafe { ctx.device().create_sampler(&depth_sampler_info, None).unwrap() };
 
         let this = Self {
             copy_layout,
@@ -240,12 +196,7 @@ impl HiZCompute {
         this
     }
 
-    pub fn recreate(
-        &mut self,
-        ctx: &VkContext,
-        pyramids: &[HiZPyramid],
-        depth_images: &[AllocatedImage],
-    ) {
+    pub fn recreate(&mut self, ctx: &VkContext, pyramids: &[HiZPyramid], depth_images: &[AllocatedImage]) {
         assert!(!pyramids.is_empty());
         assert_eq!(pyramids.len(), depth_images.len());
 
@@ -254,13 +205,8 @@ impl HiZCompute {
 
         if new_frames != self.frames || new_mips != self.mip_levels {
             unsafe { ctx.device().destroy_descriptor_pool(self.pool, None) };
-            let (pool, copy_sets, reduce_sets) = Self::alloc_sets(
-                ctx,
-                self.copy_layout,
-                self.reduce_layout,
-                new_frames,
-                new_mips,
-            );
+            let (pool, copy_sets, reduce_sets) =
+                Self::alloc_sets(ctx, self.copy_layout, self.reduce_layout, new_frames, new_mips);
             self.pool = pool;
             self.copy_sets = copy_sets;
             self.reduce_sets = reduce_sets;
@@ -277,46 +223,27 @@ impl HiZCompute {
         reduce_layout: vk::DescriptorSetLayout,
         frames: usize,
         mip_levels: u32,
-    ) -> (
-        vk::DescriptorPool,
-        Vec<vk::DescriptorSet>,
-        Vec<Vec<vk::DescriptorSet>>,
-    ) {
+    ) -> (vk::DescriptorPool, Vec<vk::DescriptorSet>, Vec<Vec<vk::DescriptorSet>>) {
         let copy_total = frames;
         let reduce_total = frames * (mip_levels as usize - 1);
 
         let sizes = [
-            vk::DescriptorPoolSize::default()
-                .ty(vk::DescriptorType::SAMPLED_IMAGE)
-                .descriptor_count(copy_total as u32),
+            vk::DescriptorPoolSize::default().ty(vk::DescriptorType::SAMPLED_IMAGE).descriptor_count(copy_total as u32),
             vk::DescriptorPoolSize::default()
                 .ty(vk::DescriptorType::STORAGE_IMAGE)
                 .descriptor_count((copy_total + reduce_total * 2) as u32),
         ];
-        let pool_info = vk::DescriptorPoolCreateInfo::default()
-            .pool_sizes(&sizes)
-            .max_sets((copy_total + reduce_total) as u32);
-        let pool = unsafe {
-            ctx.device()
-                .create_descriptor_pool(&pool_info, None)
-                .unwrap()
-        };
+        let pool_info =
+            vk::DescriptorPoolCreateInfo::default().pool_sizes(&sizes).max_sets((copy_total + reduce_total) as u32);
+        let pool = unsafe { ctx.device().create_descriptor_pool(&pool_info, None).unwrap() };
 
         let copy_layouts = vec![copy_layout; copy_total];
-        let copy_alloc = vk::DescriptorSetAllocateInfo::default()
-            .descriptor_pool(pool)
-            .set_layouts(&copy_layouts);
+        let copy_alloc = vk::DescriptorSetAllocateInfo::default().descriptor_pool(pool).set_layouts(&copy_layouts);
         let copy_sets = unsafe { ctx.device().allocate_descriptor_sets(&copy_alloc).unwrap() };
 
         let reduce_layouts = vec![reduce_layout; reduce_total];
-        let reduce_alloc = vk::DescriptorSetAllocateInfo::default()
-            .descriptor_pool(pool)
-            .set_layouts(&reduce_layouts);
-        let reduce_flat = unsafe {
-            ctx.device()
-                .allocate_descriptor_sets(&reduce_alloc)
-                .unwrap()
-        };
+        let reduce_alloc = vk::DescriptorSetAllocateInfo::default().descriptor_pool(pool).set_layouts(&reduce_layouts);
+        let reduce_flat = unsafe { ctx.device().allocate_descriptor_sets(&reduce_alloc).unwrap() };
 
         let mut reduce_sets = Vec::with_capacity(frames);
         let per_frame = mip_levels as usize - 1;
@@ -329,12 +256,7 @@ impl HiZCompute {
         (pool, copy_sets, reduce_sets)
     }
 
-    pub fn recreate_descriptors(
-        &self,
-        device: &Device,
-        pyramids: &[HiZPyramid],
-        depth_images: &[AllocatedImage],
-    ) {
+    pub fn recreate_descriptors(&self, device: &Device, pyramids: &[HiZPyramid], depth_images: &[AllocatedImage]) {
         assert_eq!(pyramids.len(), self.frames);
         assert_eq!(depth_images.len(), self.frames);
 
@@ -398,13 +320,7 @@ impl HiZCompute {
     }
 
     pub fn dispatch_all_levels(&self, frame_ctx: &mut FrameCtx) {
-        let FrameCtx {
-            ctx,
-            cmd,
-            image_index,
-            render_targets,
-            ..
-        } = frame_ctx;
+        let FrameCtx { ctx, cmd, image_index, render_targets, .. } = frame_ctx;
         let extent = render_targets.extent();
         let device = ctx.device();
         let pyramid = &render_targets.depth_pyramids[*image_index as usize];
@@ -564,12 +480,8 @@ fn create_compute_pipeline(
             .stage(vk::ShaderStageFlags::COMPUTE)
             .module(module)
             .name(&entry);
-        let ci = vk::ComputePipelineCreateInfo::default()
-            .stage(stage)
-            .layout(pipeline_layout);
+        let ci = vk::ComputePipelineCreateInfo::default().stage(stage).layout(pipeline_layout);
 
-        ctx.device()
-            .create_compute_pipelines(vk::PipelineCache::null(), std::slice::from_ref(&ci), None)
-            .unwrap()[0]
+        ctx.device().create_compute_pipelines(vk::PipelineCache::null(), std::slice::from_ref(&ci), None).unwrap()[0]
     }
 }

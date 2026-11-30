@@ -9,8 +9,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
-use azaleajs_engine::stats::Stats;
 use azaleajs_engine::metrics::Metrics;
+use azaleajs_engine::stats::Stats;
 
 /// The exporter's content type (Prometheus' text exposition format 0.0.4).
 pub const CONTENT_TYPE: &str = "text/plain; version=0.0.4; charset=utf-8";
@@ -140,8 +140,13 @@ mod tests {
         let mut reply = String::new();
         stream.read_to_string(&mut reply).unwrap();
         assert!(reply.starts_with("HTTP/1.1 200 OK\r\n"), "{reply}");
-        assert!(reply.contains("# TYPE azaleajs_connect_attempts_total counter\nazaleajs_connect_attempts_total 3\n"), "{reply}");
+        assert!(
+            reply.contains("# TYPE azaleajs_connect_attempts_total counter\nazaleajs_connect_attempts_total 3\n"),
+            "{reply}"
+        );
         exporter.stop();
-        assert!(TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], port)), Duration::from_millis(200)).is_err());
+        assert!(
+            TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], port)), Duration::from_millis(200)).is_err()
+        );
     }
 }

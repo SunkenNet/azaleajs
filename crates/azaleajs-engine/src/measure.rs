@@ -16,12 +16,12 @@ use azalea::entity::LocalEntity;
 use azalea::pathfinder::{ComputePath, GotoEvent, PathFoundEvent, StopPathfindingEvent};
 use azalea::protocol::packets::ConnectionProtocol;
 use azalea_client::connection::PacketReadErrorEvent;
-use azalea_client::packet::login::{ReceiveHelloEvent, ReceiveLoginPacketEvent};
-use azalea_protocol::packets::login::ClientboundLoginPacket;
 use azalea_client::packet::game::SendGamePacketEvent;
+use azalea_client::packet::login::{ReceiveHelloEvent, ReceiveLoginPacketEvent};
 use azalea_client::player::GameProfileComponent;
 use azalea_core::entity_id::MinecraftEntityId;
 use azalea_protocol::packets::game::{ServerboundGamePacket, ServerboundPingRequest};
+use azalea_protocol::packets::login::ClientboundLoginPacket;
 
 use crate::stats::Stats;
 
@@ -242,7 +242,6 @@ mod tests {
         assert_eq!(PING_EVERY.load(std::sync::atomic::Ordering::Relaxed), PING_EVERY_TICKS);
         assert_eq!((0..400).filter(|tick| pings_on(*tick, 7)).count(), 4);
     }
-
 
     #[test]
     fn ticks_on_time_or_a_little_late_are_not_given_up() {

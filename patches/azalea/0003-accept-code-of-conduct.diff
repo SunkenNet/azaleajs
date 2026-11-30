@@ -5,11 +5,11 @@
 # server. Accept it at once, as a player who clicks accept does. Checked by
 # crates/azaleajs-engine/tests/code_of_conduct.rs. Drop this patch once upstream
 # azalea answers the packet.
-# Applied by scripts/sync-azalea.sh with `git apply` from the repo root.
-diff --git a/vendor/azalea/azalea-client/src/plugins/packet/config/mod.rs b/vendor/azalea/azalea-client/src/plugins/packet/config/mod.rs
+# Applied inside vendor/azalea by scripts/patch-azalea.sh.
+diff --git a/azalea-client/src/plugins/packet/config/mod.rs b/azalea-client/src/plugins/packet/config/mod.rs
 index 577725eb..ba73dfb2 100644
---- a/vendor/azalea/azalea-client/src/plugins/packet/config/mod.rs
-+++ b/vendor/azalea/azalea-client/src/plugins/packet/config/mod.rs
+--- a/azalea-client/src/plugins/packet/config/mod.rs
++++ b/azalea-client/src/plugins/packet/config/mod.rs
 @@ -243,6 +243,14 @@ impl ConfigPacketHandler<'_> {
      }
      pub fn code_of_conduct(&mut self, p: &ClientboundCodeOfConduct) {

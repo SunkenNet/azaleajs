@@ -7,11 +7,11 @@
 # also ends the connection: the frames can't be told
 # apart any more, and azalea kept reading garbage. Checked by
 # crates/azaleajs-engine/tests/read_errors.rs.
-# Applied by scripts/sync-azalea.sh with `git apply` from the repo root.
-diff --git a/vendor/azalea/azalea-client/src/plugins/connection.rs b/vendor/azalea/azalea-client/src/plugins/connection.rs
+# Applied inside vendor/azalea by scripts/patch-azalea.sh.
+diff --git a/azalea-client/src/plugins/connection.rs b/azalea-client/src/plugins/connection.rs
 index 49d21ec6..2767d1d8 100644
---- a/vendor/azalea/azalea-client/src/plugins/connection.rs
-+++ b/vendor/azalea/azalea-client/src/plugins/connection.rs
+--- a/azalea-client/src/plugins/connection.rs
++++ b/azalea-client/src/plugins/connection.rs
 @@ -45,6 +45,19 @@ impl Plugin for ConnectionPlugin {
      }
  }

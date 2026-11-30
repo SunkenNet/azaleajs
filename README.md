@@ -17,13 +17,37 @@ tests and agents:
 - **an optional Vulkan window** (from [azalea-graphics](https://github.com/urisinger/azalea-graphics)) follows the
   bots, with a HUD of what each one is doing.
 
+## Install
+
+```sh
+# Linux and macOS: the build for this machine into ~/.local/bin, which goes on PATH in your shell's startup file
+curl -fsSL https://github.com/SunkenNet/azaleajs/releases/latest/download/install.sh | sh
+
+# Windows (PowerShell): into %LOCALAPPDATA%\azaleajs\bin, which goes on your user PATH
+irm https://github.com/SunkenNet/azaleajs/releases/latest/download/install.ps1 | iex
+```
+
+The installer checks the binary against the release's `SHA256SUMS`. `sh -s -- --version 0.2.0` picks a release,
+`--dir` another directory and `--no-modify-path` leaves your shell files alone (or `AZALEAJS_VERSION`,
+`AZALEAJS_INSTALL_DIR`, `AZALEAJS_NO_MODIFY_PATH=1`). While the repository is private, the download needs the GitHub
+CLI logged in (`gh auth login`) or `GITHUB_TOKEN`, and the one-liners above need a local copy of the script.
+
+Once a day `azaleajs` asks GitHub, in the background, whether a newer release is out, and says so on stderr when the
+command ends; `azaleajs update` installs it (checked against `SHA256SUMS`, in place of the running binary), `azaleajs
+update --check` only reports. `AZALEAJS_NO_UPDATE_CHECK=1` turns the check off; it is off under CI, when stderr is not
+a terminal, and for `mcp`, `mcp-bridge` and `drive`.
+
+From source (Rust nightly comes from rust-toolchain.toml; azalea is a submodule with our patches on top):
+
+```sh
+git clone --recursive https://github.com/SunkenNet/azaleajs && cd azaleajs
+scripts/patch-azalea.sh                     # after cloning and after any pull that moves vendor/azalea
+cargo build --release -p azaleajs-cli       # target/release/azaleajs
+```
+
 ## Quick start
 
 ```sh
-# Rust nightly comes from rust-toolchain.toml (rustup installs it on the first build)
-cargo build --release -p azaleajs-cli
-alias azaleajs=target/release/azaleajs
-
 azaleajs list                                       # archetypes and scenarios
 azaleajs run wanderer:3,miner:2                     # an ad hoc crowd on localhost:25565 for 60 s
 azaleajs run smoke --server play.example.net        # a bundled scenario
@@ -259,14 +283,16 @@ servers with or without a proxy) is documented in [handshake/README.md](handshak
 |---|---|
 | `crates/azaleajs-engine` | the shared ECS, bot spawning, events, ops, stats and metrics, simulated bots for tests |
 | `crates/azaleajs-js` | QuickJS runtime threads, module loader, TypeScript, runs and the report |
-| `crates/azaleajs-cli` | the `azaleajs` binary: run, list, mcp, mcp-bridge, drive, types, assets |
+| `crates/azaleajs-cli` | the `azaleajs` binary: run, list, mcp, mcp-bridge, drive, types, assets, update |
 | `crates/azaleajs-handshake` | the v1 bot handshake token |
 | `crates/azaleajs-render`, `azaleajs-assets`, `azaleajs-shaders` | the renderer from azalea-graphics |
 | `js/` | every bundled script, compiled into the binary: the library, archetypes, scenarios, examples, types |
-| `vendor/azalea` | upstream azalea (git subtree); `scripts/sync-azalea.sh <commit>` moves it and reapplies `patches/azalea/` |
+| `vendor/azalea` | upstream azalea, a git submodule following its main branch; `patches/azalea/` goes on top (`scripts/patch-azalea.sh`) |
 | `gametest/` | the GameTest harness |
 | `handshake/` | the handshake verifier: Java library, Velocity plugin, Paper plugin, Fabric mod |
-| `scripts/` | end-to-end tests, smoke tests, a local server, the azalea sync |
+| `scripts/` | end-to-end tests, smoke tests, a local server, the azalea patch and sync scripts, the GameTest runner |
+| `install.sh`, `install.ps1` | the installers each release ships |
+| `.github/` | CI, the release workflow, Dependabot |
 | `docs/ARCHITECTURE.md` | how the engine, the runtimes and the scripts fit together |
 
 ## Tests
@@ -276,6 +302,28 @@ servers with or without a proxy) is documented in [handshake/README.md](handshak
 - `scripts/check-types.sh`: the example scripts against `js/types/azaleajs.d.ts`.
 - `scripts/e2e.sh`: a pinned, sha1-checked vanilla 26.3 server and real bots (`--only <part>`, `--render` for the
   renderer); `scripts/server.sh` starts such a server on its own.
+
+## Keeping azalea current
+
+`vendor/azalea` is a submodule of upstream [azalea](https://github.com/azalea-rs/azalea) at a recorded commit, and
+`patches/azalea/*.diff` are the changes this client needs on top, each with a `# Why:` header.
+`scripts/patch-azalea.sh` applies them (it resets the submodule to the recorded commit first, and does nothing when the
+tree is already patched for it). Every week Dependabot opens a pull request that moves the submodule to upstream main;
+CI applies the patches and runs the tests on it. When a patch no longer applies, or upstream now does what a patch did,
+`scripts/sync-azalea.sh [commit]` does the same move locally and explains how to refresh the patch. A bump that changes
+azalea's crates or their dependencies also needs `cargo check` and the new `Cargo.lock` committed (CI says so).
+
+## CI and releases
+
+`.github/workflows/ci.yml` runs on every push and pull request: format, clippy and `cargo test` on Linux and macOS, a
+Windows build, the script types, the handshake Gradle build and the GameTest jar.
+
+To release, set `version` in `[workspace.package]` of `Cargo.toml`, commit, and push a tag `v<version>`.
+`.github/workflows/release.yml` checks the tag against that version, builds `azaleajs` for x86_64 and aarch64 Linux,
+aarch64 and x86_64 macOS and x86_64 Windows, the handshake jars (library, Velocity, Paper, Fabric) and the GameTest jar
+at that version, and publishes them as a GitHub release with `SHA256SUMS`, `install.sh` and `install.ps1`; that
+release is what the installers, `azaleajs update` and the update notice read. Run the workflow by hand to build
+everything without publishing.
 
 ## License and attribution
 

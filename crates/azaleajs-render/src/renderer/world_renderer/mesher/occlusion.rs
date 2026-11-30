@@ -578,10 +578,7 @@ static CAN_OCCLUDE: LazyLock<Box<[bool]>> = LazyLock::new(|| {
 /// Whether a block of this state hides the faces of its neighbours (when its
 /// shape is also a full cube).
 pub fn can_occlude(state: BlockState) -> bool {
-    CAN_OCCLUDE
-        .get(state.id() as usize)
-        .copied()
-        .unwrap_or(false)
+    CAN_OCCLUDE.get(state.id() as usize).copied().unwrap_or(false)
 }
 
 #[cfg(test)]

@@ -11,10 +11,7 @@ pub fn create_egui_render_pass(ctx: &VkContext, format: vk::Format) -> vk::Rende
         .initial_layout(vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL)
         .final_layout(vk::ImageLayout::PRESENT_SRC_KHR);
 
-    let color_ref = vk::AttachmentReference {
-        attachment: 0,
-        layout: vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL,
-    };
+    let color_ref = vk::AttachmentReference { attachment: 0, layout: vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL };
 
     let subpass = vk::SubpassDescription::default()
         .pipeline_bind_point(vk::PipelineBindPoint::GRAPHICS)
@@ -33,9 +30,5 @@ pub fn create_egui_render_pass(ctx: &VkContext, format: vk::Format) -> vk::Rende
         .subpasses(std::slice::from_ref(&subpass))
         .dependencies(std::slice::from_ref(&dependency));
 
-    unsafe {
-        ctx.device()
-            .create_render_pass(&render_pass_info, None)
-            .expect("Failed to create egui render pass")
-    }
+    unsafe { ctx.device().create_render_pass(&render_pass_info, None).expect("Failed to create egui render pass") }
 }

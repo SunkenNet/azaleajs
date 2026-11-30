@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
-use image::{GenericImageView, RgbaImage};
 use azaleajs_assets::processed::{
     animation::Animation,
     atlas::{Atlas, TextureEntry},
 };
+use image::{GenericImageView, RgbaImage};
 
 pub struct AnimationManager {
     block_states: HashMap<String, BlockAnimationState>,
@@ -21,11 +21,7 @@ impl AnimationManager {
                     name.clone(),
                     BlockAnimationState {
                         current_frame: 0,
-                        next_frame: if animation.frames_len(tex.size()) > 1 {
-                            1
-                        } else {
-                            0
-                        },
+                        next_frame: if animation.frames_len(tex.size()) > 1 { 1 } else { 0 },
                         ticks_elapsed: 0,
                         frame_time,
                         dirty: true,

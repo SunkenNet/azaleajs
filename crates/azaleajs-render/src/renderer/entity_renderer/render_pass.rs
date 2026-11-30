@@ -2,10 +2,7 @@ use ash::vk;
 
 use crate::renderer::{render_targets::RenderTargets, vulkan::context::VkContext};
 
-pub fn create_entity_render_pass(
-    ctx: &VkContext,
-    render_targets: &RenderTargets,
-) -> vk::RenderPass {
+pub fn create_entity_render_pass(ctx: &VkContext, render_targets: &RenderTargets) -> vk::RenderPass {
     let color_attachment = vk::AttachmentDescription::default()
         .format(render_targets.swapchain.format)
         .samples(vk::SampleCountFlags::TYPE_1)
@@ -22,22 +19,16 @@ pub fn create_entity_render_pass(
         .initial_layout(vk::ImageLayout::SHADER_READ_ONLY_OPTIMAL)
         .final_layout(vk::ImageLayout::DEPTH_STENCIL_ATTACHMENT_OPTIMAL);
 
-    let color_ref = vk::AttachmentReference {
-        attachment: 0,
-        layout: vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL,
-    };
-    let depth_ref = vk::AttachmentReference {
-        attachment: 1,
-        layout: vk::ImageLayout::DEPTH_STENCIL_ATTACHMENT_OPTIMAL,
-    };
+    let color_ref = vk::AttachmentReference { attachment: 0, layout: vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL };
+    let depth_ref =
+        vk::AttachmentReference { attachment: 1, layout: vk::ImageLayout::DEPTH_STENCIL_ATTACHMENT_OPTIMAL };
 
     let dependencies = [vk::SubpassDependency {
         src_subpass: vk::SUBPASS_EXTERNAL,
         dst_subpass: 0,
 
         src_stage_mask: vk::PipelineStageFlags::COMPUTE_SHADER,
-        dst_stage_mask: vk::PipelineStageFlags::EARLY_FRAGMENT_TESTS
-            | vk::PipelineStageFlags::LATE_FRAGMENT_TESTS,
+        dst_stage_mask: vk::PipelineStageFlags::EARLY_FRAGMENT_TESTS | vk::PipelineStageFlags::LATE_FRAGMENT_TESTS,
 
         src_access_mask: vk::AccessFlags::SHADER_READ,
         dst_access_mask: vk::AccessFlags::DEPTH_STENCIL_ATTACHMENT_WRITE,
