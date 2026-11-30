@@ -3,6 +3,7 @@
 //! the connection went on joining and playing with nobody holding it: the 2,100-bot scale run had about 1,200 such
 //! bots online that the report counted as failed joins.
 
+use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
 use azaleajs_engine::Engine;
@@ -35,9 +36,18 @@ fn a_bot_let_go_before_it_started_is_disconnected_when_it_does() {
     let id = result["id"].as_u64().expect("bot id");
     let bot = engine.simulated_bot(id, Duration::from_secs(10)).expect("the simulated bot's entity");
     let entity = bot.entity.to_bits();
-    let until = Instant::now() + Duration::from_secs(5);
-    while !engine.stats.quitting.lock().contains(&entity) {
+    // The client is disconnected as a quit: marked quitting, and once the disconnect is through, not counted as lost.
+    // A fast engine can get through both between two polls, so either outcome counts.
+    let until = Instant::now() + Duration::from_secs(10);
+    loop {
+        if engine.stats.disconnects.load(Ordering::Relaxed) > 0 {
+            assert_eq!(engine.stats.lost.load(Ordering::Relaxed), 0, "the bot was let go, not lost");
+            break;
+        }
+        if engine.stats.quitting.lock().contains(&entity) {
+            break;
+        }
         assert!(Instant::now() < until, "the connection was not closed when its client started");
-        std::thread::sleep(Duration::from_millis(20));
+        std::thread::sleep(Duration::from_millis(5));
     }
 }
