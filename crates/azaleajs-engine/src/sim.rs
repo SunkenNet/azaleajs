@@ -163,7 +163,7 @@ impl SimulatedBot {
             .map_err(|error| anyhow!("{error}"))?
             .ok_or_else(|| anyhow!("the overworld dimension type was not registered"))?;
         self.receive(ClientboundLogin {
-            player_id: azalea::core::entity_id::MinecraftEntityId(0),
+            entity_id: azalea::core::entity_id::MinecraftEntityId(0),
             hardcore: false,
             levels: vec![],
             max_players: 20,
