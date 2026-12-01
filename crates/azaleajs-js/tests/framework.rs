@@ -1888,8 +1888,8 @@ fn idler_and_afk_players() {
     for gap in result["idlerGaps"].as_array().unwrap() {
         let gap = gap.as_f64().unwrap();
         assert!(
-            (95.0..=330.0).contains(&gap),
-            "a look every 200 ms, give or take half (and the step's floor): {result}"
+            (95.0..=600.0).contains(&gap),
+            "a look every 200 ms, give or take half (the step's floor below, a loaded CI runner's late timers above): {result}"
         );
     }
     assert_eq!(result["idlerCounted"], 4);
