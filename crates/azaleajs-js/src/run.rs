@@ -471,7 +471,10 @@ mod tests {
             start_line("smoke", 3, &plain, Duration::from_millis(89_600), 4),
             "smoke: 3 bots to localhost:25565 for 90s, 4 threads"
         );
-        assert_eq!(start_line("x", 1, &plain, Duration::from_secs(10), 1), "x: 1 bot to localhost:25565 for 10s, 1 threads");
+        assert_eq!(
+            start_line("x", 1, &plain, Duration::from_secs(10), 1),
+            "x: 1 bot to localhost:25565 for 10s, 1 threads"
+        );
     }
 
     #[test]

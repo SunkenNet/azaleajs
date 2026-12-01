@@ -143,7 +143,8 @@ fn value_end(bytes: &[u8], at: usize) -> Option<usize> {
         }
         _ => {
             let mut end = at;
-            while bytes.get(end).is_some_and(|byte| !byte.is_ascii_whitespace() && !matches!(byte, b',' | b'}' | b']')) {
+            while bytes.get(end).is_some_and(|byte| !byte.is_ascii_whitespace() && !matches!(byte, b',' | b'}' | b']'))
+            {
                 end += 1;
             }
             (end > at).then_some(end)
@@ -260,7 +261,10 @@ impl Shape<'_> {
                 _ => format!("{outer}{}", self.unit),
             };
             let comma = if trailing { "," } else { "" };
-            out.insert_str(close_line, &format!("{indent}{key}: {}{comma}{}", self.render(value, &indent), self.newline));
+            out.insert_str(
+                close_line,
+                &format!("{indent}{key}: {}{comma}{}", self.render(value, &indent), self.newline),
+            );
             if let Some(last) = last.filter(|_| !trailing) {
                 out.insert(last.value.end, ',');
             }
@@ -333,7 +337,10 @@ pub fn set(text: &str, section: &str, name: &str, value: &Value) -> Result<Strin
     let mut wanted = parse(text).map_err(not_jsonc)?;
     let root = wanted.as_object_mut().context("its top level is not an object")?;
     let entries = root.entry(section).or_insert_with(|| json!({}));
-    entries.as_object_mut().with_context(|| format!("its \"{section}\" is not an object"))?.insert(name.to_owned(), value.clone());
+    entries
+        .as_object_mut()
+        .with_context(|| format!("its \"{section}\" is not an object"))?
+        .insert(name.to_owned(), value.clone());
     let shape = Shape::of(text);
     if text.trim().is_empty() {
         return Ok(shape.whole(&wanted));

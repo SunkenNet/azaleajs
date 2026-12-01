@@ -77,7 +77,7 @@ jobs:
       - name: Build
         run: cargo build --locked -p azaleajs-cli
       - name: Unit tests
-        run: cargo test --locked -p azaleajs-cli --lib --bins
+        run: cargo test --locked -p azaleajs-cli --bins
 
   types:
     name: Script types

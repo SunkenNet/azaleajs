@@ -122,9 +122,16 @@ impl Places {
 
 #[derive(Debug, PartialEq, Eq)]
 enum Step {
-    Run { program: PathBuf, args: Vec<String> },
+    Run {
+        program: PathBuf,
+        args: Vec<String>,
+    },
     /// `before` is None for a file that is not there yet.
-    Write { path: PathBuf, before: Option<String>, after: String },
+    Write {
+        path: PathBuf,
+        before: Option<String>,
+        after: String,
+    },
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -208,8 +215,11 @@ fn plan(agent: Agent, places: &Places, command: Option<&[String]>, named: bool) 
                 steps.push(Step::Run { program: cli.clone(), args: remove });
             }
             if let Some(command) = command {
-                let mut args =
-                    strings(if agent == Agent::Claude { &["mcp", "add", "--scope", "user", NAME, "--"] } else { &["mcp", "add", NAME, "--"] });
+                let mut args = strings(if agent == Agent::Claude {
+                    &["mcp", "add", "--scope", "user", NAME, "--"]
+                } else {
+                    &["mcp", "add", NAME, "--"]
+                });
                 args.extend(command.iter().cloned());
                 steps.push(Step::Run { program: cli.clone(), args });
             }
@@ -222,7 +232,11 @@ fn plan(agent: Agent, places: &Places, command: Option<&[String]>, named: bool) 
             }
             let jsonc = dir.join("opencode.jsonc");
             let path = if jsonc.is_file() { jsonc } else { dir.join("opencode.json") };
-            file_plan(path, "mcp", command.map(|command| json!({ "type": "local", "command": command, "enabled": true })))
+            file_plan(
+                path,
+                "mcp",
+                command.map(|command| json!({ "type": "local", "command": command, "enabled": true })),
+            )
         }
         Agent::Cursor | Agent::ClaudeDesktop => {
             let (dir, file) = match agent {
@@ -299,7 +313,13 @@ fn carry_out(step: &Step) -> Result<String> {
 }
 
 /// Every agent's plan said, and carried out unless `dry_run`. The lines to print, and whether all went well.
-fn apply(agents: &[Agent], places: &Places, command: Option<&[String]>, named: bool, dry_run: bool) -> (Vec<String>, bool) {
+fn apply(
+    agents: &[Agent],
+    places: &Places,
+    command: Option<&[String]>,
+    named: bool,
+    dry_run: bool,
+) -> (Vec<String>, bool) {
     let mut lines = Vec::new();
     let mut ok = true;
     let mut found = 0;
@@ -331,12 +351,16 @@ fn apply(agents: &[Agent], places: &Places, command: Option<&[String]>, named: b
                         continue;
                     }
                     match step {
-                        Step::Run { program, args } => lines.push(format!("{title}: would run {}", shown(program, args))),
+                        Step::Run { program, args } => {
+                            lines.push(format!("{title}: would run {}", shown(program, args)))
+                        }
                         Step::Write { path, before, after } => {
                             let verb = if before.is_some() { "change" } else { "write" };
                             lines.push(format!("{title}: would {verb} {}", path.display()));
                             lines.extend(
-                                diff(before.as_deref().unwrap_or_default(), after).into_iter().map(|line| format!("    {line}")),
+                                diff(before.as_deref().unwrap_or_default(), after)
+                                    .into_iter()
+                                    .map(|line| format!("    {line}")),
                             );
                         }
                     }
@@ -431,7 +455,8 @@ mod tests {
             jsonc::parse(&written).unwrap()["mcp"][NAME],
             json!({ "type": "local", "command": ["/opt/azaleajs", "mcp", "--server", "play.example.net"], "enabled": true })
         );
-        let cursor: Value = serde_json::from_str(&std::fs::read_to_string(places.cursor_dir.join("mcp.json")).unwrap()).unwrap();
+        let cursor: Value =
+            serde_json::from_str(&std::fs::read_to_string(places.cursor_dir.join("mcp.json")).unwrap()).unwrap();
         assert_eq!(
             cursor,
             json!({ "mcpServers": { "azaleajs": { "command": "/opt/azaleajs", "args": ["mcp", "--server", "play.example.net"] } } })
@@ -440,11 +465,17 @@ mod tests {
         assert!(!places.desktop_dir.exists());
 
         let (lines, _) = apply(&agents, &places, Some(&words()), false, false);
-        assert!(lines[0].starts_with("opencode: already registered") && lines[1].starts_with("Cursor: already"), "{lines:?}");
+        assert!(
+            lines[0].starts_with("opencode: already registered") && lines[1].starts_with("Cursor: already"),
+            "{lines:?}"
+        );
 
         let (lines, ok) = apply(&agents, &places, None, false, false);
         assert!(ok, "{lines:?}");
-        assert_eq!(std::fs::read_to_string(&opencode).unwrap(), "{\n  // mine\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"mcp\": {\n  }\n}\n");
+        assert_eq!(
+            std::fs::read_to_string(&opencode).unwrap(),
+            "{\n  // mine\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"mcp\": {\n  }\n}\n"
+        );
         let (lines, _) = apply(&agents, &places, None, false, false);
         assert_eq!(lines[0], "opencode: not registered");
         std::fs::remove_dir_all(&home).unwrap();
@@ -471,16 +502,33 @@ mod tests {
         let mut places = Places::under(&home);
         places.programs.insert("claude", PathBuf::from("/bin/claude"));
         places.programs.insert("codex", PathBuf::from("/bin/codex"));
-        let add = |args: &[&str]| Step::Run { program: PathBuf::from(format!("/bin/{}", args[0])), args: strings(&args[1..]) };
+        let add = |args: &[&str]| Step::Run {
+            program: PathBuf::from(format!("/bin/{}", args[0])),
+            args: strings(&args[1..]),
+        };
         assert_eq!(
             plan(Agent::Claude, &places, Some(&words()), false),
             Plan::Steps(vec![add(&[
-                "claude", "mcp", "add", "--scope", "user", "azaleajs", "--", "/opt/azaleajs", "mcp", "--server", "play.example.net"
+                "claude",
+                "mcp",
+                "add",
+                "--scope",
+                "user",
+                "azaleajs",
+                "--",
+                "/opt/azaleajs",
+                "mcp",
+                "--server",
+                "play.example.net"
             ])])
         );
         assert_eq!(plan(Agent::Claude, &places, None, false), Plan::Unchanged("not registered".to_owned()));
         // Registered with other arguments: out, then in. With these: nothing.
-        std::fs::write(&places.claude_json, r#"{ "mcpServers": { "azaleajs": { "command": "/opt/azaleajs", "args": ["mcp"] } } }"#).unwrap();
+        std::fs::write(
+            &places.claude_json,
+            r#"{ "mcpServers": { "azaleajs": { "command": "/opt/azaleajs", "args": ["mcp"] } } }"#,
+        )
+        .unwrap();
         let Plan::Steps(steps) = plan(Agent::Claude, &places, Some(&words()), false) else { panic!() };
         assert_eq!(steps.len(), 2);
         assert_eq!(steps[0], add(&["claude", "mcp", "remove", "--scope", "user", "azaleajs"]));
@@ -493,9 +541,15 @@ mod tests {
 
         std::fs::create_dir_all(places.codex_toml.parent().unwrap()).unwrap();
         std::fs::write(&places.codex_toml, "[mcp_servers.azaleajs]\ncommand = \"x\"\n").unwrap();
-        assert_eq!(plan(Agent::Codex, &places, None, false), Plan::Steps(vec![add(&["codex", "mcp", "remove", "azaleajs"])]));
+        assert_eq!(
+            plan(Agent::Codex, &places, None, false),
+            Plan::Steps(vec![add(&["codex", "mcp", "remove", "azaleajs"])])
+        );
         let Plan::Steps(steps) = plan(Agent::Codex, &places, Some(&words()), false) else { panic!() };
-        assert_eq!(steps[1], add(&["codex", "mcp", "add", "azaleajs", "--", "/opt/azaleajs", "mcp", "--server", "play.example.net"]));
+        assert_eq!(
+            steps[1],
+            add(&["codex", "mcp", "add", "azaleajs", "--", "/opt/azaleajs", "mcp", "--server", "play.example.net"])
+        );
         assert_eq!(shown(Path::new("/bin/claude"), &strings(&["mcp", "add", "a b"])), "claude mcp add 'a b'");
         std::fs::remove_dir_all(&home).unwrap();
     }

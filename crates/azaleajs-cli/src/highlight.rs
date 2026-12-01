@@ -300,7 +300,8 @@ pub fn highlight(line: &str, model: &Model) -> Vec<Piece> {
                 out.push(Piece { range: word.range.clone(), kind: Kind::Unknown });
                 continue;
             };
-            let name_len = if text.starts_with("--") { text.find('=').unwrap_or(text.len()) } else { 2.min(text.len()) };
+            let name_len =
+                if text.starts_with("--") { text.find('=').unwrap_or(text.len()) } else { 2.min(text.len()) };
             out.push(Piece { range: start..start + name_len, kind: Kind::Flag });
             let mut rest = &text[name_len..];
             let mut at = start + name_len;
@@ -512,7 +513,8 @@ pub fn hint(line: &str, cursor: usize, model: &Model) -> Option<String> {
         _ => None,
     };
     if let Some(flag) = flag_word.and_then(|word| command.flag(&word.text)) {
-        let name = flag.long.as_ref().map_or_else(|| format!("-{}", flag.short.unwrap_or('?')), |long| format!("--{long}"));
+        let name =
+            flag.long.as_ref().map_or_else(|| format!("-{}", flag.short.unwrap_or('?')), |long| format!("--{long}"));
         return Some(format!("{name}: {}", flag.help));
     }
     Some(format!("{}: {}", command.name, command.about))

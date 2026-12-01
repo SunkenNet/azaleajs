@@ -14,13 +14,7 @@ use azalea_client::connection::RawConnection;
 use azaleajs_engine::{Auth, BotMsg, BotSpec, Engine};
 
 fn spec(username: &str, address: String, simulated: bool) -> BotSpec {
-    BotSpec {
-        username: username.to_owned(),
-        address,
-        auth: Auth::Offline,
-        view_distance: 4,
-        simulated,
-    }
+    BotSpec { username: username.to_owned(), address, auth: Auth::Offline, view_distance: 4, simulated }
 }
 
 fn wait_until(timeout: Duration, condition: impl Fn() -> bool) -> bool {

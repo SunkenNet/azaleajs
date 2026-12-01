@@ -9,7 +9,6 @@ use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::time::Duration;
 
-
 /// What a client's handshake said.
 #[derive(Debug, PartialEq)]
 struct Intention {

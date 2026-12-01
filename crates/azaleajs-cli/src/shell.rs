@@ -179,9 +179,14 @@ struct OutLine {
 }
 
 enum Message {
-    Line { job: u32, text: String },
+    Line {
+        job: u32,
+        text: String,
+    },
     /// One of the job's two pipes closed.
-    Closed { job: u32 },
+    Closed {
+        job: u32,
+    },
     Catalog(serde_json::Value),
 }
 
@@ -297,7 +302,14 @@ impl Shell {
             leave_armed: None,
             leaving: None,
         };
-        shell.say(Tone::Info, concat!("azaleajs ", env!("CARGO_PKG_VERSION"), ": type a command. Tab completes, help lists them, Ctrl-D leaves."));
+        shell.say(
+            Tone::Info,
+            concat!(
+                "azaleajs ",
+                env!("CARGO_PKG_VERSION"),
+                ": type a command. Tab completes, help lists them, Ctrl-D leaves."
+            ),
+        );
         shell.say(Tone::Plain, "");
         for example in [
             "run survival:50 --server localhost:25565 --duration 10m",
@@ -367,7 +379,15 @@ impl Shell {
         if let Some(stderr) = child.stderr.take() {
             pump(id, stderr, self.sender.clone());
         }
-        self.jobs.push(Job { id, line: line.to_owned(), child, started: Instant::now(), latest: String::new(), closed: 0, stops: 0 });
+        self.jobs.push(Job {
+            id,
+            line: line.to_owned(),
+            child,
+            started: Instant::now(),
+            latest: String::new(),
+            closed: 0,
+            stops: 0,
+        });
     }
 
     /// The first stop asks the command to finish (its report is written); a second one ends it.
@@ -397,7 +417,8 @@ impl Shell {
                 {
                     running.latest = text.trim().to_owned();
                 }
-                let tone = if text.starts_with("azaleajs: ") || text.starts_with("error") { Tone::Bad } else { Tone::Plain };
+                let tone =
+                    if text.starts_with("azaleajs: ") || text.starts_with("error") { Tone::Bad } else { Tone::Plain };
                 self.say(tone, if several { format!("[{job}] {text}") } else { text });
             }
             Message::Closed { job } => {
@@ -413,7 +434,8 @@ impl Shell {
                         self.say(Tone::Good, format!("[{job}] {}: done in {took}", done.line));
                     }
                     Ok(status) => {
-                        let how = status.code().map_or_else(|| "ended by a signal".to_owned(), |code| format!("exit {code}"));
+                        let how =
+                            status.code().map_or_else(|| "ended by a signal".to_owned(), |code| format!("exit {code}"));
                         self.say(Tone::Bad, format!("[{job}] {}: {how} after {took}", done.line));
                     }
                     Err(error) => self.say(Tone::Bad, format!("[{job}] {}: {error}", done.line)),
@@ -473,8 +495,11 @@ impl Shell {
                 if self.jobs.is_empty() {
                     self.say(Tone::Info, "nothing is running");
                 }
-                let lines: Vec<String> =
-                    self.jobs.iter().map(|job| format!("[{}] {} ({})", job.id, job.line, clock(job.started.elapsed()))).collect();
+                let lines: Vec<String> = self
+                    .jobs
+                    .iter()
+                    .map(|job| format!("[{}] {} ({})", job.id, job.line, clock(job.started.elapsed())))
+                    .collect();
                 for line in lines {
                     self.say(Tone::Plain, line);
                 }
@@ -504,7 +529,10 @@ impl Shell {
                 self.say(Tone::Bad, "mcp speaks MCP on its stdio, so an agent starts it, not this shell; mcp install registers it with your agents");
             }
             "mcp-bridge" | "drive" => {
-                self.say(Tone::Bad, format!("{first} speaks a protocol on its stdio; start it from the program that drives it"));
+                self.say(
+                    Tone::Bad,
+                    format!("{first} speaks a protocol on its stdio; start it from the program that drives it"),
+                );
             }
             _ => self.start(&line, words),
         }
@@ -772,8 +800,10 @@ impl Shell {
             .collect();
         frame.render_widget(Paragraph::new(job_lines), jobs_area);
 
-        let scrolled = if self.scroll > 0 { format!(" {} rows up, Esc to the end ", self.scroll) } else { String::new() };
-        let block = Block::default().borders(Borders::TOP).border_style(dim()).title(Line::from(scrolled).right_aligned());
+        let scrolled =
+            if self.scroll > 0 { format!(" {} rows up, Esc to the end ", self.scroll) } else { String::new() };
+        let block =
+            Block::default().borders(Borders::TOP).border_style(dim()).title(Line::from(scrolled).right_aligned());
         let inner = block.inner(input_area);
         frame.render_widget(block, input_area);
 
@@ -808,14 +838,20 @@ impl Shell {
                 let typing = !completion.range.is_empty();
                 let only_itself = completion.candidates.len() == 1
                     && completion.candidates[0].text == self.input[completion.range.clone()];
-                if typing && !only_itself { (completion.range.start, completion.candidates, None) } else { (0, Vec::new(), None) }
+                if typing && !only_itself {
+                    (completion.range.start, completion.candidates, None)
+                } else {
+                    (0, Vec::new(), None)
+                }
             }
         };
         if !candidates.is_empty() && output_area.height as usize >= 4 {
             let first = picked.map_or(0, |picked| picked.saturating_sub(POPUP_ROWS - 1));
             let shown: Vec<&Candidate> = candidates.iter().skip(first).take(POPUP_ROWS).collect();
             let name_width = shown.iter().map(|candidate| candidate.text.width()).max().unwrap_or(0);
-            let box_width = (width.saturating_sub(2)).min(name_width + 2 + shown.iter().map(|c| c.help.width()).max().unwrap_or(0).min(70)) + 2;
+            let box_width = (width.saturating_sub(2))
+                .min(name_width + 2 + shown.iter().map(|c| c.help.width()).max().unwrap_or(0).min(70))
+                + 2;
             let box_height = (shown.len() + 2).min(output_area.height as usize);
             let x = (prompt_width + column_of(start)).saturating_sub(slide + 1).min(width.saturating_sub(box_width));
             let rect = Rect {
@@ -843,7 +879,8 @@ impl Shell {
             let title = if more > 0 { format!(" {more} more ") } else { String::new() };
             frame.render_widget(Clear, rect);
             frame.render_widget(
-                Paragraph::new(lines).block(Block::bordered().border_style(dim()).title_bottom(Line::from(title).right_aligned())),
+                Paragraph::new(lines)
+                    .block(Block::bordered().border_style(dim()).title_bottom(Line::from(title).right_aligned())),
                 rect,
             );
         }
