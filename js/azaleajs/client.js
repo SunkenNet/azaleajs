@@ -478,8 +478,8 @@ export class World {
 export class Client extends EventEmitter {
   // Joins a server (azalea's `Client::join`): returns the client at once; `spawn` fires when it is in the world,
   // `disconnect` and `ended` when it could not join or left.
-  //   address: 'host:port' (or host and port); handshakeHost (the host sent in the handshake packet); `auth` for a
-  //   Microsoft account. What it leaves out is the command line's.
+  //   address: 'host:port' (or host and port); `auth` for a Microsoft account. What it leaves out is the command
+  //   line's.
   static join(options) {
     if (!options || !options.username) {
       throw new Error('Client.join needs a username');
@@ -1457,7 +1457,7 @@ function spawnOptions(options) {
   if (options.port) {
     out.port = options.port;
   }
-  for (const key of ['auth', 'viewDistance', 'handshakeHost', 'email', 'simulated']) {
+  for (const key of ['auth', 'viewDistance', 'email', 'simulated']) {
     if (options[key] !== undefined) {
       out[key] = options[key];
     }

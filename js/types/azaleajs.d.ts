@@ -314,8 +314,6 @@ declare module 'azaleajs:client' {
     address?: string;
     host?: string;
     port?: number;
-    /** The host sent in the handshake packet; else the run's, else the server's. */
-    handshakeHost?: string;
     auth?: 'offline' | 'microsoft';
     viewDistance?: number;
   }
@@ -451,7 +449,7 @@ declare module 'azaleajs:player' {
   export type Point = Vec3 | { x: number; y: number; z: number } | { position: Vec3 };
 
   export class Player extends EventEmitter {
-    constructor(options: { name: string; host?: string; port?: number; handshakeHost?: string; random?: () => number });
+    constructor(options: { name: string; host?: string; port?: number; random?: () => number });
     name: string;
     /** The bot's random source: its own seeded stream under --seed (azaleajs:random), else Math.random. */
     random: () => number;
@@ -733,7 +731,6 @@ declare module 'azaleajs:archetype' {
     checks: import('azaleajs:checks').Check[];
     host: string | null;
     port: number | null;
-    handshakeHost: string | null;
     durationMillis: number | null;
     joinEveryMillis: number | null;
     readonly stopping: boolean;
@@ -908,7 +905,7 @@ declare module 'azaleajs:run' {
   }
   /** A scenario run from a script: joins its bots one after another, plays, stops, checks; start() resolves whether it passed. */
   export class Run {
-    constructor(scenario: Scenario, settings?: { server?: string; duration?: string | number; joinEvery?: string | number; handshakeHost?: string });
+    constructor(scenario: Scenario, settings?: { server?: string; duration?: string | number; joinEvery?: string | number });
     scenario: Scenario;
     name: string;
     report: Report;
@@ -917,10 +914,9 @@ declare module 'azaleajs:run' {
     joinEveryMillis: number;
     stopping: boolean;
     botNames: string[];
-    /** The Run's server (else null: the command line's) and handshake host. */
+    /** The Run's server (else null: the command line's). */
     host: string | null;
     port: number | null;
-    handshakeHost: string | null;
     /** Its bots' records ({ name, archetypeId, archetype, player, joined, ... }), as after(report, bots) gets them. */
     bots: object[];
     rejoin(bot: object): Promise<void>;

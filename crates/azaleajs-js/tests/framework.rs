@@ -2134,8 +2134,7 @@ fn handshake_server() -> (String, std::sync::Arc<parking_lot::Mutex<Vec<String>>
     (address, hosts)
 }
 
-/// A Run goes to its settings' `server` (else its scenario's, else the command line's) and sends its `handshakeHost` (else the
-/// server's host) in the handshake.
+/// A Run goes to its settings' `server` (else its scenario's, else the command line's).
 #[test]
 fn run_honours_its_settings() {
     let host = host();
@@ -2150,7 +2149,7 @@ fn run_honours_its_settings() {
         const archetypes = new Map([['probe', Probe]]);
         const scenario = (name, extra = {}) => ({ name, duration: '1s', joinEveryMillis: 10, namePrefix: 'xx', bots: [{ archetype: Probe }], ...extra });
         const out = {};
-        const edge = new Run(scenario('edge'), { server: 'SERVER', handshakeHost: 'edge.example' });
+        const edge = new Run(scenario('edge'), { server: 'SERVER' });
         await edge.start(archetypes);
         out.edge = { name: edge.botNames[0], options: edge.playerOptions() };
         const plain = new Run(scenario('plain', { server: 'SERVER' }), {});
@@ -2163,18 +2162,12 @@ fn run_honours_its_settings() {
     let hosts = hosts.lock().clone();
     assert_eq!(hosts.len(), 2, "each Run's bot went to its server: {hosts:?} {result}");
 
-    assert_eq!(result["edge"]["name"], "xx0", "{result}");
-    assert_eq!(result["edge"]["options"]["handshakeHost"], "edge.example");
-    assert_eq!(hosts[0], "edge.example", "{hosts:?}");
-
-    // No handshakeHost: the server's host.
+    assert_eq!(hosts, ["127.0.0.1", "127.0.0.1"], "the handshake carries the server's host");
     let port: u64 = address.rsplit(':').next().unwrap().parse().unwrap();
-    assert_eq!(
-        result["plain"]["options"],
-        json!({ "host": "127.0.0.1", "port": port, "handshakeHost": "127.0.0.1" }),
-        "{result}"
-    );
-    assert_eq!(hosts[1], "127.0.0.1", "{hosts:?}");
+    for run in ["edge", "plain"] {
+        assert_eq!(result[run]["name"], "xx0", "{result}");
+        assert_eq!(result[run]["options"], json!({ "host": "127.0.0.1", "port": port }), "{result}");
+    }
 }
 
 /// A bot's context has `shared`, the run it plays in. A Run's archetypes see the Run itself (its report, stop flag, bot
@@ -2203,7 +2196,7 @@ fn bot_context_shared_is_the_run() {
         const process = {
           same: a.shared === b.shared, note: b.shared.note, name: a.shared.name,
           reportIsShared: a.report === a.shared.report, scenario: a.shared.report.scenario,
-          host: a.shared.host, port: a.shared.port, handshakeHost: a.shared.handshakeHost,
+          host: a.shared.host, port: a.shared.port,
           durationMillis: a.shared.durationMillis, joinEveryMillis: a.shared.joinEveryMillis,
           botNames: a.shared.botNames, stopping: a.shared.stopping,
           checked: Object.keys(report.toJson([]).problems).length > 0,
@@ -2234,7 +2227,7 @@ fn bot_context_shared_is_the_run() {
         result["process"],
         json!({
             "same": true, "note": "kept", "name": "shared-plan", "reportIsShared": true, "scenario": "shared-plan",
-            "host": "127.0.0.1", "port": 25599, "handshakeHost": "127.0.0.1",
+            "host": "127.0.0.1", "port": 25599,
             "durationMillis": 5000, "joinEveryMillis": 100, "botNames": ["bot_a", "bot_b"], "stopping": false,
             "checked": true, "methods": true, "nextRun": true,
         }),

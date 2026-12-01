@@ -39,7 +39,7 @@ pub fn exit_code_of(error: &anyhow::Error) -> u8 {
 pub const DEFAULT_SERVER: &str = "localhost:25565";
 
 /// The connection the flags describe: the server (else the default, which a scenario's `server` may replace), the
-/// handshake host, the login and the view distance.
+/// login and the view distance.
 pub fn connection(connect: &ConnectArgs) -> Result<Connection> {
     let auth = match connect.auth {
         AuthKind::Offline => Auth::Offline,
@@ -51,7 +51,6 @@ pub fn connection(connect: &ConnectArgs) -> Result<Connection> {
     Ok(Connection {
         address: server.unwrap_or(DEFAULT_SERVER).to_owned(),
         default_address: server.is_none(),
-        handshake_host: connect.handshake_host.clone(),
         auth,
         view_distance: connect.view_distance,
     })

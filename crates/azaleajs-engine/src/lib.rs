@@ -78,8 +78,6 @@ pub struct BotSpec {
     pub username: String,
     /// What a player types: `host`, `host:port` or an IP; names use the `_minecraft._tcp` SRV record.
     pub address: String,
-    /// The hostname to put in the handshake packet instead of the address host (`--handshake-host`).
-    pub handshake_host: Option<String>,
     pub auth: Auth,
     pub view_distance: u8,
     /// A bot with no server (tests): see [`sim`].
@@ -391,10 +389,7 @@ async fn run_bot(
     resolved_cache: Arc<tokio::sync::Mutex<HashMap<String, ResolvedAddr>>>,
 ) -> Result<()> {
     let connect_started = std::time::Instant::now();
-    let mut address = resolve(&resolved_cache, &spec.address).await?;
-    if let Some(host) = &spec.handshake_host {
-        address.server.host = host.clone();
-    }
+    let address = resolve(&resolved_cache, &spec.address).await?;
     let account = make_account(&spec).await?;
 
     if std::env::var_os("AZALEAJS_DEBUG_JOIN").is_some() {

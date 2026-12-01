@@ -25,7 +25,6 @@ export class Player extends EventEmitter {
     this.name = options.name;
     this.host = options.host ?? null;
     this.port = options.port ?? null;
-    this.handshakeHost = options.handshakeHost ?? null;
     // The bot's random source (its seeded stream under --seed, see azaleajs:random).
     this.random = options.random ?? Math.random;
     this.client = null;
@@ -49,9 +48,6 @@ export class Player extends EventEmitter {
       }
       if (this.port) {
         options.port = this.port;
-      }
-      if (this.handshakeHost) {
-        options.handshakeHost = this.handshakeHost;
       }
       const client = Client.join(options);
       this.client = client;

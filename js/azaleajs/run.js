@@ -378,8 +378,8 @@ class BotContext {
 }
 
 // The run as one runtime sees it (its bots are this runtime's): its name, report, allow list and checks, where it
-// goes (host, port, handshakeHost), how long it runs and how fast it joins, its
-// stop flag, bot names and bot records, and checkText / rejoin / anyoneOnline / echoesBots. One per plan.
+// goes (host, port), how long it runs and how fast it joins, its stop flag, bot names and bot records, and
+// checkText / rejoin / anyoneOnline / echoesBots. One per plan.
 class ProcessRun {
   constructor(planned) {
     const connection = JSON.parse(native.connection());
@@ -388,7 +388,6 @@ class ProcessRun {
     const colon = connection.address.lastIndexOf(':');
     this.host = colon < 0 ? connection.address : connection.address.slice(0, colon);
     this.port = colon < 0 ? 25565 : Number(connection.address.slice(colon + 1));
-    this.handshakeHost = connection.handshakeHost || this.host;
     this.durationMillis = planned.durationMillis ?? null;
     this.joinEveryMillis = planned.joinEveryMillis ?? null;
     this.bots = bots;
@@ -965,8 +964,7 @@ globalThis.__azaleajs_catalog = function (argument, replyId) {
 // anyone is online, stops them (20 s grace), runs the scenario's after(report, bots) with its bot records, adds the
 // bots' summaries to the report and resolves whether no problem outside `allow` was seen.
 //
-// `settings`: server (host:port), handshakeHost (the host the bots send in their handshake; else the server's host),
-// duration and joinEvery. What it leaves out is the command line's (its server). The report is
+// `settings`: server (host:port), duration and joinEvery. What it leaves out is the command line's (its server). The report is
 // the Run's own, and what goes into it also goes to the command line's report.
 export class Run {
   constructor(scenario, settings = {}) {
@@ -979,7 +977,6 @@ export class Run {
     const address = server ? splitAddress(server) : { host: null, port: null };
     this.host = address.host;
     this.port = address.port;
-    this.handshakeHost = settings.handshakeHost || this.host;
     this.durationMillis = parseDuration(settings.duration ?? scenario.duration ?? '60s');
     this.joinEveryMillis = parseDuration(settings.joinEvery ?? scenario.joinEveryMillis ?? 1000);
     this.namePrefix = scenario.namePrefix ?? NAME_PREFIX;
@@ -1044,15 +1041,12 @@ export class Run {
     return this.report.failures(this.allow).length === 0;
   }
 
-  // What the Player is given to join: the Run's server and handshake host, where it has them.
+  // What the Player is given to join: the Run's server, where it has one.
   playerOptions() {
     const options = {};
     if (this.host) {
       options.host = this.host;
       options.port = this.port;
-    }
-    if (this.handshakeHost) {
-      options.handshakeHost = this.handshakeHost;
     }
     return options;
   }

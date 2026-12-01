@@ -1,5 +1,6 @@
-//! What the bots send in their handshake (ServerboundIntention): the server's host as typed, `--handshake-host`
-//! instead when given. A listener reads the client's first packet and records it; the join fails afterwards, which is fine.
+//! What the bots send in their handshake (ServerboundIntention): the server's host as typed, its port, and a login
+//! as the next state. A listener reads the client's first packet and records it; the join fails afterwards, which is
+//! fine.
 
 use std::io::Read;
 use std::net::TcpListener;
@@ -52,14 +53,14 @@ fn read_intention(listener: TcpListener) -> std::io::Result<Intention> {
 }
 
 fn scratch(name: &str) -> PathBuf {
-    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("handshake-host").join(name);
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("intention").join(name);
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
 }
 
 /// Starts a listener, runs `azaleajs run idle:1` with `args` against it, and returns what its handshake said.
-fn handshake_of(dir: &PathBuf, args: &[&str]) -> Intention {
+fn intention_of(dir: &PathBuf, args: &[&str]) -> Intention {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     let (sender, receiver) = mpsc::channel();
@@ -86,8 +87,7 @@ fn handshake_of(dir: &PathBuf, args: &[&str]) -> Intention {
 }
 
 #[test]
-fn the_handshake_host_is_the_server_or_the_flag() {
+fn the_handshake_carries_the_server_as_typed() {
     let dir = scratch("host");
-    assert_eq!(handshake_of(&dir, &[]).host, "127.0.0.1");
-    assert_eq!(handshake_of(&dir, &["--handshake-host", "play.example.net"]).host, "play.example.net");
+    assert_eq!(intention_of(&dir, &[]).host, "127.0.0.1");
 }

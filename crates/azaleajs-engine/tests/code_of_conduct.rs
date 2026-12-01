@@ -15,7 +15,6 @@ fn a_bot_accepts_the_code_of_conduct() {
     let spec = BotSpec {
         username: "sim_conduct".to_owned(),
         address: "127.0.0.1:25565".to_owned(),
-        handshake_host: None,
         auth: Auth::Offline,
         view_distance: 4,
         simulated: true,

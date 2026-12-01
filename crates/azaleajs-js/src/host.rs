@@ -45,7 +45,6 @@ pub struct Connection {
     pub address: String,
     /// The address is the default (no `--server` or `AZALEAJS_SERVER`), so a scenario's `server` may replace it.
     pub default_address: bool,
-    pub handshake_host: Option<String>,
     pub auth: Auth,
     pub view_distance: u8,
 }
@@ -55,7 +54,6 @@ impl Default for Connection {
         Connection {
             address: "localhost:25565".to_owned(),
             default_address: false,
-            handshake_host: None,
             auth: Auth::Offline,
             view_distance: 4,
         }
@@ -720,10 +718,8 @@ fn spec_from(shared: &Shared, options: &Value) -> std::result::Result<BotSpec, S
         .and_then(Value::as_u64)
         .map(|distance| distance.min(u8::MAX as u64) as u8)
         .unwrap_or(connection.view_distance);
-    let handshake_host =
-        options.get("handshakeHost").and_then(Value::as_str).map(str::to_owned).or(connection.handshake_host);
     let simulated = options.get("simulated").and_then(Value::as_bool).unwrap_or(false);
-    Ok(BotSpec { username, address, handshake_host, auth, view_distance, simulated })
+    Ok(BotSpec { username, address, auth, view_distance, simulated })
 }
 
 fn install<'js>(
@@ -935,11 +931,7 @@ fn install<'js>(
             "connection",
             Function::new(ctx.clone(), move || -> String {
                 let connection = shared.connection.read();
-                json!({
-                    "address": connection.address,
-                    "handshakeHost": connection.handshake_host,
-                })
-                .to_string()
+                json!({ "address": connection.address }).to_string()
             })?,
         )?;
     }

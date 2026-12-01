@@ -18,7 +18,6 @@ fn main() -> anyhow::Result<()> {
         let spec = BotSpec {
             username: name.to_owned(),
             address: address.clone(),
-            handshake_host: None,
             auth: Auth::Offline,
             view_distance: 4,
             simulated: false,

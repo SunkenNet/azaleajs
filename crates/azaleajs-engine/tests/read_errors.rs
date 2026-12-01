@@ -17,7 +17,6 @@ fn spec(username: &str, address: String, simulated: bool) -> BotSpec {
     BotSpec {
         username: username.to_owned(),
         address,
-        handshake_host: None,
         auth: Auth::Offline,
         view_distance: 4,
         simulated,

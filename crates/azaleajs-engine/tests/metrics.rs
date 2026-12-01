@@ -33,7 +33,6 @@ fn a_bot_counts_its_connect_and_its_position_packets() {
     let spec = BotSpec {
         username: "sim_metrics".to_owned(),
         address: "127.0.0.1:25565".to_owned(),
-        handshake_host: None,
         auth: Auth::Offline,
         view_distance: 4,
         simulated: true,
