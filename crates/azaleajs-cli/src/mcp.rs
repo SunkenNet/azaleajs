@@ -14,6 +14,9 @@
 //! localhost:25565), signing the bot handshake with `--handshake-secret` (or AZALEAJS_HANDSHAKE_SECRET) when given.
 //! `run --mcp-port N` serves the same tools over TCP on the live run (`serve_tcp`), and the scripts folder is
 //! watched: an edited script reloads into the running GOAP brains (watch.rs) unless `--no-watch`.
+//!
+//! The stdio server sleeps until the first `tools/call`: `initialize` and `tools/list` make no scripts folder and start
+//! no watcher or engine, since an agent it is registered with (`mcp install`, agents.rs) starts one every session.
 
 use std::collections::BTreeMap;
 use std::io::{BufRead, Write};
@@ -56,6 +59,11 @@ struct Server {
     runs: BTreeMap<u32, RunHandle>,
     next_run: u32,
     live: LiveHosts,
+    /// Until the first tool call: `scripts` is as it was given, and nothing was made or started for it.
+    asleep: bool,
+    /// Whether waking starts the scripts watcher.
+    watch: bool,
+    watcher: Option<crate::watch::Watcher>,
 }
 
 fn tool(name: &str, description: &str, properties: Value, required: &[&str]) -> Value {
@@ -369,7 +377,41 @@ fn known_tool(name: &str) -> bool {
 
 impl Server {
     fn new(connect: ConnectArgs, scripts: PathBuf, threads: usize) -> Server {
-        Server { connect, scripts, threads, driver: None, runs: BTreeMap::new(), next_run: 1, live: Default::default() }
+        Server {
+            connect,
+            scripts,
+            threads,
+            driver: None,
+            runs: BTreeMap::new(),
+            next_run: 1,
+            live: Default::default(),
+            asleep: false,
+            watch: false,
+            watcher: None,
+        }
+    }
+
+    /// A server that has done nothing yet: an agent starts one with every session and most never call a tool. The
+    /// first tool call wakes it.
+    fn asleep(connect: ConnectArgs, scripts: PathBuf, threads: usize, watch: bool) -> Server {
+        Server { asleep: true, watch, ..Server::new(connect, scripts, threads) }
+    }
+
+    /// The scripts folder made and resolved, and its watcher started. Once.
+    fn wake(&mut self) -> Result<()> {
+        if !self.asleep {
+            return Ok(());
+        }
+        std::fs::create_dir_all(&self.scripts)
+            .with_context(|| format!("creating the scripts folder {}", self.scripts.display()))?;
+        self.scripts = std::fs::canonicalize(&self.scripts)?;
+        if self.watch {
+            let live = self.live.clone();
+            self.watcher =
+                Some(crate::watch::watch(vec![self.scripts.clone()], move |changes| reload_live(&live, changes))?);
+        }
+        self.asleep = false;
+        Ok(())
     }
 
     fn driver(&mut self) -> Result<&Host> {
@@ -537,6 +579,7 @@ impl Server {
         if !known_tool(name) {
             return Err(anyhow::Error::new(UnknownTool(name.to_owned())));
         }
+        self.wake()?;
         let value = self.call_tool(name, input)?;
         if value.get("content").is_some() && value.get("isError").is_some() {
             return Ok(value);
@@ -845,7 +888,7 @@ fn handle(server: &mut Server, message: &Value) -> Option<Value> {
             "protocolVersion": PROTOCOL_VERSION,
             "capabilities": { "tools": { "listChanged": false } },
             "serverInfo": { "name": "azaleajs", "version": env!("CARGO_PKG_VERSION") },
-            "instructions": "Minecraft bots on azalea, scripted in JavaScript. Read the bundled scripts (script_bundled, script_read) as worked examples, copy one (script_copy) or write your own (script_write) into your scripts folder, start bots with bots_run (or bots_play to wait for the result), watch with bots_status/bots_logs, stop with bots_stop, read bots_report. Drive a single player by hand with the mc_* tools.",
+            "instructions": "Minecraft bots on azalea, scripted in JavaScript. Two uses. (1) Capacity stress tests: crowds of broad archetypes whose goals the gamemode defines; the default, survival, plays through full vanilla gameplay (bots_list, then bots_run or bots_play with a crowd or mix such as survival:200). (2) Feature tests and A/B tests: write a script for exactly what you changed, run it against each build and compare the reports. Read the bundled scripts (script_bundled, script_read) as worked examples, copy one (script_copy) or write your own (script_write) into your scripts folder, start bots with bots_run (or bots_play to wait for the result), watch with bots_status/bots_logs, stop with bots_stop, read bots_report. Drive a single player by hand with the mc_* tools.",
         })),
         "ping" => Ok(json!({})),
         "tools/list" => Ok(json!({ "tools": tools() })),
@@ -922,19 +965,13 @@ fn reload_live(live: &LiveHosts, changes: &crate::watch::Changes) {
 }
 
 pub fn mcp_command(args: McpArgs) -> Result<i32> {
-    std::fs::create_dir_all(&args.scripts)?;
-    let scripts = std::fs::canonicalize(&args.scripts)?;
     // Refuse a bad secret or a missing --email now, not at the first tool call.
     common::connection(&args.connect)?;
     azaleajs_engine::textures::set_sources(None, args.resource_packs.clone());
-    let server = Server::new(args.connect.clone(), scripts.clone(), args.threads.clamp(1, common::THREADS_MAX));
-    let _watcher = if args.no_watch {
-        None
-    } else {
-        let live = server.live.clone();
-        Some(crate::watch::watch(vec![scripts], move |changes| reload_live(&live, changes))?)
-    };
-    let server = parking_lot::Mutex::new(server);
+    // The folder is resolved against the directory the server was started in, whenever it wakes.
+    let scripts = std::path::absolute(&args.scripts)?;
+    let threads = args.threads.clamp(1, common::THREADS_MAX);
+    let server = parking_lot::Mutex::new(Server::asleep(args.connect.clone(), scripts, threads, !args.no_watch));
     serve_lines(&server, std::io::stdin().lock(), std::io::stdout())?;
     for handle in server.lock().runs.values() {
         handle.host.shared.stopping.store(true, Ordering::Relaxed);

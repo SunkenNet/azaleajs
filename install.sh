@@ -7,6 +7,7 @@
 #
 # Options (or the environment): --version V (AZALEAJS_VERSION, default the latest release), --dir D
 # (AZALEAJS_INSTALL_DIR, default ~/.local/bin), --no-modify-path (AZALEAJS_NO_MODIFY_PATH=1).
+# It then registers the MCP server with the coding agents found here (`azaleajs mcp install`) unless AZALEAJS_NO_MCP=1.
 # Afterwards `azaleajs update` keeps it current, and it says when a newer release is out.
 set -eu
 
@@ -122,3 +123,6 @@ if [ "$on_path" = 0 ]; then
 fi
 
 "$DIR/azaleajs" --version
+if [ -z "${AZALEAJS_NO_MCP:-}" ]; then
+    "$DIR/azaleajs" mcp install >&2 || say "the MCP server was not registered everywhere; run: azaleajs mcp install"
+fi

@@ -10,7 +10,7 @@ fn run_args(argv: &[&str]) -> RunArgs {
     let mut full = vec!["azaleajs", "run"];
     full.extend_from_slice(argv);
     match Cli::try_parse_from(full).expect("parses").command {
-        Command::Run(args) => *args,
+        Some(Command::Run(args)) => *args,
         _ => unreachable!(),
     }
 }

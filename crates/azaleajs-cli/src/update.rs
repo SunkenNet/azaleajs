@@ -133,7 +133,8 @@ struct Cache {
     latest: Option<String>,
 }
 
-fn cache_path() -> Option<PathBuf> {
+/// The folder for what azaleajs keeps between runs (the update check, the shell's history).
+pub fn cache_dir() -> Option<PathBuf> {
     let base = if cfg!(windows) {
         std::env::var_os("LOCALAPPDATA").map(PathBuf::from)
     } else {
@@ -142,7 +143,11 @@ fn cache_path() -> Option<PathBuf> {
             .map(PathBuf::from)
             .or_else(|| std::env::home_dir().map(|home| home.join(".cache")))
     };
-    Some(base?.join("azaleajs").join("update-check.json"))
+    Some(base?.join("azaleajs"))
+}
+
+fn cache_path() -> Option<PathBuf> {
+    Some(cache_dir()?.join("update-check.json"))
 }
 
 fn now() -> u64 {

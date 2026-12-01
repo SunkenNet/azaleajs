@@ -32,6 +32,8 @@ ureq = "3"
 semver = "1"
 sha2.workspace = true
 hex.workspace = true
+ratatui = "0.30"
+unicode-width = "0.2"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

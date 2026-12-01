@@ -12,7 +12,8 @@ exit /b %ERRORLEVEL%
 #   PowerShell:  irm https://github.com/SunkenNet/azaleajs/releases/latest/download/install.cmd | iex
 #
 # The environment picks the rest: AZALEAJS_VERSION (default the latest release), AZALEAJS_INSTALL_DIR,
-# AZALEAJS_NO_MODIFY_PATH=1.
+# AZALEAJS_NO_MODIFY_PATH=1, AZALEAJS_NO_MCP=1 (else the MCP server is registered with the coding agents found here,
+# as `azaleajs mcp install` does).
 # Afterwards `azaleajs update` keeps it current, and it says when a newer release is out.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -64,6 +65,10 @@ try {
         if (($env:Path -split ';') -notcontains $Dir) { $env:Path = "$env:Path;$Dir" }
     }
     & $exe --version
+    if (-not $env:AZALEAJS_NO_MCP) {
+        & $exe mcp install
+        if ($LASTEXITCODE -ne 0) { Write-Host 'azaleajs-install: the MCP server was not registered everywhere; run: azaleajs mcp install' }
+    }
 } finally {
     Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 }

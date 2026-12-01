@@ -6,10 +6,20 @@ use std::time::Duration;
 use clap::{Args, Parser, Subcommand, ValueEnum};
 
 #[derive(Parser)]
-#[command(name = "azaleajs", version, about = "Minecraft bots on azalea, scripted in JavaScript", long_about = None)]
+#[command(
+    name = "azaleajs",
+    version,
+    about = "Minecraft bots on azalea, scripted in JavaScript",
+    long_about = None,
+    args_conflicts_with_subcommands = true,
+    after_help = "With no command, in a terminal: a full-screen command shell (highlighting, completion, several runs at once)."
+)]
 pub struct Cli {
+    /// Run one line as the shell would, without the shell: -p "run smoke --duration 30s".
+    #[arg(short = 'p', long = "print", value_name = "LINE")]
+    pub print: Option<String>,
     #[command(subcommand)]
-    pub command: Command,
+    pub command: Option<Command>,
 }
 
 #[derive(Subcommand)]
@@ -20,6 +30,8 @@ pub enum Command {
     /// List the archetypes and scenarios (bundled and --scripts).
     List(ListArgs),
     /// An MCP server over stdio: drive players by hand (mc_*), run bots (bots_*), read and write scripts (script_*).
+    /// `mcp install` registers it with your coding agents.
+    #[command(args_conflicts_with_subcommands = true)]
     Mcp(McpArgs),
     /// Connect stdio to the MCP port of a running `run --mcp-port`, a line each way.
     #[command(name = "mcp-bridge")]
@@ -224,11 +236,45 @@ pub struct ListArgs {
     pub json: bool,
 }
 
+#[derive(Subcommand, Clone, Debug)]
+pub enum McpAction {
+    /// Register `azaleajs mcp` with the coding agents installed here: Claude Code, Codex, opencode, Cursor, Claude
+    /// Desktop.
+    Install(McpInstallArgs),
+    /// Take `azaleajs mcp` out of the agents it was registered with.
+    Uninstall(McpUninstallArgs),
+}
+
+#[derive(Args, Clone, Debug, Default)]
+pub struct McpInstallArgs {
+    /// Only these agents, installed or not [default: every one found here].
+    #[arg(long, value_enum, value_delimiter = ',', value_name = "AGENT,...")]
+    pub agent: Vec<crate::agents::Agent>,
+    /// Say what would be run and written, and change nothing.
+    #[arg(long)]
+    pub dry_run: bool,
+    /// Arguments the agents start `azaleajs mcp` with, after `--`: -- --server play.example.net --scripts ./bots
+    #[arg(last = true, value_name = "MCP_ARGS")]
+    pub mcp_args: Vec<String>,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+pub struct McpUninstallArgs {
+    /// Only these agents [default: every one found here].
+    #[arg(long, value_enum, value_delimiter = ',', value_name = "AGENT,...")]
+    pub agent: Vec<crate::agents::Agent>,
+    /// Say what would be run and written, and change nothing.
+    #[arg(long)]
+    pub dry_run: bool,
+}
+
 #[derive(Args, Clone, Debug, Default)]
 pub struct McpArgs {
+    #[command(subcommand)]
+    pub action: Option<McpAction>,
     #[command(flatten)]
     pub connect: ConnectArgs,
-    /// The folder scripts are written to and read from (script_* tools); created when missing.
+    /// The folder scripts are written to and read from (script_* tools); created at the first tool call when missing.
     #[arg(long, default_value = "scripts")]
     pub scripts: PathBuf,
     #[arg(long, default_value_t = 4)]

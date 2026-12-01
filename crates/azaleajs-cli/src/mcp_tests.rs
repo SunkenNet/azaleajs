@@ -154,3 +154,30 @@ fn mcp_port_serves_the_run_over_tcp() {
         serde_json::from_str(ask(call("bots_runs"))["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
     assert_eq!(runs[0]["state"], "running");
 }
+
+// An agent starts the registered server with every session: until a tool is called it leaves nothing behind.
+#[test]
+fn the_server_sleeps_until_the_first_tool_call() {
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../run/test-mcp")
+        .join(format!("asleep-{}", std::process::id()))
+        .join("scripts");
+    let _ = std::fs::remove_dir_all(&folder);
+    let mut stdio = Server::asleep(ConnectArgs::default(), folder.clone(), 1, true);
+    let init = handle(&mut stdio, &json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize" })).unwrap();
+    assert!(init["result"]["instructions"].as_str().unwrap().contains("stress"));
+    let listed = handle(&mut stdio, &json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list" })).unwrap();
+    assert_eq!(listed["result"]["tools"].as_array().unwrap().len(), tools().len());
+    assert!(handle(&mut stdio, &json!({ "jsonrpc": "2.0", "method": "notifications/initialized" })).is_none());
+    handle(&mut stdio, &json!({ "jsonrpc": "2.0", "id": 3, "method": "ping" })).unwrap();
+    rpc(&mut stdio, "nope", json!({}));
+    assert!(stdio.asleep && stdio.watcher.is_none() && stdio.driver.is_none());
+    assert!(!folder.exists(), "a sleeping server made {}", folder.display());
+
+    assert_eq!(text_of(&rpc(&mut stdio, "script_list", json!({}))), "[]");
+    assert!(!stdio.asleep && stdio.watcher.is_some());
+    assert!(folder.is_dir());
+    assert_eq!(stdio.scripts, std::fs::canonicalize(&folder).unwrap());
+    drop(stdio);
+    std::fs::remove_dir_all(folder.parent().unwrap()).unwrap();
+}
