@@ -26,8 +26,6 @@ export class Player extends EventEmitter {
     this.host = options.host ?? null;
     this.port = options.port ?? null;
     this.handshakeHost = options.handshakeHost ?? null;
-    // A handshake secret of its own (hex or base64); else the run's.
-    this.handshakeSecret = options.handshakeSecret ?? null;
     // The bot's random source (its seeded stream under --seed, see azaleajs:random).
     this.random = options.random ?? Math.random;
     this.client = null;
@@ -54,9 +52,6 @@ export class Player extends EventEmitter {
       }
       if (this.handshakeHost) {
         options.handshakeHost = this.handshakeHost;
-      }
-      if (this.handshakeSecret) {
-        options.handshakeSecret = this.handshakeSecret;
       }
       const client = Client.join(options);
       this.client = client;

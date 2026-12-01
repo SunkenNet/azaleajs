@@ -7,7 +7,6 @@ license.workspace = true
 
 [dependencies]
 azaleajs-engine = { path = "../azaleajs-engine" }
-azaleajs-handshake = { path = "../azaleajs-handshake" }
 azalea.workspace = true
 rquickjs = { version = "0.14", features = ["loader", "classes", "properties", "array-buffer", "either"] }
 oxc_allocator = "0.160"

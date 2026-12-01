@@ -18,7 +18,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use anyhow::{Result, anyhow};
 use azaleajs_engine::ops::{self, BotCtl, OpResult, Pending};
-use azaleajs_engine::{Admission, Auth, BotId, BotMsg, BotSpec, Engine};
+use azaleajs_engine::{Auth, BotId, BotMsg, BotSpec, Engine};
 use crossbeam_channel::{Receiver, Sender, select, unbounded};
 use parking_lot::{Mutex, RwLock};
 use rquickjs::{CatchResultExt, CaughtError, Context, Ctx, Function, Object, Runtime, Value as JsValue};
@@ -46,7 +46,6 @@ pub struct Connection {
     /// The address is the default (no `--server` or `AZALEAJS_SERVER`), so a scenario's `server` may replace it.
     pub default_address: bool,
     pub handshake_host: Option<String>,
-    pub admission: Admission,
     pub auth: Auth,
     pub view_distance: u8,
 }
@@ -57,7 +56,6 @@ impl Default for Connection {
             address: "localhost:25565".to_owned(),
             default_address: false,
             handshake_host: None,
-            admission: Admission::None,
             auth: Auth::Offline,
             view_distance: 4,
         }
@@ -712,10 +710,6 @@ fn spec_from(shared: &Shared, options: &Value) -> std::result::Result<BotSpec, S
             address = format!("{host}:{port}");
         }
     }
-    let mut admission = connection.admission.clone();
-    if let Some(secret) = options.get("handshakeSecret").and_then(Value::as_str) {
-        admission = Admission::Handshake { secret: azaleajs_handshake::parse_secret(secret)? };
-    }
     let mut auth = connection.auth.clone();
     if options.get("auth").and_then(Value::as_str) == Some("microsoft") {
         let email = options.get("email").and_then(Value::as_str).unwrap_or(&username).to_owned();
@@ -729,7 +723,7 @@ fn spec_from(shared: &Shared, options: &Value) -> std::result::Result<BotSpec, S
     let handshake_host =
         options.get("handshakeHost").and_then(Value::as_str).map(str::to_owned).or(connection.handshake_host);
     let simulated = options.get("simulated").and_then(Value::as_bool).unwrap_or(false);
-    Ok(BotSpec { username, address, handshake_host, admission, auth, view_distance, simulated })
+    Ok(BotSpec { username, address, handshake_host, auth, view_distance, simulated })
 }
 
 fn install<'js>(
@@ -941,14 +935,9 @@ fn install<'js>(
             "connection",
             Function::new(ctx.clone(), move || -> String {
                 let connection = shared.connection.read();
-                let admission = match &connection.admission {
-                    Admission::None => "none",
-                    Admission::Handshake { .. } => "handshake",
-                };
                 json!({
                     "address": connection.address,
                     "handshakeHost": connection.handshake_host,
-                    "admission": admission,
                 })
                 .to_string()
             })?,
@@ -1094,17 +1083,6 @@ fn install<'js>(
                 crate::modules::bundled_folder(&folder).into_iter().map(|(path, _)| json!(path)).collect();
             Value::Array(list).to_string()
         })?,
-    )?;
-    // The v1 handshake host a bot with this secret (hex or base64) sends: `<host>\u{1}<token>`.
-    native.set(
-        "handshakeHost",
-        Function::new(
-            ctx.clone(),
-            move |ctx: Ctx<'js>, secret: String, host: String, name: String| -> rquickjs::Result<String> {
-                let key = azaleajs_handshake::parse_secret(&secret).map_err(|message| js_error(&ctx, message))?;
-                Ok(azaleajs_handshake::handshake_host(&host, &key, &name))
-            },
-        )?,
     )?;
     native.set(
         "stripTypes",

@@ -314,9 +314,7 @@ declare module 'azaleajs:client' {
     address?: string;
     host?: string;
     port?: number;
-    /** Sign the v1 bot handshake with this secret (hex or base64); else the run's. */
-    handshakeSecret?: string;
-    /** The host sent in the handshake; else the run's, else the server's. */
+    /** The host sent in the handshake packet; else the run's, else the server's. */
     handshakeHost?: string;
     auth?: 'offline' | 'microsoft';
     viewDistance?: number;
@@ -453,7 +451,7 @@ declare module 'azaleajs:player' {
   export type Point = Vec3 | { x: number; y: number; z: number } | { position: Vec3 };
 
   export class Player extends EventEmitter {
-    constructor(options: { name: string; host?: string; port?: number; handshakeHost?: string; handshakeSecret?: string; random?: () => number });
+    constructor(options: { name: string; host?: string; port?: number; handshakeHost?: string; random?: () => number });
     name: string;
     /** The bot's random source: its own seeded stream under --seed (azaleajs:random), else Math.random. */
     random: () => number;
@@ -735,8 +733,6 @@ declare module 'azaleajs:archetype' {
     checks: import('azaleajs:checks').Check[];
     host: string | null;
     port: number | null;
-    /** Whether the bots sign the bot handshake (the secret stays out of scripts). */
-    handshake?: boolean;
     handshakeHost: string | null;
     durationMillis: number | null;
     joinEveryMillis: number | null;
@@ -1107,8 +1103,6 @@ declare module 'azaleajs:bots' {
   export { Report } from 'azaleajs:report';
   export { Run, parseDuration, resolveArchetype, parseMix, pickFromMix, botName } from 'azaleajs:run';
   export { CHAT_CHECKS } from 'azaleajs:checks';
-  /** The v1 bot handshake host for a bot of this name, signed with `secret` (hex or base64). */
-  export function handshakeHost(secret: string, host: string, username: string): string;
   export const PREMADE: (typeof import('azaleajs:archetype').Archetype)[];
   /** The premade archetypes, to extend. */
   export class Brawler extends PremadeBase {}
@@ -1155,11 +1149,6 @@ declare module 'azaleajs:path' {
   export function basename(path: string, extension?: string): string;
   export function extname(path: string): string;
   export function resolve(...parts: string[]): string;
-}
-
-declare module 'azaleajs:handshake' {
-  /** The server address a bot sends in its handshake with the v1 token: the host, a 0x01 byte, then the token. */
-  export function handshakeHost(secret: string, host: string, username: string): string;
 }
 
 declare const process: {

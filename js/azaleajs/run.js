@@ -378,7 +378,7 @@ class BotContext {
 }
 
 // The run as one runtime sees it (its bots are this runtime's): its name, report, allow list and checks, where it
-// goes (host, port, handshakeHost, whether the bots sign a handshake), how long it runs and how fast it joins, its
+// goes (host, port, handshakeHost), how long it runs and how fast it joins, its
 // stop flag, bot names and bot records, and checkText / rejoin / anyoneOnline / echoesBots. One per plan.
 class ProcessRun {
   constructor(planned) {
@@ -388,7 +388,6 @@ class ProcessRun {
     const colon = connection.address.lastIndexOf(':');
     this.host = colon < 0 ? connection.address : connection.address.slice(0, colon);
     this.port = colon < 0 ? 25565 : Number(connection.address.slice(colon + 1));
-    this.handshake = connection.admission === 'handshake';
     this.handshakeHost = connection.handshakeHost || this.host;
     this.durationMillis = planned.durationMillis ?? null;
     this.joinEveryMillis = planned.joinEveryMillis ?? null;
@@ -967,7 +966,7 @@ globalThis.__azaleajs_catalog = function (argument, replyId) {
 // bots' summaries to the report and resolves whether no problem outside `allow` was seen.
 //
 // `settings`: server (host:port), handshakeHost (the host the bots send in their handshake; else the server's host),
-// duration and joinEvery. What it leaves out is the command line's (its server and handshake secret). The report is
+// duration and joinEvery. What it leaves out is the command line's (its server). The report is
 // the Run's own, and what goes into it also goes to the command line's report.
 export class Run {
   constructor(scenario, settings = {}) {

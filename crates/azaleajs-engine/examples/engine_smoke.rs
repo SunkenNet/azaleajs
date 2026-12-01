@@ -3,7 +3,7 @@
 use std::time::{Duration, Instant};
 
 use azaleajs_engine::ops::{self, BotCtl, OpResult};
-use azaleajs_engine::{Admission, Auth, BotMsg, BotSpec, Engine};
+use azaleajs_engine::{Auth, BotMsg, BotSpec, Engine};
 use serde_json::json;
 
 fn main() -> anyhow::Result<()> {
@@ -19,7 +19,6 @@ fn main() -> anyhow::Result<()> {
             username: name.to_owned(),
             address: address.clone(),
             handshake_host: None,
-            admission: Admission::None,
             auth: Auth::Offline,
             view_distance: 4,
             simulated: false,

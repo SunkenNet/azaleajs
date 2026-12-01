@@ -5,7 +5,7 @@
 use std::time::Duration;
 
 use azalea_protocol::packets::config::{ClientboundCodeOfConduct, ServerboundConfigPacket};
-use azaleajs_engine::{Admission, Auth, BotMsg, BotSpec, Engine};
+use azaleajs_engine::{Auth, BotMsg, BotSpec, Engine};
 
 #[test]
 fn a_bot_accepts_the_code_of_conduct() {
@@ -16,7 +16,6 @@ fn a_bot_accepts_the_code_of_conduct() {
         username: "sim_conduct".to_owned(),
         address: "127.0.0.1:25565".to_owned(),
         handshake_host: None,
-        admission: Admission::None,
         auth: Auth::Offline,
         view_distance: 4,
         simulated: true,

@@ -3,8 +3,7 @@
 // `{ tool, input }`; each tool answers with JSON (and mc_screenshot with a PNG).
 //
 // Routing: a player joins `input.server` when given, else the server the process was started for (--server,
-// AZALEAJS_SERVER, else localhost:25565). With the process's handshake secret (--handshake-secret,
-// AZALEAJS_HANDSHAKE_SECRET) it signs the v1 bot handshake.
+// AZALEAJS_SERVER, else localhost:25565).
 
 import { native, reply, replyError } from 'azaleajs:runtime';
 import { registry } from 'azaleajs:registry';

@@ -237,7 +237,7 @@ impl Drop for RestoreConnection<'_> {
     }
 }
 
-/// The start line: `<name>: <n> bots to <address> for <duration>, <threads> threads[, handshake]`.
+/// The start line: `<name>: <n> bots to <address> for <duration>, <threads> threads`.
 pub fn start_line(
     name: &str,
     count: usize,
@@ -245,13 +245,9 @@ pub fn start_line(
     duration: Duration,
     threads: usize,
 ) -> String {
-    let handshake = match connection.admission {
-        azaleajs_engine::Admission::Handshake { .. } => ", signing the bot handshake",
-        azaleajs_engine::Admission::None => "",
-    };
     let seconds = (duration.as_millis() as f64 / 1000.0).round() as u64;
     let bots = if count == 1 { "bot" } else { "bots" };
-    format!("{name}: {count} {bots} to {} for {seconds}s, {threads} threads{handshake}", connection.address)
+    format!("{name}: {count} {bots} to {} for {seconds}s, {threads} threads", connection.address)
 }
 
 fn sleep_until(deadline: Instant, host: &Host) -> bool {
@@ -475,11 +471,7 @@ mod tests {
             start_line("smoke", 3, &plain, Duration::from_millis(89_600), 4),
             "smoke: 3 bots to localhost:25565 for 90s, 4 threads"
         );
-        let signed = Connection { admission: azaleajs_engine::Admission::Handshake { secret: vec![1, 2] }, ..plain };
-        assert_eq!(
-            start_line("x", 1, &signed, Duration::from_secs(10), 1),
-            "x: 1 bot to localhost:25565 for 10s, 1 threads, signing the bot handshake"
-        );
+        assert_eq!(start_line("x", 1, &plain, Duration::from_secs(10), 1), "x: 1 bot to localhost:25565 for 10s, 1 threads");
     }
 
     #[test]

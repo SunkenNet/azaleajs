@@ -9,7 +9,6 @@ fn azaleajs(args: &[&str]) -> (i32, String, String) {
     let output = Command::new(env!("CARGO_BIN_EXE_azaleajs"))
         .args(args)
         .env_remove("AZALEAJS_SERVER")
-        .env_remove("AZALEAJS_HANDSHAKE_SECRET")
         .output()
         .expect("the binary runs");
     (
@@ -36,10 +35,6 @@ fn usage_errors_exit_2() {
         (&["run", "--mix", "wanderer:1.5"][..], "--mix is ARCHETYPE[:WEIGHT],..."),
         (&["run", "idle", "--watch"][..], "--watch needs a --scripts folder"),
         (&["run", "idle", "-o", "radius"][..], "-o radius: give key=value"),
-        (
-            &["run", "idle", "--handshake-secret", "not hex!"][..],
-            "--handshake-secret: handshake secret is neither hex nor base64",
-        ),
         (&["run", "idle", "--auth", "microsoft"][..], "--auth microsoft needs --email"),
     ] {
         let (code, _, stderr) = azaleajs(args);

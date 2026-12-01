@@ -8,7 +8,6 @@
 | `azaleajs-engine` | azalea ECS hosting, event conversion, ops, snapshots, stats, metrics, CPU screenshots |
 | `azaleajs-js` | QuickJS runtime threads, module loader with the bundled `js/`, TypeScript stripper, runs and reports |
 | `azaleajs-cli` | the `azaleajs` binary: commands, flags, MCP server, Prometheus exporter, script watcher |
-| `azaleajs-handshake` | v1 handshake token signing (verifier in `handshake/`) |
 | `azaleajs-render`, `-shaders`, `-assets` | optional Vulkan renderer (from azalea-graphics), its shaders, client assets |
 
 ## Threads
@@ -71,17 +70,6 @@
 - Exit code: 0 passed, 1 failed or broke, 2 usage error (`common::Usage` and clap's own)
 - stderr: start line, progress line, the first failed connects, disconnects with the server's reason, bad streams (`Stats::notes`); stdout: summary or JSON
 
-## The handshake
-
-- Offline-mode bots join as plain offline players; with `--handshake-secret` (or `AZALEAJS_HANDSHAKE_SECRET`) the server address in the handshake packet carries a signed token (`crates/azaleajs-handshake`):
-
-```
-<host>\u{1}<base64url(v1|<name>|<millis>|<hex HMAC-SHA256>)>
-```
-
-- A proxy or server running the verifier (`handshake/`) checks it and admits the bot without a Mojang session
-- Signed per connection (`Admission::handshake_host`): every join and rejoin carries a fresh timestamp
-
 ## azalea patches
 
 - `vendor/azalea`: submodule of upstream azalea at a recorded commit (Minecraft 26.3), never edited by hand; changes are patches in `patches/azalea/`, each saying why
@@ -109,7 +97,7 @@ scripts/sync-azalea.sh [commit]    # move to another upstream commit (default: m
 
 ## Tests
 
-- `cargo test --workspace` (no server): handshake token against golden vectors; the report; module resolution, overrides and TypeScript; archetype loop and archetypes on a fake player; the mix; GOAP scripts; CLI flags, exit codes, signals and handshake packet; MCP server over lines and TCP
+- `cargo test --workspace` (no server): the report; module resolution, overrides and TypeScript; archetype loop and archetypes on a fake player; the mix; GOAP scripts; CLI flags, exit codes, signals and handshake packet; MCP server over lines and TCP
   - **Bot API on simulated bots** (`crates/azaleajs-js/tests/simulation.rs`): a networkless azalea connection in the real engine; packets in, JS events out, ops in, vanilla packets out
 - `scripts/e2e.sh`: a pinned, sha1-checked vanilla 26.3 server and real bots (parts and options in the script's header)
 - `AZALEAJS_DIAG=1` prints the queues and each runtime's time per message kind every 5 s (the scale part keeps stderr in `run/e2e/scale.err`)

@@ -12,7 +12,7 @@ use azalea_protocol::packets::game::{
     ServerboundClientTickEnd, ServerboundMovePlayerRot, ServerboundPlayerCommand, ServerboundPlayerInput,
 };
 use azaleajs_engine::metrics::Metrics;
-use azaleajs_engine::{Admission, Auth, BotMsg, BotSpec, Engine};
+use azaleajs_engine::{Auth, BotMsg, BotSpec, Engine};
 
 fn wait_until(timeout: Duration, condition: impl Fn() -> bool) -> bool {
     let until = Instant::now() + timeout;
@@ -34,7 +34,6 @@ fn a_bot_counts_its_connect_and_its_position_packets() {
         username: "sim_metrics".to_owned(),
         address: "127.0.0.1:25565".to_owned(),
         handshake_host: None,
-        admission: Admission::None,
         auth: Auth::Offline,
         view_distance: 4,
         simulated: true,

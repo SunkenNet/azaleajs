@@ -44,7 +44,7 @@ azaleajs run --mix wanderer:30,miner:15,fighter:10 --count 500 --threads 8 --joi
 azaleajs run ./my-scenario.js                      # your own scenario, archetype or script
 ```
 
-- The server needs `online-mode=false`, or the handshake verifier (see below)
+- The server needs `online-mode=false` (or give the bots accounts: `--auth microsoft --email ...`)
 - Report goes to `.azaleajs/reports/`; exit status 0 passed, 1 failed, 2 bad command line
 
 ## Shell
@@ -115,12 +115,6 @@ azaleajs mcp uninstall
 - The registered server sleeps: no scripts folder, watcher or engine until the first tool call
 - Tools: `script_*` (read/write scripts), `bots_*` (run, status, report), GOAP inspection, `mc_*` (drive one player, screenshots)
 - On a live run: `run --mcp-port N`, then `azaleajs mcp-bridge --port N`; `azaleajs drive` for non-MCP programs
-
-## Online-mode servers (handshake)
-
-- Install the verifier on the server or proxy (Velocity, Paper, Fabric): [handshake/README.md](handshake/README.md)
-- Give the bots the same secret: `AZALEAJS_HANDSHAKE_SECRET=...` or `--handshake-secret`
-- Token format: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#the-handshake)
 
 ## Renderer
 

@@ -19,7 +19,6 @@ azalea-chat.workspace = true
 azalea-physics.workspace = true
 azalea-auth.workspace = true
 azalea-brigadier.workspace = true
-azaleajs-handshake = { path = "../azaleajs-handshake" }
 azaleajs-assets = { path = "../azaleajs-assets" }
 zip = { version = "6", default-features = false, features = ["deflate"] }
 azalea-codec = { path = "../../vendor/azalea/azalea-codec", default-features = false }

@@ -107,19 +107,12 @@ jobs:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@v6
-      - name: Handshake library, Velocity and Paper plugins, Fabric mod
-        working-directory: handshake
-        run: ./gradlew build -Pversion=${{ needs.version.outputs.version }}
       - name: GameTest jar
         run: scripts/gametest.sh jar
       - name: Stage
         run: |
           v=${{ needs.version.outputs.version }}
           mkdir dist
-          cp handshake/core/build/libs/azaleajs-handshake-$v.jar dist/
-          cp handshake/velocity/build/libs/azaleajs-handshake-velocity-$v.jar dist/
-          cp handshake/paper/build/libs/azaleajs-handshake-paper-$v.jar dist/
-          cp handshake/fabric/build/libs/azaleajs-handshake-fabric-$v.jar dist/
           cp gametest/build/azaleajs-gametest.jar dist/azaleajs-gametest-$v.jar
           ls -l dist
       - name: Upload to the draft release

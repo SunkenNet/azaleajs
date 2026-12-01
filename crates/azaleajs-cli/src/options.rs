@@ -121,14 +121,10 @@ pub struct ConnectArgs {
     /// localhost:25565]
     #[arg(long, env = "AZALEAJS_SERVER", value_name = "HOST[:PORT]")]
     pub server: Option<String>,
-    /// The hostname sent in the handshake instead of the server's (virtual hosts behind a proxy).
+    /// The hostname sent in the handshake packet instead of the server's (virtual hosts behind a proxy).
     #[arg(long, value_name = "HOST")]
     pub handshake_host: Option<String>,
-    /// Sign the v1 bot handshake with this secret (hex or base64), for a server or proxy running the handshake
-    /// verifier; without it the bots join as plain offline-mode players.
-    #[arg(long, env = "AZALEAJS_HANDSHAKE_SECRET", hide_env_values = true, value_name = "SECRET")]
-    pub handshake_secret: Option<String>,
-    /// How the bots log in: offline (any name, an offline-mode server or the handshake) or microsoft (--email).
+    /// How the bots log in: offline (any name, on an offline-mode server) or microsoft (--email).
     #[arg(long, value_enum, default_value_t = AuthKind::Offline)]
     pub auth: AuthKind,
     /// The Microsoft account for --auth microsoft (device-code login, cached).

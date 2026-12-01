@@ -241,7 +241,7 @@ impl ConnectionNote {
             }
             ConnectionNote::Encryption { bot } => {
                 format!(
-                    "{bot}: the server asked for encryption: it is in online mode (use --handshake-secret with a verifier, or online-mode=false)"
+                    "{bot}: the server asked for encryption: it is in online mode (set online-mode=false, or use --auth microsoft)"
                 )
             }
         }

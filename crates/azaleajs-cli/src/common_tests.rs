@@ -48,26 +48,10 @@ fn the_server_defaults_to_localhost_and_a_scenario_may_replace_it() {
     let made = connection(&ConnectArgs::default()).unwrap();
     assert_eq!(made.address, DEFAULT_SERVER);
     assert!(made.default_address);
-    assert!(matches!(made.admission, Admission::None));
     let given = ConnectArgs { server: Some("play.example.net".to_owned()), ..Default::default() };
     let made = connection(&given).unwrap();
     assert_eq!(made.address, "play.example.net");
     assert!(!made.default_address);
-}
-
-#[test]
-fn a_handshake_secret_is_hex_or_base64() {
-    for secret in ["00112233445566778899aabbccddeeff", "ABEiM0RVZneImaq7zN3u/w=="] {
-        let given = ConnectArgs { handshake_secret: Some(secret.to_owned()), ..Default::default() };
-        match connection(&given).unwrap().admission {
-            Admission::Handshake { secret } => assert_eq!(secret.len(), 16),
-            other => panic!("{other:?}"),
-        }
-    }
-    let blank = ConnectArgs { handshake_secret: Some("  ".to_owned()), ..Default::default() };
-    assert!(matches!(connection(&blank).unwrap().admission, Admission::None), "a blank secret is none");
-    let bad = ConnectArgs { handshake_secret: Some("not a secret!".to_owned()), ..Default::default() };
-    assert_eq!(exit_code_of(&connection(&bad).unwrap_err()), 2);
 }
 
 #[test]

@@ -7,7 +7,6 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow};
 use azaleajs_engine::{Auth, Engine};
-use azaleajs_handshake::{Admission, parse_secret};
 use azaleajs_js::run::{self, RunSpec};
 use azaleajs_js::{Connection, Host, HostConfig};
 use serde_json::{Map, Value, json};
@@ -40,14 +39,8 @@ pub fn exit_code_of(error: &anyhow::Error) -> u8 {
 pub const DEFAULT_SERVER: &str = "localhost:25565";
 
 /// The connection the flags describe: the server (else the default, which a scenario's `server` may replace), the
-/// handshake host, the v1 handshake when a secret is given, the login and the view distance.
+/// handshake host, the login and the view distance.
 pub fn connection(connect: &ConnectArgs) -> Result<Connection> {
-    let admission = match connect.handshake_secret.as_deref().map(str::trim).filter(|secret| !secret.is_empty()) {
-        Some(secret) => Admission::Handshake {
-            secret: parse_secret(secret).map_err(|error| usage(format!("--handshake-secret: {error}")))?,
-        },
-        None => Admission::None,
-    };
     let auth = match connect.auth {
         AuthKind::Offline => Auth::Offline,
         AuthKind::Microsoft => {
@@ -59,7 +52,6 @@ pub fn connection(connect: &ConnectArgs) -> Result<Connection> {
         address: server.unwrap_or(DEFAULT_SERVER).to_owned(),
         default_address: server.is_none(),
         handshake_host: connect.handshake_host.clone(),
-        admission,
         auth,
         view_distance: connect.view_distance,
     })

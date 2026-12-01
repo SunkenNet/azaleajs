@@ -2135,15 +2135,13 @@ fn handshake_server() -> (String, std::sync::Arc<parking_lot::Mutex<Vec<String>>
 }
 
 /// A Run goes to its settings' `server` (else its scenario's, else the command line's) and sends its `handshakeHost` (else the
-/// server's host) in the handshake, followed by the command line's handshake token for the bot's name.
+/// server's host) in the handshake.
 #[test]
 fn run_honours_its_settings() {
     let host = host();
     let (address, hosts) = handshake_server();
-    // The command line points elsewhere and signs with its own secret.
-    let secret = vec![7u8; 16];
+    // The command line points elsewhere.
     host.shared.connection.write().address = "127.0.0.1:1".to_owned();
-    host.shared.connection.write().admission = azaleajs_handshake::Admission::Handshake { secret: secret.clone() };
     *host.shared.settings.write() = json!({ "options": {}, "joinTimeoutMillis": 3000 });
     let code = r#"
         const { Run } = await import('azaleajs:bots');
@@ -2164,19 +2162,10 @@ fn run_honours_its_settings() {
     let result = eval(&host, &code);
     let hosts = hosts.lock().clone();
     assert_eq!(hosts.len(), 2, "each Run's bot went to its server: {hosts:?} {result}");
-    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as i64;
-    let signed = |seen: &str, expected_host: &str, name: &str| match azaleajs_handshake::parse_host(seen) {
-        azaleajs_handshake::Parsed::Bot { real_host, token } => {
-            assert_eq!(real_host, expected_host, "{hosts:?}");
-            let verified = azaleajs_handshake::verify(&secret, &token, now, azaleajs_handshake::DEFAULT_MAX_AGE);
-            assert_eq!(verified, Ok(name), "signed with the command line's secret for the bot: {hosts:?}");
-        }
-        other => panic!("no handshake token in {seen:?}: {other:?}"),
-    };
 
     assert_eq!(result["edge"]["name"], "xx0", "{result}");
     assert_eq!(result["edge"]["options"]["handshakeHost"], "edge.example");
-    signed(&hosts[0], "edge.example", "xx0");
+    assert_eq!(hosts[0], "edge.example", "{hosts:?}");
 
     // No handshakeHost: the server's host.
     let port: u64 = address.rsplit(':').next().unwrap().parse().unwrap();
@@ -2185,7 +2174,7 @@ fn run_honours_its_settings() {
         json!({ "host": "127.0.0.1", "port": port, "handshakeHost": "127.0.0.1" }),
         "{result}"
     );
-    signed(&hosts[1], "127.0.0.1", "xx0");
+    assert_eq!(hosts[1], "127.0.0.1", "{hosts:?}");
 }
 
 /// A bot's context has `shared`, the run it plays in. A Run's archetypes see the Run itself (its report, stop flag, bot
@@ -2195,7 +2184,6 @@ fn run_honours_its_settings() {
 fn bot_context_shared_is_the_run() {
     let host = host();
     host.shared.connection.write().address = "127.0.0.1:25599".to_owned();
-    host.shared.connection.write().admission = azaleajs_handshake::Admission::Handshake { secret: vec![1, 2, 3] };
     *host.shared.settings.write() = json!({ "options": {}, "joinTimeoutMillis": 3000 });
     let result = eval_with_fakes(
         &host,
@@ -2215,7 +2203,7 @@ fn bot_context_shared_is_the_run() {
         const process = {
           same: a.shared === b.shared, note: b.shared.note, name: a.shared.name,
           reportIsShared: a.report === a.shared.report, scenario: a.shared.report.scenario,
-          host: a.shared.host, port: a.shared.port, handshake: a.shared.handshake, handshakeHost: a.shared.handshakeHost,
+          host: a.shared.host, port: a.shared.port, handshakeHost: a.shared.handshakeHost,
           durationMillis: a.shared.durationMillis, joinEveryMillis: a.shared.joinEveryMillis,
           botNames: a.shared.botNames, stopping: a.shared.stopping,
           checked: Object.keys(report.toJson([]).problems).length > 0,
@@ -2246,7 +2234,7 @@ fn bot_context_shared_is_the_run() {
         result["process"],
         json!({
             "same": true, "note": "kept", "name": "shared-plan", "reportIsShared": true, "scenario": "shared-plan",
-            "host": "127.0.0.1", "port": 25599, "handshake": true, "handshakeHost": "127.0.0.1",
+            "host": "127.0.0.1", "port": 25599, "handshakeHost": "127.0.0.1",
             "durationMillis": 5000, "joinEveryMillis": 100, "botNames": ["bot_a", "bot_b"], "stopping": false,
             "checked": true, "methods": true, "nextRun": true,
         }),

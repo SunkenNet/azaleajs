@@ -8,7 +8,6 @@ export { Player, BOT_PROTOCOL, anyLineIncludes, sleep, toVec3, itemLabel, itemLo
 export { Report } from 'azaleajs:report';
 export { Run, parseDuration, resolveArchetype, parseMix, pickFromMix, botName } from 'azaleajs:run';
 export { CHAT_CHECKS } from 'azaleajs:checks';
-export { handshakeHost } from 'azaleajs:handshake';
 export { Brawler } from 'azaleajs:archetypes/brawler';
 export { Builder } from 'azaleajs:archetypes/builder';
 export { Casual } from 'azaleajs:archetypes/casual';

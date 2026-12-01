@@ -351,7 +351,7 @@ part_cli() {
   local scenario="$OUT/cli-server.scenario.js"
   printf "export default { description: 'the scenario names the server', duration: '10s', server: '%s',\n  bots: [{ archetype: 'idle', count: 1 }] };\n" \
     "$ADDRESS" >"$scenario"
-  env -u AZALEAJS_SERVER -u AZALEAJS_HANDSHAKE_SECRET "$BIN" run "$scenario" --quiet --json --report "$OUT/cli-server.json" \
+  env -u AZALEAJS_SERVER "$BIN" run "$scenario" --quiet --json --report "$OUT/cli-server.json" \
     >"$OUT/cli-server.out" 2>"$OUT/cli-server.err"
   code=$?
   if [[ $code -eq 0 ]] && python3 -I scripts/e2e-check.py scenario-server "$OUT/cli-server.out" "$OUT/cli-server.err" \

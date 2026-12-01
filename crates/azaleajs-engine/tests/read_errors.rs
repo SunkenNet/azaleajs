@@ -11,14 +11,13 @@ use std::time::{Duration, Instant};
 use azalea::auth::game_profile::GameProfile;
 use azalea::protocol::packets::login::{ClientboundLoginCompression, ClientboundLoginFinished, ClientboundLoginPacket};
 use azalea_client::connection::RawConnection;
-use azaleajs_engine::{Admission, Auth, BotMsg, BotSpec, Engine};
+use azaleajs_engine::{Auth, BotMsg, BotSpec, Engine};
 
 fn spec(username: &str, address: String, simulated: bool) -> BotSpec {
     BotSpec {
         username: username.to_owned(),
         address,
         handshake_host: None,
-        admission: Admission::None,
         auth: Auth::Offline,
         view_distance: 4,
         simulated,

@@ -10,11 +10,10 @@
 # Node (type checks)
 node_modules/
 
-# Gradle builds (gametest/, handshake/)
+# Gradle builds (gametest/)
 .gradle/
 build/
 gametest/**/run/
-handshake/**/run/
 
 # Python
 __pycache__/

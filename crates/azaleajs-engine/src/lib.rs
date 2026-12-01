@@ -44,7 +44,6 @@ use parking_lot::RwLock;
 use serde_json::Value;
 use tokio::sync::mpsc;
 
-pub use azaleajs_handshake::Admission;
 pub use stats::Stats;
 
 /// A bot's id inside this process. Never reused.
@@ -79,9 +78,8 @@ pub struct BotSpec {
     pub username: String,
     /// What a player types: `host`, `host:port` or an IP; names use the `_minecraft._tcp` SRV record.
     pub address: String,
-    /// The hostname to put in the handshake instead of the address host (`--handshake-host`), before any token.
+    /// The hostname to put in the handshake packet instead of the address host (`--handshake-host`).
     pub handshake_host: Option<String>,
-    pub admission: Admission,
     pub auth: Auth,
     pub view_distance: u8,
     /// A bot with no server (tests): see [`sim`].
@@ -394,8 +392,9 @@ async fn run_bot(
 ) -> Result<()> {
     let connect_started = std::time::Instant::now();
     let mut address = resolve(&resolved_cache, &spec.address).await?;
-    let base_host = spec.handshake_host.clone().unwrap_or_else(|| address.server.host.clone());
-    address.server.host = spec.admission.handshake_host(&base_host, &spec.username);
+    if let Some(host) = &spec.handshake_host {
+        address.server.host = host.clone();
+    }
     let account = make_account(&spec).await?;
 
     if std::env::var_os("AZALEAJS_DEBUG_JOIN").is_some() {

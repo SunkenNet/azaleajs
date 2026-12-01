@@ -11,7 +11,7 @@
 //!
 //! Every answer is a text content block (JSON for structured answers); a failure is a tool error with the message. An
 //! unknown tool is JSON-RPC error -32602. The players and runs connect to `--server` (else AZALEAJS_SERVER, else
-//! localhost:25565), signing the bot handshake with `--handshake-secret` (or AZALEAJS_HANDSHAKE_SECRET) when given.
+//! localhost:25565).
 //! `run --mcp-port N` serves the same tools over TCP on the live run (`serve_tcp`), and the scripts folder is
 //! watched: an edited script reloads into the running GOAP brains (watch.rs) unless `--no-watch`.
 //!
@@ -85,7 +85,7 @@ fn tools() -> Vec<Value> {
     vec![
         tool(
             "mc_launch",
-            "Join a server as a test player (an azalea client, no Minecraft client process). Returns once it has spawned. server (host:port) picks the server, else the one the MCP was started for; the MCP's handshake secret, if any, signs the bot handshake.",
+            "Join a server as a test player (an azalea client, no Minecraft client process). Returns once it has spawned. server (host:port) picks the server, else the one the MCP was started for.",
             json!({ "player": player(), "server": { "type": "string" } }),
             &["player"],
         ),
@@ -965,7 +965,7 @@ fn reload_live(live: &LiveHosts, changes: &crate::watch::Changes) {
 }
 
 pub fn mcp_command(args: McpArgs) -> Result<i32> {
-    // Refuse a bad secret or a missing --email now, not at the first tool call.
+    // Refuse a missing --email now, not at the first tool call.
     common::connection(&args.connect)?;
     azaleajs_engine::textures::set_sources(None, args.resource_packs.clone());
     // The folder is resolved against the directory the server was started in, whenever it wakes.

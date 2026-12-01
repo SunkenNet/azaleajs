@@ -77,7 +77,7 @@ jobs:
       - name: Build
         run: cargo build --locked -p azaleajs-cli
       - name: Unit tests
-        run: cargo test --locked -p azaleajs-handshake -p azaleajs-cli --lib --bins
+        run: cargo test --locked -p azaleajs-cli --lib --bins
 
   types:
     name: Script types
@@ -88,20 +88,6 @@ jobs:
         with:
           node-version: 22
       - run: scripts/check-types.sh
-
-  handshake:
-    name: Handshake (Gradle)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 25
-      - uses: gradle/actions/setup-gradle@v6
-      - name: Build and test
-        working-directory: handshake
-        run: ./gradlew build
 
   gametest:
     name: GameTest jar (Gradle)

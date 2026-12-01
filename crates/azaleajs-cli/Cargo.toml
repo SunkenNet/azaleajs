@@ -17,7 +17,6 @@ render = ["dep:azaleajs-render", "azaleajs-render/render"]
 [dependencies]
 azaleajs-engine = { path = "../azaleajs-engine" }
 azaleajs-js = { path = "../azaleajs-js" }
-azaleajs-handshake = { path = "../azaleajs-handshake" }
 anyhow.workspace = true
 serde_json.workspace = true
 serde.workspace = true
@@ -40,9 +39,6 @@ libc = "0.2"
 
 [target.'cfg(windows)'.dependencies]
 ctrlc = { version = "3.4", features = ["termination"] }
-
-[dev-dependencies]
-base64.workspace = true
 
 [lints]
 workspace = true

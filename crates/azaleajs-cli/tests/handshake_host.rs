@@ -1,6 +1,5 @@
 //! What the bots send in their handshake (ServerboundIntention): the server's host as typed, `--handshake-host`
-//! instead when given, and with `--handshake-secret` the v1 bot handshake token after it. A listener reads the
-//! client's first packet and records it; the join fails afterwards, which is fine.
+//! instead when given. A listener reads the client's first packet and records it; the join fails afterwards, which is fine.
 
 use std::io::Read;
 use std::net::TcpListener;
@@ -9,7 +8,6 @@ use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::time::Duration;
 
-use base64::Engine as _;
 
 /// What a client's handshake said.
 #[derive(Debug, PartialEq)]
@@ -73,7 +71,6 @@ fn handshake_of(dir: &PathBuf, args: &[&str]) -> Intention {
         .args(["run", "idle:1", "--server", &format!("127.0.0.1:{port}"), "--duration", "2s", "--report", "/dev/null"])
         .args(args)
         .env_remove("AZALEAJS_SERVER")
-        .env_remove("AZALEAJS_HANDSHAKE_SECRET")
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn()
@@ -93,22 +90,4 @@ fn the_handshake_host_is_the_server_or_the_flag() {
     let dir = scratch("host");
     assert_eq!(handshake_of(&dir, &[]).host, "127.0.0.1");
     assert_eq!(handshake_of(&dir, &["--handshake-host", "play.example.net"]).host, "play.example.net");
-}
-
-// The v1 token: `<host>\x01<base64url("v1|<name>|<millis>|<hex HMAC-SHA256>")>`, signed with the secret given.
-#[test]
-fn a_handshake_secret_signs_the_token() {
-    let dir = scratch("secret");
-    let secret = "00112233445566778899aabbccddeeff";
-    let given = handshake_of(&dir, &["--handshake-secret", secret, "--handshake-host", "play.example.net"]);
-    let (host, token) = given.host.split_once('\u{1}').expect("a token after the host");
-    assert_eq!(host, "play.example.net");
-    let payload = base64::engine::general_purpose::URL_SAFE_NO_PAD.decode(token).expect("base64url");
-    let payload = String::from_utf8(payload).unwrap();
-    let parts: Vec<&str> = payload.split('|').collect();
-    assert_eq!(parts.len(), 4, "{payload}");
-    assert_eq!((parts[0], parts[1]), ("v1", "bot_0"));
-    let millis: i64 = parts[2].parse().unwrap();
-    let key = azaleajs_handshake::parse_secret(secret).unwrap();
-    assert_eq!(given.host, azaleajs_handshake::handshake_host_at("play.example.net", &key, "bot_0", millis));
 }
