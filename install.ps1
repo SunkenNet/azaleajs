@@ -8,6 +8,8 @@
 # Afterwards `azaleajs update` keeps it current, and it says when a newer release is out.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+# Windows PowerShell 5.1 on an older .NET offers GitHub TLS 1.0, and GitHub closes the connection.
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
 $Repo = if ($env:AZALEAJS_REPO) { $env:AZALEAJS_REPO } else { 'SunkenNet/azaleajs' }
 $Dir = if ($env:AZALEAJS_INSTALL_DIR) { $env:AZALEAJS_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA 'azaleajs\bin' }
