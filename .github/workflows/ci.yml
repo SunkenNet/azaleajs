@@ -58,6 +58,16 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: true
+      # From cmd, as the README says to: the one file is a batch script and a PowerShell script.
+      - name: install.cmd installs the latest release
+        if: ${{ !github.event.repository.private }}
+        shell: cmd
+        env:
+          AZALEAJS_INSTALL_DIR: ${{ runner.temp }}\azaleajs-bin
+          AZALEAJS_NO_MODIFY_PATH: 1
+        run: |
+          call install.cmd || exit /b 1
+          "%AZALEAJS_INSTALL_DIR%\azaleajs.exe" --version
       - name: Patch azalea
         shell: bash
         run: scripts/patch-azalea.sh

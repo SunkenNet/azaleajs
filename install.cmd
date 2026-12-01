@@ -1,10 +1,18 @@
+<# : the batch half: cmd runs these lines, PowerShell reads them as a comment
+@echo off
+setlocal
+set "AZALEAJS_INSTALL_SELF=%~f0"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "try { iex (Get-Content -Raw -LiteralPath $env:AZALEAJS_INSTALL_SELF) } catch { Write-Host ('azaleajs-install: ' + $_) -ForegroundColor Red; exit 1 }"
+exit /b %ERRORLEVEL%
+#>
 # Installs the azaleajs CLI on Windows from a GitHub release: the x86_64 build, checked against the release's
-# SHA256SUMS, into %LOCALAPPDATA%\azaleajs\bin, which it adds to your user PATH.
+# SHA256SUMS, into %LOCALAPPDATA%\azaleajs\bin, which it adds to your user PATH. One file for both shells:
 #
-#   irm https://github.com/SunkenNet/azaleajs/releases/latest/download/install.ps1 | iex
+#   cmd:         curl -fsSL -o "%TEMP%\azaleajs-install.cmd" https://github.com/SunkenNet/azaleajs/releases/latest/download/install.cmd && "%TEMP%\azaleajs-install.cmd"
+#   PowerShell:  irm https://github.com/SunkenNet/azaleajs/releases/latest/download/install.cmd | iex
 #
 # The environment picks the rest: AZALEAJS_VERSION (default the latest release), AZALEAJS_INSTALL_DIR,
-# AZALEAJS_NO_MODIFY_PATH=1. A private repository: log the GitHub CLI in (gh auth login), or set GITHUB_TOKEN.
+# AZALEAJS_NO_MODIFY_PATH=1.
 # Afterwards `azaleajs update` keeps it current, and it says when a newer release is out.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -23,29 +31,8 @@ New-Item -ItemType Directory -Path $Tmp | Out-Null
 
 function Get-Release {
     $base = if ($Tag) { "https://github.com/$Repo/releases/download/$Tag" } else { "https://github.com/$Repo/releases/latest/download" }
-    try {
-        foreach ($name in @($Asset, 'SHA256SUMS')) {
-            Invoke-WebRequest -UseBasicParsing -Uri "$base/$name" -OutFile (Join-Path $Tmp $name)
-        }
-        return
-    } catch { }
-    if ((Get-Command gh -ErrorAction SilentlyContinue) -and (gh auth status 2>$null; $LASTEXITCODE -eq 0)) {
-        Write-Host 'azaleajs-install: downloading with the GitHub CLI'
-        $tagArgs = if ($Tag) { @($Tag) } else { @() }
-        gh release download @tagArgs -R $Repo -p $Asset -p SHA256SUMS -D $Tmp --clobber
-        if ($LASTEXITCODE -eq 0) { return }
-    }
-    $token = if ($env:GITHUB_TOKEN) { $env:GITHUB_TOKEN } else { $env:GH_TOKEN }
-    if (-not $token) { throw "could not download $Asset from $Repo (a private repository needs gh auth login or GITHUB_TOKEN)" }
-    Write-Host 'azaleajs-install: downloading with GITHUB_TOKEN'
-    $api = if ($Tag) { "https://api.github.com/repos/$Repo/releases/tags/$Tag" } else { "https://api.github.com/repos/$Repo/releases/latest" }
-    $headers = @{ Authorization = "Bearer $token"; Accept = 'application/vnd.github+json' }
-    $release = Invoke-RestMethod -Uri $api -Headers $headers
     foreach ($name in @($Asset, 'SHA256SUMS')) {
-        $found = $release.assets | Where-Object { $_.name -eq $name } | Select-Object -First 1
-        if (-not $found) { throw "the release has no $name" }
-        $download = @{ Authorization = "Bearer $token"; Accept = 'application/octet-stream' }
-        Invoke-WebRequest -UseBasicParsing -Uri $found.url -Headers $download -OutFile (Join-Path $Tmp $name)
+        Invoke-WebRequest -UseBasicParsing -Uri "$base/$name" -OutFile (Join-Path $Tmp $name)
     }
 }
 

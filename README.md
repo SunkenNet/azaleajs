@@ -17,12 +17,8 @@ Minecraft bots on [azalea](https://github.com/azalea-rs/azalea), scripted in Jav
 ```sh
 # Linux / macOS
 curl -fsSL https://github.com/SunkenNet/azaleajs/releases/latest/download/install.sh | sh
-# Windows (PowerShell)
-[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; irm https://github.com/SunkenNet/azaleajs/releases/latest/download/install.ps1 | iex
-
-# While the repo is private (needs `gh auth login`)
-gh release download -R SunkenNet/azaleajs -p install.sh -O - | sh                   # Linux / macOS
-gh release download -R SunkenNet/azaleajs -p install.ps1 -O - | Out-String | iex    # Windows (PowerShell)
+# Windows (cmd)
+curl -fsSL -o "%TEMP%\azaleajs-install.cmd" https://github.com/SunkenNet/azaleajs/releases/latest/download/install.cmd && "%TEMP%\azaleajs-install.cmd"
 ```
 
 - Checks the binary against the release's `SHA256SUMS`

@@ -144,7 +144,7 @@ jobs:
           mkdir dist
           gh release download "$GITHUB_REF_NAME" -D dist --skip-existing
           rm -f dist/SHA256SUMS
-          cp install.sh install.ps1 dist/
+          cp install.sh install.cmd dist/
           (cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS)
-          gh release upload "$GITHUB_REF_NAME" dist/SHA256SUMS dist/install.sh dist/install.ps1 --clobber
+          gh release upload "$GITHUB_REF_NAME" dist/SHA256SUMS dist/install.sh dist/install.cmd --clobber
           gh release edit "$GITHUB_REF_NAME" --draft=false --latest

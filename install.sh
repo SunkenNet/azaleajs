@@ -7,7 +7,6 @@
 #
 # Options (or the environment): --version V (AZALEAJS_VERSION, default the latest release), --dir D
 # (AZALEAJS_INSTALL_DIR, default ~/.local/bin), --no-modify-path (AZALEAJS_NO_MODIFY_PATH=1).
-# A private repository: log the GitHub CLI in (gh auth login), or set GITHUB_TOKEN.
 # Afterwards `azaleajs update` keeps it current, and it says when a newer release is out.
 set -eu
 
@@ -37,7 +36,7 @@ case "$VERSION" in latest) TAG="" ;; v*) TAG="$VERSION" ;; *) TAG="v$VERSION" ;;
 case "$(uname -s)" in
     Linux) os=unknown-linux-gnu ;;
     Darwin) os=apple-darwin ;;
-    *) die "no build for $(uname -s); on Windows use install.ps1, elsewhere build it: cargo build --release -p azaleajs-cli" ;;
+    *) die "no build for $(uname -s); on Windows use install.cmd, elsewhere build it: cargo build --release -p azaleajs-cli" ;;
 esac
 case "$(uname -m)" in
     x86_64 | amd64) arch=x86_64 ;;
@@ -57,24 +56,17 @@ fi
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/azaleajs-install.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT INT TERM
 
-# get <url> <file> [header...]
+# get <url> <file>
 get() {
-    url=$1 out=$2
-    shift 2
-    n=$#
     if command -v curl >/dev/null 2>&1; then
-        # Turn each header argument into -H <header>, in place.
-        while [ "$n" -gt 0 ]; do set -- "$@" -H "$1"; shift; n=$((n - 1)); done
-        curl -fsSL --retry 2 "$@" -o "$out" "$url"
+        curl -fsSL --retry 2 -o "$2" "$1"
     elif command -v wget >/dev/null 2>&1; then
-        while [ "$n" -gt 0 ]; do set -- "$@" "--header=$1"; shift; n=$((n - 1)); done
-        wget -q "$@" -O "$out" "$url"
+        wget -q -O "$2" "$1"
     else
         die "neither curl nor wget is installed"
     fi
 }
 
-# The release's public download URLs; then the GitHub CLI; then the API with GITHUB_TOKEN (private repositories).
 fetch() {
     if [ -n "${AZALEAJS_DOWNLOAD_BASE:-}" ]; then
         base="${AZALEAJS_DOWNLOAD_BASE%/}"
@@ -83,29 +75,8 @@ fetch() {
     else
         base="https://github.com/$REPO/releases/latest/download"
     fi
-    if get "$base/$asset" "$tmp/$asset" 2>/dev/null && get "$base/SHA256SUMS" "$tmp/SHA256SUMS" 2>/dev/null; then
-        return 0
-    fi
-    [ -z "${AZALEAJS_DOWNLOAD_BASE:-}" ] || die "could not download $asset from $base"
-    if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
-        say "downloading with the GitHub CLI"
-        gh release download $TAG -R "$REPO" -p "$asset" -p SHA256SUMS -D "$tmp" --clobber && return 0
-    fi
-    token="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
-    [ -n "$token" ] || die "could not download $asset from $REPO (a private repository needs gh auth login or GITHUB_TOKEN)"
-    say "downloading with GITHUB_TOKEN"
-    api="https://api.github.com/repos/$REPO/releases/latest"
-    [ -n "$TAG" ] && api="https://api.github.com/repos/$REPO/releases/tags/$TAG"
-    get "$api" "$tmp/release.json" "Authorization: Bearer $token" "Accept: application/vnd.github+json" ||
-        die "no release at $api"
     for name in "$asset" SHA256SUMS; do
-        # In the pretty-printed release JSON each asset's "url" comes before its "name".
-        url=$(awk -v want="$name" '
-            /"url": "https:\/\/api\.github\.com\/repos\/.*\/releases\/assets\// { split($0, a, "\""); last = a[4] }
-            /"name": / { split($0, a, "\""); if (a[4] == want) { print last; exit } }' "$tmp/release.json")
-        [ -n "$url" ] || die "the release has no $name (no build for this platform?)"
-        get "$url" "$tmp/$name" "Authorization: Bearer $token" "Accept: application/octet-stream" ||
-            die "downloading $name failed"
+        get "$base/$name" "$tmp/$name" || die "could not download $name from $base"
     done
 }
 
