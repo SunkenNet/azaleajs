@@ -122,7 +122,12 @@ mod tests {
         assert!(head.starts_with("HTTP/1.1 200 OK\r\n"), "{head}");
         assert!(head.contains("Content-Type: text/plain; version=0.0.4; charset=utf-8"), "{head}");
         assert!(head.contains(&format!("Content-Length: {}", body.len())), "{head}");
-        assert_eq!(body, Metrics::of(&stats).prometheus());
+        // The same text but for this process's CPU and memory, which move between two reads.
+        let steady = |text: &str| -> Vec<String> {
+            let own = |line: &&str| line.starts_with("azaleajs_cpu_percent ") || line.starts_with("azaleajs_rss_mb ");
+            text.lines().filter(|line| !own(line)).map(str::to_owned).collect()
+        };
+        assert_eq!(steady(body), steady(&Metrics::of(&stats).prometheus()));
         assert!(body.contains("\nazaleajs_in_play 2\n"), "{body}");
         let index = String::from_utf8(response("/", &stats)).unwrap();
         assert!(index.ends_with("\r\n\r\nazaleajs; metrics at /metrics"), "{index}");

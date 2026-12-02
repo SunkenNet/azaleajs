@@ -1,5 +1,6 @@
 //! azaleajs-assets: fetches the vanilla client assets and loads block models,
-//! texture atlases and entity models for azaleajs-render.
+//! texture atlases and entity models for azaleajs-render; extracts the server
+//! jar's game data (`server_data`: recipes, loot tables, tags, advancements).
 //!
 //! Ported from `azalea-assets` in azalea-graphics
 //! (<https://github.com/urisinger/azalea-graphics>, MIT, commit b4cd817a).
@@ -10,8 +11,10 @@
 pub mod fetch;
 pub mod processed;
 mod raw;
+pub mod server_data;
 
 pub use fetch::{MC_VERSION, default_assets_root, fetch, is_fetched, version_dir};
+pub use server_data::{default_data_root, fetch_server_data};
 use std::{collections::HashMap, fs, path::PathBuf, sync::Arc, time::Instant};
 
 use anyhow::Context;

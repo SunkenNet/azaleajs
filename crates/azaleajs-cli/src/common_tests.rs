@@ -99,6 +99,53 @@ fn usage_checks() {
     }
 }
 
+// --ramp BOTS:EVERY with --hold and --curve-every reach the run; a ramp that does not parse is clap's usage error.
+#[test]
+fn ramp_hold_and_curve() {
+    let args = run_args(&["--mix", "idle:9,wanderer:1", "-n", "30", "--ramp", "10:20s", "--hold", "1m"]);
+    let spec = run_spec(&args);
+    assert_eq!(spec.ramp, Some(azaleajs_js::ramp::Ramp { bots: 10, every: Duration::from_secs(20) }));
+    assert_eq!(
+        (spec.hold, spec.curve_every, spec.limit),
+        (Some(Duration::from_secs(60)), Duration::from_secs(5), None)
+    );
+    assert_eq!(run_spec(&run_args(&["idle", "--curve-every", "0"])).curve_every, Duration::ZERO);
+    assert_eq!(run_spec(&run_args(&["idle"])).ramp, None);
+    for bad in ["10", "0:20s", "10:0s", "x:2m", "10:soon"] {
+        let error = Cli::try_parse_from(["azaleajs", "run", "idle", "--ramp", bad]).err().expect(bad);
+        assert_eq!(error.exit_code(), 2, "{bad}");
+    }
+}
+
+// --sprint turns sprint on for the run; without it the scenario decides (None), and it takes no value.
+#[test]
+fn sprint_flag() {
+    assert_eq!(run_spec(&run_args(&["wanderer:3", "--sprint"])).sprint, Some(true));
+    assert_eq!(run_spec(&run_args(&["wanderer:3"])).sprint, None);
+    let error = Cli::try_parse_from(["azaleajs", "run", "idle", "--sprint=yes"]).err().expect("no value");
+    assert_eq!(error.exit_code(), 2);
+}
+
+// The curve's CSV goes beside the report, and nowhere when the report goes to a device (--report /dev/null).
+#[test]
+fn the_curve_goes_beside_the_report() {
+    assert_eq!(curve_path(Path::new("out/r.json")), PathBuf::from("out/r.csv"));
+    // Beside the test binary (target/), not in the temp folder.
+    let folder = std::env::current_exe().unwrap().with_file_name(format!("curve-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    let report = folder.join("run.json");
+    std::fs::write(&report, "{}").unwrap();
+    let sample = azaleajs_js::curve::Sample { t: 5.0, step: 1, target: 10, ..Default::default() };
+    assert_eq!(write_curve(&report, &[]).unwrap(), None, "no samples, no file");
+    let written = write_curve(&report, std::slice::from_ref(&sample)).unwrap().expect("written");
+    assert_eq!(written, folder.join("run.csv"));
+    let text = std::fs::read_to_string(&written).unwrap();
+    assert_eq!(text.lines().count(), 2, "{text}");
+    #[cfg(unix)]
+    assert_eq!(write_curve(Path::new("/dev/null"), &[sample]).unwrap(), None);
+    std::fs::remove_dir_all(&folder).unwrap();
+}
+
 #[test]
 fn the_default_report_goes_under_dot_azaleajs() {
     let path = report_path(&run_args(&["smoke"]), "wanderer:3");

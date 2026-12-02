@@ -1,0 +1,4 @@
+# Facets no bot can reach on a stock survival server, whatever goals it has. One per line: facet:entry  # why
+kill:giant  # never spawns in a vanilla world (summon only)
+kill:illusioner  # never spawns in a vanilla world (summon only)
+biome:the_void  # no world generates it outside a superflat preset

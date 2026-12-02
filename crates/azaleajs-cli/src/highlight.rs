@@ -256,6 +256,16 @@ fn value_pieces(start: usize, text: &str, flag: &Flag, model: &Model, out: &mut 
         spec_pieces(start, text, model, false, out);
         return;
     }
+    // --ramp BOTS:EVERY: a count and a duration.
+    if flag.long.as_deref() == Some("ramp")
+        && let Some((bots, every)) = text.split_once(':')
+    {
+        let number = |text: &str| if is_number(text) { Kind::Number } else { Kind::Unknown };
+        out.push(Piece { range: start..start + bots.len(), kind: number(bots) });
+        out.push(Piece { range: start + bots.len()..start + bots.len() + 1, kind: Kind::Punct });
+        out.push(Piece { range: start + bots.len() + 1..start + text.len(), kind: number(every) });
+        return;
+    }
     let kind = if !flag.values.is_empty() {
         if flag.values.iter().any(|value| value == text) { Kind::Name } else { Kind::Unknown }
     } else if is_number(text) {
@@ -587,6 +597,17 @@ mod tests {
         assert_eq!(kinds("rnu smoke"), [("rnu", Kind::Unknown), ("smoke", Kind::Plain)]);
         assert_eq!(kinds("mcp install"), [("mcp", Kind::Command), ("install", Kind::Command)]);
         assert_eq!(kinds("stop 2"), [("stop", Kind::Command), ("2", Kind::Number)]);
+        assert_eq!(
+            kinds("run miner --ramp 25:2m"),
+            [
+                ("run", Kind::Command),
+                ("miner", Kind::Name),
+                ("--ramp", Kind::Flag),
+                ("25", Kind::Number),
+                (":", Kind::Punct),
+                ("2m", Kind::Number)
+            ]
+        );
     }
 
     #[test]

@@ -21,6 +21,22 @@ struct Problem {
     examples: Vec<(String, String)>,
 }
 
+/// The report's own keys, which a section may not replace (`totals`, `ramp` and `curve` are the run's).
+const RESERVED: &[&str] = &[
+    "scenario",
+    "startedAt",
+    "seconds",
+    "passed",
+    "counters",
+    "timings",
+    "problems",
+    "bots",
+    "totals",
+    "ramp",
+    "curve",
+    "sprint",
+];
+
 /// Counters, timings and problems in the order they were first added (as a JS `Map` keeps them).
 #[derive(Clone, Debug)]
 pub struct Report {
@@ -31,6 +47,8 @@ pub struct Report {
     timings: Vec<(String, Timing)>,
     problems: Vec<(String, Problem)>,
     bots: Vec<Value>,
+    /// Sections a script adds beside the counters (`native.reportSection`), in the order first set.
+    sections: Vec<(String, Value)>,
 }
 
 fn now_millis() -> i64 {
@@ -84,6 +102,19 @@ impl Report {
             timings: Vec::new(),
             problems: Vec::new(),
             bots: Vec::new(),
+            sections: Vec::new(),
+        }
+    }
+
+    /// Sets a section of the report (a key beside `counters`); a name the report has already ('counters', ...) is
+    /// not taken.
+    pub fn set_section(&mut self, name: &str, value: Value) {
+        if RESERVED.contains(&name) {
+            return;
+        }
+        match self.sections.iter_mut().find(|(key, _)| key == name) {
+            Some((_, slot)) => *slot = value,
+            None => self.sections.push((name.to_owned(), value)),
         }
     }
 
@@ -181,7 +212,7 @@ impl Report {
             problems.insert(kind.clone(), json!({ "count": entry.count, "examples": examples_json(entry) }));
         }
         let finished = if self.finished_at_millis == 0 { now_millis() } else { self.finished_at_millis };
-        json!({
+        let mut json = json!({
             "scenario": self.scenario,
             "startedAt": iso_time(self.started_at_millis),
             "seconds": ((finished - self.started_at_millis) as f64 / 1000.0).round() as i64,
@@ -190,7 +221,11 @@ impl Report {
             "timings": timings,
             "problems": problems,
             "bots": self.bots,
-        })
+        });
+        for (name, value) in &self.sections {
+            json[name.as_str()] = value.clone();
+        }
+        json
     }
 
     pub fn summary(&self, allow: &[String]) -> String {
@@ -273,6 +308,18 @@ fn examples_json(entry: &Problem) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sections_sit_beside_the_counters() {
+        let mut report = Report::new("survival");
+        report.count("joins", 1.0);
+        report.set_section("facets", json!({ "story": { "attempted": 3 } }));
+        report.set_section("facets", json!({ "story": { "attempted": 4 } }));
+        report.set_section("counters", json!("not taken"));
+        let json = report.to_json(&[]);
+        assert_eq!(json["facets"]["story"]["attempted"], 4, "set again, replaced");
+        assert_eq!(json["counters"]["joins"], 1, "a section does not replace the report's own keys");
+    }
 
     #[test]
     fn iso_times() {

@@ -1,187 +1,162 @@
-// Roams round its home, and every tick rolls once to mine (`mineProbability`, a break attempt on the nearest solid
-// block) or, when hungry with food in its hotbar, to eat (`eatProbability`); at night it keeps closer to home
-// (max(8, homeRadius / 4)), mines less and eats more. Its home is where it spawned, or with `teleportToHome` a spot
-// hashed from its name within `worldBorder` blocks of 0,0, where it is sent on spawn (it needs op).
-import { Archetype } from 'azaleajs:archetype';
-import { Vec3 } from 'azaleajs:vec3';
-import { sleep } from 'azaleajs:player';
-import { readBox } from 'azaleajs:routines';
+// Survival: plays vanilla from nothing on a stock server, with no commands. A Brain whose goal behaviour (Pursuit,
+// azaleajs:pursuit) follows the story line, stage by stage:
+//
+//   1 walk to a home hashed from its name (the crowd leaves spawn)    6 an iron pickaxe (a staircase down to the iron,
+//   2 wooden pickaxe and sword (logs, planks, a table, sticks)          smelted with coal or planks)
+//   3 stone pickaxe and sword                                         7 an iron sword and a shield (and armour it has)
+//   4 food: runs down friendly mobs that drop it, cooks the meat      8 a shelter of 20 blocks
+//   5 a furnace at home                                               9 a bed in it (any colour of wool)
+//
+// while the night goal (on a schedule: home toward evening, under cover from dusk to dawn, into the shelter and bed or
+// dug in) breaks into whatever it is doing, the recover goal goes back for its things after a death, and the living
+// of the overworld fills the days in between: a chest at home for the surplus (and the kit after a death), a field,
+// fishing, trading, looting what structures it came upon, breeding and taming, enchanting, the base's fixtures, new
+// biomes and structures, an advancement's feat. Every other goal there is gets a small weight (`rest`), so a crowd of
+// them, given time, tries everything the goals cover. Under
+// the goals: the tactics (flee from what outclasses it, take cover from what shoots, fight what it can take, eat,
+// look into noises) and the reflexes (run from a fuse, out of lava, up for air, off the fire, eat when starving,
+// stop at an edge, a shield up at an arrow, dig out fallen gravel, fight back at what hits it at arm's length). A bot that stays in one state without progress is counted
+// (`survival.stuck.<state>`) and its goal put aside (azaleajs:brain). Copy it to change the weights; a short file can
+// lean the same brain another way:
+//
+//   export class Miner extends Survival {
+//     static id = 'miner-smith';
+//     static goals = [...Survival.goals, { goal: 'obtain', weight: 6, params: { class: 'treasure', tier: [6, 9] } }];
+//   }
+import { Brain } from 'azaleajs:brain';
+import { Pursuit } from 'azaleajs:pursuit';
+import { classes } from 'azaleajs:classes';
+import { registry } from 'azaleajs:registry';
+import { Flee } from 'azaleajs:archetypes/flee';
+import { Hide } from 'azaleajs:archetypes/hide';
+import { Hunter } from 'azaleajs:archetypes/hunter';
+import { Eat } from 'azaleajs:archetypes/eat';
+import { Investigate } from 'azaleajs:archetypes/investigate';
 
-const MASK = (1n << 64n) - 1n;
+// The statistics the report keeps (azaleajs:facets).
+const STAT_TYPES = new Set(['crafted', 'killed', 'killed_by', 'mined']);
 
-// A 32-bit string hash: h = 31 * h + each UTF-16 unit, wrapping.
-function stringHash(text) {
-  let hash = 0;
-  for (let index = 0; index < text.length; index++) {
-    hash = (Math.imul(hash, 31) + text.charCodeAt(index)) | 0;
-  }
-  return hash;
-}
-
-// murmur3's 64-bit finaliser on a sign-extended int, then its absolute value as a signed 64-bit number.
-function mix(value) {
-  let h = BigInt.asUintN(64, BigInt(value));
-  h ^= h >> 33n;
-  h = (h * 0xff51afd7ed558ccdn) & MASK;
-  h ^= h >> 33n;
-  h = (h * 0xc4ceb9fe1a85ec53n) & MASK;
-  h ^= h >> 33n;
-  const signed = BigInt.asIntN(64, h);
-  // The minimum has no positive counterpart and stays negative.
-  return signed < 0n && signed !== -(1n << 63n) ? -signed : signed;
-}
-
-// A bot's home from its name: a block within `worldBorder` blocks of 0,0 on each axis, the same for the same name.
-export function hashedHome(name, worldBorder) {
-  const span = BigInt(worldBorder * 2 + 1);
-  const hash = BigInt(stringHash(name));
-  const x = Number(BigInt.asIntN(32, mix(hash) % span)) - worldBorder;
-  const z = Number(BigInt.asIntN(32, mix(hash ^ 0x9e3779b97f4a7c15n) % span)) - worldBorder;
-  return { x, z };
-}
-
-// A roam target: a block within `radius` of `around` on each axis (a square), at the bot's own height; on the ground
-// there when the column is loaded.
-export function roamTarget(archetype, around, radius) {
-  const r = Math.max(0, Math.floor(radius));
-  const x = Math.floor(around.x) + Math.floor(archetype.random() * (2 * r + 1)) - r;
-  const z = Math.floor(around.z) + Math.floor(archetype.random() * (2 * r + 1)) - r;
-  const y = Math.floor(archetype.player.position().y);
-  const point = new Vec3(x + 0.5, y, z + 0.5);
-  return archetype.player.groundNear(point) ?? point;
-}
-
-// Night by the day clock: ticks 13000 to 23000 of the day.
-export function isNight(dayTime) {
-  const time = ((dayTime % 24000) + 24000) % 24000;
-  return time >= 13000 && time < 23000;
-}
-
-// The first block, scanning dy -2..2, then dx and dz -r..r, that is a solid floor and not a hazard; and the face of
-// it that points at the bot.
-function nearbySolidBlock(archetype, radius) {
-  const here = archetype.player.position();
-  const feet = new Vec3(Math.trunc(here.x), Math.floor(here.y), Math.trunc(here.z));
-  let cell;
-  try {
-    cell = readBox(archetype.client, feet, radius, -2, 2);
-  } catch {
-    return null;
-  }
-  for (let dy = -2; dy <= 2; dy++) {
-    for (let dx = -radius; dx <= radius; dx++) {
-      for (let dz = -radius; dz <= radius; dz++) {
-        const t = cell(feet.x + dx, feet.y + dy, feet.z + dz);
-        if (t.loaded && !t.open && !t.tall && !t.water && !t.danger) {
-          const face = Math.abs(dy) >= Math.abs(dx) && Math.abs(dy) >= Math.abs(dz) ? (dy > 0 ? 'down' : 'up')
-            : Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? 'west' : 'east') : (dz > 0 ? 'north' : 'south');
-          return { position: new Vec3(feet.x + dx, feet.y + dy, feet.z + dz), face };
-        }
-      }
-    }
-  }
-  return null;
-}
-
-export class Survival extends Archetype {
+export class Survival extends Brain {
   static id = 'survival';
-  static description = 'roams round home, mines and eats by chance each tick, closer to home at night';
-  static defaults = {
-    homeRadius: 128, mineProbability: 0.05, eatProbability: 0.02, tickMillis: 50, changeMillis: 30000,
-    teleportToHome: false, worldBorder: 2500,
-  };
+  static description = 'plays survival from nothing: home, tools of wood, stone and iron, food, a furnace, a shield, a shelter and a bed';
+  static personality = { aggression: 0.4, courage: 0.5, curiosity: 0.4, sociability: 0.3, greed: 0.6, patience: 0.7, skill: 0.6 };
+  static goals = [
+    { goal: 'settle', weight: 10, params: { stage: 1 } },
+    { goal: 'tools', weight: 10, params: { tier: 'wooden', stage: 2 } },
+    { goal: 'tools', weight: 10, params: { tier: 'stone', stage: 3 } },
+    { goal: 'food', weight: 10, params: { points: 8, stage: 4, soft: true } },
+    { goal: 'furnace', weight: 10, params: { stage: 5 } },
+    { goal: 'tools', weight: 10, params: { tier: 'iron', kit: ['pickaxe'], stage: 6 } },
+    { goal: 'gear', weight: 10, params: { items: ['iron_sword', 'shield'], stage: 7 } },
+    { goal: 'shelter', weight: 10, params: { stage: 8 } },
+    { goal: 'bed', weight: 10, params: { stage: 9 } },
+    { goal: 'night', weight: 5 },
+    { goal: 'recover', weight: 8 },
+    { goal: 'food', weight: 1, params: { points: 10 } },
+    // The overworld's living, once it has iron tools (a chest and a field once it has a furnace): before that the story
+    // is what keeps it alive.
+    { goal: 'chest', weight: 2, params: { after: 5 } },
+    { goal: 'farm', weight: 1.2, params: { after: 5 } },
+    { goal: 'fish', weight: 0.5, params: { after: 6 } },
+    { goal: 'trade', weight: 0.6, params: { after: 6 } },
+    { goal: 'loot', weight: 1, params: { after: 6 } },
+    { goal: 'breed', weight: 0.4, params: { after: 6 } },
+    { goal: 'tame', weight: 0.3, params: { after: 6 } },
+    { goal: 'enchant', weight: 0.4, params: { after: 6 } },
+    { goal: 'structure', weight: 0.3, params: { after: 6 } },
+    { goal: 'biome', weight: 0.3, params: { after: 6 } },
+    { goal: 'fixture', weight: 0.3, params: { after: 6 } },
+    { goal: 'feat', weight: 0.3, params: { after: 6 } },
+    { goal: 'hunt', weight: 0.5, params: { class: 'hostile', tier: [1, 5] } },
+    { goal: 'explore', weight: 0.3 },
+    { rest: 0.05 },
+  ];
+  static behaviours = [
+    { archetype: Pursuit },
+    { archetype: Flee, weight: 1.1 },
+    { archetype: Hide },
+    { archetype: Hunter, weight: 0.8, options: { searchRadius: 12 } },
+    { archetype: Eat, options: { hungryAt: 14 } },
+    { archetype: Investigate, weight: 0.3 },
+  ];
+  static reactions = ['explosive', 'lava', 'drowning', 'fire', 'starving', 'edge', 'shield', 'suffocation', 'counter'];
+  static defaults = { ...Brain.defaults, senses: { scan: true }, noPathMillis: 5000 };
 
   async setup() {
-    if (!this.options.teleportToHome) {
-      return;
+    // A walk with no way there gives up after noPathMillis (else the path finder searches every tick).
+    this.player.noPathMillis = this.options.noPathMillis;
+    // The class table first: senses, tactics and goals read it.
+    try {
+      await classes();
+    } catch (failure) {
+      this.problem('error', 'class table: ' + (failure.message ?? String(failure)));
     }
-    // 1.5 s after spawn, spreadplayers puts the bot on the ground at its home at once (a /tp from high up would drop it
-    // a long way with real physics).
-    const home = hashedHome(this.name, this.options.worldBorder);
-    await this.pause(1500);
-    this.player.command('spreadplayers ' + home.x + ' ' + home.z + ' 0 1 false ' + this.name);
-    const until = Date.now() + 10000;
-    while (!this.stopping && Date.now() < until) {
-      const here = this.player.position();
-      if (Math.hypot(here.x - home.x - 0.5, here.z - home.z - 0.5) < 4) {
-        this.home = here;
-        this.count('home');
-        return;
+    await super.setup();
+  }
+
+  // How far up the story line it got, for the report (`survival.furthest.<stage>`).
+  async teardown() {
+    const pursuit = this.behaviours?.find((behaviour) => behaviour.archetype instanceof Pursuit)?.archetype;
+    if (pursuit) {
+      // The furthest it got, deaths and all.
+      this.count('furthest.' + pursuit.noteStages());
+    }
+    // The advancements it has, as the server reported them: how many (a distribution over the crowd) and which.
+    const done = this.client?.advancements ? [...this.client.advancements.values()]
+      .filter((advancement) => advancement.done && !advancement.id.startsWith('recipes/')) : [];
+    this.count('advancements.' + done.length);
+    for (const advancement of done) {
+      this.count('advancement.' + advancement.id);
+    }
+    // Its statistics, asked for as it leaves (the statistics screen's packet): which items it crafted, mobs it killed,
+    // blocks it mined, what killed it; a bot per entry, the evidence of the report's facets.
+    if (this.player.alive) {
+      const stats = await this.client.requestStats(2000).catch(() => null);
+      let ate = false;
+      for (const [key, value] of stats ?? []) {
+        const [type, name] = key.split(':');
+        if (value > 0 && STAT_TYPES.has(type)) {
+          this.count('stat.' + type + '.' + name.replace(/^minecraft\./, ''));
+        }
+        ate = ate || (type === 'used' && value > 0 && registry().food(name) !== null);
       }
-      await this.pause(250);
-    }
-    this.count('home-missed');
-  }
-
-  // One roam target, walked to while every tick (`tickMillis`) rolls once: under the mine chance it tries to break the
-  // first solid block within 4 (a start and a finish of digging at once); under the mine plus eat chance, when hungry
-  // (food under 18) with food in the hotbar, it eats it; else it roams on. At night the mine chance is 0.3 times, the
-  // eat chance 1.5 times, and the roam radius max(8, homeRadius / 4). A target is kept until it is reached,
-  // `changeMillis` passes or the walk gives up.
-  async step() {
-    const radius = (night) => (night ? Math.max(8, Math.floor(this.options.homeRadius / 4)) : this.options.homeRadius);
-    const target = roamTarget(this, this.home, radius(isNight(this.client.time.dayTime)));
-    let outcome = null;
-    const walk = this.act('roam', () => this.player.gotoXZ(target.x, target.z, 1, this.options.changeMillis)).then((value) => {
-      outcome = value;
-    });
-    while (outcome === null && !this.stopping) {
-      await sleep(this.options.tickMillis);
-      this.tick();
-    }
-    await walk;
-    this.count(outcome === 'arrived' ? 'arrived' : 'gave-up');
-  }
-
-  // One tick's roll.
-  tick() {
-    if (this.stopping) {
-      return;
-    }
-    const night = isNight(this.client.time.dayTime);
-    const mineChance = this.options.mineProbability * (night ? 0.3 : 1);
-    const eatChance = this.options.eatProbability * (night ? 1.5 : 1);
-    const roll = this.random();
-    if (roll < mineChance) {
-      this.attemptMine();
-      return;
-    }
-    if (roll < mineChance + eatChance && this.player.food() < 18) {
-      this.attemptEat();
-    }
-  }
-
-  attemptMine() {
-    const block = nearbySolidBlock(this, 4);
-    if (block === null) {
-      return;
-    }
-    const { position, face } = block;
-    this.actions++;
-    this.count('mine');
-    this.client._op('playerAction', { action: 'start', x: position.x, y: position.y, z: position.z, face });
-    this.client._op('playerAction', { action: 'finish', x: position.x, y: position.y, z: position.z, face });
-  }
-
-  // The hotbar's food selected, then a use of it (UseItem).
-  attemptEat() {
-    const menu = this.client.inventory();
-    let slot = -1;
-    for (let index = 0; index < 9; index++) {
-      const item = menu.slots[36 + index];
-      if (item && item.food !== null) {
-        slot = index;
-        break;
+      // Whether it ate anything at all (the statistics' items used that are food): a bot per answer.
+      if (stats) {
+        this.count(ate ? 'ate' : 'never-ate');
       }
     }
-    if (slot < 0) {
-      return;
-    }
-    this.actions++;
-    this.count('eat');
-    if (slot !== this.client.selectedHotbarSlot()) {
-      this.client.setSelectedHotbarSlot(slot);
-    }
-    this.client._op('rawUseItem', {});
+    await super.teardown();
   }
+
+  usePlayer(player) {
+    super.usePlayer(player);
+    player.noPathMillis = this.options.noPathMillis;
+  }
+
+  onDeath() {
+    super.onDeath();
+    const message = this.player.lastDeathMessage ?? '';
+    this.count('death.' + deathCause(message));
+    const killer = / by (?:an? )?([A-Z][A-Za-z ]+?)(?: using| whilst|$)/.exec(message);
+    if (killer) {
+      this.count('death-by.' + killer[1].toLowerCase().replace(/ /g, '_'));
+    }
+  }
+}
+
+// What killed it, from the death message vanilla sends ("<name> was blown up by Creeper").
+export function deathCause(message) {
+  const text = String(message);
+  const causes = [
+    [/blown up|blew up|explosion/, 'explosion'], [/lava/, 'lava'], [/burn|flames|fire/, 'fire'], [/drown/, 'drowning'],
+    [/starve/, 'starving'], [/fell|hit the ground|fall/, 'fall'], [/suffocat|in a wall/, 'suffocation'],
+    [/shot|arrow/, 'shot'], [/slain|killed/, 'mob'], [/froze/, 'freezing'], [/pricked|cactus|berry/, 'cactus'],
+    [/magic|potion|withered/, 'magic'],
+  ];
+  for (const [pattern, cause] of causes) {
+    if (pattern.test(text)) {
+      return cause;
+    }
+  }
+  return 'other';
 }

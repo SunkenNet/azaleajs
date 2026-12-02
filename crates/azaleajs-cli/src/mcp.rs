@@ -78,6 +78,17 @@ fn player() -> Value {
     json!({ "type": "string", "description": "the player name, as given to mc_launch" })
 }
 
+/// bots_run's and bots_play's ramp: `ramp`, `hold_seconds`, and what `seconds` means with one.
+fn with_ramp(mut properties: Value) -> Value {
+    properties["seconds"] = json!({ "type": "number", "minimum": 1, "maximum": RUN_SECONDS_MAX, "description": format!(
+        "how long the bots play once the last one started joining (default: the scenario's, else 60); with a ramp (ramp, or the scenario's), the longest the whole run may take from the first join (default: the scenario's, else {RUN_SECONDS_MAX}). Never more than {RUN_SECONDS_MAX}."
+    ) });
+    properties["ramp"] = json!({ "type": "string", "description": "join in steps 'BOTS:EVERY' (e.g. '10:2m': 10 more bots every 2 minutes until the crowd is in); the report gets a curve (players, TPS, ping, kicks by reason, client load every 5 s) and bots_play writes it as a CSV beside the report" });
+    properties["hold_seconds"] = json!({ "type": "number", "minimum": 0, "description": "with ramp: how long the full crowd plays once the last bot started joining (default: one step)" });
+    properties["sprint"] = json!({ "type": "boolean", "description": "tick as fast as the server's lockstep lets the bots (a server with a ticksync lockstep plugin) instead of every 50 ms; seconds, the ramp and every script clock are then game time (50 ms a tick), the hour's cap stays wall time; fails at once against a server that does not lockstep (default: the scenario's)" });
+    properties
+}
+
 fn tools() -> Vec<Value> {
     let keys = "Movement: W A S D, SPACE (jump), SHIFT (sneak), CTRL (sprint); Q drops the held stack; 1 to 9 pick a hotbar slot.";
     let run_id = json!({ "type": "integer", "description": "the run id bots_run returned (default: the newest run)" });
@@ -205,13 +216,17 @@ fn tools() -> Vec<Value> {
         tool(
             "bots_run",
             "Start bots in the background and return a run id at once. bots is a scenario name, an ad hoc crowd 'archetype[:count],...', or a script file (e.g. one you wrote with script_write: 'archetypes/my-miner.js' resolves in your scripts folder); or give mix 'archetype:weight,...' with count. Watch with bots_status / bots_logs, stop with bots_stop, read bots_report.",
-            json!({ "bots": { "type": "string" }, "mix": { "type": "string" }, "count": { "type": "integer", "minimum": 1 }, "seconds": { "type": "number", "minimum": 1, "maximum": RUN_SECONDS_MAX, "default": 60 }, "server": { "type": "string" }, "threads": { "type": "integer", "minimum": 1, "maximum": 64 }, "join_rate": { "type": "number", "exclusiveMinimum": 0, "description": "logins a second (default: the scenario's, else 10)" }, "options": { "type": "object", "description": "archetype options for every bot (e.g. { \"radius\": 8 })" } }),
+            with_ramp(
+                json!({ "bots": { "type": "string" }, "mix": { "type": "string" }, "count": { "type": "integer", "minimum": 1 }, "seconds": { "type": "number", "minimum": 1, "maximum": RUN_SECONDS_MAX, "default": 60 }, "server": { "type": "string" }, "threads": { "type": "integer", "minimum": 1, "maximum": 64 }, "join_rate": { "type": "number", "exclusiveMinimum": 0, "description": "logins a second (default: the scenario's, else 10)" }, "options": { "type": "object", "description": "archetype options for every bot (e.g. { \"radius\": 8 })" } }),
+            ),
             &[],
         ),
         tool(
             "bots_play",
             "Like bots_run, but wait for the end: returns passed, the summary table (every problem a player should never see) and the JSON report's path (.azaleajs/reports/).",
-            json!({ "bots": { "type": "string" }, "mix": { "type": "string" }, "count": { "type": "integer", "minimum": 1 }, "seconds": { "type": "number", "minimum": 1, "maximum": RUN_SECONDS_MAX, "default": 60 }, "server": { "type": "string" }, "threads": { "type": "integer", "minimum": 1, "maximum": 64 }, "join_rate": { "type": "number", "exclusiveMinimum": 0 }, "options": { "type": "object" } }),
+            with_ramp(
+                json!({ "bots": { "type": "string" }, "mix": { "type": "string" }, "count": { "type": "integer", "minimum": 1 }, "seconds": { "type": "number", "minimum": 1, "maximum": RUN_SECONDS_MAX, "default": 60 }, "server": { "type": "string" }, "threads": { "type": "integer", "minimum": 1, "maximum": 64 }, "join_rate": { "type": "number", "exclusiveMinimum": 0 }, "options": { "type": "object" } }),
+            ),
             &[],
         ),
         tool(
@@ -254,7 +269,7 @@ fn tools() -> Vec<Value> {
         ),
         tool(
             "script_write",
-            "Write (or replace) a file in your scripts folder (a name with no extension gets .ts). archetypes/<x>.js holds archetype classes, scenarios/<x>.js scenarios, azaleajs/<x>.js overrides the bundled azaleajs:<x>. The next bots_run loads it; running GOAP brains reload it.",
+            "Write (or replace) a file in your scripts folder (a name with no extension gets .ts). archetypes/<x>.js holds archetype classes, scenarios/<x>.js scenarios, goals/<facet>/<x>.js goals, reactions/<x>.js reactions, classes/<x>.js class rules (a later id wins), azaleajs/<x>.js overrides the bundled azaleajs:<x>. The next bots_run loads it; running GOAP brains reload it.",
             json!({ "name": { "type": "string" }, "content": { "type": "string" } }),
             &["name", "content"],
         ),
@@ -279,7 +294,7 @@ fn tools() -> Vec<Value> {
         tool("types_snapshot", "The TypeScript declarations of the script API (azaleajs.d.ts).", json!({}), &[]),
         tool(
             "metrics_snapshot",
-            "A run's metrics: bots in play, connects, logins, spawns, disconnects, kicks, errors, packets, path and plan searches, and login, path and plan latencies.",
+            "A run's metrics: bots in play, connects, logins, spawns, disconnects, kicks, errors, packets, path and plan searches, login, path and plan latencies, kicks by reason, client ticks given up, memory, and over the last 10 to 20 s the server TPS, rtt and ack p50/p99, client tick p99 and CPU.",
             json!({ "run": run_id.clone() }),
             &[],
         ),
@@ -303,7 +318,7 @@ fn tools() -> Vec<Value> {
         ),
         tool(
             "bot_goals",
-            "A GOAP bot's goals with their insistence now and whether each is satisfied.",
+            "A bot's goals: a GOAP bot's with their insistence and whether each is satisfied; a goal-pursuing bot's (survival) with weight, params, score now and whether done.",
             json!({ "run": run_id.clone(), "username": username.clone() }),
             &["username"],
         ),
@@ -315,14 +330,14 @@ fn tools() -> Vec<Value> {
         ),
         tool(
             "bot_current",
-            "A GOAP bot's current goal, plan and step.",
+            "A bot's current goal, plan and step (a survival bot's also its need-tree, progress and recent log).",
             json!({ "run": run_id.clone(), "username": username.clone() }),
             &["username"],
         ),
         tool(
             "bot_set_goal",
-            "Force a GOAP bot's goal.",
-            json!({ "run": run_id.clone(), "username": username.clone(), "goal_id": { "type": "string" } }),
+            "Force a bot's goal; a goal-pursuing bot (survival) takes `params`, e.g. {\"item\": \"iron_pickaxe\"} for obtain or {\"class\": \"hostile\", \"tier\": [1, 4]} for hunt.",
+            json!({ "run": run_id.clone(), "username": username.clone(), "goal_id": { "type": "string" }, "params": { "type": "object" } }),
             &["username", "goal_id"],
         ),
         tool(
@@ -467,9 +482,17 @@ impl Server {
     }
 
     fn start_run(&mut self, input: &Value) -> Result<u32> {
-        let seconds = input.get("seconds").and_then(Value::as_f64).unwrap_or(60.0);
-        if !(1.0..=RUN_SECONDS_MAX).contains(&seconds) {
+        let seconds = input.get("seconds").and_then(Value::as_f64);
+        if seconds.is_some_and(|seconds| !(1.0..=RUN_SECONDS_MAX).contains(&seconds)) {
             bail!("seconds is 1 to {RUN_SECONDS_MAX}");
+        }
+        let ramp = match input.get("ramp").and_then(Value::as_str) {
+            Some(text) => Some(crate::options::parse_ramp(text).map_err(|error| anyhow!(error))?),
+            None => None,
+        };
+        let hold = input.get("hold_seconds").and_then(Value::as_f64);
+        if hold.is_some_and(|hold| !(0.0..=RUN_SECONDS_MAX).contains(&hold)) {
+            bail!("hold_seconds is 0 to {RUN_SECONDS_MAX}");
         }
         let mix = input.get("mix").and_then(Value::as_str).map(str::to_owned);
         let bots = input.get("bots").and_then(Value::as_str).map(str::to_owned);
@@ -501,8 +524,14 @@ impl Server {
             spec: bots.clone(),
             count: input.get("count").and_then(Value::as_u64).map(|count| count as usize).or(mix.as_ref().map(|_| 1)),
             mix: mix.clone(),
-            duration: Some(Duration::from_secs_f64(seconds)),
+            // Without seconds: the scenario's duration, else 60 s of play; with a ramp (this one or the scenario's)
+            // the scenario's limit, else none but the hour.
+            duration: seconds.map(Duration::from_secs_f64),
+            ramp,
+            hold: hold.map(Duration::from_secs_f64),
+            limit: Some(Duration::from_secs_f64(RUN_SECONDS_MAX)),
             join_rate: input.get("join_rate").and_then(Value::as_f64).filter(|rate| *rate > 0.0),
+            sprint: input.get("sprint").and_then(Value::as_bool),
             progress: false,
             ..Default::default()
         };
@@ -675,7 +704,9 @@ impl Server {
             }
             "script_bundled" => {
                 let mut bundled = Vec::new();
-                for folder in ["azaleajs", "archetypes", "scenarios", "examples", "types"] {
+                for folder in
+                    ["azaleajs", "archetypes", "scenarios", "goals", "reactions", "classes", "examples", "types"]
+                {
                     for (path, source) in azaleajs_js::modules::bundled_folder(folder) {
                         let specifier = match folder {
                             "azaleajs" => format!("azaleajs:{}", path.trim_start_matches("azaleajs/")),
@@ -802,6 +833,16 @@ impl Server {
                     "login_ms": latency(&metrics.login),
                     "path_ms": latency(&metrics.path),
                     "plan_ms": latency(&metrics.plan),
+                    "kicks_by_reason": { "timeout": metrics.kicks_timeout, "refused": metrics.kicks_refused, "other": metrics.kicks_other },
+                    "ticks_given_up": metrics.ticks_given_up,
+                    "recent": {
+                        "server_tps": metrics.server_tps,
+                        "rtt_ms": { "p50": metrics.rtt_p50_ms, "p99": metrics.rtt_p99_ms },
+                        "ack_ms": { "p50": metrics.ack_p50_ms, "p99": metrics.ack_p99_ms },
+                        "client_tick_p99_ms": metrics.client_tick_p99_ms,
+                        "cpu_percent": metrics.cpu_percent,
+                    },
+                    "rss_mb": metrics.rss_mb,
                 })
             }
             "pathfinder_stats" => {
@@ -815,9 +856,11 @@ impl Server {
         Ok(value)
     }
 
-    /// A run that is waited for: answers `{ passed, summary, report }` (the report's path, under .azaleajs/reports/).
+    /// A run that is waited for: answers `{ passed, summary, report }` (the report's path, under .azaleajs/reports/),
+    /// and `curve`, the curve's CSV beside it.
     fn play(&mut self, input: &Value) -> Result<Value> {
-        let seconds = input.get("seconds").and_then(Value::as_f64).unwrap_or(60.0);
+        // The run is at most the hour (after the last join started, or with a ramp in all), and the joins on top.
+        let seconds = input.get("seconds").and_then(Value::as_f64).unwrap_or(RUN_SECONDS_MAX);
         let id = self.start_run(input)?;
         let handle = self.runs.get_mut(&id).expect("run exists");
         let until = Instant::now() + Duration::from_secs_f64(seconds + 120.0);
@@ -829,7 +872,10 @@ impl Server {
                 let name = outcome.plan["name"].as_str().unwrap_or("run");
                 let path = std::env::current_dir()?.join(common::report_path(&Default::default(), name));
                 common::write_report(&path, &outcome.report)?;
-                Ok(json!({ "run": id, "passed": outcome.passed, "summary": outcome.summary, "report": path }))
+                let curve = common::write_curve(&path, &outcome.curve)?;
+                Ok(
+                    json!({ "run": id, "passed": outcome.passed, "summary": outcome.summary, "report": path, "curve": curve }),
+                )
             }
             Some(Err(error)) => bail!("{error}"),
             None => bail!("run {id} is still going; stop it with bots_stop"),
@@ -888,7 +934,7 @@ fn handle(server: &mut Server, message: &Value) -> Option<Value> {
             "protocolVersion": PROTOCOL_VERSION,
             "capabilities": { "tools": { "listChanged": false } },
             "serverInfo": { "name": "azaleajs", "version": env!("CARGO_PKG_VERSION") },
-            "instructions": "Minecraft bots on azalea, scripted in JavaScript. Two uses. (1) Capacity stress tests: crowds of broad archetypes whose goals the gamemode defines; the default, survival, plays through full vanilla gameplay (bots_list, then bots_run or bots_play with a crowd or mix such as survival:200). (2) Feature tests and A/B tests: write a script for exactly what you changed, run it against each build and compare the reports. Read the bundled scripts (script_bundled, script_read) as worked examples, copy one (script_copy) or write your own (script_write) into your scripts folder, start bots with bots_run (or bots_play to wait for the result), watch with bots_status/bots_logs, stop with bots_stop, read bots_report. Drive a single player by hand with the mc_* tools.",
+            "instructions": "Minecraft bots on azalea, scripted in JavaScript. Two uses. (1) Capacity stress tests: crowds of broad archetypes whose goals the gamemode defines; the default, survival, plays from nothing on a stock server (home, wood, stone and iron tools, food, a furnace, a shelter and a bed, the night under cover, with reflexes and a small weight on every other goal) (bots_list, then bots_run or bots_play with a crowd or mix such as survival:200). (2) Feature tests and A/B tests: write a script for exactly what you changed, run it against each build and compare the reports. Read the bundled scripts (script_bundled, script_read) as worked examples, copy one (script_copy) or write your own (script_write) into your scripts folder, start bots with bots_run (or bots_play to wait for the result), watch with bots_status/bots_logs, stop with bots_stop, read bots_report. Drive a single player by hand with the mc_* tools.",
         })),
         "ping" => Ok(json!({})),
         "tools/list" => Ok(json!({ "tools": tools() })),

@@ -7,7 +7,7 @@
 // if it is pushed away); it leaves after `timeoutMillis` if it has not got there.
 import { Archetype, pointOption } from 'azaleajs:archetype';
 import { Vec3 } from 'azaleajs:vec3';
-import { roamTarget } from 'azaleajs:archetypes/survival';
+import { roamTarget } from 'azaleajs:archetypes/drifter';
 
 export class Roam extends Archetype {
   static id = 'roam';

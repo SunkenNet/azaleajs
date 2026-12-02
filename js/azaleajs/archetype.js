@@ -16,7 +16,9 @@ import { sleep } from 'azaleajs:player';
 const MIN_STEP_MILLIS = 250;
 const ERROR_BACKOFF_MILLIS = 1000;
 const PERCEPTION_MILLIS = 150;
-export const TRAITS = ['aggression', 'courage', 'curiosity', 'sociability', 'greed', 'patience'];
+// `skill` is how quick and sure its reactions are (azaleajs:reactions): a reaction delay from about 580 ms (0) down to
+// 80 ms (1), and a miss rate from 30 % down to none, so a crowd is not uniformly perfect.
+export const TRAITS = ['aggression', 'courage', 'curiosity', 'sociability', 'greed', 'patience', 'skill'];
 
 export function neutralTraits() {
   const traits = {};
@@ -149,7 +151,7 @@ export class Archetype {
 
   // How much this archetype wants to run now, from 0 (not at all) to 1 (drop everything), when a Brain chooses
   // between its behaviours. `perception` is perceive(); this.traits the bot's personality (aggression, courage,
-  // curiosity, sociability, greed, patience, each 0 to 1). A plain archetype is always a little appealing (option
+  // curiosity, sociability, greed, patience, skill, each 0 to 1). A plain archetype is always a little appealing (option
   // `utility`, 0.2 by default) so it fills the time when nothing asks for more; the premade ones score on what the
   // bot senses.
   utility(perception) {

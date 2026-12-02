@@ -86,9 +86,68 @@ export async function loadBots() {
   return cached;
 }
 
+// Goals (azaleajs:goals) and reactions (azaleajs:reactions) are found the same way, in js/goals/ and js/reactions/
+// (with their facet folders) and each --scripts folder's goals/ and reactions/: an exported class with a string
+// static `id` and a `run` method (a goal also has a static `facet`, a reaction a `trigger` method). A later one with
+// the same id replaces an earlier one.
+
+export function isGoal(value) {
+  return typeof value === 'function' && typeof value.id === 'string' && typeof value.facet === 'string'
+    && value.prototype && typeof value.prototype.run === 'function';
+}
+
+export function isReaction(value) {
+  return typeof value === 'function' && typeof value.id === 'string' && value.prototype
+    && typeof value.prototype.trigger === 'function' && typeof value.prototype.run === 'function';
+}
+
+async function loadKind(folder, accepts, kind) {
+  const found = new Map();
+  const add = async (specifier, source) => {
+    const exports = await import(specifier);
+    for (const key of Object.keys(exports)) {
+      const value = exports[key];
+      if (accepts(value)) {
+        found.set(value.id, value);
+        sources.set(kind + ':' + value.id, source);
+      }
+    }
+  };
+  for (const path of JSON.parse(native.bundled(folder))) {
+    await add('azaleajs:' + path, 'bundled');
+  }
+  for (const dir of JSON.parse(native.scriptDirs())) {
+    for (const file of moduleFiles(dir.replace(/\/+$/, '') + '/' + folder)) {
+      await add(file, 'scripts');
+    }
+  }
+  return found;
+}
+
+let cachedGoals = null;
+let cachedReactions = null;
+
+// Every goal by id: Map id -> class.
+export async function loadGoals() {
+  if (cachedGoals === null) {
+    cachedGoals = loadKind('goals', isGoal, 'goal');
+  }
+  return cachedGoals;
+}
+
+// Every reaction by id: Map id -> class.
+export async function loadReactions() {
+  if (cachedReactions === null) {
+    cachedReactions = loadKind('reactions', isReaction, 'reaction');
+  }
+  return cachedReactions;
+}
+
 // Forgets what was loaded, so edited scripts are imported again (QuickJS caches modules by name, so a changed file
 // is picked up under a fresh name: see `freshSpecifier`).
 export function forget() {
   cached = null;
+  cachedGoals = null;
+  cachedReactions = null;
   sources.clear();
 }

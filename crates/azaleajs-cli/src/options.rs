@@ -72,6 +72,7 @@ Examples:
   azaleajs run --mix wanderer:3,explorer:1,miner:1 --count 500 --join-rate 20 --threads 8
   azaleajs run ./my-scenario.js --server play.example.net
   azaleajs run survival:50 --rejoin 10s --prometheus-port 9400 --mcp-port 7777
+  azaleajs run --mix idle:9,wanderer:1 -n 300 --ramp 25:2m --hold 10m   25 more bots every 2 minutes
 
 Durations are 90s, 2m, 1h, 500ms or plain seconds. Exit status: 0 when the run passed, 1 when it failed or broke,
 2 for a command line error.";
@@ -94,6 +95,11 @@ pub fn parse_duration(text: &str) -> Result<Duration, String> {
         _ => return Err(format!("not a duration: {text} (90s, 2m, 1h, 500ms or seconds)")),
     };
     Ok(Duration::from_secs_f64(seconds))
+}
+
+/// `--ramp 25:2m`: bots, then a duration as `--duration` takes it.
+pub fn parse_ramp(text: &str) -> Result<azaleajs_js::ramp::Ramp, String> {
+    azaleajs_js::ramp::Ramp::parse(text, parse_duration)
 }
 
 #[derive(Subcommand)]
@@ -150,9 +156,29 @@ pub struct RunArgs {
     /// Runtime threads; each hosts its share of the bots on an engine of its own.
     #[arg(long, default_value_t = 4)]
     pub threads: usize,
-    /// How long the bots play once the last one started joining [default: the scenario's, else 60s].
+    /// How long the bots play once the last one started joining [default: the scenario's, else 60s]. With a ramp: the
+    /// longest the whole run may take from the first join, the ramp stopping where it got to [default: the scenario's,
+    /// else no limit].
     #[arg(long, value_parser = parse_duration)]
     pub duration: Option<Duration>,
+    /// Join in steps: BOTS more bots every EVERY (25:2m) until the crowd (--count) is in. Step k starts k x EVERY after
+    /// the first join; within a step the join gap and --max-logins pace the logins. A crowd's groups are interleaved so
+    /// each step has the crowd's shares [default: the scenario's ramp, else all at once].
+    #[arg(long, value_name = "BOTS:EVERY", value_parser = parse_ramp)]
+    pub ramp: Option<azaleajs_js::ramp::Ramp>,
+    /// With a ramp: how long the full crowd plays once the last bot started joining [default: the scenario's, else
+    /// one step, EVERY].
+    #[arg(long, value_parser = parse_duration)]
+    pub hold: Option<Duration>,
+    /// Tick as fast as the server's lockstep lets the bots instead of every 50 ms (a server with a ticksync lockstep plugin):
+    /// every time in the run is virtual, 50 ms a game tick (--duration, the ramp, the joins, the curve, the scripts'
+    /// clocks). Fails at once against a server that does not lockstep [default: the scenario's sprint].
+    #[arg(long)]
+    pub sprint: bool,
+    /// A sample of the curve (players, TPS, ping, kicks by reason, client load) every this long, into the report's
+    /// `curve` and a CSV beside it (0: none).
+    #[arg(long, value_parser = parse_duration, default_value = "5s")]
+    pub curve_every: Duration,
     /// Logins a second [default: the scenario's join gap, else 10].
     #[arg(long, value_name = "PER_SECOND")]
     pub join_rate: Option<f64>,

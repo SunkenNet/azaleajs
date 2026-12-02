@@ -149,15 +149,15 @@ fn mix_proportions_follow_the_weights() {
     assert_eq!(result["merged"], json!([{ "id": "a", "weight": 3 }, { "id": "b", "weight": 1 }]));
 }
 
-/// `teleportToHome`: a survival bot's home is a spot hashed from its name within `worldBorder` blocks of 0,0, the
+/// `teleportToHome`: a drifter's home is a spot hashed from its name within `worldBorder` blocks of 0,0, the
 /// same for the same name.
 #[test]
-fn survival_homes_are_hashed_from_the_name() {
+fn drifter_homes_are_hashed_from_the_name() {
     let host = host();
     let result = eval(
         &host,
         r#"
-        const { hashedHome } = await import('azaleajs:archetypes/survival');
+        const { hashedHome } = await import('azaleajs:archetypes/drifter');
         const golden = [["Bot_1",2500,935,-969],["Bot_1",300,193,194],["Bot_2",2500,1669,2497],["Bot_2",300,214,31],
           ["Bot_17",2500,-962,832],["Bot_17",300,40,250],["zz",2500,-2476,-820],["zz",300,43,287],
           ["Notch",2500,-2055,-703],["Notch",300,35,37]];
@@ -319,7 +319,7 @@ fn brain_chooses_by_utility_times_weight_and_switches() {
     );
     assert_eq!(
         result["traits"],
-        json!({ "aggression": 0.5, "courage": 0.9, "curiosity": 0.5, "sociability": 0.5, "greed": 0.5, "patience": 0.5 })
+        json!({ "aggression": 0.5, "courage": 0.9, "curiosity": 0.5, "sociability": 0.5, "greed": 0.5, "patience": 0.5, "skill": 0.5 })
     );
     assert_eq!(result["shared"], true, "every behaviour reads the brain's traits");
     assert_eq!(result["behaviourOptions"], 40, "run options reach the behaviours");
@@ -393,7 +393,10 @@ fn traits_roll_around_the_personality_within_range() {
         "#,
     );
     assert_eq!(result["keys"], result["traits"]);
-    assert_eq!(result["traits"], json!(["aggression", "courage", "curiosity", "sociability", "greed", "patience"]));
+    assert_eq!(
+        result["traits"],
+        json!(["aggression", "courage", "curiosity", "sociability", "greed", "patience", "skill"])
+    );
     let range = |name: &str| (result["range"][name][0].as_f64().unwrap(), result["range"][name][1].as_f64().unwrap());
     // personality ± jitter, clamped to 0..1; an untouched trait rolls around 0.5.
     let (low, high) = range("aggression");
@@ -402,7 +405,7 @@ fn traits_roll_around_the_personality_within_range() {
     assert!(low == 0.0 && high <= 0.2 + 1e-9, "courage {low}..{high}: clamped at 0");
     let (low, high) = range("curiosity");
     assert!(low >= 0.55 - 1e-9 && high <= 0.85 + 1e-9 && high - low > 0.25, "curiosity {low}..{high}");
-    for name in ["sociability", "greed", "patience"] {
+    for name in ["sociability", "greed", "patience", "skill"] {
         let (low, high) = range(name);
         assert!(low >= 0.35 - 1e-9 && high <= 0.65 + 1e-9 && high - low > 0.25, "{name} {low}..{high}");
     }
@@ -421,7 +424,7 @@ fn traits_roll_around_the_personality_within_range() {
         assert!(close(&fixed[name], expected), "{name}: {} (expected {expected})", fixed[name]);
     }
     // No jitter: exactly the personality over neutral 0.5.
-    let still = json!({ "aggression": 0.95, "courage": 0.05, "curiosity": 0.7, "sociability": 0.5, "greed": 0.5, "patience": 0.5 });
+    let still = json!({ "aggression": 0.95, "courage": 0.05, "curiosity": 0.7, "sociability": 0.5, "greed": 0.5, "patience": 0.5, "skill": 0.5 });
     assert_eq!(result["still"], json!([still, still]));
     // Exact traits win, clamped.
     assert_eq!(result["exact"]["patience"], 1);
@@ -429,7 +432,7 @@ fn traits_roll_around_the_personality_within_range() {
     assert_eq!(result["exact"]["courage"], 0.33);
     assert_eq!(
         result["neutral"],
-        json!({ "aggression": 0.5, "courage": 0.5, "curiosity": 0.5, "sociability": 0.5, "greed": 0.5, "patience": 0.5 })
+        json!({ "aggression": 0.5, "courage": 0.5, "curiosity": 0.5, "sociability": 0.5, "greed": 0.5, "patience": 0.5, "skill": 0.5 })
     );
 }
 
@@ -1318,18 +1321,18 @@ fn load_flavour_archetypes() {
     assert_eq!(result["rally"], json!({ "x": 100, "y": 64, "z": -5 }));
 }
 
-/// The survival, roam, autonomous and squad archetypes: survival rolls its mine and eat chances once a tick (not ×20 a
+/// The drifter, roam, autonomous and squad archetypes: the drifter rolls its mine and eat chances once a tick (not ×20 a
 /// step) and roams its whole homeRadius (max(8, r/4) at night); roam's targets are round where the bot stands;
 /// autonomous is homed within worldBorder; a squad without an anchor builds within anchorRadius of its first bot.
 #[test]
-fn survival_roam_autonomous_and_squad() {
+fn drifter_roam_autonomous_and_squad() {
     let host = host();
     let result = eval_with_fakes(
         &host,
         &format!(
             "{FAKE_CLIENT}\n{}",
             r#"
-        const { Survival, hashedHome } = await import('azaleajs:archetypes/survival');
+        const { Drifter, hashedHome } = await import('azaleajs:archetypes/drifter');
         const { Roam } = await import('azaleajs:archetypes/roam');
         const { Autonomous } = await import('azaleajs:goap');
         const { SquadMember } = await import('azaleajs:archetypes/squad');
@@ -1349,7 +1352,7 @@ fn survival_roam_autonomous_and_squad() {
             return op(name, args);
           };
           const player = fakePlayer({ client, food: () => food, groundNear: () => null });
-          return new Survival(player, fakeRun(options, { random }));
+          return new Drifter(player, fakeRun(options, { random }));
         };
         // One roll a tick: about 5% of 4000 ticks break a block (START and FINISH), about 2% eat when hungry.
         const ticking = surviving({});
@@ -1661,6 +1664,83 @@ fn joins_are_paced_and_a_run_ends_when_nobody_is_left() {
     let (took, _) = timed_run("127.0.0.1:1", settings, spec);
     assert!(took >= Duration::from_millis(1950), "the duration after the last join started: {took:?}");
     assert!(took < Duration::from_millis(4500), "{took:?}");
+}
+
+/// A ramp: the bots join in steps on the clock (2 more every 1.5 s), the join gap pacing the logins within a step; the
+/// report has the ramp and a curve sample per interval, each with its step.
+#[test]
+fn a_ramp_joins_in_steps_on_the_clock() {
+    let settings = json!({ "options": {}, "joinTimeoutMillis": 1200 });
+    let (address, accepted) = silent_server();
+    let spec = RunSpec {
+        mix: Some("idle:1".to_owned()),
+        count: Some(5),
+        join_rate: Some(20.0),
+        ramp: Some(azaleajs_js::ramp::Ramp { bots: 2, every: Duration::from_millis(1500) }),
+        curve_every: Duration::from_millis(500),
+        ..Default::default()
+    };
+    let (took, outcome) = timed_run(&address, settings, spec);
+    let times = accepted.lock().clone();
+    assert_eq!(times.len(), 5, "{times:?}");
+    let at: Vec<f64> = times.iter().map(|time| time.duration_since(times[0]).as_secs_f64()).collect();
+    assert!(at[1] >= 0.02 && at[1] < 0.6, "a join gap (50 ms) within the first step: {at:?}");
+    assert!(at[2] >= 1.45 && at[2] < 2.0, "the second step at 1.5 s: {at:?}");
+    assert!(at[3] - at[2] >= 0.02 && at[3] - at[2] < 0.6, "{at:?}");
+    assert!(at[4] >= 2.95 && at[4] < 3.6, "the third (short) step at 3 s: {at:?}");
+    assert!(took < Duration::from_secs(10), "nobody got in: it ends once the joins gave up: {took:?}");
+    let ramp = &outcome.report["ramp"];
+    assert_eq!(
+        (ramp["bots"].as_u64(), ramp["steps"].as_u64(), ramp["stepsStarted"].as_u64()),
+        (Some(2), Some(3), Some(3))
+    );
+    assert_eq!(ramp["holdSeconds"], 1.5, "one step when nothing says: {ramp}");
+    let curve = outcome.report["curve"].as_array().expect("a curve");
+    assert!(curve.len() >= 6, "a sample every 500 ms: {curve:?}");
+    assert_eq!(curve.len(), outcome.curve.len());
+    let steps: Vec<u64> = curve.iter().map(|sample| sample["step"].as_u64().unwrap()).collect();
+    assert!(steps.windows(2).all(|pair| pair[0] <= pair[1]) && steps.contains(&2), "{steps:?}");
+    assert_eq!(steps.last(), Some(&3), "{steps:?}");
+    let targets: Vec<u64> = curve.iter().map(|sample| sample["target"].as_u64().unwrap()).collect();
+    assert_eq!(targets.last(), Some(&5), "{targets:?}");
+}
+
+/// A scenario's `ramp` ('BOTS:EVERY' or { bots, every, hold }) plans like --ramp, which wins over it; with a ramp the
+/// duration is the run's limit (none unless given); --hold without any ramp is an error.
+#[test]
+fn a_scenario_ramp_plans_like_the_flag() {
+    let host = host();
+    *host.shared.settings.write() = json!({ "options": {} });
+    let plan_of = |spec: RunSpec| azaleajs_js::run::plan(&host, &spec);
+    let file = scratch_file(
+        "ramp.scenario.mjs",
+        "export default { ramp: { bots: 2, every: '1500ms', hold: '1s' }, bots: [{ archetype: 'idle', count: 4 }] };",
+    );
+    let scenario = RunSpec { spec: Some(file.to_string_lossy().into_owned()), ..Default::default() };
+    let plan = plan_of(scenario.clone()).expect("plan");
+    assert_eq!(plan["ramp"], json!({ "bots": 2, "everyMillis": 1500, "holdMillis": 1000 }));
+    assert!(plan["durationMillis"].is_null(), "no limit: {plan}");
+    let flag = RunSpec {
+        ramp: Some(azaleajs_js::ramp::Ramp { bots: 3, every: Duration::from_secs(20) }),
+        duration: Some(Duration::from_secs(600)),
+        ..scenario
+    };
+    let plan = plan_of(flag).expect("plan");
+    assert_eq!(
+        plan["ramp"],
+        json!({ "bots": 3, "everyMillis": 20000, "holdMillis": 1000 }),
+        "the scenario's hold stays"
+    );
+    assert_eq!(plan["durationMillis"], 600_000);
+    let short =
+        scratch_file("short-ramp.scenario.mjs", "export default { ramp: '5:2m', bots: [{ archetype: 'idle' }] };");
+    let plan = plan_of(RunSpec { spec: Some(short.to_string_lossy().into_owned()), ..Default::default() }).unwrap();
+    assert_eq!(plan["ramp"], json!({ "bots": 5, "everyMillis": 120_000, "holdMillis": 120_000 }));
+    let crowd = RunSpec { spec: Some("idle:2".to_owned()), ..Default::default() };
+    assert!(plan_of(crowd.clone()).unwrap()["ramp"].is_null());
+    assert_eq!(plan_of(crowd.clone()).unwrap()["durationMillis"], 60_000);
+    let error = plan_of(RunSpec { hold: Some(Duration::from_secs(5)), ..crowd }).unwrap_err();
+    assert!(format!("{error:#}").contains("a hold needs a ramp"), "{error:#}");
 }
 
 /// With a session rejoin configured (--rejoin) a first join that fails is tried again after the jittered rejoin delay
@@ -2274,7 +2354,7 @@ fn archetype_defaults_and_plain_behaviour() {
           gatherer: { containers: CONTAINERS, take: false, searchRadius: 16 },
           hide: { searchRadius: 10, waitMillis: 3000, giveUpMillis: 5000, threatRange: 16 },
           hopper: { stayMillis: 15000, switchCommands: [] },
-          hunter: { mobs: null, searchRadius: 24, wanderRadius: 32 },
+          hunter: { mobs: null, class: null, tier: null, searchRadius: 24, wanderRadius: 32 },
           idler: { lookEveryMillis: 8000 },
           investigate: { freshMillis: 20000 },
           miner: { blocks: NATURAL, searchRadius: 16, maxBlocks: 32 },

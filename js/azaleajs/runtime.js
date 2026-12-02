@@ -1,6 +1,10 @@
 // The runtime every script runs in: timers, console, a little of Node's `process`, and the bridge between the bots
 // (driven from Rust through `__azaleajs`) and the JavaScript objects that stand for them.
 //
+// In a sprinted run (`run --sprint`) the script clock is virtual: `Date`, `performance.now()`, `process.hrtime()`,
+// `native.now()` and every timer advance 50 ms a game tick, so behaviour per tick is what it is in real time. What must
+// stay on the wall clock uses `wallTimeout`/`wallSleep`, what measures the machine `machineNow()`.
+//
 // Rust calls these globals:
 //   __azaleajs_started(botId)                 the bot's entity exists; ops can be sent to it
 //   __azaleajs_dispatch(botId, name, json)    an event (azalea's Event or packet name)
@@ -188,6 +192,57 @@ if (typeof globalThis.queueMicrotask !== 'function') {
 export function sleep(millis) {
   return new Promise((resolve) => setTimeout(resolve, millis));
 }
+
+// A timeout on the wall clock whatever the run: what a real server or a real shutdown takes (a join's timeout, the
+// stop grace). In real time the same as setTimeout.
+export function wallTimeout(fn, millis, ...args) {
+  if (typeof fn !== 'function') {
+    throw new TypeError('the callback must be a function');
+  }
+  const id = native.wallTimer(Math.max(0, Number(millis) || 0));
+  const handle = new Timeout(id);
+  timers.set(id, { fn, args, interval: null, handle });
+  return handle;
+}
+
+export function wallSleep(millis) {
+  return new Promise((resolve) => wallTimeout(resolve, millis));
+}
+
+// Milliseconds on the machine's clock whatever the run: for measuring (latencies, search times), never for behaviour.
+export function machineNow() {
+  return native.machineNow();
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The script clock in a sprinted run: Date reads the virtual clock (`new Date()` with no argument, `Date.now()`).
+
+const RealDate = Date;
+
+class VirtualDate extends RealDate {
+  constructor(...args) {
+    if (args.length === 0) {
+      super(native.dateNow());
+    } else {
+      super(...args);
+    }
+  }
+
+  static now() {
+    return native.dateNow();
+  }
+}
+
+function installClock() {
+  globalThis.Date = native.sprinting() ? VirtualDate : RealDate;
+}
+
+// Rust (`Host::set_sprint`) turns a runtime's virtual clock on or off before a run's bots join.
+globalThis.__azaleajs_setSprint = function (argument, replyId) {
+  native.setSprint(Boolean(argument.on));
+  installClock();
+  reply(replyId, native.sprinting());
+};
 
 // ---------------------------------------------------------------------------------------------------------------
 // console, performance, process

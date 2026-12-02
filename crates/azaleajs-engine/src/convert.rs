@@ -262,6 +262,8 @@ impl Converter {
                         "kind": classify::short_name(&name),
                         "category": classify::entity_category(&name),
                         "position": vec3(p.position.x, p.position.y, p.position.z),
+                        // The type's own number: a fishing bobber's or arrow's owner id, an item frame's facing.
+                        "data": p.data,
                     }),
                 ));
             }
@@ -363,6 +365,15 @@ impl Converter {
                     }
                 }
                 self.last_game_time = Some((p.game_time, now));
+                if self.stats.sprinting.load(Ordering::Relaxed) {
+                    let _ = self.stats.game_time_first.compare_exchange(
+                        0,
+                        p.game_time,
+                        Ordering::Relaxed,
+                        Ordering::Relaxed,
+                    );
+                    self.stats.game_time_last.fetch_max(p.game_time, Ordering::Relaxed);
+                }
                 // 26.3 sends the world clocks only when they change (a join, `time set`, every few seconds); most
                 // SetTime packets have none, and dayTime is then null (the client carries on at the clock's rate).
                 let mut day_time = Value::Null;
@@ -509,9 +520,129 @@ impl Converter {
             ClientboundGamePacket::ResourcePackPush(_) => {
                 out.push(self.event("resourcePackPush", Value::Null));
             }
+            ClientboundGamePacket::UpdateAdvancements(p) => {
+                out.push(self.event("updateAdvancements", advancements_json(p)));
+            }
+            ClientboundGamePacket::AwardStats(p) => {
+                out.push(self.event("awardStats", stats_json(p)));
+            }
+            // The server waits for a sign's text after the bot put it down.
+            ClientboundGamePacket::OpenSignEditor(p) => {
+                out.push(self.event(
+                    "openSignEditor",
+                    json!({ "position": { "x": p.pos.x, "y": p.pos.y, "z": p.pos.z }, "front": p.is_front_text }),
+                ));
+            }
+            ClientboundGamePacket::MerchantOffers(p) => {
+                out.push(self.event("merchantOffers", merchant_offers_json(p)));
+            }
+            // A menu's numbers: a furnace's fuel and progress, a brewing stand's, an enchanting table's offers (the
+            // value is vanilla's short).
+            ClientboundGamePacket::ContainerSetData(p) => {
+                out.push(self.event(
+                    "containerSetData",
+                    json!({ "id": p.container_id, "property": p.id, "value": p.value as i16 }),
+                ));
+            }
             _ => {}
         }
     }
+}
+
+/// An id without the `minecraft:` namespace (`story/mine_stone`, `stone`).
+fn id_name(id: &impl ToString) -> String {
+    classify::short_name(&id.to_string()).to_owned()
+}
+
+/// `updateAdvancements`: `{ reset, added: [{ id, parent, title, description, icon, frame, hidden, requirements }],
+/// removed: [id], progress: { id: { criterion: millis-since-epoch or null } } }`. The first after joining is the
+/// whole tree (`reset`); later ones carry the advancements whose criteria changed.
+fn advancements_json(packet: &azalea::protocol::packets::game::ClientboundUpdateAdvancements) -> Value {
+    let added: Vec<Value> = packet
+        .added
+        .iter()
+        .map(|positioned| {
+            let holder = &positioned.advancement;
+            let display = holder.value.display.as_deref();
+            json!({
+                "id": id_name(&holder.id),
+                "parent": holder.value.parent_id.as_ref().map(id_name),
+                "title": display.map(|display| text(&display.title)),
+                "description": display.map(|display| text(&display.description)),
+                "icon": display.map(|display| id_name(&display.icon.kind)),
+                "frame": display.map(|display| format!("{:?}", display.frame).to_lowercase()),
+                "hidden": display.is_some_and(|display| display.hidden),
+                "requirements": holder.value.requirements,
+            })
+        })
+        .collect();
+    let removed: Vec<String> = packet.removed.iter().map(id_name).collect();
+    let mut progress = serde_json::Map::new();
+    for (id, criteria) in &packet.progress {
+        let criteria: serde_json::Map<String, Value> =
+            criteria.iter().map(|(name, criterion)| (name.clone(), json!(criterion.date))).collect();
+        progress.insert(id_name(id), Value::Object(criteria));
+    }
+    json!({ "reset": packet.should_reset, "added": added, "removed": removed, "progress": progress })
+}
+
+/// `awardStats`: `{ stats: [{ type, key, value }] }`, `type` as vanilla's stat types name it (`mined`, `crafted`, `used`,
+/// `broken`, `picked_up`, `dropped`, `killed`, `killed_by`, `custom`) and `key` the block, item, entity or custom stat.
+fn stats_json(packet: &azalea::protocol::packets::game::ClientboundAwardStats) -> Value {
+    use azalea::protocol::packets::game::c_award_stats::Stat;
+    let mut stats: Vec<Value> = packet
+        .stats
+        .iter()
+        .map(|(stat, value)| {
+            let (kind, key) = match stat {
+                Stat::Mined(block) => ("mined", id_name(block)),
+                Stat::Crafted(item) => ("crafted", id_name(item)),
+                Stat::Used(item) => ("used", id_name(item)),
+                Stat::Broken(item) => ("broken", id_name(item)),
+                Stat::PickedUp(item) => ("picked_up", id_name(item)),
+                Stat::Dropped(item) => ("dropped", id_name(item)),
+                Stat::Killed(entity) => ("killed", id_name(entity)),
+                Stat::KilledBy(entity) => ("killed_by", id_name(entity)),
+                Stat::Custom(custom) => ("custom", id_name(custom)),
+            };
+            json!({ "type": kind, "key": key, "value": value })
+        })
+        .collect();
+    stats.sort_by(|a, b| (a["type"].as_str(), a["key"].as_str()).cmp(&(b["type"].as_str(), b["key"].as_str())));
+    json!({ "stats": stats })
+}
+
+/// `merchantOffers`: a villager's or wandering trader's trades for the open menu `id`.
+fn merchant_offers_json(packet: &azalea::protocol::packets::game::ClientboundMerchantOffers) -> Value {
+    let cost = |cost: &azalea::protocol::packets::game::c_merchant_offers::ItemCost| json!({ "item": id_name(&cost.item), "count": cost.count });
+    let offers: Vec<Value> = packet
+        .offers
+        .iter()
+        .map(|offer| {
+            let result =
+                offer.result.as_present().map(|data| json!({ "item": id_name(&data.kind), "count": data.count }));
+            json!({
+                "costA": cost(&offer.base_cost_a),
+                "costB": offer.cost_b.as_ref().map(cost),
+                "result": result,
+                "outOfStock": offer.out_of_stock,
+                "uses": offer.uses,
+                "maxUses": offer.max_uses,
+                "xp": offer.xp,
+                "specialPriceDiff": offer.special_price_diff,
+                "priceMultiplier": offer.price_multiplier,
+                "demand": offer.demand,
+            })
+        })
+        .collect();
+    json!({
+        "id": packet.container_id,
+        "offers": offers,
+        "level": packet.villager_level,
+        "xp": packet.villager_xp,
+        "showProgress": packet.show_progress,
+        "canRestock": packet.can_restock,
+    })
 }
 
 fn number_format_json(format: Option<&azalea::protocol::common::number_formatting::NumberFormat>) -> Value {

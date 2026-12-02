@@ -19,7 +19,8 @@ import { statSync, readdirSync } from 'azaleajs:fs';
 import { resolve as resolvePath } from 'azaleajs:path';
 import { native } from 'azaleajs:runtime';
 import { Vec3 } from 'azaleajs:vec3';
-import { hashedHome, roamTarget } from 'azaleajs:archetypes/survival';
+import { hashedHome, roamTarget } from 'azaleajs:archetypes/drifter';
+import { pursuitTool } from 'azaleajs:pursuit';
 
 export const Predicates = {
   LOW_HEALTH: 'lowHealth',
@@ -1145,9 +1146,10 @@ export class GoapBrain extends Archetype {
     if (goal.scripted) {
       this.count('scripted.goal.' + goal.id);
     }
-    const started = native.now();
+    // The search's time on the machine's clock (a sprinted run's virtual clock stands still inside it).
+    const started = native.machineNow();
     const found = plan(this.blackboard, goal, [...this.domain.actions.values()], this.options.planBudget);
-    const millis = native.now() - started;
+    const millis = native.machineNow() - started;
     // The planner metrics (plan searches, failures and their times).
     native.recordPlan(millis, found !== null);
     this.count('plans');
@@ -1413,6 +1415,18 @@ globalThis.__azaleajs_goapTool = function (argument, replyId) {
   }
   const brain = brains.get(input.username);
   if (!brain) {
+    // A goal-pursuing brain (azaleajs:pursuit: survival and its kind) answers bot_goals, bot_current, bot_set_goal
+    // (with `params`), bot_clear_goal, bot_cancel and bot_facts.
+    try {
+      const value = pursuitTool(tool, input);
+      if (value !== undefined) {
+        answer(value);
+        return;
+      }
+    } catch (failure) {
+      native.reply(replyId, false, JSON.stringify(failure.message ?? String(failure)));
+      return;
+    }
     answer(null);
     return;
   }

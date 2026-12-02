@@ -1,5 +1,5 @@
 // An item stack: azalea's ItemStack (its kind and count) with the slot it is in and the components scripts read
-// (custom name, lore, food points).
+// (custom name, lore, food points, wear).
 //   import { ItemStack } from 'azaleajs:item';
 
 import { registry } from 'azaleajs:registry';
@@ -15,6 +15,9 @@ export class ItemStack {
     this.customName = null;
     this.lore = [];
     this.food = registry().food(this.kind)?.foodPoints ?? null;
+    // Wear for tools, weapons and armour: damage taken of maxDamage (null when it has no durability).
+    this.damage = null;
+    this.maxDamage = null;
   }
 
   // From the engine's item JSON (`{slot, name, count, displayName, customName, lore, food}`).
@@ -28,6 +31,8 @@ export class ItemStack {
     item.customName = json.customName ?? null;
     item.lore = json.lore ?? [];
     item.food = json.food ?? item.food;
+    item.damage = json.damage ?? null;
+    item.maxDamage = json.maxDamage ?? null;
     return item;
   }
 

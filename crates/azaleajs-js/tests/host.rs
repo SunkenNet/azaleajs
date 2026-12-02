@@ -114,6 +114,7 @@ fn list_catalogue_has_the_bundled_and_scripts_archetypes() {
         "clicker",
         "commander",
         "crowd",
+        "drifter",
         "eat",
         "explorer",
         "fighter",
@@ -156,4 +157,62 @@ fn list_catalogue_has_the_bundled_and_scripts_archetypes() {
     assert_eq!(rush["source"], "scripts");
     let smoke = scenarios.iter().find(|scenario| scenario["name"] == "smoke").expect("the bundled smoke scenario");
     assert_eq!(smoke["source"], "bundled");
+}
+
+// A sprinted run's script clock (azaleajs_js::clock): `Date`, `performance.now()` and timers move 50 ms a game tick of
+// the runtime's engine (here on its own clock: no bot in lockstep), timers fire in virtual order, the wall timers and
+// `machineNow()` stay on the wall, and sprint off brings the wall clock back to `Date`.
+#[test]
+fn the_script_clock_is_virtual_in_a_sprinted_run() {
+    let host = host(Vec::new());
+    host.set_sprint(true).expect("sprint on");
+    let result = eval(
+        &host,
+        0,
+        r#"
+        const { wallSleep, machineNow } = await import('azaleajs:runtime');
+        const d0 = Date.now();
+        const p0 = performance.now();
+        const order = [];
+        await new Promise((resolve) => {
+          setTimeout(() => order.push('c'), 120);
+          setTimeout(() => order.push('a'), 40);
+          setTimeout(() => order.push('b'), 40);
+          setTimeout(resolve, 200);
+        });
+        const slept = Date.now() - d0;
+        const dated = new Date().getTime() - d0;
+        const w0 = machineNow();
+        await wallSleep(60);
+        return { order, slept, dated, perf: performance.now() - p0, wall: machineNow() - w0 };
+        "#,
+    );
+    assert_eq!(result["order"], json!(["a", "b", "c"]), "{result}");
+    let slept = result["slept"].as_f64().unwrap();
+    assert!(slept >= 200.0 && slept % 50.0 == 0.0, "virtual time moves a tick at a time: {result}");
+    assert_eq!(result["dated"].as_f64().unwrap() % 50.0, 0.0, "new Date() is virtual too: {result}");
+    assert_eq!(result["perf"].as_f64().unwrap() % 50.0, 0.0, "performance.now() too: {result}");
+    assert!(result["wall"].as_f64().unwrap() >= 55.0, "wallSleep is wall time: {result}");
+    assert!(host.shared.engine.sprint.ticks() >= 4, "the engine counted its ticks");
+
+    host.set_sprint(false).expect("sprint off");
+    let real = eval(
+        &host,
+        0,
+        "const { machineNow } = await import('azaleajs:runtime'); const d0 = Date.now(); const m = machineNow(); while (machineNow() - m < 30) {} return Date.now() - d0;",
+    );
+    assert!(real.as_f64().unwrap() >= 25.0, "the wall clock again: {real}");
+}
+
+// Real time untouched: without sprint `Date` is the built-in one and time passes inside a synchronous loop.
+#[test]
+fn the_script_clock_is_the_wall_without_sprint() {
+    let host = host(Vec::new());
+    let result = eval(
+        &host,
+        1,
+        "const { machineNow } = await import('azaleajs:runtime'); const d0 = Date.now(); const p0 = performance.now(); const m = machineNow(); while (machineNow() - m < 30) {} return [Date.now() - d0, performance.now() - p0, typeof Date.now];",
+    );
+    assert!(result[0].as_f64().unwrap() >= 25.0 && result[1].as_f64().unwrap() >= 25.0, "{result}");
+    assert_eq!(host.shared.engine.sprint.ticks(), 0);
 }

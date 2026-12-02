@@ -181,3 +181,13 @@ fn the_server_sleeps_until_the_first_tool_call() {
     drop(stdio);
     std::fs::remove_dir_all(folder.parent().unwrap()).unwrap();
 }
+
+// bots_run and bots_play take sprint (a boolean), next to the ramp.
+#[test]
+fn the_runs_take_sprint() {
+    let tools = tools();
+    for name in ["bots_run", "bots_play"] {
+        let tool = tools.iter().find(|tool| tool["name"] == name).expect(name);
+        assert_eq!(tool["inputSchema"]["properties"]["sprint"]["type"], "boolean", "{name}");
+    }
+}

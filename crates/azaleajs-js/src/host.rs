@@ -24,6 +24,7 @@ use parking_lot::{Mutex, RwLock};
 use rquickjs::{CatchResultExt, CaughtError, Context, Ctx, Function, Object, Runtime, Value as JsValue};
 use serde_json::{Value, json};
 
+use crate::clock::{ScriptClock, VirtualTimers};
 use crate::modules::{ScriptDirs, ScriptLoader, ScriptResolver};
 use crate::report::Report;
 
@@ -255,6 +256,19 @@ impl Host {
         best
     }
 
+    /// Sprint on or off for a run (`run --sprint`, azaleajs_engine::sprint): every engine's gate, the stats, and every
+    /// runtime's script clock (virtual: 50 ms a game tick of its engine, `Date` and timers with it).
+    pub fn set_sprint(&self, on: bool) -> Result<()> {
+        for engine in &self.shared.engines {
+            engine.sprint.set_on(on);
+        }
+        self.shared.engine.stats.sprinting.store(on, Ordering::Relaxed);
+        for index in 0..self.runtimes.len() {
+            self.call(index, "__azaleajs_setSprint", json!({ "on": on }), Duration::from_secs(30))?;
+        }
+        Ok(())
+    }
+
     pub fn stop(&mut self) {
         for runtime in &self.runtimes {
             let _ = runtime.tx.send(RtMsg::Stop);
@@ -278,14 +292,20 @@ struct RtState {
     ctls: HashMap<BotId, BotCtl>,
     names: HashMap<BotId, String>,
     pendings: Vec<(u64, BotId, Pending)>,
+    /// Timers on the wall clock (every timer in real time; in a sprinted run the ones that must stay on it).
     timers: BinaryHeap<Reverse<(Instant, u64)>>,
+    /// Timers on the virtual clock (a sprinted run).
+    virtual_timers: VirtualTimers,
     cancelled: HashSet<u64>,
     /// Bots their script let go of (a join that timed out) before the engine had their client: the connection is
     /// closed as soon as it starts, else it would play on with nobody holding it.
     quit_before_start: HashSet<BotId>,
     next_id: u64,
     replies: HashMap<u64, Sender<Result<Value, String>>>,
-    started: Instant,
+    clock: ScriptClock,
+    /// The last game tick of the engine this runtime has handled everything for (sprint's gate, see
+    /// `azaleajs_engine::sprint::Sprint::register_script`).
+    caught_up: Arc<AtomicU64>,
 }
 
 impl RtState {
@@ -312,17 +332,21 @@ fn runtime_main(index: usize, shared: Arc<Shared>, rx: Receiver<RtMsg>, ready: S
             return;
         }
     };
+    let sprint = shared.engines[index % shared.engines.len()].sprint.clone();
+    let caught_up = sprint.register_script();
     let state = Rc::new(RefCell::new(RtState {
         index,
         ctls: HashMap::new(),
         names: HashMap::new(),
         pendings: Vec::new(),
         timers: BinaryHeap::new(),
+        virtual_timers: VirtualTimers::default(),
         cancelled: HashSet::new(),
         quit_before_start: HashSet::new(),
         next_id: 0,
         replies: HashMap::new(),
-        started: Instant::now(),
+        clock: ScriptClock::new(sprint),
+        caught_up,
     }));
     let (bot_tx, bot_rx) = unbounded::<BotMsg>();
     let installed = context.with(|ctx| install(&ctx, state.clone(), shared.clone(), bot_tx.clone()));
@@ -353,13 +377,16 @@ fn runtime_main(index: usize, shared: Arc<Shared>, rx: Receiver<RtMsg>, ready: S
     loop {
         let busy_from = Instant::now();
         run_jobs(&runtime, &context);
-        let timeout = {
+        let mut timeout = {
             let state = state.borrow();
             match state.timers.peek() {
                 Some(Reverse((due, _))) => due.saturating_duration_since(Instant::now()),
                 None => Duration::from_millis(250),
             }
         };
+        if state.borrow().clock.is_virtual() {
+            timeout = timeout.min(catch_up(&state.borrow(), bot_rx.is_empty()));
+        }
         let mut stop = false;
         diag.busy(busy_from.elapsed());
         let busy_from = Instant::now();
@@ -657,11 +684,42 @@ fn settle_pendings(context: &Context, state: &Rc<RefCell<RtState>>, bot: BotId) 
     });
 }
 
+/// A sprinting runtime between two turns of its loop: tells its engine which tick it has handled everything for, and
+/// how long it may sleep. With its bots' messages all handled (`idle`), everything up to the tick its next virtual
+/// timer falls due in (or any tick, with none); else only up to the tick before the engine's last. It sleeps until the
+/// next timer is due, looking at the clock every millisecond.
+fn catch_up(state: &RtState, idle: bool) -> Duration {
+    let now = state.clock.engine_ticks();
+    let next = state.virtual_timers.next_due();
+    // A timer already due has not run yet: this tick is not handled until it has.
+    let due_now = next.is_some_and(|due| due <= state.clock.millis());
+    let through = if !idle || due_now {
+        now.saturating_sub(1)
+    } else {
+        match next {
+            None => azaleajs_engine::sprint::SCRIPT_IDLE,
+            Some(due) => state.clock.tick_reaching(due).saturating_sub(1).max(now),
+        }
+    };
+    state.caught_up.store(through, Ordering::Release);
+    match next {
+        Some(_) if due_now => Duration::ZERO,
+        Some(_) => Duration::from_millis(1),
+        None => Duration::from_millis(250),
+    }
+}
+
 fn fire_timers(context: &Context, state: &Rc<RefCell<RtState>>) {
     let now = Instant::now();
     let mut due = Vec::new();
     {
         let mut state = state.borrow_mut();
+        let now_millis = state.clock.millis();
+        for id in state.virtual_timers.take_due(now_millis) {
+            if !state.cancelled.remove(&id) {
+                due.push(id);
+            }
+        }
         while let Some(Reverse((when, id))) = state.timers.peek().copied() {
             if when > now {
                 break;
@@ -768,6 +826,50 @@ fn install<'js>(
         )?;
     }
     {
+        // The world scan (azaleajs_engine::classes): `params` [radius, down, up, perClass, rays, darkRange], the answer
+        // written into the caller's Int32Array `out` (no JSON, nothing for the collector). Resolves how many values it
+        // wrote, 0 when there is no class table yet or the bot is not in a world.
+        let state = state.clone();
+        let buffer = RefCell::new(Vec::<i32>::new());
+        native.set(
+            "scan",
+            Function::new(
+                ctx.clone(),
+                move |ctx: Ctx<'js>, bot: f64, params: Object<'js>, out: Object<'js>| -> rquickjs::Result<f64> {
+                    let number = |index: u32| params.get::<_, f64>(index).unwrap_or(0.0);
+                    let params = azaleajs_engine::classes::ScanParams {
+                        radius: number(0) as i32,
+                        down: number(1) as i32,
+                        up: number(2) as i32,
+                        per_class: number(3) as usize,
+                        rays: number(4) as usize,
+                        dark_range: number(5) as i32,
+                    };
+                    let borrowed = state.borrow();
+                    let Some(ctl) = borrowed.ctls.get(&(bot as BotId)) else {
+                        return Ok(0.0);
+                    };
+                    let mut buffer = buffer.borrow_mut();
+                    let started = Instant::now();
+                    if !ops::scan(ctl, params, &mut buffer) {
+                        return Ok(0.0);
+                    }
+                    if op_stats_enabled() {
+                        record_op("scan", started.elapsed());
+                    }
+                    let length: usize = out.get("length").unwrap_or(0);
+                    if length < buffer.len() {
+                        return Err(js_error(&ctx, format!("scan needs an Int32Array of {} values", buffer.len())));
+                    }
+                    for (index, value) in buffer.iter().enumerate() {
+                        out.set(index as u32, *value)?;
+                    }
+                    Ok(buffer.len() as f64)
+                },
+            )?,
+        )?;
+    }
+    {
         let state = state.clone();
         let shared = shared.clone();
         native.set(
@@ -791,8 +893,28 @@ fn install<'js>(
     }
     {
         let state = state.clone();
+        // A timer on the script clock: virtual in a sprinted run (`setTimeout`, `sleep`).
         native.set(
             "timer",
+            Function::new(ctx.clone(), move |millis: f64| -> f64 {
+                let mut state = state.borrow_mut();
+                let id = state.next();
+                if state.clock.is_virtual() {
+                    let due = state.clock.millis() + millis.max(0.0);
+                    state.virtual_timers.push(due, id);
+                } else {
+                    let delay = Duration::from_micros((millis.max(0.0) * 1000.0) as u64);
+                    state.timers.push(Reverse((Instant::now() + delay, id)));
+                }
+                id as f64
+            })?,
+        )?;
+    }
+    {
+        let state = state.clone();
+        // A timer on the wall clock whatever the run (a real server's join timeout, the stop grace).
+        native.set(
+            "wallTimer",
             Function::new(ctx.clone(), move |millis: f64| -> f64 {
                 let mut state = state.borrow_mut();
                 let id = state.next();
@@ -812,10 +934,33 @@ fn install<'js>(
         )?;
     }
     {
+        // Milliseconds since the runtime started on the script clock (virtual in a sprinted run): what behaviour times.
+        let state = state.clone();
+        native.set("now", Function::new(ctx.clone(), move || -> f64 { state.borrow().clock.millis() })?)?;
+    }
+    {
+        // The same on the machine's clock whatever the run: what measurements time (latencies, plan searches).
+        let state = state.clone();
+        native
+            .set("machineNow", Function::new(ctx.clone(), move || -> f64 { state.borrow().clock.machine_millis() })?)?;
+    }
+    {
+        // `Date.now()` in a sprinted run: the date the virtual clock has reached.
+        let state = state.clone();
+        native.set("dateNow", Function::new(ctx.clone(), move || -> f64 { state.borrow().clock.epoch_millis() })?)?;
+    }
+    {
+        let state = state.clone();
+        native.set("sprinting", Function::new(ctx.clone(), move || -> bool { state.borrow().clock.is_virtual() })?)?;
+    }
+    {
+        // The script clock virtual from now on, or the wall's again (`Host::set_sprint`).
         let state = state.clone();
         native.set(
-            "now",
-            Function::new(ctx.clone(), move || -> f64 { state.borrow().started.elapsed().as_secs_f64() * 1000.0 })?,
+            "setSprint",
+            Function::new(ctx.clone(), move |on: bool| {
+                state.borrow_mut().clock.set_virtual(on);
+            })?,
         )?;
     }
     native.set(
@@ -906,6 +1051,18 @@ fn install<'js>(
             Function::new(ctx.clone(), move |summary: String| {
                 let value: Value = serde_json::from_str(&summary).unwrap_or(Value::Null);
                 shared.report.lock().add_bot(value);
+            })?,
+        )?;
+    }
+    {
+        // A section of its own in the report (the survival run's `facets`): a JSON value under `name`, replaced when
+        // set again.
+        let shared = shared.clone();
+        native.set(
+            "reportSection",
+            Function::new(ctx.clone(), move |name: String, json: String| {
+                let value: Value = serde_json::from_str(&json).unwrap_or(Value::Null);
+                shared.report.lock().set_section(&name, value);
             })?,
         )?;
     }
@@ -1077,6 +1234,10 @@ fn install<'js>(
         })?,
     )?;
     native.set(
+        "bundledText",
+        Function::new(ctx.clone(), |path: String| -> Option<String> { crate::modules::bundled_text(&path) })?,
+    )?;
+    native.set(
         "stripTypes",
         Function::new(ctx.clone(), move |ctx: Ctx<'js>, path: String, source: String| -> rquickjs::Result<String> {
             crate::ts::strip_types(&path, &source).map_err(|error| js_error(&ctx, format!("{error:#}")))
@@ -1204,6 +1365,50 @@ fn install<'js>(
     native.set(
         "registry",
         Function::new(ctx.clone(), || -> String { azaleajs_engine::registry::registry_json().to_owned() })?,
+    )?;
+    native.set(
+        "mining",
+        Function::new(ctx.clone(), |block: String| -> String {
+            azaleajs_engine::registry::mining_json(&block).unwrap_or(Value::Null).to_string()
+        })?,
+    )?;
+    // The shared class table (azaleajs_engine::classes): set by the first runtime that builds it from the rules
+    // (azaleajs:classes), read by the others, so every bot of the process sees one table.
+    native.set(
+        "classTableSet",
+        Function::new(ctx.clone(), |ctx: Ctx<'js>, json: String| -> rquickjs::Result<f64> {
+            let value: Value = serde_json::from_str(&json).unwrap_or(Value::Null);
+            let list = |key: &str| -> Vec<u16> {
+                value[key]
+                    .as_array()
+                    .map(|list| list.iter().map(|record| record.as_u64().unwrap_or(0) as u16).collect())
+                    .unwrap_or_default()
+            };
+            azaleajs_engine::classes::set(list("blocks"), list("items"), list("entities"))
+                .map(|generation| generation as f64)
+                .map_err(|error| js_error(&ctx, format!("{error:#}")))
+        })?,
+    )?;
+    native.set(
+        "classTableGet",
+        Function::new(ctx.clone(), || -> String {
+            match azaleajs_engine::classes::get() {
+                Some(table) => json!({ "generation": table.generation, "blocks": table.blocks, "items": table.items,
+                    "entities": table.entities })
+                .to_string(),
+                None => "null".to_owned(),
+            }
+        })?,
+    )?;
+    // The server jar's game data (azaleajs_engine::gamedata), loaded on the first call.
+    native.set(
+        "gameData",
+        Function::new(ctx.clone(), |ctx: Ctx<'js>, what: String, args: String| -> rquickjs::Result<String> {
+            let args: Value = serde_json::from_str(&args).unwrap_or(Value::Null);
+            azaleajs_engine::gamedata::query(&what, &args)
+                .map(|value| value.to_string())
+                .map_err(|error| js_error(&ctx, format!("{error:#}")))
+        })?,
     )?;
     let _ = JsValue::new_undefined(ctx.clone());
     ctx.globals().set("__azaleajs", native)?;

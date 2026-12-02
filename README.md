@@ -6,13 +6,15 @@ Minecraft bots on [azalea](https://github.com/azalea-rs/azalea), scripted in Jav
 
 ## What it is for
 
-- **Capacity stress tests**: crowds of broad archetypes whose goals the gamemode defines; the default, `survival`, plays through full vanilla gameplay
+- **Capacity stress tests**: crowds of broad archetypes whose goals the gamemode defines; the default, `survival`, starts from nothing on a stock server (no commands) and works up a story line: a home away from spawn, wooden, stone and iron tools, food (it runs animals down), a furnace, a shield, a shelter and a bed of any colour, the night under cover on a schedule (home toward evening, dug in or in its shelter from dusk), back for its things after a death; between those, the overworld's living: a chest at home (the surplus in, its kit back out after a death), a field by water (tilled, planted, harvested), fishing, trading with villagers for emeralds, looting the structures it recognises, breeding and taming, enchanting, a base's fixtures (doors, levers, pistons, minecarts, signs, books), new biomes, an advancement's small feats; every other goal it has gets a small weight. The report counts how far each bot got, its advancements, deaths by cause, stalls by state (`survival.stuck.<state>`) and has a `facets` section (attempted, achieved, never attempted; biomes, structures, breeding and trades from what the goals saw). The nether, the end and the late game are not covered yet: `js/goals/pending.txt` lists what is left, by wave
 - **Agent-written tests**: an MCP server so a coding agent writes a script for one feature, runs it, and A/B tests builds by their reports
 
 ## What it does
 
 - Protocol, physics and path finding from azalea (Rust, Minecraft 26.3); behaviour in JS/TS on embedded QuickJS
-- 34 bundled archetypes (wanderers, miners, builders, fighters, chatters, fuzzers, GOAP brains, squads) and scenarios
+- 35 bundled archetypes (survival, wanderers, miners, builders, fighters, chatters, fuzzers, GOAP brains, squads) and scenarios
+- Goals per facet of vanilla (`js/goals/`), an archetype only weighting them; a need-tree that gets any item from what a bot has and sees; perception by class and tier (one shared table, `js/classes/`), bounded memory, a world scan, and reflexes (`js/reactions/`: fuses, lava, drowning, fire, starving, edges, a shield up, fallen gravel, fighting back). All ordinary script files a `--scripts` folder can leave out, change or add to
+- Game data from the vanilla server jar (recipes, loot tables, tags, advancements) and skills on top of it: craft, smelt, best tool, mine and collect, dig, build, chests, sleep, chase a mob down (`azaleajs:skills`)
 - Report that fails the run on problems a player should never see; Prometheus exporter
 - MCP server so an agent can write scripts, run bots, read reports and drive a player by hand
 - Optional Vulkan window that follows the bots (from [azalea-graphics](https://github.com/urisinger/azalea-graphics))
@@ -36,7 +38,7 @@ curl -fsSL -o "%TEMP%\azaleajs-install.cmd" https://github.com/SunkenNet/azaleaj
 
 ```sh
 azaleajs                                           # the command shell (in a terminal)
-azaleajs run survival:200 --duration 10m           # stress: 200 bots playing vanilla survival
+azaleajs run survival:200 --duration 10m           # stress: 200 bots playing survival from nothing
 azaleajs list                                      # archetypes and scenarios
 azaleajs run wanderer:3,miner:2                    # ad hoc crowd on localhost:25565 for 60 s
 azaleajs run smoke --server play.example.net       # bundled scenario
@@ -77,14 +79,34 @@ azaleajs run ./my-scenario.js                      # your own scenario, archetyp
 
 - `--server HOST[:PORT]` (or `AZALEAJS_SERVER`), default `localhost:25565`
 - `--count N` / `-n N`, `--threads N` (default 4), `--duration D` (default 60s), `--join-rate R` (default 10/s)
+- `--ramp BOTS:EVERY` (e.g. `25:2m`): join in steps of BOTS every EVERY until `--count`; `--hold D` how long the full crowd plays after the last join started (default one step); with a ramp `--duration` limits the whole run
+- `--sprint`: tick as fast as the server's lockstep lets the bots (a server with a `ticksync` lockstep plugin) instead of every 50 ms; every time in the run is virtual, 50 ms a game tick, and the report gives virtual and wall time and the speed-up; fails at once against a server that does not lockstep ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) "Sprint")
+- `--curve-every D` (default 5s): a curve sample per interval into the report (`curve`) and a CSV beside it, `0` for none
 - `-o key=value`: archetype option, e.g. `-o radius=8`, `-o load=true` for the load-test flavour
 - `--scripts DIR`: your archetypes/scenarios, searched before the bundled ones
 - `--json`, `--report FILE`, `--prometheus-port N`, `--mcp-port N`; the rest: `azaleajs run --help`
+
+## Capacity runs
+
+```sh
+azaleajs run --mix idle:9,wanderer:1 --count 300 --ramp 25:2m --hold 10m --server host:port
+scripts/capacity.sh --kinds vanilla,paper,purpur --count 200 --ramp 20:2m      # each kind in turn, one chart
+```
+
+- A ramp adds BOTS bots every EVERY (step k starts k x EVERY after the first join); within a step the join gap and `--max-logins` pace the logins; a crowd's groups are interleaved so each step has the crowd's shares
+- The curve (report `curve`, CSV `<report>.csv`), one row per interval: `t, step, target, started, online, tps, rtt_p50_ms, rtt_p99_ms, ack_p50_ms, ack_p99_ms, logins, login_p99_ms, kicks_timeout, kicks_refused, kicks_other, failed_connects, disconnects, deaths, client_tick_p99_ms, ticks_given_up, client_behind, cpu_percent, rss_mb`
+- Every number is for its interval (`online` and `rss_mb` are the value at its end); an empty cell is nothing measured; `kicks_refused` is the server full or throttling logins
+- `client_behind` = 1: the client gave up ticks or a client tick took over 50 ms; read that sample's server numbers with care
+- A scenario takes `ramp: '25:2m'` or `ramp: { bots: 25, every: '2m', hold: '10m' }`; MCP `bots_run`/`bots_play` take `ramp` and `hold_seconds` (a whole run of at most an hour), and `sprint`
+- `scripts/capacity.sh`: same seed, fresh world, stock `server.properties` (`online-mode=false`, port, `max-players`, seed; no console commands), one server at a time; `SERVER_KIND` in `scripts/server.sh` is `vanilla`, `paper`, `folia`, `purpur`, `fabric` or a jar path; writes `run/capacity/<time>/chart.html` (players against TPS and against ping, a line per kind)
+- No pass or fail: the curve is recorded
 
 ## Archetypes, scenarios and scripts
 
 - `azaleajs list` shows every archetype and scenario; sources in `js/archetypes/` and `js/scenarios/` to copy
 - A scenario is a module whose default export lists the bots (`bots`, `duration`, `allow`, `checks`)
+- Goals (`js/goals/<facet>/`), reactions (`js/reactions/`) and class rules (`js/classes/`) are found the same way; a goal-pursuing archetype only weights them: `static goals = [{ facet: 'story', weight: 10 }, { goal: 'obtain', weight: 2, params: { item: 'bread' } }, { rest: 0.05 }]`, overridable per run with `-o obtain.item=cake -o hunt.weight=3`
+- MCP `bot_goals`, `bot_current`, `bot_set_goal` (with `params`) and `bot_clear_goal` work on such bots
 - Scripts are ES modules or TypeScript; a bot is azalea's `Client`:
 
 ```js

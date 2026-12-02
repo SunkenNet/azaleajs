@@ -30,6 +30,7 @@ export { Vec3, BlockState, ItemStack, FormattedText, textOf, registry };
 const ENTITY_RANGE = 128;
 // What a survival player can reach (azalea's default block interaction range).
 export const REACH = 4.5;
+const NO_EFFECTS = Object.freeze([]);
 // Vanilla's chat spam guard (ServerGamePacketListenerImpl.detectRateSpam): +20 a line or command, -1 a server tick,
 // kicked above 200. The client keeps a margin under it.
 const SPAM_COST = 20;
@@ -177,6 +178,9 @@ export const SprintDirection = Object.freeze({
 // ---------------------------------------------------------------------------------------------------------------
 // Entities
 
+// The bits of Entity.traits (azaleajs_engine::snapshot TRAIT_*).
+export const ENTITY_TRAITS = Object.freeze({ baby: 1, sheared: 2, tame: 4, biting: 8, converting: 16 });
+
 // Another entity as the bot sees it, as of the last game tick.
 export class Entity {
   constructor(id) {
@@ -203,6 +207,32 @@ export class Entity {
     this.isBot = false;
     // False once it died or the server removed it.
     this.alive = true;
+    // What a player sees of it beyond its body (bits of ENTITY_TRAITS: a baby, a sheared sheep, tamed, a fishing
+    // bobber with a bite, a zombie villager being cured), a tamed one's owner (uuid), a villager's profession and level.
+    this.traits = 0;
+    this.owner = null;
+    this.profession = null;
+    this.level = 0;
+  }
+
+  get baby() {
+    return (this.traits & ENTITY_TRAITS.baby) !== 0;
+  }
+
+  get sheared() {
+    return (this.traits & ENTITY_TRAITS.sheared) !== 0;
+  }
+
+  get tame() {
+    return (this.traits & ENTITY_TRAITS.tame) !== 0;
+  }
+
+  get biting() {
+    return (this.traits & ENTITY_TRAITS.biting) !== 0;
+  }
+
+  get converting() {
+    return (this.traits & ENTITY_TRAITS.converting) !== 0;
   }
 
   update(json) {
@@ -224,6 +254,10 @@ export class Entity {
     this.isBot = json.isBot ?? false;
     this.item = json.item ? ItemStack.fromJson(json.item) : null;
     this.alive = !json.dead;
+    this.traits = json.traits ?? 0;
+    this.owner = json.owner ?? null;
+    this.profession = json.profession ?? null;
+    this.level = json.level ?? 0;
   }
 
   // The point a player aims at to hit it (its eyes, roughly).
@@ -293,6 +327,10 @@ export class Menu {
     this.titleJson = isInventory ? null : (json.titleJson ?? null);
     this.slots = [];
     this.cursor = null;
+    // The menu's numbers as the server sets them (ContainerSetData), by property: see `properties()`.
+    this.data = {};
+    // A villager's or wandering trader's trades (the merchantOffers event), for a merchant menu.
+    this.offers = null;
     // False until a container's contents have arrived (they follow the packet that opens it).
     this.filled = isInventory;
     // Where the player's own 36 slots start (the container's slots come before them), and the hotbar's 9.
@@ -362,6 +400,28 @@ export class Menu {
       }
     }
     return total;
+  }
+
+  // The menu's numbers by name for the kinds that have them: a furnace's fuel and progress (ticks), a brewing stand's,
+  // an enchanting table's three offers; otherwise the raw `data` by property number.
+  properties() {
+    const d = (property) => this.data[property] ?? 0;
+    switch (this.kind) {
+      case 'furnace':
+      case 'blast_furnace':
+      case 'smoker':
+        return { litTime: d(0), litDuration: d(1), cookingProgress: d(2), cookingTotalTime: d(3) };
+      case 'brewing_stand':
+        return { brewTime: d(0), fuel: d(1) };
+      case 'enchantment':
+        return { costs: [d(0), d(1), d(2)], seed: d(3), clues: [d(4), d(5), d(6)], clueLevels: [d(7), d(8), d(9)] };
+      case 'anvil':
+        return { cost: d(0) };
+      case 'beacon':
+        return { levels: d(0), primary: d(1), secondary: d(2) };
+      default:
+        return { ...this.data };
+    }
   }
 
   firstEmptySlot() {
@@ -516,6 +576,13 @@ export class Client extends EventEmitter {
     this.bossBars = new Map();
     this.teams = new Map();
     this.raining = false;
+    // A thunderstorm (the server's thunder level over a half).
+    this.thundering = false;
+    // Advancements as the server reports them (updateAdvancements): id ('story/mine_stone') -> { id, title, parent,
+    // requirements, criteria: { name: millis or null }, done }. The `advancement` event fires when one is done.
+    this.advancements = new Map();
+    // Statistics the server sent (awardStats, after `requestStats()`): 'mined:stone' -> count.
+    this.stats = new Map();
     registerBot(this._id, {
       onStarted: () => {
         this._started = true;
@@ -631,6 +698,31 @@ export class Client extends EventEmitter {
     return this._self()?.gameMode ?? 'survival';
   }
 
+  // Whether the bot is burning (its entity's on-fire flag, as the server set it).
+  onFire() {
+    return this._self()?.onFire ?? false;
+  }
+
+  // Its mob effects: [[name, amplifier, ticks left], ...] ('poison', 0, 140); empty most of the time.
+  effects() {
+    return this._self()?.effects ?? NO_EFFECTS;
+  }
+
+  // How far it has fallen since it last stood on something (azalea's physics), in blocks.
+  fallDistance() {
+    return this._self()?.fallDistance ?? 0;
+  }
+
+  // The world scan (azaleajs_engine::classes): `params` [radius, down, up, perClass, rays, darkRange] and the answer
+  // written into `out`, an Int32Array the caller keeps (azaleajs:senses reads it). Resolves how many values were
+  // written: 0 before the class table is built or while the bot is not in a world.
+  scanInto(params, out) {
+    if (!this._started) {
+      return 0;
+    }
+    return native.scan(this._id, params, out);
+  }
+
   // The world the bot is in ('minecraft:overworld'...).
   dimension() {
     return this._self()?.dimension ?? null;
@@ -643,6 +735,38 @@ export class Client extends EventEmitter {
   // Whether the client is in the world (spawned and not gone).
   isAlive() {
     return this._spawned && !this._ended;
+  }
+
+  // The bed the bot sleeps in, or null when it is awake.
+  sleepingPosition() {
+    try {
+      const position = this._started ? this._op('sleepingPos') : null;
+      return position ? new Vec3(position.x, position.y, position.z) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // Gets out of bed (the "Leave Bed" button).
+  leaveBed() {
+    this._op('leaveBed');
+  }
+
+  // Asks the server for this player's statistics (as the statistics screen does); resolves with `stats` once they
+  // come, or null in time.
+  requestStats(timeoutMillis = 5000) {
+    return new Promise((resolve) => {
+      const onStats = () => {
+        clearTimeout(timer);
+        resolve(this.stats);
+      };
+      const timer = setTimeout(() => {
+        this.off('awardStats', onStats);
+        resolve(null);
+      }, timeoutMillis);
+      this.once('awardStats', onStats);
+      this._op('requestStats');
+    });
   }
 
   // Game ticks since the bot joined (azalea's `ticks_connected`).
@@ -777,7 +901,7 @@ export class Client extends EventEmitter {
   // The player's inventory menu (slots 0-45: crafting, armour, main, hotbar 36-44, offhand 45). Read again only after
   // the server changed a slot.
   inventory() {
-    if (this._inventoryDirty || this._inventory === null) {
+    if (this._inventoryDirty || this._inventory === null || this._ticks <= (this._inventoryFreshUntil ?? -1)) {
       this._inventoryDirty = false;
       let json = null;
       try {
@@ -880,6 +1004,11 @@ export class Client extends EventEmitter {
     const closing = this._container;
     this._op('closeContainer');
     this._container = null;
+    // azalea copies the container's player part back into the inventory on closing, in the engine's next update:
+    // read afresh until then (a read now, cached, was the inventory as it was before the container opened, and a
+    // craft on a table looked as if it had made nothing).
+    this._inventoryDirty = true;
+    this._inventoryFreshUntil = this._ticks + 10;
     this.emit('containerClose', { id: closing.id, menu: closing });
   }
 
@@ -1044,15 +1173,17 @@ export class Client extends EventEmitter {
   }
 
   // Walks with azalea's path finder until the goal is reached; resolves { reached, position, stalled? }. A goal the
-  // path finder can't get closer to for 15 s gives up (`stalled`). `allowMining` lets it break blocks on the way.
-  async goto(goal, { allowMining = false } = {}) {
-    const result = await this._opAsync('goto', { goal: goal.toJson(), allowMining });
+  // path finder can't get closer to for 15 s gives up (`stalled`). `allowMining` lets it break blocks on the way;
+  // `retryOnNoPath: false` ends the walk (not reached) at the first search that finds no way at all, where the path
+  // finder would otherwise search again every tick.
+  async goto(goal, { allowMining = false, retryOnNoPath = true } = {}) {
+    const result = await this._opAsync('goto', { goal: goal.toJson(), allowMining, retryOnNoPath });
     return { ...result, position: new Vec3(result.position.x, result.position.y, result.position.z) };
   }
 
   // Starts walking to the goal and returns at once (azalea's `start_goto`); a new goal replaces the old one.
-  startGoto(goal, { allowMining = false } = {}) {
-    this._op('startGoto', { goal: goal.toJson(), allowMining });
+  startGoto(goal, { allowMining = false, retryOnNoPath = true } = {}) {
+    this._op('startGoto', { goal: goal.toJson(), allowMining, retryOnNoPath });
   }
 
   // Stops after the current step (or at once with `force`).
@@ -1170,6 +1301,48 @@ export class Client extends EventEmitter {
     this._op('swingArm');
   }
 
+  // Presses a button of the open menu (vanilla's ContainerButtonClick): an enchanting table's offer 0-2, a
+  // stonecutter's or loom's recipe by its index, a lectern's page turn.
+  containerButton(button) {
+    return this._op('containerButton', { button, container: this._container?.id ?? undefined });
+  }
+
+  // Picks an offer of the open merchant menu by its index in `offers`: the server moves what it costs from the
+  // inventory into the trade slots, and the result appears in slot 2.
+  selectTrade(index) {
+    this._op('selectTrade', { index });
+  }
+
+  // The name an anvil puts on the item in its first slot.
+  renameItem(name) {
+    this._op('renameItem', { name: String(name) });
+  }
+
+  // Writes the lines (up to four) of the sign at `position` (after placing it, while the server waits for the text).
+  signUpdate(position, lines, front = true) {
+    const at = vec(position).floored();
+    this._op('signUpdate', { x: at.x, y: at.y, z: at.z, lines: lines.map(String).slice(0, 4), front });
+  }
+
+  // Writes a book and quill in hotbar `slot` (0-8); with a title it is signed (a written book).
+  editBook(slot, pages, title = null) {
+    this._op('editBook', { slot, pages: pages.map(String), title: title === null ? undefined : String(title) });
+  }
+
+  // The biome at each position ('plains', 'river'...), or null where the chunk is not loaded: one engine call.
+  biomesAt(positions) {
+    return this._op('biomesAt', { positions: positions.map((p) => ({ x: Math.floor(p.x), y: Math.floor(p.y), z: Math.floor(p.z) })) });
+  }
+
+  // The biome at the bot's feet.
+  biome() {
+    try {
+      return this.biomesAt([this.position()])[0] ?? null;
+    } catch {
+      return null;
+    }
+  }
+
   // --- life ----------------------------------------------------------------------------------------------------------
 
   respawn() {
@@ -1226,7 +1399,8 @@ export class Client extends EventEmitter {
   }
 
   _trackAck(seq) {
-    this._acks.set(seq, native.now());
+    // A latency of the machine and the network: on its clock whatever the run.
+    this._acks.set(seq, native.machineNow());
     if (this._acks.size > 16) {
       this._acks.delete(this._acks.keys().next().value);
     }
@@ -1255,6 +1429,8 @@ export class Client extends EventEmitter {
         }
         const entity = this.entity(data.id) ?? Object.assign(new Entity(data.id), { kind: data.kind, category: data.category });
         entity.position.set(data.position.x, data.position.y, data.position.z);
+        // The type's own number from the packet: a fishing bobber's or arrow's owner id.
+        entity.data = data.data ?? 0;
         this.emit('addEntity', entity);
         return;
       }
@@ -1281,7 +1457,7 @@ export class Client extends EventEmitter {
         const sentAt = this._acks.get(data.seq);
         if (sentAt !== undefined) {
           this._acks.delete(data.seq);
-          native.recordAck(native.now() - sentAt);
+          native.recordAck(native.machineNow() - sentAt);
         }
         break;
       }
@@ -1302,6 +1478,8 @@ export class Client extends EventEmitter {
       case 'containerClose': {
         const menu = this._container;
         this._container = null;
+        this._inventoryDirty = true;
+        this._inventoryFreshUntil = this._ticks + 10;
         this.emit('containerClose', { id: data.id, menu });
         return;
       }
@@ -1346,6 +1524,29 @@ export class Client extends EventEmitter {
       case 'commands':
         this.commands = data;
         break;
+      case 'updateAdvancements': {
+        const completed = updateAdvancements(this.advancements, data);
+        this.emit('updateAdvancements', data);
+        for (const advancement of completed) {
+          this.emit('advancement', advancement);
+        }
+        return;
+      }
+      case 'awardStats':
+        for (const stat of data.stats) {
+          this.stats.set(stat.type + ':' + stat.key, stat.value);
+        }
+        break;
+      case 'containerSetData':
+        if (this._container && this._container.id === data.id) {
+          this._container.data[data.property] = data.value;
+        }
+        break;
+      case 'merchantOffers':
+        if (this._container && this._container.id === data.id) {
+          this._container.offers = data.offers;
+        }
+        break;
       case 'commandSuggestions': {
         const waiter = this._suggestions.get(data.id);
         if (waiter) {
@@ -1369,6 +1570,9 @@ export class Client extends EventEmitter {
           this.raining = true;
         } else if (data.event === 'StopRaining') {
           this.raining = false;
+          this.thundering = false;
+        } else if (data.event === 'ThunderLevelChange') {
+          this.thundering = data.param > 0.5;
         }
         break;
       case 'respawn':
@@ -1387,6 +1591,35 @@ export class Client extends EventEmitter {
     }
     this.emit(name, data);
   }
+}
+
+// Applies an updateAdvancements packet to the known advancements; returns those it completed. The first packet after
+// joining (`reset`) is the whole tree with what was done before, so it completes nothing.
+function updateAdvancements(known, data) {
+  if (data.reset) {
+    known.clear();
+  }
+  for (const id of data.removed) {
+    known.delete(id);
+  }
+  for (const added of data.added) {
+    const before = known.get(added.id);
+    known.set(added.id, { ...added, criteria: before?.criteria ?? {}, done: before?.done ?? false });
+  }
+  const completed = [];
+  for (const [id, criteria] of Object.entries(data.progress)) {
+    const advancement = known.get(id) ?? { id, title: null, parent: null, requirements: [], criteria: {}, done: false };
+    advancement.criteria = { ...advancement.criteria, ...criteria };
+    const was = advancement.done;
+    // Every group of the requirements has a criterion done (vanilla's AdvancementRequirements.test).
+    const requirements = advancement.requirements;
+    advancement.done = requirements.length > 0 && requirements.every((group) => group.some((name) => advancement.criteria[name] != null));
+    known.set(id, advancement);
+    if (advancement.done && !was && !data.reset) {
+      completed.push(advancement);
+    }
+  }
+  return completed;
 }
 
 function withoutUndefined(object) {

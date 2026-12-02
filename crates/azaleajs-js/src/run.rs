@@ -12,7 +12,10 @@ use azaleajs_engine::metrics::Metrics;
 use azaleajs_engine::stats::{self, Histogram, Stats};
 use serde_json::{Value, json};
 
+use crate::clock::RunClock;
+use crate::curve::{Curve, Sample};
 use crate::host::Host;
+use crate::ramp::{Ramp, Schedule};
 
 /// What to run.
 #[derive(Clone, Debug)]
@@ -22,8 +25,19 @@ pub struct RunSpec {
     /// A weighted mix `archetype:weight,...` (with `count` bots).
     pub mix: Option<String>,
     pub count: Option<usize>,
-    /// How long the bots play once the last one started joining (else the scenario's, else 60 s).
+    /// How long the bots play once the last one started joining (else the scenario's, else 60 s). With a ramp: the
+    /// longest the whole run may take from the first join (else the scenario's, else no limit).
     pub duration: Option<Duration>,
+    /// Join in steps: `bots` more every `every` (else the scenario's `ramp`, else all at once).
+    pub ramp: Option<Ramp>,
+    /// With a ramp: how long the full crowd plays once the last bot started joining (else the scenario's, else one
+    /// step).
+    pub hold: Option<Duration>,
+    /// A curve sample every `curve_every` (zero: no curve).
+    pub curve_every: Duration,
+    /// A cap on `duration` whatever the plan says (the MCP's hour): on the play after the last join started, or with
+    /// a ramp on the whole run.
+    pub limit: Option<Duration>,
     /// Logins a second (else the scenario's join gap, else 10).
     pub join_rate: Option<f64>,
     /// The bots are `<prefix><index>` (else the scenario's prefix, else `bot_`).
@@ -33,6 +47,9 @@ pub struct RunSpec {
     pub progress_every: Duration,
     /// At most this many logins under way at once (see [`LoginPacing`]).
     pub max_logins: Option<usize>,
+    /// Sprint (`--sprint`, azaleajs_engine::sprint): on or off, else the scenario's (`sprint: true`). The run's
+    /// schedule and every script's clock are then virtual; `limit` stays on the wall clock.
+    pub sprint: Option<bool>,
 }
 
 impl Default for RunSpec {
@@ -42,11 +59,16 @@ impl Default for RunSpec {
             mix: None,
             count: None,
             duration: None,
+            ramp: None,
+            hold: None,
+            curve_every: crate::curve::DEFAULT_EVERY,
+            limit: None,
             join_rate: None,
             name_prefix: None,
             progress: true,
             progress_every: Duration::from_secs(5),
             max_logins: None,
+            sprint: None,
         }
     }
 }
@@ -85,6 +107,8 @@ pub struct RunOutcome {
     pub passed: bool,
     pub report: Value,
     pub summary: String,
+    /// The curve (also the report's `curve`), for the CSV.
+    pub curve: Vec<Sample>,
 }
 
 const CALL_TIMEOUT: Duration = Duration::from_secs(120);
@@ -106,8 +130,11 @@ pub fn plan(host: &Host, spec: &RunSpec) -> Result<Value> {
         "mix": spec.mix,
         "count": spec.count,
         "duration": spec.duration.map(|duration| duration.as_millis() as u64),
+        "ramp": spec.ramp.map(|ramp| json!({ "bots": ramp.bots, "every": ramp.every.as_millis() as u64 })),
+        "hold": spec.hold.map(|hold| hold.as_millis() as u64),
         "joinEvery": spec.join_rate.map(|rate| 1000.0 / rate),
         "namePrefix": spec.name_prefix,
+        "sprint": spec.sprint,
     });
     host.call(0, "__azaleajs_plan", argument, CALL_TIMEOUT)
 }
@@ -237,20 +264,70 @@ impl Drop for RestoreConnection<'_> {
     }
 }
 
-/// The start line: `<name>: <n> bots to <address> for <duration>, <threads> threads`.
-pub fn start_line(
-    name: &str,
-    count: usize,
-    connection: &crate::host::Connection,
-    duration: Duration,
-    threads: usize,
-) -> String {
-    let seconds = (duration.as_millis() as f64 / 1000.0).round() as u64;
+/// The start line: `<name>: <n> bots to <address> for <duration>, <threads> threads`; with a ramp
+/// `<name>: <n> bots to <address>, <b> more every <every> (<k> steps), then <hold> at the top[, at most <limit> in
+/// all], <threads> threads`.
+pub fn start_line(name: &str, schedule: &Schedule, connection: &crate::host::Connection, threads: usize) -> String {
+    let seconds = |duration: Duration| (duration.as_millis() as f64 / 1000.0).round() as u64;
+    let count = schedule.count;
     let bots = if count == 1 { "bot" } else { "bots" };
-    format!("{name}: {count} {bots} to {} for {seconds}s, {threads} threads", connection.address)
+    let address = &connection.address;
+    match schedule.ramp {
+        None => {
+            let duration = seconds(schedule.duration.unwrap_or(crate::ramp::DEFAULT_DURATION));
+            format!("{name}: {count} {bots} to {address} for {duration}s, {threads} threads")
+        }
+        Some(ramp) => {
+            let limit =
+                schedule.duration.map(|limit| format!(", at most {}s in all", seconds(limit))).unwrap_or_default();
+            format!(
+                "{name}: {count} {bots} to {address}, {} more every {}s ({} steps), then {}s at the top{limit}, {threads} threads",
+                ramp.bots,
+                seconds(ramp.every),
+                schedule.steps(),
+                seconds(schedule.hold),
+            )
+        }
+    }
 }
 
-fn sleep_until(deadline: Instant, host: &Host) -> bool {
+/// The plan's schedule: its crowd, ramp, duration (a limit with a ramp, `null` for none) and hold; `limit` caps the
+/// duration (see [`RunSpec::limit`]).
+fn schedule_of(plan: &Value, count: usize, limit: Option<Duration>) -> Schedule {
+    let millis = |value: &Value| value.as_f64().map(|millis| Duration::from_millis(millis.max(0.0) as u64));
+    let ramp = plan["ramp"].as_object().and_then(|ramp| {
+        let bots = ramp.get("bots")?.as_u64()? as usize;
+        let every = millis(ramp.get("everyMillis")?)?;
+        (bots > 0 && !every.is_zero()).then_some(Ramp { bots, every })
+    });
+    let mut duration = millis(&plan["durationMillis"]);
+    if ramp.is_none() {
+        duration = duration.or(Some(crate::ramp::DEFAULT_DURATION));
+    }
+    if let Some(limit) = limit {
+        duration = Some(duration.map_or(limit, |duration| duration.min(limit)));
+    }
+    Schedule {
+        count,
+        ramp,
+        duration,
+        hold: millis(&plan["ramp"]["holdMillis"]).or(ramp.map(|ramp| ramp.every)).unwrap_or_default(),
+    }
+}
+
+/// What the run's loops keep between two looks: the progress line's last snapshot and when the next line is due, and
+/// the curve.
+struct Watch {
+    last: Snapshot,
+    next_report: Instant,
+    curve: Curve,
+    /// A sprinted run: the engines' gates, and how many bots the server has taken out of lockstep so far.
+    sprints: Vec<std::sync::Arc<azaleajs_engine::sprint::Sprint>>,
+    ended: u64,
+}
+
+fn sleep_for(wait: Duration, host: &Host) -> bool {
+    let deadline = Instant::now() + wait;
     while Instant::now() < deadline {
         if host.shared.stopping.load(Ordering::Relaxed) {
             return false;
@@ -258,6 +335,65 @@ fn sleep_until(deadline: Instant, host: &Host) -> bool {
         std::thread::sleep(Duration::from_millis(50).min(deadline.saturating_duration_since(Instant::now())));
     }
     true
+}
+
+/// A sprinted run's lines: the run cannot sprint (a bot got no lockstep from the server: the run fails at once, a
+/// `sprint` problem), or the server took bots out of lockstep (they tick on their own clock, a line).
+fn watch_sprint(watch: &mut Watch, host: &Host, on_line: &mut dyn FnMut(&str)) {
+    if watch.sprints.is_empty() {
+        return;
+    }
+    if !host.shared.stopping.load(Ordering::Relaxed)
+        && let Some(reason) = watch.sprints.iter().find_map(|sprint| sprint.refused())
+    {
+        on_line(&format!("sprint: {reason}"));
+        host.shared.report.lock().problem("sprint", "", &reason);
+        host.shared.stopping.store(true, Ordering::Relaxed);
+    }
+    let ended: u64 = watch.sprints.iter().map(|sprint| sprint.ended_by_server()).sum();
+    if ended > watch.ended {
+        on_line(&format!(
+            "sprint: the server ended lockstep for {} bot(s) ({ended} so far): they tick on their own clock",
+            ended - watch.ended
+        ));
+        watch.ended = ended;
+    }
+}
+
+/// The report's `sprint` section: that the run was sprinted, its virtual and wall time and the speed-up, the tick rate
+/// achieved, how far the server's game time went against the bots' ticks, and each engine's waits.
+pub fn sprint_section(clock: &RunClock, stats: &Stats, engines: &[Value]) -> Value {
+    let round = |value: f64| (value * 100.0).round() / 100.0;
+    let virtual_seconds = clock.elapsed().as_secs_f64();
+    let wall_seconds = clock.wall_elapsed().as_secs_f64();
+    let first = stats.game_time_first.load(Ordering::Relaxed);
+    let last = stats.game_time_last.load(Ordering::Relaxed);
+    let game_wall = stats.game_wall_ns.load(Ordering::Relaxed) as f64;
+    let achieved =
+        if game_wall > 0.0 { stats.game_ticks.load(Ordering::Relaxed) as f64 * 1e9 / game_wall } else { 0.0 };
+    json!({
+        "sprinted": true,
+        "virtualSeconds": round(virtual_seconds),
+        "wallSeconds": round(wall_seconds),
+        "speedup": if wall_seconds > 0.0 { round(virtual_seconds / wall_seconds) } else { 0.0 },
+        "achievedTps": round(achieved),
+        "clientTicks": clock.ticks(),
+        "serverGameTicks": if first > 0 { last.saturating_sub(first) } else { 0 },
+        "engines": engines,
+    })
+}
+
+/// The summary's line for a sprinted run.
+pub fn sprint_line(section: &Value) -> String {
+    format!(
+        "sprinted: {} s of game time in {} s of wall time ({}x real time), {} TPS achieved; the bots ticked {} times, the server's game time went {} ticks",
+        section["virtualSeconds"],
+        section["wallSeconds"],
+        section["speedup"],
+        section["achievedTps"],
+        section["clientTicks"],
+        section["serverGameTicks"],
+    )
 }
 
 /// Runs to the end and reports. `on_line` gets the start line, the progress lines and the connection lines.
@@ -285,14 +421,26 @@ pub fn run(host: &Host, spec: &RunSpec, mut on_line: impl FnMut(&str)) -> Result
             }
         }
     }
-    let duration = Duration::from_millis(plan["durationMillis"].as_f64().unwrap_or(60_000.0).max(0.0) as u64);
+    // A sprinted run's schedule is virtual time; the cap on it (the MCP's hour) stays on the wall clock.
+    let sprint = plan["sprint"].as_bool().unwrap_or(false);
+    let schedule = schedule_of(&plan, entries.len(), if sprint { None } else { spec.limit });
+    let wall_limit = if sprint { spec.limit } else { None };
     let join_gap = Duration::from_millis(plan["joinEveryMillis"].as_f64().unwrap_or(100.0).max(0.0) as u64);
+    if kind == "script" && schedule.ramp.is_some() {
+        return Err(anyhow!("a ramp is for a crowd: a script joins its own bots"));
+    }
     // The scenario's server, where the command line gave none (for this run only).
     let base_connection = shared.connection.read().clone();
     let connection = base_connection.for_scenario(plan["server"].as_str());
     *shared.connection.write() = connection.clone();
     let _restore = RestoreConnection { shared: &shared, connection: base_connection };
-    on_line(&start_line(&name, entries.len(), &connection, duration, host.runtimes.len()));
+    on_line(&start_line(&name, &schedule, &connection, host.runtimes.len()));
+    if sprint {
+        host.set_sprint(true)?;
+        on_line(
+            "sprint: the bots tick as fast as the server's lockstep lets them; every time in the run is virtual (50 ms a game tick)",
+        );
+    }
 
     let stats = shared.engine.stats.clone();
     let workers = host.runtimes.len();
@@ -302,9 +450,20 @@ pub fn run(host: &Host, spec: &RunSpec, mut on_line: impl FnMut(&str)) -> Result
             .enumerate()
             .filter_map(|(index, entry)| entry["name"].as_str().map(|bot| (bot.to_owned(), worker_of(index, workers)))),
     );
-    let mut last = Snapshot::take(&stats);
     let progress_every = if spec.progress_every.is_zero() { Duration::from_secs(5) } else { spec.progress_every };
-    let mut next_report = Instant::now() + progress_every;
+    // Times are from here: the first join may start now. The run's clock is virtual in a sprinted run.
+    let clock = if sprint {
+        RunClock::sprint(shared.engines.iter().map(|engine| engine.sprint.clone()).collect())
+    } else {
+        RunClock::wall()
+    };
+    let mut watch = Watch {
+        last: Snapshot::take(&stats),
+        next_report: Instant::now() + progress_every,
+        curve: Curve::new(&stats, spec.curve_every, clock.clone()),
+        sprints: if sprint { shared.engines.iter().map(|engine| engine.sprint.clone()).collect() } else { Vec::new() },
+        ended: 0,
+    };
     // Notes from before this run (another run of the same process) are not this run's.
     stats.notes.lock().clear();
     stats.bad_streams.lock().clear();
@@ -318,68 +477,115 @@ pub fn run(host: &Host, spec: &RunSpec, mut on_line: impl FnMut(&str)) -> Result
             on_line(&note.line());
         }
     };
-    let report_line = |on_line: &mut dyn FnMut(&str), last: &mut Snapshot, next_report: &mut Instant| {
+    // The connection lines, the progress line when due, and the curve's sample when due (`started`: the bots started
+    // so far).
+    let report_line = |on_line: &mut dyn FnMut(&str), watch: &mut Watch, started: usize| {
         connection_lines(on_line);
-        if spec.progress && Instant::now() >= *next_report {
+        watch_sprint(watch, host, on_line);
+        if spec.progress && Instant::now() >= watch.next_report {
             let now = Snapshot::take(&stats);
-            on_line(&progress_line(&stats, last, &now));
-            *last = now;
-            *next_report += progress_every;
+            let mut line = progress_line(&stats, &watch.last, &now);
+            if clock.is_virtual() {
+                let wall = clock.wall_elapsed().as_secs_f64().max(0.001);
+                let game = clock.elapsed().as_secs_f64();
+                line.push_str(&format!(" virtual={game:.0}s speed={:.1}x", game / wall));
+            }
+            on_line(&line);
+            watch.last = now;
+            watch.next_report += progress_every;
+        }
+        if watch.curve.due() {
+            watch.curve.sample(&stats, &schedule, started);
         }
     };
 
     let pacing = spec.max_logins.map(|max_in_flight| LoginPacing { max_in_flight });
     let mut pending_joins: Vec<crossbeam_channel::Receiver<Result<Value, String>>> = Vec::new();
+    // When the last join started, on the run's clock.
+    let mut last_start: Option<Duration> = None;
     if kind == "script" {
         let specifier = plan["scriptSpecifier"].as_str().unwrap_or_default().to_owned();
         host.call(0, "__azaleajs_runScript", json!({ "specifier": specifier }), CALL_TIMEOUT)
             .map_err(|error| anyhow!("the script failed to load: {error}"))?;
     } else {
         // Bot n joins no sooner than the join gap after bot n - 1 started; with --max-logins, also only while fewer
-        // logins than that are under way.
-        let mut last_start: Option<Instant> = None;
-        'joins: for (index, entry) in entries.iter().enumerate() {
+        // logins than that are under way; with a ramp, also not before its step (see crate::ramp), and the ramp's
+        // groups interleaved.
+        let order: Vec<usize> =
+            if schedule.ramp.is_some() { crate::ramp::join_order(&entries) } else { (0..entries.len()).collect() };
+        'joins: for (position, &index) in order.iter().enumerate() {
+            let entry = &entries[index];
+            let earliest = schedule.earliest(position);
             loop {
                 if shared.stopping.load(Ordering::Relaxed) {
                     break 'joins;
                 }
-                let since = last_start.map(|at| at.elapsed());
-                let ready = match &pacing {
-                    Some(pacing) => {
-                        let in_flight = pending_joins.iter().filter(|receiver| receiver.is_empty()).count();
-                        let p99 = stats.login_times.recent(PACER_SAMPLES).p99_ms;
-                        pacing.may_start(in_flight, since, join_gap, p99)
-                    }
-                    None => since.is_none_or(|since| since >= join_gap),
-                };
+                if wall_limit.is_some_and(|limit| clock.wall_elapsed() >= limit) {
+                    break 'joins;
+                }
+                if !schedule.joining(clock.elapsed()) {
+                    on_line(&format!(
+                        "ramp: the run's limit came at step {} of {}: {} of {} bots joined",
+                        schedule.step_of(position.saturating_sub(1)) + 1,
+                        schedule.steps(),
+                        position,
+                        entries.len()
+                    ));
+                    break 'joins;
+                }
+                let elapsed = clock.elapsed();
+                let since = last_start.map(|at| elapsed.saturating_sub(at));
+                let due = elapsed >= earliest;
+                let ready = due
+                    && match &pacing {
+                        Some(pacing) => {
+                            let in_flight = pending_joins.iter().filter(|receiver| receiver.is_empty()).count();
+                            let p99 = stats.login_times.recent(PACER_SAMPLES).p99_ms;
+                            pacing.may_start(in_flight, since, join_gap, p99)
+                        }
+                        None => since.is_none_or(|since| since >= join_gap),
+                    };
                 if ready {
                     break;
                 }
-                report_line(&mut on_line, &mut last, &mut next_report);
+                report_line(&mut on_line, &mut watch, pending_joins.len());
                 let wait = match since {
+                    _ if !due => earliest.saturating_sub(elapsed).min(Duration::from_millis(50)),
                     Some(since) if since < join_gap => (join_gap - since).min(Duration::from_millis(50)),
                     _ => Duration::from_millis(20),
                 };
-                if !sleep_until(Instant::now() + wait, host) {
+                if !sleep_for(clock.poll(wait), host) {
                     break 'joins;
                 }
             }
+            if let Some(ramp) = schedule.ramp
+                && position % ramp.bots == 0
+            {
+                let step = schedule.step_of(position) + 1;
+                let to = (step * ramp.bots).min(entries.len());
+                on_line(&format!("ramp: step {step} of {}, to {to} bots", schedule.steps()));
+            }
             let runtime = worker_of(index, host.runtimes.len());
             let receiver = host.call_async(runtime, "__azaleajs_startBot", json!({ "entry": entry, "plan": plan }))?;
-            last_start = Some(Instant::now());
+            last_start = Some(clock.elapsed());
             pending_joins.push(receiver);
-            report_line(&mut on_line, &mut last, &mut next_report);
+            report_line(&mut on_line, &mut watch, pending_joins.len());
         }
     }
 
-    // Play for the duration after the last join started. The run ends sooner when every bot finished what it was run
-    // for (Archetype.finish), or when nobody is online, joining or coming back (a script's run: once its bots left).
-    let until = Instant::now() + duration;
+    // Play for the duration after the last join started (a ramp: the hold, within the run's limit). The run ends
+    // sooner when every bot finished what it was run for (Archetype.finish), or when nobody is online, joining or
+    // coming back (a script's run: once its bots left).
+    let last_join = last_start.unwrap_or_else(|| clock.elapsed());
+    let until = schedule.end(last_join);
     let session_rejoin = shared.settings.read()["session"]["rejoinSeconds"].as_f64().unwrap_or(0.0) > 0.0;
     let mut seen_online = false;
     let mut nobody_polls = 0;
     loop {
-        if shared.stopping.load(Ordering::Relaxed) || Instant::now() >= until {
+        if shared.stopping.load(Ordering::Relaxed) || clock.elapsed() >= until {
+            break;
+        }
+        if wall_limit.is_some_and(|limit| clock.wall_elapsed() >= limit) {
             break;
         }
         let online = stats.online.load(Ordering::Relaxed);
@@ -404,9 +610,11 @@ pub fn run(host: &Host, spec: &RunSpec, mut on_line: impl FnMut(&str)) -> Result
                 break;
             }
         }
-        report_line(&mut on_line, &mut last, &mut next_report);
-        std::thread::sleep(Duration::from_millis(100));
+        report_line(&mut on_line, &mut watch, pending_joins.len());
+        std::thread::sleep(clock.poll(Duration::from_millis(100)));
     }
+    // The last interval, before the bots leave.
+    watch.curve.finish(&stats, &schedule, pending_joins.len());
 
     // Stop every runtime's bots and wait for their loops (each runtime has its own grace).
     shared.stopping.store(true, Ordering::Relaxed);
@@ -456,7 +664,31 @@ pub fn run(host: &Host, spec: &RunSpec, mut on_line: impl FnMut(&str)) -> Result
         (passed, json, report.summary(&allow))
     };
     report["totals"] = totals(&stats);
-    Ok(RunOutcome { plan, passed, report, summary })
+    if let Some(ramp) = schedule.ramp {
+        let joined = pending_joins.len();
+        report["ramp"] = json!({
+            "bots": ramp.bots,
+            "everySeconds": ramp.every.as_secs_f64(),
+            "holdSeconds": schedule.hold.as_secs_f64(),
+            "limitSeconds": schedule.duration.map(|limit| limit.as_secs_f64()),
+            "steps": schedule.steps(),
+            "stepsStarted": if joined == 0 { 0 } else { schedule.step_of(joined - 1) + 1 },
+            "botsStarted": joined,
+        });
+    }
+    let mut summary = summary;
+    if sprint {
+        let engines: Vec<Value> = shared.engines.iter().map(|engine| engine.sprint.report()).collect();
+        let section = sprint_section(&clock, &stats, &engines);
+        summary.push_str(&format!("\n\n{}", sprint_line(&section)));
+        report["sprint"] = section;
+        let _ = host.set_sprint(false);
+    }
+    let curve = std::mem::take(&mut watch.curve.samples);
+    if !spec.curve_every.is_zero() {
+        report["curve"] = serde_json::to_value(&curve)?;
+    }
+    Ok(RunOutcome { plan, passed, report, summary, curve })
 }
 
 #[cfg(test)]
@@ -467,14 +699,52 @@ mod tests {
     fn the_start_line() {
         use crate::host::Connection;
         let plain = Connection { address: "localhost:25565".to_owned(), ..Default::default() };
+        let all_at_once =
+            |count, duration| Schedule { count, ramp: None, duration: Some(duration), hold: Duration::ZERO };
         assert_eq!(
-            start_line("smoke", 3, &plain, Duration::from_millis(89_600), 4),
+            start_line("smoke", &all_at_once(3, Duration::from_millis(89_600)), &plain, 4),
             "smoke: 3 bots to localhost:25565 for 90s, 4 threads"
         );
         assert_eq!(
-            start_line("x", 1, &plain, Duration::from_secs(10), 1),
+            start_line("x", &all_at_once(1, Duration::from_secs(10)), &plain, 1),
             "x: 1 bot to localhost:25565 for 10s, 1 threads"
         );
+        let mut ramp = Schedule {
+            count: 30,
+            ramp: Some(Ramp { bots: 10, every: Duration::from_secs(20) }),
+            duration: None,
+            hold: Duration::from_secs(60),
+        };
+        assert_eq!(
+            start_line("mix", &ramp, &plain, 4),
+            "mix: 30 bots to localhost:25565, 10 more every 20s (3 steps), then 60s at the top, 4 threads"
+        );
+        ramp.duration = Some(Duration::from_secs(3600));
+        assert!(
+            start_line("mix", &ramp, &plain, 4).ends_with(", then 60s at the top, at most 3600s in all, 4 threads")
+        );
+    }
+
+    // The plan's ramp: the hold defaults to one step; the duration is the run's limit with a ramp (none when the plan
+    // has none), and the play time after the last join without one (60 s when the plan has none).
+    #[test]
+    fn the_plans_schedule() {
+        let plain = schedule_of(&json!({ "durationMillis": 30_000 }), 3, None);
+        assert_eq!((plain.ramp, plain.duration), (None, Some(Duration::from_secs(30))));
+        assert_eq!(schedule_of(&json!({}), 3, None).duration, Some(Duration::from_secs(60)));
+        let ramp = json!({ "durationMillis": null, "ramp": { "bots": 10, "everyMillis": 20_000 } });
+        let ramped = schedule_of(&ramp, 30, None);
+        assert_eq!(ramped.ramp, Some(Ramp { bots: 10, every: Duration::from_secs(20) }));
+        assert_eq!((ramped.duration, ramped.hold), (None, Duration::from_secs(20)));
+        let held =
+            json!({ "durationMillis": 600_000, "ramp": { "bots": 10, "everyMillis": 20_000, "holdMillis": 90_000 } });
+        let held = schedule_of(&held, 30, None);
+        assert_eq!((held.duration, held.hold), (Some(Duration::from_secs(600)), Duration::from_secs(90)));
+        // The MCP's hour caps the play after the last join, and with a ramp the whole run.
+        let hour = Some(Duration::from_secs(3600));
+        assert_eq!(schedule_of(&ramp, 30, hour).duration, hour);
+        assert_eq!(schedule_of(&json!({ "durationMillis": 7_200_000 }), 3, hour).duration, hour);
+        assert_eq!(schedule_of(&json!({ "durationMillis": 30_000 }), 3, hour).duration, Some(Duration::from_secs(30)));
     }
 
     #[test]
@@ -499,6 +769,39 @@ mod tests {
         assert_eq!(totals["counters"]["path_nodes"], 1234);
         assert!(totals["rttMillis"]["p99"].is_number());
         assert!(totals["loginMillis"]["p99"].is_number());
+    }
+
+    // The report's sprint section: virtual and wall time, the speed-up, the tick rate achieved, the server's game time
+    // against the bots' ticks; and the summary's line.
+    #[test]
+    fn the_sprint_section() {
+        let stats = Stats::new();
+        let sprint = std::sync::Arc::new(azaleajs_engine::sprint::Sprint::default());
+        sprint.set_on(true);
+        let clock = RunClock::sprint(vec![sprint.clone()]);
+        for _ in 0..200 {
+            sprint.add_tick_for_test();
+        }
+        stats.game_ticks.store(400, Ordering::Relaxed);
+        stats.game_wall_ns.store(2_000_000_000, Ordering::Relaxed);
+        stats.game_time_first.store(1000, Ordering::Relaxed);
+        stats.game_time_last.store(1190, Ordering::Relaxed);
+        let section = sprint_section(&clock, &stats, &[json!({ "ticks": 200 })]);
+        assert_eq!(section["sprinted"], true);
+        assert_eq!(section["virtualSeconds"], 10.0);
+        assert!(section["wallSeconds"].as_f64().unwrap() < 5.0, "{section}");
+        assert!(section["speedup"].as_f64().unwrap() > 2.0, "{section}");
+        assert_eq!((section["achievedTps"].as_f64(), section["clientTicks"].as_u64()), (Some(200.0), Some(200)));
+        assert_eq!(section["serverGameTicks"], 190);
+        assert_eq!(section["engines"][0]["ticks"], 200);
+        let line = sprint_line(&section);
+        assert!(line.starts_with("sprinted: 10.0 s of game time in "), "{line}");
+        assert!(
+            line.contains(
+                "x real time), 200.0 TPS achieved; the bots ticked 200 times, the server's game time went 190 ticks"
+            ),
+            "{line}"
+        );
     }
 
     #[test]

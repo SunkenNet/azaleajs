@@ -9,11 +9,17 @@
 //
 //   export default {
 //     description: 'what it tests',
-//     duration: '2m',                          how long the bots play once the last one joined
+//     duration: '2m',                          how long the bots play once the last one joined (with a ramp: the
+//                                              longest the whole run may take)
 //     joinEveryMillis: 1000,                   the gap between two joins
+//     ramp: '25:2m',                           join in steps: 25 more bots every 2 minutes (or
+//                                              { bots: 25, every: '2m', hold: '10m' }: hold is how long the full
+//                                              crowd plays once the last bot started joining, one step if left out)
 //     server: 'host:port',                     where they go (the command line wins)
 //     namePrefix: 'bot_',                      bots are <prefix><index>
 //     load: true,                              run the archetypes' load flavour (see Archetype.loadDefaults)
+//     sprint: true,                            tick as fast as a lockstep server lets the bots, every time in the
+//                                              run virtual (--sprint; the command line or the MCP's sprint wins)
 //     bots: [
 //       { archetype: 'wanderer', count: 5 },   an id, or a class
 //       { archetype: Commander, count: 1, options: { skip: ['spawn'] } },
@@ -23,7 +29,7 @@
 //     async after(report, bots) {},            checks once the bots stopped (bots: their records)
 //   };
 
-import { native, reply, replyError, sleep, reportError } from 'azaleajs:runtime';
+import { native, reply, replyError, sleep, wallSleep, machineNow, reportError } from 'azaleajs:runtime';
 import { CHAT_CHECKS, failedChecks } from 'azaleajs:checks';
 import { runArchetype } from 'azaleajs:archetype';
 import { Player } from 'azaleajs:player';
@@ -34,6 +40,7 @@ import { CHAT_LINES } from 'azaleajs:archetypes/chatter';
 import { RALLY_KEY } from 'azaleajs:archetypes/crowd';
 
 const JOIN_TIMEOUT_MILLIS = 30000;
+// On the wall clock in a sprinted run too (wallSleep): a real shutdown's grace, not game time.
 const STOP_GRACE_MILLIS = 20000;
 const NAME_LIMIT = 16;
 const HUD_EVERY_MILLIS = 500;
@@ -262,6 +269,48 @@ function checked(planned, archetypes, scenario, config) {
   return planned;
 }
 
+// A scenario's `ramp`: 'BOTS:EVERY' ('25:2m'), or { bots, every, hold }. Null when it has none.
+export function parseRamp(value) {
+  if (value === undefined || value === null) {
+    return null;
+  }
+  let bots;
+  let every;
+  let hold = null;
+  if (typeof value === 'string') {
+    const parts = value.split(':');
+    if (parts.length !== 2) {
+      throw new Error('not a ramp: ' + value + " (use 'BOTS:EVERY', e.g. '25:2m')");
+    }
+    bots = Number(parts[0].trim());
+    every = parseDuration(parts[1].trim());
+  } else {
+    bots = Number(value.bots);
+    every = parseDuration(value.every);
+    hold = value.hold === undefined || value.hold === null ? null : parseDuration(value.hold);
+  }
+  if (!Number.isInteger(bots) || bots < 1 || !(every > 0) || (hold !== null && !(hold >= 0))) {
+    throw new Error('not a ramp: ' + JSON.stringify(value) + ' (at least 1 bot, every more than 0)');
+  }
+  return { bots, everyMillis: every, holdMillis: hold };
+}
+
+// The run's ramp: the command line's (`argument.ramp`: { bots, every } in milliseconds, `argument.hold`) over the
+// scenario's; the hold is one step when nothing says. Null for no ramp.
+function planRamp(argument, scenario) {
+  const given = argument.ramp ? parseRamp({ bots: argument.ramp.bots, every: argument.ramp.every }) : null;
+  const fromScenario = parseRamp(scenario.ramp);
+  const ramp = given ?? fromScenario;
+  if (ramp === null) {
+    if (argument.hold !== undefined && argument.hold !== null) {
+      throw new Error('a hold needs a ramp (--ramp BOTS:EVERY, or the scenario\'s ramp)');
+    }
+    return null;
+  }
+  const hold = argument.hold ?? fromScenario?.holdMillis ?? null;
+  return { ...ramp, holdMillis: hold === null ? ramp.everyMillis : parseDuration(hold) };
+}
+
 // The plan: the bots' names (<prefix><index>), how long they play, how fast they join, and where they go.
 function finishPlan(scenario, kind, entries, config, argument, scriptSpecifier) {
   const prefix = argument.namePrefix ?? scenario.namePrefix ?? NAME_PREFIX;
@@ -271,16 +320,23 @@ function finishPlan(scenario, kind, entries, config, argument, scriptSpecifier) 
     entry.index = index;
     index++;
   }
+  const ramp = planRamp(argument, scenario);
+  const duration = argument.duration ?? scenario.duration ?? (ramp === null ? '60s' : null);
   return {
     name: scenario.name ?? 'scenario',
     description: scenario.description ?? '',
     kind,
     file: scenario.file ?? null,
     scriptSpecifier,
-    durationMillis: parseDuration(argument.duration ?? scenario.duration ?? '60s'),
+    // With a ramp: the longest the whole run may take (null: no limit); else how long the bots play after the last
+    // join started.
+    durationMillis: duration === null ? null : parseDuration(duration),
+    ramp,
     joinEveryMillis: parseDuration(argument.joinEvery ?? scenario.joinEveryMillis ?? JOIN_EVERY_MILLIS),
     allow: scenario.allow ?? [],
     load: scenario.load === true,
+    // Sprint (azaleajs_engine::sprint): the command line's or the MCP's when it says, else the scenario's.
+    sprint: typeof argument.sprint === 'boolean' ? argument.sprint : scenario.sprint === true,
     server: scenario.server ?? null,
     entries,
   };
@@ -505,7 +561,8 @@ function watchSentText(player) {
 async function connect(bot, { retried = false, check = checkText, playerOptions = {}, report = processReport, ended = onEnded } = {}) {
   const config = settings();
   const player = new Player({ ...playerOptions, name: bot.name, random: bot.random });
-  const started = Date.now();
+  // How long a join takes is the machine's and the server's: on the wall clock in a sprinted run too.
+  const started = machineNow();
   try {
     await player.join(config.joinTimeoutMillis ?? JOIN_TIMEOUT_MILLIS);
   } catch (failure) {
@@ -515,7 +572,7 @@ async function connect(bot, { retried = false, check = checkText, playerOptions 
     }
     return null;
   }
-  report.time('join', Date.now() - started);
+  report.time('join', machineNow() - started);
   report.count('joins', 1);
   bot.player = player;
   bot.joined = true;
@@ -808,7 +865,7 @@ export async function stopBots() {
       loops.push(bot.loop);
     }
   }
-  await Promise.race([Promise.all(loops), sleep(STOP_GRACE_MILLIS)]);
+  await Promise.race([Promise.all(loops), wallSleep(STOP_GRACE_MILLIS)]);
   for (const bot of bots) {
     if (bot.rejoinFailure && !(bot.player && bot.player.alive)) {
       native.count('rejoins-unfinished', 1);
@@ -921,6 +978,16 @@ globalThis.__azaleajs_after = function (argument, replyId) {
       } catch (failure) {
         native.problem('error', 'after', failure.message ?? String(failure));
       }
+    }
+    // What a crowd that pursued goals tried and got (azaleajs:facets), as the report's `facets`.
+    try {
+      const { facetsSection } = await import('azaleajs:facets');
+      const section = await facetsSection(JSON.parse(native.report()).counters);
+      if (section !== null) {
+        native.reportSection('facets', JSON.stringify(section));
+      }
+    } catch (failure) {
+      console.error('facets: ' + (failure.message ?? String(failure)));
     }
   })().then(() => reply(replyId, null), (error) => replyError(replyId, error));
 };
@@ -1134,7 +1201,7 @@ export class Run {
         loops.push(bot.loop);
       }
     }
-    await Promise.race([Promise.all(loops), sleep(STOP_GRACE_MILLIS)]);
+    await Promise.race([Promise.all(loops), wallSleep(STOP_GRACE_MILLIS)]);
     for (const bot of this.bots) {
       if (bot.player) {
         bot.player.quit();

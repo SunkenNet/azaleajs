@@ -4,7 +4,7 @@
 #   scripts/e2e.sh                 every part below except the renderer and scale
 #   scripts/e2e.sh --render        only the renderer part
 #   scripts/e2e.sh --only <part>   one part: archetypes, goap_scripts, squads, mix, sessions, scripts, scenarios, cli,
-#                                  flags, conduct, mcp, drive, render, scale
+#                                  flags, conduct, mcp, drive, render, scale, strict
 #   ARCHETYPES="miner fighter" scripts/e2e.sh --only archetypes
 #
 # Parts:
@@ -22,7 +22,7 @@
 #   cli         the run's lines (start line and progress on stderr, the summary and report path on stdout, the default
 #               names bot_0, bot_1, the report's totals) with -o chatEvery; --json and a scenario's server; list and
 #               types; the exit codes (1 for a failed run, 2 for a usage error)
-#   flags       survival bots sent to their hashed homes (-o teleportToHome) under --name, --max-logins and
+#   flags       drifter bots sent to their hashed homes (-o teleportToHome) under --name, --max-logins and
 #               --progress-every; GOAP brain profiles dealt round-robin (-o profiles=[...]); --prometheus-port scraped
 #               during a run; --mcp-port reached through mcp-bridge
 #   conduct     a server with a code of conduct (enable-code-of-conduct): the bots accept it and play
@@ -30,6 +30,9 @@
 #   drive       the DrivenPlayer control channel (scripts/drive-smoke.py)
 #   render      one bot with --render --screenshot: the PNG must not be one colour
 #   scale       (only with --only scale) SCALE_BOTS (2100) bots in one MCP process over SCALE_SERVERS (4) servers
+#   strict      (only with --only strict) a stock server of its own (SERVER_PROFILE=stock, no console command at all)
+#               and STRICT_BOTS (4) survival bots for STRICT_SECONDS (900): everyone joins, no problems, at least one
+#               reaches Stone Age (story/mine_stone) by the server's advancement packets, and the report has its facets
 #
 # Logs and reports go to run/e2e/. Exits 1 when any part failed.
 set -uo pipefail
@@ -423,16 +426,16 @@ part_flags() {
       sleep 0.5
     done ) >/dev/null 2>&1 &
   local opping=$!
-  "$BIN" run survival:2 --server "$ADDRESS" --name St_ --duration 30s --join-rate 2 --max-logins 1 --progress-every 4s \
-    -o teleportToHome=true -o worldBorder=64 -o homeRadius=10 --report "$OUT/flags-survival.json" \
-    >"$OUT/flags-survival.log" 2>&1
+  "$BIN" run drifter:2 --server "$ADDRESS" --name St_ --duration 30s --join-rate 2 --max-logins 1 --progress-every 4s \
+    -o teleportToHome=true -o worldBorder=64 -o homeRadius=10 --report "$OUT/flags-drifter.json" \
+    >"$OUT/flags-drifter.log" 2>&1
   code=$?
   wait "$opping" 2>/dev/null
   for name in St_0 St_1 $(joined_names St_); do console "deop $name"; done
-  if [[ $code -eq 0 ]] && python3 -I scripts/e2e-check.py survival-homes "$OUT/flags-survival.log" "$OUT/flags-survival.json"; then
-    pass "survival homes, --name, --max-logins, --progress-every"
+  if [[ $code -eq 0 ]] && python3 -I scripts/e2e-check.py drifter-homes "$OUT/flags-drifter.log" "$OUT/flags-drifter.json"; then
+    pass "drifter homes, --name, --max-logins, --progress-every"
   else
-    fail "survival homes (exit $code; $OUT/flags-survival.log)"
+    fail "drifter homes (exit $code; $OUT/flags-drifter.log)"
   fi
   # GOAP brain profiles dealt round-robin, one bot each; husks nearby show each brain acting as its profile (only the
   # skirmisher fights).
@@ -531,6 +534,25 @@ part_scale() {
     fail "scale ($OUT/scale.log)"
   fi
   start_server
+}
+
+# The bundled survival play on a stock server: its own server (SERVER_PROFILE=stock: the server's own properties, seed
+# plains, no gamerule or time set, no op, no console command), bots that start from nothing; the evidence is the
+# advancements the server sent them (survival.advancement.<id>) and the report's facets.
+part_strict() {
+  local dir="$ROOT/run/e2e/strict-server"
+  local port=$((PORT + 1))
+  scripts/server.sh stop "$dir" 2>/dev/null
+  rm -rf "$dir"
+  SERVER_PROFILE=stock LEVEL_SEED=plains scripts/server.sh start "$dir" "$port" 26.3 >/dev/null || { fail "strict: the server did not start"; return; }
+  "$BIN" run "survival:${STRICT_BOTS:-4}" --server "127.0.0.1:$port" --duration "${STRICT_SECONDS:-900}s" --join-rate 1 \
+    --quiet --report "$OUT/strict.json" >"$OUT/strict.log" 2>&1
+  scripts/server.sh stop "$dir"
+  if line=$(python3 -I scripts/e2e-check.py strict "$OUT/strict.json"); then
+    pass "${line#ok   }"
+  else
+    fail "${line#FAIL } ($OUT/strict.log)"
+  fi
 }
 
 part_render() {

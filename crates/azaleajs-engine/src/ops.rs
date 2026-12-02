@@ -25,8 +25,13 @@ use azalea::entity::{
 use azalea::pathfinder::{ExecutingPath, Pathfinder, PathfinderClientExt, PathfinderOpts};
 use azalea::physics::client_movement::{SprintDirection, WalkDirection};
 use azalea::protocol::packets::game::s_attack::ServerboundAttack;
+use azalea::protocol::packets::game::s_container_button_click::ServerboundContainerButtonClick;
+use azalea::protocol::packets::game::s_edit_book::ServerboundEditBook;
 use azalea::protocol::packets::game::s_interact::{InteractionHand, ServerboundInteract};
 use azalea::protocol::packets::game::s_player_action::{Action as PlayerActionKind, ServerboundPlayerAction};
+use azalea::protocol::packets::game::s_rename_item::ServerboundRenameItem;
+use azalea::protocol::packets::game::s_select_trade::ServerboundSelectTrade;
+use azalea::protocol::packets::game::s_sign_update::ServerboundSignUpdate;
 use azalea::protocol::packets::game::s_use_item::ServerboundUseItem;
 use azalea::protocol::packets::game::s_use_item_on::{BlockHit, ServerboundUseItemOn};
 use azalea::registry::builtin::BlockKind;
@@ -119,6 +124,11 @@ pub fn item_json(slot: usize, item: &ItemStack) -> Value {
         .map(|component| component.lines.iter().map(text).collect())
         .unwrap_or_default();
     let display_name = custom_name.clone().or(item_name).unwrap_or_else(|| display_from_id(&name));
+    // Wear, for tools, weapons and armour (the rest have no durability).
+    let max_damage = item.get_component::<azalea::registry::item::components::MaxDamage>().map(|max| max.amount);
+    let damage = max_damage.map(|_| {
+        item.get_component::<azalea::registry::item::components::Damage>().map(|damage| damage.amount).unwrap_or(0)
+    });
     json!({
         "slot": slot,
         "name": name,
@@ -128,6 +138,8 @@ pub fn item_json(slot: usize, item: &ItemStack) -> Value {
         "customName": custom_name,
         "lore": lore,
         "food": classify::food_points(&name),
+        "damage": damage,
+        "maxDamage": max_damage,
     })
 }
 
@@ -260,7 +272,8 @@ pub fn self_state(client: &Client) -> Result<Value> {
     let held_slot = ecs.get::<Inventory>(entity).map(|inventory| inventory.selected_hotbar_slot);
     let dead = ecs.get::<Dead>(entity).is_some();
     let game_mode = ecs.get::<azalea_core::game_type::GameMode>(entity).map(|mode| format!("{mode:?}").to_lowercase());
-    Ok(json!({
+    let on_fire = ecs.get::<azalea::entity::metadata::OnFire>(entity).is_some_and(|fire| fire.0);
+    let mut state = json!({
         "position": vec3_json(**position),
         "velocity": vec3_json(physics.velocity),
         "yRot": look.y_rot(),
@@ -282,7 +295,34 @@ pub fn self_state(client: &Client) -> Result<Value> {
         "heldSlot": held_slot,
         "dead": dead,
         "gameMode": game_mode,
-    }))
+        "onFire": on_fire,
+        "fallDistance": physics.fall_distance,
+    });
+    crate::snapshot::add_effects(&mut state, ecs.get::<azalea::entity::ActiveEffects>(entity));
+    Ok(state)
+}
+
+/// The world scan (`azaleajs_engine::classes::scan`) for this bot, into `out`; false when there is no table yet or
+/// the bot is not in a world.
+pub fn scan(ctl: &BotCtl, params: crate::classes::ScanParams, out: &mut Vec<i32>) -> bool {
+    let Some(table) = crate::classes::get() else {
+        return false;
+    };
+    let position = match ctl.snapshots.as_ref().and_then(|snapshots| snapshots.position(ctl.client.entity)) {
+        Some(position) => position,
+        None => match ctl.client.entity().position() {
+            Ok(position) => position,
+            Err(_) => return false,
+        },
+    };
+    let Ok(world) = world_of(ctl) else {
+        return false;
+    };
+    let world = world.read();
+    let feet = BlockPos::new(position.x.floor() as i32, (position.y + 0.2).floor() as i32, position.z.floor() as i32);
+    let eyes = Vec3::new(position.x, position.y + 1.62, position.z);
+    crate::classes::scan(&world, &table, feet, eyes, params, out);
+    true
 }
 
 /// How far `entities` looks when the script gives no limit: the server's entity tracking range is at most this.
@@ -1067,6 +1107,80 @@ pub fn call(ctl: &mut BotCtl, op: &str, args: &Value) -> Result<OpResult> {
             );
             done(Value::Null)
         }
+        // A menu's own buttons: an enchanting table's offers (0-2), a stonecutter's or loom's recipe, a lectern's page.
+        "containerButton" => {
+            let id =
+                args.get("container").and_then(Value::as_i64).map(|id| id as i32).unwrap_or(current_window_id(&client));
+            client.write_packet(ServerboundContainerButtonClick {
+                container_id: id,
+                button_id: arg_i64(args, "button")? as u32,
+            });
+            done(json!({ "id": id }))
+        }
+        // A merchant menu's offer, by its index in the offers list: the server fills the trade slots from the inventory.
+        "selectTrade" => {
+            client.write_packet(ServerboundSelectTrade { item: arg_i64(args, "index")? as u32 });
+            done(Value::Null)
+        }
+        // An anvil's name field.
+        "renameItem" => {
+            let name = args.get("name").and_then(Value::as_str).unwrap_or_default().to_owned();
+            client.write_packet(ServerboundRenameItem { name });
+            done(Value::Null)
+        }
+        // The text of a sign the bot placed (the server opens the editor after the place).
+        "signUpdate" => {
+            let mut lines: [String; 4] = Default::default();
+            for (index, line) in args.get("lines").and_then(Value::as_array).into_iter().flatten().take(4).enumerate() {
+                lines[index] = line.as_str().unwrap_or_default().to_owned();
+            }
+            client.write_packet(ServerboundSignUpdate {
+                pos: block_pos(args)?,
+                is_front_text: args.get("front").and_then(Value::as_bool).unwrap_or(true),
+                lines,
+            });
+            done(Value::Null)
+        }
+        // A book and quill's pages (and a title, which signs it), the held one by its hotbar slot.
+        "editBook" => {
+            let pages: Vec<String> = args
+                .get("pages")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .map(|page| page.as_str().unwrap_or_default().to_owned())
+                .collect();
+            client.write_packet(ServerboundEditBook {
+                slot: arg_i64(args, "slot")? as u32,
+                pages,
+                title: args.get("title").and_then(Value::as_str).map(str::to_owned),
+            });
+            done(Value::Null)
+        }
+        // The biome at each position (4x4x4 cells, as the chunk data has them), by name; null where it is not loaded.
+        "biomesAt" => {
+            let list = args.get("positions").and_then(Value::as_array).context("positions")?;
+            let world = world_of(ctl)?;
+            let biomes: Vec<Option<azalea::registry::data::Biome>> = {
+                let world = world.read();
+                list.iter().map(|item| block_pos(item).ok().and_then(|position| world.get_biome(position))).collect()
+            };
+            let names = client
+                .with_registry_holder(|registries| {
+                    biomes
+                        .iter()
+                        .map(|biome| {
+                            use azalea::registry::{DataRegistryKey, data_registry::DataRegistryWithKey};
+                            match biome.as_ref().and_then(|biome| biome.key_owned(registries)) {
+                                Some(key) => json!(classify::short_name(&key.into_ident().to_string())),
+                                None => Value::Null,
+                            }
+                        })
+                        .collect::<Vec<Value>>()
+                })
+                .map_err(|error| anyhow!("{error}"))?;
+            done(Value::Array(names))
+        }
         "dropHeld" => {
             let action =
                 if arg_bool(args, "all") { PlayerActionKind::DropAllItems } else { PlayerActionKind::DropItem };
@@ -1077,6 +1191,28 @@ pub fn call(ctl: &mut BotCtl, op: &str, args: &Value) -> Result<OpResult> {
             client.write_packet(azalea::protocol::packets::game::s_client_command::ServerboundClientCommand {
                 action: azalea::protocol::packets::game::s_client_command::Action::PerformRespawn,
             });
+            done(Value::Null)
+        }
+        // The server answers with its statistics for this player (an awardStats event), as the vanilla statistics
+        // screen asks.
+        "requestStats" => {
+            client.write_packet(azalea::protocol::packets::game::s_client_command::ServerboundClientCommand {
+                action: azalea::protocol::packets::game::s_client_command::Action::RequestStats,
+            });
+            done(Value::Null)
+        }
+        // The bed the bot sleeps in (its entity data's sleeping position), or null when it is awake.
+        "sleepingPos" => {
+            let ecs = client.ecs.read();
+            let position = ecs.get::<azalea::entity::metadata::SleepingPos>(client.entity).and_then(|pos| pos.0);
+            done(position.map(|pos| json!({ "x": pos.x, "y": pos.y, "z": pos.z })).unwrap_or(Value::Null))
+        }
+        // Gets out of bed, as the "Leave Bed" button does.
+        "leaveBed" => {
+            use azalea::protocol::packets::game::s_player_command::{Action, ServerboundPlayerCommand};
+            // copied out, so the read lock is let go before the packet is written
+            let id = *client.component::<MinecraftEntityId>().map_err(|error| anyhow!("{error}"))?;
+            client.write_packet(ServerboundPlayerCommand { id, action: Action::StopSleeping, data: 0 });
             done(Value::Null)
         }
         "disconnect" => {
@@ -1112,7 +1248,10 @@ pub fn call(ctl: &mut BotCtl, op: &str, args: &Value) -> Result<OpResult> {
         "goto" | "startGoto" => {
             let goal = JsonGoal::parse(args.get("goal").context("goal")?)?;
             let allow_mining = arg_bool(args, "allowMining");
-            let opts = PathfinderOpts::new().allow_mining(allow_mining);
+            // `retryOnNoPath: false`: a search that finds no way at all ends the walk (not reached) instead of being
+            // searched again every tick until the stall.
+            let retry = args.get("retryOnNoPath").and_then(Value::as_bool).unwrap_or(true);
+            let opts = PathfinderOpts::new().allow_mining(allow_mining).retry_on_no_path(retry);
             client.start_goto_with_opts(goal.clone(), opts);
             if op == "startGoto" {
                 return done(Value::Null);

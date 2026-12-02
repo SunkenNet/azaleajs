@@ -16,7 +16,10 @@ use azalea::entity::{
     Dead, EntityKindComponent, EntityUuid, LocalEntity, LookDirection, Physics, Position,
     dimensions::EntityDimensions,
     inventory::Inventory,
-    metadata::{AirSupply, CustomName, Health, ItemItem},
+    metadata::{
+        AbstractAgeableBaby, AirSupply, Biting, Converting, CustomName, Health, ItemItem, OnFire, Owneruuid,
+        SheepSheared, Tame, Tamed, VillagerVillagerData,
+    },
 };
 use azalea_client::local_player::{Experience, Hunger, WorldHolder};
 use azalea_client::player::GameProfileComponent;
@@ -47,13 +50,26 @@ pub struct EntitySnapshot {
     pub item: Option<azalea::registry::item::ItemStack>,
     pub dead: bool,
     pub is_bot: bool,
+    /// What a player sees of it that goals ask about (bits of `TRAIT_*`): a baby, a sheared sheep, tamed, a fishing
+    /// bobber with a bite, a zombie villager being cured.
+    pub traits: u8,
+    /// A tamed animal's owner.
+    pub owner: Option<uuid::Uuid>,
+    /// A villager's profession and level.
+    pub villager: Option<(azalea::registry::builtin::VillagerProfession, u32)>,
 }
+
+pub const TRAIT_BABY: u8 = 1;
+pub const TRAIT_SHEARED: u8 = 2;
+pub const TRAIT_TAME: u8 = 4;
+pub const TRAIT_BITING: u8 = 8;
+pub const TRAIT_CONVERTING: u8 = 16;
 
 impl EntitySnapshot {
     pub fn to_json(&self, distance: f64) -> Value {
         let name = self.kind.to_string();
 
-        json!({
+        let mut out = json!({
             "id": self.minecraft_id,
             "uuid": self.uuid.map(|uuid| uuid.to_string()),
             "kind": classify::short_name(&name),
@@ -72,7 +88,19 @@ impl EntitySnapshot {
             "dead": self.dead,
             "isBot": self.is_bot,
             "distance": distance,
-        })
+        });
+        // Only what this entity has (most have none of it): the list is copied every tick.
+        if self.traits != 0 {
+            out["traits"] = json!(self.traits);
+        }
+        if let Some(owner) = self.owner {
+            out["owner"] = json!(owner.to_string());
+        }
+        if let Some((profession, level)) = &self.villager {
+            out["profession"] = json!(classify::short_name(&profession.to_string()));
+            out["level"] = json!(level);
+        }
+        out
     }
 }
 
@@ -97,6 +125,18 @@ pub struct Snapshot {
     pub ids: HashMap<WorldName, HashMap<i32, EntitySlot>>,
     pub tick: u64,
 }
+
+/// The metadata an entity snapshot keeps beyond its body (see `EntitySnapshot::traits`).
+type Traits = (
+    Option<&'static AbstractAgeableBaby>,
+    Option<&'static SheepSheared>,
+    Option<&'static Tame>,
+    Option<&'static Tamed>,
+    Option<&'static Biting>,
+    Option<&'static Converting>,
+    Option<&'static Owneruuid>,
+    Option<&'static VillagerVillagerData>,
+);
 
 /// The shared snapshot (cheap to clone).
 #[derive(Clone, Default, Resource)]
@@ -125,7 +165,7 @@ pub fn publish(
             Option<&Inventory>,
             Option<&Dead>,
             Option<&azalea_core::game_type::GameMode>,
-            Option<&WorldHolder>,
+            (Option<&WorldHolder>, Option<&OnFire>, Option<&azalea::entity::ActiveEffects>),
         ),
         With<LocalEntity>,
     >,
@@ -143,8 +183,8 @@ pub fn publish(
         Option<&Health>,
         Option<&EntityUuid>,
         Option<&ItemItem>,
-        Option<&Dead>,
-        Option<&LocalEntity>,
+        (Option<&Dead>, Option<&LocalEntity>),
+        Traits,
     )>,
 ) {
     let mut next = Snapshot::default();
@@ -163,11 +203,11 @@ pub fn publish(
         inventory,
         dead,
         game_mode,
-        holder,
+        (holder, on_fire, effects),
     ) in &bots
     {
         let dimensions = dimensions.cloned().unwrap_or(EntityDimensions::new(0.6, 1.8));
-        let state = json!({
+        let mut state = json!({
             "position": vec3_json(**position),
             "velocity": vec3_json(physics.velocity),
             "yRot": look.y_rot(),
@@ -189,7 +229,10 @@ pub fn publish(
             "heldSlot": inventory.map(|inventory| inventory.selected_hotbar_slot),
             "dead": dead.is_some(),
             "gameMode": game_mode.map(|mode| format!("{mode:?}").to_lowercase()),
+            "onFire": on_fire.is_some_and(|fire| fire.0),
+            "fallDistance": physics.fall_distance,
         });
+        add_effects(&mut state, effects);
         next.bots.insert(
             entity,
             BotSnapshot {
@@ -214,10 +257,22 @@ pub fn publish(
         health,
         uuid,
         item,
-        dead,
-        local,
+        (dead, local),
+        (baby, sheared, tame, tamed, biting, converting, owner, villager),
     ) in &entities
     {
+        let mut traits = 0;
+        for (on, bit) in [
+            (baby.is_some_and(|baby| baby.0), TRAIT_BABY),
+            (sheared.is_some_and(|sheared| sheared.0), TRAIT_SHEARED),
+            (tame.is_some_and(|tame| tame.0) || tamed.is_some_and(|tamed| tamed.0), TRAIT_TAME),
+            (biting.is_some_and(|biting| biting.0), TRAIT_BITING),
+            (converting.is_some_and(|converting| converting.0), TRAIT_CONVERTING),
+        ] {
+            if on {
+                traits |= bit;
+            }
+        }
         let dimensions = dimensions.cloned().unwrap_or(EntityDimensions::new(0.6, 1.8));
         let column = ((position.x / 16.0).floor() as i32, (position.z / 16.0).floor() as i32);
         let list = next.worlds.entry(world_name.clone()).or_default().entry(column).or_default();
@@ -240,6 +295,9 @@ pub fn publish(
             item: item.map(|item| item.0.clone()),
             dead: dead.is_some(),
             is_bot: local.is_some(),
+            traits,
+            owner: owner.and_then(|owner| owner.0),
+            villager: villager.map(|data| (data.0.profession, data.0.level)),
         });
     }
     let mut shared = snapshots.0.write();
@@ -247,7 +305,25 @@ pub fn publish(
     *shared = next;
 }
 
+/// The bot's mob effects ([name, amplifier, ticks left]), only when it has any (most ticks it has none).
+pub fn add_effects(state: &mut Value, effects: Option<&azalea::entity::ActiveEffects>) {
+    let Some(effects) = effects.filter(|effects| !effects.0.is_empty()) else {
+        return;
+    };
+    let list: Vec<Value> = effects
+        .0
+        .iter()
+        .map(|(effect, data)| json!([classify::short_name(&effect.to_string()), data.amplifier, data.duration]))
+        .collect();
+    state["effects"] = Value::Array(list);
+}
+
 impl Snapshots {
+    /// A bot's feet as of the last tick.
+    pub fn position(&self, bot: Entity) -> Option<Vec3> {
+        self.0.read().bots.get(&bot).map(|snapshot| snapshot.position)
+    }
+
     /// A bot's own state as of the last tick.
     pub fn state(&self, bot: Entity) -> Option<Value> {
         self.0.read().bots.get(&bot).map(|snapshot| snapshot.state.clone())

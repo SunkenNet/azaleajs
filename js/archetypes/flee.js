@@ -1,9 +1,12 @@
 // Running away: sprints from the most dangerous thing the bot knows about (whoever hurt it, or a hostile mob close
-// by) until it is `safeDistance` away, zig-zagging a little, then looks back at it. Under a Brain it takes over when
+// by) until it is `safeDistance` away, zig-zagging a little, then looks back at it. The threat's class, tier and flags
+// decide how much: one that explodes is kept away from whatever the bot's courage, one far above its gear's tier is
+// run from sooner, a ranged one less (cover is Hide's job). Under a Brain it takes over when
 // the bot is hurt and frightened; a brave bot at full health hardly ever runs, and a bot with nowhere to run (its
 // legs fail `triesBeforeGivingUp` times running) stops trying for a while and fights or hides instead. It tests
 // chasing, knockback, mob pathing after a target and what a gamemode does with players that leave a fight.
 import { Archetype, clamp } from 'azaleajs:archetype';
+import { gearTier } from 'azaleajs:tactics';
 
 export class Flee extends Archetype {
 
@@ -24,7 +27,18 @@ export class Flee extends Archetype {
     const fear = 1 - this.traits.courage;
     const wounded = 1 - perception.healthFraction;
     const panic = clamp((0.45 - perception.healthFraction) / 0.45);
-    const want = threat.danger * (0.6 * wounded + 0.4 * fear) + panic * (0.3 + 0.5 * fear);
+    let want = threat.danger * (0.6 * wounded + 0.4 * fear) + panic * (0.3 + 0.5 * fear);
+    if (typeof threat.has === 'function') {
+      // Outclassed: the threat's tier against twice its gear's.
+      const outclassed = clamp((threat.tier - 2 * gearTier(this.player)) / 8);
+      want *= 0.7 + 0.6 * outclassed;
+      if (threat.has('ranged')) {
+        want *= 0.7;
+      }
+      if (threat.has('explodes') && perception.threatDistance < 7) {
+        want = Math.max(want, 0.6 + 0.3 * fear);
+      }
+    }
     // Full urge within half the safe distance, fading to none at it, so the bot does not flick at the edge.
     const closeness = clamp((this.options.safeDistance - perception.threatDistance) / (this.options.safeDistance / 2));
     return clamp(want * closeness);

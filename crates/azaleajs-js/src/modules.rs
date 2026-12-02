@@ -42,6 +42,9 @@ pub fn bundled_path(specifier: &str) -> Option<String> {
     let rest = specifier.strip_prefix("azaleajs:")?;
     if rest.starts_with("archetypes/")
         || rest.starts_with("scenarios/")
+        || rest.starts_with("goals/")
+        || rest.starts_with("reactions/")
+        || rest.starts_with("classes/")
         || rest.starts_with("types/")
         || rest.starts_with("examples/")
     {
@@ -63,22 +66,38 @@ pub fn bundled_source(path: &str) -> Option<(String, String)> {
     None
 }
 
-/// Every bundled file under a folder of `js/` (e.g. `archetypes`), as (path without extension, source).
+/// Every bundled script under a folder of `js/` (e.g. `archetypes`, `goals` with its facet folders), as (path without
+/// extension, source). Files that are not scripts (`goals/unreached.txt`) are left out.
 pub fn bundled_folder(folder: &str) -> Vec<(String, String)> {
+    fn walk(dir: &Dir<'static>, out: &mut Vec<(String, String)>) {
+        for file in dir.files() {
+            let path = file.path().to_string_lossy().to_string();
+            if ![".js", ".mjs", ".ts", ".mts"].iter().any(|extension| path.ends_with(extension))
+                || path.ends_with(".d.ts")
+            {
+                continue;
+            }
+            let Some(text) = file.contents_utf8() else {
+                continue;
+            };
+            let stem = path.rsplit_once('.').map(|(stem, _)| stem.to_owned()).unwrap_or(path.clone());
+            out.push((stem, text.to_owned()));
+        }
+        for sub in dir.dirs() {
+            walk(sub, out);
+        }
+    }
     let mut out = Vec::new();
-    let Some(dir) = BUNDLED.get_dir(folder) else {
-        return out;
-    };
-    for file in dir.files() {
-        let path = file.path().to_string_lossy().to_string();
-        let Some(text) = file.contents_utf8() else {
-            continue;
-        };
-        let stem = path.rsplit_once('.').map(|(stem, _)| stem.to_owned()).unwrap_or(path.clone());
-        out.push((stem, text.to_owned()));
+    if let Some(dir) = BUNDLED.get_dir(folder) {
+        walk(dir, &mut out);
     }
     out.sort();
     out
+}
+
+/// A bundled text file by its path relative to `js/` (`goals/unreached.txt`), or None.
+pub fn bundled_text(path: &str) -> Option<String> {
+    BUNDLED.get_file(path).and_then(|file| file.contents_utf8()).map(str::to_owned)
 }
 
 fn existing_file(base: &Path) -> Option<PathBuf> {

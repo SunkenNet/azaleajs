@@ -1,8 +1,11 @@
 //! The JavaScript side of azaleajs: QuickJS runtime threads, the module loader with the bundled scripts, the
-//! TypeScript stripper and the run report.
+//! TypeScript stripper, the run report, the join schedule (ramps), the curve and the clocks of a sprinted run.
 
+pub mod clock;
+pub mod curve;
 pub mod host;
 pub mod modules;
+pub mod ramp;
 pub mod report;
 pub mod run;
 pub mod ts;

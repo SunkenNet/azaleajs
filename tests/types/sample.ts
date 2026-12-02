@@ -4,6 +4,9 @@ import { Archetype } from 'azaleajs:archetype';
 import { Scenario } from 'azaleajs:run';
 import { Predicates, ActionSpec, Blackboard, Controllers } from 'azaleajs:goap';
 import { Clicker } from 'azaleajs:bots';
+import { craft, mineAndCollect, bestToolFor } from 'azaleajs:skills';
+import { registry } from 'azaleajs:registry';
+import { Player } from 'azaleajs:player';
 
 const client: Client = Client.join({ username: 'x', address: 'localhost:25565' });
 client.on('chat', (packet: ChatPacket) => {
@@ -66,3 +69,70 @@ export class Customer extends Clicker {
 
 const scenario: Scenario = { duration: '2m', bots: [{ archetype: 'wanderer', count: 2 }, { archetype: Pacer }, { archetype: Customer }], allow: [] };
 export default scenario;
+
+// Skills and the game data: a crafting table from logs, an advancement as it happens.
+
+export async function firstTable(player: Player): Promise<boolean> {
+  const logs = await mineAndCollect(player, '#logs', 1);
+  if (!logs.ok) return false;
+  const planks = await craft(player, 'oak_planks', 4);
+  const table = await craft(player, 'crafting_table');
+  const tool = bestToolFor(player, 'stone');
+  const needs: number = registry().recipesFor('crafting_table')[0]?.needs[0]?.count ?? 0;
+  player.client.on('advancement', (advancement) => console.log(advancement.id, advancement.done));
+  return planks.ok && table.ok && (tool === null || tool.correct) && needs === 4;
+}
+
+// Goals, reactions and classes: a goal of one's own, a reflex, a brain that leans on them.
+
+import { Goal, GoalContext, obtain, carried } from 'azaleajs:goals';
+import { Reaction, ReactionContext, runFrom } from 'azaleajs:reactions';
+import { classes } from 'azaleajs:classes';
+import { Perception } from 'azaleajs:senses';
+import { Survival } from 'azaleajs:bots';
+
+export class Torches extends Goal {
+  static id = 'torches';
+  static facet = 'items';
+  static defaults = { count: 16 };
+  done(ctx: GoalContext): boolean {
+    return carried(ctx, 'torch') >= this.params.count;
+  }
+  async run(ctx: GoalContext) {
+    return obtain(ctx, 'torch', this.params.count);
+  }
+}
+
+export class Ranged extends Reaction {
+  static id = 'ranged';
+  trigger(perception: Perception): number {
+    return perception.incoming !== null ? 0.8 : 0;
+  }
+  async run(ctx: ReactionContext): Promise<void> {
+    const from = ctx.perception.incoming?.position;
+    if (from) await runFrom(ctx.player, from, 600);
+  }
+}
+
+export class Lamplighter extends Survival {
+  static id = 'lamplighter';
+  static goals = [{ goal: 'torches', weight: 5 }, { facet: 'story', weight: 10 }, { rest: 0.05 }];
+  static reactions = ['explosive', Ranged];
+}
+
+export async function creeperTier(): Promise<number> {
+  const table = await classes();
+  return table.entity('creeper').tier + table.members('entity', 'hostile', [1, 4]).length;
+}
+
+// Sprint: a scenario that sprints, and the wall-clock timers a script keeps for what a real server takes.
+import { wallSleep, wallTimeout, machineNow } from 'azaleajs:runtime';
+
+export const sprinted: Scenario = { sprint: true, duration: '10m', bots: [{ archetype: 'wanderer', count: 3 }] };
+
+export async function graceOnTheWall(): Promise<number> {
+  const started = machineNow();
+  wallTimeout(() => {}, 10);
+  await wallSleep(20);
+  return machineNow() - started;
+}

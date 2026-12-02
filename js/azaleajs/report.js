@@ -142,6 +142,12 @@ class RunReport {
     native.addBot(JSON.stringify(summary));
   }
 
+  // A key of its own in the written report (beside counters, timings, problems), replaced when set again: the run's
+  // `facets` is one.
+  section(name, value) {
+    native.reportSection(String(name), JSON.stringify(value));
+  }
+
   // toJson(allow): `allow` (the problem kinds that do not fail the run) decides `passed`; left out, the
   // run's own allow list does.
   toJson(allow) {

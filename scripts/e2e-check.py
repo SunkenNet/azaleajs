@@ -22,7 +22,7 @@ usage:
                                                         and each ran as its profile (only the skirmisher fights)
   e2e-check.py squads <report.json>                     a squad of four placed small_shelter blocks and, once husks
                                                         came, ran DefendArea: a lookout scanned, combatants fought
-  e2e-check.py survival-homes <log> <report.json>       survival bots St_0 and St_1 reached their hashed homes, with a
+  e2e-check.py drifter-homes <log> <report.json>        drifter bots St_0 and St_1 reached their hashed homes, with a
                                                         progress line every 4 s and the logins timed
   e2e-check.py prometheus <bin> <host:port> <log>       runs two roam bots with --prometheus-port on a free port,
                                                         scrapes /metrics during the run and checks it
@@ -76,7 +76,8 @@ SIGNS = {
     "scout": [r"^scout\.chose\."],
     "socialite": [r"^socialite\.chose\."],
     "squad": [r"^squad\.(placed|gathered|hits)$"],
-    "survival": [r"^survival\.(roam|mine)$"],
+    "drifter": [r"^drifter\.(roam|mine)$"],
+    "survival": [r"^survival\.chose\."],
     "survivor": [r"^survivor\.chose\."],
     "wanderer": [r"^wanderer\.(arrived|blocks-walked)$"],
 }
@@ -316,6 +317,31 @@ def check_counter(path, name):
     ok(f"counter {name}: {value}")
 
 
+def check_strict(path):
+    """The survival crowd on a stock server: everyone joined, no problems, Stone Age by the server's own advancement
+    packets, a facets section in the report; the story stages, deaths and stuck counts printed."""
+    report = load(path)
+    bots = report["bots"]
+    counters = report["counters"]
+    joined = [bot for bot in bots if bot["joined"]]
+    if not bots or len(joined) != len(bots):
+        fail(f"strict: {len(joined)}/{len(bots)} joined")
+    if report["problems"]:
+        detail = {kind: entry["examples"][:2] for kind, entry in report["problems"].items()}
+        fail(f"strict: problems {json.dumps(detail)}")
+    stone = counters.get("survival.advancement.story/mine_stone", 0)
+    if stone <= 0:
+        fail("strict: no bot reached Stone Age (story/mine_stone)")
+    facets = report.get("facets")
+    if not facets or "story" not in facets.get("goals", {}):
+        fail("strict: no facets section with the story goals")
+    furthest = {name.split(".")[-1]: value for name, value in counters.items() if name.startswith("survival.furthest.")}
+    deaths = {name.split(".", 2)[-1]: value for name, value in counters.items() if name.startswith("survival.death.")}
+    stuck = counters.get("survival.stuck", 0)
+    ok(f"strict: Stone Age {stone}/{len(bots)}, furthest stage {furthest}, deaths {deaths}, stuck {stuck}, "
+       f"iron tools {counters.get('survival.advancement.story/iron_tools', 0)}")
+
+
 def check_problem(path, kind):
     problems = load(path)["problems"]
     if kind not in problems:
@@ -403,25 +429,25 @@ def check_squads(path):
     ok(f"squads: {counters['squad.placed']} blocks placed, then DefendArea: {json.dumps(squad)}")
 
 
-def check_survival_homes(log, path):
+def check_drifter_homes(log, path):
     report = load(path)
     names = sorted(bot["name"] for bot in report["bots"])
     if names != ["St_0", "St_1"]:
-        fail(f"survival homes: names {names}, wanted St_0, St_1 (--name St_)")
+        fail(f"drifter homes: names {names}, wanted St_0, St_1 (--name St_)")
     joined = [bot for bot in report["bots"] if bot["joined"]]
     if len(joined) != 2 or report["problems"]:
-        fail(f"survival homes: {len(joined)}/2 joined, problems {sorted(report['problems'])}")
-    homes = report["counters"].get("survival.home", 0)
+        fail(f"drifter homes: {len(joined)}/2 joined, problems {sorted(report['problems'])}")
+    homes = report["counters"].get("drifter.home", 0)
     if homes < 2:
-        fail(f"survival homes: {homes}/2 bots reached their hashed home; counters {json.dumps(report['counters'])[:400]}")
+        fail(f"drifter homes: {homes}/2 bots reached their hashed home; counters {json.dumps(report['counters'])[:400]}")
     # --progress-every 4s over a 30 s run (and the joins): about eight lines, where the default 5 s would give six.
-    progress = progress_lines(read_lines(log), "survival homes")
+    progress = progress_lines(read_lines(log), "drifter homes")
     if len(progress) < 7:
-        fail(f"survival homes: {len(progress)} progress lines for --progress-every 4s")
+        fail(f"drifter homes: {len(progress)} progress lines for --progress-every 4s")
     login = report["totals"]["loginMillis"]
     if not login["max"] > 0 or login["avg"] > login["max"] or login["p99"] > login["max"]:
-        fail(f"survival homes: login times {login}")
-    ok(f"survival homes: {', '.join(names)}, {homes} homes, {len(progress)} progress lines, login {login}")
+        fail(f"drifter homes: login times {login}")
+    ok(f"drifter homes: {', '.join(names)}, {homes} homes, {len(progress)} progress lines, login {login}")
 
 
 # The exporter's metrics and types (metrics.rs), in order.
@@ -678,6 +704,8 @@ def main():
         check_sessions(args[0])
     elif mode == "counter":
         check_counter(args[0], args[1])
+    elif mode == "strict":
+        check_strict(args[0])
     elif mode == "problem":
         check_problem(args[0], args[1])
     elif mode == "builtin-checks":
@@ -686,8 +714,8 @@ def main():
         check_brain_profiles(args[0], args[1], args[2].split(","))
     elif mode == "squads":
         check_squads(args[0])
-    elif mode == "survival-homes":
-        check_survival_homes(args[0], args[1])
+    elif mode == "drifter-homes":
+        check_drifter_homes(args[0], args[1])
     elif mode == "prometheus":
         check_prometheus(args[0], args[1], args[2])
     elif mode == "mcp-port":

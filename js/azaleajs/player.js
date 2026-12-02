@@ -9,7 +9,7 @@ import { Client, RadiusGoal, XZRadiusGoal, WalkDirection, SprintDirection, REACH
 import { Vec3 } from 'azaleajs:vec3';
 import { BlockState } from 'azaleajs:block';
 import { Senses } from 'azaleajs:senses';
-import { native } from 'azaleajs:runtime';
+import { native, wallTimeout } from 'azaleajs:runtime';
 
 // The server version this client speaks.
 export const BOT_PROTOCOL = '26.3';
@@ -17,6 +17,9 @@ export const BOT_PROTOCOL = '26.3';
 const CHAT_KEPT = 500;
 const DEFAULT_GOTO_TIMEOUT_MILLIS = 30000;
 const DEFAULT_WAIT_MILLIS = 5000;
+// Unreachable goals: how many are kept, and how far the bot may have gone from where it tried before it tries again.
+const UNREACHABLE_KEPT = 32;
+const UNREACHABLE_NEAR = 6;
 
 export class Player extends EventEmitter {
 
@@ -54,7 +57,8 @@ export class Player extends EventEmitter {
       client.on('chat', (packet) => this.onMessage(packet.message, packet.overlay ? 'game_info' : packet.kind));
       client.on('resourcePackPush', () => this.emit('resourcePack'));
       let settled = false;
-      const timer = setTimeout(() => {
+      // On the wall clock in a sprinted run too: a real server's login takes the time it takes.
+      const timer = wallTimeout(() => {
         settled = true;
         client.disconnect();
         reject(new Error(this.name + ' did not spawn within ' + timeoutMillis / 1000 + ' s'));
@@ -87,7 +91,11 @@ export class Player extends EventEmitter {
   onFirstSpawn(client) {
     this.joinedAt = Date.now();
     this.senses.attach(client);
-    client.on('death', () => this.emit('death'));
+    client.on('death', (data) => {
+      // What vanilla said ("<name> was blown up by Creeper"), for whoever counts deaths by cause.
+      this.lastDeathMessage = data?.message ?? '';
+      this.emit('death');
+    });
     client.on('ended', (reason) => this.finish(String(reason ?? 'disconnected')));
     client.on('error', (failure) => this.emit('problem', 'connection error: ' + failure.message));
   }
@@ -258,18 +266,51 @@ export class Player extends EventEmitter {
   // Walks with azalea's path finder (it finds partial paths into unloaded chunks and replans as it walks, so a long
   // walk is one goto); resolves 'arrived', 'stopped' (another walk or stop() took over), 'stalled', 'timeout' or
   // 'not reached'.
+  // With `noPathMillis` set on the player (a goal-pursuing bot sets it), a search that finds no way at all, not even a
+  // partial one, ends the walk ('no path'; once more after a second when it ended at once, as the chunks round a bot
+  // that just arrived may still be coming in) instead of being searched again every tick until the stall. A goal that
+  // ended 'no path' or 'stalled' is remembered for `unreachableMillis` (60 s) while the bot is still near where it
+  // tried from: a walk to it then ends at once ('no path'), with no search.
   async walkTo(goal, timeoutMillis = DEFAULT_GOTO_TIMEOUT_MILLIS) {
     this.walkNumber++;
     const walkNumber = this.walkNumber;
+    const careful = Boolean(this.noPathMillis);
+    const key = careful ? goalKey(goal) : null;
+    if (careful && this.knownUnreachable(key)) {
+      this.walksSkipped = (this.walksSkipped ?? 0) + 1;
+      return 'no path';
+    }
     let timedOut = false;
+    const started = Date.now();
     const timer = setTimeout(() => {
       timedOut = true;
       this.client.stopPathfinding(true);
     }, timeoutMillis);
     let outcome;
     try {
-      const result = await this.client.goto(goal);
-      outcome = result.reached ? 'arrived' : result.stalled ? 'stalled' : 'not reached';
+      for (let attempt = 0; ; attempt++) {
+        const from = this.position();
+        const result = await this.client.goto(goal, { retryOnNoPath: !careful });
+        outcome = result.reached ? 'arrived' : result.stalled ? 'stalled' : 'not reached';
+        if (!careful || outcome !== 'not reached' || timedOut || this.walkNumber !== walkNumber) {
+          break;
+        }
+        // Not reached with no retry: a search found no way on. Where it got nowhere at all, there is no path; a walk
+        // that went some way first (a partial path to its end) only did not get there.
+        const moved = this.position().distanceTo(from);
+        if (moved >= 2) {
+          break;
+        }
+        outcome = 'no path';
+        const quick = Date.now() - started < 1500 && moved < 1;
+        if (attempt > 0 || !quick || !this.alive) {
+          break;
+        }
+        await sleep(1000);
+        if (this.walkNumber !== walkNumber || timedOut) {
+          break;
+        }
+      }
     } catch (failure) {
       outcome = failure.message ?? String(failure);
     } finally {
@@ -281,7 +322,36 @@ export class Player extends EventEmitter {
     if (this.walkNumber !== walkNumber) {
       return 'stopped';
     }
-    return timedOut ? 'timeout' : outcome;
+    if (timedOut) {
+      return 'timeout';
+    }
+    if (careful && (outcome === 'no path' || outcome === 'stalled')) {
+      this.rememberUnreachable(key);
+    }
+    return outcome;
+  }
+
+  // Whether a walk to this goal (goalKey) failed lately from about here.
+  knownUnreachable(key) {
+    const entry = this.unreachable?.get(key);
+    if (!entry) {
+      return false;
+    }
+    if (Date.now() > entry.until || this.position().distanceTo(entry.from) > UNREACHABLE_NEAR) {
+      this.unreachable.delete(key);
+      return false;
+    }
+    return true;
+  }
+
+  rememberUnreachable(key) {
+    this.unreachable = this.unreachable ?? new Map();
+    this.unreachable.delete(key);
+    this.unreachable.set(key, { until: Date.now() + (this.unreachableMillis ?? 60000), from: this.position() });
+    // Bounded: the oldest goes.
+    if (this.unreachable.size > UNREACHABLE_KEPT) {
+      this.unreachable.delete(this.unreachable.keys().next().value);
+    }
   }
 
   // A straight leg on the controls, no path finding, jumping whatever blocks the way. `yRot`
@@ -1276,6 +1346,11 @@ export function anyLineIncludes(lines, text) {
 
 export function sleep(millis) {
   return new Promise(resolve => setTimeout(resolve, millis));
+}
+
+// A goal as a short key, its numbers to whole blocks: two walks to the same spot have the same key.
+export function goalKey(goal) {
+  return JSON.stringify(goal.toJson(), (name, value) => (typeof value === 'number' ? Math.floor(value) : value));
 }
 
 export function horizontalDistance(from, to) {

@@ -1,0 +1,314 @@
+# Facets no goal covers yet, by the content wave that will. The catalogue test (crates/azaleajs-js/tests/goals.rs)
+# counts them per facet, and fails on a facet in no goal and in neither list (it prints the lines to add) and on a
+# line here that a goal now covers (it prints the lines to take out), so this list is what is left to do.
+
+# wave a: overworld living (farming, animals, fishing, villagers and trading, enchanting, brewing, buckets, redstone, structures and biomes)
+advancement:adventure/arbalistic  # a crossbow shot through five kinds of mob (Piercing): the shoot feat fires at one
+advancement:adventure/bullseye  # a target block hit dead centre from 30 blocks: no goal aims that well yet
+advancement:adventure/craft_decorated_pot_using_only_sherds  # four sherds brushed out: the feat brushes one
+advancement:adventure/crafters_crafting_crafters  # a crafter that crafts a crafter (a button on a loaded crafter): not a fixture yet
+advancement:adventure/fall_from_world_height  # a fall from the build limit to the bottom of the world: no goal climbs that high
+advancement:adventure/heart_transplanter  # a creaking heart moved between pale oak logs: no goal yet
+advancement:adventure/honey_block_slide  # a slide down a honey block wall: no goal yet
+advancement:adventure/lightning_rod_with_villager_no_fire  # a lightning rod by a villager in a thunderstorm: no goal waits for one
+advancement:adventure/sniper_duel  # a skeleton shot from 50 blocks: no goal aims that far yet
+advancement:adventure/spear_many_mobs  # a spear charge through five mobs: no goal fights with a spear yet
+advancement:adventure/throw_trident  # a trident (a rare drowned drop): no goal hunts drowned for one yet
+advancement:adventure/trade_at_world_height  # a trade at the build limit
+advancement:adventure/two_birds_one_arrow  # two phantoms with one Piercing arrow
+advancement:adventure/very_very_frightening  # a Channeling trident in a thunderstorm
+advancement:adventure/whos_the_pillager_now  # a pillager killed with its own weapon: the shoot feat does not hunt pillagers
+advancement:husbandry/allay_deliver_cake_to_note_block  # an allay freed from an outpost cage: no goal frees one yet
+advancement:husbandry/allay_deliver_item_to_player  # an allay freed from an outpost cage: no goal frees one yet
+advancement:husbandry/feed_snifflet  # a sniffer egg brushed from warm ocean ruins and hatched (20 minutes): no goal hatches one yet
+advancement:husbandry/kill_axolotl_target  # an axolotl fighting beside the bot: no goal yet
+advancement:husbandry/leash_all_frog_variants  # a frog of each of three biomes on a lead: no goal yet
+advancement:husbandry/obtain_sniffer_egg  # a sniffer egg brushed from warm ocean ruins: the brushing feat does not look for warm ruins
+advancement:husbandry/plant_any_sniffer_seed  # sniffer seeds come from a grown sniffer
+advancement:husbandry/remove_wolf_armor  # a tamed wolf in armour: the tame goal stops at the taming
+advancement:husbandry/repair_wolf_armor  # a tamed wolf in armour: the tame goal stops at the taming
+advancement:husbandry/ride_a_boat_with_a_goat  # a goat led into a boat: no goal yet
+advancement:husbandry/silk_touch_nest  # a Silk Touch tool (an enchanting offer, by luck)
+advancement:husbandry/uh_oh  # a sulfur cube given TNT in the sulfur caves: no goal yet
+breed:sniffer  # a sniffer comes from an egg brushed from warm ocean ruins
+craft:blue_ice  # ice wants Silk Touch
+craft:bolt_armor_trim_smithing_template  # the template copied is loot of a structure's chest; the need-tree does not plan for loot
+craft:bordure_indented_banner_pattern  # vines want shears and the need-tree reads vines as dropping nothing
+craft:coast_armor_trim_smithing_template  # the template copied is loot of a structure's chest; the need-tree does not plan for loot
+craft:creeper_banner_pattern  # a creeper head (a charged creeper's kill)
+craft:dune_armor_trim_smithing_template  # the template copied is loot of a structure's chest; the need-tree does not plan for loot
+craft:eye_armor_trim_smithing_template  # the template copied is loot of a structure's chest; the need-tree does not plan for loot
+craft:flow_armor_trim_smithing_template  # the template copied is loot of a structure's chest; the need-tree does not plan for loot
+craft:host_armor_trim_smithing_template  # the template copied is loot of a structure's chest; the need-tree does not plan for loot
+craft:mojang_banner_pattern  # an enchanted golden apple (loot only)
+craft:packed_ice  # ice wants Silk Touch
+craft:raiser_armor_trim_smithing_template  # the template copied is loot of a structure's chest; the need-tree does not plan for loot
+craft:rib_armor_trim_smithing_template  # the template copied is loot of a structure's chest; the need-tree does not plan for loot
+craft:sentry_armor_trim_smithing_template  # the template copied is loot of a structure's chest; the need-tree does not plan for loot
+craft:shaper_armor_trim_smithing_template  # the template copied is loot of a structure's chest; the need-tree does not plan for loot
+craft:silence_armor_trim_smithing_template  # the template copied is loot of a structure's chest; the need-tree does not plan for loot
+craft:snout_armor_trim_smithing_template  # the template copied is loot of a structure's chest; the need-tree does not plan for loot
+craft:spire_armor_trim_smithing_template  # the template copied is loot of a structure's chest; the need-tree does not plan for loot
+craft:tide_armor_trim_smithing_template  # the template copied is loot of a structure's chest; the need-tree does not plan for loot
+craft:turtle_helmet  # turtle scutes drop as a baby turtle grows up on its beach: no goal waits for it
+craft:vex_armor_trim_smithing_template  # the template copied is loot of a structure's chest; the need-tree does not plan for loot
+craft:ward_armor_trim_smithing_template  # the template copied is loot of a structure's chest; the need-tree does not plan for loot
+craft:waxed_copper_golem_statue  # a copper golem statue is a copper golem that weathered: no goal builds one yet
+craft:waxed_exposed_copper_golem_statue  # a copper golem statue is a copper golem that weathered: no goal builds one yet
+craft:waxed_oxidized_copper_golem_statue  # a copper golem statue is a copper golem that weathered: no goal builds one yet
+craft:waxed_weathered_copper_golem_statue  # a copper golem statue is a copper golem that weathered: no goal builds one yet
+craft:wayfinder_armor_trim_smithing_template  # the template copied is loot of a structure's chest; the need-tree does not plan for loot
+craft:wild_armor_trim_smithing_template  # the template copied is loot of a structure's chest; the need-tree does not plan for loot
+structure:buried_treasure  # found with a shipwreck's map: reading the map's mark is not done yet
+
+# wave b: the nether (portal, fortress, bastion and bartering, nether biomes, nether materials)
+advancement:adventure/lighten_up  # a copper bulb wants blaze powder
+advancement:adventure/read_power_of_chiseled_bookshelf  # a comparator wants nether quartz
+advancement:adventure/spyglass_at_ghast  # ghasts live in the nether
+advancement:adventure/use_lodestone  # a lodestone wants netherite
+advancement:husbandry/froglights  # froglights come of frogs eating magma cubes
+advancement:husbandry/obtain_netherite_hoe  # netherite
+advancement:husbandry/place_dried_ghast_in_water  # dried ghasts are the nether's
+advancement:story/cure_zombie_villager  # a splash potion of weakness wants a brewing stand fed blaze powder
+craft:copper_bulb  # a copper bulb wants blaze powder
+craft:exposed_copper_bulb  # a copper bulb wants blaze powder
+craft:oxidized_copper_bulb  # a copper bulb wants blaze powder
+craft:skull_banner_pattern  # a wither skeleton skull
+craft:waxed_copper_bulb  # a copper bulb wants blaze powder
+craft:waxed_exposed_copper_bulb  # a copper bulb wants blaze powder
+craft:waxed_oxidized_copper_bulb  # a copper bulb wants blaze powder
+craft:waxed_weathered_copper_bulb  # a copper bulb wants blaze powder
+craft:weathered_copper_bulb  # a copper bulb wants blaze powder
+kill:zoglin  # a hoglin turned in the overworld comes from the nether
+craft:crimson_button  # crimson and warped stems grow in the nether
+craft:crimson_door  # crimson and warped stems grow in the nether
+craft:crimson_fence  # crimson and warped stems grow in the nether
+craft:crimson_fence_gate  # crimson and warped stems grow in the nether
+craft:crimson_hanging_sign  # crimson and warped stems grow in the nether
+craft:crimson_hyphae  # crimson and warped stems grow in the nether
+craft:crimson_planks  # crimson and warped stems grow in the nether
+craft:crimson_pressure_plate  # crimson and warped stems grow in the nether
+craft:crimson_shelf  # crimson and warped stems grow in the nether
+craft:crimson_sign  # crimson and warped stems grow in the nether
+craft:crimson_slab  # crimson and warped stems grow in the nether
+craft:crimson_stairs  # crimson and warped stems grow in the nether
+craft:crimson_trapdoor  # crimson and warped stems grow in the nether
+craft:warped_button  # crimson and warped stems grow in the nether
+craft:warped_door  # crimson and warped stems grow in the nether
+craft:warped_fence  # crimson and warped stems grow in the nether
+craft:warped_fence_gate  # crimson and warped stems grow in the nether
+craft:warped_hyphae  # crimson and warped stems grow in the nether
+craft:warped_planks  # crimson and warped stems grow in the nether
+craft:warped_pressure_plate  # crimson and warped stems grow in the nether
+craft:warped_sign  # crimson and warped stems grow in the nether
+craft:warped_slab  # crimson and warped stems grow in the nether
+craft:warped_stairs  # crimson and warped stems grow in the nether
+craft:warped_trapdoor  # crimson and warped stems grow in the nether
+structure:nether_fossil
+advancement:nether/all_effects
+advancement:nether/all_potions
+advancement:nether/brew_potion
+advancement:nether/charge_respawn_anchor
+advancement:nether/create_beacon
+advancement:nether/create_full_beacon
+advancement:nether/distract_piglin
+advancement:nether/explore_nether
+advancement:nether/fast_travel
+advancement:nether/find_bastion
+advancement:nether/find_fortress
+advancement:nether/get_wither_skull
+advancement:nether/loot_bastion
+advancement:nether/netherite_armor
+advancement:nether/obtain_ancient_debris
+advancement:nether/obtain_blaze_rod
+advancement:nether/obtain_crying_obsidian
+advancement:nether/return_to_sender
+advancement:nether/ride_strider
+advancement:nether/ride_strider_in_overworld_lava
+advancement:nether/root
+advancement:nether/summon_wither
+advancement:nether/uneasy_alliance
+advancement:story/enter_the_nether
+biome:basalt_deltas
+biome:crimson_forest
+biome:nether_wastes
+biome:soul_sand_valley
+biome:warped_forest
+breed:happy_ghast
+breed:hoglin
+breed:strider
+craft:blackstone_slab
+craft:blackstone_stairs
+craft:blackstone_wall
+craft:blaze_powder
+craft:brewing_stand
+craft:chiseled_nether_bricks
+craft:chiseled_polished_blackstone
+craft:chiseled_quartz_block
+craft:comparator
+craft:daylight_detector
+craft:dried_ghast
+craft:ender_chest
+craft:ender_eye
+craft:fire_charge
+craft:magma_block
+craft:magma_cream
+craft:nether_brick_fence
+craft:nether_brick_slab
+craft:nether_brick_stairs
+craft:nether_brick_wall
+craft:nether_bricks
+craft:nether_wart_block
+craft:netherite_block
+craft:netherite_ingot
+craft:netherite_upgrade_smithing_template
+craft:observer
+craft:polished_basalt
+craft:polished_blackstone
+craft:polished_blackstone_brick_slab
+craft:polished_blackstone_brick_stairs
+craft:polished_blackstone_brick_wall
+craft:polished_blackstone_bricks
+craft:polished_blackstone_button
+craft:polished_blackstone_pressure_plate
+craft:polished_blackstone_slab
+craft:polished_blackstone_stairs
+craft:polished_blackstone_wall
+craft:quartz_block
+craft:quartz_bricks
+craft:quartz_pillar
+craft:quartz_slab
+craft:quartz_stairs
+craft:red_nether_brick_slab
+craft:red_nether_brick_stairs
+craft:red_nether_brick_wall
+craft:red_nether_bricks
+craft:respawn_anchor
+craft:smooth_quartz_slab
+craft:smooth_quartz_stairs
+craft:soul_campfire
+craft:soul_lantern
+craft:soul_torch
+craft:warped_fungus_on_a_stick
+dimension:the_nether
+kill:blaze
+kill:ghast
+kill:happy_ghast
+kill:hoglin
+kill:magma_cube
+kill:piglin
+kill:piglin_brute
+kill:strider
+kill:zombified_piglin
+smelt:cracked_nether_bricks
+smelt:cracked_polished_blackstone_bricks
+smelt:nether_brick
+smelt:netherite_scrap
+smelt:quartz
+smelt:smooth_basalt
+smelt:smooth_quartz
+structure:bastion_remnant
+structure:fortress
+structure:ruined_portal_nether
+trade:piglin
+craft:stripped_crimson_hyphae  # needs stripped logs: an axe used on a log, which no goal does yet
+craft:stripped_warped_hyphae  # needs stripped logs: an axe used on a log, which no goal does yet
+craft:warped_hanging_sign  # needs stripped logs: an axe used on a log, which no goal does yet
+craft:warped_shelf  # needs stripped logs: an axe used on a log, which no goal does yet
+
+# wave c: the end (eyes, stronghold, dragon, end cities, elytra)
+advancement:adventure/kill_all_mobs  # every hostile includes the nether's and the end's
+advancement:husbandry/balanced_diet  # chorus fruit grows in the end
+advancement:end/dragon_breath
+advancement:end/dragon_egg
+advancement:end/elytra
+advancement:end/enter_end_gateway
+advancement:end/find_end_city
+advancement:end/kill_dragon
+advancement:end/levitate
+advancement:end/respawn_dragon
+advancement:end/root
+advancement:story/enter_the_end
+advancement:story/follow_ender_eye
+biome:end_barrens
+biome:end_highlands
+biome:end_midlands
+biome:small_end_islands
+biome:the_end
+craft:black_shulker_box
+craft:blue_shulker_box
+craft:brown_shulker_box
+craft:cyan_shulker_box
+craft:end_crystal
+craft:end_rod
+craft:end_stone_brick_slab
+craft:end_stone_brick_stairs
+craft:end_stone_brick_wall
+craft:end_stone_bricks
+craft:gray_shulker_box
+craft:green_shulker_box
+craft:light_blue_shulker_box
+craft:light_gray_shulker_box
+craft:lime_shulker_box
+craft:magenta_shulker_box
+craft:orange_shulker_box
+craft:pink_shulker_box
+craft:purple_shulker_box
+craft:purpur_block
+craft:purpur_pillar
+craft:purpur_slab
+craft:purpur_stairs
+craft:red_shulker_box
+craft:shulker_box
+craft:white_shulker_box
+craft:yellow_shulker_box
+dimension:the_end
+kill:ender_dragon
+kill:endermite
+kill:shulker
+smelt:popped_chorus_fruit
+structure:end_city
+structure:stronghold
+
+# wave d: late game (wither and beacon, raids, ocean monument, ancient city and warden, trial chambers)
+advancement:adventure/trim_with_all_exclusive_armor_patterns  # the exclusive templates are in the ancient city, the monument, the mansion and the trial chambers
+advancement:adventure/avoid_vibration
+advancement:adventure/blowback
+advancement:adventure/hero_of_the_village
+advancement:adventure/kill_mob_near_sculk_catalyst
+advancement:adventure/minecraft_trials_edition
+advancement:adventure/overoverkill
+advancement:adventure/revaulting
+advancement:adventure/spyglass_at_dragon
+advancement:adventure/totem_of_undying
+advancement:adventure/under_lock_and_key
+advancement:adventure/voluntary_exile
+advancement:adventure/who_needs_rockets
+biome:deep_dark
+craft:beacon
+craft:calibrated_sculk_sensor
+craft:conduit
+craft:dark_prismarine
+craft:dark_prismarine_slab
+craft:dark_prismarine_stairs
+craft:mace
+craft:music_disc_5
+craft:prismarine
+craft:prismarine_brick_slab
+craft:prismarine_brick_stairs
+craft:prismarine_bricks
+craft:prismarine_slab
+craft:prismarine_stairs
+craft:prismarine_wall
+craft:recovery_compass
+craft:sea_lantern
+kill:elder_guardian
+kill:guardian
+kill:warden
+kill:wither
+kill:wither_skeleton
+smelt:sponge
+structure:ancient_city
+structure:mansion
+structure:monument
+structure:trial_chambers

@@ -1,6 +1,6 @@
 // Taking cover, as FEAR's soldiers do: looks at the spots around it for one the threat cannot see (a block between
 // the threat's eyes and the bot's), preferring spots close to the bot and far from the threat, walks there and
-// waits, peeking out now and then; where there is no cover it gives up hiding for a few seconds and flees instead.
+// waits, peeking out now and then (most of all from a ranged threat, by its class flags); where there is no cover it gives up hiding for a few seconds and flees instead.
 // Under a Brain it is what a cautious, hurt bot does when it is seen. It tests line of sight, ranged mobs and how a
 // gamemode's maps play for a player under fire.
 import { Archetype, clamp } from 'azaleajs:archetype';
@@ -30,7 +30,9 @@ export class Hide extends Archetype {
     }
     // A threat across the map is no reason to hide: full urge within threatRange, none at twice that.
     const closeness = clamp((2 * this.options.threatRange - perception.threatDistance) / this.options.threatRange);
-    return clamp(threat.danger * want * closeness);
+    // A ranged threat is what cover is for.
+    const ranged = typeof threat.has === 'function' && threat.has('ranged') ? 1.4 : 1;
+    return clamp(threat.danger * want * closeness * ranged);
   }
 
   async step() {

@@ -1,0 +1,155 @@
+# Why: in a world shared by several bots, an entity update (a move, its health, its metadata) is applied once, by the
+# client whose count of the entity's updates equals the world's (relative_updates). A client that loaded the entity
+# after another one never had a count in step: it never applied an update, and once the clients that had loaded it
+# first walked out of range the entity froze for everyone, where it stood and with the health it had. Bots then chased
+# and swung at a pig that was somewhere else on the server ("hits do not land": the server saw it out of reach), and
+# saw hostiles where they no longer were. A client now starts in step with the world's count when it loads an entity
+# that is already there, and counts the updates another client applied (as the module's comment always said), so it
+# takes over when they leave; its count goes when it unloads the entity (the counts were never dropped). Test:
+# crates/azaleajs-engine/tests/shared_entities.rs.
+# Applied inside vendor/azalea by scripts/patch-azalea.sh.
+--- a/azalea-client/src/plugins/packet/game/mod.rs
++++ b/azalea-client/src/plugins/packet/game/mod.rs
+@@ -42,7 +42,9 @@
+     movement::{KnockbackData, KnockbackEvent},
+     packet::{
+         as_system, declare_packet_handlers,
+-        relative_updates::{EntityUpdateQuery, RelativeEntityUpdate, should_apply_entity_update},
++        relative_updates::{
++            EntityUpdateQuery, RelativeEntityUpdate, UpdatesReceived, should_apply_entity_update,
++        },
+     },
+     player::{GameProfileComponent, PlayerInfo},
+     tick_counter::TicksConnected,
+@@ -569,8 +571,13 @@
+ 
+         as_system::<(
+             Commands,
+-            Query<(&mut EntityIdIndex, Option<&WorldName>, Option<&TabList>)>,
+-            Query<&mut LoadedBy>,
++            Query<(
++                &mut EntityIdIndex,
++                Option<&WorldName>,
++                Option<&TabList>,
++                Option<&WorldHolder>,
++            )>,
++            Query<(&mut LoadedBy, Option<&UpdatesReceived>)>,
+             Query<Entity>,
+             Res<Worlds>,
+             ResMut<EntityUuidIndex>,
+@@ -584,7 +591,7 @@
+                 worlds,
+                 mut entity_uuid_index,
+             )| {
+-                let (mut entity_id_index, world_name, tab_list) =
++                let (mut entity_id_index, world_name, tab_list, world_holder) =
+                     query.get_mut(self.player).unwrap();
+ 
+                 let entity_id = p.id;
+@@ -599,7 +606,8 @@
+                 let world = worlds.get(world_name).unwrap();
+                 if let Some(&ecs_entity) = world.read().entity_by_id.get(&entity_id) {
+                     // entity already exists
+-                    let Ok(mut loaded_by) = loaded_by_query.get_mut(ecs_entity) else {
++                    let Ok((mut loaded_by, updates_received)) = loaded_by_query.get_mut(ecs_entity)
++                    else {
+                         // LoadedBy for this entity isn't in the ecs! figure out
+                         // what went wrong and print an error
+ 
+@@ -618,6 +626,20 @@
+                     };
+                     loaded_by.insert(self.player);
+ 
++                    // This client starts in step with the clients that loaded
++                    // the entity before it, so it applies the updates once they
++                    // stop getting them (relative_updates).
++                    if let (Some(updates_received), Some(world_holder)) =
++                        (updates_received, world_holder)
++                    {
++                        world_holder
++                            .partial
++                            .write()
++                            .entity_infos
++                            .updates_received
++                            .insert(entity_id, **updates_received);
++                    }
++
+                     // per-client id index
+                     entity_id_index.insert(entity_id, ecs_entity);
+ 
+@@ -943,15 +965,25 @@
+     pub fn remove_entities(&mut self, p: &ClientboundRemoveEntities) {
+         debug!("Got remove entities packet {p:?}");
+ 
+-        as_system::<(Query<&mut EntityIdIndex>, Query<&mut LoadedBy>)>(
++        as_system::<(Query<(&mut EntityIdIndex, Option<&WorldHolder>)>, Query<&mut LoadedBy>)>(
+             self.ecs,
+             |(mut query, mut entity_query)| {
+-                let Ok(mut entity_id_index) = query.get_mut(self.player) else {
++                let Ok((mut entity_id_index, world_holder)) = query.get_mut(self.player) else {
+                     warn!("our local player doesn't have EntityIdIndex");
+                     return;
+                 };
+ 
+                 for &id in &p.entity_ids {
++                    // This client's count of the entity's updates goes with it (it starts in step again if it
++                    // loads it again), so the counts are only of what it has loaded.
++                    if let Some(world_holder) = world_holder {
++                        world_holder
++                            .partial
++                            .write()
++                            .entity_infos
++                            .updates_received
++                            .remove(&id);
++                    }
+                     let Some(entity) = entity_id_index.remove_by_minecraft_entity(id) else {
+                         debug!(
+                             "Tried to remove entity with id {id} but it wasn't in the EntityIdIndex. This may be expected on certain server setups (like if they're using VeryManyPlayers)."
+--- a/azalea-client/src/plugins/packet/relative_updates.rs
++++ b/azalea-client/src/plugins/packet/relative_updates.rs
+@@ -110,18 +110,25 @@
+         .updates_received
+         .get(minecraft_entity_id)
+         .copied();
+-
+-    let can_update = if let Some(updates_received) = updates_received {
+-        this_client_updates_received.unwrap_or(1) == **updates_received
+-    } else {
++    let Some(updates_received) = updates_received else {
+         // no UpdatesReceived means the entity was just spawned
+-        true
+-    };
+-    if can_update {
+         let new_updates_received = this_client_updates_received.unwrap_or(0) + 1;
+         partial_entity_infos
+             .updates_received
+             .insert(*minecraft_entity_id, new_updates_received);
++        commands
++            .entity(entity)
++            .insert(UpdatesReceived(new_updates_received));
++        return true;
++    };
++    // A client that loaded the entity after another one did starts in step with
++    // it (add_entity); one that has no count yet is taken to be in step.
++    let this_client_updates_received = this_client_updates_received.unwrap_or(**updates_received);
++    if this_client_updates_received >= **updates_received {
++        let new_updates_received = this_client_updates_received + 1;
++        partial_entity_infos
++            .updates_received
++            .insert(*minecraft_entity_id, new_updates_received);
+ 
+         commands
+             .entity(entity)
+@@ -129,6 +136,12 @@
+ 
+         return true;
+     }
++    // Another client applied this update already: this one counts it, so it
++    // stays in step and applies the updates after the others stop getting them
++    // (they walked out of range).
++    partial_entity_infos
++        .updates_received
++        .insert(*minecraft_entity_id, this_client_updates_received + 1);
+     false
+ }
+ 

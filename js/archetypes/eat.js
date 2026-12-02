@@ -35,7 +35,12 @@ export class Eat extends Archetype {
   }
 
   async eatItem(food) {
-    await this.client.equip(food.kind);
-    await this.client.consumeHeld();
+    try {
+      await this.client.equip(food.kind);
+      await this.client.consumeHeld();
+    } catch {
+      // Gone from the pack between the look and the bite (in a furnace that was open): looked at again next time.
+      this.count('missed');
+    }
   }
 }

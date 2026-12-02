@@ -6,6 +6,7 @@
 // with `pvp` (--pvp 1), else animals within 16 two times in three, and roams when there is nothing to fight. `bots`
 // and `mobs` together mix the two.
 import { Archetype, clamp } from 'azaleajs:archetype';
+import { hasFlag } from 'azaleajs:tactics';
 
 const SWING_MILLIS = 600;
 const TICK_MILLIS = 50;
@@ -86,8 +87,12 @@ export class Fighter extends Archetype {
       return this.fight.target;
     }
     this.fight = null;
-    // Monsters within 24, players with pvp, animals (two times in three) when there are none.
+    // Monsters within 24 (not one that explodes: that is kept away from), players with pvp, animals (two times in
+    // three) when there are none.
     let target = this.player.nearestHostile(24);
+    if (target !== null && hasFlag(target, 'explodes')) {
+      target = null;
+    }
     if (target === null && this.options.pvp) {
       target = this.player.nearestPlayer(24, this.allowedTargets());
     }

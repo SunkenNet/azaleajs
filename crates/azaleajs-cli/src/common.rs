@@ -439,11 +439,16 @@ pub fn run_spec(args: &RunArgs) -> RunSpec {
         mix: args.mix.clone(),
         count: args.count.or(args.mix.as_ref().map(|_| 1)),
         duration: args.duration,
+        ramp: args.ramp,
+        hold: args.hold,
+        curve_every: args.curve_every,
+        limit: None,
         join_rate: args.join_rate,
         name_prefix: args.name.clone(),
         progress: !args.quiet,
         progress_every: args.progress_every,
         max_logins: args.max_logins,
+        sprint: args.sprint.then_some(true),
     }
 }
 
@@ -456,12 +461,34 @@ pub fn write_report(path: &Path, report: &Value) -> Result<()> {
         .with_context(|| format!("cannot write the report to {}", path.display()))
 }
 
-/// Writes and prints the report; the exit code is 0 when the run passed (a script's own `exit(code)` wins).
+/// Where a report's curve goes: beside it, `.csv` for its extension.
+pub fn curve_path(report: &Path) -> PathBuf {
+    report.with_extension("csv")
+}
+
+/// Writes the curve's CSV beside the report; its path. Nothing when the run took no samples, or when the report went
+/// to something other than a file (`--report /dev/null`).
+pub fn write_curve(report: &Path, curve: &[azaleajs_js::curve::Sample]) -> Result<Option<PathBuf>> {
+    if curve.is_empty() || std::fs::metadata(report).is_ok_and(|metadata| !metadata.is_file()) {
+        return Ok(None);
+    }
+    let path = curve_path(report);
+    std::fs::write(&path, azaleajs_js::curve::csv(curve))
+        .with_context(|| format!("cannot write the curve to {}", path.display()))?;
+    Ok(Some(path))
+}
+
+/// Writes and prints the report (and the curve beside it); the exit code is 0 when the run passed (a script's own
+/// `exit(code)` wins).
 fn finish(args: &RunArgs, outcome: run::RunOutcome, host: &Host) -> Result<i32> {
     azaleajs_js::host::print_op_stats();
     let name = outcome.plan["name"].as_str().unwrap_or("run").to_owned();
     let path = report_path(args, &name);
     write_report(&path, &outcome.report)?;
+    // A run line (stderr): stdout stays the summary and the report's path, or the JSON.
+    if let Some(curve) = write_curve(&path, &outcome.curve)? {
+        print_line(&format!("curve: {}", curve.display()));
+    }
     if args.json {
         println!("{}", serde_json::to_string_pretty(&outcome.report)?);
     } else {

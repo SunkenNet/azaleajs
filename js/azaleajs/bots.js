@@ -2,7 +2,11 @@
 // players do, for server and gamemode testing; a project's own archetypes and scenarios live in a --scripts folder.
 export { Archetype, runArchetype, TRAITS, clamp, optionsFor } from 'azaleajs:archetype';
 export { Brain, rollTraits } from 'azaleajs:brain';
-export { Senses } from 'azaleajs:senses';
+export { Senses, EntityMemory, PlaceMemory } from 'azaleajs:senses';
+export { Reaction, Reflexes } from 'azaleajs:reactions';
+export { Goal } from 'azaleajs:goals';
+export { Pursuit } from 'azaleajs:pursuit';
+export { classes } from 'azaleajs:classes';
 export { Mix } from 'azaleajs:mix';
 export { Player, BOT_PROTOCOL, anyLineIncludes, sleep, toVec3, itemLabel, itemLore, textOf } from 'azaleajs:player';
 export { Report } from 'azaleajs:report';
@@ -36,4 +40,6 @@ export { Idle } from 'azaleajs:archetypes/idle';
 export { Afk } from 'azaleajs:archetypes/afk';
 export { Lumberjack } from 'azaleajs:archetypes/lumberjack';
 export { Crowd } from 'azaleajs:archetypes/crowd';
+export { Survival } from 'azaleajs:archetypes/survival';
+export { Drifter } from 'azaleajs:archetypes/drifter';
 export { PREMADE } from 'azaleajs:premade';

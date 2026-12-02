@@ -10,9 +10,11 @@
 //! handle (an `Arc` of the ECS lock plus an entity id), so calling it from another thread only takes the ECS
 //! lock for the length of the call. No lock is ever held across an `await`.
 
+pub mod classes;
 pub mod classify;
 pub mod convert;
 pub mod diag;
+pub mod gamedata;
 pub mod goals;
 pub mod measure;
 pub mod metrics;
@@ -21,6 +23,7 @@ pub mod registry;
 pub mod screenshot;
 pub mod sim;
 pub mod snapshot;
+pub mod sprint;
 pub mod stats;
 pub mod textures;
 mod timing;
@@ -104,6 +107,8 @@ pub struct Engine {
     pub sent_config: Option<sim::SentConfigLog>,
     /// The bots and worlds as of the last game tick (read without the ECS lock).
     pub snapshots: snapshot::Snapshots,
+    /// Sprint mode (`run --sprint`, see [`sprint`]): off unless a run turns it on.
+    pub sprint: Arc<sprint::Sprint>,
 }
 
 impl Engine {
@@ -156,6 +161,8 @@ impl Engine {
         let thread_sent_config = sent_config.clone();
         let snapshots = snapshot::Snapshots::default();
         let thread_snapshots = snapshots.clone();
+        let sprint: Arc<sprint::Sprint> = Default::default();
+        let thread_sprint = sprint.clone();
         thread::Builder::new()
             .name("azaleajs-engine".to_owned())
             .spawn(move || {
@@ -166,7 +173,7 @@ impl Engine {
                     thread_stats,
                     thread_simulated,
                     (thread_sent, thread_sent_config),
-                    thread_snapshots,
+                    (thread_snapshots, thread_sprint),
                 )
             })
             .context("could not start the engine thread")?;
@@ -182,6 +189,7 @@ impl Engine {
             sent,
             sent_config,
             snapshots,
+            sprint,
         })
     }
 
@@ -232,7 +240,7 @@ fn run_engine_thread(
     stats: Arc<Stats>,
     simulated: SimulatedBots,
     sent: SentLogs,
-    snapshots: snapshot::Snapshots,
+    (snapshots, sprint): (snapshot::Snapshots, Arc<sprint::Sprint>),
 ) {
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
@@ -270,6 +278,7 @@ fn run_engine_thread(
         ));
         timing::add_schedule_timing(&mut app, stats.clone());
         app.insert_resource(snapshots.clone());
+        app.insert_resource(sprint::SprintHandle(sprint.clone()));
         app.insert_resource(measure::Measure::new(stats.clone()));
         app.init_resource::<EarlyConnectionFailures>();
         app.add_systems(
@@ -295,7 +304,8 @@ fn run_engine_thread(
         if let Some(hook) = hook {
             hook(&mut app);
         }
-        let (ecs, start_running_systems, _appexit_rx) = azalea_client::start_ecs_runner(app.main_mut());
+        // azalea's runner with the sprint gate (sprint.rs): its loop line for line while sprint is off.
+        let (ecs, start_running_systems, _appexit_rx) = sprint::start_runner(app.main_mut(), sprint);
         ecs.write().insert_resource(azalea::TokioRuntimeHandle(tokio::runtime::Handle::current()));
         start_running_systems();
         let _ = ready_tx.send(ecs.clone());

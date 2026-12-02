@@ -104,7 +104,12 @@ pub fn measure(mut measure: ResMut<Measure>, bots: Query<Entity, InGame>, mut co
             commands.trigger(SendGamePacketEvent::new(entity, packet));
         }
     }
-    // In bot ticks: every bot in the game missed each game tick given up.
+    // In bot ticks: every bot in the game missed each game tick given up. A sprinting engine gives up none (its ticks
+    // are not on the clock), so the debt is not kept, and starts afresh once the clock is back.
+    if measure.stats.sprinting.load(Ordering::Relaxed) {
+        measure.debt = TickDebt::default();
+        return;
+    }
     let given_up = measure.debt.tick(Instant::now()) * in_game;
     if given_up > 0 {
         measure.stats.ticks_given_up.fetch_add(given_up, Ordering::Relaxed);

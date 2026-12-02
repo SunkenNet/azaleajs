@@ -28,7 +28,9 @@ import { Idle } from 'azaleajs:archetypes/idle';
 import { Afk } from 'azaleajs:archetypes/afk';
 import { Lumberjack } from 'azaleajs:archetypes/lumberjack';
 import { Crowd } from 'azaleajs:archetypes/crowd';
+import { Survival } from 'azaleajs:archetypes/survival';
+import { Drifter } from 'azaleajs:archetypes/drifter';
 
-export const PREMADE = [Casual, Survivor, Brawler, Scout, Socialite, Idler, Wanderer, Explorer, Chatter, Commander,
-  Fuzzer, Clicker, Fighter, Hunter, Miner, Builder, Gatherer, Follower, Hopper, Chaos, Flee, Hide, Investigate, Eat,
-  Idle, Afk, Lumberjack, Crowd];
+export const PREMADE = [Survival, Casual, Survivor, Brawler, Scout, Socialite, Idler, Wanderer, Explorer, Chatter,
+  Commander, Fuzzer, Clicker, Fighter, Hunter, Miner, Builder, Gatherer, Follower, Hopper, Chaos, Flee, Hide, Investigate,
+  Eat, Idle, Afk, Lumberjack, Crowd, Drifter];
