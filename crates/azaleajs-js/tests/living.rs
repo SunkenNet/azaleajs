@@ -87,18 +87,18 @@ fn wait_sent(bot: &SimulatedBot, name: &str) -> ServerboundGamePacket {
         .unwrap_or_else(|| panic!("the bot did not send {name}"))
 }
 
-/// Clicks as (window, slot, button, mode), until `count` came.
+/// The bot's next `count` clicks as (window, slot, button, mode). Only the clicks are taken: a packet the bot sent
+/// right behind one (it closes a menu in the same tick as its last click) stays for the wait that follows.
 fn clicks(bot: &SimulatedBot, count: usize) -> Vec<(i32, i16, u8, u8)> {
     let mut out = Vec::new();
     let until = Instant::now() + Duration::from_secs(10);
     while out.len() < count {
-        assert!(Instant::now() < until, "only {} of {count} clicks: {out:?}", out.len());
-        for packet in bot.take_sent() {
-            if let ServerboundGamePacket::ContainerClick(click) = packet {
-                out.push((click.container_id, click.slot_num, click.button_num, click.click_type as u8));
-            }
-        }
-        std::thread::sleep(Duration::from_millis(20));
+        let left = until.saturating_duration_since(Instant::now());
+        let packet = bot.wait_sent(left, |packet| matches!(packet, ServerboundGamePacket::ContainerClick(_)));
+        let Some(ServerboundGamePacket::ContainerClick(click)) = packet else {
+            panic!("only {} of {count} clicks: {out:?}", out.len());
+        };
+        out.push((click.container_id, click.slot_num, click.button_num, click.click_type as u8));
     }
     out
 }

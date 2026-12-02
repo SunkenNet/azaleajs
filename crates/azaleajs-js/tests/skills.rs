@@ -107,18 +107,18 @@ fn click_of(packet: &ServerboundGamePacket) -> Option<Click> {
     }
 }
 
-/// Collects the bot's clicks until `count` arrived (failing after 10 s); other packets are dropped.
+/// Collects the bot's next `count` clicks (failing after 10 s). Only the clicks are taken: a packet the bot sent right
+/// behind one (it closes a menu in the same tick as its last click) stays for the wait that follows.
 fn clicks(bot: &SimulatedBot, count: usize) -> Vec<Click> {
     let mut out = Vec::new();
     let until = Instant::now() + Duration::from_secs(10);
     while out.len() < count {
-        assert!(Instant::now() < until, "only {} of {count} clicks: {out:?}", out.len());
-        for packet in bot.take_sent() {
-            if let Some(click) = click_of(&packet) {
-                out.push(click);
-            }
-        }
-        std::thread::sleep(Duration::from_millis(20));
+        let left = until.saturating_duration_since(Instant::now());
+        let packet = bot.wait_sent(left, |packet| click_of(packet).is_some());
+        let Some(click) = packet.as_ref().and_then(click_of) else {
+            panic!("only {} of {count} clicks: {out:?}", out.len());
+        };
+        out.push(click);
     }
     out
 }
