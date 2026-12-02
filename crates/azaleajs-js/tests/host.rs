@@ -191,7 +191,10 @@ fn the_script_clock_is_virtual_in_a_sprinted_run() {
     let slept = result["slept"].as_f64().unwrap();
     assert!(slept >= 200.0 && slept % 50.0 == 0.0, "virtual time moves a tick at a time: {result}");
     assert_eq!(result["dated"].as_f64().unwrap() % 50.0, 0.0, "new Date() is virtual too: {result}");
-    assert_eq!(result["perf"].as_f64().unwrap() % 50.0, 0.0, "performance.now() too: {result}");
+    // performance.now() counts from the runtime's start in fractions of a millisecond: the difference of two readings
+    // is a whole number of ticks only to a rounding error (250.00000000000003 on a CI runner).
+    let perf = result["perf"].as_f64().unwrap();
+    assert!(perf >= 200.0 && (perf - (perf / 50.0).round() * 50.0).abs() < 1e-6, "performance.now() too: {result}");
     assert!(result["wall"].as_f64().unwrap() >= 55.0, "wallSleep is wall time: {result}");
     assert!(host.shared.engine.sprint.ticks() >= 4, "the engine counted its ticks");
 
