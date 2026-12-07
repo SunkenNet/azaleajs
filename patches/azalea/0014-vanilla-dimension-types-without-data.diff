@@ -1,0 +1,90 @@
+# Why: azalea tells the server it knows no packs, so a vanilla server sends every registry entry with its data. A
+# server that assumes the client knows minecraft:core (sculk.org's proxy limbo does) sends the dimension types without
+# it, the client could not resolve the dimension it joined ("Couldn't resolve dimension_type"), read every chunk with
+# the overworld's 384 blocks of height ("failed to fill whole buffer") and never spawned. A vanilla dimension type sent
+# without data now gets vanilla's height and lighting. Test: azalea-registry's
+# dimension_types_sent_without_data_fall_back_to_vanilla.
+# Applied inside vendor/azalea by scripts/patch-azalea.sh.
+--- a/azalea-registry/src/registry_holder/dimension_type.rs
++++ b/azalea-registry/src/registry_holder/dimension_type.rs
+@@ -186,3 +186,60 @@ pub struct DamageTypeElement {
+     #[codec(optional)]
+     pub death_message_type: Option<String>,
+ }
++
++/// A vanilla dimension type's data, for a server that sends the entry without it although the client said it knows
++/// no packs (it assumes `minecraft:core`). Only what the client reads: the height and lighting.
++pub fn vanilla(key: &azalea_core::identifier::Identifier) -> Option<simdnbt::owned::NbtCompound> {
++    use simdnbt::owned::{NbtCompound, NbtTag};
++    if key.namespace() != "minecraft" {
++        return None;
++    }
++    // skylight, ceiling, dragon fight, fixed time, coordinate scale, min y, height, logical height, infiniburn,
++    // ambient light, monster spawn light level, monster spawn block light limit
++    let (skylight, ceiling, dragon, fixed, scale, min_y, height, logical, infiniburn, ambient, spawn_light, block_limit) =
++        match key.path() {
++            "overworld" => (true, false, false, false, 1.0, -64, 384, 384, "#minecraft:infiniburn_overworld", 0.0, 7, 0),
++            "overworld_caves" => (true, true, false, false, 1.0, -64, 384, 384, "#minecraft:infiniburn_overworld", 0.0, 7, 0),
++            "the_end" => (true, false, true, true, 1.0, 0, 256, 256, "#minecraft:infiniburn_end", 0.25, 15, 0),
++            "the_nether" => (false, true, false, true, 8.0, 0, 256, 128, "#minecraft:infiniburn_nether", 0.1, 7, 15),
++            _ => return None,
++        };
++    let flag = |value: bool| NbtTag::Byte(value as i8);
++    Some(NbtCompound::from_values(vec![
++        ("has_skylight".into(), flag(skylight)),
++        ("has_ceiling".into(), flag(ceiling)),
++        ("has_ender_dragon_fight".into(), flag(dragon)),
++        ("has_fixed_time".into(), flag(fixed)),
++        ("coordinate_scale".into(), NbtTag::Double(scale)),
++        ("min_y".into(), NbtTag::Int(min_y)),
++        ("height".into(), NbtTag::Int(height)),
++        ("logical_height".into(), NbtTag::Int(logical)),
++        ("infiniburn".into(), NbtTag::String(infiniburn.into())),
++        ("ambient_light".into(), NbtTag::Float(ambient)),
++        ("monster_spawn_light_level".into(), NbtTag::Int(spawn_light)),
++        ("monster_spawn_block_light_limit".into(), NbtTag::Int(block_limit)),
++    ]))
++}
++
++#[cfg(test)]
++mod vanilla_tests {
++    use azalea_core::identifier::Identifier;
++
++    use crate::registry_holder::RegistryHolder;
++
++    #[test]
++    fn dimension_types_sent_without_data_fall_back_to_vanilla() {
++        let mut holder = RegistryHolder::default();
++        let names = ["overworld", "overworld_caves", "the_end", "the_nether"];
++        let entries = names.iter().map(|name| (Identifier::new(format!("minecraft:{name}")), None)).collect();
++        holder.append(Identifier::new("minecraft:dimension_type"), entries);
++        let heights: Vec<(i32, u32)> = names
++            .iter()
++            .map(|name| {
++                let element = &holder.dimension_type.map[&Identifier::new(format!("minecraft:{name}"))];
++                (element.min_y, element.height)
++            })
++            .collect();
++        assert_eq!(heights, vec![(-64, 384), (-64, 384), (0, 256), (0, 256)]);
++    }
++}
+--- a/azalea-registry/src/registry_holder/mod.rs
++++ b/azalea-registry/src/registry_holder/mod.rs
+@@ -63,6 +63,17 @@ mod registry_holder_macro {
+                     entries: Vec<(Identifier, Option<NbtCompound>)>,
+                 ) {
+                     let registry_holder = self.clone();
++                    let entries = if id.namespace() == "minecraft" && id.path() == "dimension_type" {
++                        entries
++                            .into_iter()
++                            .map(|(key, value)| {
++                                let value = value.or_else(|| dimension_type::vanilla(&key));
++                                (key, value)
++                            })
++                            .collect()
++                    } else {
++                        entries
++                    };
+ 
+                     if id.namespace() == "minecraft" {
+                         match id.path() {
