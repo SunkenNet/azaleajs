@@ -713,7 +713,7 @@ dependencies = [
 
 [[package]]
 name = "azaleajs-assets"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "anyhow",
  "azalea-block",
@@ -734,7 +734,7 @@ dependencies = [
 
 [[package]]
 name = "azaleajs-cli"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "anyhow",
  "azaleajs-assets",
@@ -760,7 +760,7 @@ dependencies = [
 
 [[package]]
 name = "azaleajs-engine"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "anyhow",
  "azalea",
@@ -797,7 +797,7 @@ dependencies = [
 
 [[package]]
 name = "azaleajs-js"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "anyhow",
  "azalea",
@@ -824,7 +824,7 @@ dependencies = [
 
 [[package]]
 name = "azaleajs-render"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "anyhow",
  "ash",
