@@ -439,6 +439,8 @@ declare module 'azaleajs:client' {
     port?: number;
     auth?: 'offline' | 'microsoft';
     viewDistance?: number;
+    /** The host the handshake names instead of the server's, for a proxy that reads a login ticket from it. */
+    handshakeHost?: string;
   }
 
   export interface ClientEvents {

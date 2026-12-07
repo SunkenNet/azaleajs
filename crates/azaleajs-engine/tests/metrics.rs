@@ -36,6 +36,7 @@ fn a_bot_counts_its_connect_and_its_position_packets() {
         auth: Auth::Offline,
         view_distance: 4,
         simulated: true,
+        handshake_host: None,
     };
     engine.spawn(id, spec, sink);
     let bot = engine.simulated_bot(id, Duration::from_secs(10)).expect("the simulated bot's entity");

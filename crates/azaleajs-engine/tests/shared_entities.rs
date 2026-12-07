@@ -35,6 +35,7 @@ fn join(engine: &Engine, name: &str) -> (SimulatedBot, crossbeam_channel::Receiv
         auth: Auth::Offline,
         view_distance: 4,
         simulated: true,
+        handshake_host: None,
     };
     engine.spawn(id, spec, sink);
     let bot = engine.simulated_bot(id, Duration::from_secs(10)).expect("the simulated bot's entity");

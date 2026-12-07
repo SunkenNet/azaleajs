@@ -777,7 +777,8 @@ fn spec_from(shared: &Shared, options: &Value) -> std::result::Result<BotSpec, S
         .map(|distance| distance.min(u8::MAX as u64) as u8)
         .unwrap_or(connection.view_distance);
     let simulated = options.get("simulated").and_then(Value::as_bool).unwrap_or(false);
-    Ok(BotSpec { username, address, auth, view_distance, simulated })
+    let handshake_host = options.get("handshakeHost").and_then(Value::as_str).map(str::to_owned);
+    Ok(BotSpec { username, address, auth, view_distance, simulated, handshake_host })
 }
 
 fn install<'js>(

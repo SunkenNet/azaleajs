@@ -21,6 +21,7 @@ fn main() -> anyhow::Result<()> {
             auth: Auth::Offline,
             view_distance: 4,
             simulated: false,
+            handshake_host: None,
         };
         engine.spawn(engine.next_bot_id(), spec, tx.clone());
     }

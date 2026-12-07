@@ -97,7 +97,7 @@ fn tools() -> Vec<Value> {
         tool(
             "mc_launch",
             "Join a server as a test player (an azalea client, no Minecraft client process). Returns once it has spawned. server (host:port) picks the server, else the one the MCP was started for.",
-            json!({ "player": player(), "server": { "type": "string" } }),
+            json!({ "player": player(), "server": { "type": "string" }, "handshake_host": { "type": "string", "description": "the host the handshake names instead of the server's, for a proxy that reads a login ticket from it" } }),
             &["player"],
         ),
         tool("mc_close", "Disconnect a player.", json!({ "player": player() }), &["player"]),

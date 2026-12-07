@@ -85,6 +85,8 @@ pub struct BotSpec {
     pub view_distance: u8,
     /// A bot with no server (tests): see [`sim`].
     pub simulated: bool,
+    /// The host the handshake names instead of the address's, for a proxy that reads a login ticket from it.
+    pub handshake_host: Option<String>,
 }
 
 enum Cmd {
@@ -399,7 +401,10 @@ async fn run_bot(
     resolved_cache: Arc<tokio::sync::Mutex<HashMap<String, ResolvedAddr>>>,
 ) -> Result<()> {
     let connect_started = std::time::Instant::now();
-    let address = resolve(&resolved_cache, &spec.address).await?;
+    let mut address = resolve(&resolved_cache, &spec.address).await?;
+    if let Some(host) = &spec.handshake_host {
+        address.server.host = host.clone();
+    }
     let account = make_account(&spec).await?;
 
     if std::env::var_os("AZALEAJS_DEBUG_JOIN").is_some() {

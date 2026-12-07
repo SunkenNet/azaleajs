@@ -69,7 +69,7 @@ export class Players {
     this.players = new Map();
   }
 
-  async launch(name, server) {
+  async launch(name, server, handshakeHost) {
     if (!name || name.length > 16) {
       throw new Error('a player name is at most 16 characters');
     }
@@ -77,7 +77,7 @@ export class Players {
     if (running && running.bot.alive) {
       return { player: name, joined: false, note: 'already on the server', state: running.bot.status() };
     }
-    const route = { name };
+    const route = { name, handshakeHost };
     if (server) {
       const { host, port } = splitAddress(server);
       route.host = host;
@@ -293,7 +293,7 @@ export async function runTool(tool, input) {
   const name = input.player;
   switch (tool) {
     case 'mc_launch':
-      return players.launch(name, input.server);
+      return players.launch(name, input.server, input.handshake_host);
     case 'mc_close':
       return players.close(name);
     case 'mc_players':

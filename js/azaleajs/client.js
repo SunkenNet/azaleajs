@@ -1690,7 +1690,7 @@ function spawnOptions(options) {
   if (options.port) {
     out.port = options.port;
   }
-  for (const key of ['auth', 'viewDistance', 'email', 'simulated']) {
+  for (const key of ['auth', 'viewDistance', 'email', 'simulated', 'handshakeHost']) {
     if (options[key] !== undefined) {
       out[key] = options[key];
     }
