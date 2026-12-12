@@ -564,7 +564,8 @@ async function connect(bot, { retried = false, check = checkText, playerOptions 
   // How long a join takes is the machine's and the server's: on the wall clock in a sprinted run too.
   const started = machineNow();
   try {
-    await player.join(config.joinTimeoutMillis ?? JOIN_TIMEOUT_MILLIS);
+    const bedrock = JSON.parse(native.connection()).edition === 'bedrock';
+    await player.join(config.joinTimeoutMillis ?? (bedrock ? 120000 : JOIN_TIMEOUT_MILLIS));
   } catch (failure) {
     bot.joinFailure = failure.message ?? String(failure);
     if (!retried) {

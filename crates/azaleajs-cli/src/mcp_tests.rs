@@ -191,3 +191,25 @@ fn the_runs_take_sprint() {
         assert_eq!(tool["inputSchema"]["properties"]["sprint"]["type"], "boolean", "{name}");
     }
 }
+
+#[test]
+fn edition_selects_a_local_bds_without_changing_the_java_default() {
+    let default = ConnectArgs::default();
+    assert_eq!(common::connection(&default).unwrap().address, "localhost:25565");
+    let options = tool_connection(&default, &json!({"edition":"bedrock"})).unwrap();
+    let bds = common::connection(&options).unwrap();
+    assert!(bds.bedrock);
+    assert_eq!(bds.address, "127.0.0.1:19132");
+    let other = tool_connection(&options, &json!({"server":"localhost:19200"})).unwrap();
+    assert_eq!(common::connection(&other).unwrap().address, "127.0.0.1:19200");
+    let remote = tool_connection(&options, &json!({"server":"192.0.2.1"})).unwrap();
+    assert!(common::connection(&remote).is_err());
+    let online =
+        ConnectArgs { auth: crate::options::AuthKind::Microsoft, email: Some("test@example.org".into()), ..options };
+    assert!(common::connection(&online).is_err());
+    assert!(tool_connection(&default, &json!({"edition":"other"})).is_err());
+    for name in ["mc_launch", "bots_run", "bots_play"] {
+        let tool = tools().into_iter().find(|tool| tool["name"] == name).unwrap();
+        assert_eq!(tool["inputSchema"]["properties"]["edition"]["enum"], json!(["java", "bedrock"]));
+    }
+}

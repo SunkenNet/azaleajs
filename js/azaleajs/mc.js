@@ -87,9 +87,10 @@ export class Players {
     const entry = { bot, chat: [] };
     bot.on('message', (text, position) => remember(entry.chat, text, position));
     bot.on('ended', () => this.forget(name, bot));
-    await bot.join(JOIN_TIMEOUT_MILLIS);
+    const bedrock = JSON.parse(native.connection()).edition === 'bedrock';
+    await bot.join(bedrock ? 120000 : JOIN_TIMEOUT_MILLIS);
     this.players.set(name, entry);
-    const joined = { player: name, joined: true, client: 'azaleajs (azalea, Minecraft ' + registry().version + ')', state: bot.status() };
+    const joined = { player: name, joined: true, client: bedrock ? 'Cinnabar (Bedrock)' : 'azaleajs (azalea, Minecraft ' + registry().version + ')', state: bot.status() };
     if (server) {
       joined.server = server;
     }
@@ -135,7 +136,7 @@ export class Players {
 
   state(name) {
     const bot = this.bot(name);
-    return { ...bot.status(), loadedChunks: bot.loadedColumns().length, entities: bot.entityList().length };
+    return { ...bot.status(), loadedChunks: bot.client.edition === 'bedrock' ? bot.client.bedrockState().chunks.loaded_columns : bot.loadedColumns().length, entities: bot.entityList().length };
   }
 
   chatLog(name, limit) {
@@ -198,7 +199,8 @@ export class Players {
   }
 
   hud(name) {
-    return this.bot(name).hudView();
+    const bot = this.bot(name);
+    return bot.client.edition === 'bedrock' ? bot.client.bedrockState().hud : bot.hudView();
   }
 
   dialog(name) {
@@ -259,6 +261,9 @@ export class Players {
     const started = Date.now();
     const pose = bot.pose();
     const drawn = bot.client.screenshot({ width, height, fov: FIELD_OF_VIEW, reach: SCREENSHOT_REACH });
+    if (drawn.renderer === 'cinnabar') {
+      return { text: `${name} on Bedrock at ${round(pose.x)} ${round(pose.y)} ${round(pose.z)} (Cinnabar ${drawn.width}×${drawn.height})`, pngs: [drawn.png] };
+    }
     const status = bot.status();
     return {
       text: `${name} at ${round(pose.x)} ${round(pose.y)} ${round(pose.z)}, yaw ${round(pose.yaw)}, pitch ${round(pose.pitch)}`
@@ -300,6 +305,12 @@ export async function runTool(tool, input) {
       return players.list();
     case 'mc_state':
       return players.state(name);
+    case 'mc_particles':
+      return players.bot(name).client.bedrockState().particles;
+    case 'mc_record_start':
+      return players.bot(name).client.recordStart(input.path, input.fps ?? 30);
+    case 'mc_record_stop':
+      return players.bot(name).client.recordStop();
     case 'mc_screenshot':
       return players.screenshot(name, number(input.width, DEFAULT_WIDTH), number(input.height, DEFAULT_HEIGHT));
     case 'mc_goto': {

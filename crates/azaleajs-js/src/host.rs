@@ -16,8 +16,9 @@ use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+use crate::backend::{Backend, OpResult, Pending};
 use anyhow::{Result, anyhow};
-use azaleajs_engine::ops::{self, BotCtl, OpResult, Pending};
+use azaleajs_engine::ops::BotCtl;
 use azaleajs_engine::{Auth, BotId, BotMsg, BotSpec, Engine};
 use crossbeam_channel::{Receiver, Sender, select, unbounded};
 use parking_lot::{Mutex, RwLock};
@@ -43,6 +44,7 @@ const LOG_KEPT: usize = 4000;
 /// How a run reaches the server; set before bots start, read by every runtime.
 #[derive(Clone, Debug)]
 pub struct Connection {
+    pub bedrock: bool,
     pub address: String,
     /// The address is the default (no `--server` or `AZALEAJS_SERVER`), so a scenario's `server` may replace it.
     pub default_address: bool,
@@ -53,6 +55,7 @@ pub struct Connection {
 impl Default for Connection {
     fn default() -> Self {
         Connection {
+            bedrock: false,
             address: "localhost:25565".to_owned(),
             default_address: false,
             auth: Auth::Offline,
@@ -289,7 +292,7 @@ impl Drop for Host {
 
 struct RtState {
     index: usize,
-    ctls: HashMap<BotId, BotCtl>,
+    ctls: HashMap<BotId, Box<dyn Backend>>,
     names: HashMap<BotId, String>,
     pendings: Vec<(u64, BotId, Pending)>,
     /// Timers on the wall clock (every timer in real time; in a sprinted run the ones that must stay on it).
@@ -452,7 +455,7 @@ fn runtime_main(index: usize, shared: Arc<Shared>, rx: Receiver<RtMsg>, ready: S
     }
     // Disconnect whatever this runtime still has.
     for ctl in state.borrow().ctls.values() {
-        ctl.client.disconnect();
+        ctl.disconnect();
     }
 }
 
@@ -592,10 +595,23 @@ fn handle_bot_message(context: &Context, state: &Rc<RefCell<RtState>>, shared: &
             let engine = &shared.engines[index % shared.engines.len()];
             let mut ctl = BotCtl::new(client, engine.stats.clone());
             ctl.snapshots = Some(engine.snapshots.clone());
-            state.borrow_mut().ctls.insert(id, ctl);
+            state.borrow_mut().ctls.insert(id, Box::new(ctl));
             context.with(|ctx| report_error(shared, call_global(&ctx, "__azaleajs_started", (id as f64,))));
         }
         BotMsg::Event { id, name, data } => {
+            if name == "bedrockReady" {
+                context.with(|ctx| report_error(shared, call_global(&ctx, "__azaleajs_started", (id as f64,))));
+                return;
+            }
+            if name == "spawn" && shared.connection.read().bedrock {
+                let path = shared.settings.write()["bedrockScreenshot"].take();
+                if path.is_string()
+                    && let Some(ctl) = state.borrow_mut().ctls.get_mut(&id)
+                    && let Err(error) = ctl.call("screenshot", &json!({"path":path}))
+                {
+                    shared.report.lock().problem("screenshot", "", &error.to_string());
+                }
+            }
             if name == "message" {
                 let bot = state.borrow().names.get(&id).cloned().unwrap_or_default();
                 let text = data.get("text").and_then(Value::as_str).unwrap_or_default();
@@ -651,16 +667,13 @@ fn settle_pendings(context: &Context, state: &Rc<RefCell<RtState>>, bot: BotId) 
     let mut settled: Vec<(u64, Result<Value>)> = Vec::new();
     {
         let mut state = state.borrow_mut();
-        let Some(client) = state.ctls.get(&bot).map(|ctl| ctl.client.clone()) else {
-            return;
-        };
         let mut index = 0;
         while index < state.pendings.len() {
             if state.pendings[index].1 != bot {
                 index += 1;
                 continue;
             }
-            if let Some(result) = (state.pendings[index].2)(&client) {
+            if let Some(result) = (state.pendings[index].2)() {
                 let (pending_id, _, _) = state.pendings.remove(index);
                 settled.push((pending_id, result));
             } else {
@@ -758,10 +771,12 @@ fn spec_from(shared: &Shared, options: &Value) -> std::result::Result<BotSpec, S
         .ok_or_else(|| "createBot needs a username".to_owned())?
         .to_owned();
     let mut address = connection.address.clone();
-    if let Some(host) = options.get("host").and_then(Value::as_str) {
+    if let Some(host) = options.get("host").and_then(Value::as_str)
+        && (!connection.bedrock || connection.default_address)
+    {
         address = host.to_owned();
         if let Some(port) = options.get("port").and_then(Value::as_u64)
-            && !host.contains(':')
+            && (!host.contains(':') || host.ends_with(']'))
         {
             address = format!("{host}:{port}");
         }
@@ -809,7 +824,7 @@ fn install<'js>(
                         return Err(js_error(&ctx, format!("bot {bot} is not connected (op {name})")));
                     };
                     let started = Instant::now();
-                    let result = ops::call(ctl, &name, &args);
+                    let result = ctl.call(&name, &args);
                     if op_stats_enabled() {
                         record_op(&name, started.elapsed());
                     }
@@ -852,7 +867,7 @@ fn install<'js>(
                     };
                     let mut buffer = buffer.borrow_mut();
                     let started = Instant::now();
-                    if !ops::scan(ctl, params, &mut buffer) {
+                    if !ctl.scan(params, &mut buffer) {
                         return Ok(0.0);
                     }
                     if op_stats_enabled() {
@@ -880,6 +895,12 @@ fn install<'js>(
                 let spec = spec_from(&shared, &options).map_err(|message| js_error(&ctx, message))?;
                 let engine = &shared.engines[state.borrow().index % shared.engines.len()];
                 let id = shared.engine.next_bot_id();
+                let bedrock = shared.connection.read().bedrock;
+                if bedrock {
+                    let ctl = azaleajs_bedrock::Client::spawn(id, &spec, bot_tx.clone(), engine.stats.clone())
+                        .map_err(|e| js_error(&ctx, format!("{e:#}")))?;
+                    state.borrow_mut().ctls.insert(id, Box::new(ctl));
+                }
                 let index = {
                     let mut state = state.borrow_mut();
                     state.names.insert(id, spec.username.clone());
@@ -887,7 +908,9 @@ fn install<'js>(
                 };
                 shared.load[index].fetch_add(1, Ordering::Relaxed);
                 shared.log(&spec.username, "join", &spec.address);
-                engine.spawn(id, spec, bot_tx.clone());
+                if !bedrock {
+                    engine.spawn(id, spec, bot_tx.clone());
+                }
                 Ok(id as f64)
             })?,
         )?;
@@ -1089,7 +1112,8 @@ fn install<'js>(
             "connection",
             Function::new(ctx.clone(), move || -> String {
                 let connection = shared.connection.read();
-                json!({ "address": connection.address }).to_string()
+                json!({ "address": connection.address,"edition":if connection.bedrock{"bedrock"}else{"java"} })
+                    .to_string()
             })?,
         )?;
     }

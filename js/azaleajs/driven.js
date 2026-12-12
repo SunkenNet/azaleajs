@@ -75,7 +75,7 @@ export class DrivenPlayer extends Player {
   }
 
   status() {
-    const cursor = this.blockUnderCrosshair();
+    const cursor = this.client.edition === 'bedrock' ? null : this.blockUnderCrosshair();
     let lookingAt = null;
     if (cursor) {
       lookingAt = { block: 'minecraft:' + cursor.kind, x: cursor.position.x, y: cursor.position.y, z: cursor.position.z };
@@ -163,6 +163,10 @@ export class DrivenPlayer extends Player {
   // Left hits the entity under the crosshair or breaks the block, right uses the entity or the block (or the held item
   // when there is neither).
   async click(button) {
+    if (this.client.edition === 'bedrock') {
+      this.client.bedrockInput({ press: [button === 'left' ? 'MouseLeft' : 'MouseRight'] });
+      return 'clicked';
+    }
     const entity = this.client.entityLookingAt(REACH_BLOCKS);
     if (entity !== null) {
       return this.clickEntity(button, entity);

@@ -399,6 +399,10 @@ pub fn sprint_line(section: &Value) -> String {
 /// Runs to the end and reports. `on_line` gets the start line, the progress lines and the connection lines.
 pub fn run(host: &Host, spec: &RunSpec, mut on_line: impl FnMut(&str)) -> Result<RunOutcome> {
     let shared = host.shared.clone();
+    let bedrock = shared.connection.read().bedrock;
+    if bedrock {
+        azaleajs_bedrock::binary()?;
+    }
     let plan = plan(host, spec)?;
     let name = plan["name"].as_str().unwrap_or("scenario").to_owned();
     let kind = plan["kind"].as_str().unwrap_or("scenario").to_owned();
@@ -423,6 +427,9 @@ pub fn run(host: &Host, spec: &RunSpec, mut on_line: impl FnMut(&str)) -> Result
     }
     // A sprinted run's schedule is virtual time; the cap on it (the MCP's hour) stays on the wall clock.
     let sprint = plan["sprint"].as_bool().unwrap_or(false);
+    if sprint && bedrock {
+        return Err(anyhow!("--sprint needs Java ticksync"));
+    }
     let schedule = schedule_of(&plan, entries.len(), if sprint { None } else { spec.limit });
     let wall_limit = if sprint { spec.limit } else { None };
     let join_gap = Duration::from_millis(plan["joinEveryMillis"].as_f64().unwrap_or(100.0).max(0.0) as u64);
@@ -593,7 +600,14 @@ pub fn run(host: &Host, spec: &RunSpec, mut on_line: impl FnMut(&str)) -> Result
             seen_online = true;
         }
         if kind == "script" {
-            if online == 0 && seen_online && pending_joins.is_empty() {
+            // Renderer startup can outlast another player's entire session.
+            let finished = if bedrock {
+                stats.connect_attempts.load(Ordering::Relaxed) > 0
+                    && shared.load.iter().all(|load| load.load(Ordering::Relaxed) == 0)
+            } else {
+                seen_online
+            };
+            if online == 0 && finished && pending_joins.is_empty() {
                 break;
             }
         } else {
@@ -658,12 +672,24 @@ pub fn run(host: &Host, spec: &RunSpec, mut on_line: impl FnMut(&str)) -> Result
         for summary in &summaries {
             report.add_bot(summary.clone());
         }
+        if bedrock && kind == "script" {
+            let attempts = stats.connect_attempts.load(Ordering::Relaxed);
+            if stats.sessions.load(Ordering::Relaxed) < attempts {
+                report.problem("join-failed", "", "a Bedrock script client never spawned");
+            }
+            if stats.lost.load(Ordering::Relaxed) > 0 {
+                report.problem("disconnect", "", "a Bedrock script client lost its connection");
+            }
+        }
         report.finish();
         let json = report.to_json(&allow);
         let passed = json["passed"].as_bool().unwrap_or(false);
         (passed, json, report.summary(&allow))
     };
     report["totals"] = totals(&stats);
+    if bedrock {
+        report["edition"] = json!("bedrock");
+    }
     if let Some(ramp) = schedule.ramp {
         let joined = pending_joins.len();
         report["ramp"] = json!({

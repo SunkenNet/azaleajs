@@ -484,7 +484,19 @@ declare module 'azaleajs:client' {
   }
 
   /** azalea's Client: one bot. */
+  export interface ParticleFrame {
+    frame: number;
+    live: number;
+    instances: number;
+    dropped: number;
+    emitters: Array<{
+      id: number; effect: string; age: number; count: number;
+      position: [number, number, number]; sample: Array<[number, number, number]>;
+    }>;
+  }
+
   export class Client extends EventEmitter {
+    readonly edition: 'java' | 'bedrock';
     static join(options: JoinOptions): Client;
     on<K extends keyof ClientEvents>(name: K, listener: ClientEvents[K]): this;
     once<K extends keyof ClientEvents>(name: K, listener: ClientEvents[K]): this;
@@ -598,7 +610,15 @@ declare module 'azaleajs:client' {
     respawn(): void;
     disconnect(): void;
     waitTicks(ticks?: number): Promise<void>;
-    screenshot(options?: { width?: number; height?: number; fov?: number; reach?: number }): { png: string };
+    screenshot(options?: { width?: number; height?: number; fov?: number; reach?: number; path?: string }): { png: string; renderer?: string; path?: string };
+    /** Bedrock only. Read the most recent rendered player snapshot. */
+    bedrockState(): {
+      particles: ParticleFrame; frame: number; screens: string[]; form: unknown;
+      hud: unknown; chunks: { loaded_columns: number; render_distance_blocks: number };
+    };
+    bedrockInput(input: Record<string, unknown>): unknown;
+    recordStart(path: string, fps?: number): unknown;
+    recordStop(): unknown;
   }
   export default Client;
 }

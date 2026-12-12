@@ -19,6 +19,18 @@ Minecraft bots on [azalea](https://github.com/azalea-rs/azalea), scripted in Jav
 - MCP server so an agent can write scripts, run bots, read reports and drive a player by hand
 - Optional Vulkan window that follows the bots (from [azalea-graphics](https://github.com/urisinger/azalea-graphics))
 
+## Headless Bedrock testing
+
+Use `--edition bedrock` to drive an offline, loopback Bedrock Dedicated Server with the same JS/TS host. Each
+player runs a hidden [Cinnabar](https://github.com/cinnabar-mc/cinnabar) client. Capture the rendered HUD,
+terrain and pack effects, or assert MoLang motion from `client.bedrockState().particles`.
+
+After reviewing the [Minecraft EULA](https://www.minecraft.net/eula) and Cinnabar's
+[noncommercial license](https://github.com/cinnabar-mc/cinnabar/blob/dev/LICENSE), run the Linux example with
+`scripts/test-bedrock.sh --accept-eula`. It starts a fresh BDS, runs the orbit fixture and writes the PNGs
+and report to `.azaleajs/media/`. See [Bedrock setup and scripting](docs/BEDROCK.md) for prerequisites,
+video capture, MCP tools and current limitations. Java remains the default.
+
 ## Install
 
 ```sh

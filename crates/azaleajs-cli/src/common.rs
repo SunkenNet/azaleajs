@@ -48,12 +48,18 @@ pub fn connection(connect: &ConnectArgs) -> Result<Connection> {
         }
     };
     let server = connect.server.as_deref().map(str::trim).filter(|server| !server.is_empty());
-    Ok(Connection {
-        address: server.unwrap_or(DEFAULT_SERVER).to_owned(),
-        default_address: server.is_none(),
-        auth,
-        view_distance: connect.view_distance,
-    })
+    let bedrock = connect.edition == crate::options::Edition::Bedrock;
+    let address = if bedrock {
+        if !matches!(auth, Auth::Offline) {
+            return Err(usage("Bedrock requires --auth offline"));
+        }
+        azaleajs_js::bedrock::address(server.unwrap_or(azaleajs_js::bedrock::DEFAULT_SERVER))
+            .map_err(|e| usage(format!("{e:#}")))?
+            .to_string()
+    } else {
+        server.unwrap_or(DEFAULT_SERVER).to_owned()
+    };
+    Ok(Connection { bedrock, address, default_address: server.is_none(), auth, view_distance: connect.view_distance })
 }
 
 /// Limits on a run.
@@ -341,7 +347,10 @@ pub fn run_command(args: RunArgs) -> Result<i32> {
         eprintln!("{warning}");
     }
     let script_dirs = script_folders(&args.scripts)?;
-    let render = args.render.then(|| RenderRequest {
+    if connection.bedrock && args.exit_after_frames.is_some() {
+        return Err(usage("--exit-after-frames is Java-only"));
+    }
+    let render = (args.render && !connection.bedrock).then(|| RenderRequest {
         assets: args.assets.clone(),
         screenshot: args.screenshot.clone(),
         exit_after_frames: args.exit_after_frames,
@@ -352,8 +361,12 @@ pub fn run_command(args: RunArgs) -> Result<i32> {
     }
     let started = start(args.threads, script_dirs.clone(), std::env::current_dir()?, render)?;
     let host = Arc::new(started.host);
+    let bedrock = connection.bedrock;
     *host.shared.connection.write() = connection;
     *host.shared.settings.write() = settings(Some(&args), args.render);
+    if bedrock {
+        host.shared.settings.write()["bedrockScreenshot"] = json!(args.screenshot);
+    }
     crate::signals::install(host.shared.clone());
     let spec = run_spec(&args);
     let _mcp = match args.mcp_port {

@@ -33,10 +33,32 @@ use azaleajs_js::run::{self, RunOutcome, RunSpec};
 use serde_json::{Value, json};
 
 use crate::common;
-use crate::options::{ConnectArgs, McpArgs};
+use crate::options::{ConnectArgs, Edition, McpArgs};
 
 const PROTOCOL_VERSION: &str = "2024-11-05";
 const TOOL_TIMEOUT: Duration = Duration::from_secs(150);
+fn edition_schema() -> Value {
+    json!({"type":"string","enum":["java","bedrock"],"description":"Bedrock uses a hidden Cinnabar client for local offline BDS. Defaults to the MCP server's edition."})
+}
+
+fn tool_connection(default: &ConnectArgs, input: &Value) -> Result<ConnectArgs> {
+    let mut connect = default.clone();
+    if let Some(edition) = input.get("edition") {
+        connect.edition = match edition.as_str() {
+            Some("java") => Edition::Java,
+            Some("bedrock") => Edition::Bedrock,
+            _ => bail!("expected java or bedrock"),
+        };
+        if connect.edition != default.edition {
+            connect.server = None;
+        }
+    }
+    if let Some(server) = input["server"].as_str() {
+        connect.server = Some(server.to_owned());
+    }
+    Ok(connect)
+}
+
 /// bots_run's and bots_play's longest run, in seconds.
 const RUN_SECONDS_MAX: f64 = 3600.0;
 
@@ -80,6 +102,7 @@ fn player() -> Value {
 
 /// bots_run's and bots_play's ramp: `ramp`, `hold_seconds`, and what `seconds` means with one.
 fn with_ramp(mut properties: Value) -> Value {
+    properties["edition"] = edition_schema();
     properties["seconds"] = json!({ "type": "number", "minimum": 1, "maximum": RUN_SECONDS_MAX, "description": format!(
         "how long the bots play once the last one started joining (default: the scenario's, else 60); with a ramp (ramp, or the scenario's), the longest the whole run may take from the first join (default: the scenario's, else {RUN_SECONDS_MAX}). Never more than {RUN_SECONDS_MAX}."
     ) });
@@ -96,8 +119,8 @@ fn tools() -> Vec<Value> {
     vec![
         tool(
             "mc_launch",
-            "Join a server as a test player (an azalea client, no Minecraft client process). Returns once it has spawned. server (host:port) picks the server, else the one the MCP was started for.",
-            json!({ "player": player(), "server": { "type": "string" }, "handshake_host": { "type": "string", "description": "the host the handshake names instead of the server's, for a proxy that reads a login ticket from it" } }),
+            "Join as a Java or Bedrock test player. Returns once it has spawned. server (host:port) picks the server, else the one the MCP was started for.",
+            json!({ "player": player(), "edition":edition_schema(), "server": { "type": "string" }, "handshake_host": { "type": "string", "description": "the host the handshake names instead of the server's, for a proxy that reads a login ticket from it" } }),
             &["player"],
         ),
         tool("mc_close", "Disconnect a player.", json!({ "player": player() }), &["player"]),
@@ -109,8 +132,21 @@ fn tools() -> Vec<Value> {
             &["player"],
         ),
         tool(
+            "mc_particles",
+            "Read live Bedrock particle emitters, sample world positions and draw counts.",
+            json!({"player":player()}),
+            &["player"],
+        ),
+        tool(
+            "mc_record_start",
+            "Record this Bedrock view in .azaleajs/media using FFmpeg.",
+            json!({"player":player(),"fps":{"type":"integer","minimum":1,"maximum":60}}),
+            &["player"],
+        ),
+        tool("mc_record_stop", "Finish recording and return the MP4 path.", json!({"player":player()}), &["player"]),
+        tool(
             "mc_screenshot",
-            "What the player sees, drawn from the blocks and entities its client knows (block models and textures, --resource-packs laid over vanilla; no GUI or HUD: mc_window reads an open menu, mc_hud the HUD): a PNG, plus where it stands and what it looks at.",
+            "Bedrock returns the rendered Cinnabar PNG including HUD and particles. Java is drawn from the blocks and entities its client knows (block models and textures, --resource-packs laid over vanilla; no GUI or HUD: mc_window reads an open menu, mc_hud the HUD): a PNG, plus where it stands and what it looks at.",
             json!({ "player": player(), "width": { "type": "integer", "minimum": 64, "maximum": 1280, "default": 640 }, "height": { "type": "integer", "minimum": 64, "maximum": 720, "default": 360 } }),
             &["player"],
         ),
@@ -499,10 +535,7 @@ impl Server {
         if mix.is_none() && bots.is_none() {
             bail!("give bots (a scenario, an archetype crowd or a script) or mix");
         }
-        let mut connect = self.connect.clone();
-        if let Some(server) = input.get("server").and_then(Value::as_str) {
-            connect.server = Some(server.to_owned());
-        }
+        let connect = tool_connection(&self.connect, input)?;
         let threads =
             input.get("threads").and_then(Value::as_u64).map(|threads| threads as usize).unwrap_or(self.threads);
         let started = common::start(
@@ -618,8 +651,24 @@ impl Server {
 
     fn call_tool(&mut self, name: &str, input: &Value) -> Result<Value> {
         if name.starts_with("mc_") {
+            let mut args = input.clone();
+            if name == "mc_record_start" {
+                let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_nanos();
+                args["path"] = json!(format!(".azaleajs/media/bedrock-{stamp}.mp4"));
+            }
+            let connect = if name == "mc_launch" {
+                Some(common::connection(&tool_connection(&self.connect, input)?)?)
+            } else {
+                None
+            };
             let driver = self.driver()?;
-            let value = driver.call(0, "__azaleajs_mc", json!({ "tool": name, "input": input }), TOOL_TIMEOUT)?;
+            // Only spawning reads the route. Existing players retain their own backend.
+            let prior = connect.map(|c| std::mem::replace(&mut *driver.shared.connection.write(), c));
+            let result = driver.call(0, "__azaleajs_mc", json!({"tool":name,"input":args}), TOOL_TIMEOUT);
+            if let Some(prior) = prior {
+                *driver.shared.connection.write() = prior;
+            }
+            let value = result?;
             if let Some(pngs) = value.get("pngs").and_then(Value::as_array) {
                 let mut content = vec![
                     json!({ "type": "text", "text": value.get("text").and_then(Value::as_str).unwrap_or_default() }),
@@ -801,6 +850,7 @@ impl Server {
                     self.scripts_path(name)?.to_string_lossy().to_string()
                 };
                 let started = common::start(1, vec![self.scripts.clone()], self.scripts.clone(), None)?;
+                *started.host.shared.connection.write() = common::connection(&self.connect)?;
                 match started.host.call(0, "__azaleajs_import", json!({ "specifier": specifier }), TOOL_TIMEOUT) {
                     Ok(exports) => json!({ "ok": true, "exports": exports }),
                     Err(error) => json!({ "ok": false, "error": format!("{error:#}") }),
@@ -934,7 +984,7 @@ fn handle(server: &mut Server, message: &Value) -> Option<Value> {
             "protocolVersion": PROTOCOL_VERSION,
             "capabilities": { "tools": { "listChanged": false } },
             "serverInfo": { "name": "azaleajs", "version": env!("CARGO_PKG_VERSION") },
-            "instructions": "Minecraft bots on azalea, scripted in JavaScript. Two uses. (1) Capacity stress tests: crowds of broad archetypes whose goals the gamemode defines; the default, survival, plays from nothing on a stock server (home, wood, stone and iron tools, food, a furnace, a shelter and a bed, the night under cover, with reflexes and a small weight on every other goal) (bots_list, then bots_run or bots_play with a crowd or mix such as survival:200). (2) Feature tests and A/B tests: write a script for exactly what you changed, run it against each build and compare the reports. Read the bundled scripts (script_bundled, script_read) as worked examples, copy one (script_copy) or write your own (script_write) into your scripts folder, start bots with bots_run (or bots_play to wait for the result), watch with bots_status/bots_logs, stop with bots_stop, read bots_report. Drive a single player by hand with the mc_* tools.",
+            "instructions": "JavaScript bots for Java and local offline Bedrock. Use edition bedrock on mc_launch, bots_run or bots_play for a Cinnabar player. Use mc_particles and mc_screenshot for resource pack tests. Bedrock supports basic actions and direct movement only. Java supports two uses. (1) Capacity stress tests: crowds of broad archetypes whose goals the gamemode defines; the default, survival, plays from nothing on a stock server (home, wood, stone and iron tools, food, a furnace, a shelter and a bed, the night under cover, with reflexes and a small weight on every other goal) (bots_list, then bots_run or bots_play with a crowd or mix such as survival:200). (2) Feature tests and A/B tests: write a script for exactly what you changed, run it against each build and compare the reports. Read the bundled scripts (script_bundled, script_read) as worked examples, copy one (script_copy) or write your own (script_write) into your scripts folder, start bots with bots_run (or bots_play to wait for the result), watch with bots_status/bots_logs, stop with bots_stop, read bots_report. Drive a single player by hand with the mc_* tools.",
         })),
         "ping" => Ok(json!({})),
         "tools/list" => Ok(json!({ "tools": tools() })),

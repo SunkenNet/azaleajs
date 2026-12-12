@@ -120,11 +120,20 @@ pub enum AuthKind {
     Microsoft,
 }
 
+#[derive(Clone, Copy, Debug, Default, ValueEnum, PartialEq, Eq)]
+pub enum Edition {
+    #[default]
+    Java,
+    Bedrock,
+}
+
 /// How to reach the server and get in.
 #[derive(Args, Clone, Debug, Default)]
 pub struct ConnectArgs {
-    /// The server: host, host:port or an IP; a name without a port uses its _minecraft._tcp SRV record [default:
-    /// localhost:25565]
+    /// Java (azalea) or a hidden Bedrock player (Cinnabar, offline loopback BDS).
+    #[arg(long, value_enum, default_value_t=Edition::Java)]
+    pub edition: Edition,
+    /// Server address. Java defaults to localhost:25565. Bedrock defaults to 127.0.0.1:19132.
     #[arg(long, env = "AZALEAJS_SERVER", value_name = "HOST[:PORT]")]
     pub server: Option<String>,
     /// How the bots log in: offline (any name, on an offline-mode server) or microsoft (--email).
@@ -236,7 +245,7 @@ pub struct RunArgs {
     /// Open a window that follows the bots (Tab cycles them).
     #[arg(long)]
     pub render: bool,
-    /// With --render: save one frame to this PNG and close the window.
+    /// Save the first Bedrock gameplay frame to a PNG. With Java --render, save a frame and close the window.
     #[arg(long)]
     pub screenshot: Option<PathBuf>,
     /// With --render: close the window after this many frames.

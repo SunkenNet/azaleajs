@@ -1,0 +1,13 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Azaleajs orbit test",
+    "description": "A MoLang particle fixture for local visual tests",
+    "uuid": "e9353658-e5a8-42d7-ba6d-91c33f33069f",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    { "type": "resources", "uuid": "65b539fe-30e7-4741-9272-d3ddeff3ed64", "version": [1, 0, 0] }
+  ]
+}

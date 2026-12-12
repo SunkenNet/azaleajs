@@ -273,7 +273,7 @@ const worlds = new Map();
 function worldEntities(client) {
   const tick = native.snapshotTick();
   const known = client._worldName ? worlds.get(client._worldName) : undefined;
-  if (known && known.tick === tick) {
+  if (client.edition !== 'bedrock' && known && known.tick === tick) {
     return known;
   }
   let answer;
@@ -549,6 +549,7 @@ export class Client extends EventEmitter {
 
   constructor(options) {
     super();
+    this.edition = JSON.parse(native.connection()).edition;
     this._username = options.username;
     this._id = native.spawn(JSON.stringify(spawnOptions(options)));
     this._ticks = 0;
@@ -1376,7 +1377,24 @@ export class Client extends EventEmitter {
     });
   }
 
-  // A picture of what the bot sees (PNG, base64), drawn on the CPU.
+  // The latest Cinnabar snapshot, including the particle simulation and submitted draw count.
+  bedrockState() {
+    return this._op('bedrockState');
+  }
+
+  bedrockInput(input) {
+    return this._op('bedrockInput', input);
+  }
+
+  recordStart(path, fps = 30) {
+    return this._op('recordStart', { path, fps });
+  }
+
+  recordStop() {
+    return this._op('recordStop');
+  }
+
+  // A base64 PNG. Bedrock captures the rendered window and optionally writes options.path.
   screenshot(options = {}) {
     return this._op('screenshot', options);
   }
@@ -1394,6 +1412,9 @@ export class Client extends EventEmitter {
       return;
     }
     this._ended = true;
+    if (this.edition === 'bedrock') {
+      worlds.delete(this._worldName);
+    }
     unregisterBot(this._id);
     this.emit('ended', reason);
   }
@@ -1678,7 +1699,11 @@ function rayBox(origin, direction, min, max) {
 function spawnOptions(options) {
   const out = { username: options.username };
   if (options.address) {
-    const [host, port] = String(options.address).split(':');
+    const address = String(options.address);
+    const colon = address.lastIndexOf(':');
+    const hasPort = colon > address.lastIndexOf(']') && (address.startsWith('[') || address.indexOf(':') === colon);
+    const host = hasPort ? address.slice(0, colon) : address;
+    const port = hasPort ? address.slice(colon + 1) : null;
     out.host = host;
     if (port) {
       out.port = Number(port);
