@@ -254,12 +254,18 @@ export class Players {
     return answer;
   }
 
-  screenshot(name, width, height) {
+  screenshot(name, width, height, tab) {
     const bot = this.bot(name);
     const started = Date.now();
     const pose = bot.pose();
     const hud = bot.client.edition === 'bedrock' ? undefined : bot.hudView();
-    const drawn = bot.client.screenshot({ width, height, hud: hud && { sidebar: hud.sidebar, bossBars: hud.bossBars } });
+    const overlay = hud && { sidebar: hud.sidebar, bossBars: hud.bossBars };
+    if (overlay && tab) {
+      const profiles = bot.client.tabList();
+      const players = hud.tabList.players.slice(0, 80).map((row) => ({ ...row, ping: profiles.get(row.name)?.latency }));
+      overlay.tab = { ...hud.tabList, ...bot.hud.tabComponents, players };
+    }
+    const drawn = bot.client.screenshot({ width, height, hud: overlay });
     if (drawn.renderer === 'cinnabar') {
       return { text: `${name} on Bedrock at ${round(pose.x)} ${round(pose.y)} ${round(pose.z)} (Cinnabar ${drawn.width}×${drawn.height})`, pngs: [drawn.png] };
     }
@@ -314,7 +320,7 @@ export async function runTool(tool, input) {
     case 'mc_record_stop':
       return players.bot(name).client.recordStop();
     case 'mc_screenshot':
-      return players.screenshot(name, number(input.width, DEFAULT_WIDTH), number(input.height, DEFAULT_HEIGHT));
+      return players.screenshot(name, number(input.width, DEFAULT_WIDTH), number(input.height, DEFAULT_HEIGHT), input.tab === true);
     case 'mc_goto': {
       const bot = players.bot(name);
       // Without y it walks to the column (wherever the ground is); with y to within a block of the point.

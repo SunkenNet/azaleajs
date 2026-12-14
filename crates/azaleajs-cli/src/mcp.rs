@@ -156,8 +156,8 @@ fn tools() -> Vec<Value> {
         tool("mc_record_stop", "Finish recording and return the MP4 path.", json!({"player":player()}), &["player"]),
         tool(
             "mc_screenshot",
-            "Bedrock returns the rendered Cinnabar PNG including HUD and particles. Java is drawn from the blocks and entities its client knows (block models and textures, --resource-packs laid over vanilla; text displays, approximate sidebar and boss bars, no menus; use mc_window and mc_hud for state): a PNG, plus where it stands and what it looks at.",
-            json!({ "player": player(), "width": { "type": "integer", "minimum": 64, "maximum": 1280, "default": 640 }, "height": { "type": "integer", "minimum": 64, "maximum": 720, "default": 360 } }),
+            "Bedrock returns the rendered Cinnabar PNG including HUD and particles. Java is drawn from the blocks and entities its client knows (block models and textures, --resource-packs laid over vanilla; text displays, approximate sidebar, boss bars and optional player list (tab=true), no menus; use mc_window and mc_hud for state): a PNG, plus where it stands and what it looks at.",
+            json!({ "player": player(), "tab": { "type": "boolean", "default": false }, "width": { "type": "integer", "minimum": 64, "maximum": 1280, "default": 640 }, "height": { "type": "integer", "minimum": 64, "maximum": 720, "default": 360 } }),
             &["player"],
         ),
         tool(

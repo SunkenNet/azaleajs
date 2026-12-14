@@ -17,6 +17,7 @@ export class Hud {
     this.actionBar = null;
     this.header = '';
     this.footer = '';
+    this.listed = null;
   }
 
   // Called as soon as the client exists: a server sends its scoreboard while the player is still joining.
@@ -39,7 +40,21 @@ export class Hud {
         this.actionBar = seenNow(packet.message);
       }
     });
+    client.on('playerListReset', () => {
+      this.header = '';
+      this.footer = '';
+      this.tabComponents = undefined;
+      this.listed = new Set();
+    });
+    client.on('playerListing', (rows) => {
+      this.listed ??= new Set();
+      for (const [uuid, listed] of rows) {
+        if (listed) this.listed.add(uuid);
+        else this.listed.delete(uuid);
+      }
+    });
     client.on('tabList', (data) => {
+      this.tabComponents = { headerComponent: data.headerComponent, footerComponent: data.footerComponent };
       this.header = data.header;
       this.footer = data.footer;
     });
@@ -94,7 +109,7 @@ export class Hud {
   view(client) {
     return {
       sidebar: this.sidebar(client),
-      tabList: { header: this.header, footer: this.footer, players: tabListPlayers(client) },
+      tabList: { header: this.header, footer: this.footer, players: tabListPlayers(client, this.listed) },
       title: this.title,
       subtitle: this.subtitle,
       actionBar: this.actionBar,
@@ -178,9 +193,10 @@ function shownNumber(score, objective) {
   return String(score.value);
 }
 
-function tabListPlayers(client) {
+function tabListPlayers(client, listed) {
   const players = [];
   for (const [username, info] of client.tabList()) {
+    if (listed && !listed.has(info.uuid)) continue;
     const shown = info.displayName && info.displayName !== username ? info.displayName : decoratedName(client, username);
     players.push({ name: username, shown });
   }

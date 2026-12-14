@@ -30,12 +30,13 @@ pub(super) struct Player {
     inverse: DQuat,
     pub skin: Option<RgbaImage>,
     pub layers: u8,
+    pub glowing: bool,
 }
 
 impl Player {
     pub fn new(pos: V, look: LookDirection, eye: V) -> Self {
         let inverse = DQuat::from_rotation_y(f64::from(look.y_rot()).to_radians());
-        Self { local_eye: inverse * (eye - pos) * 16., inverse, skin: None, layers: 0 }
+        Self { local_eye: inverse * (eye - pos) * 16., inverse, skin: None, layers: 0, glowing: false }
     }
 
     pub fn hit(&self, ray: V, skin: Option<&RgbaImage>) -> Option<(f64, usize, [f32; 3])> {

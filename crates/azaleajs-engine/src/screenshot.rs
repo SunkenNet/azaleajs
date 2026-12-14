@@ -227,6 +227,7 @@ pub(crate) fn capture(
                 );
                 let mut player = player::Player::new(display::vec(**position), look, display::vec(eye));
                 player.layers = e.get::<azalea::entity::metadata::PlayerModeCustomisation>().map_or(0, |parts| parts.0);
+                player.glowing = e.get::<azalea::entity::metadata::CurrentlyGlowing>().is_some_and(|flag| flag.0);
                 players.push(player);
                 continue;
             }
@@ -286,6 +287,10 @@ pub(crate) fn capture(
     let half_width = (fov_degrees.to_radians() / 2.0).tan();
     let half_height = half_width * aspect;
     let mut image: ImageBuffer<Rgb<u8>, Vec<u8>> = ImageBuffer::new(width, height);
+    // Vanilla outlines are visible even behind solid geometry. Keep their silhouette
+    // separate from the depth test used for the actual player texture.
+    let glowing = players.iter().filter(|p| p.glowing).count();
+    let mut mask = if glowing == 0 { Vec::new() } else { vec![false; depths.len()] };
     for py in 0..height {
         for px in 0..width {
             let sx = ((px as f64 + 0.5) / width as f64 * 2.0 - 1.0) * half_width;
@@ -360,10 +365,13 @@ pub(crate) fn capture(
                 }
             }
             for player in &players {
-                if let Some((t, axis, colour)) = player.hit(ray, textures.as_ref().ok().and_then(|t| t.skin.as_ref()))
-                    && hit.is_none_or(|(d, _, _)| t < d)
-                {
-                    hit = Some((t, axis, colour))
+                if let Some((t, axis, colour)) = player.hit(ray, textures.as_ref().ok().and_then(|t| t.skin.as_ref())) {
+                    if player.glowing {
+                        mask[(py * width + px) as usize] = true;
+                    }
+                    if hit.is_none_or(|(d, _, _)| t < d) {
+                        hit = Some((t, axis, colour));
+                    }
                 }
             }
             let colour = match hit {
@@ -401,6 +409,9 @@ pub(crate) fn capture(
             );
         }
     }
+    if glowing > 0 {
+        outline(&mut image, &mask);
+    }
     let font = textures.as_ref().ok().map(|t| &t.font).filter(|f| f.available());
     let mut displays = Vec::new();
     let mut regions = Vec::new();
@@ -412,7 +423,7 @@ pub(crate) fn capture(
         "nearestMissingColumnChebyshevChunks":world.nearest_missing,
         "potentialOverlaps":display::overlaps(&displays,&regions),"solidLeafPlanes":world.planes,"inspectSectionOrigins":world.samples,
         "bitmapFont":font.is_some(),"nearbyTextDisplays":labels.len(),"onScreen":displays,
-        "defaultSkinPlayers":players.len()-loaded_skins,"cachedSkinPlayers":loaded_skins,
+        "glowingPlayers":glowing,"defaultSkinPlayers":players.len()-loaded_skins,"cachedSkinPlayers":loaded_skins,
         "outerSkinPlayers":players.iter().filter(|p| p.skin.is_some() && p.layers & 0x7e == 0x7e).count(),
         "profileSkinPlayers":profiles.iter().flatten().count()});
     let mut bytes = Vec::new();
@@ -427,4 +438,20 @@ pub(crate) fn capture(
             packs: Vec::new(),
         },
     })
+}
+
+/// One screen pixel around the opaque silhouette, using the default Java outline colour.
+fn outline(image: &mut image::RgbImage, mask: &[bool]) {
+    let (w, h) = image.dimensions();
+    for (x, y, pixel) in image.enumerate_pixels_mut() {
+        let i = (y * w + x) as usize;
+        if !mask[i]
+            && ((x > 0 && mask[i - 1])
+                || (x + 1 < w && mask[i + 1])
+                || (y > 0 && mask[i - w as usize])
+                || (y + 1 < h && mask[i + w as usize]))
+        {
+            *pixel = Rgb([255; 3]);
+        }
+    }
 }

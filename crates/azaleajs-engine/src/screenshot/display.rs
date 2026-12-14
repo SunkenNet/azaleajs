@@ -226,7 +226,81 @@ pub(super) fn hud(img: &mut RgbImage, font: &Font, data: &Value) -> Vec<Rect> {
         regions.push([w / 2 - half, y - 10 * scale, w / 2 + half, y + 5 * scale]);
         blit(img, &strip, w / 2 - 91 * scale, y, scale)
     }
+    if let Some(rows) = data["tab"]["players"].as_array() {
+        roster(img, font, &data["tab"], &rows[..rows.len().min(80)], scale);
+    }
     regions
+}
+
+// The tab overlay intentionally covers the scene. Keep it out of the collision report.
+fn roster(img: &mut RgbImage, font: &Font, tab: &Value, rows: &[Value], scale: i32) {
+    let w = img.width() as i32 / scale;
+    let limit = (w - 50).max(20);
+    let frame = |name: &str, component: &str| {
+        let raw = tab[name].as_str().unwrap_or_default();
+        let text = serde_json::from_value::<azalea_chat::FormattedText>(tab[component].clone())
+            .map(|c| font::styled(&c))
+            .unwrap_or_else(|_| font::plain(raw));
+        (!text.is_empty()).then(|| font.raster(&text, limit, 1, 0, 255))
+    };
+    let header = frame("header", "headerComponent");
+    let footer = frame("footer", "footerComponent");
+    let names: Vec<_> = rows
+        .iter()
+        .map(|row| {
+            let text = font::plain(row["shown"].as_str().unwrap_or_default());
+            font.raster(&text, 1024, 1, 0, 255)
+        })
+        .collect();
+    let columns = rows.len().div_ceil(20).max(1);
+    let count = rows.len().div_ceil(columns).max(1);
+    let cell =
+        (names.iter().map(|n| n.width() as i32).max().unwrap_or(0) + 14).min((limit / columns as i32 - 5).max(12));
+    let grid = (cell + 5) * columns as i32 - 5;
+    let width = header.iter().chain(footer.iter()).map(|i| i.width() as i32).fold(grid, i32::max);
+    let panel = |img: &mut RgbImage, y: i32, height: i32| {
+        let bg = RgbaImage::from_pixel((width + 2) as u32, height as u32, image::Rgba([0, 0, 0, 136]));
+        blit(img, &bg, ((w - width) / 2 - 1) * scale, y * scale, scale);
+    };
+    let mut y = 10;
+    if let Some(tile) = header {
+        panel(img, y, tile.height() as i32);
+        blit(img, &tile, (w - tile.width() as i32) * scale / 2, y * scale, scale);
+        y += tile.height() as i32 + 1;
+    }
+    panel(img, y, 9 * count as i32);
+    let bg = RgbaImage::from_pixel(cell as u32, 8, image::Rgba([255, 255, 255, 32]));
+    for (i, name) in names.iter().enumerate() {
+        let x = ((w - grid) / 2 + (i / count) as i32 * (cell + 5)) * scale;
+        let top = (y + (i % count) as i32 * 9) * scale;
+        blit(img, &bg, x, top, scale);
+        let clipped = image::imageops::crop_imm(name, 0, 0, (cell as u32 - 11).min(name.width()), 9).to_image();
+        blit(img, &clipped, x, top - scale, scale);
+        let Some(ms) = rows[i]["ping"].as_i64() else { continue };
+        let bars = match ms {
+            ..0 => 0,
+            0..150 => 5,
+            150..300 => 4,
+            300..600 => 3,
+            600..1000 => 2,
+            _ => 1,
+        };
+        let icon = RgbaImage::from_fn(10, 8, |u, v| {
+            if u % 2 == 1 || v < 6 - u / 2 {
+                image::Rgba([0; 4])
+            } else if u / 2 < bars {
+                image::Rgba([80, 255, 80, 255])
+            } else {
+                image::Rgba([30, 30, 30, 255])
+            }
+        });
+        blit(img, &icon, x + (cell - 10) * scale, top, scale);
+    }
+    if let Some(tile) = footer {
+        y += 9 * count as i32 + 1;
+        panel(img, y, tile.height() as i32);
+        blit(img, &tile, (w - tile.width() as i32) * scale / 2, y * scale, scale);
+    }
 }
 
 // Report intersections of the projected rectangles as candidates. The pixels within them

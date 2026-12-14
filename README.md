@@ -156,6 +156,10 @@ Manual Java MCP players request 32 chunks by default. Set `--view-distance` to o
 still default to four. `mc_screenshot` uses a 70° vertical field of view and traces up to 512 blocks.
 The server controls which chunks arrive. Read the JSON line after the PNG description before judging a view.
 
+- Set `tab: true` in Java `mc_screenshot` to overlay the listed roster, header and footer. The CPU
+  approximation uses plain roster names and ping bars, omits heads and uses alphabetical order.
+  Profiles sent with listing disabled remain available for skin rendering. The HUD skips them.
+  `glowingPlayers` counts player outlines in range. Outlines use white without team colours.
 - `loadedColumns` counts columns in the player's snapshot. `nearestMissingColumnChebyshevChunks` is the first
   square ring with a missing column, including ring zero for a missing camera chunk. A null value means the
   entire sampled square is loaded. Wait for streaming to settle before comparing frames.

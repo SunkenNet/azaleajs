@@ -479,8 +479,28 @@ impl Converter {
                 };
                 out.push(self.event("setPlayerTeam", data));
             }
+            // A proxy can start a new play session without individually removing the old roster.
+            ClientboundGamePacket::Login(_) => out.push(self.event("playerListReset", Value::Null)),
+            // Azalea's PlayerInfo retains profiles for rendering skins, but drops the
+            // independent listed bit. Track only listing changes for the visible HUD.
+            ClientboundGamePacket::PlayerInfoUpdate(p) if p.actions.add_player || p.actions.update_listed => {
+                let rows: Vec<_> = p
+                    .entries
+                    .iter()
+                    .map(|e| (e.profile.uuid.to_string(), p.actions.update_listed && e.listed))
+                    .collect();
+                out.push(self.event("playerListing", json!(rows)));
+            }
+            ClientboundGamePacket::PlayerInfoRemove(p) => {
+                let rows: Vec<_> = p.profile_ids.iter().map(|id| (id.to_string(), false)).collect();
+                out.push(self.event("playerListing", json!(rows)));
+            }
             ClientboundGamePacket::TabList(p) => {
-                out.push(self.event("tabList", json!({ "header": text(&p.header), "footer": text(&p.footer) })));
+                out.push(self.event(
+                    "tabList",
+                    json!({ "header": text(&p.header), "footer": text(&p.footer),
+                    "headerComponent":component_json(&p.header), "footerComponent":component_json(&p.footer) }),
+                ));
             }
             ClientboundGamePacket::ShowDialog(p) => {
                 out.push(self.event("showDialog", dialog_json(&p.dialog)));
