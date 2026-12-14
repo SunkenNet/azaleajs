@@ -159,6 +159,8 @@ The server controls which chunks arrive. Read the JSON line after the PNG descri
 - Set `tab: true` in Java `mc_screenshot` to overlay the listed roster, header and footer. The CPU
   approximation draws styled display names, ping bars and heads in alphabetical order. Missing
   skin textures fall back to the cached default player.
+  `tabBossGapPixels` measures from the bottom of the last visible boss bar to the first Tab
+  glyph or player row. Negative values flag overlap. It is null unless both layers are present.
   Profiles sent with listing disabled remain available for skin rendering. The HUD skips them.
   `glowingPlayers` counts player outlines in range. Outlines use white without team colours.
 - `loadedColumns` counts columns in the player's snapshot. `nearestMissingColumnChebyshevChunks` is the first

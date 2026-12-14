@@ -415,15 +415,16 @@ pub(crate) fn capture(
     let font = textures.as_ref().ok().map(|t| &t.font).filter(|f| f.available());
     let mut displays = Vec::new();
     let mut regions = Vec::new();
+    let mut tab_gap = None;
     if let Some(font) = font {
         displays = display::draw(&cam, &mut labels, font, &mut image, &depths);
         let roster =
             player::roster(client, &hud["tab"]["players"], &dir, textures.as_ref().ok().and_then(|t| t.skin.as_ref()));
-        regions = display::hud(&mut image, font, hud, &roster);
+        (regions, tab_gap) = display::hud(&mut image, font, hud, &roster);
     }
     let review = json!({"reach":reach,"horizontalFov":fov_degrees,"loadedColumns":world.loaded,
         "nearestMissingColumnChebyshevChunks":world.nearest_missing,
-        "potentialOverlaps":display::overlaps(&displays,&regions),"solidLeafPlanes":world.planes,"inspectSectionOrigins":world.samples,
+        "tabBossGapPixels":tab_gap,"potentialOverlaps":display::overlaps(&displays,&regions),"solidLeafPlanes":world.planes,"inspectSectionOrigins":world.samples,
         "bitmapFont":font.is_some(),"nearbyTextDisplays":labels.len(),"onScreen":displays,
         "glowingPlayers":glowing,"defaultSkinPlayers":players.len()-loaded_skins,"cachedSkinPlayers":loaded_skins,
         "outerSkinPlayers":players.iter().filter(|p| p.skin.is_some() && p.layers & 0x7e == 0x7e).count(),

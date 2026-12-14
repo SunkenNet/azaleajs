@@ -278,6 +278,7 @@ export class Players {
           : ' (' + (drawn.note ?? 'blocks as flat colours'))
         + ', approximate entities, sidebar and boss bars, no menus or item models)'
         + (drawn.review.solidLeafPlanes ? ' Inspect ' + drawn.review.solidLeafPlanes + ' solid 16×16 leaf planes.' : '')
+        + (drawn.review.tabBossGapPixels < 0 ? ' Tab overlaps the boss bar area.' : '')
         + (drawn.review.potentialOverlaps.length ? ' Check overlapping display bounds.' : '')
         + (drawn.review.bitmapFont ? '' : ' Missing bitmap font. Text visibility unverified.')
         + '\n' + JSON.stringify(drawn.review),

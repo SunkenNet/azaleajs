@@ -178,7 +178,7 @@ fn letters(component: &Value, fallback: &str) -> Vec<Letter> {
         .unwrap_or_else(|_| font::plain(fallback))
 }
 
-pub(super) fn hud(img: &mut RgbImage, font: &Font, data: &Value, profiles: &Roster) -> Vec<Rect> {
+pub(super) fn hud(img: &mut RgbImage, font: &Font, data: &Value, profiles: &Roster) -> (Vec<Rect>, Option<i32>) {
     let mut regions = Vec::new();
     let (w, h) = (img.width() as i32, img.height() as i32);
     let scale = (w / 320).min(h / 240).max(1);
@@ -215,6 +215,7 @@ pub(super) fn hud(img: &mut RgbImage, font: &Font, data: &Value, profiles: &Rost
             );
         }
     }
+    let mut boss_bottom = None;
     for (i, bar) in data["bossBars"].as_array().into_iter().flatten().take(8).enumerate() {
         let y = (12 + i as i32 * 19) * scale;
         if y > h / 3 {
@@ -238,22 +239,29 @@ pub(super) fn hud(img: &mut RgbImage, font: &Font, data: &Value, profiles: &Rost
         });
         let half = 91.max(tile.width() as i32 / 2) * scale;
         regions.push([w / 2 - half, y - 10 * scale, w / 2 + half, y + 5 * scale]);
+        boss_bottom = Some(y + 5 * scale);
         blit(img, &strip, w / 2 - 91 * scale, y, scale)
     }
-    if let Some(rows) = data["tab"]["players"].as_array() {
-        roster(img, font, &data["tab"], &rows[..rows.len().min(80)], scale, profiles);
-    }
-    regions
+    let top = data["tab"]["players"]
+        .as_array()
+        .map(|rows| roster(img, font, &data["tab"], &rows[..rows.len().min(80)], scale, profiles));
+    (regions, top.zip(boss_bottom).map(|(first, bottom)| first - bottom))
 }
 
-// The tab overlay intentionally covers the scene. Keep it out of the collision report.
-fn roster(img: &mut RgbImage, font: &Font, tab: &Value, rows: &[Value], scale: i32, profiles: &Roster) {
+// Transparent spacer rows intentionally sit behind the boss bars. Measure
+// from the first painted glyph, or from the roster if the header is empty.
+fn first_ink(header: &RgbaImage) -> Option<i32> {
+    header.enumerate_pixels().find(|(_, _, p)| p[3] != 0).map(|(_, y, _)| y as i32)
+}
+
+// Tab covers the scene by design. Only check it against the boss stack.
+fn roster(img: &mut RgbImage, font: &Font, tab: &Value, rows: &[Value], scale: i32, profiles: &Roster) -> i32 {
     let w = img.width() as i32 / scale;
     let limit = (w - 50).max(20);
     let frame = |name: &str, component: &str| {
         let raw = tab[name].as_str().unwrap_or_default();
         let text = letters(&tab[component], raw);
-        (!text.is_empty()).then(|| font.raster(&text, limit, 1, 0, 255))
+        (!text.is_empty()).then(|| font.tab(&text, limit))
     };
     let header = frame("header", "headerComponent");
     let footer = frame("footer", "footerComponent");
@@ -280,11 +288,13 @@ fn roster(img: &mut RgbImage, font: &Font, tab: &Value, rows: &[Value], scale: i
         blit(img, &bg, ((w - width) / 2 - 1) * scale, y * scale, scale);
     };
     let mut y = 10;
+    let first = header.as_ref().and_then(first_ink).map(|ink| y + ink - 1);
     if let Some(tile) = header {
-        panel(img, y, tile.height() as i32);
-        blit(img, &tile, (w - tile.width() as i32) * scale / 2, y * scale, scale);
-        y += tile.height() as i32 + 1;
+        panel(img, y, tile.height() as i32 - 1);
+        blit(img, &tile, (w - tile.width() as i32) * scale / 2, (y - 1) * scale, scale);
+        y += tile.height() as i32;
     }
+    let top = first.unwrap_or(y) * scale;
     panel(img, y, 9 * count as i32);
     let bg = RgbaImage::from_pixel(cell as u32, 8, image::Rgba([255, 255, 255, 32]));
     for (i, name) in names.iter().enumerate() {
@@ -319,9 +329,10 @@ fn roster(img: &mut RgbImage, font: &Font, tab: &Value, rows: &[Value], scale: i
     }
     if let Some(tile) = footer {
         y += 9 * count as i32 + 1;
-        panel(img, y, tile.height() as i32);
-        blit(img, &tile, (w - tile.width() as i32) * scale / 2, y * scale, scale);
+        panel(img, y, tile.height() as i32 - 1);
+        blit(img, &tile, (w - tile.width() as i32) * scale / 2, (y - 1) * scale, scale);
     }
+    top
 }
 
 // Report intersections of the projected rectangles as candidates. The pixels within them

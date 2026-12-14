@@ -96,6 +96,16 @@ impl Font {
     }
 
     pub(super) fn raster(&self, text: &[Letter], limit: i32, flags: u8, bg: u32, alpha: u8) -> RgbaImage {
+        self.layout(text, limit, flags, bg, alpha, 10)
+    }
+
+    // Tab uses the GUI font line height. Text displays have an extra pixel
+    // of leading per line, which otherwise inflates intentional blank rows.
+    pub(super) fn tab(&self, text: &[Letter], limit: i32) -> RgbaImage {
+        self.layout(text, limit, 1, 0, 255, 9)
+    }
+
+    fn layout(&self, text: &[Letter], limit: i32, flags: u8, bg: u32, alpha: u8, pitch: u32) -> RgbaImage {
         let limit = limit.clamp(1, 1024);
         let mut lines = Vec::new();
         let (mut start, mut x, mut space) = (0, 0, None);
@@ -122,7 +132,7 @@ impl Font {
         let widths: Vec<i32> = lines.iter().map(|l| l.iter().map(|&c| self.advance(c)).sum()).collect();
         let width = widths.iter().copied().max().unwrap_or(0);
         let mut img =
-            RgbaImage::from_pixel((width + 2) as u32, lines.len() as u32 * 10 + 1, colour(bg, (bg >> 24) as u8));
+            RgbaImage::from_pixel((width + 2) as u32, lines.len() as u32 * pitch + 1, colour(bg, (bg >> 24) as u8));
         for (row, (line, len)) in lines.iter().zip(widths).enumerate() {
             let mut x = 1 + if flags & 8 != 0 {
                 0
@@ -141,7 +151,7 @@ impl Font {
                                 for bold in 0..=i32::from(l.bold) {
                                     if let Some(px) = img.get_pixel_mut_checked(
                                         (x + u + bold + shadow) as u32,
-                                        (1 + row as i32 * 10 + v + shadow) as u32,
+                                        (1 + row as i32 * pitch as i32 + v + shadow) as u32,
                                     ) {
                                         *px = colour(rgb, alpha)
                                     }
