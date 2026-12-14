@@ -165,8 +165,14 @@ The server controls which chunks arrive. Read the JSON line after the PNG descri
 - `onScreen` lists up to 64 projected text displays with pixel bounds, clipping and pixels visible against
   terrain and entities. `potentialOverlaps` flags intersecting rectangles including the approximate sidebar
   and boss bars. Padding and transparent pixels can cause false positives.
-- The CPU view uses vanilla bitmap glyphs, a standing default player skin, boxes for other entities and
-  plain HUD text. Custom fonts, cosmetic skins, item models, menus and animation interpolation need a client
+- Save 64×64 wide player skins as `<texture hash>.png` in `~/.cache/azaleajs/skins` or set
+  `AZALEAJS_SKIN_CACHE` to your own folder. The renderer matches the profile against local files and
+  applies each outer layer according to the received avatar flags.
+  `profileSkinPlayers` counts supported profiles in range, `cachedSkinPlayers` counts successful matches,
+  `outerSkinPlayers` counts matches with the hat and all clothing layers enabled by the server,
+  and `defaultSkinPlayers` counts all fallbacks, including slim profiles.
+- The CPU view uses vanilla bitmap glyphs, standing players, boxes for other entities and plain HUD text.
+  Custom fonts, poses, item models, menus and animation interpolation need a client
   check. Use `mc_window` and `mc_hud` for state. A single screenshot samples the latest entity metadata.
 
 ## Renderer

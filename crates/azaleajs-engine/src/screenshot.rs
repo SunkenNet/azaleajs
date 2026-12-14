@@ -1,7 +1,7 @@
 //! What a bot sees, drawn on the CPU from the blocks and entities its client knows: one ray per pixel through the
 //! voxel grid (no GPU), each block drawn from its model and textures (textures.rs: the vanilla client assets with the
 //! resource packs laid over), with face shading and distance fog. Project display text against the
-//! voxel depths. Players use the default skin and other entities use boxes. Without cached client
+//! voxel depths. Players use cached profile skins and other entities use boxes. Without cached client
 //! assets or a network connection the blocks fall back to flat colours and text is unavailable.
 mod display;
 pub(crate) mod font;
@@ -187,6 +187,7 @@ pub(crate) fn capture(
     let cam = Camera::new(display::vec(eye), yaw, pitch, width, fov_degrees);
     let mut labels = Vec::new();
     let mut players = Vec::new();
+    let mut profiles = Vec::new();
     let mut boxes = Vec::new();
     {
         let mut ecs = client.ecs.write();
@@ -219,7 +220,14 @@ pub(crate) fn capture(
             let name = kind.0.to_string();
             if name == "player" || name == "minecraft:player" {
                 let look = e.get::<azalea::entity::LookDirection>().copied().unwrap_or_default();
-                players.push(player::Player::new(display::vec(**position), look, display::vec(eye)));
+                profiles.push(
+                    e.get::<azalea_client::player::GameProfileComponent>()
+                        .and_then(|p| p.properties.map.get("textures"))
+                        .and_then(|property| player::texture_hash(&property.value)),
+                );
+                let mut player = player::Player::new(display::vec(**position), look, display::vec(eye));
+                player.layers = e.get::<azalea::entity::metadata::PlayerModeCustomisation>().map_or(0, |parts| parts.0);
+                players.push(player);
                 continue;
             }
             if half <= 0. || dimensions.height <= 0. || name.ends_with("interaction") {
@@ -240,6 +248,14 @@ pub(crate) fn capture(
         }
     }
 
+    // Read local files only after dropping the ECS lock.
+    let dir = std::env::var_os("AZALEAJS_SKIN_CACHE")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| azaleajs_assets::fetch::cache_dir().join("skins"));
+    for (player, hash) in players.iter_mut().zip(&profiles) {
+        player.skin = hash.as_ref().and_then(|h| player::load_skin(&dir, h));
+    }
+    let loaded_skins = players.iter().filter(|p| p.skin.is_some()).count();
     let world = client.world().map_err(|error| anyhow!("{error}"))?;
     let min_y = world.read().chunks.min_y();
     let partial = client.partial_world().map_err(|e| anyhow!("{e}"))?;
@@ -396,7 +412,9 @@ pub(crate) fn capture(
         "nearestMissingColumnChebyshevChunks":world.nearest_missing,
         "potentialOverlaps":display::overlaps(&displays,&regions),"solidLeafPlanes":world.planes,"inspectSectionOrigins":world.samples,
         "bitmapFont":font.is_some(),"nearbyTextDisplays":labels.len(),"onScreen":displays,
-        "defaultSkinPlayers":players.len()});
+        "defaultSkinPlayers":players.len()-loaded_skins,"cachedSkinPlayers":loaded_skins,
+        "outerSkinPlayers":players.iter().filter(|p| p.skin.is_some() && p.layers & 0x7e == 0x7e).count(),
+        "profileSkinPlayers":profiles.iter().flatten().count()});
     let mut bytes = Vec::new();
     image.write_to(&mut Cursor::new(&mut bytes), image::ImageFormat::Png)?;
     Ok(match textures {
