@@ -2568,3 +2568,41 @@ fn after_gets_the_live_bot_records() {
     assert_eq!(host.shared.report.lock().to_json(&[])["counters"]["after-ran"], 1);
     std::fs::remove_dir_all(&folder).unwrap();
 }
+
+#[test]
+fn tab_sorts_listed_profiles_by_order_mode_team_then_account_name() {
+    let result = eval(
+        &host(),
+        r#"
+        const { Hud } = await import('azaleajs:hud');
+        const { EventEmitter } = await import('azaleajs:events');
+        const c = new EventEmitter(), hud = new Hud();
+        const names = ['Alex', 'Zed', 'ada', 'Ghost', 'Cove', 'Lex'];
+        c.tabList = () => new Map(names.map(name => [name, {
+          uuid: name, displayName: name === 'ada' ? '[Hero] Zee' : name,
+          gameMode: name === 'Cove' ? 'spectator' : 'survival'
+        }]));
+        c.teams = new Map([['02', {members:new Set(['Alex','Lex'])}], ['01', {members:new Set(['Zed','ada','Cove'])}]]);
+        c.bossBars = new Map();
+        hud.attach(c);
+        c.emit('playerListing', names.map(n => [n, n !== 'Ghost']));
+        const view = () => hud.view(c).tabList.players.map(p => p.shown);
+        const initial = view();
+        c.emit('playerListOrder', [['Lex', 1]]);
+        const promoted = view();
+        c.emit('playerListReset');
+        const empty = view();
+        c.emit('playerListing', [['Lex',true],['Zed',true]]);
+        return [initial, promoted, empty, view()];
+        "#,
+    );
+    assert_eq!(
+        result,
+        json!([
+            ["[Hero] Zee", "Zed", "Alex", "Lex", "Cove"],
+            ["Lex", "[Hero] Zee", "Zed", "Alex", "Cove"],
+            [],
+            ["Zed", "Lex"]
+        ])
+    );
+}

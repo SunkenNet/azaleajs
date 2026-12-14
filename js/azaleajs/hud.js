@@ -18,6 +18,7 @@ export class Hud {
     this.header = '';
     this.footer = '';
     this.listed = null;
+    this.orders = new Map();
   }
 
   // Called as soon as the client exists: a server sends its scoreboard while the player is still joining.
@@ -45,10 +46,15 @@ export class Hud {
       this.footer = '';
       this.tabComponents = undefined;
       this.listed = new Set();
+      this.orders.clear();
+    });
+    client.on('playerListOrder', (rows) => {
+      for (const [uuid, order] of rows) this.orders.set(uuid, order);
     });
     client.on('playerListing', (rows) => {
       this.listed ??= new Set();
-      for (const [uuid, listed] of rows) {
+      for (const [uuid, listed, removed] of rows) {
+        if (removed) this.orders.delete(uuid);
         if (listed) this.listed.add(uuid);
         else this.listed.delete(uuid);
       }
@@ -111,7 +117,7 @@ export class Hud {
   view(client, styled = false) {
     return {
       sidebar: this.sidebar(client, styled),
-      tabList: { header: this.header, footer: this.footer, players: tabListPlayers(client, this.listed) },
+      tabList: { header: this.header, footer: this.footer, players: tabListPlayers(client, this.listed, this.orders) },
       title: this.title,
       subtitle: this.subtitle,
       actionBar: this.actionBar,
@@ -199,15 +205,23 @@ function shownNumber(score, objective) {
   return String(score.value);
 }
 
-function tabListPlayers(client, listed) {
-  const players = [];
-  for (const [username, info] of client.tabList()) {
-    if (listed && !listed.has(info.uuid)) continue;
-    const shown = info.displayName && info.displayName !== username ? info.displayName : decoratedName(client, username);
-    players.push({ name: username, shown });
+// Java sorts the full list before the 80-entry cut. A custom display name
+// changes the lettering, never the profile name used to break ties.
+function tabListPlayers(client, listed, orders) {
+  const teams = new Map();
+  for (const [key, team] of client.teams) {
+    for (const member of team.members) teams.set(member, key);
   }
-  players.sort((left, right) => compareIgnoringCase(left.name, right.name));
-  return players;
+  const players = [];
+  for (const [name, info] of client.tabList()) {
+    if (listed && !listed.has(info.uuid)) continue;
+    const team = teams.get(name) ?? '';
+    const shown = info.displayName && info.displayName !== name ? info.displayName : decoratedName(client, name);
+    players.push({ name, shown, team, order: orders.get(info.uuid) ?? 0, spectator: info.gameMode === 'spectator' });
+  }
+  players.sort((a, b) => b.order - a.order || Number(a.spectator) - Number(b.spectator)
+    || (a.team < b.team ? -1 : a.team > b.team ? 1 : compareIgnoringCase(a.name, b.name)));
+  return players.map(({ name, shown }) => ({ name, shown }));
 }
 
 function compareIgnoringCase(left, right) {

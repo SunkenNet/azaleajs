@@ -1583,6 +1583,9 @@ export class Client extends EventEmitter {
           this.bossBars.set(data.id, { ...(this.bossBars.get(data.id) ?? { title: '', progress: 1, color: 'white' }), ...withoutUndefined(data) });
         }
         break;
+      case 'playerListReset':
+        this.teams.clear();
+        break;
       case 'setPlayerTeam':
         updateTeams(this.teams, data);
         break;
@@ -1658,6 +1661,7 @@ function updateTeams(teams, data) {
     teams.delete(data.team);
     return;
   }
+  if (data.op === 'add') teams.delete(data.team);
   const team = teams.get(data.team) ?? { name: data.team, members: new Set() };
   if (data.params) {
     Object.assign(team, data.params);
@@ -1666,6 +1670,10 @@ function updateTeams(teams, data) {
     if (data.op === 'leave') {
       team.members.delete(member);
     } else {
+      // Java moves an entry out of its previous team even without a leave packet.
+      for (const other of teams.values()) {
+        if (other !== team) other.members.delete(member);
+      }
       team.members.add(member);
     }
   }
