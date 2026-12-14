@@ -4,6 +4,7 @@ use azalea::entity::LookDirection;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use glam::{DQuat, DVec3 as V};
 use image::RgbaImage;
+use std::collections::HashMap;
 use std::path::Path;
 
 pub(super) fn texture_hash(value: &str) -> Option<String> {
@@ -23,6 +24,45 @@ pub(super) fn texture_hash(value: &str) -> Option<String> {
 pub(super) fn load_skin(dir: &Path, hash: &str) -> Option<RgbaImage> {
     let image = image::open(dir.join(format!("{hash}.png"))).ok()?;
     (image.width() == 64 && image.height() == 64).then(|| image.into_rgba8())
+}
+
+pub(super) struct RosterEntry {
+    pub face: Option<RgbaImage>,
+    pub name: Option<azalea_chat::FormattedText>,
+}
+
+// Resolve only listed rows. Drop the tab list guard before opening any
+// cached files, and use the client default for profiles without a skin.
+pub(super) fn roster(
+    client: &azalea::Client,
+    rows: &serde_json::Value,
+    dir: &Path,
+    fallback: Option<&RgbaImage>,
+) -> HashMap<String, RosterEntry> {
+    let mut out = HashMap::new();
+    let Some(rows) = rows.as_array() else { return out };
+    let Ok(list) = client.tab_list() else { return out };
+    let wanted = rows.iter().take(80).filter_map(|row| row["name"].as_str()).collect::<std::collections::HashSet<_>>();
+    let profiles = list
+        .values()
+        .filter(|info| wanted.contains(info.profile.name.as_str()))
+        .map(|info| {
+            let hash = info.profile.properties.map.get("textures").and_then(|property| texture_hash(&property.value));
+            (info.profile.name.clone(), hash, info.display_name.as_deref().cloned())
+        })
+        .collect::<Vec<_>>();
+    drop(list);
+    for (key, hash, name) in profiles {
+        let skin = hash.and_then(|h| load_skin(dir, &h));
+        let face = skin.as_ref().or(fallback).filter(|s| s.width() >= 48 && s.height() >= 16).map(|s| {
+            let mut base = image::imageops::crop_imm(s, 8, 8, 8, 8).to_image();
+            let hat = image::imageops::crop_imm(s, 40, 8, 8, 8).to_image();
+            image::imageops::overlay(&mut base, &hat, 0, 0);
+            base
+        });
+        out.insert(key, RosterEntry { face, name });
+    }
+    out
 }
 
 pub(super) struct Player {

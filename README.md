@@ -157,7 +157,8 @@ still default to four. `mc_screenshot` uses a 70° vertical field of view and tr
 The server controls which chunks arrive. Read the JSON line after the PNG description before judging a view.
 
 - Set `tab: true` in Java `mc_screenshot` to overlay the listed roster, header and footer. The CPU
-  approximation uses plain roster names and ping bars, omits heads and uses alphabetical order.
+  approximation draws styled display names, ping bars and heads in alphabetical order. Missing
+  skin textures fall back to the cached default player.
   Profiles sent with listing disabled remain available for skin rendering. The HUD skips them.
   `glowingPlayers` counts player outlines in range. Outlines use white without team colours.
 - `loadedColumns` counts columns in the player's snapshot. `nearestMissingColumnChebyshevChunks` is the first
@@ -175,7 +176,8 @@ The server controls which chunks arrive. Read the JSON line after the PNG descri
   `profileSkinPlayers` counts supported profiles in range, `cachedSkinPlayers` counts successful matches,
   `outerSkinPlayers` counts matches with the hat and all clothing layers enabled by the server,
   and `defaultSkinPlayers` counts all fallbacks, including slim profiles.
-- The CPU view uses vanilla bitmap glyphs, standing players, boxes for other entities and plain HUD text.
+- The CPU view uses vanilla bitmap glyphs, standing players, boxes for other entities and styled Java sidebar display names.
+  Team-only prefixes, score suffixes and boss bars use plain text.
   Custom fonts, poses, item models, menus and animation interpolation need a client
   check. Use `mc_window` and `mc_hud` for state. A single screenshot samples the latest entity metadata.
 

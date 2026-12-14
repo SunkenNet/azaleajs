@@ -1,6 +1,6 @@
 // What a player's HUD shows, as plain text, for the mc_hud tool: the sidebar, the tab list, the last title, subtitle
 // and action bar, and the boss bars. The engine hands over scoreboards, titles, the action bar, teams and boss bars as
-// events, already as plain text.
+// events. Screenshots also request the styled scoreboard components.
 
 import { textOf } from 'azaleajs:text';
 
@@ -76,6 +76,7 @@ export class Hud {
       this.objectives.set(data.name, objective);
     }
     objective.title = data.title;
+    objective.titleComponent = data.titleComponent;
     objective.numberFormat = numberFormat(data.numberFormat);
   }
 
@@ -88,6 +89,7 @@ export class Hud {
       holder: data.owner,
       value: data.value,
       display: data.display ?? null,
+      displayComponent: data.displayComponent,
       numberFormat: numberFormat(data.numberFormat),
     });
   }
@@ -106,9 +108,9 @@ export class Hud {
     }
   }
 
-  view(client) {
+  view(client, styled = false) {
     return {
-      sidebar: this.sidebar(client),
+      sidebar: this.sidebar(client, styled),
       tabList: { header: this.header, footer: this.footer, players: tabListPlayers(client, this.listed) },
       title: this.title,
       subtitle: this.subtitle,
@@ -119,7 +121,7 @@ export class Hud {
 
   // The sidebar as the client draws it: the title, then at most 15 lines from the highest score down (equal scores by
   // holder name), holders starting with # left out.
-  sidebar(client) {
+  sidebar(client, styled = false) {
     const name = this.displaySlots.get(SIDEBAR_SLOT);
     const objective = this.objectives.get(name);
     if (objective === undefined) {
@@ -135,9 +137,13 @@ export class Hud {
     const lines = [];
     for (let index = 0; index < Math.min(scores.length, SIDEBAR_LINES); index++) {
       const score = scores[index];
-      lines.push({ text: lineText(client, score), score: shownNumber(score, objective) });
+      const row = { text: lineText(client, score), score: shownNumber(score, objective) };
+      if (styled) row.component = score.displayComponent;
+      lines.push(row);
     }
-    return { objective: name, title: objective.title, lines };
+    const result = { objective: name, title: objective.title, lines };
+    if (styled) result.titleComponent = objective.titleComponent;
+    return result;
   }
 }
 

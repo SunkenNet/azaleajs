@@ -168,21 +168,35 @@ fn blit(img: &mut RgbImage, tile: &RgbaImage, x: i32, y: i32, scale: i32) {
 }
 
 type Rect = [i32; 4];
+type Roster = std::collections::HashMap<String, super::player::RosterEntry>;
 
-pub(super) fn hud(img: &mut RgbImage, font: &Font, data: &Value) -> Vec<Rect> {
+// The plain HUD strings omit bold advances and colour, so measuring those can
+// miss a real collision. Use the wire component when one was supplied.
+fn letters(component: &Value, fallback: &str) -> Vec<Letter> {
+    serde_json::from_value::<azalea_chat::FormattedText>(component.clone())
+        .map(|text| font::styled(&text))
+        .unwrap_or_else(|_| font::plain(fallback))
+}
+
+pub(super) fn hud(img: &mut RgbImage, font: &Font, data: &Value, profiles: &Roster) -> Vec<Rect> {
     let mut regions = Vec::new();
     let (w, h) = (img.width() as i32, img.height() as i32);
     let scale = (w / 320).min(h / 240).max(1);
     let line = |s: &str| font.raster(&font::plain(s), 1024, 1, 0, 255);
     let board = &data["sidebar"];
     if let Some(rows) = board["lines"].as_array() {
-        let mut lines = vec![line(board["title"].as_str().unwrap_or_default())];
+        let title = letters(&board["titleComponent"], board["title"].as_str().unwrap_or_default());
+        let mut lines = vec![font.raster(&title, 1024, 1, 0, 255)];
         for row in rows.iter().take(15) {
             let text = row["text"].as_str().unwrap_or_default();
             let score = &row["score"];
             let number =
                 score.as_str().map(str::to_owned).or_else(|| score.as_i64().map(|n| n.to_string())).unwrap_or_default();
-            lines.push(if number.is_empty() { line(text) } else { line(&format!("{text}  {number}")) });
+            let mut label = letters(&row["component"], text);
+            if !number.is_empty() {
+                label.extend(font::plain(&format!("  {number}")));
+            }
+            lines.push(font.raster(&label, 1024, 1, 0, 255));
         }
         let width = lines.iter().map(|l| l.width() as i32).max().unwrap_or(0);
         let top = h / 2 - ((lines.len() as i32 - 1) * 6 + 9) * scale;
@@ -227,35 +241,38 @@ pub(super) fn hud(img: &mut RgbImage, font: &Font, data: &Value) -> Vec<Rect> {
         blit(img, &strip, w / 2 - 91 * scale, y, scale)
     }
     if let Some(rows) = data["tab"]["players"].as_array() {
-        roster(img, font, &data["tab"], &rows[..rows.len().min(80)], scale);
+        roster(img, font, &data["tab"], &rows[..rows.len().min(80)], scale, profiles);
     }
     regions
 }
 
 // The tab overlay intentionally covers the scene. Keep it out of the collision report.
-fn roster(img: &mut RgbImage, font: &Font, tab: &Value, rows: &[Value], scale: i32) {
+fn roster(img: &mut RgbImage, font: &Font, tab: &Value, rows: &[Value], scale: i32, profiles: &Roster) {
     let w = img.width() as i32 / scale;
     let limit = (w - 50).max(20);
     let frame = |name: &str, component: &str| {
         let raw = tab[name].as_str().unwrap_or_default();
-        let text = serde_json::from_value::<azalea_chat::FormattedText>(tab[component].clone())
-            .map(|c| font::styled(&c))
-            .unwrap_or_else(|_| font::plain(raw));
+        let text = letters(&tab[component], raw);
         (!text.is_empty()).then(|| font.raster(&text, limit, 1, 0, 255))
     };
     let header = frame("header", "headerComponent");
     let footer = frame("footer", "footerComponent");
+    let entry = |row: &Value| profiles.get(row["name"].as_str()?);
+    let face_width = if profiles.values().any(|p| p.face.is_some()) { 9 } else { 0 };
     let names: Vec<_> = rows
         .iter()
         .map(|row| {
-            let text = font::plain(row["shown"].as_str().unwrap_or_default());
+            let text = entry(row)
+                .and_then(|p| p.name.as_ref())
+                .map(font::styled)
+                .unwrap_or_else(|| font::plain(row["shown"].as_str().unwrap_or_default()));
             font.raster(&text, 1024, 1, 0, 255)
         })
         .collect();
     let columns = rows.len().div_ceil(20).max(1);
     let count = rows.len().div_ceil(columns).max(1);
-    let cell =
-        (names.iter().map(|n| n.width() as i32).max().unwrap_or(0) + 14).min((limit / columns as i32 - 5).max(12));
+    let cell = (names.iter().map(|n| n.width() as i32).max().unwrap_or(0) + face_width + 14)
+        .min((limit / columns as i32 - 5).max(face_width + 12));
     let grid = (cell + 5) * columns as i32 - 5;
     let width = header.iter().chain(footer.iter()).map(|i| i.width() as i32).fold(grid, i32::max);
     let panel = |img: &mut RgbImage, y: i32, height: i32| {
@@ -274,8 +291,12 @@ fn roster(img: &mut RgbImage, font: &Font, tab: &Value, rows: &[Value], scale: i
         let x = ((w - grid) / 2 + (i / count) as i32 * (cell + 5)) * scale;
         let top = (y + (i % count) as i32 * 9) * scale;
         blit(img, &bg, x, top, scale);
-        let clipped = image::imageops::crop_imm(name, 0, 0, (cell as u32 - 11).min(name.width()), 9).to_image();
-        blit(img, &clipped, x, top - scale, scale);
+        if let Some(face) = entry(&rows[i]).and_then(|p| p.face.as_ref()) {
+            blit(img, face, x, top, scale);
+        }
+        let name_width = ((cell - face_width - 11) as u32).min(name.width());
+        let clipped = image::imageops::crop_imm(name, 0, 0, name_width, 9).to_image();
+        blit(img, &clipped, x + face_width * scale, top - scale, scale);
         let Some(ms) = rows[i]["ping"].as_i64() else { continue };
         let bars = match ms {
             ..0 => 0,

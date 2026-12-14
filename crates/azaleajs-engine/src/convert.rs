@@ -434,7 +434,7 @@ impl Converter {
                 let data = match &p.method {
                     Method::Add { display_name, number_format, .. }
                     | Method::Change { display_name, number_format, .. } => {
-                        json!({ "op": "set", "name": p.objective_name, "title": text(display_name), "numberFormat": number_format_json(number_format.as_ref()) })
+                        json!({ "op": "set", "name": p.objective_name, "title": text(display_name), "titleComponent": component_json(display_name), "numberFormat": number_format_json(number_format.as_ref()) })
                     }
                     Method::Remove => json!({ "op": "remove", "name": p.objective_name }),
                 };
@@ -450,7 +450,7 @@ impl Converter {
                 let display = p.display.as_ref().map(text);
                 out.push(self.event(
                     "setScore",
-                    json!({ "owner": p.owner, "objective": p.objective_name, "value": p.score as i32, "display": display, "numberFormat": number_format_json(p.number_format.as_ref()) }),
+                    json!({ "owner": p.owner, "objective": p.objective_name, "value": p.score as i32, "display": display, "displayComponent": p.display.as_ref().map(component_json), "numberFormat": number_format_json(p.number_format.as_ref()) }),
                 ));
             }
             ClientboundGamePacket::ResetScore(p) => {

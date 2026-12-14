@@ -258,7 +258,7 @@ export class Players {
     const bot = this.bot(name);
     const started = Date.now();
     const pose = bot.pose();
-    const hud = bot.client.edition === 'bedrock' ? undefined : bot.hudView();
+    const hud = bot.client.edition === 'bedrock' ? undefined : bot.hud.view(bot.client, true);
     const overlay = hud && { sidebar: hud.sidebar, bossBars: hud.bossBars };
     if (overlay && tab) {
       const profiles = bot.client.tabList();

@@ -417,7 +417,9 @@ pub(crate) fn capture(
     let mut regions = Vec::new();
     if let Some(font) = font {
         displays = display::draw(&cam, &mut labels, font, &mut image, &depths);
-        regions = display::hud(&mut image, font, hud);
+        let roster =
+            player::roster(client, &hud["tab"]["players"], &dir, textures.as_ref().ok().and_then(|t| t.skin.as_ref()));
+        regions = display::hud(&mut image, font, hud, &roster);
     }
     let review = json!({"reach":reach,"horizontalFov":fov_degrees,"loadedColumns":world.loaded,
         "nearestMissingColumnChebyshevChunks":world.nearest_missing,
