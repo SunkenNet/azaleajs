@@ -213,3 +213,14 @@ fn edition_selects_a_local_bds_without_changing_the_java_default() {
         assert_eq!(tool["inputSchema"]["properties"]["edition"]["enum"], json!(["java", "bedrock"]));
     }
 }
+
+#[test]
+fn full_view_only_for_manual_java_players() {
+    let mut options = ConnectArgs::default();
+    let defaults = json!({});
+    assert_eq!(manual_connection(&options, &defaults).unwrap().view_distance, Some(32));
+    assert_eq!(tool_connection(&options, &defaults).unwrap().view_distance, None);
+    assert_eq!(manual_connection(&options, &json!({"edition":"bedrock"})).unwrap().view_distance, None);
+    options.view_distance = Some(4);
+    assert_eq!(manual_connection(&options, &defaults).unwrap().view_distance, Some(4));
+}

@@ -59,6 +59,16 @@ fn tool_connection(default: &ConnectArgs, input: &Value) -> Result<ConnectArgs> 
     Ok(connect)
 }
 
+// Only a hand-driven Java player requests the full view by default. Keep load tests at
+// their configured distance, even when both share an MCP server.
+fn manual_connection(default: &ConnectArgs, input: &Value) -> Result<ConnectArgs> {
+    let mut route = tool_connection(default, input)?;
+    if route.edition == Edition::Java {
+        route.view_distance.get_or_insert(32);
+    }
+    Ok(route)
+}
+
 /// bots_run's and bots_play's longest run, in seconds.
 const RUN_SECONDS_MAX: f64 = 3600.0;
 
@@ -146,7 +156,7 @@ fn tools() -> Vec<Value> {
         tool("mc_record_stop", "Finish recording and return the MP4 path.", json!({"player":player()}), &["player"]),
         tool(
             "mc_screenshot",
-            "Bedrock returns the rendered Cinnabar PNG including HUD and particles. Java is drawn from the blocks and entities its client knows (block models and textures, --resource-packs laid over vanilla; no GUI or HUD: mc_window reads an open menu, mc_hud the HUD): a PNG, plus where it stands and what it looks at.",
+            "Bedrock returns the rendered Cinnabar PNG including HUD and particles. Java is drawn from the blocks and entities its client knows (block models and textures, --resource-packs laid over vanilla; text displays, approximate sidebar and boss bars, no menus; use mc_window and mc_hud for state): a PNG, plus where it stands and what it looks at.",
             json!({ "player": player(), "width": { "type": "integer", "minimum": 64, "maximum": 1280, "default": 640 }, "height": { "type": "integer", "minimum": 64, "maximum": 720, "default": 360 } }),
             &["player"],
         ),
@@ -657,7 +667,7 @@ impl Server {
                 args["path"] = json!(format!(".azaleajs/media/bedrock-{stamp}.mp4"));
             }
             let connect = if name == "mc_launch" {
-                Some(common::connection(&tool_connection(&self.connect, input)?)?)
+                Some(common::connection(&manual_connection(&self.connect, input)?)?)
             } else {
                 None
             };

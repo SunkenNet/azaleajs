@@ -1334,15 +1334,20 @@ pub fn call(ctl: &mut BotCtl, op: &str, args: &Value) -> Result<OpResult> {
             use base64::Engine as _;
             let width = args.get("width").and_then(Value::as_u64).unwrap_or(640).clamp(16, 1920) as u32;
             let height = args.get("height").and_then(Value::as_u64).unwrap_or(360).clamp(16, 1080) as u32;
-            let fov = args.get("fov").and_then(Value::as_f64).unwrap_or(70.0);
-            let reach = args.get("reach").and_then(Value::as_f64).unwrap_or(48.0);
-            let shot = crate::screenshot::screenshot(&client, width, height, fov, reach)?;
+            // Minecraft's 70 degree setting is vertical. Explicit API overrides are horizontal.
+            let fov = args
+                .get("fov")
+                .and_then(Value::as_f64)
+                .unwrap_or_else(|| 2.0 * (35f64.to_radians().tan() * width as f64 / height as f64).atan().to_degrees());
+            let reach = args.get("reach").and_then(Value::as_f64).unwrap_or(512.0);
+            let shot = crate::screenshot::capture(&client, width, height, fov, reach, &args["hud"])?;
             done(json!({
                 "png": base64::engine::general_purpose::STANDARD.encode(shot.png),
                 "width": width,
                 "height": height,
                 "textured": shot.textured,
                 "note": shot.note,
+                "review": shot.review,
                 "packs": shot.packs,
             }))
         }

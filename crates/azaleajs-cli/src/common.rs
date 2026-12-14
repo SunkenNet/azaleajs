@@ -59,7 +59,13 @@ pub fn connection(connect: &ConnectArgs) -> Result<Connection> {
     } else {
         server.unwrap_or(DEFAULT_SERVER).to_owned()
     };
-    Ok(Connection { bedrock, address, default_address: server.is_none(), auth, view_distance: connect.view_distance })
+    Ok(Connection {
+        bedrock,
+        address,
+        default_address: server.is_none(),
+        auth,
+        view_distance: connect.view_distance.unwrap_or(4),
+    })
 }
 
 /// Limits on a run.

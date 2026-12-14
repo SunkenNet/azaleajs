@@ -150,6 +150,25 @@ azaleajs mcp uninstall
 - Tools: `script_*` (read/write scripts), `bots_*` (run, status, report), GOAP inspection, `mc_*` (drive one player, screenshots)
 - On a live run: `run --mcp-port N`, then `azaleajs mcp-bridge --port N`; `azaleajs drive` for non-MCP programs
 
+## Java CPU screenshots
+
+Manual Java MCP players request 32 chunks by default. Set `--view-distance` to override it. Crowd runs
+still default to four. `mc_screenshot` uses a 70° vertical field of view and traces up to 512 blocks.
+The server controls which chunks arrive. Read the JSON line after the PNG description before judging a view.
+
+- `loadedColumns` counts columns in the player's snapshot. `nearestMissingColumnChebyshevChunks` is the first
+  square ring with a missing column, including ring zero for a missing camera chunk. A null value means the
+  entire sampled square is loaded. Wait for streaming to settle before comparing frames.
+- `solidLeafPlanes` counts fully leaf-covered 16 × 16 cross sections on all three axes across the snapshot.
+  Inspect `inspectSectionOrigins` for possible palette damage, including outside the camera view. Deliberate
+  hedges can match. A clean result only covers loaded sections and this specific failure pattern.
+- `onScreen` lists up to 64 projected text displays with pixel bounds, clipping and pixels visible against
+  terrain and entities. `potentialOverlaps` flags intersecting rectangles including the approximate sidebar
+  and boss bars. Padding and transparent pixels can cause false positives.
+- The CPU view uses vanilla bitmap glyphs, a standing default player skin, boxes for other entities and
+  plain HUD text. Custom fonts, cosmetic skins, item models, menus and animation interpolation need a client
+  check. Use `mc_window` and `mc_hud` for state. A single screenshot samples the latest entity metadata.
+
 ## Renderer
 
 ```sh

@@ -34,7 +34,8 @@ fn defaults() {
     assert_eq!(args.threads, 4);
     assert_eq!(args.progress_every, Duration::from_secs(5));
     assert_eq!(args.ping_every, Duration::from_secs(5));
-    assert_eq!(args.connect.view_distance, 4);
+    assert_eq!(args.connect.view_distance, None);
+    assert_eq!(connection(&args.connect).unwrap().view_distance, 4);
     let spec = run_spec(&args);
     assert_eq!(spec.spec.as_deref(), Some("smoke"));
     assert_eq!((spec.count, spec.duration, spec.join_rate, spec.max_logins), (None, None, None, None));

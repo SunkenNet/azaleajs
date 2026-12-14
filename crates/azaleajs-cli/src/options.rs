@@ -142,9 +142,9 @@ pub struct ConnectArgs {
     /// The Microsoft account for --auth microsoft (device-code login, cached).
     #[arg(long)]
     pub email: Option<String>,
-    /// Render distance sent to the server, in chunks.
-    #[arg(long, default_value_t = 4)]
-    pub view_distance: u8,
+    /// Render distance in chunks. Defaults to 32 for manual Java MCP players and 4 for runs.
+    #[arg(long)]
+    pub view_distance: Option<u8>,
 }
 
 #[derive(Args, Clone, Debug, Default)]

@@ -84,6 +84,8 @@ pub struct Hit {
 
 /// Every block state's model with its textures, the resource packs laid over.
 pub struct BlockTextures {
+    pub(crate) font: crate::screenshot::font::Font,
+    pub(crate) skin: Option<RgbaImage>,
     assets: azaleajs_assets::Assets,
     textures: HashMap<String, Arc<Texture>>,
     models: Mutex<HashMap<u16, Arc<Vec<PreparedModel>>>>,
@@ -197,7 +199,9 @@ impl BlockTextures {
             }
             used.push(pack.clone());
         }
-        Ok(BlockTextures { assets, textures, models: Mutex::new(HashMap::new()), packs: used })
+        let font = crate::screenshot::font::Font::load(&dir);
+        let skin = image::open(dir.join("textures/entity/player/wide/steve.png")).ok().map(|img| img.into_rgba8());
+        Ok(BlockTextures { font, skin, assets, textures, models: Mutex::new(HashMap::new()), packs: used })
     }
 
     fn texture(&self, model: &BlockModel, reference: &str) -> Option<Arc<Texture>> {

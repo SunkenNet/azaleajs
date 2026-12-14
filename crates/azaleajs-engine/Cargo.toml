@@ -24,6 +24,7 @@ zip = { version = "6", default-features = false, features = ["deflate"] }
 azalea-codec = { path = "../../vendor/azalea/azalea-codec", default-features = false }
 azalea-crypto = { path = "../../vendor/azalea/azalea-crypto", default-features = false }
 anyhow.workspace = true
+glam.workspace = true
 serde_json.workspace = true
 serde.workspace = true
 tokio.workspace = true

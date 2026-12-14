@@ -1,0 +1,38 @@
+# Why: stationary NPCs and fixed displays can receive their only rotation with AddEntity.
+# The default text opacity is signed byte -1 on the wire (255), including when omitted.
+diff --git a/azalea-entity/src/metadata.rs b/azalea-entity/src/metadata.rs
+index 595753da..878a2607 100644
+--- a/azalea-entity/src/metadata.rs
++++ b/azalea-entity/src/metadata.rs
+@@ -3132,7 +3132,7 @@ impl Default for TextDisplayMetadataBundle {
+             text: Text(Default::default()),
+             line_width: LineWidth(200),
+             background_color: BackgroundColor(1073741824),
+-            text_opacity: TextOpacity(127),
++            text_opacity: TextOpacity(255),
+             style_flags: StyleFlags(0),
+         }
+     }
+diff --git a/azalea-protocol/src/packets/game/c_add_entity.rs b/azalea-protocol/src/packets/game/c_add_entity.rs
+index 44fded7c..d01ca8e1 100644
+--- a/azalea-protocol/src/packets/game/c_add_entity.rs
++++ b/azalea-protocol/src/packets/game/c_add_entity.rs
+@@ -37,11 +37,16 @@ impl ClientboundAddEntity {
+     /// [`Self::apply_metadata`].
+     #[cfg(feature = "bevy_ecs")]
+     pub fn as_entity_bundle(&self, world_name: WorldName) -> azalea_entity::EntityBundle {
+-        azalea_entity::EntityBundle::new(
++        let mut bundle = azalea_entity::EntityBundle::new(
+             self.uuid,
+             self.id,
+             self.position,
+             self.entity_type,
+             world_name,
+-        )
++        );
++        bundle.direction = super::c_move_entity_pos_rot::CompactLookDirection {
++            y_rot: self.y_rot,
++            x_rot: self.x_rot,
++        }.into();
++        bundle
+     }

@@ -1,20 +1,25 @@
 //! What a bot sees, drawn on the CPU from the blocks and entities its client knows: one ray per pixel through the
 //! voxel grid (no GPU), each block drawn from its model and textures (textures.rs: the vanilla client assets with the
-//! resource packs laid over), with face shading
-//! and distance fog, entities as boxes. Without the client assets (no cache and no network) the blocks are flat
-//! colours. The Vulkan renderer (`--render`) draws the real thing.
+//! resource packs laid over), with face shading and distance fog. Project display text against the
+//! voxel depths. Players use the default skin and other entities use boxes. Without cached client
+//! assets or a network connection the blocks fall back to flat colours and text is unavailable.
+mod display;
+pub(crate) mod font;
+mod player;
+mod terrain;
 
 use std::collections::HashMap;
 use std::io::Cursor;
 
 use anyhow::{Result, anyhow};
-use azalea::BlockPos;
 use azalea::Client;
 use azalea::Vec3;
 use azalea::block::{BlockState, BlockTrait};
 use azalea::entity::{EntityKindComponent, Position, dimensions::EntityDimensions};
 use azalea::world::WorldName;
+use display::Camera;
 use image::{ImageBuffer, Rgb};
+use serde_json::{Value, json};
 
 use crate::classify;
 
@@ -146,6 +151,7 @@ fn ray_box(origin: Vec3, direction: Vec3, min: Vec3, max: Vec3) -> Option<(f64, 
 /// A screenshot: the PNG, and how its blocks were drawn.
 pub struct Shot {
     pub png: Vec<u8>,
+    pub review: Value,
     /// The block textures were drawn (else flat colours, and why in `note`).
     pub textured: bool,
     pub note: Option<String>,
@@ -155,22 +161,32 @@ pub struct Shot {
 
 /// A PNG of what the bot sees: `width` x `height`, horizontal field of view in degrees, up to `reach` blocks.
 pub fn screenshot(client: &Client, width: u32, height: u32, fov_degrees: f64, reach: f64) -> Result<Shot> {
+    capture(client, width, height, fov_degrees, reach, &Value::Null)
+}
+
+pub(crate) fn capture(
+    client: &Client,
+    width: u32,
+    height: u32,
+    fov_degrees: f64,
+    reach: f64,
+    hud: &Value,
+) -> Result<Shot> {
+    anyhow::ensure!(
+        width > 0 && width <= 1920 && height > 0 && height <= 1080 && fov_degrees.is_finite() && reach.is_finite(),
+        "invalid screenshot dimensions or camera"
+    );
+    let reach = reach.clamp(1., 512.);
+    let fov_degrees = fov_degrees.clamp(1., 179.9);
     let textures = crate::textures::shared();
     let me = client.entity;
     let eye = client.entity().eye_position().map_err(|error| anyhow!("{error}"))?;
     let look = client.direction().map_err(|error| anyhow!("{error}"))?;
     let yaw = (look.y_rot() as f64).to_radians();
     let pitch = (look.x_rot() as f64).to_radians();
-    // Vanilla: yaw 0 looks south (+z); x = -sin(yaw)cos(pitch), y = -sin(pitch), z = cos(yaw)cos(pitch).
-    let forward = Vec3::new(-yaw.sin() * pitch.cos(), -pitch.sin(), yaw.cos() * pitch.cos());
-    let right = Vec3::new(-yaw.cos(), 0.0, -yaw.sin());
-    let up = Vec3::new(
-        right.y * forward.z - right.z * forward.y,
-        right.z * forward.x - right.x * forward.z,
-        right.x * forward.y - right.y * forward.x,
-    );
-    let up = Vec3::new(-up.x, -up.y, -up.z);
-
+    let cam = Camera::new(display::vec(eye), yaw, pitch, width, fov_degrees);
+    let mut labels = Vec::new();
+    let mut players = Vec::new();
     let mut boxes = Vec::new();
     {
         let mut ecs = client.ecs.write();
@@ -186,9 +202,29 @@ pub fn screenshot(client: &Client, width: u32, height: u32, fov_degrees: f64, re
             if entity == me || Some(world_name) != my_world.as_ref() || position.distance_to(eye) > reach {
                 continue;
             }
+            let e = ecs.entity(entity);
+            if e.get::<azalea::entity::LoadedBy>().is_some_and(|by| !by.0.contains(&me))
+                || e.get::<azalea::entity::metadata::Invisible>().is_some_and(|i| i.0)
+            {
+                continue;
+            }
+            if e.contains::<azalea::entity::metadata::Text>() {
+                if let Some(label) = display::Label::read(e, display::vec(**position), &cam) {
+                    labels.push(label)
+                }
+                continue;
+            }
             let dimensions = dimensions.cloned().unwrap_or(EntityDimensions::new(0.6, 1.8));
             let half = dimensions.width as f64 / 2.0;
             let name = kind.0.to_string();
+            if name == "player" || name == "minecraft:player" {
+                let look = e.get::<azalea::entity::LookDirection>().copied().unwrap_or_default();
+                players.push(player::Player::new(display::vec(**position), look, display::vec(eye)));
+                continue;
+            }
+            if half <= 0. || dimensions.height <= 0. || name.ends_with("interaction") {
+                continue;
+            }
             let colour = match classify::entity_category(&name) {
                 "player" => [0.20, 0.35, 0.85],
                 "hostile" => [0.80, 0.15, 0.15],
@@ -205,7 +241,11 @@ pub fn screenshot(client: &Client, width: u32, height: u32, fov_degrees: f64, re
     }
 
     let world = client.world().map_err(|error| anyhow!("{error}"))?;
-    let world = world.read();
+    let min_y = world.read().chunks.min_y();
+    let partial = client.partial_world().map_err(|e| anyhow!("{e}"))?;
+    let mut world = terrain::Terrain::capture(&partial.read().chunks, min_y, eye, reach);
+    world.inspect();
+    let mut depths = vec![f64::INFINITY; (width * height) as usize];
     let mut palette: HashMap<u16, Option<[f32; 3]>> = HashMap::new();
     let mut colour_for = |state: BlockState| -> Option<[f32; 3]> {
         *palette.entry(state.id()).or_insert_with(|| {
@@ -234,13 +274,10 @@ pub fn screenshot(client: &Client, width: u32, height: u32, fov_degrees: f64, re
         for px in 0..width {
             let sx = ((px as f64 + 0.5) / width as f64 * 2.0 - 1.0) * half_width;
             let sy = (1.0 - (py as f64 + 0.5) / height as f64 * 2.0) * half_height;
-            let mut direction = Vec3::new(
-                forward.x + right.x * sx + up.x * sy,
-                forward.y + right.y * sx + up.y * sy,
-                forward.z + right.z * sx + up.z * sy,
-            );
-            let length = (direction.x * direction.x + direction.y * direction.y + direction.z * direction.z).sqrt();
-            direction = Vec3::new(direction.x / length, direction.y / length, direction.z / length);
+            let raw = cam.forward + cam.right * sx + cam.up * sy;
+            let length = raw.length();
+            let ray = raw / length;
+            let direction = Vec3::new(ray.x, ray.y, ray.z);
 
             // Voxel traversal (Amanatides & Woo).
             let mut cell = [eye.x.floor() as i32, eye.y.floor() as i32, eye.z.floor() as i32];
@@ -264,7 +301,7 @@ pub fn screenshot(client: &Client, width: u32, height: u32, fov_degrees: f64, re
             let mut distance = 0.0;
             let mut face_axis = 1;
             while distance <= reach {
-                let state = world.get_block_state(BlockPos::new(cell[0], cell[1], cell[2]));
+                let state = world.block(cell);
                 match (&textures, state) {
                     (Ok(textures), Some(state)) if !state.is_air() => {
                         if let Some(found) = textures.hit(state, cell, origin, dir) {
@@ -306,8 +343,16 @@ pub fn screenshot(client: &Client, width: u32, height: u32, fov_degrees: f64, re
                     hit = Some((t, axis, entity.colour));
                 }
             }
+            for player in &players {
+                if let Some((t, axis, colour)) = player.hit(ray, textures.as_ref().ok().and_then(|t| t.skin.as_ref()))
+                    && hit.is_none_or(|(d, _, _)| t < d)
+                {
+                    hit = Some((t, axis, colour))
+                }
+            }
             let colour = match hit {
                 Some((t, axis, base)) => {
+                    depths[(py * width + px) as usize] = t / length;
                     let shade = match axis {
                         // Already shaded by its face (a textured block).
                         usize::MAX => 1.0,
@@ -340,11 +385,24 @@ pub fn screenshot(client: &Client, width: u32, height: u32, fov_degrees: f64, re
             );
         }
     }
+    let font = textures.as_ref().ok().map(|t| &t.font).filter(|f| f.available());
+    let mut displays = Vec::new();
+    let mut regions = Vec::new();
+    if let Some(font) = font {
+        displays = display::draw(&cam, &mut labels, font, &mut image, &depths);
+        regions = display::hud(&mut image, font, hud);
+    }
+    let review = json!({"reach":reach,"horizontalFov":fov_degrees,"loadedColumns":world.loaded,
+        "nearestMissingColumnChebyshevChunks":world.nearest_missing,
+        "potentialOverlaps":display::overlaps(&displays,&regions),"solidLeafPlanes":world.planes,"inspectSectionOrigins":world.samples,
+        "bitmapFont":font.is_some(),"nearbyTextDisplays":labels.len(),"onScreen":displays,
+        "defaultSkinPlayers":players.len()});
     let mut bytes = Vec::new();
     image.write_to(&mut Cursor::new(&mut bytes), image::ImageFormat::Png)?;
     Ok(match textures {
-        Ok(textures) => Shot { png: bytes, textured: true, note: None, packs: textures.packs.clone() },
+        Ok(textures) => Shot { review, png: bytes, textured: true, note: None, packs: textures.packs.clone() },
         Err(error) => Shot {
+            review,
             png: bytes,
             textured: false,
             note: Some(format!("flat colours: no block textures ({error})")),

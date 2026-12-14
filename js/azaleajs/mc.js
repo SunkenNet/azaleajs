@@ -11,10 +11,8 @@ import { DrivenPlayer } from 'azaleajs:driven';
 
 const JOIN_TIMEOUT_MILLIS = 30000;
 const CHAT_KEPT = 200;
-const SCREENSHOT_REACH = 48;
 const DEFAULT_WIDTH = 640;
 const DEFAULT_HEIGHT = 360;
-const FIELD_OF_VIEW = 70;
 const TAP_MILLIS = 100;
 const CLICK_ANSWER_MILLIS = 1000;
 const MOUSE_WINDOW_MILLIS = 750;
@@ -260,7 +258,8 @@ export class Players {
     const bot = this.bot(name);
     const started = Date.now();
     const pose = bot.pose();
-    const drawn = bot.client.screenshot({ width, height, fov: FIELD_OF_VIEW, reach: SCREENSHOT_REACH });
+    const hud = bot.client.edition === 'bedrock' ? undefined : bot.hudView();
+    const drawn = bot.client.screenshot({ width, height, hud: hud && { sidebar: hud.sidebar, bossBars: hud.bossBars } });
     if (drawn.renderer === 'cinnabar') {
       return { text: `${name} on Bedrock at ${round(pose.x)} ${round(pose.y)} ${round(pose.z)} (Cinnabar ${drawn.width}×${drawn.height})`, pngs: [drawn.png] };
     }
@@ -271,8 +270,11 @@ export class Players {
         + (drawn.textured
           ? ' (blocks from their models and textures' + (drawn.packs && drawn.packs.length > 0 ? ', with ' + drawn.packs.join(', ') + ' laid over' : '')
           : ' (' + (drawn.note ?? 'blocks as flat colours'))
-        + ', entities as boxes; GUI, HUD and item models are not drawn: read them with mc_window'
-        + ' and mc_hud; `azaleajs run --render --screenshot` draws the real client view)',
+        + ', approximate entities, sidebar and boss bars, no menus or item models)'
+        + (drawn.review.solidLeafPlanes ? ' Inspect ' + drawn.review.solidLeafPlanes + ' solid 16×16 leaf planes.' : '')
+        + (drawn.review.potentialOverlaps.length ? ' Check overlapping display bounds.' : '')
+        + (drawn.review.bitmapFont ? '' : ' Missing bitmap font. Text visibility unverified.')
+        + '\n' + JSON.stringify(drawn.review),
       pngs: [drawn.png],
     };
   }
