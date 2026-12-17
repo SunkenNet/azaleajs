@@ -1,7 +1,7 @@
 //! Sprint mode (`run --sprint`): the bots tick as fast as a lockstep server lets them instead of every 50 ms, so a run
 //! plays its game time in less wall time.
 //!
-//! **The lockstep protocol** (a server's `ticksync` plugin; docs/ARCHITECTURE.md "Sprint"):
+//! **The lockstep protocol** (a server's `ticksync` plugin):
 //! - A bot in the game opts in with a serverbound custom payload on `ticksync:lockstep` (a VarInt: the version, 1), sent
 //!   again every second until it is answered.
 //! - The server ends each of its ticks with a clientbound custom payload on `ticksync:tick` to every bot that opted in:
@@ -240,7 +240,7 @@ pub fn say_hello(
                     let mut refused = sprint.0.refused.lock();
                     if refused.is_none() {
                         *refused = Some(format!(
-                            "{name} got no lockstep marker within {} s of saying hello on {HELLO_CHANNEL}: the server does not lockstep (a server with a ticksync lockstep plugin on, docs/ARCHITECTURE.md \"Sprint\"); run without --sprint",
+                            "{name} got no lockstep marker within {} s of saying hello on {HELLO_CHANNEL}: enable the ticksync lockstep plugin on the server or run without --sprint",
                             HELLO_WAIT.as_secs()
                         ));
                     }

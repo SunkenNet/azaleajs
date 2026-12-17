@@ -1,0 +1,78 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.azaleajs.signal": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            "idle"
+          ],
+          "transitions": [
+            {
+              "walk": "query.variant == 1"
+            },
+            {
+              "raise": "query.variant == 2"
+            },
+            {
+              "sweep": "query.variant == 3"
+            }
+          ],
+          "blend_transition": 0.35
+        },
+        "walk": {
+          "animations": [
+            "walk"
+          ],
+          "transitions": [
+            {
+              "idle": "query.variant == 0"
+            },
+            {
+              "raise": "query.variant == 2"
+            },
+            {
+              "sweep": "query.variant == 3"
+            }
+          ],
+          "blend_transition": 0.35
+        },
+        "raise": {
+          "animations": [
+            "raise"
+          ],
+          "transitions": [
+            {
+              "idle": "query.variant == 0"
+            },
+            {
+              "walk": "query.variant == 1"
+            },
+            {
+              "sweep": "query.variant == 3"
+            }
+          ],
+          "blend_transition": 0.35
+        },
+        "sweep": {
+          "animations": [
+            "sweep"
+          ],
+          "transitions": [
+            {
+              "idle": "query.variant == 0"
+            },
+            {
+              "walk": "query.variant == 1"
+            },
+            {
+              "raise": "query.variant == 2"
+            }
+          ],
+          "blend_transition": 0.35
+        }
+      }
+    }
+  }
+}

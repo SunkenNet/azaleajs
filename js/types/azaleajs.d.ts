@@ -316,6 +316,36 @@ declare module 'azaleajs:client' {
   export const SprintDirection: { readonly Forward: 'forward'; readonly ForwardLeft: 'forwardLeft'; readonly ForwardRight: 'forwardRight' };
   export type SprintDirection = (typeof SprintDirection)[keyof typeof SprintDirection];
 
+  /** A Bedrock client entity as the headless client animates it. Positions are world coordinates. */
+  export interface BedrockModel {
+    entity: string;
+    render_controllers: string[];
+    geometry: string[];
+    textures: string[];
+    /** The pack each texture file came from, after pack precedence. */
+    texture_packs: string[];
+    controllers: Record<string, { state: string; time: number; entered: number; blending_from?: string }>;
+    animations: { name: string; time: number; weight: number }[];
+    variables: Record<string, number | string>;
+    /** Bone pivots and geometry locators. */
+    landmarks: Record<string, [number, number, number]>;
+    /** The world direction each locator's front (its -Z) points, after bone and locator rotations. */
+    locator_facing?: Record<string, [number, number, number]>;
+    quads: number;
+    /** The latest animation events (timeline scripts, particle and sound effects), oldest first; time is the actor's life time in seconds. A sound a pack defines in sound_definitions.json names the file picked by weight and whether a pack ships it. */
+    events?: { kind: 'timeline' | 'particle' | 'sound'; name: string; animation: string; time: number; file?: string; present?: boolean }[];
+    /** Why no model was drawn (the collision box is drawn instead). */
+    fallback?: string;
+    problems?: string[];
+  }
+
+  /** What a Bedrock screenshot showed of each actor. */
+  export interface ActorShot {
+    runtime_id: number; type: string; pixels: number; model: boolean;
+    bounds?: [number, number, number, number];
+    landmarks?: Record<string, { x: number; y: number; visible: boolean; color: [number, number, number] }>;
+  }
+
   /** Another entity as the bot sees it, as of the last game tick. */
   export class Entity {
     /** The network id (azalea's MinecraftEntityId). */
@@ -343,6 +373,12 @@ declare module 'azaleajs:client' {
     alive: boolean;
     /** Bits of ENTITY_TRAITS: what a player sees of it beyond its body. */
     traits: number;
+    /** Bedrock only: the synced variant (minecraft:variant). */
+    variant: number | null;
+    /** Bedrock only: synced entity properties by name. */
+    properties: Record<string, number | boolean | string> | null;
+    /** Bedrock only: the client model resolved from resource packs, as of the last client tick. */
+    model: BedrockModel | null;
     /** A tamed animal's owner (uuid). */
     owner: string | null;
     /** A villager's profession ('farmer', 'none', 'nitwit') and level. */
@@ -610,7 +646,10 @@ declare module 'azaleajs:client' {
     respawn(): void;
     disconnect(): void;
     waitTicks(ticks?: number): Promise<void>;
-    screenshot(options?: { width?: number; height?: number; fov?: number; reach?: number; path?: string }): { png: string; renderer?: string; path?: string };
+    screenshot(options?: { width?: number; height?: number; fov?: number; reach?: number; trace?: boolean; path?: string }): { png: string; renderer?: string; path?: string; actors?: ActorShot[] };
+    /** Bedrock only. Log every client tick to a .gob.gz movie trace that bedrock/client -movie replays. */
+    traceStart(path: string): { path: string };
+    traceStop(): { path: string; frames: number };
     /** Bedrock only. Read the most recent rendered player snapshot. */
     bedrockState(): {
       particles: ParticleFrame; frame: number; screens: string[]; form: unknown;
@@ -618,7 +657,7 @@ declare module 'azaleajs:client' {
     };
     bedrockInput(input: Record<string, unknown>): unknown;
     recordStart(path: string, fps?: number): unknown;
-    recordStop(): unknown;
+    recordStop(): { path: string; frames: number; dropped: number };
   }
   export default Client;
 }

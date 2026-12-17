@@ -213,6 +213,11 @@ export class Entity {
     this.owner = null;
     this.profession = null;
     this.level = 0;
+    // Bedrock only: the synced variant and entity properties, and the client
+    // model the bot resolved from resource packs (controller states, landmarks).
+    this.variant = null;
+    this.properties = null;
+    this.model = null;
   }
 
   get baby() {
@@ -258,6 +263,9 @@ export class Entity {
     this.owner = json.owner ?? null;
     this.profession = json.profession ?? null;
     this.level = json.level ?? 0;
+    this.variant = json.variant ?? null;
+    this.properties = json.properties ?? null;
+    this.model = json.model ?? null;
   }
 
   // The point a player aims at to hit it (its eyes, roughly).
@@ -1377,7 +1385,7 @@ export class Client extends EventEmitter {
     });
   }
 
-  // The latest Cinnabar snapshot, including the particle simulation and submitted draw count.
+  // The latest Bedrock snapshot, including the particle simulation and submitted draw count.
   bedrockState() {
     return this._op('bedrockState');
   }
@@ -1394,9 +1402,18 @@ export class Client extends EventEmitter {
     return this._op('recordStop');
   }
 
-  // A base64 PNG. Bedrock captures the rendered window and optionally writes options.path.
+  // A base64 PNG. Bedrock renders the current view and optionally writes options.path.
   screenshot(options = {}) {
     return this._op('screenshot', options);
+  }
+
+  // Bedrock only. Log every client tick (camera, actors, terrain changes) to a .gob.gz movie trace for replay.
+  traceStart(path) {
+    return this._op('traceStart', { path });
+  }
+
+  traceStop() {
+    return this._op('traceStop');
   }
 
   // --- events ----------------------------------------------------------------------------------------------------

@@ -1,0 +1,70 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.labtest.lantern.rest": {
+      "loop": true,
+      "animation_length": 2,
+      "bones": {
+        "stem": {
+          "rotation": {
+            "0.0": [0, 0, 0],
+            "1.0": {
+              "post": [0, 0, 8],
+              "lerp_mode": "catmullrom"
+            },
+            "2.0": [0, 0, 0]
+          }
+        }
+      }
+    },
+    "animation.labtest.lantern.grow": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 1.0,
+      "bones": {
+        "lamp": {
+          "scale": {
+            "0.0": [1, 1, 1],
+            "1.0": [1.5, 1.5, 1.5]
+          }
+        },
+        "shade": {
+          "position": [0, "2 * math.min(query.anim_time, 1.0)", 0]
+        }
+      },
+      "timeline": {
+        "0.0": "variable.grow_events = variable.grow_events + 1;"
+      },
+      "sound_effects": {
+        "0.25": { "effect": "chime" }
+      },
+      "particle_effects": {
+        "0.5": { "effect": "spark", "locator": "wick" }
+      }
+    },
+    "animation.labtest.lantern.recover": {
+      "loop": false,
+      "animation_length": 1.5,
+      "bones": {
+        "lamp": {
+          "rotation": {
+            "0.0": [0, 0, 0],
+            "0.75": [0, 180, 0],
+            "1.5": [0, 360, 0]
+          }
+        },
+        "stem": {
+          "position": [0, "-1 * math.sin(120 * query.anim_time)", 0]
+        }
+      }
+    },
+    "animation.labtest.lantern.sway": {
+      "loop": true,
+      "animation_length": 4,
+      "bones": {
+        "base": {
+          "rotation": [0, "10 * math.cos(90 * query.anim_time)", 0]
+        }
+      }
+    }
+  }
+}

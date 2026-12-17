@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Entity Lab - Signal",
+    "description": "Articulated probe, motion and cutout textures",
+    "uuid": "4929513c-a9af-4077-867e-29f3b27a4d81",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "f4969c7c-8977-465e-a15c-141d60dab3f5",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

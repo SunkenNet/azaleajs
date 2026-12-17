@@ -1,8 +1,7 @@
 # One bottle through every stage, water to awkward to swiftness to long, then splash and lingering, while a bottle with no recipe for a reagent waits it out.
 size 8
 ticks 13
-# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
-# case that owns its environment").
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick.
 0 gamerule random_tick_speed 0
 0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
 0 setblock ~3 ~1 ~3 minecraft:brewing_stand{Fuel:20,Items:[{Slot:0b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:water"}}},{Slot:1b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:thick"}}},{Slot:3b,id:"minecraft:nether_wart",count:1}]}

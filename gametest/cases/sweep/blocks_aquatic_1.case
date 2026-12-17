@@ -1,8 +1,7 @@
 # Sweep of fluids, corals, kelp and the like, each in a ring of stone that holds its water (1/1): every default state placed on its support and every property value read back, the drops for an empty hand and the right tools, what pops off (or, for the blocks vanilla keeps, what stays) when the support goes, and what breaking each one drops.
 size 32
 ticks 20
-# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
-# case that owns its environment").
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick.
 0 gamerule random_tick_speed 0
 0 setblock ~1 ~ ~1 minecraft:barrel
 0 setblock ~ ~2 ~1 minecraft:stone

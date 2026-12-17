@@ -1,0 +1,14 @@
+{
+  "setup": [
+    "time set noon",
+    "weather clear",
+    "fill ~-12 200 ~-4 ~12 200 ~16 white_concrete",
+    "fill ~-10 201 ~12 ~10 207 ~12 blue_concrete",
+    "fill ~-5 201 ~6 ~-3 204 ~8 red_concrete",
+    "fill ~3 201 ~5 ~4 203 ~7 yellow_concrete",
+    "fill ~-1 201 ~9 ~1 202 ~10 lime_concrete",
+    "execute align xz run tp @s ~0.5 201 ~0.5 0 0"
+  ],
+  "ticksPerView": 30,
+  "views": [[0, 0], [-28, 8], [27, 4], [0, 22], [12, -12], [-12, -6]]
+}

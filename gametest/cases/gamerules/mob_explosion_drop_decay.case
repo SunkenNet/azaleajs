@@ -1,8 +1,7 @@
 # mob_explosion_drop_decay: on (the default), a creeper's blast destroys a 3x3 patch of dirt but each block drops only with a chance of 1 in its radius of 3; off, the next creeper's blast drops all 9.
 size 16
 ticks 8
-# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
-# case that owns its environment").
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick.
 0 gamerule random_tick_speed 0
 0 fill ~ ~ ~ ~15 ~ ~15 minecraft:obsidian
 0 fill ~2 ~ ~2 ~4 ~ ~4 minecraft:dirt

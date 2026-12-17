@@ -3,7 +3,7 @@
 //! azalea's events must come out in JavaScript; JavaScript calls the client's methods, and the bot must send the
 //! packets a vanilla client would.
 //!
-//! One section per group of the API (requirement 6 of docs/GOAL.md): events, state, actions, the path finder, and the
+//! One section per group of the API: events, state, actions, the path finder, and the
 //! data modules (vec3, registry, text, block). They share one bot, so they run in order.
 
 use std::sync::OnceLock;

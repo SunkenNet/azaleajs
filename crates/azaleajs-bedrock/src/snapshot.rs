@@ -1,4 +1,4 @@
-//! Translate Cinnabar's rendered player, inventory and chat into the shared script vocabulary.
+//! Translate Bedrock player, inventory and chat into the shared script vocabulary.
 use anyhow::{Context, Result, bail};
 use azaleajs_engine::classify;
 use serde_json::{Value, json};
@@ -42,7 +42,7 @@ fn inventory(menu: &Value) -> Value {
 }
 
 fn chat(row: &Value) -> Value {
-    let sender = row["source"].as_str().map(|name| name.trim_end_matches("§r")).filter(|s| !s.is_empty());
+    let sender = row["source"].as_str().map(|name| name.trim_end_matches("\u{a7}r")).filter(|s| !s.is_empty());
     let text = row["message"].as_str().unwrap_or_default();
     let message = sender.map(|s| format!("<{s}> {text}")).unwrap_or_else(|| text.into());
     json!({"sender":sender,"message":message,"content":text,"json":{"text":message},
@@ -87,8 +87,11 @@ impl Snapshot {
         for actor in frame["actors"].as_array().into_iter().flatten() {
             let kind = classify::short_name(actor["type"].as_str().unwrap_or("unknown"));
             entities.push(json!({"id":actor["runtime_id"],"kind":kind,"category":classify::entity_category(kind),
-                "position":point(&actor["position"]),"username":if kind=="player"{actor["name"].as_str().map(|n|n.trim_end_matches("§r"))}else{None},
-                "health":actor["health"][0],"width":0.6,"height":1.8}));
+                "position":point(&actor["position"]),"username":if kind=="player"{actor["name"].as_str().map(|n|n.trim_end_matches("\u{a7}r"))}else{None},
+                "customName":actor["custom_name"],"health":actor["health"],"velocity":point(&actor["velocity"]),
+                "yRot":actor["yaw"],"xRot":actor["pitch"],
+                "width":actor["width"].as_f64().unwrap_or(0.6),"height":actor["height"].as_f64().unwrap_or(1.8),
+                "variant":actor["variant"],"properties":actor["properties"],"model":actor["model"]}));
         }
         self.world = json!({"world":format!("bedrock:{id}"),"tick":frame["frame_count"],"entities":entities});
         let seconds = frame["game_seconds"].as_f64().unwrap_or_default() as u64;
@@ -148,7 +151,7 @@ mod tests {
     #[test]
     fn chat_is_dispatched_once_and_player_and_item_names_match_scripts() {
         let mut s = Snapshot::default();
-        let frame = json!({"messages":[{"source":"Alex§r","message":"come","kind":"Chat","sequence":2}],
+        let frame = json!({"messages":[{"source":"Alex\u{a7}r","message":"come","kind":"Chat","sequence":2}],
             "inventory":{"inventory":[{"identifier":"minecraft:stone","count":3}]},
             "actors":[{"runtime_id":23,"type":"minecraft:player","name":"Alex","position":[1,2,3]}]});
         let events = s.update(frame.clone(), 7);

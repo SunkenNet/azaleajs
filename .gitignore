@@ -7,6 +7,18 @@
 .azaleajs/
 *.log
 
+# Local captures and generated packs
+*.mp4
+*.m4v
+*.mov
+*.webm
+*.mkv
+*.avi
+*.wmv
+*.mcpack
+*.mcworld
+*.mcaddon
+
 # Node (type checks)
 node_modules/
 

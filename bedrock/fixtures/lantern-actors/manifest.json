@@ -1,0 +1,23 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Entity Lab - Lantern actors",
+    "description": "Server-side lantern entity with a synced int property for the asset variant",
+    "uuid": "63330f8e-8556-4784-b49b-dfa053bd6c11",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "6193d9f1-fcc7-49f7-8817-152170dd061d",
+      "version": [1, 0, 0]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "6923b082-bd16-471f-91b5-8d210147d4c3",
+      "version": [1, 0, 0]
+    }
+  ]
+}

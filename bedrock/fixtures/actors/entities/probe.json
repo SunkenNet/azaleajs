@@ -1,0 +1,55 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "azaleajs:probe",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "components": {
+      "minecraft:physics": { "has_gravity": false, "has_collision": false },
+      "minecraft:health": { "value": 12, "max": 12 },
+      "minecraft:collision_box": { "width": 1.25, "height": 1.5 },
+      "minecraft:persistent": {},
+      "minecraft:nameable": {},
+      "minecraft:interact": {
+        "interactions": [{
+          "on_interact": { "event": "azaleajs:grow", "target": "self" },
+          "interact_text": "Grow"
+        }]
+      }
+    },
+    "component_groups": {
+      "azaleajs:idle": { "minecraft:variant": { "value": 0 } },
+      "azaleajs:walk": { "minecraft:variant": { "value": 1 } },
+      "azaleajs:raise": { "minecraft:variant": { "value": 2 } },
+      "azaleajs:sweep": { "minecraft:variant": { "value": 3 } },
+      "azaleajs:tall": { "minecraft:collision_box": { "width": 1.25, "height": 3.0 } },
+      "azaleajs:gone": { "minecraft:instant_despawn": {} }
+    },
+    "events": {
+      "azaleajs:idle": {
+        "remove": { "component_groups": ["azaleajs:walk", "azaleajs:raise", "azaleajs:sweep"] },
+        "add": { "component_groups": ["azaleajs:idle"] }
+      },
+      "azaleajs:walk": {
+        "remove": { "component_groups": ["azaleajs:idle", "azaleajs:raise", "azaleajs:sweep"] },
+        "add": { "component_groups": ["azaleajs:walk"] }
+      },
+      "azaleajs:raise": {
+        "remove": { "component_groups": ["azaleajs:idle", "azaleajs:walk", "azaleajs:sweep"] },
+        "add": { "component_groups": ["azaleajs:raise"] }
+      },
+      "azaleajs:sweep": {
+        "remove": { "component_groups": ["azaleajs:idle", "azaleajs:walk", "azaleajs:raise"] },
+        "add": { "component_groups": ["azaleajs:sweep"] }
+      },
+      "azaleajs:grow": {
+        "remove": { "component_groups": ["azaleajs:idle", "azaleajs:walk", "azaleajs:sweep"] },
+        "add": { "component_groups": ["azaleajs:tall", "azaleajs:raise"] }
+      },
+      "azaleajs:remove": { "add": { "component_groups": ["azaleajs:gone"] } }
+    }
+  }
+}

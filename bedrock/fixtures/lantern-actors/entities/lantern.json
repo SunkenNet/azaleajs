@@ -1,0 +1,84 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "labtest:lantern",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "properties": {
+        "labtest:phase": {
+          "type": "int",
+          "range": [0, 2],
+          "default": 0,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:health": {
+        "value": 8,
+        "max": 8
+      },
+      "minecraft:collision_box": {
+        "width": 1.0,
+        "height": 1.5
+      },
+      "minecraft:persistent": {},
+      "minecraft:nameable": {},
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {
+              "event": "labtest:grow",
+              "target": "self"
+            },
+            "interact_text": "Grow"
+          }
+        ]
+      }
+    },
+    "component_groups": {
+      "labtest:tall": {
+        "minecraft:collision_box": {
+          "width": 1.0,
+          "height": 2.5
+        }
+      },
+      "labtest:gone": {
+        "minecraft:instant_despawn": {}
+      }
+    },
+    "events": {
+      "labtest:grow": {
+        "set_property": {
+          "labtest:phase": 1
+        },
+        "add": {
+          "component_groups": ["labtest:tall"]
+        }
+      },
+      "labtest:recover": {
+        "set_property": {
+          "labtest:phase": 2
+        },
+        "remove": {
+          "component_groups": ["labtest:tall"]
+        }
+      },
+      "labtest:rest": {
+        "set_property": {
+          "labtest:phase": 0
+        }
+      },
+      "labtest:remove": {
+        "add": {
+          "component_groups": ["labtest:gone"]
+        }
+      }
+    }
+  }
+}

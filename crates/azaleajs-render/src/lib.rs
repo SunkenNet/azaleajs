@@ -1,7 +1,6 @@
 //! azaleajs-render: an optional Vulkan window that follows azaleajs bots.
 //!
-//! Ported from azalea-graphics (<https://github.com/urisinger/azalea-graphics>,
-//! MIT, commit b4cd817a; see `LICENSE-azalea-graphics.md`) and brought forward
+//! Ported from azalea-graphics (MIT, see `LICENSE-azalea-graphics`) and brought forward
 //! to the vendored azalea (MC 26.3, bevy 0.20).
 //!
 //! Without the `render` feature this crate only has the HUD data types, so a

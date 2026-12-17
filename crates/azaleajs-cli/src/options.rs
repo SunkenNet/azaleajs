@@ -130,7 +130,7 @@ pub enum Edition {
 /// How to reach the server and get in.
 #[derive(Args, Clone, Debug, Default)]
 pub struct ConnectArgs {
-    /// Java (azalea) or a hidden Bedrock player (Cinnabar, offline loopback BDS).
+    /// Java (azalea) or a headless Bedrock player (offline loopback BDS).
     #[arg(long, value_enum, default_value_t=Edition::Java)]
     pub edition: Edition,
     /// Server address. Java defaults to localhost:25565. Bedrock defaults to 127.0.0.1:19132.

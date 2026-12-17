@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.labtest.lantern": {
+      "initial_state": "rest",
+      "states": {
+        "rest": {
+          "animations": ["rest"],
+          "transitions": [
+            {
+              "growing": "variable.phase == 1"
+            }
+          ],
+          "blend_transition": 0.25
+        },
+        "growing": {
+          "animations": ["grow"],
+          "on_entry": ["variable.grow_count = variable.grow_count + 1;", "variable.sway_weight = 0;"],
+          "on_exit": ["variable.sway_weight = 0.5;"],
+          "transitions": [
+            {
+              "recovering": "variable.phase == 2"
+            }
+          ],
+          "blend_transition": 0.25
+        },
+        "recovering": {
+          "animations": ["recover"],
+          "transitions": [
+            {
+              "rest": "query.all_animations_finished"
+            }
+          ],
+          "blend_transition": 0.5
+        }
+      }
+    }
+  }
+}

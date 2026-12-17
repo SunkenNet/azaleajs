@@ -1,8 +1,7 @@
 # Oozing drops two size-2 slimes where a mob is removed after death, but no more than max_entity_cramming minus the slimes already within 2 blocks: with the rule at 3, a clear spot gets 2, one with 2 slimes gets 1, one with 3 gets none.
 size 16
 ticks 24
-# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
-# case that owns its environment").
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick.
 0 gamerule random_tick_speed 0
 0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
 0 gamerule max_entity_cramming 3

@@ -90,7 +90,7 @@ export class Players {
     const bedrock = JSON.parse(native.connection()).edition === 'bedrock';
     await bot.join(bedrock ? 120000 : JOIN_TIMEOUT_MILLIS);
     this.players.set(name, entry);
-    const joined = { player: name, joined: true, client: bedrock ? 'Cinnabar (Bedrock)' : 'azaleajs (azalea, Minecraft ' + registry().version + ')', state: bot.status() };
+    const joined = { player: name, joined: true, client: bedrock ? 'azaleajs (Bedrock)' : 'azaleajs (azalea, Minecraft ' + registry().version + ')', state: bot.status() };
     if (server) {
       joined.server = server;
     }
@@ -261,8 +261,13 @@ export class Players {
     const started = Date.now();
     const pose = bot.pose();
     const drawn = bot.client.screenshot({ width, height, fov: FIELD_OF_VIEW, reach: SCREENSHOT_REACH });
-    if (drawn.renderer === 'cinnabar') {
-      return { text: `${name} on Bedrock at ${round(pose.x)} ${round(pose.y)} ${round(pose.z)} (Cinnabar ${drawn.width}×${drawn.height})`, pngs: [drawn.png] };
+    if (drawn.renderer === 'bedrock') {
+      // Per actor: pixels drawn, whether the pack model (not the collision box) was used, and which landmarks show.
+      const actors = (drawn.actors ?? []).map((a) => ({
+        id: a.runtime_id, type: a.type, pixels: a.pixels, model: a.model, bounds: a.bounds ?? null,
+        visible: Object.entries(a.landmarks ?? {}).filter(([, l]) => l.visible).map(([bone]) => bone).sort(),
+      }));
+      return { text: `${name} on Bedrock at ${round(pose.x)} ${round(pose.y)} ${round(pose.z)} (CPU ${drawn.width}×${drawn.height})\nactors ${JSON.stringify(actors)}`, pngs: [drawn.png] };
     }
     const status = bot.status();
     return {

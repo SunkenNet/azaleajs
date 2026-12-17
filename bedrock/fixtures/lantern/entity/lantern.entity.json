@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "labtest:lantern",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/lantern",
+        "glow": "textures/entity/lantern_glow"
+      },
+      "geometry": {
+        "default": "geometry.labtest.lantern"
+      },
+      "particle_effects": {
+        "spark": "labtest:lantern_spark"
+      },
+      "sound_effects": {
+        "chime": "random.orb"
+      },
+      "animations": {
+        "phases": "controller.animation.labtest.lantern",
+        "rest": "animation.labtest.lantern.rest",
+        "grow": "animation.labtest.lantern.grow",
+        "recover": "animation.labtest.lantern.recover",
+        "sway": "animation.labtest.lantern.sway"
+      },
+      "scripts": {
+        "initialize": ["variable.sway_weight = 0.5;", "variable.grow_count = 0;"],
+        "pre_animation": ["variable.phase = query.property('labtest:phase');"],
+        "animate": [
+          "phases",
+          {
+            "sway": "variable.sway_weight"
+          }
+        ]
+      },
+      "render_controllers": ["controller.render.labtest.lantern"]
+    }
+  }
+}

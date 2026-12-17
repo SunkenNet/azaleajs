@@ -38,7 +38,7 @@ use crate::options::{ConnectArgs, Edition, McpArgs};
 const PROTOCOL_VERSION: &str = "2024-11-05";
 const TOOL_TIMEOUT: Duration = Duration::from_secs(150);
 fn edition_schema() -> Value {
-    json!({"type":"string","enum":["java","bedrock"],"description":"Bedrock uses a hidden Cinnabar client for local offline BDS. Defaults to the MCP server's edition."})
+    json!({"type":"string","enum":["java","bedrock"],"description":"Bedrock uses a headless client for local offline BDS. Defaults to the MCP server's edition."})
 }
 
 fn tool_connection(default: &ConnectArgs, input: &Value) -> Result<ConnectArgs> {
@@ -146,7 +146,7 @@ fn tools() -> Vec<Value> {
         tool("mc_record_stop", "Finish recording and return the MP4 path.", json!({"player":player()}), &["player"]),
         tool(
             "mc_screenshot",
-            "Bedrock returns the rendered Cinnabar PNG including HUD and particles. Java is drawn from the blocks and entities its client knows (block models and textures, --resource-packs laid over vanilla; no GUI or HUD: mc_window reads an open menu, mc_hud the HUD): a PNG, plus where it stands and what it looks at.",
+            "Bedrock returns the CPU-rendered PNG of blocks, client entity models from the server's resource packs (geometry, textures, animation controllers; the collision box when a model does not resolve) and pack particles, and a line listing each actor's drawn pixels and visible bones. Java is drawn from the blocks and entities its client knows (block models and textures, --resource-packs laid over vanilla; no GUI or HUD: mc_window reads an open menu, mc_hud the HUD): a PNG, plus where it stands and what it looks at.",
             json!({ "player": player(), "width": { "type": "integer", "minimum": 64, "maximum": 1280, "default": 640 }, "height": { "type": "integer", "minimum": 64, "maximum": 720, "default": 360 } }),
             &["player"],
         ),
@@ -177,7 +177,7 @@ fn tools() -> Vec<Value> {
         ),
         tool(
             "mc_mouse",
-            "Click a mouse button: left hits the entity under the crosshair or breaks the block, right uses the entity or block (or the held item). windowOpened gives the title of a window the click opened.",
+            "Right-click uses an entity, block or held item. Left-click swings on Bedrock and hits or breaks on Java. windowOpened gives the title of a window the click opened.",
             json!({ "player": player(), "button": { "type": "string", "enum": ["left", "right"] } }),
             &["player", "button"],
         ),
@@ -239,7 +239,7 @@ fn tools() -> Vec<Value> {
         ),
         tool(
             "mc_entities",
-            "Entities near the player, nearest first: id, type, name and position.",
+            "Entities near the player, nearest first: id, type, name and position. On Bedrock also the synced variant and properties and the client model: animation controller states, landmarks (bone pivots in world coordinates) and resolution problems.",
             json!({ "player": player(), "limit": { "type": "integer", "minimum": 1, "maximum": 200, "default": 20 } }),
             &["player"],
         ),
@@ -468,6 +468,7 @@ impl Server {
     fn driver(&mut self) -> Result<&Host> {
         if self.driver.is_none() {
             let started = common::start(1, vec![self.scripts.clone()], self.scripts.clone(), None)?;
+            started.host.shared.capture_console.store(true, Ordering::Relaxed);
             let host = started.host;
             *host.shared.connection.write() = common::connection(&self.connect)?;
             *host.shared.settings.write() = common::settings(None, false);
@@ -544,6 +545,7 @@ impl Server {
             self.scripts.clone(),
             None,
         )?;
+        started.host.shared.capture_console.store(true, Ordering::Relaxed);
         let host = Arc::new(started.host);
         *host.shared.connection.write() = common::connection(&connect)?;
         let mut settings = common::settings(None, false);
@@ -683,6 +685,7 @@ impl Server {
         let value = match name {
             "bots_list" => {
                 let started = common::start(1, vec![self.scripts.clone()], self.scripts.clone(), None)?;
+                started.host.shared.capture_console.store(true, Ordering::Relaxed);
                 *started.host.shared.settings.write() = common::settings(None, false);
                 run::prepare(&started.host)?;
                 started.host.call(0, "__azaleajs_catalog", json!({}), TOOL_TIMEOUT)?
@@ -850,6 +853,7 @@ impl Server {
                     self.scripts_path(name)?.to_string_lossy().to_string()
                 };
                 let started = common::start(1, vec![self.scripts.clone()], self.scripts.clone(), None)?;
+                started.host.shared.capture_console.store(true, Ordering::Relaxed);
                 *started.host.shared.connection.write() = common::connection(&self.connect)?;
                 match started.host.call(0, "__azaleajs_import", json!({ "specifier": specifier }), TOOL_TIMEOUT) {
                     Ok(exports) => json!({ "ok": true, "exports": exports }),
@@ -984,7 +988,7 @@ fn handle(server: &mut Server, message: &Value) -> Option<Value> {
             "protocolVersion": PROTOCOL_VERSION,
             "capabilities": { "tools": { "listChanged": false } },
             "serverInfo": { "name": "azaleajs", "version": env!("CARGO_PKG_VERSION") },
-            "instructions": "JavaScript bots for Java and local offline Bedrock. Use edition bedrock on mc_launch, bots_run or bots_play for a Cinnabar player. Use mc_particles and mc_screenshot for resource pack tests. Bedrock supports basic actions and direct movement only. Java supports two uses. (1) Capacity stress tests: crowds of broad archetypes whose goals the gamemode defines; the default, survival, plays from nothing on a stock server (home, wood, stone and iron tools, food, a furnace, a shelter and a bed, the night under cover, with reflexes and a small weight on every other goal) (bots_list, then bots_run or bots_play with a crowd or mix such as survival:200). (2) Feature tests and A/B tests: write a script for exactly what you changed, run it against each build and compare the reports. Read the bundled scripts (script_bundled, script_read) as worked examples, copy one (script_copy) or write your own (script_write) into your scripts folder, start bots with bots_run (or bots_play to wait for the result), watch with bots_status/bots_logs, stop with bots_stop, read bots_report. Drive a single player by hand with the mc_* tools.",
+            "instructions": "JavaScript bots for Java and local offline Bedrock. Use edition bedrock on mc_launch, bots_run or bots_play for a headless player. Use mc_particles and mc_screenshot for resource pack tests. Use mc_entities and right-click with mc_mouse for behavior pack tests. Bedrock supports basic actions and direct movement only. Java supports two uses. (1) Capacity stress tests: crowds of broad archetypes whose goals the gamemode defines; the default, survival, plays from nothing on a stock server (home, wood, stone and iron tools, food, a furnace, a shelter and a bed, the night under cover, with reflexes and a small weight on every other goal) (bots_list, then bots_run or bots_play with a crowd or mix such as survival:200). (2) Feature tests and A/B tests: write a script for exactly what you changed, run it against each build and compare the reports. Read the bundled scripts (script_bundled, script_read) as worked examples, copy one (script_copy) or write your own (script_write) into your scripts folder, start bots with bots_run (or bots_play to wait for the result), watch with bots_status/bots_logs, stop with bots_stop, read bots_report. Drive a single player by hand with the mc_* tools.",
         })),
         "ping" => Ok(json!({})),
         "tools/list" => Ok(json!({ "tools": tools() })),

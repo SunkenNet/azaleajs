@@ -1,0 +1,18 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Azaleajs entity fixture",
+    "description": "Server-side component transitions for local tests",
+    "uuid": "e15e03b5-b130-40bc-89a3-99e2d6f9059f",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    { "type": "data", "uuid": "a5678c5a-83bf-4ce0-a6fe-8d6fd285c876", "version": [1, 0, 0] },
+    { "type": "script", "language": "javascript", "entry": "scripts/main.js",
+      "uuid": "29d8485e-25bc-4ab4-92f1-44198b46909e", "version": [1, 0, 0] }
+  ],
+  "dependencies": [
+    { "module_name": "@minecraft/server", "version": "2.0.0" }
+  ]
+}

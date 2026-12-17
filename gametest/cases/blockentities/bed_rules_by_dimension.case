@@ -1,6 +1,6 @@
 # A bed used in the nether blows up, taking both halves and the cobblestone beside it; in the overworld by day it stays, refuses sleep and sets the respawn point.
 # The explosion draws its rays' power and its fire from the Nether's level random, which nothing pins (the other
-# dimensions keep theirs, gametest/README.md). The Nether box's floor is barrier inside the obsidian ring, which is not
+# dimensions keep theirs). The Nether box's floor is barrier inside the obsidian ring, which is not
 # a solid render below any air the blast reaches, so no fire can land (it used to, by a coin flip, beside the bed).
 # The explode packet is left out: its block count comes from that random, and vanilla sends it 83 or 59 bytes long
 # from one run to the next (with the mock's knockback or without: whether the blast's hit players hold it), which

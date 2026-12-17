@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The GameTest case library: runs gametest/cases on vanilla (the Fabric mod in gametest/fabric, through Mojang's GameTest
 # framework: the oracle) and on Paper (the plugin in gametest/paper, the same runner), then compares their traces. `jar`
-# makes the one jar both loaders load, to run the library on any Paper fork or Fabric server. See gametest/README.md.
+# makes the one jar both loaders load, to run the library on any Paper fork or Fabric server.
 #
 #   scripts/gametest.sh [compare] [glob]          # vanilla and Paper at once, then Paper against vanilla: a tally per
 #                                                 # directory, every difference in <work dir>/compare.txt. Exit 1 on any
@@ -202,8 +202,7 @@ run_twice() {
   compare --base "$side" --against "$side-first"
 }
 
-# The one jar both loaders load (scripts/gametest-jar.py): each loader's Gradle jar, merged. It carries the case library
-# (gametest/README.md, "Handing it to someone").
+# The one jar both loaders load (scripts/gametest-jar.py): each loader's Gradle jar, merged. It carries the case library.
 build_jar() {
   local out="$ROOT/gametest/build/azaleajs-gametest.jar" loader version
   for loader in fabric paper; do

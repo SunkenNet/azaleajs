@@ -1,8 +1,7 @@
 # block_drops: off, blocks broken with setblock destroy drop no item and no experience and an infested block lets out no silverfish, but a broken chest still spills what it held and a killed pig still drops its loot; on, every block drops.
 size 16
 ticks 15
-# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
-# case that owns its environment").
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick.
 0 gamerule random_tick_speed 0
 0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
 0 gamerule block_drops false

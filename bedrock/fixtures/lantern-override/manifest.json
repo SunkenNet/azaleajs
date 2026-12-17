@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Entity Lab - Lantern texture override",
+    "description": "Higher-precedence pack replacing only the lantern default texture",
+    "uuid": "85e654a0-ef4a-49d5-bd3a-a6434017daa6",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "6021e8c9-62ca-48e1-a8f5-381f50740083",
+      "version": [1, 0, 0]
+    }
+  ]
+}

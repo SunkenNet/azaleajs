@@ -1,8 +1,7 @@
 # STOP finishes only the block being mined, measures the time since the last START, uses the tool held at STOP, and is ignored out of reach
 size 8
 ticks 30
-# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
-# case that owns its environment"). The dropped cobblestone's place comes from it (found by `gametest.sh chaos`).
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick. The dropped cobblestone's place comes from it (found by `gametest.sh chaos`).
 0 gamerule random_tick_speed 0
 0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
 0 fill ~ ~1 ~ ~7 ~1 ~2 minecraft:stone

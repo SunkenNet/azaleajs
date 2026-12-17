@@ -1,8 +1,7 @@
 # A dragon egg used by a player, or hit by one in survival, jumps to a random free spot over solid ground and is not where it was. Where it lands is not dumped: the second jump draws from a level random that varies from run to run.
 size 32
 ticks 10
-# The level random is this case's alone: no chunk's random ticks draw from it (README, "Writing a case that owns its
-# environment"). The egg's jumps draw from it.
+# The level random is this case's alone: no chunk's random ticks draw from it. The egg's jumps draw from it.
 0 gamerule random_tick_speed 0
 0 fill ~ ~ ~ ~31 ~ ~31 minecraft:stone
 0 setblock ~16 ~1 ~16 minecraft:dragon_egg

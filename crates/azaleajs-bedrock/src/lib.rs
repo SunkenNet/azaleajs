@@ -1,4 +1,4 @@
-//! One hidden Cinnabar player per bot. Only the session thread touches its
+//! One headless Bedrock player per bot. Only the session thread touches its
 //! control socket. QuickJS reads snapshots and sends actions through a channel.
 mod control;
 mod snapshot;
@@ -139,6 +139,9 @@ impl Client {
             "walk" | "sprint" => movement(args["direction"].as_str().unwrap_or("none"), op == "sprint")?,
             "setDirection" => json!({"cmd":"input","look":{"yaw":args["yRot"],"pitch":args["xRot"]}}),
             "lookAt" => self.snapshot.read().look_at(args)?,
+            "entityInteract" => json!({"cmd":"entityInteract","target":args["id"]}),
+            "swingArm" => json!({"cmd":"input","press":["MouseLeft"]}),
+            "startUseItem" => json!({"cmd":"input","press":["MouseRight"]}),
             "jump" => json!({"cmd":"input","press":["key.jump"]}),
             "setJumping" => json!({"cmd":"input","jump":args["jumping"]}),
             "setCrouching" => json!({"cmd":"input","sneak":args["crouching"]}),
@@ -152,6 +155,13 @@ impl Client {
                 json!({"cmd":"record_start","path":media_path(args)?,"fps":args["fps"].as_u64().unwrap_or(30),"audio":false,"fixed_clock":false})
             }
             "recordStop" => json!({"cmd":"record_stop"}),
+            "traceStart" => json!({"cmd":"trace_start","path":trace_path(args)?}),
+            "traceStop" => json!({"cmd":"trace_stop"}),
+            "loadedColumns" | "column" => json!({"cmd":op,"x":args["x"],"z":args["z"]}),
+            "lineOfSight" => json!({"cmd":op,"pairs":args["pairs"],"targets":args["targets"],
+                "from":[args["x"],args["y"],args["z"]]}),
+            "blockAt" | "raycast" => json!({"cmd":op, "from":[args["x"],args["y"],args["z"]],
+                "to":[args["tx"],args["ty"],args["tz"]]}),
             "bedrockInput" => args.clone(),
             _ => return self.snapshot.read().query(op, args),
         };
@@ -169,6 +179,13 @@ fn media_path(args: &Value) -> Result<std::path::PathBuf> {
     let path = std::path::absolute(args["path"].as_str().context("recording needs a path")?)?;
     ensure!(path.extension().is_some_and(|ext| ext == "mp4"), "expected a .mp4 path");
     std::fs::create_dir_all(path.parent().context("missing recording directory")?)?;
+    Ok(path)
+}
+
+fn trace_path(args: &Value) -> Result<std::path::PathBuf> {
+    let path = std::path::absolute(args["path"].as_str().context("a movie trace needs a path")?)?;
+    ensure!(path.to_string_lossy().ends_with(".gob.gz"), "expected a .gob.gz path");
+    std::fs::create_dir_all(path.parent().context("missing trace directory")?)?;
     Ok(path)
 }
 
@@ -303,7 +320,7 @@ impl Session {
         }
     }
 
-    // Direct steering for follow scripts. Cinnabar applies collision and gravity.
+    // Direct steering for follow scripts. The client applies collision and gravity.
     fn step_goal(&mut self, control: &mut Control) -> Result<()> {
         let Some(goal) = &self.goal else { return Ok(()) };
         let (dx, mut dy, dz) = self.snapshot.read().delta(&goal.point)?;

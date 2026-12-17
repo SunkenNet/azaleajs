@@ -262,7 +262,7 @@ def parse_volatile_packets(words):
 
 def case_volatile_packets(work):
     """{case id: (masked, uncounted)} for the selected cases with a `volatile-packets <id>... [uncounted <id>...]` line:
-    packets whose bytes, or whose number, vanilla does not repeat in that case alone (gametest/README.md, "Packets")."""
+    packets whose bytes, or whose number, vanilla does not repeat in that case alone."""
     out = {}
     for line in (work / "manifest.txt").read_text().splitlines():
         case_id, path = line.split("\t")[:2]

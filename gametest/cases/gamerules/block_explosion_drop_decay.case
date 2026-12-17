@@ -1,8 +1,7 @@
 # block_explosion_drop_decay: on (the default), an end crystal's blast destroys a 5x5 patch of dirt but each block drops only with a chance of 1 in its radius of 6; off, the next crystal's blast drops all 25, while a creeper's blast beside it still decays.
 size 16
 ticks 11
-# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
-# case that owns its environment").
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick.
 0 gamerule random_tick_speed 0
 0 fill ~ ~ ~ ~15 ~ ~15 minecraft:obsidian
 0 fill ~1 ~ ~1 ~5 ~ ~5 minecraft:dirt

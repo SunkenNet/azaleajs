@@ -1,0 +1,24 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.azaleajs.signal": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.skin": [
+            "Texture.default",
+            "Texture.alternate"
+          ]
+        }
+      },
+      "textures": [
+        "Array.skin[query.variant == 3 ? 1 : 0]"
+      ]
+    }
+  }
+}

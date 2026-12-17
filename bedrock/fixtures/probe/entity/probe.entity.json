@@ -1,0 +1,37 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "azaleajs:probe",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/signal",
+        "alternate": "textures/entity/signal_alt"
+      },
+      "geometry": {
+        "default": "geometry.azaleajs.signal"
+      },
+      "animations": {
+        "motion": "controller.animation.azaleajs.signal",
+        "idle": "animation.azaleajs.idle",
+        "walk": "animation.azaleajs.walk",
+        "raise": "animation.azaleajs.raise",
+        "sweep": "animation.azaleajs.sweep"
+      },
+      "scripts": {
+        "animate": [
+          "motion"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.azaleajs.signal"
+      ],
+      "spawn_egg": {
+        "base_color": "#143452",
+        "overlay_color": "#ff9633"
+      }
+    }
+  }
+}

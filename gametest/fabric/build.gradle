@@ -5,7 +5,7 @@ plugins {
 loom {
 	runs {
 		// Plain DedicatedServer, not GameTestServer: the mod starts Mojang's GameTestRunner from SERVER_STARTED, so the
-		// oracle runs the server class, server.properties, world preset and feature flags any other server runs. See README.md.
+		// oracle runs the server class, server.properties, world preset and feature flags any other server runs.
 		gametest {
 			server()
 			name = 'GameTest'

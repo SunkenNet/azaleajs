@@ -1,8 +1,7 @@
 # Sweep of the sixteen-colour blocks: wool, concrete, terracotta, glass, shulker boxes (1/2): every default state placed on its support and every property value read back, the drops for an empty hand and the right tools, and what breaking each one drops.
 size 32
 ticks 20
-# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
-# case that owns its environment").
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick.
 0 gamerule random_tick_speed 0
 0 setblock ~1 ~ ~1 minecraft:barrel
 0 setblock ~1 ~1 ~1 minecraft:stone

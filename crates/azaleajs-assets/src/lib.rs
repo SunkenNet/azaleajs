@@ -2,8 +2,7 @@
 //! texture atlases and entity models for azaleajs-render; extracts the server
 //! jar's game data (`server_data`: recipes, loot tables, tags, advancements).
 //!
-//! Ported from `azalea-assets` in azalea-graphics
-//! (<https://github.com/urisinger/azalea-graphics>, MIT, commit b4cd817a).
+//! Ported from `azalea-assets` in azalea-graphics (MIT).
 //! `fetch` replaces the fork's `codegen/genassets.py`, and the entity models
 //! the renderer needs are built in Rust instead of being dumped by a modded
 //! client.

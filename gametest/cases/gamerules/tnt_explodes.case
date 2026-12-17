@@ -1,8 +1,7 @@
 # tnt_explodes: off, a primed TNT burns out its fuse and vanishes without a blast and a powered dispenser keeps its TNT, while a creeper still blows up the floor; on, primed TNT breaks the floor and the dispenser fires its TNT.
 size 16
 ticks 22
-# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
-# case that owns its environment").
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick.
 0 gamerule random_tick_speed 0
 0 fill ~ ~ ~ ~15 ~ ~15 minecraft:stone
 0 fill ~2 ~ ~2 ~4 ~ ~4 minecraft:dirt

@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Entity Lab - Lantern variant",
+    "description": "Asset variant: lantern entity, per-face and box UV, inflate, mirror, property-driven controllers",
+    "uuid": "6923b082-bd16-471f-91b5-8d210147d4c3",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "46614e58-dba0-4208-b4b0-cc0cf407be16",
+      "version": [1, 0, 0]
+    }
+  ]
+}

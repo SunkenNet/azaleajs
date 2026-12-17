@@ -10,7 +10,7 @@
 //!
 //! What stays on the wall clock: measurements of the machine and the network (rtt, ack and login latency, CPU, client
 //! tick time, plan and path search time), the join timeout and the stop grace (a real server's login and a real
-//! shutdown), the MCP's run cap, the progress line, log lines' times. docs/ARCHITECTURE.md "Sprint" lists them.
+//! shutdown), the MCP's run cap, the progress line, log lines' times.
 
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;

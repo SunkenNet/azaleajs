@@ -1,4 +1,4 @@
-# Ported from azalea-graphics (https://github.com/urisinger/azalea-graphics, MIT).
+# Ported from azalea-graphics (MIT).
 #
 # rust-gpu shader crate. It is NOT a member of the root workspace: it is
 # compiled to SPIR-V by azaleajs-render's build.rs (feature `render`) through

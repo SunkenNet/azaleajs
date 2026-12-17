@@ -92,6 +92,8 @@ pub struct Shared {
     pub allow: RwLock<Vec<String>>,
     pub hud: RwLock<BTreeMap<String, Value>>,
     pub log: Mutex<VecDeque<LogLine>>,
+    /// Capture script output in the run log when stdout carries JSON-RPC.
+    pub capture_console: AtomicBool,
     log_seq: AtomicU64,
     pub dirs: ScriptDirs,
     pub cwd: PathBuf,
@@ -187,6 +189,7 @@ impl Host {
             allow: RwLock::new(Vec::new()),
             hud: RwLock::new(BTreeMap::new()),
             log: Mutex::new(VecDeque::new()),
+            capture_console: AtomicBool::new(false),
             log_seq: AtomicU64::new(0),
             dirs: ScriptDirs(Arc::new(RwLock::new(config.script_dirs.clone()))),
             cwd: config.cwd.clone(),
@@ -1018,10 +1021,13 @@ fn install<'js>(
             })?,
         )?;
     }
+    let console = shared.clone();
     native.set(
         "print",
-        Function::new(ctx.clone(), |stream: String, text: String| {
-            if stream == "err" {
+        Function::new(ctx.clone(), move |stream: String, text: String| {
+            if console.capture_console.load(Ordering::Relaxed) {
+                console.log("", if stream == "err" { "error" } else { "console" }, &text);
+            } else if stream == "err" {
                 eprintln!("{text}");
             } else {
                 println!("{text}");

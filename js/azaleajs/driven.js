@@ -24,6 +24,18 @@ const MENU_EVENTS = ['openScreen', 'containerClose', 'containerSetContent', 'con
 const ANSWER_QUIET_MILLIS = 150;
 
 // A yaw in (-180, 180].
+// What mc_entities shows of a Bedrock client model: enough to assert state and pose.
+function modelSummary(model) {
+  const states = {};
+  for (const [name, controller] of Object.entries(model.controllers ?? {})) states[name] = controller.state;
+  return {
+    entity: model.entity, geometry: model.geometry, textures: model.textures, texturePacks: model.texture_packs, states,
+    controllers: model.controllers, animations: model.animations, variables: model.variables,
+    landmarks: model.landmarks, quads: model.quads, events: model.events ?? [], fallback: model.fallback ?? null,
+    problems: model.problems ?? [],
+  };
+}
+
 function wrapYaw(yaw) {
   let wrapped = yaw % 360;
   if (wrapped > 180) {
@@ -75,7 +87,7 @@ export class DrivenPlayer extends Player {
   }
 
   status() {
-    const cursor = this.client.edition === 'bedrock' ? null : this.blockUnderCrosshair();
+    const cursor = this.blockUnderCrosshair();
     let lookingAt = null;
     if (cursor) {
       lookingAt = { block: 'minecraft:' + cursor.kind, x: cursor.position.x, y: cursor.position.y, z: cursor.position.z };
@@ -164,6 +176,10 @@ export class DrivenPlayer extends Player {
   // when there is neither).
   async click(button) {
     if (this.client.edition === 'bedrock') {
+      if (button === 'right') {
+        const entity = this.client.entityLookingAt(REACH_BLOCKS);
+        if (entity) return this.client.entityInteract(entity) ? 'used ' + entity.kind : 'entity out of reach';
+      }
       this.client.bedrockInput({ press: [button === 'left' ? 'MouseLeft' : 'MouseRight'] });
       return 'clicked';
     }
@@ -430,6 +446,7 @@ export class DrivenPlayer extends Player {
         yaw: wrapYaw(entity.yRot),
         height: entity.height ?? 1.8,
         width: entity.width ?? 0.6,
+        ...(entity.model ? { variant: entity.variant, properties: entity.properties, model: modelSummary(entity.model) } : {}),
       });
     }
     return found;
@@ -463,7 +480,7 @@ export class DrivenPlayer extends Player {
     if (block === null) {
       return null;
     }
-    return this.stateName(block.id);
+    return this.client.edition === 'bedrock' ? 'minecraft:' + block.kind : this.stateName(block.id);
   }
 
   // A loaded column as palette sections: { x, z, sections: [{ y, palette, indices }] } with indices the

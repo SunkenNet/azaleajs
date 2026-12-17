@@ -172,8 +172,7 @@ import net.minecraft.world.phys.Vec3;
  * the frame into the channel's inbound side, on an IO thread of its own: the channel's frame decoder, packet decoder and
  * {@code Connection} take it as they take a real client's, the handlers that run on the netty thread run there, and the
  * others are queued to the {@code PacketProcessor}. The Server thread waits for the IO thread, then drains the processor
- * and the server's task queue, so the handler has run before the case's next line. The grammar is in
- * gametest/README.md.
+ * and the server's task queue, so the handler has run before the case's next line.
  */
 public final class MockPlayers {
 	private static final Logger LOGGER = LoggerFactory.getLogger(MockPlayers.class);

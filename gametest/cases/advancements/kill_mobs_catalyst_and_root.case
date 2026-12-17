@@ -1,8 +1,7 @@
 # player_killed_entity and entity_killed_player: a pig killed with a sword opens the adventure tab but is no monster for Monster Hunter; a zombie killed by /kill next to a sculk catalyst earns nobody anything, one killed by the player's sword there (a bare fist leaves its armor 0.016 health) is It Spreads and, with the other 40 granted, completes Monsters Hunted; a player killed by a zombie's blow opens the tab too, one killed by /kill does not.
 size 8
 ticks 30
-# The level random is this case's alone: no chunk's random ticks draw from it, however many tick (README, "Writing a
-# case that owns its environment"). The sculk catalyst spreads with it. So does tickChunks' shuffle of the spawn chunks,
+# The level random is this case's alone: no chunk's random ticks draw from it, however many tick. The sculk catalyst spreads with it. So does tickChunks' shuffle of the spawn chunks,
 # one draw per chunk a player is near: b and c respawn where they joined, in chunks already ticking, not at the world
 # spawn, whose ring would load on the wall clock and change the count while the sculk still spreads.
 0 gamerule random_tick_speed 0

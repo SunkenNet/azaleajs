@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-/** One parsed {@code .case} file. The grammar is in gametest/README.md. */
+/** One parsed {@code .case} file. */
 public record Case(String id, int size, int ticks, long seed, int dumpEvery, int randomTicks, Place place, int copies, Forceload forceload,
 		ForceloadIn forceloadIn, List<Line> lines) {
 	private static final Set<Integer> SIZES = Set.of(8, 16, 32);

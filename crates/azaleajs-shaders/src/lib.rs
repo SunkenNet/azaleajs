@@ -1,4 +1,4 @@
-// Ported from azalea-graphics (https://github.com/urisinger/azalea-graphics, MIT, commit b4cd817a).
+// Ported from azalea-graphics (MIT).
 // rust-gpu shaders for azaleajs-render; compiled to SPIR-V by azaleajs-render's build.rs.
 #![no_std]
 pub mod debug;
