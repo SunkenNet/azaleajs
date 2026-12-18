@@ -1,0 +1,119 @@
+# Why: a walk whose goal the path finder can get no closer to (an empty path) is searched again on the very next game
+# tick while `retry_on_no_path` is on (the default): 20 searches a second per bot until the walk times out or stalls.
+# sculk.org's stress bots, walking to random points near water, trees and their own dig holes, spent 94% of their
+# searches (13,172 of 14,041 in 5 minutes of 16 bots) and about 40% of the process's CPU on them. The retry now waits
+# 2, 4, 8, 16 and then 20 ticks after each empty result in a row; a new goal, or any path found, starts over at once.
+# The bot stands still while it has no path either way, so only how soon a way that opens up (a chunk arriving, a
+# block broken) is noticed changes, by at most a second. Test: azalea/src/pathfinder/tests.rs
+# an_unreachable_goal_is_searched_again_with_backoff.
+# Applied inside vendor/azalea by scripts/patch-azalea.sh.
+--- a/azalea/src/pathfinder/mod.rs
++++ b/azalea/src/pathfinder/mod.rs
+@@ -120,6 +120,12 @@
+     pub opts: Option<PathfinderOpts>,
+     pub is_calculating: bool,
+     pub goto_id: Arc<AtomicUsize>,
++    /// Searches in a row for this goal that found no way to get any closer (an empty path), and the game ticks
++    /// to wait before the next one. A goal with `retry_on_no_path` is searched again after 2, 4, 8, 16 and then
++    /// every 20 ticks instead of every tick: a bot that cannot get closer stands still either way, but each of
++    /// those searches cost a few milliseconds of A*.
++    pub no_path_streak: u32,
++    pub retry_in: u32,
+ }
+ 
+ /// A component that's present on clients that are actively following a
+@@ -371,6 +377,11 @@
+             continue;
+         }
+ 
++        if !event.recalculation {
++            pathfinder.no_path_streak = 0;
++            pathfinder.retry_in = 0;
++        }
++
+         // we store the goal so it can be recalculated later if necessary
+         pathfinder.goal = Some(event.goal.clone());
+         pathfinder.opts = Some(event.opts.clone());
+@@ -763,8 +774,12 @@
+                 if !pathfinder.opts.as_ref().is_some_and(|o| o.retry_on_no_path) {
+                     debug!("retry_on_no_path is set to false, removing goal");
+                     pathfinder.goal = None;
++                } else {
++                    pathfinder.no_path_streak = pathfinder.no_path_streak.saturating_add(1);
++                    pathfinder.retry_in = (1u32 << pathfinder.no_path_streak.min(5)).min(20);
+                 }
+             } else {
++                pathfinder.no_path_streak = 0;
+                 commands.entity(event.entity).insert(ExecutingPath {
+                     path: found_path.to_owned(),
+                     queued_path: None,
+--- a/azalea/src/pathfinder/execute/mod.rs
++++ b/azalea/src/pathfinder/execute/mod.rs
+@@ -503,6 +503,10 @@
+     mut goto_events: MessageWriter<GotoEvent>,
+ ) {
+     for (entity, mut pathfinder) in &mut query {
++        if pathfinder.retry_in > 0 && pathfinder.goal.is_some() && !pathfinder.is_calculating {
++            pathfinder.retry_in -= 1;
++            continue;
++        }
+         if pathfinder.goal.is_some()
+             && !pathfinder.is_calculating
+             && let Some(goal) = pathfinder.goal.as_ref().cloned()
+--- a/azalea/src/pathfinder/tests.rs
++++ b/azalea/src/pathfinder/tests.rs
+@@ -378,3 +378,54 @@
+         .expect("the goto after the stop set its goal");
+     assert!(goal.success(BlockPos::new(1, 71, 0)));
+ }
++
++#[test]
++fn an_unreachable_goal_is_searched_again_with_backoff() {
++    let mut partial_chunks = PartialChunkStorage::default();
++    let mut simulation = setup_blockposgoal_simulation(
++        &mut partial_chunks,
++        BlockPos::new(0, 71, 0),
++        BlockPos::new(0, 90, 0),
++        &[BlockPos::new(0, 70, 0), BlockPos::new(1, 70, 0)],
++    );
++    let entity = simulation.entity;
++    // Each search finishes before the next tick, so a search that is retried every tick would be ~30 in 60 ticks.
++    let mut searches = 0;
++    let mut was_calculating = false;
++    for _ in 0..60 {
++        let start = Instant::now();
++        while simulation.app.world().get::<super::ComputePath>(entity).is_some()
++            && start.elapsed() < Duration::from_secs(5)
++        {
++            simulation.run_update_schedule();
++            thread::sleep(Duration::from_millis(1));
++        }
++        simulation.tick();
++        let calculating = simulation
++            .app
++            .world()
++            .get::<super::Pathfinder>(entity)
++            .unwrap()
++            .is_calculating;
++        if calculating && !was_calculating {
++            searches += 1;
++        }
++        was_calculating = calculating;
++    }
++    assert!(
++        (3..=10).contains(&searches),
++        "{searches} searches of an unreachable goal in 60 ticks"
++    );
++    let pathfinder = simulation.app.world().get::<super::Pathfinder>(entity).unwrap();
++    assert!(pathfinder.goal.is_some(), "the goal is still pursued");
++
++    // A new goal is searched at once.
++    simulation.app.world_mut().write_message(GotoEvent::new(
++        entity,
++        BlockPosGoal(BlockPos::new(1, 71, 0)),
++        PathfinderOpts::new(),
++    ));
++    simulation.tick();
++    let pathfinder = simulation.app.world().get::<super::Pathfinder>(entity).unwrap();
++    assert_eq!((pathfinder.no_path_streak, pathfinder.retry_in), (0, 0));
++}
