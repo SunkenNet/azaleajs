@@ -359,6 +359,7 @@ pub fn run_command(args: RunArgs) -> Result<i32> {
     if let Some(bytes) = args.rcvbuf {
         azaleajs_engine::set_receive_buffer(bytes);
     }
+    azaleajs_engine::set_single_threaded_schedules(args.ecs == crate::options::EcsExecutor::Single);
     let started = start(args.threads, script_dirs.clone(), std::env::current_dir()?, render)?;
     let host = Arc::new(started.host);
     let bedrock = connection.bedrock;

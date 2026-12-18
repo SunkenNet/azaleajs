@@ -268,6 +268,18 @@ fn run_engine_thread(
                     max_threads: 16,
                     percent: 0.25,
                 },
+                // With single-threaded schedules (`run --ecs single`) nothing fans systems out any more; a one-thread
+                // compute pool also makes `par_iter` (the path obstruction check, fluids) run inline on the engine
+                // thread instead of waking pool threads every tick. The pool is the process's, set by the first engine.
+                compute: if single_threaded_schedules() {
+                    azalea_client::task_pool::TaskPoolThreadAssignmentPolicy {
+                        min_threads: 1,
+                        max_threads: 1,
+                        percent: 1.0,
+                    }
+                } else {
+                    azalea_client::task_pool::TaskPoolOptions::default().compute
+                },
                 ..Default::default()
             },
         };
@@ -527,6 +539,22 @@ async fn forward_events(
     let _ = sink.send(BotMsg::Ended { id, reason });
     // Remove the entity so a long run with rejoins does not keep dead bots in the ECS.
     client.disconnect();
+}
+
+/// Whether engines started from now on run their schedules on their own thread (`run --ecs single`), not on bevy's
+/// shared compute pool. See [`set_single_threaded_schedules`].
+static SINGLE_THREADED_SCHEDULES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// `run --ecs single`: every engine started from now on runs its schedules' systems one after another on its own engine
+/// thread instead of fanning them out to bevy's compute pool. A process with an engine per bot or two (sculk's swarm:
+/// 64 engines of one bot) spent most of its CPU handing each engine's few hundred systems, 60 frames a second, to the
+/// one shared pool and waking its threads (futexes, work stealing); the engines are its parallelism already.
+pub fn set_single_threaded_schedules(on: bool) {
+    SINGLE_THREADED_SCHEDULES.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub(crate) fn single_threaded_schedules() -> bool {
+    SINGLE_THREADED_SCHEDULES.load(std::sync::atomic::Ordering::Relaxed)
 }
 
 /// `--rcvbuf`: SO_RCVBUF in bytes for every connection this process opens from now on (0: the system's).

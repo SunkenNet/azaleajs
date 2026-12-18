@@ -120,6 +120,16 @@ pub enum AuthKind {
     Microsoft,
 }
 
+/// How each engine runs its ECS systems (`run --ecs`).
+#[derive(Clone, Copy, Debug, Default, ValueEnum, PartialEq, Eq)]
+pub enum EcsExecutor {
+    /// Spread over one compute pool the whole process shares: for a few engines of many bots each.
+    #[default]
+    Multi,
+    /// One after another on the engine's own thread: for many engines of a few bots each (--threads near --count).
+    Single,
+}
+
 #[derive(Clone, Copy, Debug, Default, ValueEnum, PartialEq, Eq)]
 pub enum Edition {
     #[default]
@@ -235,6 +245,11 @@ pub struct RunArgs {
     /// SO_RCVBUF for each bot's socket, in bytes [default: the system's].
     #[arg(long, value_name = "BYTES")]
     pub rcvbuf: Option<u32>,
+    /// Where each engine runs its ECS systems: `multi` on one compute pool the process shares, `single` on the engine's
+    /// own thread. With an engine per bot or two (--threads near --count), `single` saves most of the CPU: `multi` hands
+    /// every engine's systems to the shared pool 60 times a second.
+    #[arg(long, value_enum, default_value_t = EcsExecutor::Multi)]
+    pub ecs: EcsExecutor,
     /// Serve the run's metrics for Prometheus at http://0.0.0.0:<port>/metrics.
     #[arg(long, value_name = "PORT")]
     pub prometheus_port: Option<u16>,

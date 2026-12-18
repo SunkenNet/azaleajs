@@ -433,6 +433,12 @@ pub fn start_runner(
         app.finish();
         app.cleanup();
     }
+    if crate::single_threaded_schedules() {
+        let mut schedules = app.world_mut().resource_mut::<Schedules>();
+        for (_, schedule) in schedules.iter_mut() {
+            schedule.set_executor(azalea::ecs::schedule::SingleThreadedExecutor::new());
+        }
+    }
     let ecs = Arc::new(RwLock::new(std::mem::take(app.world_mut())));
     let ecs_clone = ecs.clone();
     let outer_schedule_label = *app.update_schedule.as_ref().expect("the app's update schedule");

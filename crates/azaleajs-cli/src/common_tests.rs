@@ -119,6 +119,14 @@ fn ramp_hold_and_curve() {
 
 // --sprint turns sprint on for the run; without it the scenario decides (None), and it takes no value.
 #[test]
+fn ecs_executor_flag() {
+    use crate::options::EcsExecutor;
+    assert_eq!(run_args(&["smoke"]).ecs, EcsExecutor::Multi);
+    assert_eq!(run_args(&["smoke", "--ecs", "single"]).ecs, EcsExecutor::Single);
+    assert!(Cli::try_parse_from(["azaleajs", "run", "smoke", "--ecs", "some"]).is_err());
+}
+
+#[test]
 fn sprint_flag() {
     assert_eq!(run_spec(&run_args(&["wanderer:3", "--sprint"])).sprint, Some(true));
     assert_eq!(run_spec(&run_args(&["wanderer:3"])).sprint, None);
