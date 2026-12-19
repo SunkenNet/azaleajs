@@ -12,7 +12,7 @@ func TestClapTextsAsTheRustBuildPrintedThem(t *testing.T) {
 		code int
 		text string
 	}{
-		{[]string{"--version"}, 0, "azaleajs 0.1.4\n"},
+		{[]string{"--version"}, 0, "azaleajs 0.1.6\n"},
 		{[]string{"mcp", "install", "-h"}, 0, "Register `azaleajs mcp` with the coding agents installed here: Claude Code, Codex, opencode, Cursor, Claude Desktop\n\n" +
 			"Usage: azaleajs mcp install [OPTIONS] [-- <MCP_ARGS>...]\n\n" +
 			"Arguments:\n  [MCP_ARGS]...  Arguments the agents start `azaleajs mcp` with, after `--`: -- --server play.example.net --scripts ./bots\n\n" +
@@ -64,5 +64,12 @@ func TestAParsedRunCommandLine(t *testing.T) {
 		len(args.Scripts) != 2 || *args.Rcvbuf != 4096 || *args.PrometheusPort != 9400 || !args.JSON || *args.Seed != 5 ||
 		*args.JoinRate != 2.5 || args.Spec != nil {
 		t.Fatalf("%+v", args)
+	}
+}
+
+func TestTheRustEcsFlagStillParses(t *testing.T) {
+	parseRun(t, "smoke", "--ecs", "single")
+	if _, err := clap.Parse(Spec(), []string{"run", "smoke", "--ecs", "some"}); err == nil {
+		t.Error("--ecs some parsed")
 	}
 }

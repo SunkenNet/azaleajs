@@ -98,10 +98,16 @@ type Pathfinder struct {
 	goal          *goalRef
 	opts          *Opts
 	isCalculating bool
-	gotoID        atomic.Uint64
-	executing     *ExecutingPath
-	compute       *computeTask
-	lastWorld     *world.World
+	// noPathStreak counts searches in a row for this goal that found no
+	// way to get any closer, and retryIn the ticks to wait before the
+	// next: a search every tick of a goal a bot cannot get closer to was
+	// most of a crowd's path finding, and the bot stands still either way.
+	noPathStreak int
+	retryIn      int
+	gotoID       atomic.Uint64
+	executing    *ExecutingPath
+	compute      *computeTask
+	lastWorld    *world.World
 
 	debugParticles bool
 	debugTicks     int
@@ -283,6 +289,9 @@ func (p *Pathfinder) gotoListener(bot Bot, event gotoEvent) *PathFoundEvent {
 		return nil
 	}
 
+	if !event.recalculation {
+		p.noPathStreak, p.retryIn = 0, 0
+	}
 	p.goal = event.goal
 	opts := event.opts
 	p.opts = &opts
@@ -417,8 +426,13 @@ func (p *Pathfinder) pathFoundListener(bot Bot, event *PathFoundEvent) {
 	} else if len(found) == 0 {
 		if p.opts == nil || !p.opts.RetryOnNoPath {
 			p.goal = nil
+		} else {
+			// again after 2, 4, 8, 16 and then every 20 ticks
+			p.noPathStreak++
+			p.retryIn = min(1<<min(p.noPathStreak, 5), 20)
 		}
 	} else {
+		p.noPathStreak = 0
 		p.executing = &ExecutingPath{
 			Path:            append([]PathEdge(nil), found...),
 			LastReachedNode: event.Start,

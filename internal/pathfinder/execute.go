@@ -240,6 +240,10 @@ func (p *Pathfinder) recalculateNearEndOfPath(bot Bot) {
 }
 
 func (p *Pathfinder) recalculateIfHasGoalButNoPath() {
+	if p.retryIn > 0 && p.goal != nil && !p.isCalculating {
+		p.retryIn--
+		return
+	}
 	if p.goal != nil && !p.isCalculating && p.opts != nil {
 		p.writeGoto(gotoEvent{goal: p.goal, opts: *p.opts, recalculation: true})
 		p.isCalculating = true

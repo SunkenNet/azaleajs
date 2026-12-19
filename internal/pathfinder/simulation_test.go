@@ -229,6 +229,32 @@ func TestAGotoAfterAStopInTheSameFrameStillRunsInASimulation(t *testing.T) {
 	assertSimulationReaches(t, s, 40, bp(1, 71, 0))
 }
 
+// A goal the bot can get no closer to is searched again after 2, 4, 8, 16
+// and then 20 ticks rather than every tick, and a new goal at once.
+func TestAnUnreachableGoalIsSearchedAgainWithBackoff(t *testing.T) {
+	s := setupBlockPosGoalSimulation(bp(0, 71, 0), bp(0, 90, 0), []core.BlockPos{bp(0, 70, 0), bp(1, 70, 0)})
+	searches := 0
+	s.pathfinder.OnPathFound = func(*pathfinder.PathFoundEvent) { searches++ }
+	for range 60 {
+		for deadline := time.Now().Add(5 * time.Second); s.pathfinder.Computing() && time.Now().Before(deadline); {
+			s.pathfinder.Update(s.player)
+			time.Sleep(time.Millisecond)
+		}
+		s.tick()
+	}
+	s.pathfinder.OnPathFound = nil
+	// retried every tick it would be ~60
+	if searches < 3 || searches > 10 {
+		t.Errorf("%d searches of an unreachable goal in 60 ticks", searches)
+	}
+	if _, ok := s.pathfinder.Goal(); !ok {
+		t.Fatal("the goal was dropped")
+	}
+
+	s.pathfinder.Goto(pathfinder.BlockPosGoal{Pos: bp(1, 71, 0)})
+	assertSimulationReaches(t, s, 40, bp(1, 71, 0))
+}
+
 // TestSimulationExecution runs the same worlds with the simulation
 // execution engine. azalea has no tests for it, so the tick budgets are
 // those of the default engine.

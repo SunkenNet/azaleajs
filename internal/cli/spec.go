@@ -179,6 +179,10 @@ func runCommandSpec() *clap.Command {
 		durationArg("ping_every", "How often each bot pings the server for rtt (0: never)", "5s"),
 		&clap.Arg{ID: "rcvbuf", Long: "rcvbuf", TakesValue: true, ValueName: "BYTES", Validate: rustRanged(1<<32 - 1),
 			Help: "SO_RCVBUF for each bot's socket, in bytes [default: the system's]"},
+		// kept so command lines written for the Rust builds still parse
+		&clap.Arg{ID: "ecs", Long: "ecs", TakesValue: true, Default: "multi", HasDefault: true,
+			Help:   "Ignored (the Rust builds' ECS executor); accepted so their command lines still run",
+			Values: []clap.PossibleValue{{Name: "multi"}, {Name: "single"}}},
 		&clap.Arg{ID: "prometheus_port", Long: "prometheus-port", TakesValue: true, ValueName: "PORT", Validate: rustRanged(65535),
 			Help: "Serve the run's metrics for Prometheus at http://0.0.0.0:<port>/metrics"},
 		&clap.Arg{ID: "mcp_port", Long: "mcp-port", TakesValue: true, ValueName: "PORT", Validate: rustRanged(65535),

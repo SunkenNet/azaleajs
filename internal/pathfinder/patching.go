@@ -9,8 +9,13 @@ import (
 // obstructionCheckBudget bounds the time spent per tick checking the path.
 const obstructionCheckBudget = 10 * time.Millisecond
 
+// obstructionCheckTicks: the check walks every edge through every move type
+// on a fresh cached world, so a walking bot checks on reaching a node and
+// every 5 ticks between nodes rather than every tick.
+const obstructionCheckTicks = 5
+
 func (p *Pathfinder) checkForPathObstruction(bot Bot) {
-	if p.opts == nil {
+	if p.opts == nil || p.executing.TicksSinceLastNodeReached%obstructionCheckTicks != 0 {
 		return
 	}
 	opts := *p.opts
