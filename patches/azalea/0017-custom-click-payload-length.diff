@@ -1,0 +1,76 @@
+# Why: custom_click_action carries its payload as a length-prefixed byte array (26.3, vanilla lengthPrefixed(65536));
+# azalea wrote a bare tag, which sculk.org read as a length and dropped every dialog click (2026-12-19).
+diff --git a/azalea-protocol/src/packets/config/s_custom_click_action.rs b/azalea-protocol/src/packets/config/s_custom_click_action.rs
+index c1d33a10..77edbb27 100644
+--- a/azalea-protocol/src/packets/config/s_custom_click_action.rs
++++ b/azalea-protocol/src/packets/config/s_custom_click_action.rs
+@@ -1,10 +1,31 @@
++use std::io::{self, Cursor, Write};
++
+ use azalea_buf::AzBuf;
+ use azalea_core::identifier::Identifier;
+ use azalea_protocol_macros::ServerboundConfigPacket;
+ use simdnbt::owned::Nbt;
+ 
+-#[derive(AzBuf, Clone, Debug, PartialEq, ServerboundConfigPacket)]
++use crate::packets::BufReadError;
++
++#[derive(Clone, Debug, PartialEq, ServerboundConfigPacket)]
+ pub struct ServerboundCustomClickAction {
+     pub id: Identifier,
+     pub payload: Nbt,
+ }
++
++// The payload goes as a byte array (a VarInt length, then the unnamed NBT), as vanilla's lengthPrefixed(65536) tag
++// codec writes it; a bare tag is read by the server as a length and dropped.
++impl AzBuf for ServerboundCustomClickAction {
++    fn azalea_read(ctx: azalea_buf::Ctx, buf: &mut Cursor<&[u8]>) -> Result<Self, BufReadError> {
++        let id = Identifier::azalea_read(ctx, buf)?;
++        let bytes = Vec::<u8>::azalea_read(ctx, buf)?;
++        let payload = simdnbt::owned::read_unnamed(&mut Cursor::new(&bytes[..]))?;
++        Ok(Self { id, payload })
++    }
++    fn azalea_write(&self, buf: &mut impl Write) -> io::Result<()> {
++        self.id.azalea_write(buf)?;
++        let mut bytes = Vec::new();
++        self.payload.write_unnamed(&mut bytes);
++        bytes.azalea_write(buf)
++    }
++}
+diff --git a/azalea-protocol/src/packets/game/s_custom_click_action.rs b/azalea-protocol/src/packets/game/s_custom_click_action.rs
+index 62bda97c..d91ed742 100644
+--- a/azalea-protocol/src/packets/game/s_custom_click_action.rs
++++ b/azalea-protocol/src/packets/game/s_custom_click_action.rs
+@@ -1,10 +1,31 @@
++use std::io::{self, Cursor, Write};
++
+ use azalea_buf::AzBuf;
+ use azalea_core::identifier::Identifier;
+ use azalea_protocol_macros::ServerboundGamePacket;
+ use simdnbt::owned::Nbt;
+ 
+-#[derive(AzBuf, Clone, Debug, PartialEq, ServerboundGamePacket)]
++use crate::packets::BufReadError;
++
++#[derive(Clone, Debug, PartialEq, ServerboundGamePacket)]
+ pub struct ServerboundCustomClickAction {
+     pub id: Identifier,
+     pub payload: Nbt,
+ }
++
++// The payload goes as a byte array (a VarInt length, then the unnamed NBT), as vanilla's lengthPrefixed(65536) tag
++// codec writes it; a bare tag is read by the server as a length and dropped.
++impl AzBuf for ServerboundCustomClickAction {
++    fn azalea_read(ctx: azalea_buf::Ctx, buf: &mut Cursor<&[u8]>) -> Result<Self, BufReadError> {
++        let id = Identifier::azalea_read(ctx, buf)?;
++        let bytes = Vec::<u8>::azalea_read(ctx, buf)?;
++        let payload = simdnbt::owned::read_unnamed(&mut Cursor::new(&bytes[..]))?;
++        Ok(Self { id, payload })
++    }
++    fn azalea_write(&self, buf: &mut impl Write) -> io::Result<()> {
++        self.id.azalea_write(buf)?;
++        let mut bytes = Vec::new();
++        self.payload.write_unnamed(&mut bytes);
++        bytes.azalea_write(buf)
++    }
++}
