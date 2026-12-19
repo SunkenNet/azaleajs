@@ -9,7 +9,7 @@ require (
 	github.com/go-gl/mathgl v1.2.0
 	github.com/google/uuid v1.6.0
 	github.com/sandertv/gophertunnel v1.64.1
-	golang.org/x/sys v0.49.0
+	golang.org/x/sys v0.51.0
 	golang.org/x/term v0.40.0
 	modernc.org/libc v1.83.0
 	modernc.org/libquickjs v0.16.0
