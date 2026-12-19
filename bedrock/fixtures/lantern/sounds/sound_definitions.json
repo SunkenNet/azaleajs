@@ -1,0 +1,15 @@
+{
+  "format_version": "1.20.20",
+  "sound_definitions": {
+    "labtest.lantern.chime": {
+      "category": "neutral",
+      "max_distance": 48,
+      "sounds": [
+        {
+          "name": "sounds/labtest/lantern_chime",
+          "volume": 1.0
+        }
+      ]
+    }
+  }
+}

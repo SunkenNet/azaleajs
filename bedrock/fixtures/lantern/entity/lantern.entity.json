@@ -17,7 +17,7 @@
         "spark": "labtest:lantern_spark"
       },
       "sound_effects": {
-        "chime": "random.orb"
+        "chime": "labtest.lantern.chime"
       },
       "animations": {
         "phases": "controller.animation.labtest.lantern",

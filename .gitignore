@@ -1,6 +1,5 @@
-# Rust
+# Builds
 /target/
-/crates/azaleajs-shaders/target/
 
 # Runs, reports, logs
 /run/

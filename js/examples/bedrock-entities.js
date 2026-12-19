@@ -171,9 +171,15 @@ async function lanternModel() {
   // Animation events: a timeline script, a sound and a particle at the lamp's wick locator, each once.
   const events = (held.model.events ?? []).map(e => e.kind + ':' + e.name).join(',');
   const { wick, lamp } = held.model.landmarks;
-  if (events !== 'timeline:,sound:random.orb,particle:labtest:lantern_spark' || held.model.variables.grow_events !== 1
+  if (events !== 'timeline:,sound:labtest.lantern.chime,particle:labtest:lantern_spark' || held.model.variables.grow_events !== 1
     || !wick || wick[1] <= lamp[1]) {
     throw new Error('animation events or locator ' + JSON.stringify({ events, variables: held.model.variables, wick, lamp }));
+  }
+  // The chime comes from the pack's sound_definitions.json and its WAV, and the client's mixer played it.
+  const chime = held.model.events.find(e => e.kind === 'sound');
+  const audio = client.bedrockState().audio;
+  if (chime.file !== 'sounds/labtest/lantern_chime' || !chime.present || !chime.played || !(audio?.played >= 1)) {
+    throw new Error('sound playback ' + JSON.stringify({ chime, audio }));
   }
   client.sendCommand('event entity @e[type=' + type + '] labtest:recover');
   const recovering = await model('lantern recovery', type, mm => state(mm, 'phases') === 'recovering', 100, id);

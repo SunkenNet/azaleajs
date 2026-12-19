@@ -1,0 +1,208 @@
+package pathfinder
+
+import (
+	"cmp"
+	"math"
+	"math/bits"
+)
+
+// weightedNode is an open-set entry: the node's f and g scores and its index
+// in the node map.
+type weightedNode struct {
+	f, g  float32
+	index uint32
+}
+
+// totalOrder is the key f32::total_cmp compares by.
+func totalOrder(f float32) int32 {
+	b := int32(math.Float32bits(f))
+	return b ^ int32(uint32(b>>31)>>1)
+}
+
+// compareNodes is WeightedNode's Ord: a lower f is greater, so the max-heap
+// pops it first, and among equal f a higher g is greater.
+func compareNodes(a, b weightedNode) int {
+	if c := cmp.Compare(totalOrder(b.f), totalOrder(a.f)); c != 0 {
+		return c
+	}
+	return cmp.Compare(totalOrder(a.g), totalOrder(b.g))
+}
+
+// binaryHeap is std's BinaryHeap with its exact sift order, so equal
+// elements come out in the same order as in Rust.
+type binaryHeap struct{ data []weightedNode }
+
+func (h *binaryHeap) push(item weightedNode) {
+	h.data = append(h.data, item)
+	h.siftUp(0, len(h.data)-1)
+}
+
+func (h *binaryHeap) pop() (weightedNode, bool) {
+	n := len(h.data)
+	if n == 0 {
+		return weightedNode{}, false
+	}
+	item := h.data[n-1]
+	h.data = h.data[:n-1]
+	if n-1 > 0 {
+		item, h.data[0] = h.data[0], item
+		h.siftDownToBottom(0)
+	}
+	return item, true
+}
+
+func (h *binaryHeap) siftUp(start, pos int) int {
+	elem := h.data[pos]
+	for pos > start {
+		parent := (pos - 1) / 2
+		if compareNodes(elem, h.data[parent]) <= 0 {
+			break
+		}
+		h.data[pos] = h.data[parent]
+		pos = parent
+	}
+	h.data[pos] = elem
+	return pos
+}
+
+func (h *binaryHeap) siftDownToBottom(pos int) {
+	end := len(h.data)
+	start := pos
+	elem := h.data[pos]
+	child := 2*pos + 1
+	for end >= 2 && child <= end-2 {
+		if compareNodes(h.data[child], h.data[child+1]) <= 0 {
+			child++
+		}
+		h.data[pos] = h.data[child]
+		pos = child
+		child = 2*pos + 1
+	}
+	if child == end-1 {
+		h.data[pos] = h.data[child]
+		pos = child
+	}
+	h.data[pos] = elem
+	h.siftUp(start, pos)
+}
+
+type radixItem struct {
+	key   uint32
+	g     float32
+	index uint32
+}
+
+// radixHeap is the radix-heap crate's RadixHeapMap keyed by
+// Reverse(f.to_bits()): a monotone min-heap on the f bits whose buckets pop
+// last-in first-out, as the crate's Vec buckets do.
+type radixHeap struct {
+	top     uint32
+	hasTop  bool
+	buckets [33][]radixItem
+	initial []radixItem
+}
+
+func radixDistance(a, b uint32) int { return 32 - bits.LeadingZeros32(a^b) }
+
+func (h *radixHeap) push(key uint32, g float32, index uint32) {
+	item := radixItem{key, g, index}
+	if h.hasTop {
+		d := radixDistance(key, h.top)
+		h.buckets[d] = append(h.buckets[d], item)
+		return
+	}
+	h.initial = append(h.initial, item)
+}
+
+func (h *radixHeap) pop() (radixItem, bool) {
+	constrained := false
+	for {
+		if n := len(h.buckets[0]); n > 0 {
+			item := h.buckets[0][n-1]
+			h.buckets[0] = h.buckets[0][:n-1]
+			return item, true
+		}
+		if constrained {
+			return radixItem{}, false
+		}
+		constrained = true
+		h.constrain()
+	}
+}
+
+func (h *radixHeap) constrain() {
+	var repush *[]radixItem
+	if h.hasTop {
+		index := -1
+		for i := range h.buckets {
+			if len(h.buckets[i]) != 0 {
+				index = i
+				break
+			}
+		}
+		if index <= 0 {
+			return
+		}
+		repush = &h.buckets[index]
+	} else if len(h.initial) != 0 {
+		repush = &h.initial
+	} else {
+		return
+	}
+	top := (*repush)[0].key
+	for _, item := range (*repush)[1:] {
+		top = min(top, item.key)
+	}
+	h.top, h.hasTop = top, true
+	for _, item := range *repush {
+		d := radixDistance(item.key, top)
+		h.buckets[d] = append(h.buckets[d], item)
+	}
+	*repush = (*repush)[:0]
+}
+
+func (h *radixHeap) reset() {
+	h.top, h.hasTop = 0, false
+	for i := range h.buckets {
+		h.buckets[i] = h.buckets[i][:0]
+	}
+	h.initial = h.initial[:0]
+}
+
+// openSet is azalea's PathfinderHeap: the radix heap, with a binary heap for
+// the nodes whose f is below the radix heap's top, which happens when the
+// heuristic overestimates.
+type openSet struct {
+	radix  radixHeap
+	binary binaryHeap
+}
+
+func (s *openSet) push(item weightedNode) {
+	if s.radix.hasTop {
+		key := math.Float32bits(item.f)
+		top := s.radix.top
+		// A key below the top would make the radix heap panic in Rust; it
+		// only happens for negative f, so that goes to the binary heap too.
+		if item.f < math.Float32frombits(top) || key < top {
+			s.binary.push(item)
+			return
+		}
+	}
+	s.radix.push(math.Float32bits(item.f), item.g, item.index)
+}
+
+func (s *openSet) pop() (weightedNode, bool) {
+	if item, ok := s.binary.pop(); ok {
+		return item, true
+	}
+	item, ok := s.radix.pop()
+	if !ok {
+		return weightedNode{}, false
+	}
+	return weightedNode{f: math.Float32frombits(item.key), g: item.g, index: item.index}, true
+}
+
+func (s *openSet) reset() {
+	s.radix.reset()
+	s.binary.data = s.binary.data[:0]
+}

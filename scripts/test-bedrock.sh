@@ -13,8 +13,8 @@ if [[ -z ${AZALEAJS_BEDROCK_CLIENT:-} ]]; then
   scripts/build-bedrock.sh
 fi
 if [[ -z ${AZALEAJS_BIN:-} ]]; then
-  cargo build --locked -p azaleajs-cli
-  AZALEAJS_BIN=${CARGO_TARGET_DIR:-target}/debug/azaleajs
+  AZALEAJS_BIN=$PWD/target/go/azaleajs
+  CGO_ENABLED=0 go build -mod=readonly -o "$AZALEAJS_BIN" ./cmd/azaleajs
 fi
 export BDS_PORT
 BDS_PORT=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')

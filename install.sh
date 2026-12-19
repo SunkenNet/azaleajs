@@ -37,7 +37,7 @@ case "$VERSION" in latest) TAG="" ;; v*) TAG="$VERSION" ;; *) TAG="v$VERSION" ;;
 case "$(uname -s)" in
     Linux) os=unknown-linux-gnu ;;
     Darwin) os=apple-darwin ;;
-    *) die "no build for $(uname -s); on Windows use install.cmd, elsewhere build it: cargo build --release -p azaleajs-cli" ;;
+    *) die "no build for $(uname -s); on Windows use install.cmd, elsewhere build it: go build ./cmd/azaleajs" ;;
 esac
 case "$(uname -m)" in
     x86_64 | amd64) arch=x86_64 ;;

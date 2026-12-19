@@ -13,54 +13,29 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  CARGO_TERM_COLOR: always
-  CARGO_INCREMENTAL: 0
-
 jobs:
-  rust:
-    name: Rust (${{ matrix.os }})
+  # The CLI: Go, no cgo.
+  go:
+    name: Go (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15]
+        # macos-latest is arm64, where Go fuses multiply-adds: the physics and pathfinder parity tests run there too.
+        os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    env:
+      GOTOOLCHAIN: local
+    defaults:
+      run:
+        shell: bash
     steps:
+      # gofmt compares bytes: the checkout keeps LF line endings.
+      - if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v7
-        with:
-          submodules: true
-      - name: Patch azalea
-        run: scripts/patch-azalea.sh
-      - name: Toolchain (rust-toolchain.toml)
-        run: rustup toolchain install
-      - uses: Swatinem/rust-cache@v2
-      - name: Cargo.lock is up to date
-        run: |
-          cargo metadata --locked --format-version 1 > /dev/null || {
-            echo "::error::Cargo.lock is out of date (after an azalea bump: run cargo check and commit Cargo.lock)"
-            exit 1
-          }
-      - name: Format
-        if: runner.os == 'Linux'
-        run: cargo fmt --check
-      - name: Clippy
-        if: runner.os == 'Linux'
-        run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - name: Test
-        run: cargo test --workspace --locked
-
-  windows:
-    name: Rust (windows-latest, build)
-    runs-on: windows-latest
-    steps:
-      # The patches have LF line endings; so must the checkout they apply to.
-      - run: git config --global core.autocrlf false
-      - uses: actions/checkout@v7
-        with:
-          submodules: true
       # Test the same installer from cmd and PowerShell.
       - name: install.cmd installs the latest release
-        if: ${{ !github.event.repository.private }}
+        if: ${{ runner.os == 'Windows' && !github.event.repository.private }}
         shell: cmd
         env:
           AZALEAJS_INSTALL_DIR: ${{ runner.temp }}\azaleajs-bin
@@ -68,16 +43,33 @@ jobs:
         run: |
           call install.cmd || exit /b 1
           "%AZALEAJS_INSTALL_DIR%\azaleajs.exe" --version
-      - name: Patch azalea
-        shell: bash
-        run: scripts/patch-azalea.sh
-      - name: Toolchain (rust-toolchain.toml)
-        run: rustup toolchain install
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Format
+        run: |
+          unformatted=$(gofmt -l .)
+          if [[ -n "$unformatted" ]]; then
+            echo "::error::gofmt -l lists files that are not formatted (run gofmt -w on them)"
+            echo "$unformatted"
+            exit 1
+          fi
+      - name: go.mod is tidy
+        run: go mod tidy -diff
+      - name: Vet
+        run: |
+          CGO_ENABLED=0 go vet ./...
+          CGO_ENABLED=0 go vet -tags render ./...
+      - name: Test
+        run: go test ./...
       - name: Build
-        run: cargo build --locked -p azaleajs-cli
-      - name: Unit tests
-        run: cargo test --locked -p azaleajs-cli --bins
+        env:
+          CGO_ENABLED: 0
+        run: |
+          go build -o "$RUNNER_TEMP/go-bin/plain/" ./cmd/azaleajs
+          go build -tags render -o "$RUNNER_TEMP/go-bin/render/" ./cmd/azaleajs
+          go build -o "$RUNNER_TEMP/go-bin/bedrock/" ./cmd/azaleajs-bedrock
 
   types:
     name: Script types

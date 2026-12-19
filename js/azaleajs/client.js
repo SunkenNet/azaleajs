@@ -1394,8 +1394,8 @@ export class Client extends EventEmitter {
     return this._op('bedrockInput', input);
   }
 
-  recordStart(path, fps = 30) {
-    return this._op('recordStart', { path, fps });
+  recordStart(path, fps = 30, audio = true) {
+    return this._op('recordStart', { path, fps, audio });
   }
 
   recordStop() {

@@ -332,8 +332,8 @@ declare module 'azaleajs:client' {
     /** The world direction each locator's front (its -Z) points, after bone and locator rotations. */
     locator_facing?: Record<string, [number, number, number]>;
     quads: number;
-    /** The latest animation events (timeline scripts, particle and sound effects), oldest first; time is the actor's life time in seconds. A sound a pack defines in sound_definitions.json names the file picked by weight and whether a pack ships it. */
-    events?: { kind: 'timeline' | 'particle' | 'sound'; name: string; animation: string; time: number; file?: string; present?: boolean }[];
+    /** The latest animation events (timeline scripts, particle and sound effects), oldest first; time is the actor's life time in seconds. A sound a pack defines in sound_definitions.json names the file picked by weight, whether a pack ships it and whether the client's mixer played it. */
+    events?: { kind: 'timeline' | 'particle' | 'sound'; name: string; animation: string; time: number; file?: string; present?: boolean; played?: boolean }[];
     /** Why no model was drawn (the collision box is drawn instead). */
     fallback?: string;
     problems?: string[];
@@ -654,10 +654,14 @@ declare module 'azaleajs:client' {
     bedrockState(): {
       particles: ParticleFrame; frame: number; screens: string[]; form: unknown;
       hud: unknown; chunks: { loaded_columns: number; render_distance_blocks: number };
+      /** The software mixer: sounds playing now, sounds played since joining and the last tick's peak sample. */
+      audio: { playing: string[]; played: number; peak: number };
     };
     bedrockInput(input: Record<string, unknown>): unknown;
-    recordStart(path: string, fps?: number): unknown;
-    recordStop(): { path: string; frames: number; dropped: number };
+    /** Bedrock: records the view to a video; with audio (the default) the sounds played while recording become its sound track. */
+    recordStart(path: string, fps?: number, audio?: boolean): unknown;
+    /** audio_seconds is set when a sound track was added. */
+    recordStop(): { path: string; frames: number; dropped: number; audio_seconds?: number };
   }
   export default Client;
 }

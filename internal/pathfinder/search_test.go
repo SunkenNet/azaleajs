@@ -1,0 +1,420 @@
+package pathfinder
+
+import (
+	"math"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"azaleajs/internal/block"
+	"azaleajs/internal/core"
+	"azaleajs/internal/inventory"
+	"azaleajs/internal/physics"
+	"azaleajs/internal/registry"
+	"azaleajs/internal/world"
+)
+
+type placedBlock struct {
+	pos   core.BlockPos
+	state string
+}
+
+type simulationTestWorld struct {
+	name       string
+	start, end core.BlockPos
+	stone      []core.BlockPos
+	extra      []placedBlock
+	mining     bool
+}
+
+func bp(x, y, z int32) core.BlockPos { return core.BlockPos{X: x, Y: y, Z: z} }
+
+// simulationTestWorlds are the worlds of azalea's pathfinder tests.rs,
+// whose tests simulate a client following the path.
+var simulationTestWorlds = []simulationTestWorld{
+	{name: "sim_simple_forward", start: bp(0, 71, 0), end: bp(0, 71, 1),
+		stone: []core.BlockPos{bp(0, 70, 0), bp(0, 70, 1)}},
+	{name: "sim_double_diagonal_with_walls", start: bp(0, 71, 0), end: bp(2, 71, 2),
+		stone: []core.BlockPos{bp(0, 70, 0), bp(1, 70, 1), bp(2, 70, 2), bp(1, 72, 0), bp(2, 72, 1)}},
+	{name: "sim_jump_with_sideways_momentum", start: bp(0, 71, 3), end: bp(5, 76, 0),
+		stone: []core.BlockPos{bp(0, 70, 3), bp(0, 70, 2), bp(0, 70, 1), bp(0, 70, 0), bp(1, 71, 0), bp(2, 72, 0), bp(3, 73, 0), bp(4, 74, 0), bp(5, 75, 0)}},
+	{name: "sim_parkour_2_block_gap", start: bp(0, 71, 0), end: bp(0, 71, 3),
+		stone: []core.BlockPos{bp(0, 70, 0), bp(0, 70, 3)}},
+	{name: "sim_descend_and_parkour_2_block_gap", start: bp(0, 71, 0), end: bp(3, 67, 4),
+		stone: []core.BlockPos{bp(0, 70, 0), bp(0, 69, 1), bp(0, 68, 2), bp(0, 67, 3), bp(0, 66, 4), bp(3, 66, 4)}},
+	{name: "sim_small_descend_and_parkour_2_block_gap", start: bp(0, 71, 0), end: bp(0, 70, 5),
+		stone: []core.BlockPos{bp(0, 70, 0), bp(0, 70, 1), bp(0, 69, 2), bp(0, 69, 5)}},
+	{name: "sim_quickly_descend", start: bp(0, 71, 0), end: bp(0, 68, 3),
+		stone: []core.BlockPos{bp(0, 70, 0), bp(0, 69, 1), bp(0, 68, 2), bp(0, 67, 3)}},
+	{name: "sim_2_gap_ascend_thrice", start: bp(0, 71, 0), end: bp(3, 74, 0),
+		stone: []core.BlockPos{bp(0, 70, 0), bp(0, 71, 3), bp(3, 72, 3), bp(3, 73, 0)}},
+	{name: "sim_consecutive_3_gap_parkour", start: bp(0, 71, 0), end: bp(4, 71, 12),
+		stone: []core.BlockPos{bp(0, 70, 0), bp(0, 70, 4), bp(0, 70, 8), bp(0, 70, 12), bp(4, 70, 12)}},
+	{name: "sim_jumps_with_more_sideways_momentum", start: bp(0, 71, 0), end: bp(4, 74, 9),
+		stone: []core.BlockPos{bp(0, 70, 0), bp(0, 70, 1), bp(0, 70, 2), bp(0, 71, 3), bp(0, 72, 6), bp(0, 73, 9), bp(2, 73, 9), bp(4, 73, 9)}},
+	{name: "sim_mine_through_non_colliding_block", start: bp(0, 72, 1), end: bp(0, 70, 0), mining: true,
+		stone: []core.BlockPos{bp(0, 71, 1)},
+		extra: []placedBlock{{bp(0, 71, 0), "sculk_vein"}, {bp(0, 70, 0), "grass_block"}, {bp(0, 69, 0), "tnt"}}},
+}
+
+func newTestWorld(t *testing.T, stone []core.BlockPos, extra []placedBlock) *world.World {
+	t.Helper()
+	partial := world.NewPartialChunkStorage(8)
+	storage := world.NewDefaultChunkStorage()
+	for _, p := range stone {
+		partial.Set(p.ChunkPos(), world.NewChunk(), storage)
+	}
+	for _, e := range extra {
+		partial.Set(e.pos.ChunkPos(), world.NewChunk(), storage)
+	}
+	for _, p := range stone {
+		storage.SetBlockState(p, block.Default(registry.BlockKindStone))
+	}
+	for _, e := range extra {
+		storage.SetBlockState(e.pos, parityState(t, e.state))
+	}
+	t.Cleanup(func() { _ = partial })
+	return world.NewWorldWithChunks(world.NewWorldName("minecraft:overworld"), storage, nil)
+}
+
+// TestSimulationWorldsHavePaths searches the worlds of azalea's simulation
+// tests with their options; following the paths needs a simulated client.
+func TestSimulationWorldsHavePaths(t *testing.T) {
+	for _, sim := range simulationTestWorlds {
+		t.Run(sim.name, func(t *testing.T) {
+			w := newTestWorld(t, sim.stone, sim.extra)
+			opts := NewOpts()
+			opts.AllowMining = sim.mining
+			opts.MinTimeout = TimeoutNodes(1_000_000)
+			opts.MaxTimeout = TimeoutNodes(5_000_000)
+			var menu *inventory.Menu
+			if sim.mining {
+				menu = inventory.NewPlayerMenu()
+			}
+			var gotoID atomic.Uint64
+			event := CalculatePath(CalculatePathCtx{
+				Start: sim.start, Goal: BlockPosGoal{sim.end}, World: w, GotoID: &gotoID,
+				Mining: NewMiningCache(menu), Opts: opts,
+			})
+			if event == nil || event.IsPartial || len(event.Path) == 0 {
+				t.Fatalf("no complete path: %+v", event)
+			}
+			if last := event.Path[len(event.Path)-1].Target; last != sim.end {
+				t.Errorf("path ends at %v, want %v", last, sim.end)
+			}
+		})
+	}
+}
+
+func TestWeightedNodeOrder(t *testing.T) {
+	for _, c := range []struct {
+		a, b weightedNode
+		want int
+	}{
+		{weightedNode{}, weightedNode{}, 0},
+		// a higher f orders below a lower f
+		{weightedNode{f: 1}, weightedNode{f: 0}, -1},
+		// with equal f, a higher g orders above
+		{weightedNode{g: 1}, weightedNode{}, 1},
+	} {
+		if got := compareNodes(c.a, c.b); got != c.want {
+			t.Errorf("compareNodes(%+v, %+v) = %d, want %d", c.a, c.b, got, c.want)
+		}
+	}
+}
+
+func TestFallNBlocksCost(t *testing.T) {
+	for i := range 4 {
+		a, b := FallNBlocksCost[i], distanceToTicks(float32(i))
+		if math.Abs(float64(a-b)) >= 0.1 {
+			t.Errorf("%v != %v", a, b)
+		}
+	}
+}
+
+func singleChunkWorld(t *testing.T, stone ...core.BlockPos) *world.World {
+	t.Helper()
+	partial := world.NewPartialChunkStorage(8)
+	storage := world.NewDefaultChunkStorage()
+	partial.Set(core.ChunkPos{}, world.NewChunk(), storage)
+	for _, p := range stone {
+		partial.SetBlockState(p, block.Default(registry.BlockKindStone), storage)
+	}
+	t.Cleanup(func() { _ = partial })
+	return world.NewWorldWithChunks(world.NewWorldName("minecraft:overworld"), storage, nil)
+}
+
+func TestIsPassableAndSolid(t *testing.T) {
+	ctx := NewCachedWorld(singleChunkWorld(t, bp(0, 0, 0)), core.BlockPos{})
+	defer ctx.Release()
+	stone, air := bp(0, 0, 0), bp(0, 1, 0)
+	if ctx.isBlockPosPassable(stone) || !ctx.isBlockPosPassable(air) {
+		t.Error("stone is passable or air is not")
+	}
+	if !ctx.isBlockPosSolid(stone) || ctx.isBlockPosSolid(air) {
+		t.Error("stone is not solid or air is")
+	}
+}
+
+func TestIsStandable(t *testing.T) {
+	ctx := NewCachedWorld(singleChunkWorld(t, bp(0, 0, 0)), core.BlockPos{})
+	defer ctx.Release()
+	standable := func(p core.BlockPos) bool { return ctx.IsStandable(RelBlockPosFromOrigin(core.BlockPos{}, p)) }
+	if !standable(bp(0, 1, 0)) {
+		t.Error("cannot stand on stone")
+	}
+	if standable(bp(0, 0, 0)) {
+		t.Error("can stand in stone")
+	}
+	if standable(bp(0, 2, 0)) {
+		t.Error("can stand on air")
+	}
+}
+
+func TestCannotReachBlockThroughWallWhenYIsNegative(t *testing.T) {
+	const y = -8
+	w := singleChunkWorld(t,
+		bp(1, y, 0), bp(1, y+1, 0),
+		bp(0, y, 1), bp(0, y+1, 1),
+		bp(1, y, 1),
+	)
+	if CanReachBlock(w, bp(0, y, 0), bp(1, y, 1)) {
+		t.Error("reached a block through a wall")
+	}
+}
+
+func TestPointLineDistance(t *testing.T) {
+	start, end := core.Vec3{}, core.Vec3{X: 10}
+	for _, c := range []struct {
+		point core.Vec3
+		want  float64
+	}{
+		{core.Vec3{X: 5, Z: 3}, 3},
+		{core.Vec3{X: -4, Z: 3}, 5},
+		{core.Vec3{X: 13, Z: 4}, 5},
+	} {
+		if got := PointLineDistance3D(c.point, start, end); got != c.want {
+			t.Errorf("distance from %v = %v, want %v", c.point, got, c.want)
+		}
+	}
+	if got := PointLineDistance1D(5, 7, 2); got != 0 {
+		t.Errorf("inside = %v", got)
+	}
+	if got := PointLineDistance1D(9, 7, 2); got != 2 {
+		t.Errorf("above = %v", got)
+	}
+	if got := PointLineDistance1D(-1, 7, 2); got != 3 {
+		t.Errorf("below = %v", got)
+	}
+}
+
+// fakeBot stands still unless a test moves it, and records what the
+// pathfinder asks of it.
+type fakeBot struct {
+	w       *world.World
+	pos     core.Vec3
+	ph      physics.Physics
+	menu    *inventory.Menu
+	walk    physics.WalkDirection
+	sprint  physics.SprintDirection
+	jumps   int
+	crouch  bool
+	slot    uint8
+	mining  []core.BlockPos
+	lookAts []core.Vec3
+}
+
+func newFakeBot(w *world.World, at core.BlockPos) *fakeBot {
+	b := &fakeBot{w: w, pos: at.CenterBottom(), menu: inventory.NewPlayerMenu()}
+	b.ph.OnGround = true
+	return b
+}
+
+func (b *fakeBot) Position() core.Vec3              { return b.pos }
+func (b *fakeBot) Physics() *physics.Physics        { return &b.ph }
+func (b *fakeBot) World() *world.World              { return b.w }
+func (b *fakeBot) Menu() *inventory.Menu            { return b.menu }
+func (b *fakeBot) Mining() (core.BlockPos, bool)    { return core.BlockPos{}, false }
+func (b *fakeBot) LookAt(p core.Vec3)               { b.lookAts = append(b.lookAts, p) }
+func (b *fakeBot) Walk(d physics.WalkDirection)     { b.walk = d }
+func (b *fakeBot) Sprint(d physics.SprintDirection) { b.sprint = d }
+func (b *fakeBot) Jump()                            { b.jumps++ }
+func (b *fakeBot) SetCrouching(c bool)              { b.crouch = c }
+func (b *fakeBot) SetSelectedHotbarSlot(s uint8)    { b.slot = s }
+func (b *fakeBot) StartMining(p core.BlockPos)      { b.mining = append(b.mining, p) }
+
+// frame is azalea's app update: the frame systems, then a game tick.
+func frame(p *Pathfinder, bot Bot) {
+	p.Update(bot)
+	p.Tick(bot)
+}
+
+// pathfinderWithRecalculationPending has a goal in the air over a floor, so
+// it has no path and writes a recalculation every tick. It runs until one
+// is waiting to be handled: calculating, but no search running.
+func pathfinderWithRecalculationPending(t *testing.T) (*Pathfinder, *fakeBot) {
+	t.Helper()
+	w := singleChunkWorld(t, bp(0, 70, 0), bp(1, 70, 0))
+	bot := newFakeBot(w, bp(0, 71, 0))
+	p := New()
+	opts := NewOpts()
+	opts.AllowMining = false
+	opts.MinTimeout = TimeoutNodes(1_000_000)
+	opts.MaxTimeout = TimeoutNodes(5_000_000)
+	p.GotoWithOpts(BlockPosGoal{bp(0, 90, 0)}, opts)
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		frame(p, bot)
+		p.mu.Lock()
+		pending := p.goal != nil && p.isCalculating && p.compute == nil
+		p.mu.Unlock()
+		if pending {
+			return p, bot
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("no recalculation was written")
+		}
+		time.Sleep(time.Millisecond)
+	}
+}
+
+func TestAStopIsNotUndoneByAPendingRecalculation(t *testing.T) {
+	p, bot := pathfinderWithRecalculationPending(t)
+	p.Stop(true)
+	frame(p, bot)
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.goal != nil {
+		t.Error("the recalculation handled after the stop set the goal again")
+	}
+	if p.isCalculating {
+		t.Error("still calculating")
+	}
+	if p.compute != nil {
+		t.Error("still searching")
+	}
+}
+
+func TestAGotoAfterAStopInTheSameFrameStillRuns(t *testing.T) {
+	p, bot := pathfinderWithRecalculationPending(t)
+	p.Stop(true)
+	p.Goto(BlockPosGoal{bp(1, 71, 0)})
+	frame(p, bot)
+	goal, ok := p.Goal()
+	if !ok {
+		t.Fatal("the goto after the stop did not set its goal")
+	}
+	if !goal.Success(bp(1, 71, 0)) {
+		t.Error("the goal is not the goto's")
+	}
+}
+
+func TestStopWithoutPathClearsGoal(t *testing.T) {
+	p, bot := pathfinderWithRecalculationPending(t)
+	if p.IsExecutingPath() {
+		t.Skip("the search left a path")
+	}
+	p.Stop(false)
+	frame(p, bot)
+	if !p.IsGotoTargetReached() {
+		t.Error("a stop without a path left the goal or the calculation")
+	}
+}
+
+func flatWorld(t *testing.T, radius int32) *world.World {
+	t.Helper()
+	partial := world.NewPartialChunkStorage(8)
+	storage := world.NewDefaultChunkStorage()
+	for x := -1 - radius>>4; x <= radius>>4; x++ {
+		for z := -1 - radius>>4; z <= radius>>4; z++ {
+			partial.Set(core.ChunkPos{X: x, Z: z}, world.NewChunk(), storage)
+		}
+	}
+	for x := -radius; x <= radius; x++ {
+		for z := -radius; z <= radius; z++ {
+			storage.SetBlockState(bp(x, 63, z), block.Default(registry.BlockKindStone))
+		}
+	}
+	t.Cleanup(func() { _ = partial })
+	return world.NewWorldWithChunks(world.NewWorldName("minecraft:overworld"), storage, nil)
+}
+
+// TestFollowPathReachesGoal drives the frame and tick systems with a bot
+// that is moved straight to each node it walks to.
+func TestFollowPathReachesGoal(t *testing.T) {
+	w := flatWorld(t, 20)
+	bot := newFakeBot(w, bp(0, 64, 0))
+	p := New()
+	var found []*PathFoundEvent
+	p.OnPathFound = func(e *PathFoundEvent) { found = append(found, e) }
+	goal := BlockPosGoal{bp(12, 64, -7)}
+	p.Goto(goal)
+	// the goto is handled on the next frame
+	frame(p, bot)
+	deadline := time.Now().Add(10 * time.Second)
+	visited := 0
+	for !p.IsGotoTargetReached() {
+		if time.Now().After(deadline) {
+			t.Fatal("goal not reached")
+		}
+		frame(p, bot)
+		if e, ok := p.Executing(); ok && len(e.Path) > 0 {
+			bot.pos = e.Path[0].Target.CenterBottom()
+			visited++
+		}
+		time.Sleep(time.Millisecond)
+	}
+	if PlayerPosToBlockPos(bot.pos) != goal.Pos {
+		t.Errorf("stopped at %v", bot.pos)
+	}
+	if len(found) == 0 || found[0].IsPartial {
+		t.Errorf("found %d paths", len(found))
+	}
+	if visited == 0 || bot.walk != physics.WalkNone || len(bot.lookAts) == 0 {
+		t.Errorf("visited %d nodes, walk %v, %d looks", visited, bot.walk, len(bot.lookAts))
+	}
+	if p.IsExecutingPath() {
+		t.Error("still executing a path")
+	}
+}
+
+// TestAlreadyAtGoal is a goto that is done before it starts.
+func TestAlreadyAtGoal(t *testing.T) {
+	w := flatWorld(t, 4)
+	bot := newFakeBot(w, bp(0, 64, 0))
+	p := New()
+	p.Goto(BlockPosGoal{bp(0, 64, 0)})
+	p.Update(bot)
+	if !p.IsGotoTargetReached() || p.IsCalculatingPath() {
+		t.Error("a goto to where the bot stands started a calculation")
+	}
+}
+
+// TestWorldChangeStopsPath clears the path and stops on the next frame
+// when the bot's world changes.
+func TestWorldChangeStopsPath(t *testing.T) {
+	w := flatWorld(t, 20)
+	bot := newFakeBot(w, bp(0, 64, 0))
+	p := New()
+	p.Goto(BlockPosGoal{bp(15, 64, 0)})
+	deadline := time.Now().Add(10 * time.Second)
+	for !p.IsExecutingPath() {
+		if time.Now().After(deadline) {
+			t.Fatal("no path")
+		}
+		p.Update(bot)
+		time.Sleep(time.Millisecond)
+	}
+	bot.w = flatWorld(t, 4)
+	p.Update(bot)
+	if e, ok := p.Executing(); ok && len(e.Path) != 0 {
+		t.Fatalf("path not cleared: %d edges", len(e.Path))
+	}
+	p.Update(bot)
+	if p.IsExecutingPath() {
+		t.Error("still executing after the stop")
+	}
+	if _, ok := p.Goal(); ok {
+		t.Error("goal kept after the stop")
+	}
+}

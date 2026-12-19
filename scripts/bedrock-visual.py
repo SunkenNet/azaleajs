@@ -199,8 +199,8 @@ def goal(scene, args):
     os.environ.pop("AZALEAJS_BEDROCK_FIT", None)
     with tempfile.TemporaryDirectory() as tmp:
         args.client = str(Path(tmp) / ("client.exe" if os.name == "nt" else "client"))
-        subprocess.run(["go", "build", "-buildvcs=false", "-mod=readonly", "-o", args.client, "."],
-                       cwd=ROOT / "bedrock/client", check=True)
+        subprocess.run(["go", "build", "-buildvcs=false", "-mod=readonly", "-o", args.client, "./cmd/azaleajs-bedrock"],
+                       cwd=ROOT, check=True)
         candidate = fit(scene, args, previous)
     loss = candidate["history"][-1]["loss"]
     validation = candidate["after"][-1]
@@ -219,7 +219,7 @@ def goal(scene, args):
         temp.replace(champion)
     result = {"accepted": accepted, "training": loss, "validation": validation,
               "params": candidate["history"][-1]["params"],
-              "source": {p.name: fingerprint(p) for p in sorted((ROOT / "bedrock/client").glob("*.go"))}}
+              "source": {p.name: fingerprint(p) for p in sorted((ROOT / "internal/bedrock").glob("*.go"))}}
     with (args.run_dir / "attempts.jsonl").open("a") as log:
         log.write(json.dumps(result) + "\n")
     print("New best" if accepted else "Previous best retained", champion)
@@ -298,8 +298,8 @@ def entity(args):
 
     with tempfile.TemporaryDirectory() as tmp:
         client = str(Path(tmp) / ("client.exe" if os.name == "nt" else "client"))
-        subprocess.run(["go", "build", "-buildvcs=false", "-mod=readonly", "-o", client, "."],
-                       cwd=ROOT / "bedrock/client", check=True)
+        subprocess.run(["go", "build", "-buildvcs=false", "-mod=readonly", "-o", client, "./cmd/azaleajs-bedrock"],
+                       cwd=ROOT, check=True)
         w, h = ENTITY_SIZE
         env = dict(os.environ)
         env.pop("AZALEAJS_BEDROCK_FIT", None)
@@ -402,7 +402,7 @@ def entity(args):
     (args.run_dir / "candidate.json").write_text(json.dumps(report, indent=2) + "\n")
     with (args.run_dir / "attempts.jsonl").open("a") as log:
         log.write(json.dumps({"training": report["training"], "validation": report["validation"]["loss"],
-                              "source": {p.name: fingerprint(p) for p in sorted((ROOT / "bedrock/client").glob("*.go"))}}) + "\n")
+                              "source": {p.name: fingerprint(p) for p in sorted((ROOT / "internal/bedrock").glob("*.go"))}}) + "\n")
     t = report["training"]
     print(f"Entity training loss {t['loss']:.5f} (color {t['color_mae']:.5f}, actor color {t['actor_color_mae']:.5f}, "
           f"silhouette IoU {t['silhouette_iou']:.3f}, motion IoU {t['motion_iou']:.3f}); "

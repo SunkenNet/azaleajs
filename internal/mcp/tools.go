@@ -1,0 +1,257 @@
+package mcp
+
+import (
+	"fmt"
+
+	"azaleajs/internal/js/jsonv"
+)
+
+const protocolVersion = "2024-11-05"
+
+// runSecondsMax is bots_run's and bots_play's longest run, in seconds.
+const runSecondsMax = 3600.0
+
+const instructions = "JavaScript bots for Java and local offline Bedrock. Use edition bedrock on mc_launch, bots_run or bots_play for a headless player. Use mc_particles and mc_screenshot for resource pack tests. Use mc_entities and right-click with mc_mouse for behavior pack tests. Bedrock supports basic actions and direct movement only. Java supports two uses. (1) Capacity stress tests: crowds of broad archetypes whose goals the gamemode defines; the default, survival, plays from nothing on a stock server (home, wood, stone and iron tools, food, a furnace, a shelter and a bed, the night under cover, with reflexes and a small weight on every other goal) (bots_list, then bots_run or bots_play with a crowd or mix such as survival:200). (2) Feature tests and A/B tests: write a script for exactly what you changed, run it against each build and compare the reports. Read the bundled scripts (script_bundled, script_read) as worked examples, copy one (script_copy) or write your own (script_write) into your scripts folder, start bots with bots_run (or bots_play to wait for the result), watch with bots_status/bots_logs, stop with bots_stop, read bots_report. Drive a single player by hand with the mc_* tools."
+
+func strs(items ...string) []jsonv.Value {
+	out := make([]jsonv.Value, len(items))
+	for index, item := range items {
+		out[index] = item
+	}
+	return out
+}
+
+func kind(name string) *jsonv.Object {
+	return jsonv.Obj("type", name)
+}
+
+func intRange(minimum, maximum int64) *jsonv.Object {
+	return jsonv.Obj("type", "integer", "minimum", jsonv.Int(minimum), "maximum", jsonv.Int(maximum))
+}
+
+func editionSchema() *jsonv.Object {
+	return jsonv.Obj("type", "string", "enum", strs("java", "bedrock"), "description",
+		"Bedrock uses a headless client for local offline BDS. Defaults to the MCP server's edition.")
+}
+
+func player() *jsonv.Object {
+	return jsonv.Obj("type", "string", "description", "the player name, as given to mc_launch")
+}
+
+func tool(name, description string, properties *jsonv.Object, required ...string) *jsonv.Object {
+	return jsonv.Obj(
+		"name", name,
+		"description", description,
+		"inputSchema", jsonv.Obj("type", "object", "properties", properties, "required", strs(required...)),
+	)
+}
+
+// withRamp adds bots_run's and bots_play's ramp: `ramp`, `hold_seconds`, and what `seconds` means with one.
+func withRamp(properties *jsonv.Object) *jsonv.Object {
+	properties.Set("edition", editionSchema())
+	properties.Set("seconds", jsonv.Obj("type", "number", "minimum", jsonv.Int(1), "maximum", jsonv.Float(runSecondsMax),
+		"description", fmt.Sprintf("how long the bots play once the last one started joining (default: the scenario's, else 60); with a ramp (ramp, or the scenario's), the longest the whole run may take from the first join (default: the scenario's, else %s). Never more than %s.",
+			displaySeconds(runSecondsMax), displaySeconds(runSecondsMax))))
+	properties.Set("ramp", jsonv.Obj("type", "string", "description",
+		"join in steps 'BOTS:EVERY' (e.g. '10:2m': 10 more bots every 2 minutes until the crowd is in); the report gets a curve (players, TPS, ping, kicks by reason, client load every 5 s) and bots_play writes it as a CSV beside the report"))
+	properties.Set("hold_seconds", jsonv.Obj("type", "number", "minimum", jsonv.Int(0), "description",
+		"with ramp: how long the full crowd plays once the last bot started joining (default: one step)"))
+	properties.Set("sprint", jsonv.Obj("type", "boolean", "description",
+		"tick as fast as the server's lockstep lets the bots (a server with a ticksync lockstep plugin) instead of every 50 ms; seconds, the ramp and every script clock are then game time (50 ms a tick), the hour's cap stays wall time; fails at once against a server that does not lockstep (default: the scenario's)"))
+	return properties
+}
+
+func runProperties(described bool) *jsonv.Object {
+	joinRate := jsonv.Obj("type", "number", "exclusiveMinimum", jsonv.Int(0))
+	options := jsonv.Obj("type", "object")
+	if described {
+		joinRate.Set("description", "logins a second (default: the scenario's, else 10)")
+		options.Set("description", "archetype options for every bot (e.g. { \"radius\": 8 })")
+	}
+	return withRamp(jsonv.Obj(
+		"bots", kind("string"),
+		"mix", kind("string"),
+		"count", jsonv.Obj("type", "integer", "minimum", jsonv.Int(1)),
+		"seconds", jsonv.Obj("type", "number", "minimum", jsonv.Int(1), "maximum", jsonv.Float(runSecondsMax), "default", jsonv.Int(60)),
+		"server", kind("string"),
+		"threads", intRange(1, 64),
+		"join_rate", joinRate,
+		"options", options,
+	))
+}
+
+func position() []any {
+	return []any{"x", kind("number"), "y", kind("number"), "z", kind("number")}
+}
+
+func playerWith(pairs ...any) *jsonv.Object {
+	return jsonv.Obj(append([]any{"player", player()}, pairs...)...)
+}
+
+func tools() []jsonv.Value {
+	keys := "Movement: W A S D, SPACE (jump), SHIFT (sneak), CTRL (sprint); Q drops the held stack; 1 to 9 pick a hotbar slot."
+	runID := func() *jsonv.Object {
+		return jsonv.Obj("type", "integer", "description", "the run id bots_run returned (default: the newest run)")
+	}
+	username := func() *jsonv.Object {
+		return jsonv.Obj("type", "string", "description", "a bot of the run")
+	}
+	runOnly := func() *jsonv.Object { return jsonv.Obj("run", runID()) }
+	runBot := func(pairs ...any) *jsonv.Object {
+		return jsonv.Obj(append([]any{"run", runID(), "username", username()}, pairs...)...)
+	}
+	return []jsonv.Value{
+		tool("mc_launch",
+			"Join as a Java or Bedrock test player. Returns once it has spawned. server (host:port) picks the server, else the one the MCP was started for.",
+			jsonv.Obj("player", player(), "edition", editionSchema(), "server", kind("string"), "handshake_host",
+				jsonv.Obj("type", "string", "description", "the host the handshake names instead of the server's, for a proxy that reads a login ticket from it")),
+			"player"),
+		tool("mc_close", "Disconnect a player.", playerWith(), "player"),
+		tool("mc_players", "List the players this MCP has on the server, with their positions.", jsonv.NewObject()),
+		tool("mc_state",
+			"Position, rotation, dimension, game mode, health, food, held item and hotbar slot, the block in reach under the crosshair, loaded chunks and entity count.",
+			playerWith(), "player"),
+		tool("mc_particles", "Read live Bedrock particle emitters, sample world positions and draw counts.", playerWith(), "player"),
+		tool("mc_record_start", "Record this Bedrock view in .azaleajs/media using FFmpeg.",
+			playerWith("fps", intRange(1, 60)), "player"),
+		tool("mc_record_stop", "Finish recording and return the MP4 path.", playerWith(), "player"),
+		tool("mc_screenshot",
+			"Bedrock returns the CPU-rendered PNG of blocks, client entity models from the server's resource packs (geometry, textures, animation controllers; the collision box when a model does not resolve) and pack particles, and a line listing each actor's drawn pixels and visible bones. Java is drawn from the blocks and entities its client knows (block models and textures, --resource-packs laid over vanilla; no GUI or HUD: mc_window reads an open menu, mc_hud the HUD): a PNG, plus where it stands and what it looks at.",
+			playerWith(
+				"width", jsonv.Obj("type", "integer", "minimum", jsonv.Int(64), "maximum", jsonv.Int(1280), "default", jsonv.Int(640)),
+				"height", jsonv.Obj("type", "integer", "minimum", jsonv.Int(64), "maximum", jsonv.Int(720), "default", jsonv.Int(360))),
+			"player"),
+		tool("mc_goto", "Walk to a position with the path finder, until within a block of it or a minute passes.",
+			playerWith(position()...), "player", "x", "z"),
+		tool("mc_stop", "Stop walking and release every held key.", playerWith(), "player"),
+		tool("mc_chat", "Send a chat message; a leading / runs it as a command. Read the answer with mc_chat_log.",
+			playerWith("message", kind("string")), "player", "message"),
+		tool("mc_chat_log", "Chat and system messages shown to the player, oldest first.",
+			playerWith("limit", jsonv.Obj("type", "integer", "minimum", jsonv.Int(1), "maximum", jsonv.Int(200), "default", jsonv.Int(30))),
+			"player"),
+		tool("mc_key", "Press, release or tap a key. "+keys,
+			playerWith("key", kind("string"), "action",
+				jsonv.Obj("type", "string", "enum", strs("press", "release", "tap"), "default", "tap")),
+			"player", "key"),
+		tool("mc_mouse",
+			"Right-click uses an entity, block or held item. Left-click swings on Bedrock and hits or breaks on Java. windowOpened gives the title of a window the click opened.",
+			playerWith("button", jsonv.Obj("type", "string", "enum", strs("left", "right"))), "player", "button"),
+		tool("mc_look",
+			"Turn the view. Absolute by default (yaw 0 = south/+z, 90 = west/-x, 180 = north, -90 = east; pitch 90 = down, -90 = up); relative adds to the current angles.",
+			playerWith("yaw", kind("number"), "pitch", jsonv.Obj("type", "number", "default", jsonv.Int(0)), "relative",
+				jsonv.Obj("type", "boolean", "default", false)),
+			"player", "yaw"),
+		tool("mc_scroll", "Pick a hotbar slot (0 to 8).", playerWith("slot", intRange(0, 8)), "player", "slot"),
+		tool("mc_block", "The block state at a position as this player's client knows it.",
+			playerWith(position()...), "player", "x", "y", "z"),
+		tool("mc_window",
+			"The open window: title, type, size and its filled slots (slot, name, label, lore, count), the cursor, or { open: false }. inventory: true adds the player's own slots.",
+			playerWith("inventory", jsonv.Obj("type", "boolean", "default", false)), "player"),
+		tool("mc_click_slot",
+			"Click a slot of the open window (or the inventory): left, right, or shift. Waits up to a second for the server's answer and returns it, the window afterwards and new chat.",
+			playerWith(
+				"slot", jsonv.Obj("type", "integer", "minimum", jsonv.Int(0)),
+				"button", jsonv.Obj("type", "string", "enum", strs("left", "right"), "default", "left"),
+				"shift", jsonv.Obj("type", "boolean", "default", false)),
+			"player", "slot"),
+		tool("mc_close_window", "Close the open window, as Escape does.", playerWith(), "player"),
+		tool("mc_hud", "The HUD as text: sidebar, tab list, last title/subtitle/action bar, boss bars.", playerWith(), "player"),
+		tool("mc_dialog", "The open dialog as text: title, body, inputs and buttons with what each does; or { open: false }.",
+			playerWith(), "player"),
+		tool("mc_dialog_click",
+			"Press a dialog button (number or label) after setting inputs by key. Returns what the click did, the dialog afterwards and new chat.",
+			playerWith("button", jsonv.Obj("type", strs("integer", "string")), "values",
+				jsonv.Obj("type", "object", "default", jsonv.NewObject())),
+			"player", "button"),
+		tool("mc_dialog_close", "Close the open dialog as Escape does.", playerWith(), "player"),
+		tool("mc_wait_for",
+			"Wait until a chat line matches chat (case-insensitive regex), a window opens, a dialog is shown, or the player comes near a point; at most seconds.",
+			playerWith(
+				"chat", kind("string"),
+				"window", jsonv.Obj("type", "boolean", "default", false),
+				"dialog", jsonv.Obj("type", "boolean", "default", false),
+				"near", jsonv.Obj("type", "object", "properties", jsonv.Obj(append(position(), "distance",
+					jsonv.Obj("type", "number", "default", jsonv.Int(2)))...)),
+				"seconds", jsonv.Obj("type", "number", "minimum", jsonv.Int(1), "maximum", jsonv.Int(60), "default", jsonv.Int(10))),
+			"player"),
+		tool("mc_entities",
+			"Entities near the player, nearest first: id, type, name and position. On Bedrock also the synced variant and properties and the client model: animation controller states, landmarks (bone pivots in world coordinates) and resolution problems.",
+			playerWith("limit", jsonv.Obj("type", "integer", "minimum", jsonv.Int(1), "maximum", jsonv.Int(200), "default", jsonv.Int(20))),
+			"player"),
+		tool("bots_list",
+			"The archetypes and scenarios a run can use: the bundled ones (worked examples you can read with script_read and copy with script_copy) and your scripts folder's.",
+			jsonv.NewObject()),
+		tool("bots_run",
+			"Start bots in the background and return a run id at once. bots is a scenario name, an ad hoc crowd 'archetype[:count],...', or a script file (e.g. one you wrote with script_write: 'archetypes/my-miner.js' resolves in your scripts folder); or give mix 'archetype:weight,...' with count. Watch with bots_status / bots_logs, stop with bots_stop, read bots_report.",
+			runProperties(true)),
+		tool("bots_play",
+			"Like bots_run, but wait for the end: returns passed, the summary table (every problem a player should never see) and the JSON report's path (.azaleajs/reports/).",
+			runProperties(false)),
+		tool("bots_status",
+			"A run's state (running, passed, failed or broken), each bot's archetype, current step, position, health and whether it is online, and the counters so far.",
+			runOnly()),
+		tool("bots_logs",
+			"A run's log lines after `since` (chat the bots saw, joins, problems, errors), newest last; filter by bot or kind (chat, problem, error, join, ended).",
+			jsonv.Obj("run", runID(), "since", jsonv.Obj("type", "integer", "default", jsonv.Int(0)), "limit",
+				jsonv.Obj("type", "integer", "default", jsonv.Int(100)), "bot", kind("string"), "kind", kind("string"))),
+		tool("bots_report", "The run's report (JSON and the summary table); while it runs, the report so far.", runOnly()),
+		tool("bots_stop", "Stop a run's bots (their teardown runs) and wait for the report.", runOnly()),
+		tool("bots_runs", "Every run this MCP has, newest last.", jsonv.NewObject()),
+		tool("script_list", "The files in your scripts folder, by path.", jsonv.NewObject()),
+		tool("script_bundled",
+			"Bundled scripts (azaleajs:... specifiers: the library modules, every archetype and scenario, examples), each with what it is about.",
+			jsonv.NewObject()),
+		tool("script_read",
+			"A script's source as text: a file in your scripts folder by relative path, or a bundled one by specifier (azaleajs:archetypes/miner, azaleajs:player).",
+			jsonv.Obj("name", kind("string")), "name"),
+		tool("script_write",
+			"Write (or replace) a file in your scripts folder (a name with no extension gets .ts). archetypes/<x>.js holds archetype classes, scenarios/<x>.js scenarios, goals/<facet>/<x>.js goals, reactions/<x>.js reactions, classes/<x>.js class rules (a later id wins), azaleajs/<x>.js overrides the bundled azaleajs:<x>. The next bots_run loads it; running GOAP brains reload it.",
+			jsonv.Obj("name", kind("string"), "content", kind("string")), "name", "content"),
+		tool("script_copy",
+			"Copy a bundled script into your scripts folder to change it (default: the same relative path, which overrides the bundled one; give `to` for a new name).",
+			jsonv.Obj("from", kind("string"), "to", kind("string")), "from"),
+		tool("script_delete", "Delete a file from your scripts folder.", jsonv.Obj("name", kind("string")), "name"),
+		tool("script_check", "Load a script (bundled or yours) and report what it exports, or the syntax / import error.",
+			jsonv.Obj("name", kind("string")), "name"),
+		tool("types_snapshot", "The TypeScript declarations of the script API (azaleajs.d.ts).", jsonv.NewObject()),
+		tool("metrics_snapshot",
+			"A run's metrics: bots in play, connects, logins, spawns, disconnects, kicks, errors, packets, path and plan searches, login, path and plan latencies, kicks by reason, client ticks given up, memory, and over the last 10 to 20 s the server TPS, rtt and ack p50/p99, client tick p99 and CPU.",
+			runOnly()),
+		tool("pathfinder_stats",
+			"A run's path finder: searches under way and the totals (requests, successes, failures, cancels).", runOnly()),
+		tool("goap_scripts", "The GOAP goals, actions, sensors and controllers your scripts registered (azaleajs:goap).",
+			runOnly()),
+		tool("bot_facts", "A GOAP bot's blackboard: the predicates that hold and the facts, what the planner sees.",
+			runBot(), "username"),
+		tool("bot_goals",
+			"A bot's goals: a GOAP bot's with their insistence and whether each is satisfied; a goal-pursuing bot's (survival) with weight, params, score now and whether done.",
+			runBot(), "username"),
+		tool("bot_actions", "A GOAP bot's actions with whether their preconditions hold and their cost.", runBot(),
+			"username"),
+		tool("bot_current",
+			"A bot's current goal, plan and step (a survival bot's also its need-tree, progress and recent log).", runBot(),
+			"username"),
+		tool("bot_set_goal",
+			"Force a bot's goal; a goal-pursuing bot (survival) takes `params`, e.g. {\"item\": \"iron_pickaxe\"} for obtain or {\"class\": \"hostile\", \"tier\": [1, 4]} for hunt.",
+			runBot("goal_id", kind("string"), "params", kind("object")), "username", "goal_id"),
+		tool("bot_clear_goal", "Clear a forced goal.", runBot(), "username"),
+		tool("bot_path_to", "Send a GOAP bot to x, z.",
+			runBot("x", kind("number"), "z", kind("number"), "arrival_radius", jsonv.Obj("type", "number", "default", jsonv.Float(1.5))),
+			"username", "x", "z"),
+		tool("bot_cancel", "Stop a GOAP bot's walk and plan.", runBot(), "username"),
+		tool("bot_predicates", "The GOAP predicate names.", runOnly()),
+	}
+}
+
+var toolNames = func() map[string]bool {
+	names := map[string]bool{}
+	for _, entry := range tools() {
+		name, _ := jsonv.AsString(jsonv.Get(entry, "name"))
+		names[name] = true
+	}
+	return names
+}()
+
+func knownTool(name string) bool {
+	return toolNames[name]
+}

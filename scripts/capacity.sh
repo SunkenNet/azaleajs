@@ -17,7 +17,7 @@
 #     --port P           the servers' port [25620]
 #     --threads N        runtime threads [4]
 #     --out DIR          [run/capacity/<UTC time>]
-#     --bin PATH         the azaleajs binary [target/release/azaleajs, built first]
+#     --bin PATH         the azaleajs binary [target/go/azaleajs, built first]
 #
 # Writes <out>/<kind>/report.json, report.csv, run.log and server/ (the server's folder and log), and <out>/chart.html.
 # A kind whose server does not start (no build for the version, say) is reported and skipped. SERVER_MEMORY sets the
@@ -58,11 +58,10 @@ while [[ $# -gt 0 ]]; do
   shift
 done
 
-source "$HOME/.cargo/env" 2>/dev/null || true
 if [[ -z "$BIN" ]]; then
-  echo "== building (release)"
-  cargo build --release -p azaleajs-cli 2>&1 | tail -1
-  BIN="$ROOT/target/release/azaleajs"
+  echo "== building"
+  BIN="$ROOT/target/go/azaleajs"
+  (cd "$ROOT" && CGO_ENABLED=0 go build -mod=readonly -o "$BIN" ./cmd/azaleajs)
 fi
 [[ -x "$BIN" ]] || { echo "capacity.sh: no binary at $BIN" >&2; exit 1; }
 

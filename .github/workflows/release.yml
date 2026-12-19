@@ -1,9 +1,9 @@
 name: Release
 
-# A tag v<version> (the workspace version in Cargo.toml) builds the CLI for every target and the Java jars and publishes
-# them as a GitHub release with SHA256SUMS and the install scripts. The jobs upload straight to a draft release (no
-# workflow artifacts), which the last job checksums and publishes. Run it by hand to build everything without
-# publishing.
+# A tag v<version> (Version in internal/cli/update/update.go) builds the CLI for every target and the Java jars and
+# publishes them as a GitHub release with SHA256SUMS and the install scripts. The jobs upload straight to a draft
+# release (no workflow artifacts), which the last job checksums and publishes. Run it by hand to build everything
+# without publishing.
 on:
   push:
     tags: ['v*']
@@ -13,11 +13,6 @@ permissions:
   contents: read
 
 env:
-  CARGO_TERM_COLOR: always
-  CARGO_INCREMENTAL: 0
-  # Release binaries drop the line tables the release profile keeps for local profiling (Linux keeps them in the
-  # binary: 305 MB against 69 MB); symbol names stay, so backtraces still name functions.
-  CARGO_PROFILE_RELEASE_STRIP: debuginfo
   PUBLISH: ${{ startsWith(github.ref, 'refs/tags/v') }}
 
 jobs:
@@ -32,10 +27,10 @@ jobs:
       - id: version
         name: Version (and the tag matches it)
         run: |
-          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+          version=$(sed -n 's/^\tVersion *= "\(.*\)"$/\1/p' internal/cli/update/update.go)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if [[ "$PUBLISH" == true && "$GITHUB_REF_NAME" != "v$version" ]]; then
-            echo "::error::tag $GITHUB_REF_NAME does not match the workspace version $version"
+            echo "::error::tag $GITHUB_REF_NAME does not match the version $version"
             exit 1
           fi
       - name: Draft release
@@ -47,49 +42,51 @@ jobs:
             gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes \
               --title "azaleajs ${{ steps.version.outputs.version }}"
 
+  # Pure Go (CGO_ENABLED=0; the renderer loads Vulkan through purego), so one runner cross-builds every target.
   cli:
-    name: CLI (${{ matrix.target }})
+    name: CLI
     needs: version
     permissions:
       contents: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { target: x86_64-unknown-linux-gnu, os: ubuntu-22.04 }
-          - { target: aarch64-unknown-linux-gnu, os: ubuntu-22.04-arm }
-          - { target: aarch64-apple-darwin, os: macos-15 }
-          - { target: x86_64-apple-darwin, os: macos-15 }
-          - { target: x86_64-pc-windows-msvc, os: windows-latest }
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
+    env:
+      GOTOOLCHAIN: local
+      CGO_ENABLED: 0
     steps:
-      - if: runner.os == 'Windows'
-        run: git config --global core.autocrlf false
       - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
-          submodules: true
-      - name: Patch azalea
-        shell: bash
-        run: scripts/patch-azalea.sh
-      - name: Toolchain (rust-toolchain.toml)
-        shell: bash
-        run: rustup toolchain install && rustup target add ${{ matrix.target }}
-      - uses: Swatinem/rust-cache@v2
-        with:
-          key: ${{ matrix.target }}
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
       - name: Build
-        shell: bash
-        run: cargo build --release --locked -p azaleajs-cli --target ${{ matrix.target }}
-      - name: Stage
-        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
           mkdir dist
-          suffix=""; [[ "${{ matrix.target }}" == *windows* ]] && suffix=.exe
-          cp "target/${{ matrix.target }}/release/azaleajs$suffix" "dist/azaleajs-${{ matrix.target }}$suffix"
+          pkg=azaleajs/internal/cli/update
+          # Rust target triples, the names `azaleajs update` has always looked for.
+          while read -r target goos goarch; do
+            suffix=""; [[ "$goos" == windows ]] && suffix=.exe
+            GOOS=$goos GOARCH=$goarch go build -trimpath -tags render \
+              -ldflags "-s -w -X $pkg.Version=$VERSION -X $pkg.Target=$target" \
+              -o "dist/azaleajs-$target$suffix" ./cmd/azaleajs
+          done <<'EOF'
+          x86_64-unknown-linux-gnu linux amd64
+          aarch64-unknown-linux-gnu linux arm64
+          aarch64-apple-darwin darwin arm64
+          x86_64-apple-darwin darwin amd64
+          x86_64-pc-windows-msvc windows amd64
+          EOF
           ls -l dist
+      - name: It reports the version
+        run: |
+          got=$(dist/azaleajs-x86_64-unknown-linux-gnu --version)
+          if [[ "$got" != "azaleajs ${{ needs.version.outputs.version }}" ]]; then
+            echo "::error::the build reports '$got', not azaleajs ${{ needs.version.outputs.version }}"
+            exit 1
+          fi
       - name: Upload to the draft release
         if: env.PUBLISH == 'true'
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$GITHUB_REF_NAME" dist/* --clobber

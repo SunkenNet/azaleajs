@@ -1,0 +1,21 @@
+#version 450
+
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, r32f) uniform readonly image2D src;
+layout(set = 0, binding = 1, r32f) uniform writeonly image2D dst;
+
+void main() {
+    ivec2 o = ivec2(gl_GlobalInvocationID.xy);
+    ivec2 dst_size = imageSize(dst);
+    if (o.x >= dst_size.x || o.y >= dst_size.y) {
+        return;
+    }
+    ivec2 last = imageSize(src) - 1;
+    ivec2 base = o * 2;
+    float d0 = imageLoad(src, min(base, last)).x;
+    float d1 = imageLoad(src, min(base + ivec2(1, 0), last)).x;
+    float d2 = imageLoad(src, min(base + ivec2(0, 1), last)).x;
+    float d3 = imageLoad(src, min(base + ivec2(1, 1), last)).x;
+    imageStore(dst, o, vec4(min(min(d0, d1), min(d2, d3)), 0.0, 0.0, 0.0));
+}

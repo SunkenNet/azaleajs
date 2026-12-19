@@ -53,15 +53,17 @@ while [[ $# -gt 0 ]]; do
   shift
 done
 mkdir -p "$OUT"
-source "$HOME/.cargo/env" 2>/dev/null || true
-
-FEATURES=()
+TAGS=()
 if [[ "$MODE" == "render" || "$ONLY" == "render" ]]; then
-  FEATURES=(--features render)
+  TAGS=(-tags render)
 fi
-echo "== building (release${FEATURES:+, render})"
-cargo build --release -p azaleajs-cli "${FEATURES[@]}" 2>&1 | tail -1
-BIN="$ROOT/target/release/azaleajs"
+if [[ -n "${AZALEAJS_BIN:-}" ]]; then
+  BIN="$AZALEAJS_BIN"
+else
+  echo "== building${TAGS:+ (render)}"
+  BIN="$ROOT/target/go/azaleajs"
+  (cd "$ROOT" && CGO_ENABLED=0 go build -mod=readonly "${TAGS[@]}" -o "$BIN" ./cmd/azaleajs)
+fi
 
 FAILED=()
 PASSED=()

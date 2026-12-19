@@ -1,4 +1,4 @@
-# Facets no goal covers yet, by the content wave that will. The catalogue test (crates/azaleajs-js/tests/goals.rs)
+# Facets no goal covers yet, by the content wave that will. The catalogue test (internal/engine/js_goals_test.go)
 # counts them per facet, and fails on a facet in no goal and in neither list (it prints the lines to add) and on a
 # line here that a goal now covers (it prints the lines to take out), so this list is what is left to do.
 

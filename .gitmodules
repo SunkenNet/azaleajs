@@ -1,5 +1,0 @@
-[submodule "vendor/azalea"]
-	path = vendor/azalea
-	url = https://github.com/azalea-rs/azalea
-	branch = main
-	ignore = dirty

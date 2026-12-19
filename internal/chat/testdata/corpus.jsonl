@@ -1,0 +1,104 @@
+"plain"
+""
+{"text":"plain"}
+{"bold":true,"extra":["b"],"text":"a"}
+{"text":"a","font":"f","insertion":"i","obfuscated":false,"strikethrough":true,"underlined":false,"italic":true,"bold":false,"shadow_color":4294967295,"color":"#0A0B0C"}
+{"text":"a","color":"RED"}
+{"text":"a","color":"Dark_Aqua"}
+{"text":"a","color":"#fff"}
+{"text":"a","color":"#+1"}
+{"text":"a","color":"#1000000"}
+{"text":"a","color":"#100000000"}
+{"text":"a","color":"notacolor"}
+{"text":"a","shadow_color":-1}
+{"text":"a","shadow_color":1.5}
+{"text":"a","shadow_color":"7"}
+{"text":"a","shadow_color":[1,0,0,1]}
+{"text":"a","bold":"true"}
+{"text":"a","bold":1}
+{"text":"a","extra":"b"}
+{"text":"a","extra":[]}
+{"text":"a","weird":1}
+{"text":5}
+{"text":"5"}
+["a",{"text":"b","color":"red"}]
+[{"text":"a","italic":true},"b"]
+[{"text":"x","bold":true}]
+[]
+[[]]
+[["a"],"b"]
+[1]
+5
+true
+null
+{}
+"Hello §aworld"
+{"text":"§ax","bold":true}
+{"text":"§lHello §r§1w§2o§3r§4l§5d"}
+"§#Ff0000This is a test message"
+"§#zzzzzzbad"
+"§#12"
+"trailing §"
+"§Aupper §kmagic"
+"§aHypixel Network  §c[1.8-1.18]\n§b§lHAPPY HOLIDAYS"
+{"translate":"translation.test.args","with":["a","b"]}
+{"translate":"translation.test.args","with":{}}
+{"translate":"translation.test.undefined","fallback":"fallback: %s","with":["a"]}
+{"translate":"translation.test.undefined","fallback":{"text":"invalid"}}
+{"translate":"commands.list.players","with":[1,65536,"<players>",{"text":"unused","color":"red"}]}
+{"with":[1,2.5,"s",{"text":"t","color":"red"}],"fallback":"f","translate":"k"}
+{"translate":"k","with":[4294967296,true,"12",-32769,0.1,1e300,1e-7,-0.0,9223372036854775807,18446744073709551615]}
+{"translate":"%s|%s|%s|%s|%s|%s|%s|%s","with":[0.1,1e300,1e-7,-0.0,1e21,123456789012,true,"x"]}
+{"translate":"k","with":[]}
+{"translate":"k","with":[[]]}
+{"translate":"k","with":[null]}
+{"translate":"translation.test.complex","with":["a","b","c","d"]}
+{"translate":"translation.test.escape","with":["a","b","c","d"]}
+{"translate":"translation.test.invalid","with":["a","b","c","d"]}
+{"translate":"translation.test.invalid2","with":["a","b","c","d"]}
+{"translate":"translation.test.none","extra":[" more"]}
+{"translate":"x","fallback":"%1s","extra":["gone"]}
+{"translate":"x","fallback":"[%s|%s|%2$s|%0$s]","with":["a"]}
+{"translate":"x","fallback":"%s §cred %s","with":["§aa",{"text":"b","color":"blue"}]}
+{"translate":"advancements.story.smelt_iron.title","color":"green","with":[{"text":"Acquire Hardware"}]}
+{"translate":"chat.type.text","with":["Steve","hello"]}
+{"translate":"multiplayer.player.joined","with":[{"text":"Alex","color":"yellow"}],"color":"yellow"}
+{"keybind":"key.jump","color":"gold"}
+{"keybind":5}
+{"score":{"name":"@p","objective":"o"}}
+{"score":{"name":{"x":1},"objective":"o"}}
+{"score":{"name":"a","objective":"b","extra":1}}
+{"score":{"name":"a"}}
+{"selector":"@a","separator":", "}
+{"selector":"@a"}
+{"selector":"@a","separator":null}
+{"nbt":"a.b","interpret":true,"plain":false,"block":"1 2 3"}
+{"nbt":"a.b","interpret":"yes","separator":7}
+{"nbt":"a.b","separator":{"text":"s","color":"red"},"entity":"@s"}
+{"object":{"atlas":"blocks","sprite":"item/apple","object":"atlas"}}
+{"object":{"sprite":":x","object":"atlas"}}
+{"object":{"player":{"name":"x"},"hat":false,"object":"player"},"fallback":"f"}
+{"object":{"player":{"name":"x"},"hat":true,"object":"player"}}
+{"object":"atlas","sprite":"item/apple"}
+{"text":"a","click_event":{"action":"open_url","url":"https://x"}}
+{"text":"a","click_event":{"action":"run_command","command":"/x"}}
+{"text":"a","click_event":{"action":"suggest_command","command":"/x"}}
+{"text":"a","click_event":{"action":"open_file","path":"p"}}
+{"text":"a","click_event":{"action":"copy_to_clipboard","value":"v"}}
+{"text":"a","click_event":{"action":"show_dialog","dialog":"d"}}
+{"text":"a","click_event":{"action":"change_page","page":"5"}}
+{"text":"a","click_event":{"action":"change_page","page":5.5}}
+{"text":"a","click_event":{"action":"custom","id":"a:b","payload":{"k":[1,2],"f":1.5,"b":true,"s":"x","m":[1,"a"],"e":[]}}}
+{"text":"a","click_event":{"action":"custom","id":"a:b","payload":1,"x":1}}
+{"text":"a","click_event":{"action":"custom","id":"a:b"}}
+{"text":"a","click_event":{"action":"nope"}}
+{"text":"a","click_event":"x"}
+{"text":"a","hover_event":{"action":"show_text","value":["x","y"]}}
+{"text":"a","hover_event":{"action":"show_text","value":5}}
+{"text":"a","hover_event":{"action":"show_item","id":"minecraft:stone"}}
+{"text":"a","hover_event":{"action":"show_entity","id":5,"name":"n"}}
+{"text":"a","hover_event":{"action":"show_entity","id":"minecraft:pig","uuid":[1,2,3,4]}}
+[{"text":"hello","color":"red","bold":true,"italic":true,"underlined":true,"adsfsf":"x","extra":[{"text":" ","underlined":false},{"text":"world","bold":false,"strikethrough":true,"color":"#abcdef"}]},{"text":" asdf","italic":false,"obfuscated":true,"strikethrough":false},{"text":"!","bold":true}]
+[{"text":"","extra":[{"text":"a","color":"red"}]},{"text":"b"}]
+{"text":"a\u0000b\ud83d\ude00\"\\\u0001"}
+{"text":"","extra":[{"keybind":"key.jump","extra":["b"]},{"score":{"name":"x","objective":"o"}},"c"]}

@@ -1,0 +1,110 @@
+#version 450
+
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 4) in;
+
+layout(std430, set = 0, binding = 0) buffer Visible {
+    float visible[];
+};
+
+layout(set = 0, binding = 1) uniform VisibilityUniform {
+    mat4 view_proj;
+    vec4 grid_origin_ws;
+    int radius;
+    int height;
+} u;
+
+layout(set = 1, binding = 0) uniform sampler2D hiz;
+
+const float CHUNK_SIZE = 16.0;
+
+bool inside(int plane, vec4 clip) {
+    switch (plane) {
+    case 0: return clip.x >= -clip.w;
+    case 1: return clip.x <= clip.w;
+    case 2: return clip.y >= -clip.w;
+    case 3: return clip.y <= clip.w;
+    case 4: return clip.z <= clip.w;
+    default: return clip.z >= 0.0;
+    }
+}
+
+void main() {
+    ivec3 gid = ivec3(gl_GlobalInvocationID);
+    int side = u.radius * 2 + 1;
+    if (gid.y < 0 || gid.y >= u.height || gid.x < 0 || gid.x >= side || gid.z < 0 || gid.z >= side) {
+        return;
+    }
+
+    int dx = gid.x - u.radius;
+    int dy = gid.y;
+    int dz = gid.z - u.radius;
+    int index = dy * side * side + (dz + u.radius) * side + (dx + u.radius);
+
+    vec3 bmin = u.grid_origin_ws.xyz + vec3(float(dx), float(dy), float(dz)) * CHUNK_SIZE;
+    vec3 bmax = bmin + vec3(CHUNK_SIZE);
+
+    vec4 corners[8];
+    corners[0] = u.view_proj * vec4(bmin.x, bmin.y, bmin.z, 1.0);
+    corners[1] = u.view_proj * vec4(bmax.x, bmin.y, bmin.z, 1.0);
+    corners[2] = u.view_proj * vec4(bmin.x, bmax.y, bmin.z, 1.0);
+    corners[3] = u.view_proj * vec4(bmax.x, bmax.y, bmin.z, 1.0);
+    corners[4] = u.view_proj * vec4(bmin.x, bmin.y, bmax.z, 1.0);
+    corners[5] = u.view_proj * vec4(bmax.x, bmin.y, bmax.z, 1.0);
+    corners[6] = u.view_proj * vec4(bmin.x, bmax.y, bmax.z, 1.0);
+    corners[7] = u.view_proj * vec4(bmax.x, bmax.y, bmax.z, 1.0);
+
+    for (int plane = 0; plane < 6; plane++) {
+        bool all_outside = true;
+        for (int i = 0; i < 8; i++) {
+            if (inside(plane, corners[i])) {
+                all_outside = false;
+                break;
+            }
+        }
+        if (all_outside) {
+            visible[index] = 0.0;
+            return;
+        }
+    }
+
+    vec2 min_xy = vec2(1.0);
+    vec2 max_xy = vec2(0.0);
+    float near_depth = 1.0;
+    bool any_valid = false;
+    for (int i = 0; i < 8; i++) {
+        vec4 clip = corners[i];
+        if (clip.w <= 0.0) {
+            continue;
+        }
+        vec3 ndc = clip.xyz / clip.w;
+        vec2 uv = ndc.xy * 0.5 + vec2(0.5);
+        any_valid = true;
+        min_xy = min(min_xy, uv);
+        max_xy = max(max_xy, uv);
+        near_depth = min(near_depth, ndc.z);
+    }
+
+    min_xy = clamp(min_xy, vec2(0.0), vec2(1.0));
+    max_xy = clamp(max_xy, vec2(0.0), vec2(1.0));
+    if (!any_valid) {
+        visible[index] = 0.0;
+        return;
+    }
+
+    vec2 extent = max_xy - min_xy;
+    if (extent.x <= 0.0 || extent.y <= 0.0) {
+        visible[index] = 0.0;
+        return;
+    }
+
+    vec2 texel_size = extent * vec2(textureSize(hiz, 0));
+    float mip = floor(log2(max(texel_size.x, texel_size.y)));
+
+    float s1 = textureLod(hiz, vec2(min_xy.x, min_xy.y), mip).x;
+    float s2 = textureLod(hiz, vec2(max_xy.x, min_xy.y), mip).x;
+    float s3 = textureLod(hiz, vec2(min_xy.x, max_xy.y), mip).x;
+    float s4 = textureLod(hiz, vec2(max_xy.x, max_xy.y), mip).x;
+    float max_z = min(min(s1, s2), min(s3, s4));
+
+    visible[index] = near_depth > max_z ? near_depth : 0.0;
+}

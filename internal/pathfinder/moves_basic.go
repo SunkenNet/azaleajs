@@ -1,0 +1,378 @@
+package pathfinder
+
+import (
+	"math"
+	"math/big"
+
+	"azaleajs/internal/block"
+	"azaleajs/internal/core"
+	"azaleajs/internal/physics"
+)
+
+var (
+	MoveForward  = &Move{Name: "forward", Execute: executeForwardMove, IsReached: DefaultIsReached}
+	MoveAscend   = &Move{Name: "ascend", Execute: executeAscendMove, IsReached: AscendIsReached}
+	MoveDescend  = &Move{Name: "descend", Execute: ExecuteDescendMove, IsReached: DescendIsReached}
+	MoveDiagonal = &Move{Name: "diagonal", Execute: executeDiagonalMove, IsReached: DefaultIsReached}
+	MoveDownward = &Move{Name: "downward", Execute: executeDownwardMove, IsReached: DefaultIsReached}
+)
+
+var inf32 = float32(math.Inf(1))
+
+// BasicMove is walking, ascending, descending, diagonals and digging down.
+func BasicMove(ctx *MovesCtx, node RelBlockPos) {
+	forwardMove(ctx, node)
+	ascendMove(ctx, node)
+	descendMove(ctx, node)
+	diagonalMove(ctx, node)
+	downwardMove(ctx, node)
+}
+
+func forwardMove(ctx *MovesCtx, pos RelBlockPos) {
+	w := ctx.World
+	baseCost := SprintOneBlockCost
+	// leaving water rather than entering it pays the water cost
+	inWater := w.IsBlockWater(pos)
+	if inWater {
+		baseCost = WalkOneInWaterCost
+	}
+	for _, dir := range cardinals {
+		next := pos.Add(RelBlockPos{X: dir.x, Z: dir.z})
+		var breakCost float32
+		if inWater {
+			if !w.IsBlockWater(next) {
+				continue
+			}
+			breakCost = w.CostForBreakingBlock(next.Up(1), ctx.Mining)
+		} else {
+			breakCost = w.CostForStanding(next, ctx.Mining)
+		}
+		if breakCost == inf32 {
+			continue
+		}
+		ctx.push(next, MoveForward, baseCost+breakCost)
+	}
+}
+
+func executeForwardMove(ctx *ExecuteCtx) {
+	center := ctx.Target.Center()
+	ctx.JumpIfInWater()
+	if ctx.MineWhileAtStart(ctx.Target.Up(1)) {
+		return
+	}
+	if ctx.MineWhileAtStart(ctx.Target) {
+		return
+	}
+	ctx.LookAt(center)
+	ctx.Sprint(physics.SprintForward)
+}
+
+func ascendMove(ctx *MovesCtx, pos RelBlockPos) {
+	w := ctx.World
+	// ascending from a bottom slab onto a full block is not possible
+	unusualShape := !w.IsBlockSolid(pos.Down(1))
+	stairFacing := ""
+	if unusualShape && !w.IsBlockWater(pos) {
+		facing, ok := validateStairAndGetFacing(w.GetBlockState(pos.Down(1)))
+		if !ok {
+			return
+		}
+		stairFacing = facing
+	}
+
+	breakCost1 := w.CostForBreakingBlock(pos.Up(2), ctx.Mining)
+	if breakCost1 == inf32 {
+		return
+	}
+	baseCost := max(WalkOneBlockCost, JumpOneBlockCost) + JumpPenalty + breakCost1
+
+	for i, dir := range cardinals {
+		if stairFacing != "" && stairFacing != cardinalFacingNames[i] {
+			continue
+		}
+		target := pos.Add(RelBlockPos{X: dir.x, Y: 1, Z: dir.z})
+		breakCost2 := w.CostForStanding(target, ctx.Mining)
+		if breakCost2 == inf32 {
+			continue
+		}
+		ctx.push(target, MoveAscend, baseCost+breakCost2)
+	}
+}
+
+var cardinalFacingNames = [4]string{"north", "south", "west", "east"}
+
+// validateStairAndGetFacing is the facing of a bottom-half block with a
+// cardinal facing, such as a stair.
+func validateStairAndGetFacing(state block.State) (string, bool) {
+	if half, ok := state.ValueName(block.PropTopBottom); !ok || half != "bottom" {
+		return "", false
+	}
+	return state.ValueName(block.PropFacingCardinal)
+}
+
+func executeAscendMove(ctx *ExecuteCtx) {
+	target, start, position, p := ctx.Target, ctx.Start, ctx.Position, ctx.Physics
+
+	ctx.JumpIfInWater()
+	if ctx.MineWhileAtStart(start.Up(2)) {
+		return
+	}
+	if ctx.MineWhileAtStart(target) {
+		return
+	}
+	if ctx.MineWhileAtStart(target.Up(1)) {
+		return
+	}
+
+	targetCenter := target.Center()
+	ctx.LookAt(targetCenter)
+	ctx.Walk(physics.WalkForward)
+
+	// don't fall when moving too fast in the wrong direction
+	xAxis := target.X - start.X
+	zAxis := target.Z - start.Z
+	xAbs := float64(abs32(xAxis))
+	zAbs := float64(abs32(zAxis))
+
+	flatDistanceToNext := float64(xAbs*(targetCenter.X-position.X)) + float64(zAbs*(targetCenter.Z-position.Z))
+	sideDistance := float64(zAbs*math.Abs(targetCenter.X-position.X)) + float64(xAbs*math.Abs(targetCenter.Z-position.Z))
+	lateralMotion := float64(xAbs*p.Velocity.Z) + float64(zAbs*p.Velocity.X)
+	if math.Abs(lateralMotion) > 0.1 {
+		return
+	}
+	if flatDistanceToNext > 1.2 || sideDistance > 0.2 {
+		return
+	}
+
+	// a stair facing the way we go is walked up, not jumped
+	if facing, ok := validateStairAndGetFacing(ctx.GetBlockState(target.Down(1))); ok {
+		expected := ""
+		switch {
+		case xAxis == 0 && zAxis == 1:
+			expected = "north"
+		case xAxis == 1 && zAxis == 0:
+			expected = "east"
+		case xAxis == 0 && zAxis == -1:
+			expected = "south"
+		case xAxis == -1 && zAxis == 0:
+			expected = "west"
+		}
+		if expected != "" && facing == expected {
+			return
+		}
+	}
+
+	if PlayerPosToBlockPos(position) == start && float64(target.Y)-position.Y > 0.5 {
+		ctx.Jump()
+	}
+}
+
+func abs32(v int32) int32 {
+	if v < 0 {
+		return -v
+	}
+	return v
+}
+
+func AscendIsReached(ctx IsReachedCtx) bool {
+	pos := ctx.Position.BlockPos()
+	return pos == ctx.Target || pos == ctx.Target.Down(1)
+}
+
+func descendMove(ctx *MovesCtx, pos RelBlockPos) {
+	w := ctx.World
+	for _, dir := range cardinals {
+		horizontal := pos.Add(RelBlockPos{X: dir.x, Z: dir.z})
+
+		breakCost1 := w.CostForPassing(horizontal, ctx.Mining)
+		if breakCost1 == inf32 {
+			continue
+		}
+		fallDistance := w.FallDistance(horizontal)
+		if fallDistance > 3 {
+			continue
+		}
+		intoWater := false
+		if fallDistance == 0 {
+			if !w.IsBlockWater(horizontal.Down(1)) {
+				continue
+			}
+			fallDistance = 1
+			intoWater = true
+		}
+		target := horizontal.Down(int32(fallDistance))
+
+		var breakCost2 float32
+		switch {
+		case intoWater:
+			breakCost2 = w.CostForBreakingBlock(target.Up(1), ctx.Mining)
+			if breakCost2 == inf32 {
+				continue
+			}
+			breakCost2 += EnterWaterPenalty
+		case fallDistance == 1:
+			// only mine when descending one block
+			breakCost2 = w.CostForStanding(target, ctx.Mining)
+			if breakCost2 == inf32 {
+				continue
+			}
+		default:
+			if !w.IsStandable(target) {
+				continue
+			}
+		}
+
+		cost := WalkOffBlockCost + max(FallNBlocksCost[fallDistance], CenterAfterFallCost) + breakCost1 + breakCost2
+		ctx.push(target, MoveDescend, cost)
+	}
+}
+
+// ExecuteDescendMove walks off the edge towards the target, looking past it
+// so as not to spin while falling.
+func ExecuteDescendMove(ctx *ExecuteCtx) {
+	target, start, position := ctx.Target, ctx.Start, ctx.Position
+
+	for i := start.Y - target.Y + 1; i >= 0; i-- {
+		if ctx.MineWhileAtStart(target.Up(i)) {
+			return
+		}
+	}
+
+	startCenter := start.Center()
+	center := target.Center()
+
+	fromTarget := center.Sub(position).HorizontalDistance()
+	fromStart := start.Center().Sub(position).HorizontalDistance()
+
+	destAhead := core.Vec3{
+		X: startCenter.X + float64((center.X-startCenter.X)*1.5),
+		Y: center.Y,
+		Z: startCenter.Z + float64((center.Z-startCenter.Z)*1.5),
+	}
+
+	if position.BlockPos().HorizontalDistanceSquaredTo(target) > 0 || fromTarget > 0.25 {
+		if fromStart < 1.25 {
+			ctx.LookAt(destAhead)
+		} else {
+			ctx.LookAt(center)
+		}
+		ctx.Walk(physics.WalkForward)
+	} else {
+		ctx.Walk(physics.WalkNone)
+	}
+}
+
+func DescendIsReached(ctx IsReachedCtx) bool {
+	target, start := ctx.Target, ctx.Start
+	destAhead := core.BlockPos{X: start.X + (target.X-start.X)*2, Y: target.Y, Z: start.Z + (target.Z-start.Z)*2}
+	pos := PlayerPosToBlockPos(ctx.Position)
+	if pos == target || pos == destAhead {
+		return ctx.Position.Y-float64(target.Y) < 0.5
+	}
+	return pos.Up(1) == target && ctx.Physics.OnGround
+}
+
+// mulAdd32 is f32::mul_add: a*b+c rounded once.
+func mulAdd32(a, b, c float32) float32 {
+	product := new(big.Float).SetPrec(256).Mul(big.NewFloat(float64(a)), big.NewFloat(float64(b)))
+	sum := new(big.Float).SetPrec(256).Add(product, big.NewFloat(float64(c)))
+	f, _ := sum.Float32()
+	return f
+}
+
+// diagonalBaseCosts are the sprint and swim costs times √2, plus a little
+// so that straight moves win ties.
+var diagonalBaseCosts = [2]float32{
+	mulAdd32(SprintOneBlockCost, float32(math.Sqrt2), 0.001),
+	mulAdd32(WalkOneInWaterCost, float32(math.Sqrt2), 0.001),
+}
+
+func diagonalMove(ctx *MovesCtx, pos RelBlockPos) {
+	w := ctx.World
+	inWater := w.IsBlockWater(pos)
+	baseCost := diagonalBaseCosts[0]
+	if inWater {
+		baseCost = diagonalBaseCosts[1]
+	}
+
+	for i, dir := range cardinals {
+		right := cardinals[cardinalRight[i]]
+		offset := RelBlockPos{X: dir.x + right.x, Z: dir.z + right.z}
+		leftPos := RelBlockPos{X: pos.X + dir.x, Y: pos.Y, Z: pos.Z + dir.z}
+		rightPos := RelBlockPos{X: pos.X + right.x, Y: pos.Y, Z: pos.Z + right.z}
+
+		cost := baseCost
+		var leftPassable, rightPassable bool
+		if inWater {
+			// no hugging corners in water
+			leftPassable = w.IsBlockWater(leftPos) && w.IsBlockPassable(leftPos.Up(1))
+			if !leftPassable {
+				continue
+			}
+			rightPassable = w.IsBlockWater(rightPos) && w.IsBlockPassable(rightPos.Up(1))
+			if !rightPassable {
+				continue
+			}
+		} else {
+			leftPassable = w.IsPassable(leftPos)
+			rightPassable = w.IsPassable(rightPos)
+			if !leftPassable && !rightPassable {
+				continue
+			}
+		}
+
+		target := pos.Add(offset)
+		if inWater {
+			if !w.IsBlockWater(target) || !w.IsBlockPassable(target.Up(1)) {
+				continue
+			}
+		} else if !w.IsStandable(target) {
+			continue
+		}
+
+		if !leftPassable || !rightPassable {
+			// probably hugging a wall
+			cost += float32(WalkOneBlockCost / 2)
+		}
+		ctx.push(target, MoveDiagonal, cost)
+	}
+}
+
+func executeDiagonalMove(ctx *ExecuteCtx) {
+	targetCenter := ctx.Target.Center()
+	ctx.JumpIfInWater()
+	ctx.LookAt(targetCenter)
+	ctx.Sprint(physics.SprintForward)
+}
+
+// downwardMove digs straight down onto a solid block.
+func downwardMove(ctx *MovesCtx, pos RelBlockPos) {
+	w := ctx.World
+	if !w.IsBlockSolid(pos.Down(2)) {
+		return
+	}
+	breakCost := w.CostForBreakingBlock(pos.Down(1), ctx.Mining)
+	if breakCost == inf32 {
+		return
+	}
+	ctx.push(pos.Down(1), MoveDownward, FallNBlocksCost[1]+breakCost)
+}
+
+func executeDownwardMove(ctx *ExecuteCtx) {
+	target, position := ctx.Target, ctx.Position
+	targetCenter := target.Center()
+	fromTarget := targetCenter.Sub(position).HorizontalDistance()
+
+	switch {
+	case fromTarget > 0.25:
+		ctx.LookAt(targetCenter)
+		ctx.Walk(physics.WalkForward)
+	case ctx.MineWhileAtStart(target):
+		ctx.Walk(physics.WalkNone)
+	case position.BlockPos() != target:
+		ctx.LookAt(targetCenter)
+		ctx.Walk(physics.WalkForward)
+	default:
+		ctx.Walk(physics.WalkNone)
+	}
+}
