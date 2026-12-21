@@ -227,6 +227,8 @@ func messageKind(message BotMsg) string {
 	switch message := message.(type) {
 	case Started:
 		return "started"
+	case PositionedSound:
+		return "sound"
 	case Event:
 		return message.Name
 	case Tick:
@@ -270,6 +272,11 @@ func (r *runtimeLoop) handleBotMessage(message BotMsg) {
 		}
 		r.state.ctls[message.ID] = message.Ctl
 		r.reportError(r.machine.call("__azaleajs_started", float64(message.ID)))
+	case PositionedSound:
+		// quickjs marshals a Go float via JSON. Pass VM numbers directly instead.
+		q := r.machine.q
+		r.reportError(r.machine.call("__azaleajs_sound", message.ID, message.Name, message.X, message.Y, message.Z,
+			q.NewFloat64(float64(message.Volume)), q.NewFloat64(float64(message.Pitch))))
 	case Event:
 		if message.Name == "bedrockReady" {
 			r.reportError(r.machine.call("__azaleajs_started", float64(message.ID)))

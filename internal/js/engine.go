@@ -51,7 +51,7 @@ type ScanParams struct {
 	DarkRange int32
 }
 
-// BotMsg is what the engine tells a runtime about one of its bots: Started, Event, Tick or Ended.
+// BotMsg is what the engine tells a runtime about one of its bots: Started, an event, Tick or Ended.
 type BotMsg interface {
 	Bot() BotID
 }
@@ -68,6 +68,17 @@ type Event struct {
 	Name string
 	Data jsonv.Value
 }
+
+// PositionedSound carries the packet's fixed-point coordinates in eighths of a block.
+// In crowds these arrive by the thousand, so keep the numbers native up to the JS listener.
+type PositionedSound struct {
+	ID            BotID
+	Name          string
+	X, Y, Z       int32
+	Volume, Pitch float32
+}
+
+func (m PositionedSound) Bot() BotID { return m.ID }
 
 // Tick: game ticks passed for the bot. While one Tick is still queued later ticks only add to Ticks, which the
 // runtime takes with a swap to 0.

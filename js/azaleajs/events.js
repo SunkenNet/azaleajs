@@ -73,6 +73,11 @@ export class EventEmitter {
       }
       return false;
     }
+    // With one persistent listener, additions and removals cannot affect this emission.
+    if (list.length === 1 && !list[0].once) {
+      list[0].listener.apply(this, args);
+      return true;
+    }
     for (const entry of [...list]) {
       if (entry.once) {
         const index = list.indexOf(entry);

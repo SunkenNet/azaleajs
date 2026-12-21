@@ -8,6 +8,7 @@
 // Rust calls these globals:
 //   __azaleajs_started(botId)                 the bot's entity exists; ops can be sent to it
 //   __azaleajs_dispatch(botId, name, json)    an event (azalea's Event or packet name)
+//   __azaleajs_sound(botId, name, x, y, z, volume, pitch)    positional sound in packet units
 //   __azaleajs_tick(botId, count)             game ticks passed for the bot (more than one when the runtime fell behind)
 //   __azaleajs_ended(botId, reason)           the bot is gone
 //   __azaleajs_resolve(pendingId, ok, json)   a pending op settled
@@ -101,6 +102,22 @@ globalThis.__azaleajs_dispatch = function (botId, name, json) {
   if (handler && handler.onEvent) {
     const data = JSON.parse(json);
     safely('event ' + name, () => handler.onEvent(name, data));
+  }
+};
+
+// Keep the event shape and non-finite handling of the JSON bridge, without a stringify/parse per footstep.
+globalThis.__azaleajs_sound = function (botId, name, x, y, z, volume, pitch) {
+  const handler = handlers.get(botId);
+  if (handler && handler.onEvent) {
+    try {
+      handler.onEvent('sound', {
+        name, position: { x: x / 8, y: y / 8, z: z / 8 },
+        volume: Number.isFinite(volume) ? volume : null,
+        pitch: Number.isFinite(pitch) ? pitch : null,
+      });
+    } catch (error) {
+      reportError('event sound', error);
+    }
   }
 };
 

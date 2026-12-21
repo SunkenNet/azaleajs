@@ -73,6 +73,10 @@ func describeMessages(messages []js.BotMsg) string {
 		switch typed := message.(type) {
 		case js.Event:
 			lines[index] = typed.Name + " " + jsonv.Marshal(typed.Data)
+		case js.PositionedSound:
+			lines[index] = "sound " + jsonv.Marshal(jsonv.Obj(
+				"name", typed.Name, "position", vec3JSON(float64(typed.X)/8, float64(typed.Y)/8, float64(typed.Z)/8),
+				"volume", f32JSON(typed.Volume), "pitch", f32JSON(typed.Pitch)))
 		case js.Tick:
 			lines[index] = "tick"
 		case js.Ended:

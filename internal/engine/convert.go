@@ -359,12 +359,8 @@ func (cv *Converter) convertPacket(packet game.ClientboundPacket, out []js.BotMs
 			out = append(out, cv.event("animate", jsonv.Obj("id", entityID(p.EntityID), "action", action)))
 		}
 	case *game.ClientboundSound:
-		out = append(out, cv.event("sound", jsonv.Obj(
-			"name", soundName(p.Sound),
-			"position", vec3JSON(float64(p.X)/8, float64(p.Y)/8, float64(p.Z)/8),
-			"volume", f32JSON(p.Volume),
-			"pitch", f32JSON(p.Pitch),
-		)))
+		out = append(out, js.PositionedSound{ID: cv.id, Name: soundName(p.Sound),
+			X: p.X, Y: p.Y, Z: p.Z, Volume: p.Volume, Pitch: p.Pitch})
 	case *game.ClientboundSoundEntity:
 		out = append(out, cv.event("sound", jsonv.Obj(
 			"name", soundName(p.Sound),

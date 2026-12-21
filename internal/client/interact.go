@@ -101,11 +101,8 @@ func (c *Client) pickEntity(eye, end core.Vec3, rangeSquared float64, area core.
 	var result EntityHitResult
 	found := false
 	c.forEntitiesNear(area, func(h world.Entity, e *entity.Entity) {
-		if h == c.viewer.Self || !pickable(e) {
-			return
-		}
 		box := e.Physics.BoundingBox
-		if !area.Intersects(box) {
+		if h == c.viewer.Self || !area.Intersects(box) || !pickable(e) {
 			return
 		}
 		clip, clipped := box.Clip(eye, end)

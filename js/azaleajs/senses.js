@@ -54,6 +54,17 @@ const EYE_HEIGHT = 1.62;
 const DISTURBANCES_KEPT = 20;
 const SOUNDS_KEPT = 8;
 const IGNORED_SOUNDS = ['music', 'ambient', 'weather', 'block.note_block', 'entity.player.breath', 'ui.'];
+// Nearby players often play the same step sound in succession. Only the name filter is shared.
+let lastSoundName = null;
+let lastIgnored = false;
+function ignoreSound(name) {
+  if (name !== lastSoundName) {
+    lastIgnored = IGNORED_SOUNDS.some((part) => name.includes(part));
+    lastSoundName = name;
+  }
+  return lastIgnored;
+}
+
 const HOSTILE_DANGER = 0.5;
 const SPEAKER = /^(?:<([A-Za-z0-9_]{3,16})>|(?:\[[^\]]*\]\s*)*([A-Za-z0-9_]{3,16})\s*[:»>])\s/;
 const NPC_NAMES = new Set(['villager', 'wandering_trader', 'armor_stand', 'mannequin', 'interaction']);
@@ -625,10 +636,8 @@ export class Senses {
   }
 
   onSound({ name, position: at, entityId, volume }) {
-    for (const ignored of IGNORED_SOUNDS) {
-      if (name.includes(ignored)) {
-        return;
-      }
+    if (ignoreSound(name)) {
+      return;
     }
     const entity = entityId !== undefined && entityId !== null ? this.client.entity(entityId) : null;
     const source = at ? at : entity?.position ?? null;

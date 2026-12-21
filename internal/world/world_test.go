@@ -279,3 +279,29 @@ func TestEntityUpdatesConcurrent(t *testing.T) {
 		t.Fatalf("applied %d, world count %d", applied, got)
 	}
 }
+
+func TestChunkSnapshotDuringMove(t *testing.T) {
+	w := NewWorld(NewWorldName("overworld"), 384, -64, nil)
+	from, to := core.ChunkPos{}, core.ChunkPos{X: 1}
+	w.AddEntityToChunk(from, 8)
+	w.AddEntityToChunk(from, 3)
+	w.AddEntityToChunk(from, 8)
+	w.EntitiesInChunk(from)[0] = 99
+	var visited []Entity
+	w.ForEachEntityInChunk(from, func(e Entity) {
+		visited = append(visited, e)
+		if e == 3 {
+			w.MoveEntity(8, from, to)
+			w.AddEntityToChunk(from, 1)
+		}
+	})
+	if !slices.Equal(visited, []Entity{3, 8}) {
+		t.Fatalf("iteration changed: %v", visited)
+	}
+	if got := w.EntitiesInChunk(from); !slices.Equal(got, []Entity{1, 3}) {
+		t.Fatal(got)
+	}
+	if got := w.EntitiesInChunk(to); !slices.Equal(got, []Entity{8}) {
+		t.Fatal(got)
+	}
+}

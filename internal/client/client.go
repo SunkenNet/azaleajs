@@ -574,9 +574,9 @@ func (c *Client) forEntitiesNear(area core.AABB, fn func(world.Entity, *entity.E
 	maxChunk := area.Max.Add(core.Vec3{X: 2, Z: 2}).ChunkPos()
 	for x := minChunk.X; x <= maxChunk.X; x++ {
 		for z := minChunk.Z; z <= maxChunk.Z; z++ {
-			for _, h := range w.EntitiesInChunk(core.ChunkPos{X: x, Z: z}) {
+			w.ForEachEntityInChunk(core.ChunkPos{X: x, Z: z}, func(h world.Entity) {
 				c.store.View(h, func(e *entity.Entity) { fn(h, e) })
-			}
+			})
 		}
 	}
 }

@@ -32,7 +32,7 @@ type World struct {
 	registries atomic.Pointer[data.RegistryHolder]
 
 	entityMu        sync.RWMutex
-	entitiesByChunk map[core.ChunkPos]map[Entity]struct{}
+	entitiesByChunk map[core.ChunkPos]*chunkEntities
 	entityByID      map[core.MinecraftEntityID]Entity
 	updatesReceived map[Entity]uint32
 }
@@ -45,7 +45,7 @@ func NewWorldWithChunks(name WorldName, chunks *ChunkStorage, registries *data.R
 	w := &World{
 		Name:            name,
 		Chunks:          chunks,
-		entitiesByChunk: map[core.ChunkPos]map[Entity]struct{}{},
+		entitiesByChunk: map[core.ChunkPos]*chunkEntities{},
 		entityByID:      map[core.MinecraftEntityID]Entity{},
 		updatesReceived: map[Entity]uint32{},
 	}
@@ -100,16 +100,53 @@ func (w *World) RemoveEntityID(id core.MinecraftEntityID) {
 	delete(w.entityByID, id)
 }
 
-func (w *World) EntitiesInChunk(pos core.ChunkPos) []Entity {
+// Entity order breaks ties when picking a target. Many packet batches can pass
+// between membership changes, so sort once and publish an immutable snapshot.
+type chunkEntities struct {
+	members map[Entity]struct{}
+	ordered []Entity
+}
+
+func (w *World) chunkSnapshot(pos core.ChunkPos) []Entity {
 	w.entityMu.RLock()
-	defer w.entityMu.RUnlock()
 	set := w.entitiesByChunk[pos]
-	out := make([]Entity, 0, len(set))
-	for e := range set {
-		out = append(out, e)
+	if set == nil {
+		w.entityMu.RUnlock()
+		return nil
 	}
-	slices.Sort(out)
-	return out
+	snapshot := set.ordered
+	w.entityMu.RUnlock()
+	if snapshot != nil {
+		return snapshot
+	}
+
+	w.entityMu.Lock()
+	defer w.entityMu.Unlock()
+	// The chunk may have emptied or been replaced between locks.
+	set = w.entitiesByChunk[pos]
+	if set == nil {
+		return nil
+	}
+	if set.ordered == nil {
+		set.ordered = make([]Entity, 0, len(set.members))
+		for e := range set.members {
+			set.ordered = append(set.ordered, e)
+		}
+		slices.Sort(set.ordered)
+	}
+	return set.ordered
+}
+
+func (w *World) EntitiesInChunk(pos core.ChunkPos) []Entity {
+	return append([]Entity{}, w.chunkSnapshot(pos)...)
+}
+
+// ForEachEntityInChunk visits a stable snapshot without holding the world lock
+// while the callback reads the entity store or changes chunk membership.
+func (w *World) ForEachEntityInChunk(pos core.ChunkPos, visit func(Entity)) {
+	for _, e := range w.chunkSnapshot(pos) {
+		visit(e)
+	}
 }
 
 func (w *World) AddEntityToChunk(pos core.ChunkPos, e Entity) {
@@ -121,19 +158,26 @@ func (w *World) AddEntityToChunk(pos core.ChunkPos, e Entity) {
 func (w *World) addToChunk(pos core.ChunkPos, e Entity) {
 	set := w.entitiesByChunk[pos]
 	if set == nil {
-		set = map[Entity]struct{}{}
+		set = &chunkEntities{members: map[Entity]struct{}{}}
 		w.entitiesByChunk[pos] = set
 	}
-	set[e] = struct{}{}
+	if _, ok := set.members[e]; !ok {
+		set.members[e] = struct{}{}
+		set.ordered = nil
+	}
 }
 
 func (w *World) removeFromChunk(pos core.ChunkPos, e Entity) bool {
 	set := w.entitiesByChunk[pos]
-	if _, ok := set[e]; !ok {
+	if set == nil {
 		return false
 	}
-	delete(set, e)
-	if len(set) == 0 {
+	if _, ok := set.members[e]; !ok {
+		return false
+	}
+	delete(set.members, e)
+	set.ordered = nil
+	if len(set.members) == 0 {
 		delete(w.entitiesByChunk, pos)
 	}
 	return true

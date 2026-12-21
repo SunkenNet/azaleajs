@@ -267,10 +267,13 @@ func (m *vm) call(name string, args ...any) error {
 		return describeError(err)
 	}
 	defer function.Free()
-	if kind := m.typeOf(function); kind != "function" {
-		return fmt.Errorf("Error converting from js '%s' into type 'function'", kind)
-	}
+	// Call checks callability itself. Only cross back into JS for the detailed type on failure.
 	_, err = function.Call(m.global, args...)
+	if err != nil {
+		if kind := m.typeOf(function); kind != "function" {
+			return fmt.Errorf("Error converting from js '%s' into type 'function'", kind)
+		}
+	}
 	return describeError(err)
 }
 
