@@ -139,6 +139,7 @@ const sectionBlocks = 4096
 // sectionBitsets is the packed classification of one chunk section's
 // blocks, indexed as y<<8 | z<<4 | x.
 type sectionBitsets struct {
+	loaded    bool
 	pos       SmallChunkSectionPos
 	passable  [sectionBlocks / 64]uint64
 	solid     [sectionBlocks / 64]uint64
@@ -436,6 +437,7 @@ func (w *CachedWorld) newBitsets(sp SmallChunkSectionPos) *sectionBitsets {
 		if index >= len(c.Sections) {
 			return
 		}
+		b.loaded = true
 		states := &c.Sections[index].States
 		if states.Kind() == world.SingleValue {
 			fillBitsets(b, classOf(states.Get(0)))
@@ -633,7 +635,16 @@ func (w *CachedWorld) IsPassable(pos RelBlockPos) bool {
 }
 
 func (w *CachedWorld) isPassableAt(pos core.BlockPos) bool {
-	return w.isBlockPosPassable(pos) && w.isBlockPosPassable(pos.Up(1))
+	b := w.bitsets(pos)
+	if pos.Y&15 != 15 {
+		return b.bodyFits(sectionBlockIndex(pos))
+	}
+	return bitAt(&b.passable, sectionBlockIndex(pos)) && w.isBlockPosPassable(pos.Up(1))
+}
+
+// The cell above is one XZ plane further in the same section when y&15 < 15.
+func (b *sectionBitsets) bodyFits(i uint32) bool {
+	return bitAt(&b.passable, i) && bitAt(&b.passable, i+256)
 }
 
 // IsStandable reports whether a bot can stand at pos: the block below is
@@ -645,6 +656,17 @@ func (w *CachedWorld) IsStandable(pos RelBlockPos) bool {
 
 // CostForPassing is the cost of breaking the block at pos and the one above.
 func (w *CachedWorld) CostForPassing(pos RelBlockPos, mining *MiningCache) float32 {
+	// With mining disabled a loaded cell costs either zero
+	// or infinity. Read both bits together without indexing the mining cache.
+	if !mining.CanMine() && pos.Y&15 != 15 {
+		p := pos.Apply(w.origin)
+		if b := w.bitsets(p); b.loaded {
+			if b.bodyFits(sectionBlockIndex(p)) {
+				return 0
+			}
+			return float32(math.Inf(1))
+		}
+	}
 	return w.CostForBreakingBlock(pos, mining) + w.CostForBreakingBlock(pos.Up(1), mining)
 }
 
@@ -681,6 +703,21 @@ func (w *CachedWorld) miningCostIndex(pos RelBlockPos) int {
 // CostForBreakingBlock is the cost of breaking the block at pos: 0 when it
 // is passable, infinity when it cannot or should not be broken.
 func (w *CachedWorld) CostForBreakingBlock(pos RelBlockPos, mining *MiningCache) float32 {
+	if !mining.CanMine() {
+		p := pos.Apply(w.origin)
+		if b := w.bitsets(p); b.loaded {
+			if bitAt(&b.passable, sectionBlockIndex(p)) {
+				return 0
+			}
+			return float32(math.Inf(1))
+		}
+	}
+	// An absent section has no passable bits, but its break cost can be
+	// zero. Keep the normal lookup (including a possible chunk cache miss).
+	return w.cachedCostForBreakingBlock(pos, mining)
+}
+
+func (w *CachedWorld) cachedCostForBreakingBlock(pos RelBlockPos, mining *MiningCache) float32 {
 	if w.miningCosts == nil {
 		w.miningCosts = make([]miningCostEntry, 1<<(3*w.miningCostBits))
 	}

@@ -418,3 +418,32 @@ func TestWorldChangeStopsPath(t *testing.T) {
 		t.Error("goal kept after the stop")
 	}
 }
+
+func TestWalkCostsMatchBlockPricing(t *testing.T) {
+	// Feet and head in one section, straddling two sections, outside the
+	// loaded chunk, and below the world. Include an offset search origin.
+	origin := bp(3, 0, 4)
+	w := singleChunkWorld(t, bp(0, 0, 0), bp(1, 15, 0), bp(2, 16, 0), bp(3, 17, 0))
+	walk := NewCachedWorld(w, origin)
+	defer walk.Release()
+	reference := NewCachedWorld(w, origin)
+	defer reference.Release()
+	mining := NewMiningCache(nil)
+	for x := int32(-1); x <= 4; x++ {
+		for _, y := range []int32{-65, -64, -1, 0, 1, 14, 15, 16, 17, 18, 319, 320} {
+			pos := RelBlockPosFromOrigin(origin, bp(x, y, 0))
+			foot := reference.uncachedCostForBreakingBlock(pos, mining)
+			head := reference.uncachedCostForBreakingBlock(pos.Up(1), mining)
+			if got := walk.CostForBreakingBlock(pos, mining); got != foot {
+				t.Errorf("at %v break cost %v, want %v", pos, got, foot)
+			}
+			if got := walk.CostForPassing(pos, mining); got != foot+head {
+				t.Errorf("at %v passage cost %v, want %v", pos, got, foot+head)
+			}
+			fits := reference.IsBlockPassable(pos) && reference.IsBlockPassable(pos.Up(1))
+			if got := walk.IsPassable(pos); got != fits {
+				t.Errorf("at %v passable %v, want %v", pos, got, fits)
+			}
+		}
+	}
+}
