@@ -2,6 +2,7 @@ package pathfinder
 
 import (
 	"math"
+	"slices"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -557,16 +558,29 @@ func (w *CachedWorld) uncachedCostForBreakingBlock(rel RelBlockPos, mining *Mini
 
 func TestPricePageBudget(t *testing.T) {
 	game := singleChunkWorld(t, bp(1, 0, 1), bp(1, 16, 1), bp(1, 32, 1))
+	for _, y := range []int32{0, 16, 32} {
+		game.SetBlockState(bp(2, y, 1), block.Default(registry.BlockKindBedrock))
+	}
 	w := NewCachedWorld(game, core.BlockPos{})
 	defer w.Release()
 	limit := w.keepCosts
 	w.keepCosts = 1
 	defer func() { w.keepCosts = limit }()
 	cache := NewMiningCache(parityMenu(nil))
-	for _, y := range []int32{0, 16, 32, 0, 16, 32} {
-		p := RelBlockPos{X: 1, Y: y, Z: 1}
-		if got, want := w.CostForBreakingBlock(p, cache), w.uncachedCostForBreakingBlock(p, cache); got != want {
-			t.Fatalf("price of %v is %v, want %v", p, got, want)
+	for _, y := range []int32{0, 16, 32} {
+		w.CostForBreakingBlock(RelBlockPos{X: 1, Y: y, Z: 1}, cache)
+	}
+	if w.prices.used != 0 {
+		t.Fatal("allocated a price page for a single cost")
+	}
+	for range 2 {
+		for _, y := range []int32{0, 16, 32} {
+			for _, x := range []int16{2, 1} {
+				p := RelBlockPos{X: x, Y: y, Z: 1}
+				if got, want := w.CostForBreakingBlock(p, cache), w.uncachedCostForBreakingBlock(p, cache); got != want {
+					t.Fatalf("price of %v is %v, want %v", p, got, want)
+				}
+			}
 		}
 	}
 	if w.prices.used != 2 {
@@ -679,5 +693,84 @@ func TestMiningCacheOverflow(t *testing.T) {
 				t.Fatalf("state %d costs %f, want %f", state, got, want)
 			}
 		}
+	}
+}
+
+func TestLargeSearchReuse(t *testing.T) {
+	var st searchState
+	for i := range maxPooledNodes + 1 {
+		st.nodes.add(searchNode{packed: uint64(i)})
+	}
+	st.index.getOrInsert(RelBlockPos{}, 0)
+	st.open.push(weightedNode{})
+	st.open.pop()
+	for i := range 10000 {
+		st.open.push(weightedNode{f: 1, index: uint32(i)})
+		st.open.push(weightedNode{f: -1, index: uint32(i)})
+	}
+	st.reset()
+	if st.nodes.count != 0 || len(st.nodes.pages) != maxPooledNodes>>nodePageBits {
+		t.Fatalf("retained %d pages for %d nodes", len(st.nodes.pages), st.nodes.count)
+	}
+	if st.open.binary.data != nil {
+		t.Fatal("retained large binary heap")
+	}
+	for _, b := range st.open.radix.buckets {
+		if cap(b) >= 10000 {
+			t.Fatal("retained large radix bucket")
+		}
+	}
+	if _, ok := st.open.pop(); ok {
+		t.Fatal("open set survived reset")
+	}
+	if _, found := st.index.getOrInsert(RelBlockPos{}, 0); found {
+		t.Fatal("stale index entry")
+	}
+	st.nodes.add(searchNode{packed: 123})
+	if st.nodes.at(0).packed != 123 {
+		t.Fatal("could not reuse node page")
+	}
+}
+
+func TestSuccessorSectionEdges(t *testing.T) {
+	// Compare shared section reads with ordinary per-position lookups.
+	game := singleChunkWorld(t)
+	for y := int32(-2); y < 19; y++ {
+		for x := int32(0); x < 16; x++ {
+			for z := int32(0); z < 16; z++ {
+				if parityNoise(x, y, z, 37)%3 == 0 {
+					game.SetBlockState(bp(x, y, z), block.Default(registry.BlockKindStone))
+				}
+			}
+		}
+	}
+	for _, origin := range []core.BlockPos{{}, bp(-32760, 0, 32775)} {
+		cached, ref := NewCachedWorld(game, origin), NewCachedWorld(game, origin)
+		for _, menu := range []*inventory.Menu{nil, parityMenu(nil)} {
+			got := MovesCtx{World: cached, Mining: NewMiningCache(menu)}
+			want := MovesCtx{World: ref, Mining: NewMiningCache(menu)}
+			for y := int32(0); y < 16; y++ {
+				for x := int32(0); x < 16; x++ {
+					for z := int32(0); z < 16; z++ {
+						p := RelBlockPosFromOrigin(origin, bp(x, y, z))
+						got.Edges, want.Edges = got.Edges[:0], want.Edges[:0]
+						DefaultMove(&got, p)
+						sides := moveSides{inWater: ref.IsBlockWater(p)}
+						forwardMove(&want, p, &sides)
+						ascendMove(&want, p, &sides)
+						descendMove(&want, p, sides.floors)
+						diagonalMove(&want, p, &sides)
+						downwardMove(&want, p)
+						ParkourMove(&want, p)
+						UncommonMove(&want, p)
+						if !slices.Equal(got.Edges, want.Edges) {
+							t.Fatalf("origin %v, pos %v, mining %v: got %v, want %v", origin, p, menu != nil, got.Edges, want.Edges)
+						}
+					}
+				}
+			}
+		}
+		cached.Release()
+		ref.Release()
 	}
 }

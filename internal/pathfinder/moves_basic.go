@@ -29,21 +29,51 @@ const allSides = (1 << len(cardinals)) - 1
 // Keep the facts already read by forward moves for this expansion only.
 // A direction without a checked passage still needs the normal diagonal test.
 type moveSides struct {
+	local, floor      *sectionClasses
+	center            uint32
 	inWater           bool
 	floors            uint8
 	checked, passable [4]bool
 }
 
+// Even within a chunk, adding a step to a relative coordinate can wrap
+// around to a different chunk at the signed 16-bit limits.
+func (pos RelBlockPos) fitsSteps(n int16) bool {
+	return pos.X >= math.MinInt16+n && pos.X <= math.MaxInt16-n &&
+		pos.Z >= math.MinInt16+n && pos.Z <= math.MaxInt16-n
+}
+
+// The floor is one YZX plane below, wrapping within the floor section.
+func (s *moveSides) floorAt(i uint32) uint8 {
+	return s.floor.cells[(i-256)&(sectionBlocks-1)]
+}
+
 // With four standable floors there are no gaps for a parkour jump.
 func basicMove(ctx *MovesCtx, node RelBlockPos) uint8 {
-	sides := moveSides{inWater: ctx.World.IsBlockWater(node)}
+	p := node.Apply(ctx.World.origin)
+	b := ctx.World.section(p)
+	i := sectionBlockIndex(p)
+	sides := moveSides{inWater: b.cells[i]&classWater != 0}
+	// Reuse the center section when it covers all neighbors and jump clearance.
+	// At the bottom only the floor is in the section below.
+	x, z := p.X&15, p.Z&15
+	if !sides.inWater && x > 0 && x < 15 && z > 0 && z < 15 && p.Y&15 < 14 && node.fitsSteps(1) {
+		sides.local, sides.center = b, i
+		sides.floor = b
+		if p.Y&15 == 0 {
+			sides.floor = ctx.World.section(p.Down(1))
+		}
+	}
 	forwardMove(ctx, node, &sides)
-	ascendMove(ctx, node)
+	ascendMove(ctx, node, &sides)
 	descendMove(ctx, node, sides.floors)
 	diagonalMove(ctx, node, &sides)
 	downwardMove(ctx, node)
 	return sides.floors
 }
+
+// Cell offsets in the same YZX section, in cardinals order.
+var sideOffsets = [4]int32{-16, 16, -1, 1}
 
 func forwardMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 	w := ctx.World
@@ -56,7 +86,18 @@ func forwardMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 	for d, dir := range cardinals {
 		next := pos.Add(RelBlockPos{X: dir.x, Z: dir.z})
 		var breakCost float32
-		if inWater {
+		if b := sides.local; b != nil {
+			i := sides.center + uint32(sideOffsets[d])
+			sides.checked[d] = true
+			sides.passable[d] = b.bodyFits(i)
+			if sides.floorAt(i)&classStandable == 0 {
+				continue
+			}
+			sides.floors |= 1 << d
+			if !sides.passable[d] {
+				breakCost = w.passage(b, i, next, ctx.Mining)
+			}
+		} else if inWater {
 			if !w.IsBlockWater(next) {
 				continue
 			}
@@ -105,12 +146,17 @@ func executeForwardMove(ctx *ExecuteCtx) {
 	ctx.Sprint(physics.SprintForward)
 }
 
-func ascendMove(ctx *MovesCtx, pos RelBlockPos) {
+func ascendMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 	w := ctx.World
 	// ascending from a bottom slab onto a full block is not possible
-	unusualShape := !w.IsBlockSolid(pos.Down(1))
+	var unusualShape bool
+	if sides.floor != nil {
+		unusualShape = sides.floorAt(sides.center)&classSolid == 0
+	} else {
+		unusualShape = !w.IsBlockSolid(pos.Down(1))
+	}
 	stairFacing := ""
-	if unusualShape && !w.IsBlockWater(pos) {
+	if unusualShape && !sides.inWater {
 		facing, ok := validateStairAndGetFacing(w.GetBlockState(pos.Down(1)))
 		if !ok {
 			return
@@ -129,7 +175,16 @@ func ascendMove(ctx *MovesCtx, pos RelBlockPos) {
 			continue
 		}
 		target := pos.Add(RelBlockPos{X: dir.x, Y: 1, Z: dir.z})
-		breakCost2 := w.CostForStanding(target, ctx.Mining)
+		var breakCost2 float32
+		if b := sides.local; b != nil {
+			j := sides.center + uint32(sideOffsets[i])
+			if b.cells[j]&classStandable == 0 {
+				continue
+			}
+			breakCost2 = w.passage(b, j+256, target, ctx.Mining)
+		} else {
+			breakCost2 = w.CostForStanding(target, ctx.Mining)
+		}
 		if breakCost2 == inf32 {
 			continue
 		}
@@ -396,6 +451,11 @@ func diagonalMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 		target := pos.Add(offset)
 		if inWater {
 			if !w.IsBlockWater(target) || !w.IsBlockPassable(target.Up(1)) {
+				continue
+			}
+		} else if b := sides.local; b != nil {
+			j := sides.center + uint32(sideOffsets[i]+sideOffsets[cardinalRight[i]])
+			if sides.floorAt(j)&classStandable == 0 || !b.bodyFits(j) {
 				continue
 			}
 		} else if !w.IsStandable(target) {

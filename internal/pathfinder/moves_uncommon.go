@@ -14,6 +14,16 @@ func UncommonMove(ctx *MovesCtx, node RelBlockPos) {
 // descendForward1Move walks over a one-block gap and drops down past it.
 func descendForward1Move(ctx *MovesCtx, pos RelBlockPos, floors uint8) {
 	w := ctx.World
+	if floors == allSides {
+		// With four closed gaps only a crossing into another chunk
+		// needs the collision check below.
+		p := pos.Apply(w.origin)
+		// The first and second steps straddle an edge from cells 1 and 14.
+		x, z := p.X&15, p.Z&15
+		if x != 1 && x != 14 && z != 1 && z != 14 && pos.fitsSteps(2) {
+			return
+		}
+	}
 	for d, dir := range cardinals {
 		delta := RelBlockPos{X: dir.x, Z: dir.z}
 		gap := pos.Add(delta)

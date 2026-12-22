@@ -86,8 +86,9 @@ type BestToolResult struct {
 // BestToolInHotbarForBlock is azalea's auto_tool function for an entity on
 // the ground, with dry eyes, default attributes and no effects.
 func BestToolInHotbarForBlock(state block.State, menu *inventory.Menu) BestToolResult {
-	attributes := entity.NewAttributes(registry.EntityKindPlayer)
-	miner := entity.Miner{Attributes: &attributes, OnGround: true}
+	// With no modifiers the miner uses the registry defaults, which match
+	// a fresh player for both mining efficiency and block break speed.
+	miner := entity.Miner{OnGround: true}
 	return accurateBestToolInHotbarForBlock(state, menu, miner)
 }
 

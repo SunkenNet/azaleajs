@@ -141,10 +141,12 @@ const sectionBlocks = 4096
 // A section stores one classification byte per cell in YZX order. A
 // lookup can test any combination of flags without unpacking bit planes.
 type sectionClasses struct {
-	pos    SmallChunkSectionPos
-	loaded bool
-	costs  *sectionCosts
-	cells  [sectionBlocks]uint8
+	pos      SmallChunkSectionPos
+	loaded   bool
+	hasPrice bool
+	common   float32
+	costs    *sectionCosts
+	cells    [sectionBlocks]uint8
 }
 
 const fastSectionsSize = 16 * 16 * 16
@@ -169,7 +171,7 @@ type chunkRef struct {
 	sections []*sectionStates
 }
 
-// Allocate prices only for sections with a block to break. A classPriced
+// Allocate a page only for sections with more than one price. A classPriced
 // bit in the matching cell distinguishes a cached zero from an unseen cost.
 type sectionCosts [sectionBlocks]float32
 
@@ -391,7 +393,7 @@ func (w *CachedWorld) states(ref *chunkRef, index int) *sectionStates {
 
 // Uniform sections have no palette indices to unpack. Double the filled
 // prefix with each copy so the bulk of the work uses contiguous copies.
-func fillSection[T uint8 | uint16](dst []T, value T) {
+func fillSection[T uint8 | uint16 | float32](dst []T, value T) {
 	dst[0] = value
 	for n := 1; n < len(dst); n *= 2 {
 		copy(dst[n:], dst[:n])
@@ -684,6 +686,9 @@ func (w *CachedWorld) passage(b *sectionClasses, i uint32, pos RelBlockPos, mini
 		return inf32
 	}
 	if both&classPriced != 0 {
+		if b.costs == nil {
+			return b.common + b.common
+		}
 		return b.costs[i] + b.costs[i+256]
 	}
 	return w.breakCost(b, i, pos, mining) + w.breakCost(b, i+256, pos.Up(1), mining)
@@ -757,6 +762,9 @@ func (w *CachedWorld) breakCost(b *sectionClasses, i uint32, pos RelBlockPos, mi
 		return inf32
 	}
 	if flags&classPriced != 0 {
+		if b.costs == nil {
+			return b.common
+		}
 		return b.costs[i]
 	}
 	return w.priceBlock(b, i, pos, mining)
@@ -764,14 +772,21 @@ func (w *CachedWorld) breakCost(b *sectionClasses, i uint32, pos RelBlockPos, mi
 
 func (w *CachedWorld) priceBlock(b *sectionClasses, i uint32, pos RelBlockPos, mining *MiningCache) float32 {
 	cost := w.nonPassableCost(pos, mining)
-	if b.costs == nil {
+	// The price includes nearby hazards and falling blocks. Share only
+	// identical results, and keep a validity bit for every evaluated cell.
+	switch {
+	case b.costs != nil:
+		b.costs[i] = cost
+	case !b.hasPrice:
+		b.common, b.hasPrice = cost, true
+	case math.Float32bits(cost) != math.Float32bits(b.common):
 		if w.prices.used >= 2*w.keepCosts {
 			return cost
 		}
-		// The freshly classified cells hold all the validity bits.
 		b.costs = w.prices.take()
+		fillSection(b.costs[:], b.common)
+		b.costs[i] = cost
 	}
-	b.costs[i] = cost
 	b.cells[i] |= classPriced
 	return cost
 }

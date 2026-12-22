@@ -83,6 +83,26 @@ const maxPooledNodes = 1 << 17
 
 var searchStates = keptPool[searchState]{limit: 4, fresh: func() *searchState { return &searchState{} }}
 
+// A large mining search can still return an ordinary search's worth of
+// pages. Drop the surplus and large frontier buffers before pooling.
+func (st *searchState) reset() {
+	if st.nodes.count > maxPooledNodes {
+		st.nodes.pages = trimPooled(st.nodes.pages, maxPooledNodes>>nodePageBits)
+		const maxBucket = 4096
+		for i, bucket := range st.open.radix.buckets {
+			if cap(bucket) > maxBucket {
+				st.open.radix.buckets[i] = nil
+			}
+		}
+		if cap(st.open.binary.data) > maxBucket {
+			st.open.binary.data = nil
+		}
+	}
+	st.open.reset()
+	st.nodes.count = 0
+	st.index.reset()
+}
+
 // AStar searches from start until success holds, the open set runs out or a
 // timeout is reached. successors may reuse its returned slice between calls.
 func AStar(
@@ -110,14 +130,7 @@ func aStar(
 	started := time.Now()
 	st := searchStates.get()
 	defer func() {
-		// hundreds of bots share the pool, so the state of a huge search is
-		// left to the collector rather than kept
-		if st.nodes.count > maxPooledNodes {
-			return
-		}
-		st.open.reset()
-		st.nodes.count = 0
-		st.index.reset()
+		st.reset()
 		searchStates.put(st)
 	}()
 
@@ -261,7 +274,7 @@ func (n *searchNodes) add(node searchNode) {
 		if n.count < maxPooledNodes {
 			n.pages = append(n.pages, new(nodePage))
 		} else {
-			// A search past the pool limit will discard all its pages.
+			// Pages above the pool limit are discarded together.
 			group := new([4]nodePage)
 			for i := range group {
 				n.pages = append(n.pages, &group[i])
