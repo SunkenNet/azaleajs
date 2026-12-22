@@ -19,14 +19,12 @@ type Goal interface {
 var sqrt2 = float32(math.Sqrt2)
 
 func xzHeuristic(dx, dz float32) float32 {
-	x := abs32f(dx)
-	z := abs32f(dz)
-	var diagonal, straight float32
-	if x < z {
-		diagonal, straight = x, z-x
-	} else {
-		diagonal, straight = z, x-z
-	}
+	x := math.Float32bits(dx) &^ (1 << 31)
+	z := math.Float32bits(dz) &^ (1 << 31)
+	// Magnitudes are nonnegative, so their float bits sort as unsigned
+	// integers. The shorter axis gives the number of diagonal steps.
+	diagonal := math.Float32frombits(min(x, z))
+	straight := abs32f(math.Float32frombits(x) - math.Float32frombits(z))
 	return float32((float32(diagonal*sqrt2) + straight) * CostHeuristic)
 }
 

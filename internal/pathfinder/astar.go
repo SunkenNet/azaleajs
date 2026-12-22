@@ -169,6 +169,12 @@ func aStar(
 			h := heuristic(edge.Target)
 			st.open.push(weightedNode{f: tentative + h, g: tentative, index: index})
 
+			// Scores only decrease from h0. With nonnegative g the largest
+			// coefficient gives the lowest possible score, so if it cannot
+			// improve on h0, none of the seven candidates can win.
+			if tentative >= 0 && h0-(h+tentative/coefficients[len(coefficients)-1]) <= minImprovement {
+				continue
+			}
 			for i, coefficient := range coefficients {
 				score := h + tentative/coefficient
 				if bestScores[i]-score > minImprovement {

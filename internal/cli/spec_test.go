@@ -12,7 +12,7 @@ func TestClapTextsAsTheRustBuildPrintedThem(t *testing.T) {
 		code int
 		text string
 	}{
-		{[]string{"--version"}, 0, "azaleajs 0.1.13\n"},
+		{[]string{"--version"}, 0, "azaleajs 0.1.14\n"},
 		{[]string{"mcp", "install", "-h"}, 0, "Register `azaleajs mcp` with the coding agents installed here: Claude Code, Codex, opencode, Cursor, Claude Desktop\n\n" +
 			"Usage: azaleajs mcp install [OPTIONS] [-- <MCP_ARGS>...]\n\n" +
 			"Arguments:\n  [MCP_ARGS]...  Arguments the agents start `azaleajs mcp` with, after `--`: -- --server play.example.net --scripts ./bots\n\n" +

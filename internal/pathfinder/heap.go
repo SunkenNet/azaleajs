@@ -96,13 +96,21 @@ type radixItem struct {
 // Reverse(f.to_bits()): a monotone min-heap on the f bits whose buckets pop
 // last-in first-out, as the crate's Vec buckets do.
 type radixHeap struct {
-	top     uint32
-	hasTop  bool
-	buckets [33][]radixItem
-	initial []radixItem
+	top      uint32
+	hasTop   bool
+	buckets  [64][]radixItem
+	occupied uint64 // pending buckets above the current minimum
+	current  int    // bucket holding ties at top
 }
 
-func radixDistance(a, b uint32) int { return 32 - bits.LeadingZeros32(a^b) }
+// For keys larger than top, use the most
+// significant differing base-four digit and its value in the key.
+// The digit increases, so it is nonzero. Once top reaches a bucket,
+// its remaining entries differ only in lower digits.
+func radixDistance(key, top uint32) int {
+	shift := uint32(bits.Len32(key^top)-1) &^ 1
+	return int(shift*2 + ((key >> shift) & 3))
+}
 
 // Large frontiers repeatedly redistribute the same entries between
 // buckets. Double a full bucket to bound the cumulative copying.
@@ -123,66 +131,77 @@ func (h *radixHeap) addToBucket(d int, item radixItem) {
 func (h *radixHeap) push(key uint32, g float32, index uint32) {
 	item := radixItem{key, g, index}
 	if h.hasTop {
-		d := radixDistance(key, h.top)
+		d := h.current
+		if key != h.top {
+			d = radixDistance(key, h.top)
+			h.occupied |= 1 << d
+		}
 		h.addToBucket(d, item)
 		return
 	}
-	h.initial = append(h.initial, item)
+	h.buckets[0] = append(h.buckets[0], item)
 }
 
 func (h *radixHeap) pop() (radixItem, bool) {
-	constrained := false
-	for {
-		if n := len(h.buckets[0]); n > 0 {
-			item := h.buckets[0][n-1]
-			h.buckets[0] = h.buckets[0][:n-1]
-			return item, true
-		}
-		if constrained {
-			return radixItem{}, false
-		}
-		constrained = true
-		h.constrain()
+	if (!h.hasTop || len(h.buckets[h.current]) == 0) && !h.constrain() {
+		return radixItem{}, false
 	}
+	bucket := h.buckets[h.current]
+	last := len(bucket) - 1
+	item := bucket[last]
+	h.buckets[h.current] = bucket[:last]
+	return item, true
 }
 
-func (h *radixHeap) constrain() {
-	var repush *[]radixItem
+// Reuse the selected bucket for ties at the new minimum. While that
+// minimum is current no larger key can land here: it must differ in
+// another digit or have a larger value in this one.
+func (h *radixHeap) constrain() bool {
 	if h.hasTop {
-		index := -1
-		for i := range h.buckets {
-			if len(h.buckets[i]) != 0 {
-				index = i
-				break
-			}
+		if h.occupied == 0 {
+			return false
 		}
-		if index <= 0 {
-			return
-		}
-		repush = &h.buckets[index]
-	} else if len(h.initial) != 0 {
-		repush = &h.initial
-	} else {
-		return
+		h.current = bits.TrailingZeros64(h.occupied)
+		h.occupied &= h.occupied - 1
+	} else if len(h.buckets[0]) == 0 {
+		return false
 	}
-	top := (*repush)[0].key
-	for _, item := range (*repush)[1:] {
+	items := h.buckets[h.current]
+	top := items[0].key
+	var different uint32
+	for _, item := range items[1:] {
+		different |= top ^ item.key
 		top = min(top, item.key)
 	}
 	h.top, h.hasTop = top, true
-	for _, item := range *repush {
+	if different == 0 {
+		return true
+	}
+	ties := items[:0]
+	mask := h.occupied
+	for _, item := range items {
+		if item.key == top {
+			ties = append(ties, item)
+			continue
+		}
 		d := radixDistance(item.key, top)
+		mask |= 1 << d
 		h.addToBucket(d, item)
 	}
-	*repush = (*repush)[:0]
+	h.occupied = mask
+	h.buckets[h.current] = ties
+	return true
 }
 
 func (h *radixHeap) reset() {
 	h.top, h.hasTop = 0, false
-	for i := range h.buckets {
+	h.buckets[h.current] = h.buckets[h.current][:0]
+	h.current = 0
+	for mask := h.occupied; mask != 0; mask &= mask - 1 {
+		i := bits.TrailingZeros64(mask)
 		h.buckets[i] = h.buckets[i][:0]
 	}
-	h.initial = h.initial[:0]
+	h.occupied = 0
 }
 
 // openSet is azalea's PathfinderHeap: the radix heap, with a binary heap for
@@ -208,8 +227,8 @@ func (s *openSet) push(item weightedNode) {
 }
 
 func (s *openSet) pop() (weightedNode, bool) {
-	if item, ok := s.binary.pop(); ok {
-		return item, true
+	if len(s.binary.data) != 0 {
+		return s.binary.pop()
 	}
 	item, ok := s.radix.pop()
 	if !ok {
