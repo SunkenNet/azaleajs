@@ -36,12 +36,13 @@ type SuccessorsFn func(ctx *MovesCtx, node RelBlockPos)
 
 // DefaultMove is every move.
 func DefaultMove(ctx *MovesCtx, node RelBlockPos) {
-	floors := basicMove(ctx, node)
-	if floors != allSides {
-		ParkourMove(ctx, node)
+	var sides moveSides
+	basicMove(ctx, node, &sides)
+	if sides.floors != allSides {
+		parkourMove(ctx, node, &sides)
 	}
 	if !BaritoneCompat {
-		descendForward1Move(ctx, node, floors)
+		descendForward1Move(ctx, node, &sides)
 	}
 }
 

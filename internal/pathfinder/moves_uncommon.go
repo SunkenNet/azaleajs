@@ -8,11 +8,12 @@ func UncommonMove(ctx *MovesCtx, node RelBlockPos) {
 	if BaritoneCompat {
 		return
 	}
-	descendForward1Move(ctx, node, 0)
+	descendForward1Move(ctx, node, &moveSides{})
 }
 
 // descendForward1Move walks over a one-block gap and drops down past it.
-func descendForward1Move(ctx *MovesCtx, pos RelBlockPos, floors uint8) {
+func descendForward1Move(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
+	floors := sides.floors
 	w := ctx.World
 	if floors == allSides {
 		// With four closed gaps only a crossing into another chunk
@@ -29,8 +30,8 @@ func descendForward1Move(ctx *MovesCtx, pos RelBlockPos, floors uint8) {
 		gap := pos.Add(delta)
 		horizontal := pos.Add(delta.Mul(2))
 
-		var gapFallDistance uint32
-		if floors&(1<<d) == 0 {
+		gapFallDistance := sides.falls[d]
+		if gapFallDistance == 0 && floors&(1<<d) == 0 {
 			gapFallDistance = w.fallDistance(gap, 4)
 		}
 		if gapFallDistance == 0 {

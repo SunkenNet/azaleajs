@@ -169,6 +169,9 @@ type chunkRef struct {
 	chunk    *world.SharedChunk
 	count    int
 	sections []*sectionStates
+	// One bit per decoded section whose palette rules out liquid and
+	// falling neighbors. Higher sections keep individual hazard checks.
+	noHazards uint64
 }
 
 // Allocate a page only for sections with more than one price. A classPriced
@@ -271,6 +274,7 @@ func (w *CachedWorld) reset() {
 	clear(w.bounded[:])
 	for _, ref := range w.refs.items[:w.refs.used] {
 		ref.chunk = nil
+		ref.noHazards = 0
 		clear(ref.sections)
 		// Retain only ordinary height directories.
 		if cap(ref.sections) > 32 {
@@ -385,7 +389,9 @@ func (w *CachedWorld) states(ref *chunkRef, index int) *sectionStates {
 			*s = sectionStates{}
 			return
 		}
-		decodeStates(&c.Sections[index].States, s)
+		if decodeStates(&c.Sections[index].States, s) {
+			ref.noHazards |= uint64(1) << index
+		}
 	})
 	ref.sections[index] = s
 	return s
@@ -400,23 +406,35 @@ func fillSection[T uint8 | uint16 | float32](dst []T, value T) {
 	}
 }
 
-func decodeStates(c *world.PalettedContainer[block.State], out *sectionStates) {
+// Report hazard absence from the same snapshot as the raw states.
+// The earlier class snapshot can predate a change in the live chunk.
+func decodeStates(c *world.PalettedContainer[block.State], out *sectionStates) bool {
 	if c.Kind() == world.SingleValue {
-		fillSection(out[:], uint16(c.Get(0)))
-		return
+		state := c.Get(0)
+		fillSection(out[:], uint16(state))
+		return classOf(state)&(classLiquid|classFalling) == 0
 	}
 	ids := (*[sectionBlocks]uint16)(out)
-	readPaletteIDs(c.Storage(), ids)
 	if c.Kind() == world.Global {
-		return
+		readPaletteIDs(c.Storage(), ids)
+		return false
 	}
 	var palette [256]uint16
-	for i, s := range c.Palette() {
-		palette[i] = uint16(s)
+	var flags uint8
+	for i, state := range c.Palette() {
+		palette[i] = uint16(state)
+		flags |= classOf(state)
 	}
-	for i, id := range ids {
-		out[i] = palette[id&255]
+	storage := c.Storage()
+	if storage.Bits() == 4 && len(storage.Data()) == sectionBlocks/16 {
+		decodeRows(storage.Data(), &palette, ids)
+	} else {
+		readPaletteIDs(storage, ids)
+		for i, id := range ids {
+			out[i] = palette[id&255]
+		}
 	}
+	return flags&(classLiquid|classFalling) == 0
 }
 
 // readPaletteIDs unpacks a section's storage word by word, which is much
@@ -501,7 +519,7 @@ func (w *CachedWorld) newClasses(sp SmallChunkSectionPos) *sectionClasses {
 			palette[i] = classOf(state)
 		}
 		if bits == 4 && len(storage.Data()) == sectionBlocks/16 {
-			decodeClassRows(storage.Data(), &palette, &b.cells)
+			decodeRows(storage.Data(), &palette, &b.cells)
 			return
 		}
 		if bits == 0 || len(storage.Data()) == 0 {
@@ -527,8 +545,8 @@ func (w *CachedWorld) newClasses(sp SmallChunkSectionPos) *sectionClasses {
 
 // A four-bit palette packs one whole X row into a word. Adjacent
 // rows often repeat (air, floors, walls), so decode each run once.
-func decodeClassRows(words []uint64, palette *[256]uint8, cells *[sectionBlocks]uint8) {
-	var row [16]uint8
+func decodeRows[T uint8 | uint16](words []uint64, palette *[256]T, cells *[sectionBlocks]T) {
+	var row [16]T
 	var last uint64
 	for i, word := range words {
 		if i == 0 || word != last {
@@ -538,7 +556,7 @@ func decodeClassRows(words []uint64, palette *[256]uint8, cells *[sectionBlocks]
 				word >>= 4
 			}
 		}
-		*(*[16]uint8)(cells[i*16:]) = row
+		*(*[16]T)(cells[i*16:]) = row
 	}
 }
 
@@ -725,6 +743,14 @@ func (w *CachedWorld) passage(b *sectionClasses, i uint32, pos RelBlockPos, mini
 		}
 		return b.costs[i] + b.costs[i+256]
 	}
+	// Mixed air and rock is common in caves. Only the blocked cell
+	// needs pricing, even if breaking it also evaluates a falling block.
+	if b.cells[i]&classPassable != 0 {
+		return w.breakCost(b, i+256, pos.Up(1), mining)
+	}
+	if b.cells[i+256]&classPassable != 0 {
+		return w.breakCost(b, i, pos, mining)
+	}
 	return w.breakCost(b, i, pos, mining) + w.breakCost(b, i+256, pos.Up(1), mining)
 }
 
@@ -753,11 +779,32 @@ func (w *CachedWorld) FallDistance(pos RelBlockPos) uint32 {
 	return w.fallDistance(pos, math.MaxUint32)
 }
 
+// shortFall counts at most four passable cells, starting at i.
+// The caller has checked that all four are in this section.
+func (b *sectionClasses) shortFall(i uint32) uint32 {
+	if b.cells[i]&classPassable == 0 {
+		return 0
+	}
+	if b.cells[i-256]&classPassable == 0 {
+		return 1
+	}
+	if b.cells[i-512]&classPassable == 0 {
+		return 2
+	}
+	if b.cells[i-768]&classPassable == 0 {
+		return 3
+	}
+	return 4
+}
+
 // No descent moves land more than three blocks down. The fourth
 // passable cell is enough to reject the landing, even over a deep shaft.
 func (w *CachedWorld) fallDistance(pos RelBlockPos, limit uint32) uint32 {
 	distance := uint32(0)
 	current := pos.Down(1).Apply(w.origin)
+	if limit == 4 && current.Y&15 >= 3 && current.Y-3 >= w.minY {
+		return w.section(current).shortFall(sectionBlockIndex(current))
+	}
 	for {
 		b := w.section(current)
 		// Keep the same section until the column crosses its bottom.
@@ -850,6 +897,9 @@ func (w *CachedWorld) nonPassableCost(rel RelBlockPos, mining *MiningCache) floa
 	cost := mining.CostFor(at(x, y, z))
 	if cost == inf {
 		return inf
+	}
+	if ref.noHazards&(uint64(1)<<index) != 0 && upInSection && northInSection && eastInSection && southInSection && westInSection {
+		return cost
 	}
 	if upInSection {
 		up := at(x, y+1, z)

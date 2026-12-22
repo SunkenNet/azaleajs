@@ -11,13 +11,26 @@ var MoveParkour = &Move{Name: "parkour", Execute: executeParkourMove, IsReached:
 
 // ParkourMove is jumping over gaps of one to three blocks.
 func ParkourMove(ctx *MovesCtx, node RelBlockPos) {
+	parkourMove(ctx, node, nil)
+}
+
+func parkourMove(ctx *MovesCtx, node RelBlockPos, sides *moveSides) {
 	// parkour only from solid blocks, not just standable ones like slabs
 	if !ctx.World.IsBlockSolid(node.Down(1)) {
 		return
 	}
+	// Every jump needs two blocks of headroom above the start.
+	// Skip all landing checks only when no jump could load another
+	// section. At a boundary keep the original order of cache reads.
+	if sides != nil && sides.local != nil && node.Y&15 >= 2 && node.fitsSteps(4) {
+		x, z := sides.center&15, sides.center>>4&15
+		if x >= 4 && x < 12 && z >= 4 && z < 12 && sides.local.cells[sides.center+512]&classPassable == 0 {
+			return
+		}
+	}
 	// Check each gap floor once, in the same order as before. Even when
 	// a landing fails, a longer jump can still work in that direction.
-	dirs := parkourForward1Move(ctx, node)
+	dirs := parkourForward1Move(ctx, node, sides)
 	if dirs != 0 {
 		dirs = parkourGapMove(ctx, node, 2, dirs)
 		if dirs != 0 {
@@ -26,30 +39,35 @@ func ParkourMove(ctx *MovesCtx, node RelBlockPos) {
 	}
 }
 
-func parkourForward1Move(ctx *MovesCtx, pos RelBlockPos) uint8 {
+func parkourForward1Move(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) uint8 {
 	var dirs uint8
 	w := ctx.World
 	for d, dir := range cardinals {
 		gap := RelBlockPos{X: dir.x, Z: dir.z}
 		offset := RelBlockPos{X: dir.x * 2, Z: dir.z * 2}
 
-		// only where we have to jump
-		if w.IsBlockStandable(pos.Add(gap).Down(1)) {
-			continue
-		}
-		dirs |= 1 << d
-		if !w.IsPassable(pos.Add(gap)) {
-			continue
+		// Dry forward moves already checked all four floors. A blocked
+		// one-block jump can still lead to a longer jump in this direction.
+		if sides != nil && !sides.inWater {
+			if sides.floors&(1<<d) != 0 {
+				continue
+			}
+			dirs |= 1 << d
+			if !sides.passable[d] {
+				continue
+			}
+		} else {
+			if w.IsBlockStandable(pos.Add(gap).Down(1)) {
+				continue
+			}
+			dirs |= 1 << d
+			if !w.IsPassable(pos.Add(gap)) {
+				continue
+			}
 		}
 
-		var ascend int32
-		switch {
-		case w.IsStandable(pos.Add(offset.Up(1))):
-			ascend = 1
-		case w.IsStandable(pos.Add(offset)):
-			// no fall cost: there is mostly no waiting for the fall
-			ascend = 0
-		default:
+		ascend, ok := w.parkourLanding(pos.Add(offset), false)
+		if !ok {
 			continue
 		}
 
@@ -67,6 +85,36 @@ func parkourForward1Move(ctx *MovesCtx, pos RelBlockPos) uint8 {
 		ctx.push(pos.Add(offset.Up(ascend)), MoveParkour, cost)
 	}
 	return dirs
+}
+
+// Try landings in order, sharing one section read when the entire
+// column is inside it. Only two-block gaps allow landing below the start.
+func (w *CachedWorld) parkourLanding(pos RelBlockPos, allowDrop bool) (int32, bool) {
+	if y := pos.Y & 15; y >= 2 && y <= 13 {
+		p := pos.Apply(w.origin)
+		b := w.section(p)
+		i := sectionBlockIndex(p)
+		if b.cells[i]&classStandable != 0 && b.bodyFits(i+256) {
+			return 1, true
+		}
+		if b.cells[i-256]&classStandable != 0 && b.bodyFits(i) {
+			return 0, true
+		}
+		if allowDrop && b.cells[i-512]&classStandable != 0 && b.bodyFits(i-256) {
+			return -1, true
+		}
+		return 0, false
+	}
+	if w.IsStandable(pos.Up(1)) {
+		return 1, true
+	}
+	if w.IsStandable(pos) {
+		return 0, true
+	}
+	if allowDrop && w.IsStandable(pos.Down(1)) {
+		return -1, true
+	}
+	return 0, false
 }
 
 // parkourGapMove jumps two or three blocks: two walking, landing a block
@@ -93,17 +141,13 @@ next:
 			cost = JumpPenalty + float32(SprintOneBlockCost*4)
 		} else {
 			cost = JumpPenalty + float32(WalkOneBlockCost*3)
-			switch {
-			case w.IsStandable(pos.Add(offset.Up(1))):
-				ascend = 1
-			case w.IsStandable(pos.Add(offset)):
-				ascend = 0
-			case w.IsStandable(pos.Add(offset.Down(1))):
-				// the one parkour move that waits for the fall
-				cost += float32(FallNBlocksCost[2] / 2)
-				ascend = -1
-			default:
+			var ok bool
+			ascend, ok = w.parkourLanding(pos.Add(offset), true)
+			if !ok {
 				continue
+			}
+			if ascend < 0 {
+				cost += float32(FallNBlocksCost[2] / 2)
 			}
 		}
 

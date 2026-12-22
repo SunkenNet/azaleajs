@@ -292,17 +292,23 @@ func (m *nodeIndex) at(id uint32) (*searchNode, RelBlockPos) {
 	}
 	t := m.tiles[i>>9]
 	p := t.origin
-	p.X += int16(i & 7)
-	p.Z += int16(i >> 3 & 7)
+	p.X += int16(i&3 | i>>3&4)
+	p.Z += int16(i >> 2 & 7)
 	p.Y += int32(i >> 6 & 7)
 	return &t.layers[i>>6&7][i&63], p
+}
+
+func tileOrigin(p RelBlockPos) RelBlockPos {
+	return RelBlockPos{X: p.X &^ 7, Y: p.Y &^ 7, Z: p.Z &^ 7}
 }
 
 func tileSlot(p RelBlockPos) int {
 	// Fold the high horizontal bits into the vertical slot. A long flat
 	// path then keeps using new tiles when it crosses a 128-block boundary.
-	y := (p.Y >> 3) ^ int32((p.X^p.Z)>>7)
-	return int(p.X>>3&15) | int(p.Z>>3&15)<<4 | int(y&31)<<8
+	// Slot bits 0..3 are X, 4..7 are Z and 8..12 are the folded Y.
+	x, z := uint16(p.X), uint16(p.Z)
+	y := uint16(p.Y)<<5 ^ (x^z)<<1
+	return int(x>>3&15 | z<<1&0xf0 | y&0x1f00)
 }
 
 func (m *nodeIndex) reset() {
@@ -363,7 +369,35 @@ func (m *nodeIndex) newLayer() *nodeLayer {
 // relax returns a stable, nonzero ID only when p is new or its cost improves.
 func (m *nodeIndex) relax(p RelBlockPos, parent uint32, g float32) (uint32, bool) {
 	slot := tileSlot(p)
-	origin := RelBlockPos{X: p.X &^ 7, Y: p.Y &^ 7, Z: p.Z &^ 7}
+	t := m.tiles[slot]
+	y := p.Y & 7
+	if t != nil {
+		layer := t.layers[y]
+		if layer != nil && t.origin == tileOrigin(p) {
+			return m.relaxCell(layer, slot, p, parent, g)
+		}
+	}
+	return m.relaxMissing(slot, p, parent, g)
+}
+
+func (m *nodeIndex) relaxCell(layer *nodeLayer, slot int, p RelBlockPos, parent uint32, g float32) (uint32, bool) {
+	// Group four columns of two rows in each eight-node run. This
+	// keeps more of a node's horizontal neighbors in the same cache line.
+	cell := int(p.X&3) | int(p.Z&7)<<2 | int(p.X&4)<<3
+	node := &layer[cell]
+	if node.cameFrom == 0 {
+		m.count++
+	} else if node.g <= g {
+		return 0, false
+	}
+	*node = searchNode{cameFrom: parent, g: g}
+	return uint32(slot<<9|int(p.Y&7)<<6|cell) + 1, true
+}
+
+// Keep allocation and alias handling off the common path. A tile
+// collision must use overflow even if this particular layer is empty.
+func (m *nodeIndex) relaxMissing(slot int, p RelBlockPos, parent uint32, g float32) (uint32, bool) {
+	origin := tileOrigin(p)
 	t := m.tiles[slot]
 	if t == nil {
 		// A custom successor can jump to disconnected locations. If
@@ -378,20 +412,10 @@ func (m *nodeIndex) relax(p RelBlockPos, parent uint32, g float32) (uint32, bool
 		return m.relaxOverflow(p.Pack(), parent, g)
 	}
 	y := p.Y & 7
-	layer := t.layers[y]
-	if layer == nil {
-		layer = m.newLayer()
-		t.layers[y] = layer
-	}
-	cell := int(p.X&7) | int(p.Z&7)<<3
-	node := &layer[cell]
-	if node.cameFrom == 0 {
-		m.count++
-	} else if node.g <= g {
-		return 0, false
-	}
-	*node = searchNode{cameFrom: parent, g: g}
-	return uint32(slot<<9|int(y)<<6|cell) + 1, true
+	// An existing layer of the matching tile was handled in relax.
+	layer := m.newLayer()
+	t.layers[y] = layer
+	return m.relaxCell(layer, slot, p, parent, g)
 }
 
 // Aliases and sparse positions need their full packed keys. Allocate

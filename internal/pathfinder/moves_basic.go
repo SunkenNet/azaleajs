@@ -21,7 +21,7 @@ var inf32 = float32(math.Inf(1))
 
 // BasicMove is walking, ascending, descending, diagonals and digging down.
 func BasicMove(ctx *MovesCtx, node RelBlockPos) {
-	basicMove(ctx, node)
+	basicMove(ctx, node, &moveSides{})
 }
 
 const allSides = (1 << len(cardinals)) - 1
@@ -34,6 +34,7 @@ type moveSides struct {
 	inWater           bool
 	floors            uint8
 	checked, passable [4]bool
+	falls             [4]uint32 // positive distances already measured for descents
 }
 
 // Even within a chunk, adding a step to a relative coordinate can wrap
@@ -49,11 +50,11 @@ func (s *moveSides) floorAt(i uint32) uint8 {
 }
 
 // With four standable floors there are no gaps for a parkour jump.
-func basicMove(ctx *MovesCtx, node RelBlockPos) uint8 {
+func basicMove(ctx *MovesCtx, node RelBlockPos, sides *moveSides) {
 	p := node.Apply(ctx.World.origin)
 	b := ctx.World.section(p)
 	i := sectionBlockIndex(p)
-	sides := moveSides{inWater: b.cells[i]&classWater != 0}
+	sides.inWater = b.cells[i]&classWater != 0
 	// Reuse the center section when it covers all neighbors and jump clearance.
 	// At the bottom only the floor is in the section below.
 	x, z := p.X&15, p.Z&15
@@ -64,7 +65,7 @@ func basicMove(ctx *MovesCtx, node RelBlockPos) uint8 {
 			sides.floor = ctx.World.section(p.Down(1))
 		}
 	}
-	forwardMove(ctx, node, &sides)
+	forwardMove(ctx, node, sides)
 	// On a dry, open floor there is no step to ascend or gap to
 	// descend. A loaded solid floor also rules out digging without
 	// mining. Keep the normal reads if looking two blocks down would
@@ -72,14 +73,16 @@ func basicMove(ctx *MovesCtx, node RelBlockPos) uint8 {
 	if sides.local != nil && sides.floors == allSides && !ctx.Mining.CanMine() &&
 		sides.floor.loaded && sides.floorAt(i)&classSolid != 0 && p.Y&15 != 1 &&
 		sides.passable == [4]bool{true, true, true, true} {
-		diagonalMove(ctx, node, &sides)
-		return allSides
+		diagonalMove(ctx, node, sides)
+		return
 	}
-	ascendMove(ctx, node, &sides)
-	descendMove(ctx, node, sides.floors)
-	diagonalMove(ctx, node, &sides)
-	downwardMove(ctx, node)
-	return sides.floors
+	ascendMove(ctx, node, sides)
+	descendMove(ctx, node, sides)
+	// No diagonal can pass between two blocked sides on dry land.
+	if sides.local == nil || sides.passable != [4]bool{} {
+		diagonalMove(ctx, node, sides)
+	}
+	downwardMove(ctx, node, sides)
 }
 
 // Cell offsets in the same YZX section, in cardinals order.
@@ -187,7 +190,12 @@ func ascendMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 		stairFacing = facing
 	}
 
-	breakCost1 := w.CostForBreakingBlock(pos.Up(2), ctx.Mining)
+	var breakCost1 float32
+	if sides.local != nil {
+		breakCost1 = w.breakCost(sides.local, sides.center+512, pos.Up(2), ctx.Mining)
+	} else {
+		breakCost1 = w.CostForBreakingBlock(pos.Up(2), ctx.Mining)
+	}
 	if breakCost1 == inf32 {
 		return
 	}
@@ -312,7 +320,8 @@ func (w *CachedWorld) descentPassage(pos RelBlockPos, mining *MiningCache) float
 	return cost
 }
 
-func descendMove(ctx *MovesCtx, pos RelBlockPos, floors uint8) {
+func descendMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
+	floors := sides.floors
 	if floors == allSides {
 		return
 	}
@@ -323,11 +332,25 @@ func descendMove(ctx *MovesCtx, pos RelBlockPos, floors uint8) {
 		}
 		horizontal := pos.Add(RelBlockPos{X: dir.x, Z: dir.z})
 
-		breakCost1 := w.descentPassage(horizontal, ctx.Mining)
-		if breakCost1 == inf32 {
-			continue
+		var breakCost1 float32
+		var fallDistance uint32
+		if b := sides.local; b != nil && pos.Y&15 >= 4 && pos.Y-4 >= w.minY {
+			// All four possible landing cells and the passage are in the
+			// section forwardMove already checked. Price before testing the fall.
+			i := sides.center + uint32(sideOffsets[d])
+			breakCost1 = w.passage(b, i, horizontal, ctx.Mining)
+			if breakCost1 == inf32 {
+				continue
+			}
+			fallDistance = b.shortFall(i - 256)
+		} else {
+			breakCost1 = w.descentPassage(horizontal, ctx.Mining)
+			if breakCost1 == inf32 {
+				continue
+			}
+			fallDistance = w.fallDistance(horizontal, 4)
 		}
-		fallDistance := w.fallDistance(horizontal, 4)
+		sides.falls[d] = fallDistance
 		if fallDistance > 3 {
 			continue
 		}
@@ -501,12 +524,20 @@ func executeDiagonalMove(ctx *ExecuteCtx) {
 }
 
 // downwardMove digs straight down onto a solid block.
-func downwardMove(ctx *MovesCtx, pos RelBlockPos) {
+func downwardMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 	w := ctx.World
-	if !w.IsBlockSolid(pos.Down(2)) {
-		return
+	var breakCost float32
+	if sides.floor != nil && pos.Y&15 != 1 {
+		if sides.floor.cells[(sides.center-512)&(sectionBlocks-1)]&classSolid == 0 {
+			return
+		}
+		breakCost = w.breakCost(sides.floor, (sides.center-256)&(sectionBlocks-1), pos.Down(1), ctx.Mining)
+	} else {
+		if !w.IsBlockSolid(pos.Down(2)) {
+			return
+		}
+		breakCost = w.CostForBreakingBlock(pos.Down(1), ctx.Mining)
 	}
-	breakCost := w.CostForBreakingBlock(pos.Down(1), ctx.Mining)
 	if breakCost == inf32 {
 		return
 	}

@@ -487,6 +487,13 @@ func TestSectionClassesMatchPalette(t *testing.T) {
 		t.Cleanup(func() { _ = partial })
 		w := NewCachedWorld(world.NewWorldWithChunks(world.NewWorldName("minecraft:overworld"), storage, nil), core.BlockPos{})
 		section := w.section(core.BlockPos{})
+		var raw sectionStates
+		decodeStates(states, &raw)
+		for i, got := range raw {
+			if want := uint16(states.Get(i)); got != want {
+				t.Fatalf("%d states, cell %d decoded %d, want %d", count, i, got, want)
+			}
+		}
 		for i, got := range section.cells {
 			if want := classOf(states.Get(i)); got != want {
 				t.Fatalf("%d states, cell %d got %d, want %d", count, i, got, want)
@@ -777,9 +784,9 @@ func TestSuccessorSectionEdges(t *testing.T) {
 						sides := moveSides{inWater: ref.IsBlockWater(p)}
 						forwardMove(&want, p, &sides)
 						ascendMove(&want, p, &sides)
-						descendMove(&want, p, sides.floors)
+						descendMove(&want, p, &sides)
 						diagonalMove(&want, p, &sides)
-						downwardMove(&want, p)
+						downwardMove(&want, p, &sides)
 						ParkourMove(&want, p)
 						UncommonMove(&want, p)
 						if !slices.Equal(got.Edges, want.Edges) {
@@ -878,7 +885,7 @@ func TestClassRows(t *testing.T) {
 		words[i] = uint64(i/3) * 0x9e3779b97f4a7c15
 	}
 	var cells [sectionBlocks]uint8
-	decodeClassRows(words[:], &palette, &cells)
+	decodeRows(words[:], &palette, &cells)
 	for i, got := range cells {
 		if want := palette[words[i/16]>>(4*(i%16))&15]; got != want {
 			t.Fatalf("cell %d got %d, want %d", i, got, want)
@@ -915,6 +922,105 @@ func TestWaterDiagonalClearance(t *testing.T) {
 					t.Fatalf("y=%d blocked=%v diagonals=%d", y, blocked, diagonals)
 				}
 			}
+		}
+	}
+}
+
+func TestAliasBeforeLayerAllocation(t *testing.T) {
+	var index nodeIndex
+	base := RelBlockPos{X: -17, Y: -8, Z: 19}
+	index.relax(base, noParent, 0)
+	same := base.Up(3)
+	alias := same.Up(256)
+	if tileSlot(same) != tileSlot(alias) {
+		t.Fatal("expected collision")
+	}
+	for _, first := range []RelBlockPos{alias, same} {
+		index.reset()
+		index.relax(base, noParent, 0)
+		index.relax(first, noParent, 10)
+		ids := [2]uint32{}
+		for i, p := range []RelBlockPos{alias, same} {
+			id, ok := index.relax(p, 123, float32(i+1))
+			if !ok {
+				t.Fatalf("missed improvement for %v", p)
+			}
+			ids[i] = id
+		}
+		for i, p := range []RelBlockPos{alias, same} {
+			node, got := index.at(ids[i])
+			if got != p || node.g != float32(i+1) || node.cameFrom != 123 {
+				t.Fatalf("alias corrupted %v: got %v %+v", p, got, node)
+			}
+		}
+	}
+}
+
+func TestShortFallAndLanding(t *testing.T) {
+	game := singleChunkWorld(t)
+	for mask := range 128 {
+		x, z := int32(mask%16), int32(mask/16)
+		for bit := range 7 {
+			if mask&(1<<bit) != 0 {
+				game.SetBlockState(bp(x, 4+int32(bit), z), block.Default(registry.BlockKindStone))
+			}
+		}
+	}
+	w := NewCachedWorld(game, bp(3, 0, 5))
+	defer w.Release()
+	for mask := range 128 {
+		p := RelBlockPosFromOrigin(w.origin, bp(int32(mask%16), 8, int32(mask/16)))
+		if got, want := w.fallDistance(p, 4), min(w.FallDistance(p), 4); got != want {
+			t.Fatalf("column %07b fall %d, want %d", mask, got, want)
+		}
+		for _, drop := range []bool{false, true} {
+			got, found := w.parkourLanding(p, drop)
+			var want int32
+			ok := false
+			for dy := int32(1); dy >= -1; dy-- {
+				if (dy >= 0 || drop) && w.IsStandable(p.Up(dy)) {
+					want, ok = dy, true
+					break
+				}
+			}
+			if got != want || found != ok {
+				t.Fatalf("column %07b drop %t: got %d %t, want %d %t", mask, drop, got, found, want, ok)
+			}
+		}
+	}
+}
+
+func TestMiningHazardsUseRawSnapshot(t *testing.T) {
+	p := RelBlockPos{X: 6, Y: 5, Z: 8}
+	start := core.BlockPos{}
+	game := singleChunkWorld(t, p.Apply(start))
+	w := NewCachedWorld(game, start)
+	defer w.Release()
+	cache := NewMiningCache(parityMenu(nil))
+	if cost := w.CostForBreakingBlock(p, cache); cost != cache.CostFor(block.Default(registry.BlockKindStone)) {
+		t.Fatalf("clean section cost %v", cost)
+	}
+	w.reset()
+	w.world, w.minY = game, game.MinY()
+	// A live update between the class and state reads must still make
+	// the nearby stone unsafe, even when reusing a formerly dry chunk.
+	if !w.IsBlockSolid(p) {
+		t.Fatal("missing stone")
+	}
+	game.SetBlockState(p.East(1).Apply(start), block.Default(registry.BlockKindWater))
+	if got := w.CostForBreakingBlock(p, cache); got != inf32 {
+		t.Fatalf("missed water after reset: %v", got)
+	}
+	for _, y := range []int32{5, 15} {
+		base := RelBlockPos{X: 8, Y: y, Z: 8}
+		game := singleChunkWorld(t, base.Apply(start))
+		game.SetBlockState(base.Up(1).Apply(start), block.Default(registry.BlockKindSand))
+		w := NewCachedWorld(game, start)
+		got := w.CostForBreakingBlock(base, cache)
+		want := cache.CostFor(block.Default(registry.BlockKindStone)) + cache.CostFor(block.Default(registry.BlockKindSand))
+		w.Release()
+		if got != want {
+			t.Fatalf("falling block at y=%d: got %v want %v", y, got, want)
 		}
 	}
 }
