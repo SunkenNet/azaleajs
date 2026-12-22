@@ -565,7 +565,71 @@ func TestPricePageBudget(t *testing.T) {
 			t.Fatalf("price of %v is %v, want %v", p, got, want)
 		}
 	}
-	if w.usedCosts != 2 {
-		t.Fatalf("used %d pages with limit 2", w.usedCosts)
+	if w.prices.used != 2 {
+		t.Fatalf("used %d pages with limit 2", w.prices.used)
+	}
+}
+
+func TestChunkCacheCollisionAndReuse(t *testing.T) {
+	storage := world.NewDefaultChunkStorage()
+	partial := world.NewPartialChunkStorage(maxViewDistance)
+	near, far := bp(0, -16, 0), bp(-16*maxViewDistance, -16, 0)
+	stone := block.Default(registry.BlockKindStone)
+	for _, p := range []core.BlockPos{near, far} {
+		partial.Set(p.ChunkPos(), world.NewChunk(), storage)
+		storage.SetBlockState(p, stone)
+	}
+	t.Cleanup(func() { _ = partial })
+	game := world.NewWorldWithChunks(world.NewWorldName("minecraft:overworld"), storage, nil)
+	w := NewCachedWorld(game, core.BlockPos{})
+	defer w.Release()
+	if !w.isBlockPosSolid(near) || w.blockStateAt(near) != stone {
+		t.Fatal("near block missing")
+	}
+	first, index := w.withSection(SmallChunkSectionPosOf(near))
+	states := w.states(first, index)
+	if w.blockStateAt(far) != 0 || w.blockStateAt(far) != stone {
+		t.Fatal("only the first lookup of the colliding chunk should miss")
+	}
+	if again, i := w.withSection(SmallChunkSectionPosOf(near)); again != first || w.states(again, i) != states {
+		t.Fatal("original chunk lost during cache migration")
+	}
+	w.reset()
+	if first.chunk != nil || len(w.unbounded) != 0 || w.refs.used != 0 {
+		t.Fatal("retained a live chunk after reset")
+	}
+	w.world = singleChunkWorld(t)
+	w.minY = w.world.MinY()
+	if w.isBlockPosSolid(near) || w.blockStateAt(near) != 0 {
+		t.Fatal("reused old classifications or states")
+	}
+}
+
+func TestSectionPoolLimit(t *testing.T) {
+	var p sectionPool[int]
+	for i := range maxPooledSections + 1 {
+		*p.take() = i
+	}
+	p.reset(maxPooledSections)
+	if len(p.items) != maxPooledSections || p.used != 0 {
+		t.Fatal("wrong retained page count")
+	}
+	for i := range maxPooledSections {
+		if *p.take() != i {
+			t.Fatalf("page %d lost or aliased", i)
+		}
+	}
+}
+
+func TestSearchNodePosition(t *testing.T) {
+	for _, p := range []RelBlockPos{
+		{X: math.MinInt16, Y: math.MaxInt32, Z: math.MaxInt16},
+		{X: math.MaxInt16, Y: math.MinInt32, Z: math.MinInt16},
+		{X: -12, Y: -65, Z: 78},
+	} {
+		n := searchNode{packed: p.Pack()}
+		if got := n.position(); got != p {
+			t.Fatalf("unpacked %v as %v", p, got)
+		}
 	}
 }

@@ -312,6 +312,9 @@ func diagonalMove(ctx *MovesCtx, pos RelBlockPos) {
 		baseCost = diagonalBaseCosts[1]
 	}
 
+	// Each side borders two diagonals. Read it only at its first use
+	// to preserve the order in which sections enter the cache.
+	var checked, passable [4]bool
 	for i, dir := range cardinals {
 		right := cardinals[cardinalRight[i]]
 		offset := RelBlockPos{X: dir.x + right.x, Z: dir.z + right.z}
@@ -331,8 +334,16 @@ func diagonalMove(ctx *MovesCtx, pos RelBlockPos) {
 				continue
 			}
 		} else {
-			leftPassable = w.IsPassable(leftPos)
-			rightPassable = w.IsPassable(rightPos)
+			j := cardinalRight[i]
+			if !checked[i] {
+				passable[i] = w.IsPassable(leftPos)
+				checked[i] = true
+			}
+			if !checked[j] {
+				passable[j] = w.IsPassable(rightPos)
+				checked[j] = true
+			}
+			leftPassable, rightPassable = passable[i], passable[j]
 			if !leftPassable && !rightPassable {
 				continue
 			}

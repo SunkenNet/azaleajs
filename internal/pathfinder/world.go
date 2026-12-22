@@ -143,8 +143,8 @@ const sectionBlocks = 4096
 type sectionClasses struct {
 	pos    SmallChunkSectionPos
 	loaded bool
-	cells  [sectionBlocks]uint8
 	costs  *sectionCosts
+	cells  [sectionBlocks]uint8
 }
 
 const fastSectionsSize = 16 * 16 * 16
@@ -155,20 +155,19 @@ func fastSectionIndex(p SmallChunkSectionPos) int {
 
 const maxViewDistance = 32
 
+// sectionStates is a section's block states; azalea's states are 16 bits too.
+type sectionStates [sectionBlocks]uint16
+
 // chunkRef is a chunk in the world view's chunk cache. Sections are read
 // from the live chunk under its lock when first needed, rather than copying
 // the whole chunk on first use as azalea does; a static world reads the
 // same either way.
-// sectionStates is a section's block states; azalea's states are 16 bits too.
-type sectionStates [sectionBlocks]uint16
-
 type chunkRef struct {
 	pos      core.ChunkPos
 	chunk    *world.SharedChunk
+	count    int
 	sections []*sectionStates
 }
-
-func (c *chunkRef) empty() bool { return c.chunk == nil }
 
 // Allocate prices only for sections with a block to break. A classPriced
 // bit in the matching cell distinguishes a cached zero from an unseen cost.
@@ -183,23 +182,49 @@ type CachedWorld struct {
 	minY   int32
 	world  *world.World
 
-	bounded   [maxViewDistance * maxViewDistance]chunkRef
+	bounded   [maxViewDistance * maxViewDistance]*chunkRef
+	refs      sectionPool[chunkRef]
 	unbounded map[core.ChunkPos]*chunkRef
 
 	fast     [fastSectionsSize]*sectionClasses
 	fallback sectionTable
 
-	freeClasses []*sectionClasses
-	usedClasses []*sectionClasses
-	freeStates  []*sectionStates
-	usedStates  []*sectionStates
-
-	costPages []*sectionCosts
-	usedCosts int
-	keepCosts int
+	classes    sectionPool[sectionClasses]
+	statesPool sectionPool[sectionStates]
+	prices     sectionPool[sectionCosts]
+	keepCosts  int
 }
 
 const maxPooledSections = 256
+
+// Allocate only what a small search touches, then group sections in
+// fours. Pages have stable addresses even when the directory grows.
+// The caller overwrites the contents or resets its validity bits.
+type sectionPool[T any] struct {
+	items []*T
+	used  int
+}
+
+func (p *sectionPool[T]) take() *T {
+	if p.used == len(p.items) {
+		if p.used < 8 {
+			p.items = append(p.items, new(T))
+		} else {
+			group := new([4]T)
+			for i := range group {
+				p.items = append(p.items, &group[i])
+			}
+		}
+	}
+	item := p.items[p.used]
+	p.used++
+	return item
+}
+
+func (p *sectionPool[T]) reset(limit int) {
+	p.items = trimPooled(p.items, limit)
+	p.used = 0
+}
 
 // Keep the former 4 MiB and 64 KiB pool budgets. An active search can
 // borrow up to twice its budget before falling back to on-demand pricing.
@@ -232,36 +257,38 @@ func newCachedWorld(w *world.World, origin core.BlockPos, small bool) *CachedWor
 
 // Release returns the view for reuse; it must not be used afterwards.
 func (w *CachedWorld) Release() {
-	for i := range w.bounded {
-		w.bounded[i] = chunkRef{}
+	w.reset()
+	pool := 0
+	if w.keepCosts == shortCostPages {
+		pool = 1
 	}
+	cachedWorlds[pool].put(w)
+}
+
+func (w *CachedWorld) reset() {
+	clear(w.bounded[:])
+	for _, ref := range w.refs.items[:w.refs.used] {
+		ref.chunk = nil
+		clear(ref.sections)
+		// Retain only ordinary height directories.
+		if cap(ref.sections) > 32 {
+			ref.sections = nil
+		}
+	}
+	w.refs.reset(maxPooledSections)
 	clear(w.unbounded)
 	// most views touch a few sections, so only their slots are cleared rather than the whole array
-	w.costPages = trimPooled(w.costPages, w.keepCosts)
-	w.usedCosts = 0
-	for _, b := range w.usedClasses {
+	for _, b := range w.classes.items[:w.classes.used] {
 		b.costs = nil
 		if fi := fastSectionIndex(b.pos); w.fast[fi] == b {
 			w.fast[fi] = nil
 		}
 	}
 	w.fallback.reset()
-	// a huge search does not keep its sections in the pool
-	// A class byte takes twice the space of the four former bit planes.
-	w.freeClasses = append(w.freeClasses, w.usedClasses...)
-	w.freeClasses = trimPooled(w.freeClasses, maxPooledSections/2)
-	clear(w.usedClasses)
-	w.usedClasses = w.usedClasses[:0]
-	w.freeStates = append(w.freeStates, w.usedStates...)
-	w.freeStates = trimPooled(w.freeStates, maxPooledSections)
-	clear(w.usedStates)
-	w.usedStates = w.usedStates[:0]
+	w.classes.reset(maxPooledSections / 2)
+	w.statesPool.reset(maxPooledSections)
+	w.prices.reset(w.keepCosts)
 	w.world = nil
-	pool := 0
-	if w.keepCosts == shortCostPages {
-		pool = 1
-	}
-	cachedWorlds[pool].put(w)
 }
 
 func trimPooled[T any](free []*T, limit int) []*T {
@@ -293,31 +320,26 @@ func (w *CachedWorld) withSection(sp SmallChunkSectionPos) (*chunkRef, int) {
 	cp := core.ChunkPos{X: int32(sp.X), Z: int32(sp.Z)}
 	index := int(world.SectionIndex(sp.Y*16, w.minY))
 
-	cacheIndex := 0
+	cacheIndex := int(remEuclid(cp.X, maxViewDistance)*maxViewDistance + remEuclid(cp.Z, maxViewDistance))
+	var ref *chunkRef
 	if len(w.unbounded) == 0 {
-		cacheIndex = int(remEuclid(cp.X, maxViewDistance)*maxViewDistance + remEuclid(cp.Z, maxViewDistance))
-		ref := &w.bounded[cacheIndex]
-		if !ref.empty() {
-			if ref.pos != cp {
-				if w.unbounded == nil {
-					w.unbounded = map[core.ChunkPos]*chunkRef{}
-				}
-				for i := range w.bounded {
-					moving := &w.bounded[i]
-					if !moving.empty() {
-						moved := *moving
-						w.unbounded[moving.pos] = &moved
-						moving.chunk, moving.sections = nil, nil
-					}
-				}
+		ref = w.bounded[cacheIndex]
+		if ref != nil && ref.pos != cp {
+			// Keep existing references stable. The first collision itself
+			// remains a miss, just as in azalea's bounded cache.
+			if w.unbounded == nil {
+				w.unbounded = make(map[core.ChunkPos]*chunkRef)
 			}
-			if index >= len(ref.sections) {
-				return nil, 0
+			for _, r := range w.refs.items[:w.refs.used] {
+				w.unbounded[r.pos] = r
 			}
-			return ref, index
+			return nil, 0
 		}
-	} else if ref, ok := w.unbounded[cp]; ok {
-		if index >= len(ref.sections) {
+	} else {
+		ref = w.unbounded[cp]
+	}
+	if ref != nil {
+		if index >= ref.count {
 			return nil, 0
 		}
 		return ref, index
@@ -332,29 +354,30 @@ func (w *CachedWorld) withSection(sp SmallChunkSectionPos) (*chunkRef, int) {
 	if index >= count {
 		return nil, 0
 	}
-	ref := chunkRef{pos: cp, chunk: chunk, sections: make([]*sectionStates, count)}
+	ref = w.refs.take()
+	ref.pos, ref.chunk, ref.count = cp, chunk, count
 	if len(w.unbounded) == 0 {
 		w.bounded[cacheIndex] = ref
-		return &w.bounded[cacheIndex], index
+	} else {
+		w.unbounded[cp] = ref
 	}
-	stored := &ref
-	w.unbounded[cp] = stored
-	return stored, index
+	return ref, index
 }
 
 // states is the section's blocks, read from the chunk the first time.
 func (w *CachedWorld) states(ref *chunkRef, index int) *sectionStates {
+	// Walk-only searches often never ask for a raw block state.
+	if len(ref.sections) != ref.count {
+		if cap(ref.sections) < ref.count {
+			ref.sections = make([]*sectionStates, ref.count)
+		} else {
+			ref.sections = ref.sections[:ref.count]
+		}
+	}
 	if s := ref.sections[index]; s != nil {
 		return s
 	}
-	var s *sectionStates
-	if n := len(w.freeStates); n > 0 {
-		s = w.freeStates[n-1]
-		w.freeStates = w.freeStates[:n-1]
-	} else {
-		s = new(sectionStates)
-	}
-	w.usedStates = append(w.usedStates, s)
+	s := w.statesPool.take()
 	ref.chunk.Read(func(c *world.Chunk) {
 		if index >= len(c.Sections) {
 			*s = sectionStates{}
@@ -366,12 +389,18 @@ func (w *CachedWorld) states(ref *chunkRef, index int) *sectionStates {
 	return s
 }
 
+// Uniform sections have no palette indices to unpack. Double the filled
+// prefix with each copy so the bulk of the work uses contiguous copies.
+func fillSection[T uint8 | uint16](dst []T, value T) {
+	dst[0] = value
+	for n := 1; n < len(dst); n *= 2 {
+		copy(dst[n:], dst[:n])
+	}
+}
+
 func decodeStates(c *world.PalettedContainer[block.State], out *sectionStates) {
 	if c.Kind() == world.SingleValue {
-		v := uint16(c.Get(0))
-		for i := range out {
-			out[i] = v
-		}
+		fillSection(out[:], uint16(c.Get(0)))
 		return
 	}
 	ids := (*[sectionBlocks]uint16)(out)
@@ -417,16 +446,8 @@ func sectionBlockIndex(pos core.BlockPos) uint32 {
 }
 
 func (w *CachedWorld) newClasses(sp SmallChunkSectionPos) *sectionClasses {
-	var b *sectionClasses
-	if n := len(w.freeClasses); n > 0 {
-		b = w.freeClasses[n-1]
-		w.freeClasses = w.freeClasses[:n-1]
-		*b = sectionClasses{}
-	} else {
-		b = new(sectionClasses)
-	}
-	w.usedClasses = append(w.usedClasses, b)
-	b.pos = sp
+	b := w.classes.take()
+	*b = sectionClasses{pos: sp}
 	ref, index := w.withSection(sp)
 	if ref == nil {
 		return b
@@ -438,10 +459,7 @@ func (w *CachedWorld) newClasses(sp SmallChunkSectionPos) *sectionClasses {
 		b.loaded = true
 		states := &c.Sections[index].States
 		if states.Kind() == world.SingleValue {
-			class := classOf(states.Get(0))
-			for i := range b.cells {
-				b.cells[i] = class
-			}
+			fillSection(b.cells[:], classOf(states.Get(0)))
 			return
 		}
 		if states.Kind() == world.Global {
@@ -468,9 +486,7 @@ func (w *CachedWorld) newClasses(sp SmallChunkSectionPos) *sectionClasses {
 		storage := states.Storage()
 		bits := storage.Bits()
 		if bits == 0 || len(storage.Data()) == 0 {
-			for i := range b.cells {
-				b.cells[i] = palette[0]
-			}
+			fillSection(b.cells[:], palette[0])
 			return
 		}
 		perWord := 64 / bits
@@ -640,6 +656,11 @@ func (b *sectionClasses) bodyFits(i uint32) bool {
 // standable and the two at pos are passable.
 func (w *CachedWorld) IsStandable(pos RelBlockPos) bool {
 	p := pos.Apply(w.origin)
+	if y := p.Y & 15; y != 0 && y != 15 {
+		b := w.section(p)
+		i := sectionBlockIndex(p)
+		return b.cells[i-256]&classStandable != 0 && b.bodyFits(i)
+	}
 	return w.isBlockPosStandable(p.Down(1)) && w.isPassableAt(p)
 }
 
@@ -735,16 +756,11 @@ func (w *CachedWorld) breakCost(b *sectionClasses, i uint32, pos RelBlockPos, mi
 func (w *CachedWorld) priceBlock(b *sectionClasses, i uint32, pos RelBlockPos, mining *MiningCache) float32 {
 	cost := w.nonPassableCost(pos, mining)
 	if b.costs == nil {
-		if w.usedCosts >= 2*w.keepCosts {
+		if w.prices.used >= 2*w.keepCosts {
 			return cost
 		}
-		if w.usedCosts == len(w.costPages) {
-			w.costPages = append(w.costPages, new(sectionCosts))
-		}
-		// The validity bits live in the freshly classified section, so
-		// a price page needs no clearing between searches.
-		b.costs = w.costPages[w.usedCosts]
-		w.usedCosts++
+		// The freshly classified cells hold all the validity bits.
+		b.costs = w.prices.take()
 	}
 	b.costs[i] = cost
 	b.cells[i] |= classPriced

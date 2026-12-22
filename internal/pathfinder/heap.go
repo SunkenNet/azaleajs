@@ -104,11 +104,27 @@ type radixHeap struct {
 
 func radixDistance(a, b uint32) int { return 32 - bits.LeadingZeros32(a^b) }
 
+// Large frontiers repeatedly redistribute the same entries between
+// buckets. Double a full bucket to bound the cumulative copying.
+func growBucket(items []radixItem) []radixItem {
+	next := make([]radixItem, len(items), max(8, 2*len(items)))
+	copy(next, items)
+	return next
+}
+
+func (h *radixHeap) addToBucket(d int, item radixItem) {
+	bucket := h.buckets[d]
+	if len(bucket) == cap(bucket) {
+		bucket = growBucket(bucket)
+	}
+	h.buckets[d] = append(bucket, item)
+}
+
 func (h *radixHeap) push(key uint32, g float32, index uint32) {
 	item := radixItem{key, g, index}
 	if h.hasTop {
 		d := radixDistance(key, h.top)
-		h.buckets[d] = append(h.buckets[d], item)
+		h.addToBucket(d, item)
 		return
 	}
 	h.initial = append(h.initial, item)
@@ -156,7 +172,7 @@ func (h *radixHeap) constrain() {
 	h.top, h.hasTop = top, true
 	for _, item := range *repush {
 		d := radixDistance(item.key, top)
-		h.buckets[d] = append(h.buckets[d], item)
+		h.addToBucket(d, item)
 	}
 	*repush = (*repush)[:0]
 }

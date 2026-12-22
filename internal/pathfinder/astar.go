@@ -64,9 +64,13 @@ const minImprovement = float32(0.01)
 const noParent = math.MaxUint32
 
 type searchNode struct {
-	pos      RelBlockPos
+	packed   uint64 // RelBlockPos.Pack keeps the whole node at 16 bytes
 	cameFrom uint32
 	g        float32
+}
+
+func (n *searchNode) position() RelBlockPos {
+	return RelBlockPos{X: int16(n.packed >> 32), Y: int32(n.packed), Z: int16(n.packed >> 48)}
 }
 
 type searchState struct {
@@ -118,7 +122,7 @@ func aStar(
 	}()
 
 	st.open.push(weightedNode{})
-	st.nodes.add(searchNode{pos: start, cameFrom: noParent})
+	st.nodes.add(searchNode{packed: start.Pack(), cameFrom: noParent})
 	st.index.getOrInsert(start, 0)
 
 	var bestPaths [7]uint32
@@ -140,7 +144,8 @@ func aStar(
 		}
 		numNodes++
 
-		if success(node.pos) {
+		pos := node.position()
+		if success(pos) {
 			return Path{
 				Movements: reconstructPath(&st.nodes, current.index, successors),
 				Cost:      current.g,
@@ -148,7 +153,7 @@ func aStar(
 			}
 		}
 
-		for _, edge := range successors(node.pos) {
+		for _, edge := range successors(pos) {
 			tentative := current.g + edge.Cost
 			index, existed := st.index.getOrInsert(edge.Target, st.nodes.count)
 			if existed {
@@ -159,7 +164,7 @@ func aStar(
 				target.cameFrom = current.index
 				target.g = tentative
 			} else {
-				st.nodes.add(searchNode{pos: edge.Target, cameFrom: current.index, g: tentative})
+				st.nodes.add(searchNode{packed: edge.Target.Pack(), cameFrom: current.index, g: tentative})
 			}
 			h := heuristic(edge.Target)
 			st.open.push(weightedNode{f: tentative + h, g: tentative, index: index})
@@ -208,12 +213,13 @@ func reconstructPath(nodes *searchNodes, index uint32, successors func(RelBlockP
 		if node.cameFrom == noParent {
 			break
 		}
-		from := nodes.at(node.cameFrom).pos
+		from := nodes.at(node.cameFrom).position()
+		target := node.position()
 		var best *Move
 		found := false
 		bestCost := float32(math.Inf(1))
 		for _, edge := range successors(from) {
-			if edge.Target == node.pos && edge.Cost < bestCost {
+			if edge.Target == target && edge.Cost < bestCost {
 				bestCost = edge.Cost
 				best = edge.Move
 				found = true
@@ -222,7 +228,7 @@ func reconstructPath(nodes *searchNodes, index uint32, successors func(RelBlockP
 		if !found {
 			return nil
 		}
-		path = append(path, Movement{Target: node.pos, Move: best})
+		path = append(path, Movement{Target: target, Move: best})
 		index = node.cameFrom
 	}
 	slices.Reverse(path)
@@ -246,7 +252,15 @@ func (n *searchNodes) at(i uint32) *searchNode {
 
 func (n *searchNodes) add(node searchNode) {
 	if int(n.count>>nodePageBits) == len(n.pages) {
-		n.pages = append(n.pages, new(nodePage))
+		if n.count < maxPooledNodes {
+			n.pages = append(n.pages, new(nodePage))
+		} else {
+			// A search past the pool limit will discard all its pages.
+			group := new([4]nodePage)
+			for i := range group {
+				n.pages = append(n.pages, &group[i])
+			}
+		}
 	}
 	*n.at(n.count) = node
 	n.count++
@@ -262,7 +276,8 @@ type nodeTile struct {
 }
 
 type nodeIndex struct {
-	tiles    [16 * 16 * 16]*nodeTile
+	// Cover 256 vertical blocks before tall mining searches spill into the map.
+	tiles    [16 * 16 * 32]*nodeTile
 	blocks   []*[16]nodeTile
 	used     int
 	sparse   bool
@@ -273,7 +288,7 @@ func tileSlot(p RelBlockPos) int {
 	// Fold the high horizontal bits into the vertical slot. A long flat
 	// path then keeps using new tiles when it crosses a 128-block boundary.
 	y := (p.Y >> 3) ^ int32(p.X>>7) ^ int32(p.Z>>7)
-	return int(p.X>>3&15) | int(p.Z>>3&15)<<4 | int(y&15)<<8
+	return int(p.X>>3&15) | int(p.Z>>3&15)<<4 | int(y&31)<<8
 }
 
 func (m *nodeIndex) reset() {

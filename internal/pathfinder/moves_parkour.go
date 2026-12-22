@@ -15,14 +15,21 @@ func ParkourMove(ctx *MovesCtx, node RelBlockPos) {
 	if !ctx.World.IsBlockSolid(node.Down(1)) {
 		return
 	}
-	parkourForward1Move(ctx, node)
-	parkourGapMove(ctx, node, 2)
-	parkourGapMove(ctx, node, 3)
+	// Check each gap floor once, in the same order as before. Even when
+	// a landing fails, a longer jump can still work in that direction.
+	dirs := parkourForward1Move(ctx, node)
+	if dirs != 0 {
+		dirs = parkourGapMove(ctx, node, 2, dirs)
+		if dirs != 0 {
+			parkourGapMove(ctx, node, 3, dirs)
+		}
+	}
 }
 
-func parkourForward1Move(ctx *MovesCtx, pos RelBlockPos) {
+func parkourForward1Move(ctx *MovesCtx, pos RelBlockPos) uint8 {
+	var dirs uint8
 	w := ctx.World
-	for _, dir := range cardinals {
+	for d, dir := range cardinals {
 		gap := RelBlockPos{X: dir.x, Z: dir.z}
 		offset := RelBlockPos{X: dir.x * 2, Z: dir.z * 2}
 
@@ -30,6 +37,7 @@ func parkourForward1Move(ctx *MovesCtx, pos RelBlockPos) {
 		if w.IsBlockStandable(pos.Add(gap).Down(1)) {
 			continue
 		}
+		dirs |= 1 << d
 		if !w.IsPassable(pos.Add(gap)) {
 			continue
 		}
@@ -58,22 +66,24 @@ func parkourForward1Move(ctx *MovesCtx, pos RelBlockPos) {
 		cost := JumpPenalty + float32(WalkOneBlockCost*2)
 		ctx.push(pos.Add(offset.Up(ascend)), MoveParkour, cost)
 	}
+	return dirs
 }
 
 // parkourGapMove jumps two or three blocks: two walking, landing a block
 // up, level or a block down, three sprinting and landing level.
-func parkourGapMove(ctx *MovesCtx, pos RelBlockPos, gaps int16) {
+func parkourGapMove(ctx *MovesCtx, pos RelBlockPos, gaps int16, dirs uint8) uint8 {
 	w := ctx.World
 next:
-	for _, dir := range cardinals {
-		step := RelBlockPos{X: dir.x, Z: dir.z}
-		offset := step.Mul(gaps + 1)
-		for i := int16(1); i <= gaps; i++ {
-			if w.IsBlockStandable(pos.Add(step.Mul(i)).Down(1)) {
-				continue next
-			}
+	for d, dir := range cardinals {
+		if dirs&(1<<d) == 0 {
+			continue
 		}
-
+		step := RelBlockPos{X: dir.x, Z: dir.z}
+		if w.IsBlockStandable(pos.Add(step.Mul(gaps)).Down(1)) {
+			dirs &^= 1 << d
+			continue
+		}
+		offset := step.Mul(gaps + 1)
 		var cost float32
 		var ascend int32
 		if gaps == 3 {
@@ -108,6 +118,7 @@ next:
 		}
 		ctx.push(pos.Add(offset.Up(ascend)), MoveParkour, cost)
 	}
+	return dirs
 }
 
 func executeParkourMove(ctx *ExecuteCtx) {
