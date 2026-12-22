@@ -71,7 +71,7 @@ type searchNode struct {
 
 type searchState struct {
 	open  openSet
-	nodes []searchNode
+	nodes searchNodes
 	index nodeIndex
 }
 
@@ -108,18 +108,18 @@ func aStar(
 	defer func() {
 		// hundreds of bots share the pool, so the state of a huge search is
 		// left to the collector rather than kept
-		if cap(st.nodes) > maxPooledNodes {
+		if st.nodes.count > maxPooledNodes {
 			return
 		}
 		st.open.reset()
-		st.nodes = st.nodes[:0]
+		st.nodes.count = 0
 		st.index.reset()
 		searchStates.put(st)
 	}()
 
 	st.open.push(weightedNode{})
-	st.nodes = append(st.nodes, searchNode{pos: start, cameFrom: noParent})
-	st.index.getOrInsert(start.Pack(), 0)
+	st.nodes.add(searchNode{pos: start, cameFrom: noParent})
+	st.index.getOrInsert(start, 0)
 
 	var bestPaths [7]uint32
 	var bestScores [7]float32
@@ -134,7 +134,7 @@ func aStar(
 		if !ok {
 			break
 		}
-		node := st.nodes[current.index]
+		node := st.nodes.at(current.index)
 		if current.g > node.g {
 			continue
 		}
@@ -142,7 +142,7 @@ func aStar(
 
 		if success(node.pos) {
 			return Path{
-				Movements: reconstructPath(st.nodes, current.index, successors),
+				Movements: reconstructPath(&st.nodes, current.index, successors),
 				Cost:      current.g,
 				NumNodes:  numNodes,
 			}
@@ -150,15 +150,16 @@ func aStar(
 
 		for _, edge := range successors(node.pos) {
 			tentative := current.g + edge.Cost
-			index, existed := st.index.getOrInsert(edge.Target.Pack(), uint32(len(st.nodes)))
+			index, existed := st.index.getOrInsert(edge.Target, st.nodes.count)
 			if existed {
-				if st.nodes[index].g <= tentative {
+				target := st.nodes.at(index)
+				if target.g <= tentative {
 					continue
 				}
-				st.nodes[index].cameFrom = current.index
-				st.nodes[index].g = tentative
+				target.cameFrom = current.index
+				target.g = tentative
 			} else {
-				st.nodes = append(st.nodes, searchNode{pos: edge.Target, cameFrom: current.index, g: tentative})
+				st.nodes.add(searchNode{pos: edge.Target, cameFrom: current.index, g: tentative})
 			}
 			h := heuristic(edge.Target)
 			st.open.push(weightedNode{f: tentative + h, g: tentative, index: index})
@@ -191,7 +192,7 @@ func aStar(
 		}
 	}
 	return Path{
-		Movements: reconstructPath(st.nodes, bestPaths[best], successors),
+		Movements: reconstructPath(&st.nodes, bestPaths[best], successors),
 		IsPartial: true,
 		Cost:      bestScores[best],
 		NumNodes:  numNodes,
@@ -200,14 +201,14 @@ func aStar(
 
 // reconstructPath walks back from index and finds each step's move again,
 // the cheapest edge between the two nodes, since nodes do not keep it.
-func reconstructPath(nodes []searchNode, index uint32, successors func(RelBlockPos) []Edge) []Movement {
+func reconstructPath(nodes *searchNodes, index uint32, successors func(RelBlockPos) []Edge) []Movement {
 	var path []Movement
-	for int(index) < len(nodes) {
-		node := nodes[index]
+	for index < nodes.count {
+		node := nodes.at(index)
 		if node.cameFrom == noParent {
 			break
 		}
-		from := nodes[node.cameFrom].pos
+		from := nodes.at(node.cameFrom).pos
 		var best *Move
 		found := false
 		bestCost := float32(math.Inf(1))
@@ -228,76 +229,107 @@ func reconstructPath(nodes []searchNode, index uint32, successors func(RelBlockP
 	return path
 }
 
-// nodeIndex maps packed positions to node indices with open addressing.
-// Indices are insertion order, as in azalea's IndexMap, so the hash does not
-// affect the search. Keys and values share a slot so that a probe touches
-// one cache line.
+// Stable pages keep growing searches from copying all their existing nodes.
+// The open set and parent links still use the original insertion order.
+const nodePageBits = 12
+
+type nodePage [1 << nodePageBits]searchNode
+
+type searchNodes struct {
+	pages []*nodePage
+	count uint32
+}
+
+func (n *searchNodes) at(i uint32) *searchNode {
+	return &n.pages[i>>nodePageBits][i&((1<<nodePageBits)-1)]
+}
+
+func (n *searchNodes) add(node searchNode) {
+	if int(n.count>>nodePageBits) == len(n.pages) {
+		n.pages = append(n.pages, new(nodePage))
+	}
+	*n.at(n.count) = node
+	n.count++
+}
+
+// A search usually explores neighboring cells. Each occupied 8x8x8 tile
+// has a direct index for those cells. Keep the first tile at each directory
+// slot for the whole search. Distant tiles that alias it use exact keys in
+// overflow, so no insertion can hide an earlier node.
+type nodeTile struct {
+	origin RelBlockPos
+	ids    [512]uint32 // index + 1, zero means unseen
+}
+
 type nodeIndex struct {
-	slots []nodeSlot
-	count int
-	shift uint
+	tiles    [16 * 16 * 16]*nodeTile
+	blocks   []*[16]nodeTile
+	used     int
+	sparse   bool
+	overflow map[uint64]uint32
 }
 
-type nodeSlot struct {
-	key uint64
-	val uint32
+func tileSlot(p RelBlockPos) int {
+	// Fold the high horizontal bits into the vertical slot. A long flat
+	// path then keeps using new tiles when it crosses a 128-block boundary.
+	y := (p.Y >> 3) ^ int32(p.X>>7) ^ int32(p.Z>>7)
+	return int(p.X>>3&15) | int(p.Z>>3&15)<<4 | int(y&15)<<8
 }
-
-const nodeIndexMinBits = 12
 
 func (m *nodeIndex) reset() {
-	if m.count == 0 {
-		return
+	for i := range m.used {
+		t := &m.blocks[i/16][i%16]
+		m.tiles[tileSlot(t.origin)] = nil
 	}
-	clear(m.slots)
-	m.count = 0
+	m.blocks = trimPooled(m.blocks, 32)
+	m.used = 0
+	m.sparse = false
+	m.overflow = nil
 }
 
-func (m *nodeIndex) init(bitCount uint) {
-	m.slots = make([]nodeSlot, 1<<bitCount)
-	m.shift = 64 - bitCount
-	m.count = 0
+func (m *nodeIndex) newTile(slot int, origin RelBlockPos) *nodeTile {
+	if m.used/16 == len(m.blocks) {
+		m.blocks = append(m.blocks, new([16]nodeTile))
+	}
+	t := &m.blocks[m.used/16][m.used%16]
+	m.used++
+	clear(t.ids[:])
+	t.origin = origin
+	m.tiles[slot] = t
+	return t
 }
 
-func (m *nodeIndex) slot(key uint64) uint64 { return (key * 0x9E3779B97F4A7C15) >> m.shift }
-
-// getOrInsert returns the index stored for key, or stores value and returns
-// it with existed false. Stored values are index+1 so that zero is empty.
-func (m *nodeIndex) getOrInsert(key uint64, value uint32) (uint32, bool) {
-	if m.slots == nil {
-		m.init(nodeIndexMinBits)
-	}
-	if (m.count+1)*4 > len(m.slots)*3 {
-		m.grow()
-	}
-	mask := uint64(len(m.slots) - 1)
-	for i := m.slot(key); ; i = (i + 1) & mask {
-		s := &m.slots[i]
-		if s.val == 0 {
-			s.key = key
-			s.val = value + 1
-			m.count++
-			return value, false
+func (m *nodeIndex) getOrInsert(p RelBlockPos, value uint32) (uint32, bool) {
+	slot := tileSlot(p)
+	origin := RelBlockPos{X: p.X &^ 7, Y: p.Y &^ 7, Z: p.Z &^ 7}
+	t := m.tiles[slot]
+	if t == nil {
+		// A custom successor can jump to disconnected locations. If
+		// tiles remain sparse, keep all further new tiles in overflow.
+		// Never promote them later: previously inserted keys must stay visible.
+		if m.sparse || m.used >= 64+int(value/8) {
+			m.sparse = true
+			return m.insertOverflow(p.Pack(), value)
 		}
-		if s.key == key {
-			return s.val - 1, true
-		}
+		t = m.newTile(slot, origin)
+	} else if t.origin != origin {
+		return m.insertOverflow(p.Pack(), value)
 	}
+	cell := int(p.X&7) | int(p.Z&7)<<3 | int(p.Y&7)<<6
+	if id := t.ids[cell]; id != 0 {
+		return id - 1, true
+	}
+	t.ids[cell] = value + 1
+	return value, false
 }
 
-func (m *nodeIndex) grow() {
-	old := m.slots
-	m.init(uint(64-m.shift) + 1)
-	mask := uint64(len(m.slots) - 1)
-	for _, s := range old {
-		if s.val == 0 {
-			continue
-		}
-		i := m.slot(s.key)
-		for m.slots[i].val != 0 {
-			i = (i + 1) & mask
-		}
-		m.slots[i] = s
-		m.count++
+func (m *nodeIndex) insertOverflow(key uint64, value uint32) (uint32, bool) {
+	if id, ok := m.overflow[key]; ok {
+		return id, true
 	}
+	if m.overflow == nil {
+		m.overflow = make(map[uint64]uint32)
+	}
+	m.overflow[key] = value
+	return value, false
 }

@@ -179,12 +179,29 @@ func AscendIsReached(ctx IsReachedCtx) bool {
 	return pos == ctx.Target || pos == ctx.Target.Down(1)
 }
 
+// A solid, dry floor immediately below the passage gives a zero-length
+// fall. Check it in the section already used for the two break costs.
+// Keep pricing first, including falling blocks and liquid checks.
+func (w *CachedWorld) descentPassage(pos RelBlockPos, mining *MiningCache) float32 {
+	if y := pos.Y & 15; y == 0 || y == 15 {
+		return w.CostForPassing(pos, mining)
+	}
+	p := pos.Apply(w.origin)
+	b := w.section(p)
+	i := sectionBlockIndex(p)
+	cost := w.passage(b, i, pos, mining)
+	if b.cells[i-256]&(classPassable|classWater) == 0 {
+		return inf32
+	}
+	return cost
+}
+
 func descendMove(ctx *MovesCtx, pos RelBlockPos) {
 	w := ctx.World
 	for _, dir := range cardinals {
 		horizontal := pos.Add(RelBlockPos{X: dir.x, Z: dir.z})
 
-		breakCost1 := w.CostForPassing(horizontal, ctx.Mining)
+		breakCost1 := w.descentPassage(horizontal, ctx.Mining)
 		if breakCost1 == inf32 {
 			continue
 		}

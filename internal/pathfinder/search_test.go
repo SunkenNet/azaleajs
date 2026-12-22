@@ -490,3 +490,82 @@ func TestSectionClassesMatchPalette(t *testing.T) {
 		w.Release()
 	}
 }
+
+func TestNodeIndexAliasesAndReset(t *testing.T) {
+	var index nodeIndex
+	for round := range 2 {
+		want := make(map[RelBlockPos]uint32)
+		for x := -32; x < 32; x++ {
+			for z := -16; z < 16; z++ {
+				for _, y := range []int32{math.MinInt32, -129, -1, 0, 7, 8, 128, math.MaxInt32} {
+					p := RelBlockPos{X: int16(8 * x), Y: y, Z: int16(8 * z)}
+					id := uint32(len(want) + round)
+					if got, exists := index.getOrInsert(p, id); exists || got != id {
+						t.Fatalf("round %d insert %v returned %d, %v", round, p, got, exists)
+					}
+					want[p] = id
+				}
+			}
+		}
+		for p, id := range want {
+			if got, exists := index.getOrInsert(p, 123); !exists || got != id {
+				t.Fatalf("round %d lookup %v returned %d, %v, want %d", round, p, got, exists, id)
+			}
+		}
+		index.reset()
+	}
+}
+
+func TestSectionMiningCosts(t *testing.T) {
+	origin := bp(3, 0, 4)
+	game := singleChunkWorld(t, bp(0, 0, 0), bp(1, 14, 0), bp(1, 15, 0), bp(1, 16, 0), bp(2, 17, 0))
+	for _, hotbar := range stateClassMenus {
+		view, ref := NewCachedWorld(game, origin), NewCachedWorld(game, origin)
+		cache := NewMiningCache(parityMenu(hotbar))
+		for range 2 {
+			for x := int32(-1); x <= 3; x++ {
+				for _, y := range []int32{-65, -64, -1, 0, 1, 13, 14, 15, 16, 17, 18, 319, 320} {
+					p := RelBlockPosFromOrigin(origin, bp(x, y, 0))
+					want := ref.uncachedCostForBreakingBlock(p, cache) + ref.uncachedCostForBreakingBlock(p.Up(1), cache)
+					if got := view.CostForPassing(p, cache); got != want {
+						t.Fatalf("passing %v cost %v, want %v", p, got, want)
+					}
+					if !ref.IsBlockStandable(p.Down(1)) {
+						want = inf32
+					}
+					if got := view.CostForStanding(p, cache); got != want {
+						t.Fatalf("standing %v cost %v, want %v", p, got, want)
+					}
+				}
+			}
+		}
+		view.Release()
+		ref.Release()
+	}
+}
+
+func (w *CachedWorld) uncachedCostForBreakingBlock(rel RelBlockPos, mining *MiningCache) float32 {
+	if w.IsBlockPassable(rel) {
+		return 0
+	}
+	return w.nonPassableCost(rel, mining)
+}
+
+func TestPricePageBudget(t *testing.T) {
+	game := singleChunkWorld(t, bp(1, 0, 1), bp(1, 16, 1), bp(1, 32, 1))
+	w := NewCachedWorld(game, core.BlockPos{})
+	defer w.Release()
+	limit := w.keepCosts
+	w.keepCosts = 1
+	defer func() { w.keepCosts = limit }()
+	cache := NewMiningCache(parityMenu(nil))
+	for _, y := range []int32{0, 16, 32, 0, 16, 32} {
+		p := RelBlockPos{X: 1, Y: y, Z: 1}
+		if got, want := w.CostForBreakingBlock(p, cache), w.uncachedCostForBreakingBlock(p, cache); got != want {
+			t.Fatalf("price of %v is %v, want %v", p, got, want)
+		}
+	}
+	if w.usedCosts != 2 {
+		t.Fatalf("used %d pages with limit 2", w.usedCosts)
+	}
+}

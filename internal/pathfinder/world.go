@@ -19,6 +19,8 @@ const (
 	classWater
 	classLiquid
 	classFalling
+	// Only set on the search's private copy, never in stateClasses.
+	classPriced
 )
 
 var stateClasses = sync.OnceValue(func() *[block.StateCount]uint8 {
@@ -142,6 +144,7 @@ type sectionClasses struct {
 	pos    SmallChunkSectionPos
 	loaded bool
 	cells  [sectionBlocks]uint8
+	costs  *sectionCosts
 }
 
 const fastSectionsSize = 16 * 16 * 16
@@ -167,11 +170,9 @@ type chunkRef struct {
 
 func (c *chunkRef) empty() bool { return c.chunk == nil }
 
-type miningCostEntry struct {
-	pos  uint64
-	cost float32
-	gen  uint32
-}
+// Allocate prices only for sections with a block to break. A classPriced
+// bit in the matching cell distinguishes a cached zero from an unseen cost.
+type sectionCosts [sectionBlocks]float32
 
 // CachedWorld is the pathfinder's view of a world during one search:
 // positions are relative to an origin, and each chunk section's blocks are
@@ -193,16 +194,23 @@ type CachedWorld struct {
 	freeStates  []*sectionStates
 	usedStates  []*sectionStates
 
-	miningCosts    []miningCostEntry
-	miningCostBits uint
-	miningCostGen  uint32
+	costPages []*sectionCosts
+	usedCosts int
+	keepCosts int
 }
 
 const maxPooledSections = 256
 
+// Keep the former 4 MiB and 64 KiB pool budgets. An active search can
+// borrow up to twice its budget before falling back to on-demand pricing.
+const (
+	fullCostPages  = 256
+	shortCostPages = 4
+)
+
 var cachedWorlds = [2]keptPool[CachedWorld]{
-	{limit: 4, fresh: func() *CachedWorld { return &CachedWorld{miningCostBits: 6} }},
-	{limit: 8, fresh: func() *CachedWorld { return &CachedWorld{miningCostBits: 4} }},
+	{limit: 4, fresh: func() *CachedWorld { return &CachedWorld{keepCosts: fullCostPages} }},
+	{limit: 8, fresh: func() *CachedWorld { return &CachedWorld{keepCosts: shortCostPages} }},
 }
 
 // NewCachedWorld is a view of w for a search from origin.
@@ -210,8 +218,6 @@ func NewCachedWorld(w *world.World, origin core.BlockPos) *CachedWorld {
 	return newCachedWorld(w, origin, false)
 }
 
-// newCachedWorld takes a smaller mining cost cache for short checks. The
-// cache only saves work, so its size cannot change a result.
 func newCachedWorld(w *world.World, origin core.BlockPos, small bool) *CachedWorld {
 	pool := 0
 	if small {
@@ -221,12 +227,6 @@ func newCachedWorld(w *world.World, origin core.BlockPos, small bool) *CachedWor
 	c.origin = origin
 	c.world = w
 	c.minY = w.MinY()
-	// a new generation empties the pooled mining cost cache without clearing it
-	c.miningCostGen++
-	if c.miningCostGen == 0 {
-		clear(c.miningCosts)
-		c.miningCostGen = 1
-	}
 	return c
 }
 
@@ -237,7 +237,10 @@ func (w *CachedWorld) Release() {
 	}
 	clear(w.unbounded)
 	// most views touch a few sections, so only their slots are cleared rather than the whole array
+	w.costPages = trimPooled(w.costPages, w.keepCosts)
+	w.usedCosts = 0
 	for _, b := range w.usedClasses {
+		b.costs = nil
 		if fi := fastSectionIndex(b.pos); w.fast[fi] == b {
 			w.fast[fi] = nil
 		}
@@ -255,7 +258,7 @@ func (w *CachedWorld) Release() {
 	w.usedStates = w.usedStates[:0]
 	w.world = nil
 	pool := 0
-	if w.miningCostBits != 6 {
+	if w.keepCosts == shortCostPages {
 		pool = 1
 	}
 	cachedWorlds[pool].put(w)
@@ -642,23 +645,42 @@ func (w *CachedWorld) IsStandable(pos RelBlockPos) bool {
 
 // CostForPassing is the cost of breaking the block at pos and the one above.
 func (w *CachedWorld) CostForPassing(pos RelBlockPos, mining *MiningCache) float32 {
-	// With mining disabled a loaded cell costs either zero
-	// or infinity. Read both bits together without indexing the mining cache.
-	if !mining.CanMine() && pos.Y&15 != 15 {
+	if pos.Y&15 != 15 {
 		p := pos.Apply(w.origin)
-		if b := w.section(p); b.loaded {
-			if b.bodyFits(sectionBlockIndex(p)) {
-				return 0
-			}
-			return float32(math.Inf(1))
-		}
+		return w.passage(w.section(p), sectionBlockIndex(p), pos, mining)
 	}
 	return w.CostForBreakingBlock(pos, mining) + w.CostForBreakingBlock(pos.Up(1), mining)
+}
+
+// The caller has both feet and head in this section. Price the feet
+// first: a falling block above may price the head recursively.
+func (w *CachedWorld) passage(b *sectionClasses, i uint32, pos RelBlockPos, mining *MiningCache) float32 {
+	both := b.cells[i] & b.cells[i+256]
+	if both&classPassable != 0 {
+		return 0
+	}
+	if !mining.CanMine() && b.loaded {
+		return inf32
+	}
+	if both&classPriced != 0 {
+		return b.costs[i] + b.costs[i+256]
+	}
+	return w.breakCost(b, i, pos, mining) + w.breakCost(b, i+256, pos.Up(1), mining)
 }
 
 // CostForStanding is CostForPassing where the block below is standable, and
 // infinity elsewhere.
 func (w *CachedWorld) CostForStanding(pos RelBlockPos, mining *MiningCache) float32 {
+	// In the interior a single section lookup covers floor, feet and head.
+	if y := pos.Y & 15; y != 0 && y != 15 {
+		p := pos.Apply(w.origin)
+		b := w.section(p)
+		i := sectionBlockIndex(p)
+		if b.cells[i-256]&classStandable == 0 {
+			return inf32
+		}
+		return w.passage(b, i, pos, mining)
+	}
 	if !w.IsBlockStandable(pos.Down(1)) {
 		return float32(math.Inf(1))
 	}
@@ -689,47 +711,47 @@ func (w *CachedWorld) FallDistance(pos RelBlockPos) uint32 {
 	}
 }
 
-func (w *CachedWorld) miningCostIndex(pos RelBlockPos) int {
-	bits := w.miningCostBits
-	mask := uint64(1)<<bits - 1
-	return int((uint64(uint16(pos.X))&mask)<<(2*bits) | (uint64(uint16(pos.Z))&mask)<<bits | uint64(uint32(pos.Y))&mask)
-}
-
 // CostForBreakingBlock is the cost of breaking the block at pos: 0 when it
 // is passable, infinity when it cannot or should not be broken.
 func (w *CachedWorld) CostForBreakingBlock(pos RelBlockPos, mining *MiningCache) float32 {
-	if !mining.CanMine() {
-		p := pos.Apply(w.origin)
-		if b := w.section(p); b.loaded {
-			if b.cells[sectionBlockIndex(p)]&classPassable != 0 {
-				return 0
-			}
-			return float32(math.Inf(1))
-		}
-	}
-	// An absent section has no passable bits, but its break cost can be
-	// zero. Keep the normal lookup (including a possible chunk cache miss).
-	return w.cachedCostForBreakingBlock(pos, mining)
+	p := pos.Apply(w.origin)
+	return w.breakCost(w.section(p), sectionBlockIndex(p), pos, mining)
 }
 
-func (w *CachedWorld) cachedCostForBreakingBlock(pos RelBlockPos, mining *MiningCache) float32 {
-	if w.miningCosts == nil {
-		w.miningCosts = make([]miningCostEntry, 1<<(3*w.miningCostBits))
+func (w *CachedWorld) breakCost(b *sectionClasses, i uint32, pos RelBlockPos, mining *MiningCache) float32 {
+	flags := b.cells[i]
+	if flags&classPassable != 0 {
+		return 0
 	}
-	i := w.miningCostIndex(pos)
-	key := pos.Pack()
-	if e := &w.miningCosts[i]; e.gen == w.miningCostGen && e.pos == key {
-		return e.cost
+	if !mining.CanMine() && b.loaded {
+		return inf32
 	}
-	cost := w.uncachedCostForBreakingBlock(pos, mining)
-	w.miningCosts[i] = miningCostEntry{pos: key, cost: cost, gen: w.miningCostGen}
+	if flags&classPriced != 0 {
+		return b.costs[i]
+	}
+	return w.priceBlock(b, i, pos, mining)
+}
+
+func (w *CachedWorld) priceBlock(b *sectionClasses, i uint32, pos RelBlockPos, mining *MiningCache) float32 {
+	cost := w.nonPassableCost(pos, mining)
+	if b.costs == nil {
+		if w.usedCosts >= 2*w.keepCosts {
+			return cost
+		}
+		if w.usedCosts == len(w.costPages) {
+			w.costPages = append(w.costPages, new(sectionCosts))
+		}
+		// The validity bits live in the freshly classified section, so
+		// a price page needs no clearing between searches.
+		b.costs = w.costPages[w.usedCosts]
+		w.usedCosts++
+	}
+	b.costs[i] = cost
+	b.cells[i] |= classPriced
 	return cost
 }
 
-func (w *CachedWorld) uncachedCostForBreakingBlock(rel RelBlockPos, mining *MiningCache) float32 {
-	if w.IsBlockPassable(rel) {
-		return 0
-	}
+func (w *CachedWorld) nonPassableCost(rel RelBlockPos, mining *MiningCache) float32 {
 	inf := float32(math.Inf(1))
 	pos := rel.Apply(w.origin)
 	x, y, z := pos.X&15, pos.Y&15, pos.Z&15
