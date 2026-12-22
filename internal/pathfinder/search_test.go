@@ -504,17 +504,22 @@ func TestNodeIndexAliasesAndReset(t *testing.T) {
 			for z := -16; z < 16; z++ {
 				for _, y := range []int32{math.MinInt32, -129, -1, 0, 7, 8, 128, math.MaxInt32} {
 					p := RelBlockPos{X: int16(8 * x), Y: y, Z: int16(8 * z)}
-					id := uint32(len(want) + round)
-					if got, exists := index.getOrInsert(p, id); exists || got != id {
-						t.Fatalf("round %d insert %v returned %d, %v", round, p, got, exists)
+					id, ok := index.relax(p, noParent, 1)
+					if !ok {
+						t.Fatalf("round %d stale node at %v", round, p)
 					}
 					want[p] = id
 				}
 			}
 		}
 		for p, id := range want {
-			if got, exists := index.getOrInsert(p, 123); !exists || got != id {
-				t.Fatalf("round %d lookup %v returned %d, %v, want %d", round, p, got, exists, id)
+			if _, ok := index.relax(p, 123, 1); ok {
+				t.Fatalf("equal cost replaced parent for %v", p)
+			}
+			got, ok := index.relax(p, 123, 0)
+			entry, pos := index.at(id)
+			if !ok || entry.cameFrom != 123 || pos != p || got != id {
+				t.Fatalf("round %d lookup %v returned %d at %v, want %d", round, p, got, pos, id)
 			}
 		}
 		index.reset()
@@ -645,8 +650,13 @@ func TestSearchNodePosition(t *testing.T) {
 		{X: math.MaxInt16, Y: math.MinInt32, Z: math.MinInt16},
 		{X: -12, Y: -65, Z: 78},
 	} {
-		n := searchNode{packed: p.Pack()}
-		if got := n.position(); got != p {
+		var index nodeIndex
+		id, _ := index.relax(p, noParent, 1)
+		if _, got := index.at(id); got != p {
+			t.Fatalf("tile returned %v for %v", got, p)
+		}
+		id, _ = index.relaxOverflow(p.Pack(), noParent, 1)
+		if _, got := index.at(id); got != p {
 			t.Fatalf("unpacked %v as %v", p, got)
 		}
 	}
@@ -698,10 +708,23 @@ func TestMiningCacheOverflow(t *testing.T) {
 
 func TestLargeSearchReuse(t *testing.T) {
 	var st searchState
-	for i := range maxPooledNodes + 1 {
-		st.nodes.add(searchNode{packed: uint64(i)})
+	for y := range 16 {
+		for x := range 64 {
+			for z := range 129 {
+				p := RelBlockPos{X: int16(x), Y: int32(y), Z: int16(z)}
+				st.index.relax(p, noParent, 0)
+			}
+		}
 	}
-	st.index.getOrInsert(RelBlockPos{}, 0)
+	if st.index.count <= maxPooledNodes {
+		t.Fatal("expected large search")
+	}
+	for i := range pooledBlocks*tilesPerBlock + 1 {
+		st.index.relax(RelBlockPos{X: int16(i % 16 * 8), Z: int16((i / 16) % 16 * 8), Y: int32(32 + i/256*8)}, noParent, 0)
+	}
+	if len(st.index.blocks) <= pooledBlocks {
+		t.Fatal("expected surplus blocks")
+	}
 	st.open.push(weightedNode{})
 	st.open.pop()
 	for i := range 10000 {
@@ -709,8 +732,8 @@ func TestLargeSearchReuse(t *testing.T) {
 		st.open.push(weightedNode{f: -1, index: uint32(i)})
 	}
 	st.reset()
-	if st.nodes.count != 0 || len(st.nodes.pages) != maxPooledNodes>>nodePageBits {
-		t.Fatalf("retained %d pages for %d nodes", len(st.nodes.pages), st.nodes.count)
+	if st.index.count != 0 || len(st.index.blocks) != pooledBlocks || st.index.extra != nil || st.index.overflow != nil {
+		t.Fatal("large search storage was not trimmed")
 	}
 	if st.open.binary.data != nil {
 		t.Fatal("retained large binary heap")
@@ -723,12 +746,8 @@ func TestLargeSearchReuse(t *testing.T) {
 	if _, ok := st.open.pop(); ok {
 		t.Fatal("open set survived reset")
 	}
-	if _, found := st.index.getOrInsert(RelBlockPos{}, 0); found {
-		t.Fatal("stale index entry")
-	}
-	st.nodes.add(searchNode{packed: 123})
-	if st.nodes.at(0).packed != 123 {
-		t.Fatal("could not reuse node page")
+	if _, ok := st.index.relax(RelBlockPos{}, noParent, 0); !ok {
+		t.Fatal("stale node")
 	}
 }
 
@@ -772,5 +791,35 @@ func TestSuccessorSectionEdges(t *testing.T) {
 		}
 		cached.Release()
 		ref.Release()
+	}
+}
+
+func TestPathThroughAliasedTiles(t *testing.T) {
+	// The middle position maps to the start's slot. Reaching it
+	// through a cheaper edge must also update its parent in overflow.
+	start := RelBlockPos{X: -1, Y: -2, Z: 7}
+	middle := start.Up(256)
+	via, end := start.East(1), middle.North(1)
+	if tileSlot(start) != tileSlot(middle) {
+		t.Fatal("expected a tile collision")
+	}
+	path := AStar(start, func(RelBlockPos) float32 { return 0 }, func(p RelBlockPos) []Edge {
+		switch p {
+		case start:
+			return []Edge{{Target: middle, Cost: 10}, {Target: via, Cost: 1}}
+		case via:
+			return []Edge{{Target: middle, Cost: 1}}
+		case middle:
+			return []Edge{{Target: end, Cost: 1}}
+		}
+		return nil
+	}, func(p RelBlockPos) bool { return p == end }, TimeoutNodes(100), TimeoutNodes(100))
+	if path.IsPartial || path.Cost != 3 || len(path.Movements) != 3 {
+		t.Fatalf("unexpected path %+v", path)
+	}
+	for i, want := range []RelBlockPos{via, middle, end} {
+		if path.Movements[i].Target != want {
+			t.Fatalf("step %d got %v, want %v", i, path.Movements[i].Target, want)
+		}
 	}
 }

@@ -112,20 +112,34 @@ func radixDistance(key, top uint32) int {
 	return int(shift*2 + ((key >> shift) & 3))
 }
 
-// Large frontiers repeatedly redistribute the same entries between
-// buckets. Double a full bucket to bound the cumulative copying.
-func growBucket(items []radixItem) []radixItem {
-	next := make([]radixItem, len(items), max(8, 2*len(items)))
+// As the minimum advances, large buckets empty and their entries
+// move to lower digits. Swap with an idle buffer before allocating.
+// The bucket being redistributed still has its original length.
+func (h *radixHeap) growBucket(bucket *[]radixItem) {
+	items := *bucket
+	size := max(8, 2*len(items))
+	if size >= 2048 {
+		for i := len(h.buckets) - 1; i >= 0; i-- {
+			b := h.buckets[i]
+			if len(b) == 0 && cap(b) >= size {
+				next := b[:len(items)]
+				copy(next, items)
+				h.buckets[i] = items[:0]
+				*bucket = next
+				return
+			}
+		}
+	}
+	next := make([]radixItem, len(items), size)
 	copy(next, items)
-	return next
+	*bucket = next
 }
 
-func (h *radixHeap) addToBucket(d int, item radixItem) {
-	bucket := h.buckets[d]
-	if len(bucket) == cap(bucket) {
-		bucket = growBucket(bucket)
+func (h *radixHeap) addToBucket(bucket *[]radixItem, item radixItem) {
+	if len(*bucket) == cap(*bucket) {
+		h.growBucket(bucket)
 	}
-	h.buckets[d] = append(bucket, item)
+	*bucket = append(*bucket, item)
 }
 
 func (h *radixHeap) push(key uint32, g float32, index uint32) {
@@ -136,7 +150,7 @@ func (h *radixHeap) push(key uint32, g float32, index uint32) {
 			d = radixDistance(key, h.top)
 			h.occupied |= 1 << d
 		}
-		h.addToBucket(d, item)
+		h.addToBucket(&h.buckets[d], item)
 		return
 	}
 	h.buckets[0] = append(h.buckets[0], item)
@@ -186,7 +200,7 @@ func (h *radixHeap) constrain() bool {
 		}
 		d := radixDistance(item.key, top)
 		mask |= 1 << d
-		h.addToBucket(d, item)
+		h.addToBucket(&h.buckets[d], item)
 	}
 	h.occupied = mask
 	h.buckets[h.current] = ties

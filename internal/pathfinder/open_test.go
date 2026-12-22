@@ -107,3 +107,29 @@ func TestPartialScoreBound(t *testing.T) {
 		}
 	}
 }
+
+func TestRadixReuseIdleBucket(t *testing.T) {
+	var h radixHeap
+	h.push(0, 0, 0)
+	h.pop()
+	// Leave a large idle buffer at a high digit, then grow a lower
+	// bucket while another bucket still has pending entries.
+	const count = 4096
+	h.buckets[63] = make([]radixItem, 0, count)
+	buffer := &h.buckets[63][:1][0]
+	for i := range count {
+		h.push(1, 0, uint32(i))
+		h.push(2, 0, uint32(i))
+	}
+	if &h.buckets[1][0] != buffer {
+		t.Fatal("idle storage was not reused")
+	}
+	for _, key := range []uint32{1, 2} {
+		for i := count - 1; i >= 0; i-- {
+			got, ok := h.pop()
+			if !ok || got.index != uint32(i) || got.key != key {
+				t.Fatalf("want key %d index %d, got %+v", key, i, got)
+			}
+		}
+	}
+}
