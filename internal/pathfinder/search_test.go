@@ -9,6 +9,7 @@ import (
 	"azaleajs/internal/block"
 	"azaleajs/internal/core"
 	"azaleajs/internal/inventory"
+	"azaleajs/internal/item"
 	"azaleajs/internal/physics"
 	"azaleajs/internal/registry"
 	"azaleajs/internal/world"
@@ -462,6 +463,9 @@ func TestFallDistanceAcrossSections(t *testing.T) {
 					break
 				}
 			}
+			if got := w.fallDistance(pos, 4); min(got, 4) != min(want, 4) {
+				t.Fatalf("bounded fall from %v got %d, full distance %d", pos, got, want)
+			}
 			if got := w.FallDistance(pos); got != want {
 				t.Fatalf("from %v got %d, want %d", pos, got, want)
 			}
@@ -630,6 +634,50 @@ func TestSearchNodePosition(t *testing.T) {
 		n := searchNode{packed: p.Pack()}
 		if got := n.position(); got != p {
 			t.Fatalf("unpacked %v as %v", p, got)
+		}
+	}
+}
+
+// The floor mask lets a forward move rule out a descent and a jump.
+func TestStandableFloorStopsFall(t *testing.T) {
+	for state, flags := range stateClasses() {
+		if flags&classStandable != 0 && flags&(classWater|classPassable) != 0 {
+			t.Fatalf("standable state %d permits descent", state)
+		}
+	}
+}
+
+func TestMiningToolTieOrder(t *testing.T) {
+	menu := inventory.NewPlayerMenu()
+	start := menu.HotbarSlotsRange().Start
+	pick := item.One(registry.ItemKindDiamondPickaxe)
+	worn := pick.WithComponent(item.Damage{Amount: 1})
+	stone := block.Default(registry.BlockKindStone)
+	check := func(want int) {
+		t.Helper()
+		if best := BestToolInHotbarForBlock(stone, menu); best.Index != want {
+			t.Fatalf("picked slot %d, want %d", best.Index, want)
+		}
+	}
+	check(0)
+	menu.Slots[start+8] = worn
+	check(8)
+	menu.Slots[start] = worn
+	check(0)
+	menu.Slots[start+5] = pick
+	check(5)
+}
+
+func TestMiningCacheOverflow(t *testing.T) {
+	menu := parityMenu(stateClassMenus[1])
+	c := NewMiningCache(menu)
+	for range 2 {
+		for _, k := range []registry.BlockKind{registry.BlockKindStone, registry.BlockKindWater, registry.BlockKindDirt, registry.BlockKindSand, registry.BlockKindObsidian, registry.BlockKindBedrock} {
+			state := block.Default(k)
+			want := 1/BestToolInHotbarForBlock(state, menu).PercentagePerTick + BlockBreakAdditionalPenalty
+			if got := c.CostFor(state); math.Float32bits(got) != math.Float32bits(want) {
+				t.Fatalf("state %d costs %f, want %f", state, got, want)
+			}
 		}
 	}
 }

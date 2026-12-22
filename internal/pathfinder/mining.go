@@ -2,6 +2,7 @@ package pathfinder
 
 import (
 	"math"
+	"math/bits"
 
 	"azaleajs/internal/block"
 	"azaleajs/internal/entity"
@@ -13,6 +14,11 @@ import (
 // MiningCache prices breaking blocks with the best tool in a hotbar. A nil
 // menu means mining is not allowed, and every block costs infinity.
 type MiningCache struct {
+	// Most searches break only a handful of distinct states. Keep the
+	// first four inline and use a map only for more varied terrain.
+	states  [4]block.State
+	prices  [4]float32
+	used    int
 	costs   map[block.State]float32
 	menu    *inventory.Menu
 	classes *[block.StateCount]uint8
@@ -37,12 +43,22 @@ func (c *MiningCache) CostFor(state block.State) float32 {
 	if c.menu == nil {
 		return float32(math.Inf(1))
 	}
+	for i := 0; i < c.used; i++ {
+		if c.states[i] == state {
+			return c.prices[i]
+		}
+	}
 	if cost, ok := c.costs[state]; ok {
 		return cost
 	}
 	best := BestToolInHotbarForBlock(state, c.menu)
 	cost := 1 / best.PercentagePerTick
 	cost += BlockBreakAdditionalPenalty
+	if c.used < len(c.states) {
+		c.states[c.used], c.prices[c.used] = state, cost
+		c.used++
+		return cost
+	}
 	if c.costs == nil {
 		c.costs = map[block.State]float32{}
 	}
@@ -85,8 +101,18 @@ func accurateBestToolInHotbarForBlock(state block.State, menu *inventory.Menu, m
 
 	bestSpeed := float32(0)
 	bestSlot := -1
+	// All empty slots give the same bare-hand speed. Only the first
+	// can win a tie. The second pass needs only the tools skipped here.
+	var deferred uint16
+	triedHand := false
 	for i, stack := range slots {
-		if stack.IsPresent() && stack.Components.Has(registry.DataComponentKindDamage) {
+		if stack.IsEmpty() {
+			if triedHand {
+				continue
+			}
+			triedHand = true
+		} else if stack.Components.Has(registry.DataComponentKindDamage) {
+			deferred |= 1 << i
 			continue
 		}
 		miner.Held = stack
@@ -94,11 +120,10 @@ func accurateBestToolInHotbarForBlock(state block.State, menu *inventory.Menu, m
 			bestSlot, bestSpeed = i, speed
 		}
 	}
-	for i, stack := range slots {
-		if !stack.IsPresent() {
-			continue
-		}
-		miner.Held = stack
+	for deferred != 0 {
+		i := bits.TrailingZeros16(deferred)
+		deferred &= deferred - 1
+		miner.Held = slots[i]
 		if speed := miner.MineProgress(state); speed > bestSpeed {
 			bestSlot, bestSpeed = i, speed
 		}

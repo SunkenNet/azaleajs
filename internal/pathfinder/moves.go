@@ -36,9 +36,13 @@ type SuccessorsFn func(ctx *MovesCtx, node RelBlockPos)
 
 // DefaultMove is every move.
 func DefaultMove(ctx *MovesCtx, node RelBlockPos) {
-	BasicMove(ctx, node)
-	ParkourMove(ctx, node)
-	UncommonMove(ctx, node)
+	floors := basicMove(ctx, node)
+	if floors != allSides {
+		ParkourMove(ctx, node)
+	}
+	if !BaritoneCompat {
+		descendForward1Move(ctx, node, floors)
+	}
 }
 
 // successorsCaller reuses one edge buffer for every call.

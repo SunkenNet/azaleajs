@@ -21,22 +21,39 @@ var inf32 = float32(math.Inf(1))
 
 // BasicMove is walking, ascending, descending, diagonals and digging down.
 func BasicMove(ctx *MovesCtx, node RelBlockPos) {
-	forwardMove(ctx, node)
-	ascendMove(ctx, node)
-	descendMove(ctx, node)
-	diagonalMove(ctx, node)
-	downwardMove(ctx, node)
+	basicMove(ctx, node)
 }
 
-func forwardMove(ctx *MovesCtx, pos RelBlockPos) {
+const allSides = (1 << len(cardinals)) - 1
+
+// Keep the facts already read by forward moves for this expansion only.
+// A direction without a checked passage still needs the normal diagonal test.
+type moveSides struct {
+	inWater           bool
+	floors            uint8
+	checked, passable [4]bool
+}
+
+// With four standable floors there are no gaps for a parkour jump.
+func basicMove(ctx *MovesCtx, node RelBlockPos) uint8 {
+	sides := moveSides{inWater: ctx.World.IsBlockWater(node)}
+	forwardMove(ctx, node, &sides)
+	ascendMove(ctx, node)
+	descendMove(ctx, node, sides.floors)
+	diagonalMove(ctx, node, &sides)
+	downwardMove(ctx, node)
+	return sides.floors
+}
+
+func forwardMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 	w := ctx.World
 	baseCost := SprintOneBlockCost
 	// leaving water rather than entering it pays the water cost
-	inWater := w.IsBlockWater(pos)
+	inWater := sides.inWater
 	if inWater {
 		baseCost = WalkOneInWaterCost
 	}
-	for _, dir := range cardinals {
+	for d, dir := range cardinals {
 		next := pos.Add(RelBlockPos{X: dir.x, Z: dir.z})
 		var breakCost float32
 		if inWater {
@@ -45,7 +62,28 @@ func forwardMove(ctx *MovesCtx, pos RelBlockPos) {
 			}
 			breakCost = w.CostForBreakingBlock(next.Up(1), ctx.Mining)
 		} else {
-			breakCost = w.CostForStanding(next, ctx.Mining)
+			p := next.Apply(w.origin)
+			floor := p.Down(1)
+			b := w.section(floor)
+			if b.cells[sectionBlockIndex(floor)]&classStandable == 0 {
+				continue
+			}
+			// The passage is priced below. A dry, non-passable floor
+			// also rules out descending in this direction.
+			sides.floors |= 1 << d
+			if p.Y&15 == 15 {
+				breakCost = w.CostForPassing(next, ctx.Mining)
+			} else {
+				if p.Y&15 == 0 {
+					b = w.section(p)
+				}
+				i := sectionBlockIndex(p)
+				sides.checked[d] = true
+				sides.passable[d] = b.bodyFits(i)
+				if !sides.passable[d] {
+					breakCost = w.passage(b, i, next, ctx.Mining)
+				}
+			}
 		}
 		if breakCost == inf32 {
 			continue
@@ -196,16 +234,22 @@ func (w *CachedWorld) descentPassage(pos RelBlockPos, mining *MiningCache) float
 	return cost
 }
 
-func descendMove(ctx *MovesCtx, pos RelBlockPos) {
+func descendMove(ctx *MovesCtx, pos RelBlockPos, floors uint8) {
+	if floors == allSides {
+		return
+	}
 	w := ctx.World
-	for _, dir := range cardinals {
+	for d, dir := range cardinals {
+		if floors&(1<<d) != 0 {
+			continue
+		}
 		horizontal := pos.Add(RelBlockPos{X: dir.x, Z: dir.z})
 
 		breakCost1 := w.descentPassage(horizontal, ctx.Mining)
 		if breakCost1 == inf32 {
 			continue
 		}
-		fallDistance := w.FallDistance(horizontal)
+		fallDistance := w.fallDistance(horizontal, 4)
 		if fallDistance > 3 {
 			continue
 		}
@@ -304,9 +348,9 @@ var diagonalBaseCosts = [2]float32{
 	mulAdd32(WalkOneInWaterCost, float32(math.Sqrt2), 0.001),
 }
 
-func diagonalMove(ctx *MovesCtx, pos RelBlockPos) {
+func diagonalMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 	w := ctx.World
-	inWater := w.IsBlockWater(pos)
+	inWater := sides.inWater
 	baseCost := diagonalBaseCosts[0]
 	if inWater {
 		baseCost = diagonalBaseCosts[1]
@@ -314,7 +358,7 @@ func diagonalMove(ctx *MovesCtx, pos RelBlockPos) {
 
 	// Each side borders two diagonals. Read it only at its first use
 	// to preserve the order in which sections enter the cache.
-	var checked, passable [4]bool
+	checked, passable := &sides.checked, &sides.passable
 	for i, dir := range cardinals {
 		right := cardinals[cardinalRight[i]]
 		offset := RelBlockPos{X: dir.x + right.x, Z: dir.z + right.z}

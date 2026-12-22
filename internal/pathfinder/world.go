@@ -711,6 +711,12 @@ func (w *CachedWorld) CostForStanding(pos RelBlockPos, mining *MiningCache) floa
 // FallDistance is the number of passable blocks below pos before a block
 // that is not, or MaxUint32 when that reaches below the world.
 func (w *CachedWorld) FallDistance(pos RelBlockPos) uint32 {
+	return w.fallDistance(pos, math.MaxUint32)
+}
+
+// No descent moves land more than three blocks down. The fourth
+// passable cell is enough to reject the landing, even over a deep shaft.
+func (w *CachedWorld) fallDistance(pos RelBlockPos, limit uint32) uint32 {
 	distance := uint32(0)
 	current := pos.Down(1).Apply(w.origin)
 	for {
@@ -721,6 +727,9 @@ func (w *CachedWorld) FallDistance(pos RelBlockPos) uint32 {
 				return distance
 			}
 			distance++
+			if distance == limit {
+				return distance
+			}
 			current.Y--
 			if current.Y < w.minY {
 				return math.MaxUint32
