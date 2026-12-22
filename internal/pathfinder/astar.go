@@ -242,14 +242,20 @@ func reconstructPath(nodes *nodeIndex, index uint32, successors func(RelBlockPos
 const (
 	tileSlots        = 16 * 16 * 32
 	tiledNodes       = tileSlots * 512
-	tilesPerBlock    = 15 // Including origins, one block fits in 64 KiB.
-	pooledBlocks     = 32
+	tilesPerBlock    = 128
+	pooledBlocks     = 4
+	layersPerPage    = 256
+	pooledPages      = 15
 	overflowPageSize = 256
 )
 
+// Flat paths usually visit one Y level of each tile. Allocate each
+// horizontal plane only on its first write.
+type nodeLayer [64]searchNode
+
 type nodeTile struct {
 	origin RelBlockPos
-	cells  [512]searchNode
+	layers [8]*nodeLayer
 }
 
 type overflowNode struct {
@@ -257,10 +263,20 @@ type overflowNode struct {
 	packed uint64
 }
 
+// Most small searches fit in one allocation. Larger searches can grow
+// their tile directory and layers independently.
+type firstTiles struct {
+	tiles  [32]nodeTile
+	layers [32]nodeLayer
+}
+
 type nodeIndex struct {
 	tiles    [tileSlots]*nodeTile
 	blocks   []*[tilesPerBlock]nodeTile
 	used     int
+	first    *firstTiles
+	pages    []*[layersPerPage]nodeLayer
+	layers   int
 	count    uint32
 	sparse   bool
 	overflow map[uint64]uint32
@@ -279,7 +295,7 @@ func (m *nodeIndex) at(id uint32) (*searchNode, RelBlockPos) {
 	p.X += int16(i & 7)
 	p.Z += int16(i >> 3 & 7)
 	p.Y += int32(i >> 6 & 7)
-	return &t.cells[i&511], p
+	return &t.layers[i>>6&7][i&63], p
 }
 
 func tileSlot(p RelBlockPos) int {
@@ -291,10 +307,13 @@ func tileSlot(p RelBlockPos) int {
 
 func (m *nodeIndex) reset() {
 	for i := range m.used {
-		t := &m.blocks[i/tilesPerBlock][i%tilesPerBlock]
+		t := m.tile(i)
 		m.tiles[tileSlot(t.origin)] = nil
+		clear(t.layers[:])
 	}
 	m.blocks = trimPooled(m.blocks, pooledBlocks)
+	m.pages = trimPooled(m.pages, pooledPages)
+	m.layers = 0
 	m.count = 0
 	m.extra = nil
 	m.used = 0
@@ -302,16 +321,43 @@ func (m *nodeIndex) reset() {
 	m.overflow = nil
 }
 
+func (m *nodeIndex) tile(i int) *nodeTile {
+	if i < len(m.first.tiles) {
+		return &m.first.tiles[i]
+	}
+	i -= len(m.first.tiles)
+	return &m.blocks[i/tilesPerBlock][i%tilesPerBlock]
+}
+
 func (m *nodeIndex) newTile(slot int, origin RelBlockPos) *nodeTile {
-	if m.used/tilesPerBlock == len(m.blocks) {
+	if m.first == nil {
+		m.first = new(firstTiles)
+	}
+	if m.used == len(m.first.tiles)+len(m.blocks)*tilesPerBlock {
 		m.blocks = append(m.blocks, new([tilesPerBlock]nodeTile))
 	}
-	t := &m.blocks[m.used/tilesPerBlock][m.used%tilesPerBlock]
+	t := m.tile(m.used)
 	m.used++
-	clear(t.cells[:])
 	t.origin = origin
 	m.tiles[slot] = t
 	return t
+}
+
+func (m *nodeIndex) newLayer() *nodeLayer {
+	i := m.layers
+	m.layers++
+	var layer *nodeLayer
+	if i < len(m.first.layers) {
+		layer = &m.first.layers[i]
+	} else {
+		i -= len(m.first.layers)
+		if i/layersPerPage == len(m.pages) {
+			m.pages = append(m.pages, new([layersPerPage]nodeLayer))
+		}
+		layer = &m.pages[i/layersPerPage][i%layersPerPage]
+	}
+	clear(layer[:])
+	return layer
 }
 
 // relax returns a stable, nonzero ID only when p is new or its cost improves.
@@ -331,15 +377,21 @@ func (m *nodeIndex) relax(p RelBlockPos, parent uint32, g float32) (uint32, bool
 	} else if t.origin != origin {
 		return m.relaxOverflow(p.Pack(), parent, g)
 	}
-	cell := int(p.X&7) | int(p.Z&7)<<3 | int(p.Y&7)<<6
-	node := &t.cells[cell]
+	y := p.Y & 7
+	layer := t.layers[y]
+	if layer == nil {
+		layer = m.newLayer()
+		t.layers[y] = layer
+	}
+	cell := int(p.X&7) | int(p.Z&7)<<3
+	node := &layer[cell]
 	if node.cameFrom == 0 {
 		m.count++
 	} else if node.g <= g {
 		return 0, false
 	}
 	*node = searchNode{cameFrom: parent, g: g}
-	return uint32(slot<<9|cell) + 1, true
+	return uint32(slot<<9|int(y)<<6|cell) + 1, true
 }
 
 // Aliases and sparse positions need their full packed keys. Allocate

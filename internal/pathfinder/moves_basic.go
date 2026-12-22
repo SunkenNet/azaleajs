@@ -65,6 +65,16 @@ func basicMove(ctx *MovesCtx, node RelBlockPos) uint8 {
 		}
 	}
 	forwardMove(ctx, node, &sides)
+	// On a dry, open floor there is no step to ascend or gap to
+	// descend. A loaded solid floor also rules out digging without
+	// mining. Keep the normal reads if looking two blocks down would
+	// bring another section into the cache.
+	if sides.local != nil && sides.floors == allSides && !ctx.Mining.CanMine() &&
+		sides.floor.loaded && sides.floorAt(i)&classSolid != 0 && p.Y&15 != 1 &&
+		sides.passable == [4]bool{true, true, true, true} {
+		diagonalMove(ctx, node, &sides)
+		return allSides
+	}
 	ascendMove(ctx, node, &sides)
 	descendMove(ctx, node, sides.floors)
 	diagonalMove(ctx, node, &sides)
@@ -98,10 +108,23 @@ func forwardMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 				breakCost = w.passage(b, i, next, ctx.Mining)
 			}
 		} else if inWater {
-			if !w.IsBlockWater(next) {
+			// A diagonal needs both water at the feet and an already
+			// passable head, even when mining could clear that block.
+			p := next.Apply(w.origin)
+			b := w.section(p)
+			i := sectionBlockIndex(p)
+			if b.cells[i]&classWater == 0 {
 				continue
 			}
-			breakCost = w.CostForBreakingBlock(next.Up(1), ctx.Mining)
+			head := next.Up(1)
+			if p.Y&15 == 15 {
+				b = w.section(p.Up(1))
+			}
+			j := (i + 256) & (sectionBlocks - 1)
+			sides.passable[d] = b.cells[j]&classPassable != 0
+			if !sides.passable[d] {
+				breakCost = w.breakCost(b, j, head, ctx.Mining)
+			}
 		} else {
 			p := next.Apply(w.origin)
 			floor := p.Down(1)
@@ -424,11 +447,11 @@ func diagonalMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 		var leftPassable, rightPassable bool
 		if inWater {
 			// no hugging corners in water
-			leftPassable = w.IsBlockWater(leftPos) && w.IsBlockPassable(leftPos.Up(1))
+			leftPassable = passable[i]
 			if !leftPassable {
 				continue
 			}
-			rightPassable = w.IsBlockWater(rightPos) && w.IsBlockPassable(rightPos.Up(1))
+			rightPassable = passable[cardinalRight[i]]
 			if !rightPassable {
 				continue
 			}

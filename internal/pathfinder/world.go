@@ -466,6 +466,19 @@ func (w *CachedWorld) newClasses(sp SmallChunkSectionPos) *sectionClasses {
 		}
 		if states.Kind() == world.Global {
 			classes := stateClasses()
+			storage := states.Storage()
+			if storage.Bits() == 16 && len(storage.Data()) == sectionBlocks/4 {
+				for i, word := range storage.Data() {
+					for j := range 4 {
+						id := uint16(word)
+						if int(id) < len(classes) {
+							b.cells[4*i+j] = classes[id]
+						}
+						word >>= 16
+					}
+				}
+				return
+			}
 			var ids [sectionBlocks]uint16
 			readPaletteIDs(states.Storage(), &ids)
 			for i, id := range ids {
@@ -477,16 +490,20 @@ func (w *CachedWorld) newClasses(sp SmallChunkSectionPos) *sectionClasses {
 		}
 		// Decode palette indices directly into class bytes. A missing
 		// palette entry has the same class as block state zero.
+		storage := states.Storage()
+		bits := storage.Bits()
 		var palette [256]uint8
 		air := classOf(0)
-		for i := range palette {
+		for i := range min(1<<bits, len(palette)) {
 			palette[i] = air
 		}
 		for i, state := range states.Palette() {
 			palette[i] = classOf(state)
 		}
-		storage := states.Storage()
-		bits := storage.Bits()
+		if bits == 4 && len(storage.Data()) == sectionBlocks/16 {
+			decodeClassRows(storage.Data(), &palette, &b.cells)
+			return
+		}
 		if bits == 0 || len(storage.Data()) == 0 {
 			fillSection(b.cells[:], palette[0])
 			return
@@ -506,6 +523,23 @@ func (w *CachedWorld) newClasses(sp SmallChunkSectionPos) *sectionClasses {
 		}
 	})
 	return b
+}
+
+// A four-bit palette packs one whole X row into a word. Adjacent
+// rows often repeat (air, floors, walls), so decode each run once.
+func decodeClassRows(words []uint64, palette *[256]uint8, cells *[sectionBlocks]uint8) {
+	var row [16]uint8
+	var last uint64
+	for i, word := range words {
+		if i == 0 || word != last {
+			last = word
+			for j := range row {
+				row[j] = palette[word&15]
+				word >>= 4
+			}
+		}
+		*(*[16]uint8)(cells[i*16:]) = row
+	}
 }
 
 func (w *CachedWorld) section(pos core.BlockPos) *sectionClasses {

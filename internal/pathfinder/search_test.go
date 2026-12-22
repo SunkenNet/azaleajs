@@ -719,7 +719,7 @@ func TestLargeSearchReuse(t *testing.T) {
 	if st.index.count <= maxPooledNodes {
 		t.Fatal("expected large search")
 	}
-	for i := range pooledBlocks*tilesPerBlock + 1 {
+	for i := range len(st.index.first.tiles) + pooledBlocks*tilesPerBlock + 1 {
 		st.index.relax(RelBlockPos{X: int16(i % 16 * 8), Z: int16((i / 16) % 16 * 8), Y: int32(32 + i/256*8)}, noParent, 0)
 	}
 	if len(st.index.blocks) <= pooledBlocks {
@@ -820,6 +820,101 @@ func TestPathThroughAliasedTiles(t *testing.T) {
 	for i, want := range []RelBlockPos{via, middle, end} {
 		if path.Movements[i].Target != want {
 			t.Fatalf("step %d got %v, want %v", i, path.Movements[i].Target, want)
+		}
+	}
+}
+
+func TestTileLayersAndReuse(t *testing.T) {
+	var m nodeIndex
+	for round := range 2 {
+		var ids []uint32
+		var positions []RelBlockPos
+		for tile := range 600 {
+			for y := range 8 {
+				// Touch the same horizontal cell on all eight planes,
+				// changing their allocation order after reset.
+				p := RelBlockPos{X: int16((tile%16)*8 + 3), Z: int16((tile/16%16)*8 + 6), Y: int32(tile/256*8 + (y+round)%8 - 16)}
+				id, ok := m.relax(p, noParent, float32(len(ids)))
+				if !ok {
+					t.Fatalf("stale cell in round %d at %v", round, p)
+				}
+				positions = append(positions, p)
+				ids = append(ids, id)
+			}
+		}
+		if m.used != 600 || m.layers != len(ids) || len(m.pages) <= pooledPages {
+			t.Fatal("unexpected tile storage")
+		}
+		for i, id := range ids {
+			node, pos := m.at(id)
+			if pos != positions[i] || node.g != float32(i) {
+				t.Fatalf("aliased layer for %v", positions[i])
+			}
+		}
+		m.reset()
+		if m.layers != 0 || len(m.pages) != pooledPages {
+			t.Fatal("surplus layers survived reset")
+		}
+	}
+}
+
+func TestFlatTileUsesOneLayer(t *testing.T) {
+	var m nodeIndex
+	for i := range 64 {
+		m.relax(RelBlockPos{X: int16(i % 8), Y: -3, Z: int16(i / 8)}, noParent, 0)
+	}
+	if m.layers != 1 || len(m.pages) != 0 || len(m.blocks) != 0 {
+		t.Fatal("flat tile grew beyond one layer")
+	}
+}
+
+func TestClassRows(t *testing.T) {
+	var palette [256]uint8
+	for i := range 16 {
+		palette[i] = uint8(i*9 + 1)
+	}
+	var words [sectionBlocks / 16]uint64
+	for i := range words {
+		words[i] = uint64(i/3) * 0x9e3779b97f4a7c15
+	}
+	var cells [sectionBlocks]uint8
+	decodeClassRows(words[:], &palette, &cells)
+	for i, got := range cells {
+		if want := palette[words[i/16]>>(4*(i%16))&15]; got != want {
+			t.Fatalf("cell %d got %d, want %d", i, got, want)
+		}
+	}
+}
+
+func TestWaterDiagonalClearance(t *testing.T) {
+	for _, y := range []int32{3, 15} {
+		for _, blocked := range []bool{false, true} {
+			game := singleChunkWorld(t)
+			for x := int32(6); x <= 8; x++ {
+				for z := int32(6); z <= 8; z++ {
+					game.SetBlockState(bp(x, y, z), block.Default(registry.BlockKindWater))
+				}
+			}
+			if blocked {
+				game.SetBlockState(bp(7, y+1, 6), block.Default(registry.BlockKindStone))
+			}
+			for _, menu := range []*inventory.Menu{nil, parityMenu(nil)} {
+				w := NewCachedWorld(game, bp(7, y, 7))
+				edges := CallSuccessorsFn(w, NewMiningCache(menu), BasicMove, RelBlockPos{Y: y})
+				w.Release()
+				var diagonals int
+				for _, edge := range edges {
+					if edge.Move == MoveDiagonal {
+						if blocked && edge.Target.Z < 0 {
+							t.Fatalf("cut through blocked corner at y=%d", y)
+						}
+						diagonals++
+					}
+				}
+				if blocked && diagonals != 2 || !blocked && diagonals != 4 {
+					t.Fatalf("y=%d blocked=%v diagonals=%d", y, blocked, diagonals)
+				}
+			}
 		}
 	}
 }
