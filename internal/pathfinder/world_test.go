@@ -80,14 +80,14 @@ func TestStateClassesMatchAzalea(t *testing.T) {
 func TestSectionTableFindsWhatItHolds(t *testing.T) {
 	var table sectionTable
 	for round := range 2 {
-		held := map[SmallChunkSectionPos]*sectionBitsets{}
+		held := map[SmallChunkSectionPos]*sectionClasses{}
 		for x := range int16(40) {
 			for z := range int16(30) {
 				sp := SmallChunkSectionPos{X: x*16 - 300, Y: int32(z%24) - 4, Z: z * 16}
 				if table.get(sp) != nil {
 					t.Fatalf("round %d: %v found before it was put", round, sp)
 				}
-				b := &sectionBitsets{pos: sp}
+				b := &sectionClasses{pos: sp}
 				table.put(b)
 				held[sp] = b
 			}

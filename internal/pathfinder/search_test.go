@@ -447,3 +447,46 @@ func TestWalkCostsMatchBlockPricing(t *testing.T) {
 		}
 	}
 }
+
+func TestFallDistanceAcrossSections(t *testing.T) {
+	w := NewCachedWorld(singleChunkWorld(t, bp(1, -20, 2), bp(2, 15, 2)), bp(1, 0, 2))
+	defer w.Release()
+	for _, x := range []int16{-2, 0, 1, 2, 15} {
+		for _, y := range []int32{-65, -64, -63, -20, -19, -16, 0, 15, 16, 17, 33, 320, 321} {
+			pos := RelBlockPos{X: x, Y: y}
+			want := uint32(0)
+			for p := pos.Down(1); w.IsBlockPassable(p); p = p.Down(1) {
+				want++
+				if p.Y <= w.minY {
+					want = math.MaxUint32
+					break
+				}
+			}
+			if got := w.FallDistance(pos); got != want {
+				t.Fatalf("from %v got %d, want %d", pos, got, want)
+			}
+		}
+	}
+}
+
+func TestSectionClassesMatchPalette(t *testing.T) {
+	for _, count := range []int{1, 16, 17, 33, 65, 129, 257} {
+		chunk := world.NewChunk()
+		states := &chunk.Sections[4].States
+		for i := range sectionBlocks {
+			states.Set(i, block.State(i%count))
+		}
+		storage := world.NewDefaultChunkStorage()
+		partial := world.NewPartialChunkStorage(8)
+		partial.Set(core.ChunkPos{}, chunk, storage)
+		t.Cleanup(func() { _ = partial })
+		w := NewCachedWorld(world.NewWorldWithChunks(world.NewWorldName("minecraft:overworld"), storage, nil), core.BlockPos{})
+		section := w.section(core.BlockPos{})
+		for i, got := range section.cells {
+			if want := classOf(states.Get(i)); got != want {
+				t.Fatalf("%d states, cell %d got %d, want %d", count, i, got, want)
+			}
+		}
+		w.Release()
+	}
+}

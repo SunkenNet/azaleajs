@@ -29,7 +29,7 @@ import (
 
 // These are set with -ldflags -X azaleajs/internal/cli/update.<Name>=<value> at build time.
 var (
-	Version       = "0.1.9"
+	Version       = "0.1.10"
 	Repo          = "SunkenNet/azaleajs"
 	Target        string
 	AssetTemplate = "azaleajs-{target}{exe}"

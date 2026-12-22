@@ -136,18 +136,13 @@ func IsBlockStateWater(s block.State) bool { return s == block.Default(registry.
 
 const sectionBlocks = 4096
 
-// sectionBitsets is the packed classification of one chunk section's
-// blocks, indexed as y<<8 | z<<4 | x.
-type sectionBitsets struct {
-	loaded    bool
-	pos       SmallChunkSectionPos
-	passable  [sectionBlocks / 64]uint64
-	solid     [sectionBlocks / 64]uint64
-	standable [sectionBlocks / 64]uint64
-	water     [sectionBlocks / 64]uint64
+// A section stores one classification byte per cell in YZX order. A
+// lookup can test any combination of flags without unpacking bit planes.
+type sectionClasses struct {
+	pos    SmallChunkSectionPos
+	loaded bool
+	cells  [sectionBlocks]uint8
 }
-
-func bitAt(set *[sectionBlocks / 64]uint64, i uint32) bool { return set[i>>6]&(1<<(i&63)) != 0 }
 
 const fastSectionsSize = 16 * 16 * 16
 
@@ -180,7 +175,7 @@ type miningCostEntry struct {
 
 // CachedWorld is the pathfinder's view of a world during one search:
 // positions are relative to an origin, and each chunk section's blocks are
-// classified into bitsets the first time they are looked at. It belongs to
+// classified the first time they are looked at. It belongs to
 // one goroutine; Release returns it for reuse.
 type CachedWorld struct {
 	origin core.BlockPos
@@ -190,11 +185,11 @@ type CachedWorld struct {
 	bounded   [maxViewDistance * maxViewDistance]chunkRef
 	unbounded map[core.ChunkPos]*chunkRef
 
-	fast     [fastSectionsSize]*sectionBitsets
+	fast     [fastSectionsSize]*sectionClasses
 	fallback sectionTable
 
-	freeBitsets []*sectionBitsets
-	usedBitsets []*sectionBitsets
+	freeClasses []*sectionClasses
+	usedClasses []*sectionClasses
 	freeStates  []*sectionStates
 	usedStates  []*sectionStates
 
@@ -242,19 +237,20 @@ func (w *CachedWorld) Release() {
 	}
 	clear(w.unbounded)
 	// most views touch a few sections, so only their slots are cleared rather than the whole array
-	for _, b := range w.usedBitsets {
+	for _, b := range w.usedClasses {
 		if fi := fastSectionIndex(b.pos); w.fast[fi] == b {
 			w.fast[fi] = nil
 		}
 	}
 	w.fallback.reset()
 	// a huge search does not keep its sections in the pool
-	w.freeBitsets = append(w.freeBitsets, w.usedBitsets...)
-	w.freeBitsets = trimPooled(w.freeBitsets)
-	clear(w.usedBitsets)
-	w.usedBitsets = w.usedBitsets[:0]
+	// A class byte takes twice the space of the four former bit planes.
+	w.freeClasses = append(w.freeClasses, w.usedClasses...)
+	w.freeClasses = trimPooled(w.freeClasses, maxPooledSections/2)
+	clear(w.usedClasses)
+	w.usedClasses = w.usedClasses[:0]
 	w.freeStates = append(w.freeStates, w.usedStates...)
-	w.freeStates = trimPooled(w.freeStates)
+	w.freeStates = trimPooled(w.freeStates, maxPooledSections)
 	clear(w.usedStates)
 	w.usedStates = w.usedStates[:0]
 	w.world = nil
@@ -265,10 +261,10 @@ func (w *CachedWorld) Release() {
 	cachedWorlds[pool].put(w)
 }
 
-func trimPooled[T any](free []*T) []*T {
-	if len(free) > maxPooledSections {
-		clear(free[maxPooledSections:])
-		free = free[:maxPooledSections]
+func trimPooled[T any](free []*T, limit int) []*T {
+	if len(free) > limit {
+		clear(free[limit:])
+		free = free[:limit]
 	}
 	return free
 }
@@ -417,22 +413,21 @@ func sectionBlockIndex(pos core.BlockPos) uint32 {
 	return uint32(pos.Y&15)<<8 | uint32(pos.Z&15)<<4 | uint32(pos.X&15)
 }
 
-func (w *CachedWorld) newBitsets(sp SmallChunkSectionPos) *sectionBitsets {
-	var b *sectionBitsets
-	if n := len(w.freeBitsets); n > 0 {
-		b = w.freeBitsets[n-1]
-		w.freeBitsets = w.freeBitsets[:n-1]
-		*b = sectionBitsets{}
+func (w *CachedWorld) newClasses(sp SmallChunkSectionPos) *sectionClasses {
+	var b *sectionClasses
+	if n := len(w.freeClasses); n > 0 {
+		b = w.freeClasses[n-1]
+		w.freeClasses = w.freeClasses[:n-1]
+		*b = sectionClasses{}
 	} else {
-		b = new(sectionBitsets)
+		b = new(sectionClasses)
 	}
-	w.usedBitsets = append(w.usedBitsets, b)
+	w.usedClasses = append(w.usedClasses, b)
 	b.pos = sp
 	ref, index := w.withSection(sp)
 	if ref == nil {
 		return b
 	}
-	classes := stateClasses()
 	ref.chunk.Read(func(c *world.Chunk) {
 		if index >= len(c.Sections) {
 			return
@@ -440,81 +435,72 @@ func (w *CachedWorld) newBitsets(sp SmallChunkSectionPos) *sectionBitsets {
 		b.loaded = true
 		states := &c.Sections[index].States
 		if states.Kind() == world.SingleValue {
-			fillBitsets(b, classOf(states.Get(0)))
+			class := classOf(states.Get(0))
+			for i := range b.cells {
+				b.cells[i] = class
+			}
 			return
 		}
-		var ids [sectionBlocks]uint16
-		readPaletteIDs(states.Storage(), &ids)
-		var paletteClasses [256]uint8
-		if states.Kind() != world.Global {
-			air := classOf(0)
-			for i := range paletteClasses {
-				paletteClasses[i] = air
+		if states.Kind() == world.Global {
+			classes := stateClasses()
+			var ids [sectionBlocks]uint16
+			readPaletteIDs(states.Storage(), &ids)
+			for i, id := range ids {
+				if int(id) < len(classes) {
+					b.cells[i] = classes[id]
+				}
 			}
-			for i, s := range states.Palette() {
-				paletteClasses[i] = classOf(s)
-			}
+			return
 		}
-		global := states.Kind() == world.Global
-		for word := range sectionBlocks / 64 {
-			var passable, solid, standable, water uint64
-			for j, id := range ids[word*64 : word*64+64] {
-				var class uint8
-				if global {
-					if int(id) < int(block.StateCount) {
-						class = classes[id]
-					}
-				} else {
-					class = paletteClasses[id&255]
-				}
-				bit := uint64(1) << j
-				if class&classPassable != 0 {
-					passable |= bit
-				}
-				if class&classSolid != 0 {
-					solid |= bit
-				}
-				if class&classStandable != 0 {
-					standable |= bit
-				}
-				if class&classWater != 0 {
-					water |= bit
-				}
+		// Decode palette indices directly into class bytes. A missing
+		// palette entry has the same class as block state zero.
+		var palette [256]uint8
+		air := classOf(0)
+		for i := range palette {
+			palette[i] = air
+		}
+		for i, state := range states.Palette() {
+			palette[i] = classOf(state)
+		}
+		storage := states.Storage()
+		bits := storage.Bits()
+		if bits == 0 || len(storage.Data()) == 0 {
+			for i := range b.cells {
+				b.cells[i] = palette[0]
 			}
-			b.passable[word], b.solid[word], b.standable[word], b.water[word] = passable, solid, standable, water
+			return
+		}
+		perWord := 64 / bits
+		mask := uint64(1)<<bits - 1
+		i := 0
+		for _, word := range storage.Data() {
+			for range perWord {
+				if i == len(b.cells) {
+					return
+				}
+				b.cells[i] = palette[uint8(word&mask)]
+				word >>= bits
+				i++
+			}
 		}
 	})
 	return b
 }
 
-func fillBitsets(b *sectionBitsets, class uint8) {
-	fill := func(set *[sectionBlocks / 64]uint64, on bool) {
-		if on {
-			for i := range set {
-				set[i] = math.MaxUint64
-			}
-		}
-	}
-	fill(&b.passable, class&classPassable != 0)
-	fill(&b.solid, class&classSolid != 0)
-	fill(&b.standable, class&classStandable != 0)
-	fill(&b.water, class&classWater != 0)
-}
-
-func (w *CachedWorld) bitsets(pos core.BlockPos) *sectionBitsets {
+func (w *CachedWorld) section(pos core.BlockPos) *sectionClasses {
 	sp := SmallChunkSectionPosOf(pos)
 	fi := fastSectionIndex(sp)
 	if b := w.fast[fi]; b != nil && b.pos == sp {
 		return b
 	}
-	return w.otherBitsets(sp, fi)
+	return w.otherClasses(sp, fi)
 }
 
-func (w *CachedWorld) otherBitsets(sp SmallChunkSectionPos, fi int) *sectionBitsets {
+func (w *CachedWorld) otherClasses(sp SmallChunkSectionPos, fi int) *sectionClasses {
 	if b := w.fallback.get(sp); b != nil {
 		return b
 	}
-	b := w.newBitsets(sp)
+	b := w.newClasses(sp)
 	if w.fast[fi] == nil {
 		w.fast[fi] = b
 	} else {
@@ -528,7 +514,7 @@ func (w *CachedWorld) otherBitsets(sp SmallChunkSectionPos, fi int) *sectionBits
 // a direction looks them up all the time, and as a map they took a seventh of
 // a crowded run's search time.
 type sectionTable struct {
-	slots []*sectionBitsets
+	slots []*sectionClasses
 	count int
 	shift uint
 }
@@ -537,7 +523,7 @@ func (t *sectionTable) slot(sp SmallChunkSectionPos) uint64 {
 	return (sp.Pack() * 0x9E3779B97F4A7C15) >> t.shift
 }
 
-func (t *sectionTable) get(sp SmallChunkSectionPos) *sectionBitsets {
+func (t *sectionTable) get(sp SmallChunkSectionPos) *sectionClasses {
 	if t.count == 0 {
 		return nil
 	}
@@ -550,7 +536,7 @@ func (t *sectionTable) get(sp SmallChunkSectionPos) *sectionBitsets {
 	}
 }
 
-func (t *sectionTable) put(b *sectionBitsets) {
+func (t *sectionTable) put(b *sectionClasses) {
 	if (t.count+1)*4 > len(t.slots)*3 {
 		t.grow()
 	}
@@ -569,7 +555,7 @@ func (t *sectionTable) grow() {
 	if len(old) > 0 {
 		bits = uint(64-t.shift) + 1
 	}
-	t.slots = make([]*sectionBitsets, 1<<bits)
+	t.slots = make([]*sectionClasses, 1<<bits)
 	t.shift = 64 - bits
 	t.count = 0
 	for _, b := range old {
@@ -591,12 +577,12 @@ func (w *CachedWorld) IsBlockPassable(pos RelBlockPos) bool {
 }
 
 func (w *CachedWorld) isBlockPosPassable(pos core.BlockPos) bool {
-	return bitAt(&w.bitsets(pos).passable, sectionBlockIndex(pos))
+	return w.section(pos).cells[sectionBlockIndex(pos)]&classPassable != 0
 }
 
 func (w *CachedWorld) IsBlockWater(pos RelBlockPos) bool {
 	p := pos.Apply(w.origin)
-	return bitAt(&w.bitsets(p).water, sectionBlockIndex(p))
+	return w.section(p).cells[sectionBlockIndex(p)]&classWater != 0
 }
 
 func (w *CachedWorld) IsBlockSolid(pos RelBlockPos) bool {
@@ -604,7 +590,7 @@ func (w *CachedWorld) IsBlockSolid(pos RelBlockPos) bool {
 }
 
 func (w *CachedWorld) isBlockPosSolid(pos core.BlockPos) bool {
-	return bitAt(&w.bitsets(pos).solid, sectionBlockIndex(pos))
+	return w.section(pos).cells[sectionBlockIndex(pos)]&classSolid != 0
 }
 
 func (w *CachedWorld) IsBlockStandable(pos RelBlockPos) bool {
@@ -612,7 +598,7 @@ func (w *CachedWorld) IsBlockStandable(pos RelBlockPos) bool {
 }
 
 func (w *CachedWorld) isBlockPosStandable(pos core.BlockPos) bool {
-	return bitAt(&w.bitsets(pos).standable, sectionBlockIndex(pos))
+	return w.section(pos).cells[sectionBlockIndex(pos)]&classStandable != 0
 }
 
 // GetBlockState is the block at pos, air where nothing is loaded. It is
@@ -635,16 +621,16 @@ func (w *CachedWorld) IsPassable(pos RelBlockPos) bool {
 }
 
 func (w *CachedWorld) isPassableAt(pos core.BlockPos) bool {
-	b := w.bitsets(pos)
+	b := w.section(pos)
 	if pos.Y&15 != 15 {
 		return b.bodyFits(sectionBlockIndex(pos))
 	}
-	return bitAt(&b.passable, sectionBlockIndex(pos)) && w.isBlockPosPassable(pos.Up(1))
+	return b.cells[sectionBlockIndex(pos)]&classPassable != 0 && w.isBlockPosPassable(pos.Up(1))
 }
 
 // The cell above is one XZ plane further in the same section when y&15 < 15.
-func (b *sectionBitsets) bodyFits(i uint32) bool {
-	return bitAt(&b.passable, i) && bitAt(&b.passable, i+256)
+func (b *sectionClasses) bodyFits(i uint32) bool {
+	return b.cells[i]&b.cells[i+256]&classPassable != 0
 }
 
 // IsStandable reports whether a bot can stand at pos: the block below is
@@ -660,7 +646,7 @@ func (w *CachedWorld) CostForPassing(pos RelBlockPos, mining *MiningCache) float
 	// or infinity. Read both bits together without indexing the mining cache.
 	if !mining.CanMine() && pos.Y&15 != 15 {
 		p := pos.Apply(w.origin)
-		if b := w.bitsets(p); b.loaded {
+		if b := w.section(p); b.loaded {
 			if b.bodyFits(sectionBlockIndex(p)) {
 				return 0
 			}
@@ -683,15 +669,24 @@ func (w *CachedWorld) CostForStanding(pos RelBlockPos, mining *MiningCache) floa
 // that is not, or MaxUint32 when that reaches below the world.
 func (w *CachedWorld) FallDistance(pos RelBlockPos) uint32 {
 	distance := uint32(0)
-	current := pos.Down(1)
-	for w.IsBlockPassable(current) {
-		distance++
-		current = current.Down(1)
-		if current.Y < w.minY {
-			return math.MaxUint32
+	current := pos.Down(1).Apply(w.origin)
+	for {
+		b := w.section(current)
+		// Keep the same section until the column crosses its bottom.
+		for i := sectionBlockIndex(current); ; i -= 256 {
+			if b.cells[i]&classPassable == 0 {
+				return distance
+			}
+			distance++
+			current.Y--
+			if current.Y < w.minY {
+				return math.MaxUint32
+			}
+			if i < 256 {
+				break
+			}
 		}
 	}
-	return distance
 }
 
 func (w *CachedWorld) miningCostIndex(pos RelBlockPos) int {
@@ -705,8 +700,8 @@ func (w *CachedWorld) miningCostIndex(pos RelBlockPos) int {
 func (w *CachedWorld) CostForBreakingBlock(pos RelBlockPos, mining *MiningCache) float32 {
 	if !mining.CanMine() {
 		p := pos.Apply(w.origin)
-		if b := w.bitsets(p); b.loaded {
-			if bitAt(&b.passable, sectionBlockIndex(p)) {
+		if b := w.section(p); b.loaded {
+			if b.cells[sectionBlockIndex(p)]&classPassable != 0 {
 				return 0
 			}
 			return float32(math.Inf(1))
