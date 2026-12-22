@@ -31,7 +31,7 @@ const allSides = (1 << len(cardinals)) - 1
 type moveSides struct {
 	local, floor      *sectionClasses
 	center            uint32
-	inWater           bool
+	inWater, swimOnly bool
 	floors            uint8
 	checked, passable [4]bool
 	falls             [4]uint32 // positive distances already measured for descents
@@ -58,7 +58,7 @@ func basicMove(ctx *MovesCtx, node RelBlockPos, sides *moveSides) {
 	// Reuse the center section when it covers all neighbors and jump clearance.
 	// At the bottom only the floor is in the section below.
 	x, z := p.X&15, p.Z&15
-	if !sides.inWater && x > 0 && x < 15 && z > 0 && z < 15 && p.Y&15 < 14 && node.fitsSteps(1) {
+	if (!sides.inWater || p.Y&15 != 0) && x > 0 && x < 15 && z > 0 && z < 15 && p.Y&15 < 14 && node.fitsSteps(1) {
 		sides.local, sides.center = b, i
 		sides.floor = b
 		if p.Y&15 == 0 {
@@ -66,13 +66,26 @@ func basicMove(ctx *MovesCtx, node RelBlockPos, sides *moveSides) {
 		}
 	}
 	forwardMove(ctx, node, sides)
-	// On a dry, open floor there is no step to ascend or gap to
-	// descend. A loaded solid floor also rules out digging without
-	// mining. Keep the normal reads if looking two blocks down would
-	// bring another section into the cache.
-	if sides.local != nil && sides.floors == allSides && !ctx.Mining.CanMine() &&
+	// In open water with a clear head, every neighboring water cell
+	// blocks both a descent through it and an ascent onto it. With
+	// water underneath there is no takeoff or fall, either. Stay two
+	// steps inside the section so the longer moves load nothing new.
+	if sides.inWater && sides.local != nil && !ctx.Mining.CanMine() && b.loaded &&
+		x >= 2 && x <= 13 && z >= 2 && z <= 13 && p.Y&15 >= 2 && node.fitsSteps(2) &&
+		sides.passable == [4]bool{true, true, true, true} && b.waterBelow(i) {
+		diagonalMove(ctx, node, sides)
+		sides.swimOnly = true
+		return
+	}
+	// A passable neighbor cannot also form a step up. Over a
+	// loaded solid floor we cannot dig without mining. Gaps still
+	// need descents, and y=1 still needs the section below.
+	if sides.local != nil && !sides.inWater && !ctx.Mining.CanMine() &&
 		sides.floor.loaded && sides.floorAt(i)&classSolid != 0 && p.Y&15 != 1 &&
 		sides.passable == [4]bool{true, true, true, true} {
+		if sides.floors != allSides {
+			descendMove(ctx, node, sides)
+		}
 		diagonalMove(ctx, node, sides)
 		return
 	}
@@ -85,17 +98,54 @@ func basicMove(ctx *MovesCtx, node RelBlockPos, sides *moveSides) {
 	downwardMove(ctx, node, sides)
 }
 
+func (b *sectionClasses) waterBelow(i uint32) bool {
+	j := i - 256
+	return b.cells[j]&b.cells[j-1]&b.cells[j+1]&b.cells[j-16]&b.cells[j+16]&classWater != 0
+}
+
 // Cell offsets in the same YZX section, in cardinals order.
 var sideOffsets = [4]int32{-16, 16, -1, 1}
 
-func forwardMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
+func swimForward(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 	w := ctx.World
-	baseCost := SprintOneBlockCost
-	// leaving water rather than entering it pays the water cost
-	inWater := sides.inWater
-	if inWater {
-		baseCost = WalkOneInWaterCost
+	for d, dir := range cardinals {
+		next := pos.Add(RelBlockPos{X: dir.x, Z: dir.z})
+		var breakCost float32
+
+		// A diagonal needs both water at the feet and an already
+		// passable head, even when mining could clear that block.
+		b := sides.local
+		i := sides.center + uint32(sideOffsets[d])
+		if b == nil {
+			p := next.Apply(w.origin)
+			b = w.section(p)
+			i = sectionBlockIndex(p)
+		}
+		if b.cells[i]&classWater == 0 {
+			continue
+		}
+		head := next.Up(1)
+		if pos.Y&15 == 15 {
+			b = w.section(head.Apply(w.origin))
+		}
+		j := (i + 256) & (sectionBlocks - 1)
+		sides.passable[d] = b.cells[j]&classPassable != 0
+		if !sides.passable[d] {
+			breakCost = w.breakCost(b, j, head, ctx.Mining)
+		}
+
+		if breakCost != inf32 {
+			ctx.push(next, MoveForward, WalkOneInWaterCost+breakCost)
+		}
 	}
+}
+
+func forwardMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
+	if sides.inWater {
+		swimForward(ctx, pos, sides)
+		return
+	}
+	w := ctx.World
 	for d, dir := range cardinals {
 		next := pos.Add(RelBlockPos{X: dir.x, Z: dir.z})
 		var breakCost float32
@@ -109,24 +159,6 @@ func forwardMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 			sides.floors |= 1 << d
 			if !sides.passable[d] {
 				breakCost = w.passage(b, i, next, ctx.Mining)
-			}
-		} else if inWater {
-			// A diagonal needs both water at the feet and an already
-			// passable head, even when mining could clear that block.
-			p := next.Apply(w.origin)
-			b := w.section(p)
-			i := sectionBlockIndex(p)
-			if b.cells[i]&classWater == 0 {
-				continue
-			}
-			head := next.Up(1)
-			if p.Y&15 == 15 {
-				b = w.section(p.Up(1))
-			}
-			j := (i + 256) & (sectionBlocks - 1)
-			sides.passable[d] = b.cells[j]&classPassable != 0
-			if !sides.passable[d] {
-				breakCost = w.breakCost(b, j, head, ctx.Mining)
 			}
 		} else {
 			p := next.Apply(w.origin)
@@ -155,7 +187,7 @@ func forwardMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 		if breakCost == inf32 {
 			continue
 		}
-		ctx.push(next, MoveForward, baseCost+breakCost)
+		ctx.push(next, MoveForward, SprintOneBlockCost+breakCost)
 	}
 }
 
@@ -334,15 +366,15 @@ func descendMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 
 		var breakCost1 float32
 		var fallDistance uint32
-		if b := sides.local; b != nil && pos.Y&15 >= 4 && pos.Y-4 >= w.minY {
-			// All four possible landing cells and the passage are in the
-			// section forwardMove already checked. Price before testing the fall.
+		if b := sides.local; b != nil && (pos.Y&15 >= 4 || pos.Y&15 == 0) && int64(pos.Y)-4 >= int64(w.minY) {
+			// The four possible landing cells share the floor section,
+			// including when the passage is at the bottom of its section.
 			i := sides.center + uint32(sideOffsets[d])
 			breakCost1 = w.passage(b, i, horizontal, ctx.Mining)
 			if breakCost1 == inf32 {
 				continue
 			}
-			fallDistance = b.shortFall(i - 256)
+			fallDistance = sides.floor.shortFall((i - 256) & (sectionBlocks - 1))
 		} else {
 			breakCost1 = w.descentPassage(horizontal, ctx.Mining)
 			if breakCost1 == inf32 {
@@ -449,14 +481,35 @@ var diagonalBaseCosts = [2]float32{
 	mulAdd32(WalkOneInWaterCost, float32(math.Sqrt2), 0.001),
 }
 
-func diagonalMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
+func swimDiagonal(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 	w := ctx.World
-	inWater := sides.inWater
-	baseCost := diagonalBaseCosts[0]
-	if inWater {
-		baseCost = diagonalBaseCosts[1]
-	}
+	for i, dir := range cardinals {
+		// Swimming requires both passages to be clear, even with mining.
+		if !sides.passable[i] || !sides.passable[cardinalRight[i]] {
+			continue
+		}
+		right := cardinals[cardinalRight[i]]
+		target := pos.Add(RelBlockPos{X: dir.x + right.x, Z: dir.z + right.z})
+		if b := sides.local; b != nil {
+			j := sides.center + uint32(sideOffsets[i]+sideOffsets[cardinalRight[i]])
+			if b.cells[j]&classWater == 0 || b.cells[j+256]&classPassable == 0 {
+				continue
+			}
+		} else if !w.IsBlockWater(target) || !w.IsBlockPassable(target.Up(1)) {
+			continue
+		}
 
+		ctx.push(target, MoveDiagonal, diagonalBaseCosts[1])
+	}
+}
+
+func diagonalMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
+	if sides.inWater {
+		swimDiagonal(ctx, pos, sides)
+		return
+	}
+	w := ctx.World
+	baseCost := diagonalBaseCosts[0]
 	// Each side borders two diagonals. Read it only at its first use
 	// to preserve the order in which sections enter the cache.
 	checked, passable := &sides.checked, &sides.passable
@@ -467,39 +520,22 @@ func diagonalMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 		rightPos := RelBlockPos{X: pos.X + right.x, Y: pos.Y, Z: pos.Z + right.z}
 
 		cost := baseCost
-		var leftPassable, rightPassable bool
-		if inWater {
-			// no hugging corners in water
-			leftPassable = passable[i]
-			if !leftPassable {
-				continue
-			}
-			rightPassable = passable[cardinalRight[i]]
-			if !rightPassable {
-				continue
-			}
-		} else {
-			j := cardinalRight[i]
-			if !checked[i] {
-				passable[i] = w.IsPassable(leftPos)
-				checked[i] = true
-			}
-			if !checked[j] {
-				passable[j] = w.IsPassable(rightPos)
-				checked[j] = true
-			}
-			leftPassable, rightPassable = passable[i], passable[j]
-			if !leftPassable && !rightPassable {
-				continue
-			}
+		j := cardinalRight[i]
+		if !checked[i] {
+			passable[i] = w.IsPassable(leftPos)
+			checked[i] = true
+		}
+		if !checked[j] {
+			passable[j] = w.IsPassable(rightPos)
+			checked[j] = true
+		}
+		leftPassable, rightPassable := passable[i], passable[j]
+		if !leftPassable && !rightPassable {
+			continue
 		}
 
 		target := pos.Add(offset)
-		if inWater {
-			if !w.IsBlockWater(target) || !w.IsBlockPassable(target.Up(1)) {
-				continue
-			}
-		} else if b := sides.local; b != nil {
+		if b := sides.local; b != nil {
 			j := sides.center + uint32(sideOffsets[i]+sideOffsets[cardinalRight[i]])
 			if sides.floorAt(j)&classStandable == 0 || !b.bodyFits(j) {
 				continue

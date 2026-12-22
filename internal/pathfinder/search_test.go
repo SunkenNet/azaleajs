@@ -758,6 +758,18 @@ func TestLargeSearchReuse(t *testing.T) {
 	}
 }
 
+// Reference expansion using ordinary per-position reads.
+func referenceMoves(ctx *MovesCtx, p RelBlockPos) {
+	sides := moveSides{inWater: ctx.World.IsBlockWater(p)}
+	forwardMove(ctx, p, &sides)
+	ascendMove(ctx, p, &sides)
+	descendMove(ctx, p, &sides)
+	diagonalMove(ctx, p, &sides)
+	downwardMove(ctx, p, &sides)
+	ParkourMove(ctx, p)
+	UncommonMove(ctx, p)
+}
+
 func TestSuccessorSectionEdges(t *testing.T) {
 	// Compare shared section reads with ordinary per-position lookups.
 	game := singleChunkWorld(t)
@@ -781,14 +793,7 @@ func TestSuccessorSectionEdges(t *testing.T) {
 						p := RelBlockPosFromOrigin(origin, bp(x, y, z))
 						got.Edges, want.Edges = got.Edges[:0], want.Edges[:0]
 						DefaultMove(&got, p)
-						sides := moveSides{inWater: ref.IsBlockWater(p)}
-						forwardMove(&want, p, &sides)
-						ascendMove(&want, p, &sides)
-						descendMove(&want, p, &sides)
-						diagonalMove(&want, p, &sides)
-						downwardMove(&want, p, &sides)
-						ParkourMove(&want, p)
-						UncommonMove(&want, p)
+						referenceMoves(&want, p)
 						if !slices.Equal(got.Edges, want.Edges) {
 							t.Fatalf("origin %v, pos %v, mining %v: got %v, want %v", origin, p, menu != nil, got.Edges, want.Edges)
 						}
@@ -957,36 +962,39 @@ func TestAliasBeforeLayerAllocation(t *testing.T) {
 }
 
 func TestShortFallAndLanding(t *testing.T) {
-	game := singleChunkWorld(t)
-	for mask := range 128 {
-		x, z := int32(mask%16), int32(mask/16)
-		for bit := range 7 {
-			if mask&(1<<bit) != 0 {
-				game.SetBlockState(bp(x, 4+int32(bit), z), block.Default(registry.BlockKindStone))
-			}
-		}
-	}
-	w := NewCachedWorld(game, bp(3, 0, 5))
-	defer w.Release()
-	for mask := range 128 {
-		p := RelBlockPosFromOrigin(w.origin, bp(int32(mask%16), 8, int32(mask/16)))
-		if got, want := w.fallDistance(p, 4), min(w.FallDistance(p), 4); got != want {
-			t.Fatalf("column %07b fall %d, want %d", mask, got, want)
-		}
-		for _, drop := range []bool{false, true} {
-			got, found := w.parkourLanding(p, drop)
-			var want int32
-			ok := false
-			for dy := int32(1); dy >= -1; dy-- {
-				if (dy >= 0 || drop) && w.IsStandable(p.Up(dy)) {
-					want, ok = dy, true
-					break
+	for _, y := range []int32{0, 1, 8, 13, 14, 15} {
+		game := singleChunkWorld(t)
+		for mask := range 128 {
+			x, z := int32(mask%16), int32(mask/16)
+			for bit := range 7 {
+				if mask&(1<<bit) != 0 {
+					game.SetBlockState(bp(x, y-4+int32(bit), z), block.Default(registry.BlockKindStone))
 				}
 			}
-			if got != want || found != ok {
-				t.Fatalf("column %07b drop %t: got %d %t, want %d %t", mask, drop, got, found, want, ok)
+		}
+		w := NewCachedWorld(game, bp(3, 0, 5))
+
+		for mask := range 128 {
+			p := RelBlockPosFromOrigin(w.origin, bp(int32(mask%16), y, int32(mask/16)))
+			if got, want := w.fallDistance(p, 4), min(w.FallDistance(p), 4); got != want {
+				t.Fatalf("y=%d column %07b fall %d, want %d", y, mask, got, want)
+			}
+			for _, drop := range []bool{false, true} {
+				got, found := w.parkourLanding(p, drop)
+				var want int32
+				ok := false
+				for dy := int32(1); dy >= -1; dy-- {
+					if (dy >= 0 || drop) && w.IsStandable(p.Up(dy)) {
+						want, ok = dy, true
+						break
+					}
+				}
+				if got != want || found != ok {
+					t.Fatalf("y=%d column %07b drop %t: got %d %t, want %d %t", y, mask, drop, got, found, want, ok)
+				}
 			}
 		}
+		w.Release()
 	}
 }
 
@@ -1021,6 +1029,42 @@ func TestMiningHazardsUseRawSnapshot(t *testing.T) {
 		w.Release()
 		if got != want {
 			t.Fatalf("falling block at y=%d: got %v want %v", y, got, want)
+		}
+	}
+}
+
+func TestSwimSuccessors(t *testing.T) {
+	for _, y := range []int32{0, 1, 2, 7, 13, 14, 15} {
+		game := singleChunkWorld(t)
+		for x := int32(0); x < 16; x++ {
+			for z := int32(0); z < 16; z++ {
+				for h := y - 1; h <= y; h++ {
+					game.SetBlockState(bp(x, h, z), block.Default(registry.BlockKindWater))
+				}
+			}
+		}
+		// Compare the open surface, a bank, a low ceiling and a hole
+		// under the water. Include both sides of the section boundary.
+		stone := block.Default(registry.BlockKindStone)
+		game.SetBlockState(bp(4, y, 5), stone)
+		game.SetBlockState(bp(9, y+1, 6), stone)
+		game.SetBlockState(bp(5, y-1, 9), 0)
+		for _, menu := range []*inventory.Menu{nil, parityMenu(nil)} {
+			w, ref := NewCachedWorld(game, bp(7, 0, 7)), NewCachedWorld(game, bp(7, 0, 7))
+			got, want := MovesCtx{World: w, Mining: NewMiningCache(menu)}, MovesCtx{World: ref, Mining: NewMiningCache(menu)}
+			for x := int32(0); x < 16; x++ {
+				for z := int32(0); z < 16; z++ {
+					p := RelBlockPosFromOrigin(w.origin, bp(x, y, z))
+					got.Edges, want.Edges = got.Edges[:0], want.Edges[:0]
+					DefaultMove(&got, p)
+					referenceMoves(&want, p)
+					if !slices.Equal(got.Edges, want.Edges) {
+						t.Fatalf("swimming at %v mining %t: got %v want %v", p, menu != nil, got.Edges, want.Edges)
+					}
+				}
+			}
+			w.Release()
+			ref.Release()
 		}
 	}
 }

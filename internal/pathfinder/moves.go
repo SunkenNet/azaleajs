@@ -38,6 +38,9 @@ type SuccessorsFn func(ctx *MovesCtx, node RelBlockPos)
 func DefaultMove(ctx *MovesCtx, node RelBlockPos) {
 	var sides moveSides
 	basicMove(ctx, node, &sides)
+	if sides.swimOnly {
+		return
+	}
 	if sides.floors != allSides {
 		parkourMove(ctx, node, &sides)
 	}

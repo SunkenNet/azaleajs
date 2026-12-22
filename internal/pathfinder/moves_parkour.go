@@ -2,6 +2,7 @@ package pathfinder
 
 import (
 	"math"
+	"math/bits"
 
 	"azaleajs/internal/core"
 	"azaleajs/internal/physics"
@@ -15,8 +16,13 @@ func ParkourMove(ctx *MovesCtx, node RelBlockPos) {
 }
 
 func parkourMove(ctx *MovesCtx, node RelBlockPos, sides *moveSides) {
-	// parkour only from solid blocks, not just standable ones like slabs
-	if !ctx.World.IsBlockSolid(node.Down(1)) {
+	// Only solid blocks allow takeoff. Reuse the floor section
+	// forwardMove checked when it covers the starting position.
+	if sides != nil && sides.floor != nil {
+		if sides.floorAt(sides.center)&classSolid == 0 {
+			return
+		}
+	} else if !ctx.World.IsBlockSolid(node.Down(1)) {
 		return
 	}
 	// Every jump needs two blocks of headroom above the start.
@@ -40,35 +46,42 @@ func parkourMove(ctx *MovesCtx, node RelBlockPos, sides *moveSides) {
 }
 
 func parkourForward1Move(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) uint8 {
-	var dirs uint8
 	w := ctx.World
+	// Dry forward moves and diagonals have checked the four floors
+	// and passages already. A blocked passage can still require a
+	// longer jump's landing check, so keep it in dirs.
+	known := sides != nil && !sides.inWater
+	dirs := uint8(allSides)
+	if known {
+		dirs &^= sides.floors
+	}
 	for d, dir := range cardinals {
+		if dirs&(1<<d) == 0 {
+			continue
+		}
 		gap := RelBlockPos{X: dir.x, Z: dir.z}
-		offset := RelBlockPos{X: dir.x * 2, Z: dir.z * 2}
-
-		// Dry forward moves already checked all four floors. A blocked
-		// one-block jump can still lead to a longer jump in this direction.
-		if sides != nil && !sides.inWater {
-			if sides.floors&(1<<d) != 0 {
-				continue
-			}
-			dirs |= 1 << d
+		offset := gap.Mul(2)
+		if known {
 			if !sides.passable[d] {
 				continue
 			}
 		} else {
 			if w.IsBlockStandable(pos.Add(gap).Down(1)) {
+				dirs &^= 1 << d
 				continue
 			}
-			dirs |= 1 << d
 			if !w.IsPassable(pos.Add(gap)) {
 				continue
 			}
 		}
-
 		ascend, ok := w.parkourLanding(pos.Add(offset), false)
 		if !ok {
 			continue
+		}
+		// A level landing proves that the next gap floor is closed,
+		// even when the jump itself fails the clearance checks.
+		if ascend == 0 {
+			dirs &^= 1 << d
 		}
 
 		// room to jump, nothing above us and nothing above the target
@@ -90,18 +103,31 @@ func parkourForward1Move(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) uint8
 // Try landings in order, sharing one section read when the entire
 // column is inside it. Only two-block gaps allow landing below the start.
 func (w *CachedWorld) parkourLanding(pos RelBlockPos, allowDrop bool) (int32, bool) {
-	if y := pos.Y & 15; y >= 2 && y <= 13 {
+	if y := pos.Y & 15; y <= 13 {
 		p := pos.Apply(w.origin)
 		b := w.section(p)
 		i := sectionBlockIndex(p)
 		if b.cells[i]&classStandable != 0 && b.bodyFits(i+256) {
 			return 1, true
 		}
-		if b.cells[i-256]&classStandable != 0 && b.bodyFits(i) {
+		// Platforms often sit at the bottom of a section. Only read
+		// the floor section after the higher landing has failed.
+		floor := b
+		if y == 0 {
+			floor = w.section(p.Down(1))
+		}
+		j := (i - 256) & (sectionBlocks - 1)
+		if floor.cells[j]&classStandable != 0 && b.bodyFits(i) {
 			return 0, true
 		}
-		if allowDrop && b.cells[i-512]&classStandable != 0 && b.bodyFits(i-256) {
-			return -1, true
+		if allowDrop {
+			below := floor
+			if y == 1 {
+				below = w.section(p.Down(2))
+			}
+			if below.cells[(j-256)&(sectionBlocks-1)]&classStandable != 0 && floor.cells[j]&b.cells[i]&classPassable != 0 {
+				return -1, true
+			}
 		}
 		return 0, false
 	}
@@ -122,10 +148,9 @@ func (w *CachedWorld) parkourLanding(pos RelBlockPos, allowDrop bool) (int32, bo
 func parkourGapMove(ctx *MovesCtx, pos RelBlockPos, gaps int16, dirs uint8) uint8 {
 	w := ctx.World
 next:
-	for d, dir := range cardinals {
-		if dirs&(1<<d) == 0 {
-			continue
-		}
+	for pending := dirs; pending != 0; pending &= pending - 1 {
+		d := bits.TrailingZeros8(pending)
+		dir := cardinals[d]
 		step := RelBlockPos{X: dir.x, Z: dir.z}
 		if w.IsBlockStandable(pos.Add(step.Mul(gaps)).Down(1)) {
 			dirs &^= 1 << d
@@ -146,7 +171,9 @@ next:
 			if !ok {
 				continue
 			}
-			if ascend < 0 {
+			if ascend == 0 {
+				dirs &^= 1 << d
+			} else if ascend < 0 {
 				cost += float32(FallNBlocksCost[2] / 2)
 			}
 		}
