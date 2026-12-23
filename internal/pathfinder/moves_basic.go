@@ -65,7 +65,27 @@ func basicMove(ctx *MovesCtx, node RelBlockPos, sides *moveSides) {
 			sides.floor = ctx.World.section(p.Down(1))
 		}
 	}
-	forwardMove(ctx, node, sides)
+	if sides.local != nil && !sides.inWater {
+		// Over solid ground without mining we cannot dig down. At
+		// y=1 the normal downward check can load another section.
+		solidWalk := !ctx.Mining.CanMine() && p.Y&15 != 1 && sides.floor.loaded && sides.floorAt(i)&classSolid != 0
+		if solidWalk && sides.openFloor() {
+			sides.floors = allSides
+			ctx.walkOpenFloor(node)
+			return
+		}
+		localForward(ctx, node, sides)
+		// Passable neighbors rule out a step up. Gaps still need descents.
+		if solidWalk && sides.passable == [4]bool{true, true, true, true} {
+			if sides.floors != allSides {
+				descendMove(ctx, node, sides)
+			}
+			diagonalMove(ctx, node, sides)
+			return
+		}
+	} else {
+		forwardMove(ctx, node, sides)
+	}
 	// In open water with a clear head, every neighboring water cell
 	// blocks both a descent through it and an ascent onto it. With
 	// water underneath there is no takeoff or fall, either. Stay two
@@ -77,18 +97,6 @@ func basicMove(ctx *MovesCtx, node RelBlockPos, sides *moveSides) {
 		sides.swimOnly = true
 		return
 	}
-	// A passable neighbor cannot also form a step up. Over a
-	// loaded solid floor we cannot dig without mining. Gaps still
-	// need descents, and y=1 still needs the section below.
-	if sides.local != nil && !sides.inWater && !ctx.Mining.CanMine() &&
-		sides.floor.loaded && sides.floorAt(i)&classSolid != 0 && p.Y&15 != 1 &&
-		sides.passable == [4]bool{true, true, true, true} {
-		if sides.floors != allSides {
-			descendMove(ctx, node, sides)
-		}
-		diagonalMove(ctx, node, sides)
-		return
-	}
 	ascendMove(ctx, node, sides)
 	descendMove(ctx, node, sides)
 	// No diagonal can pass between two blocked sides on dry land.
@@ -96,6 +104,30 @@ func basicMove(ctx *MovesCtx, node RelBlockPos, sides *moveSides) {
 		diagonalMove(ctx, node, sides)
 	}
 	downwardMove(ctx, node, sides)
+}
+
+// The center is at least one block inside each horizontal boundary.
+// Intersect the classifications of the eight surrounding cells in a plane.
+func (b *sectionClasses) neighbors(i uint32) uint8 {
+	c := b.cells[i-17 : i+18]
+	return c[0] & c[1] & c[2] & c[16] & c[18] & c[32] & c[33] & c[34]
+}
+
+func (s *moveSides) openFloor() bool {
+	i := s.center
+	return s.floor.neighbors((i-256)&(sectionBlocks-1))&classStandable != 0 &&
+		s.local.neighbors(i)&s.local.neighbors(i+256)&classPassable != 0
+}
+
+// Keep forwardMove and diagonalMove order, including ties in A*.
+func (ctx *MovesCtx) walkOpenFloor(p RelBlockPos) {
+	n, s := p.North(1), p.South(1)
+	diag := diagonalBaseCosts[0]
+	ctx.Edges = append(ctx.Edges,
+		Edge{n, MoveForward, SprintOneBlockCost}, Edge{s, MoveForward, SprintOneBlockCost},
+		Edge{p.West(1), MoveForward, SprintOneBlockCost}, Edge{p.East(1), MoveForward, SprintOneBlockCost},
+		Edge{n.East(1), MoveDiagonal, diag}, Edge{s.West(1), MoveDiagonal, diag},
+		Edge{n.West(1), MoveDiagonal, diag}, Edge{s.East(1), MoveDiagonal, diag})
 }
 
 func (b *sectionClasses) waterBelow(i uint32) bool {
@@ -140,6 +172,44 @@ func swimForward(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 	}
 }
 
+// Forward moves and ascents often revisit a column of the same
+// material. Only take the shared price when both cells have already
+// been checked for hazards and the section has no price exceptions.
+func (b *sectionClasses) sharedPassage(i uint32, mining *MiningCache) (float32, bool) {
+	if b.costs != nil || b.cells[i]&b.cells[i+256]&classPriced == 0 || !mining.CanMine() {
+		return 0, false
+	}
+	return b.common + b.common, true
+}
+
+// On dry ground all four passages are in one section. Record
+// clearance even over gaps, for diagonal and parkour moves.
+func localForward(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
+	b := sides.local
+	sides.checked = [4]bool{true, true, true, true}
+	for d, dir := range cardinals {
+		i := sides.center + uint32(sideOffsets[d])
+		sides.passable[d] = b.bodyFits(i)
+		if sides.floorAt(i)&classStandable == 0 {
+			continue
+		}
+		sides.floors |= 1 << d
+		next := pos.Add(RelBlockPos{X: dir.x, Z: dir.z})
+		cost := SprintOneBlockCost
+		if !sides.passable[d] {
+			breakCost, priced := b.sharedPassage(i, ctx.Mining)
+			if !priced {
+				breakCost = ctx.World.passage(b, i, next, ctx.Mining)
+			}
+			if breakCost == inf32 {
+				continue
+			}
+			cost += breakCost
+		}
+		ctx.push(next, MoveForward, cost)
+	}
+}
+
 func forwardMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 	if sides.inWater {
 		swimForward(ctx, pos, sides)
@@ -149,39 +219,27 @@ func forwardMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 	for d, dir := range cardinals {
 		next := pos.Add(RelBlockPos{X: dir.x, Z: dir.z})
 		var breakCost float32
-		if b := sides.local; b != nil {
-			i := sides.center + uint32(sideOffsets[d])
+
+		p := next.Apply(w.origin)
+		floor := p.Down(1)
+		b := w.section(floor)
+		if b.cells[sectionBlockIndex(floor)]&classStandable == 0 {
+			continue
+		}
+		// The passage is priced below. A dry, non-passable floor
+		// also rules out descending in this direction.
+		sides.floors |= 1 << d
+		if p.Y&15 == 15 {
+			breakCost = w.CostForPassing(next, ctx.Mining)
+		} else {
+			if p.Y&15 == 0 {
+				b = w.section(p)
+			}
+			i := sectionBlockIndex(p)
 			sides.checked[d] = true
 			sides.passable[d] = b.bodyFits(i)
-			if sides.floorAt(i)&classStandable == 0 {
-				continue
-			}
-			sides.floors |= 1 << d
 			if !sides.passable[d] {
 				breakCost = w.passage(b, i, next, ctx.Mining)
-			}
-		} else {
-			p := next.Apply(w.origin)
-			floor := p.Down(1)
-			b := w.section(floor)
-			if b.cells[sectionBlockIndex(floor)]&classStandable == 0 {
-				continue
-			}
-			// The passage is priced below. A dry, non-passable floor
-			// also rules out descending in this direction.
-			sides.floors |= 1 << d
-			if p.Y&15 == 15 {
-				breakCost = w.CostForPassing(next, ctx.Mining)
-			} else {
-				if p.Y&15 == 0 {
-					b = w.section(p)
-				}
-				i := sectionBlockIndex(p)
-				sides.checked[d] = true
-				sides.passable[d] = b.bodyFits(i)
-				if !sides.passable[d] {
-					breakCost = w.passage(b, i, next, ctx.Mining)
-				}
 			}
 		}
 		if breakCost == inf32 {
@@ -244,7 +302,11 @@ func ascendMove(ctx *MovesCtx, pos RelBlockPos, sides *moveSides) {
 			if b.cells[j]&classStandable == 0 {
 				continue
 			}
-			breakCost2 = w.passage(b, j+256, target, ctx.Mining)
+			var priced bool
+			breakCost2, priced = b.sharedPassage(j+256, ctx.Mining)
+			if !priced {
+				breakCost2 = w.passage(b, j+256, target, ctx.Mining)
+			}
 		} else {
 			breakCost2 = w.CostForStanding(target, ctx.Mining)
 		}

@@ -56,7 +56,17 @@ type successorsCaller struct {
 }
 
 func newSuccessorsCaller(w *CachedWorld, mining *MiningCache, fn SuccessorsFn) *successorsCaller {
-	return &successorsCaller{ctx: MovesCtx{Edges: make([]Edge, 0, 16), World: w, Mining: mining}, fn: fn}
+	// Borrow scratch space until the world is released. A second
+	// caller on the same view must still get a separate edge buffer.
+	if w.caller.fn != nil {
+		return standaloneCaller(w, mining, fn)
+	}
+	w.caller = successorsCaller{ctx: MovesCtx{Edges: w.edges[:0], World: w, Mining: mining}, fn: fn}
+	return &w.caller
+}
+
+func standaloneCaller(w *CachedWorld, mining *MiningCache, fn SuccessorsFn) *successorsCaller {
+	return &successorsCaller{ctx: MovesCtx{Edges: make([]Edge, 0, len(w.edges)), World: w, Mining: mining}, fn: fn}
 }
 
 func (s *successorsCaller) call(pos RelBlockPos) []Edge {
@@ -67,7 +77,8 @@ func (s *successorsCaller) call(pos RelBlockPos) []Edge {
 
 // CallSuccessorsFn is the edges out of pos, in a new slice.
 func CallSuccessorsFn(w *CachedWorld, mining *MiningCache, fn SuccessorsFn, pos RelBlockPos) []Edge {
-	return newSuccessorsCaller(w, mining, fn).call(pos)
+	// This slice can outlive the search, so it cannot use w.edges.
+	return standaloneCaller(w, mining, fn).call(pos)
 }
 
 // ExecuteCtx is what a move reads and does on one tick of following a path.

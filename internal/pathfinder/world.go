@@ -198,6 +198,11 @@ type CachedWorld struct {
 	statesPool sectionPool[sectionStates]
 	prices     sectionPool[sectionCosts]
 	keepCosts  int
+
+	// The search and its reconstruction share one caller. Do not keep
+	// a custom callback, a mining menu or move pointers across searches.
+	caller successorsCaller
+	edges  [16]Edge
 }
 
 const maxPooledSections = 256
@@ -271,8 +276,14 @@ func (w *CachedWorld) Release() {
 }
 
 func (w *CachedWorld) reset() {
-	clear(w.bounded[:])
+	if w.caller.fn != nil {
+		w.caller = successorsCaller{}
+		clear(w.edges[:])
+	}
+	// Each occupied slot has a stable entry in refs, even after
+	// migration to the map. Repeated clears on a collision are harmless.
 	for _, ref := range w.refs.items[:w.refs.used] {
+		w.bounded[chunkSlot(ref.pos)] = nil
 		ref.chunk = nil
 		ref.noHazards = 0
 		clear(ref.sections)
@@ -307,12 +318,10 @@ func trimPooled[T any](free []*T, limit int) []*T {
 
 func (w *CachedWorld) Origin() core.BlockPos { return w.origin }
 
-func remEuclid(a, b int32) int32 {
-	r := a % b
-	if r < 0 {
-		r += b
-	}
-	return r
+func chunkSlot(p core.ChunkPos) int {
+	// maxViewDistance is a power of two. Masking also wraps negative chunks.
+	const mask = maxViewDistance - 1
+	return int((p.X&mask)*maxViewDistance + (p.Z & mask))
 }
 
 // withSection finds a section's chunk, caching it, as azalea's with_section
@@ -326,7 +335,7 @@ func (w *CachedWorld) withSection(sp SmallChunkSectionPos) (*chunkRef, int) {
 	cp := core.ChunkPos{X: int32(sp.X), Z: int32(sp.Z)}
 	index := int(world.SectionIndex(sp.Y*16, w.minY))
 
-	cacheIndex := int(remEuclid(cp.X, maxViewDistance)*maxViewDistance + remEuclid(cp.Z, maxViewDistance))
+	cacheIndex := chunkSlot(cp)
 	var ref *chunkRef
 	if len(w.unbounded) == 0 {
 		ref = w.bounded[cacheIndex]
@@ -467,13 +476,17 @@ func sectionBlockIndex(pos core.BlockPos) uint32 {
 
 func (w *CachedWorld) newClasses(sp SmallChunkSectionPos) *sectionClasses {
 	b := w.classes.take()
-	*b = sectionClasses{pos: sp}
+	// Uniform and four-bit sections overwrite every cell. Clear only
+	// missing sections and formats that can leave invalid entries unwritten.
+	b.pos, b.loaded, b.hasPrice, b.common, b.costs = sp, false, false, 0, nil
 	ref, index := w.withSection(sp)
 	if ref == nil {
+		clear(b.cells[:])
 		return b
 	}
 	ref.chunk.Read(func(c *world.Chunk) {
 		if index >= len(c.Sections) {
+			clear(b.cells[:])
 			return
 		}
 		b.loaded = true
@@ -483,6 +496,7 @@ func (w *CachedWorld) newClasses(sp SmallChunkSectionPos) *sectionClasses {
 			return
 		}
 		if states.Kind() == world.Global {
+			clear(b.cells[:])
 			classes := stateClasses()
 			storage := states.Storage()
 			if storage.Bits() == 16 && len(storage.Data()) == sectionBlocks/4 {
@@ -526,6 +540,7 @@ func (w *CachedWorld) newClasses(sp SmallChunkSectionPos) *sectionClasses {
 			fillSection(b.cells[:], palette[0])
 			return
 		}
+		clear(b.cells[:])
 		perWord := 64 / bits
 		mask := uint64(1)<<bits - 1
 		i := 0
@@ -548,7 +563,8 @@ func (w *CachedWorld) newClasses(sp SmallChunkSectionPos) *sectionClasses {
 func decodeRows[T uint8 | uint16](words []uint64, palette *[256]T, cells *[sectionBlocks]T) {
 	var row [16]T
 	var last uint64
-	for i, word := range words {
+	for i := 0; i < len(words); {
+		word := words[i]
 		if i == 0 || word != last {
 			last = word
 			for j := range row {
@@ -556,7 +572,19 @@ func decodeRows[T uint8 | uint16](words []uint64, palette *[256]T, cells *[secti
 				word >>= 4
 			}
 		}
-		*(*[16]T)(cells[i*16:]) = row
+		// Floors and air often span many identical rows. Write four
+		// together when possible without rescanning the rest of the run.
+		if i+4 <= len(words) && words[i+1] == last && words[i+2] == last && words[i+3] == last {
+			dst := cells[i*16 : i*16+64]
+			*(*[16]T)(dst) = row
+			*(*[16]T)(dst[16:]) = row
+			*(*[16]T)(dst[32:]) = row
+			*(*[16]T)(dst[48:]) = row
+			i += 4
+		} else {
+			*(*[16]T)(cells[i*16:]) = row
+			i++
+		}
 	}
 }
 

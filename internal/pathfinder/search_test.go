@@ -533,6 +533,29 @@ func TestNodeIndexAliasesAndReset(t *testing.T) {
 	}
 }
 
+func TestSharedPassage(t *testing.T) {
+	mining := NewMiningCache(parityMenu(nil))
+	b := sectionClasses{loaded: true, hasPrice: true, common: 5}
+	b.cells[0] = classPriced
+	if _, ok := b.sharedPassage(0, mining); ok {
+		t.Fatal("head has not been priced")
+	}
+	b.cells[256] = classPriced
+	if _, ok := b.sharedPassage(0, NewMiningCache(nil)); ok {
+		t.Fatal("walking cannot use a mining price")
+	}
+	if cost, ok := b.sharedPassage(0, mining); !ok || cost != 10 {
+		t.Fatalf("expected two shared prices, got %v %t", cost, ok)
+	}
+	b.costs = &sectionCosts{0: 5, 256: 7}
+	if _, ok := b.sharedPassage(0, mining); ok {
+		t.Fatal("ignored different prices")
+	}
+	if got := (&CachedWorld{}).passage(&b, 0, RelBlockPos{}, mining); got != 12 {
+		t.Fatalf("mixed passage cost %v", got)
+	}
+}
+
 func TestSectionMiningCosts(t *testing.T) {
 	origin := bp(3, 0, 4)
 	game := singleChunkWorld(t, bp(0, 0, 0), bp(1, 14, 0), bp(1, 15, 0), bp(1, 16, 0), bp(2, 17, 0))
@@ -632,6 +655,69 @@ func TestChunkCacheCollisionAndReuse(t *testing.T) {
 	w.minY = w.world.MinY()
 	if w.isBlockPosSolid(near) || w.blockStateAt(near) != 0 {
 		t.Fatal("reused old classifications or states")
+	}
+}
+
+func TestSuccessorBuffers(t *testing.T) {
+	game := singleChunkWorld(t)
+	w := NewCachedWorld(game, core.BlockPos{})
+	defer w.Release()
+	mining := NewMiningCache(nil)
+	move := &Move{Name: "step"}
+	add := func(ctx *MovesCtx, p RelBlockPos) { ctx.push(p, move, 1) }
+	first := newSuccessorsCaller(w, mining, add)
+	second := newSuccessorsCaller(w, mining, add)
+	p := RelBlockPos{X: 1}
+	saved := CallSuccessorsFn(w, mining, add, p)
+	a := first.call(p)
+	second.call(p.East(1))
+	if a[0].Target != p {
+		t.Fatal("callers share edges")
+	}
+	first.call(p.West(1))
+	w.reset()
+	if w.caller.ctx.World != nil || w.caller.ctx.Mining != nil || w.caller.fn != nil || w.caller.ctx.Edges != nil || w.edges != [16]Edge{} {
+		t.Fatal("retained search data")
+	}
+	if len(saved) != 1 || saved[0] != (Edge{p, move, 1}) {
+		t.Fatal("one-shot result changed after reuse")
+	}
+}
+
+func TestChunkSlotsReset(t *testing.T) {
+	storage := world.NewDefaultChunkStorage()
+	partial := world.NewPartialChunkStorage(maxViewDistance)
+	game := world.NewWorldWithChunks(world.NewWorldName("minecraft:overworld"), storage, nil)
+	t.Cleanup(func() { _ = partial })
+	w := NewCachedWorld(game, core.BlockPos{})
+	defer w.Release()
+	for _, p := range []core.BlockPos{bp(-1, 0, -1), bp(0, 0, -17), bp(-97, 0, 1), bp(143, 0, 96)} {
+		partial.Set(p.ChunkPos(), world.NewChunk(), storage)
+		if ref, _ := w.withSection(SmallChunkSectionPosOf(p)); ref == nil || ref.pos != p.ChunkPos() {
+			t.Fatalf("missing chunk at %v", p)
+		}
+	}
+	w.reset()
+	for slot, ref := range w.bounded {
+		if ref != nil {
+			t.Fatalf("slot %d still contains %v", slot, ref.pos)
+		}
+	}
+}
+
+func TestMissingSectionAfterReuse(t *testing.T) {
+	game := singleChunkWorld(t, bp(1, 0, 1))
+	w := NewCachedWorld(game, core.BlockPos{})
+	defer w.Release()
+	b := w.section(bp(1, 0, 1))
+	b.hasPrice = true
+	b.common = 9
+	b.cells[0] |= classPriced
+	w.reset()
+	w.world = game
+	missing := w.section(bp(32, 0, 32))
+	if missing != b || missing.loaded || missing.hasPrice || missing.common != 0 || missing.cells != [sectionBlocks]uint8{} {
+		t.Fatal("missing section retained classification or pricing")
 	}
 }
 
@@ -770,6 +856,39 @@ func referenceMoves(ctx *MovesCtx, p RelBlockPos) {
 	UncommonMove(ctx, p)
 }
 
+func TestOpenFloorMoves(t *testing.T) {
+	stone := block.Default(registry.BlockKindStone)
+	for _, y := range []int32{0, 1, 2, 13, 14, 15} {
+		game := singleChunkWorld(t)
+		for x := int32(0); x < 16; x++ {
+			for z := int32(0); z < 16; z++ {
+				game.SetBlockState(bp(x, y-1, z), stone)
+			}
+		}
+		// Visit each obstruction from all eight directions, leaving
+		// open ground next to the section boundaries as well.
+		game.SetBlockState(bp(4, y-1, 4), 0)
+		game.SetBlockState(bp(10, y, 4), stone)
+		game.SetBlockState(bp(4, y+1, 10), stone)
+		game.SetBlockState(bp(10, y, 10), block.Default(registry.BlockKindWater))
+		w, ref := NewCachedWorld(game, bp(8, 0, 8)), NewCachedWorld(game, bp(8, 0, 8))
+		got, want := MovesCtx{World: w, Mining: NewMiningCache(nil)}, MovesCtx{World: ref, Mining: NewMiningCache(nil)}
+		for x := int32(0); x < 16; x++ {
+			for z := int32(0); z < 16; z++ {
+				p := RelBlockPosFromOrigin(w.origin, bp(x, y, z))
+				got.Edges, want.Edges = got.Edges[:0], want.Edges[:0]
+				DefaultMove(&got, p)
+				referenceMoves(&want, p)
+				if !slices.Equal(got.Edges, want.Edges) {
+					t.Fatalf("open floor at %v: got %v, want %v", p, got.Edges, want.Edges)
+				}
+			}
+		}
+		w.Release()
+		ref.Release()
+	}
+}
+
 func TestSuccessorSectionEdges(t *testing.T) {
 	// Compare shared section reads with ordinary per-position lookups.
 	game := singleChunkWorld(t)
@@ -888,6 +1007,13 @@ func TestClassRows(t *testing.T) {
 	var words [sectionBlocks / 16]uint64
 	for i := range words {
 		words[i] = uint64(i/3) * 0x9e3779b97f4a7c15
+	}
+	// Repeated runs, including one that ends exactly at the boundary.
+	for i := range 41 {
+		words[i+7] = words[6]
+	}
+	for i := range 8 {
+		words[len(words)-1-i] = 0
 	}
 	var cells [sectionBlocks]uint8
 	decodeRows(words[:], &palette, &cells)
