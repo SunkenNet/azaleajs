@@ -4,7 +4,7 @@ ticks 16
 # The furnace pays its recipes in RecipesUsed's order, a Reference2IntOpenHashMap keyed by identity-hashed ResourceKeys:
 # the order of recipe_book_add's entries and of the orbs (set_experience as each is picked up) changes from one vanilla
 # JVM to the next. The asserts check the recipe book and the total.
-volatile-packets 4b 69
+volatile-packets 4c 6a
 0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
 0 setblock ~3 ~1 ~2 minecraft:furnace[lit=true]{Items:[{Slot:0b,id:"minecraft:iron_ore",count:1},{Slot:2b,id:"minecraft:iron_ingot",count:9}],cooking_time_spent:198,cooking_total_time:200,lit_time_remaining:100,lit_total_time:100,RecipesUsed:{"minecraft:iron_ingot_from_smelting_iron_ore":9,"minecraft:gold_ingot_from_smelting_gold_ore":3}}
 0 setblock ~6 ~0 ~5 minecraft:hopper[facing=down]

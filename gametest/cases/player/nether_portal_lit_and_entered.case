@@ -3,7 +3,7 @@ size 8
 ticks 88
 # Where the exit portal stands comes from the Nether's chunks loading on the wall clock (below), so the bytes of what
 # says where the arrivals are differ from one vanilla run to the next: player_position, set_chunk_cache_center, waypoint.
-volatile-packets 49 60 8d
+volatile-packets 4a 61 8e
 0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone
 0 fill ~1 ~ ~2 ~4 ~4 ~2 minecraft:obsidian
 0 fill ~2 ~1 ~2 ~3 ~3 ~2 minecraft:air

@@ -192,39 +192,39 @@ def summarize(changed, first="vanilla", other="paper"):
 # Clientbound game protocol ids (hex, as in the .packets files) whose bytes vanilla itself does not repeat from one run
 # to the next (`stable` finds them). VOLATILE: the CRC is not compared, the length is.
 VOLATILE_PACKETS = {
-    "88",  # update_recipes: property sets in hash order
-    "77",  # sound: the seed
-    "85",  # update_advancements: when each criterion was obtained, on the wall clock
-    "86",  # update_attributes: modifiers in identity hash order (the trace sorts `attributes` for the same reason)
-    "76",  # sound_entity: the seed
-    "42",  # player_chat: an unsigned message is stamped with the wall clock (SignedMessageBody.unsigned, Instant.now())
+    "89",  # update_recipes: property sets in hash order
+    "78",  # sound: the seed
+    "86",  # update_advancements: when each criterion was obtained, on the wall clock
+    "87",  # update_attributes: modifiers in identity hash order (the trace sorts `attributes` for the same reason)
+    "77",  # sound_entity: the seed
+    "43",  # player_chat: an unsigned message is stamped with the wall clock (SignedMessageBody.unsigned, Instant.now())
     # Item stacks: an item's enchantments are a hash map (the trace sorts `enchantments` for the same reason).
-    "12",  # container_set_content
-    "14",  # container_set_slot
-    "62",  # set_cursor_item
-    "65",  # set_entity_data (an item entity's stack)
-    "68",  # set_equipment
-    "6e",  # set_player_inventory
-    "10",  # commands: the tree's argument nodes in hash order
-    "09",  # boss_event: a boss bar's UUID (Mth.createInsecureUUID, a JDK random)
+    "13",  # container_set_content
+    "15",  # container_set_slot
+    "63",  # set_cursor_item
+    "66",  # set_entity_data (an item entity's stack)
+    "69",  # set_equipment
+    "6f",  # set_player_inventory
+    "11",  # commands: the tree's argument nodes in hash order
+    "0a",  # boss_event: a boss bar's UUID (Mth.createInsecureUUID, a JDK random)
     # Found with `isolated`: what earlier cases left. Not yet pinned per case.
-    "32",  # login: one of two byte variants, depending on the cases before
-    "2c",  # initialize_border
+    "33",  # login: one of two byte variants, depending on the cases before
+    "2d",  # initialize_border
 }
 # Neither CRC nor length compared, only how many: the light, as far as the light engine got when the chunk was sent, is
 # a 2 KB array per lit section. Vanilla schedules light work in the Server thread's idle poll, after the tick's chunk
 # sends; a server with another light engine (Paper's Starlight) runs it at other points, so a chunk sent in the tick a
 # light source or a roof appears carries the new light on one and not the other. The blocks are in the traces.
 LIGHT_TIMED_PACKETS = {
-    "2e",  # level_chunk_with_light
+    "2f",  # level_chunk_with_light
 }
 # Left out: sent or not as the light thread's timing has it, or on the server's own clock.
 IGNORED_PACKETS = {
-    "31",  # light_update
+    "32",  # light_update
     # Sent on the server's tick count, which runs on across cases (and while a case waits for its chunks, on the wall
     # clock): how many a case gets is not its own.
-    "73",  # set_time, every 20 ticks
-    "47",  # player_info_update: the latency, every 600 ticks, in wall clock milliseconds
+    "74",  # set_time, every 20 ticks
+    "48",  # player_info_update: the latency, every 600 ticks, in wall clock milliseconds
 }
 
 

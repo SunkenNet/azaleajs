@@ -3,7 +3,7 @@ size 8
 ticks 80
 # update_tags after each reload: vanilla writes the tags in an order that changes from one JVM run to the next (every
 # vanilla run of this case has another CRC at the same 58,806 bytes).
-volatile-packets 89
+volatile-packets 8a
 0 assert datapack create gt_cov_pack {text:"Coverage pack",color:"gold",extra:[{translate:"gt.key",with:[1,"two"]}],bold:true}
 0 datapack create gt_cov_pack "again"
 0 datapack create con "reserved"

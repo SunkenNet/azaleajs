@@ -4,7 +4,7 @@
 # player moved on is the wall clock's: two vanilla runs differ in how many, even with the moves half a second apart.
 # The waypoints do not ride on it (WaypointTransmitter.isChunkVisible is the view distance, not what was sent), so
 # forget_level_chunk is left out of this case's comparison.
-volatile-packets uncounted 26
+volatile-packets uncounted 27
 size 8
 ticks 12
 0 player gt_wra join 2 1 2

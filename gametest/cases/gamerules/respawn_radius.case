@@ -2,7 +2,7 @@
 # The spot within the radius comes from PlayerSpawnFinder's thread-local random, so the bytes of what says where the
 # player respawned differ from one vanilla run to the next: player_position, respawn (the last death location),
 # set_chunk_cache_center.
-volatile-packets 49 54 60
+volatile-packets 4a 55 61
 size 8
 ticks 14
 0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone

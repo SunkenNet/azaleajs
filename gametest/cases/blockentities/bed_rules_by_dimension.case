@@ -5,7 +5,7 @@
 # The explode packet is left out: its block count comes from that random, and vanilla sends it 83 or 59 bytes long
 # from one run to the next (with the mock's knockback or without: whether the blast's hit players hold it), which
 # nothing the case does decides. The blocks the blast takes are asserted.
-volatile-packets uncounted 24
+volatile-packets uncounted 25
 size 8
 ticks 118
 0 fill ~ ~ ~ ~7 ~ ~7 minecraft:stone

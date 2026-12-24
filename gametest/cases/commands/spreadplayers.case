@@ -5,7 +5,7 @@
 # (its average distance is Infinity).
 # For the same reason the bytes of what tells the mocks where the spread put an entity differ from one vanilla run to
 # the next: add_entity (the armor stands, spread before the mocks join), player_position, waypoint.
-volatile-packets 01 49 8d
+volatile-packets 01 4a 8e
 size 8
 ticks 1
 0 scoreboard objectives add gt_sprc dummy
