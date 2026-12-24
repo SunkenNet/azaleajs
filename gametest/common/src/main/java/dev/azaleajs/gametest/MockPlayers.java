@@ -39,7 +39,7 @@ import io.netty.util.ReferenceCountUtil;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 
-import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
@@ -920,7 +920,7 @@ public final class MockPlayers {
 				need(w, 2);
 				List<ServerboundSetGameRulePacket.Entry> entries = new ArrayList<>();
 				for (int i = 0; i + 1 < w.length; i += 2) {
-					entries.add(new ServerboundSetGameRulePacket.Entry(ResourceKey.create(Registries.GAME_RULE, Identifier.parse(w[i])), w[i + 1]));
+					entries.add(new ServerboundSetGameRulePacket.Entry(BuiltInRegistries.GAME_RULE.getOrThrow(ResourceKey.create(Registries.GAME_RULE, Identifier.parse(w[i]))), w[i + 1]));
 				}
 
 				send(mock, new ServerboundSetGameRulePacket(entries));
@@ -1075,7 +1075,7 @@ public final class MockPlayers {
 
 	private Entity entity(String selector) {
 		try {
-			return EntityArgument.entity().parse(new StringReader(selector)).findSingleEntity(source.get());
+			return EntityArgument.entity().parse(new StringReader(selector), ParseContext.of(source.get())).findSingleEntity(source.get());
 		} catch (CommandSyntaxException e) {
 			throw new BadLine("no entity: " + selector);
 		}
@@ -1128,7 +1128,7 @@ public final class MockPlayers {
 		}
 
 		try {
-			ItemInput input = ItemArgument.item(CommandBuildContext.simple(server.registryAccess(), server.getWorldData().enabledFeatures())).parse(new StringReader(text));
+			ItemInput input = ItemArgument.INSTANCE.parse(new StringReader(text), ParseContext.of(server.createCommandSourceStack()));
 			return new ItemStack(input.item(), count, input.components());
 		} catch (CommandSyntaxException e) {
 			throw new BadLine("no such item: " + text);

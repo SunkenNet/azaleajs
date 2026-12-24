@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.mojang.brigadier.CommandDispatcher;
 
 import net.minecraft.SharedConstants;
-import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.util.DevUtil;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.commands.DebugConfigCommand;
 
@@ -20,8 +20,8 @@ import net.minecraft.server.commands.DebugConfigCommand;
 @Mixin(DebugConfigCommand.class)
 abstract class DebugConfigCommandMixin {
 	@Inject(method = "register", at = @At("HEAD"), cancellable = true)
-	private static void gametest$onlyWithDevCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context, CallbackInfo ci) {
-		if (!SharedConstants.DEBUG_DEV_COMMANDS && !SharedConstants.IS_RUNNING_IN_IDE) {
+	private static void gametest$onlyWithDevCommands(CommandDispatcher<CommandSourceStack> dispatcher, CallbackInfo ci) {
+		if (!SharedConstants.DEBUG_DEV_COMMANDS && !DevUtil.IS_RUNNING_IN_IDE) {
 			ci.cancel();
 		}
 	}
