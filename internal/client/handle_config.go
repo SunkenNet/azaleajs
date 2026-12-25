@@ -18,6 +18,7 @@ func (c *Client) handleConfig(p config.ClientboundPacket) {
 		for i, e := range p.Entries {
 			entries[i].Key = e.Key
 			if e.Value != nil {
+				c.tagRefs.element(p.RegistryID.String()+"/"+e.Key.String(), e.Value)
 				v := nbt.WrapInCompound(e.Value)
 				entries[i].Value = &v
 			}
@@ -28,7 +29,14 @@ func (c *Client) handleConfig(p config.ClientboundPacket) {
 	case *config.ClientboundDisconnect:
 		c.log.Warn("got disconnect packet", "reason", plain(p.Reason))
 		c.msgs.disconnects = append(c.msgs.disconnects, disconnectRequest{reason: p.Reason})
+	case *config.ClientboundUpdateTags:
+		c.tagRefs.tags(p)
 	case *config.ClientboundFinishConfiguration:
+		if reason := c.tagRefs.missing(); reason != nil {
+			c.log.Warn("cannot finish the configuration", "reason", plain(reason))
+			c.msgs.disconnects = append(c.msgs.disconnects, disconnectRequest{reason: reason})
+			return
+		}
 		c.setState(packetid.Play)
 		c.sendConfig(&config.ServerboundFinishConfiguration{})
 		c.inConfig = false

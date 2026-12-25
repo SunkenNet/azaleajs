@@ -249,6 +249,7 @@ type Client struct {
 
 	state      packetid.State
 	inConfig   bool
+	tagRefs    tagRefs
 	conn       *conn.Conn
 	out        *eventQueue[[]byte]
 	inboxMu    sync.Mutex
