@@ -7,6 +7,7 @@ import (
 	"net"
 	"runtime"
 	"sync"
+	"sync/atomic"
 	"syscall"
 
 	"azaleajs/internal/buf"
@@ -15,7 +16,7 @@ import (
 	"azaleajs/internal/protocol/packetid"
 )
 
-var errEncryption = errors.New("the server sent an encryption request (login hello): capture only works with offline-mode servers")
+var errEncryption = errors.New("the server sent its key (login key): capture only works with offline-mode servers")
 
 type session struct {
 	client    *conn.Conn
@@ -23,6 +24,7 @@ type session struct {
 	out       *capture.Writer
 	mu        sync.Mutex
 	states    [2]capture.State
+	threshold atomic.Int32
 	closeOnce sync.Once
 }
 
@@ -35,6 +37,7 @@ func runSession(ctx context.Context, clientNC net.Conn, target string, out *capt
 		return fmt.Errorf("connecting to %s: %w", target, err)
 	}
 	s := &session{client: conn.New(clientNC), server: server, out: out}
+	s.threshold.Store(-1)
 	defer s.close()
 	stop := context.AfterFunc(ctx, s.close)
 	defer stop()
@@ -135,23 +138,28 @@ func (s *session) follow(d capture.Direction, state capture.State, p conn.Packet
 		}
 		s.setState(capture.Serverbound, next)
 		s.setState(capture.Clientbound, next)
-	case d == capture.Clientbound && state == capture.Login && p.ID == packetid.LoginClientboundHello:
+	case d == capture.Clientbound && state == capture.Login && p.ID == packetid.LoginClientboundKey:
 		return nothing, errEncryption
-	case d == capture.Clientbound && state == capture.Login && p.ID == packetid.LoginClientboundLoginCompression:
+	case d == capture.Clientbound && state == capture.Login && p.ID == packetid.LoginClientboundSetupCompression:
 		r := buf.NewReader(p.Payload)
 		threshold := r.VarInt()
 		if err := r.Err(); err != nil {
-			return nothing, fmt.Errorf("login compression packet: %w", err)
+			return nothing, fmt.Errorf("setup compression packet: %w", err)
 		}
-		// The server compresses from its next packet on, and the client from
-		// its first packet after this one, which cannot reach us before the
-		// client has it. Only the frame carrying this packet to the client
-		// stays uncompressed.
-		s.server.SetCompressionThreshold(threshold)
-		s.client.Reader().SetCompressionThreshold(threshold)
-		return func() { s.client.Writer().SetCompressionThreshold(threshold) }, nil
+		s.threshold.Store(threshold)
+	case d == capture.Serverbound && state == capture.Login && p.ID == packetid.LoginServerboundLoginAcknowledged:
+		s.setState(d, capture.Configuration)
+		threshold := s.threshold.Load()
+		if threshold < 0 {
+			return nothing, nil
+		}
+		// Everything after this packet is compressed, both ways: the server
+		// sends nothing more before it has it. Only the frame carrying it to
+		// the server stays uncompressed.
+		s.client.SetCompressionThreshold(threshold)
+		s.server.Reader().SetCompressionThreshold(threshold)
+		return func() { s.server.Writer().SetCompressionThreshold(threshold) }, nil
 	case d == capture.Clientbound && state == capture.Login && p.ID == packetid.LoginClientboundLoginFinished,
-		d == capture.Serverbound && state == capture.Login && p.ID == packetid.LoginServerboundLoginAcknowledged,
 		d == capture.Clientbound && state == capture.Play && p.ID == packetid.PlayClientboundStartConfiguration,
 		d == capture.Serverbound && state == capture.Play && p.ID == packetid.PlayServerboundConfigurationAcknowledged:
 		s.setState(d, capture.Configuration)

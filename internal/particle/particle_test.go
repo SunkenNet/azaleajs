@@ -70,8 +70,8 @@ func TestEveryParticleRoundTrips(t *testing.T) {
 			t.Fatalf("%s: rewritten bytes differ", k)
 		}
 	}
-	if withData != 22 {
-		t.Fatalf("%d kinds have options, want 22", withData)
+	if withData != 24 {
+		t.Fatalf("%d kinds have options, want 24", withData)
 	}
 }
 

@@ -100,6 +100,8 @@ func (c *Client) login(ctx context.Context) (_ *conn.Conn, err error) {
 	c.mu.Lock()
 	c.setState(packetid.Login)
 	c.mu.Unlock()
+	var threshold int32 = -1
+	var session *crypto.Session
 	if err := writeTo(cn, &login.ServerboundHello{Name: c.account.Username(), ProfileID: c.account.UUID()}); err != nil {
 		return nil, err
 	}
@@ -123,20 +125,34 @@ func (c *Client) login(ctx context.Context) (_ *conn.Conn, err error) {
 		}
 		c.withLock(func() { c.emit(LoginPacketEvent{Packet: p}) })
 		switch p := p.(type) {
-		case *login.ClientboundHello:
+		case *login.ClientboundKey:
 			c.withLock(func() { c.emit(ReceiveHelloEvent{Packet: *p, Account: c.account}) })
-			key, secret, err := c.authWithAccount(ctx, p)
+			keys, err := c.authWithAccount(ctx, p)
 			c.withLock(func() { c.authenticated = true })
 			if err != nil {
 				c.log.Error("error during authentication", "err", err)
 				return nil, err
 			}
-			if err := writeTo(cn, key); err != nil {
+			session = &keys
+			if err := writeTo(cn, &login.ServerboundKey{ClientKey: keys.ClientKey, Signature: keys.Signature}); err != nil {
 				return nil, err
 			}
-			cn.SetEncryptionKey(secret)
-		case *login.ClientboundLoginCompression:
-			cn.SetCompressionThreshold(p.CompressionThreshold)
+		case *login.ClientboundApplyOptions:
+			// the answer goes out as the connection was; what follows it, both ways, has the options
+			if err := writeTo(cn, &login.ServerboundOptionsApplied{}); err != nil {
+				return nil, err
+			}
+			if p.Options&login.OptionEncryption != 0 {
+				if session == nil {
+					return nil, errors.New("the server turned encryption on before the keys were exchanged")
+				}
+				cn.SetEncryption(session.Inbound, session.Outbound)
+			}
+			if p.Options&login.OptionCompression != 0 {
+				cn.SetCompressionThreshold(threshold)
+			}
+		case *login.ClientboundSetupCompression:
+			threshold = p.CompressionThreshold
 		case *login.ClientboundLoginDisconnect:
 			c.withLock(func() { c.emit(DisconnectEvent{Reason: p.Reason}) })
 			return nil, &DisconnectError{Reason: p.Reason}
@@ -151,6 +167,9 @@ func (c *Client) login(ctx context.Context) (_ *conn.Conn, err error) {
 		case *login.ClientboundLoginFinished:
 			if err := writeTo(cn, &login.ServerboundLoginAcknowledged{}); err != nil {
 				return nil, err
+			}
+			if p.Options&login.OptionCompression != 0 {
+				cn.SetCompressionThreshold(threshold)
 			}
 			c.withLock(func() {
 				c.profile = p.GameProfile
@@ -177,34 +196,32 @@ func (c *Client) sendBrandAndInformation() {
 	c.sendConfig(&config.ServerboundClientInformation{Information: c.clientInfo})
 }
 
-// authWithAccount is auth_with_account: encrypt the shared secret and, for
-// an online-mode server and an account with a token, tell the session
-// server, refreshing the token once if it was rejected.
-func (c *Client) authWithAccount(ctx context.Context, p *login.ClientboundHello) (*login.ServerboundKey, [16]byte, error) {
-	res, err := crypto.Encrypt(p.PublicKey, p.Challenge)
+// authWithAccount is auth_with_account: answer the server's key and, for an
+// online-mode server and an account with a token, tell the session server,
+// refreshing the token once if it was rejected.
+func (c *Client) authWithAccount(ctx context.Context, p *login.ClientboundKey) (crypto.Session, error) {
+	keys, err := crypto.NewSession(crypto.SessionParams{
+		ProtocolVersion: ProtocolVersion, Salt: p.Salt, Authenticate: p.ShouldAuthenticate,
+		ServerName: p.ServerID, ServerKey: p.PublicKey, ClientName: c.account.Username(),
+	})
 	if err != nil {
-		return nil, [16]byte{}, fmt.Errorf("failed to encrypt the challenge from the server: %w", err)
+		return keys, err
 	}
-	key := &login.ServerboundKey{KeyBytes: res.EncryptedPublicKey, EncryptedChallenge: res.EncryptedChallenge}
 	if !p.ShouldAuthenticate || c.account.AccessToken() == "" {
-		return key, res.SecretKey, nil
+		return keys, nil
 	}
 	for attempt := 1; ; attempt++ {
-		err := c.account.join(ctx, p.PublicKey, res.SecretKey[:], p.ServerID)
+		err := c.account.join(ctx, keys.ServerID)
 		if err == nil {
-			break
+			return keys, nil
 		}
-		if attempt >= 2 {
-			return nil, res.SecretKey, err
-		}
-		if !errors.Is(err, auth.ErrInvalidSession) && !errors.Is(err, auth.ErrForbiddenOperation) {
-			return nil, res.SecretKey, err
+		if attempt >= 2 || !errors.Is(err, auth.ErrInvalidSession) && !errors.Is(err, auth.ErrForbiddenOperation) {
+			return keys, err
 		}
 		if rerr := c.account.Refresh(ctx); rerr != nil {
-			return nil, res.SecretKey, fmt.Errorf("couldn't refresh access token: %w", rerr)
+			return keys, fmt.Errorf("couldn't refresh access token: %w", rerr)
 		}
 	}
-	return key, res.SecretKey, nil
 }
 
 func (c *Client) readLoop(cn *conn.Conn, session uint64) {

@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"strconv"
+	"strings"
 	"testing"
 
 	"azaleajs/internal/block"
@@ -43,7 +45,8 @@ func stateClassLine(state block.State, caches []*MiningCache) string {
 }
 
 // TestStateClassesMatchAzalea compares the class bits and mining cost of
-// every block state with azalea's.
+// every block state with azalea's: its last results are of 26.3, numbered as
+// 26.4.1 numbers the same states, so the blocks 26.4 added are not in them.
 func TestStateClassesMatchAzalea(t *testing.T) {
 	f, err := os.Open("testdata/state_classes.txt.gz")
 	if err != nil {
@@ -59,11 +62,16 @@ func TestStateClassesMatchAzalea(t *testing.T) {
 		caches[i] = NewMiningCache(parityMenu(hotbar))
 	}
 	scanner := bufio.NewScanner(gz)
-	state := block.State(0)
-	failures := 0
-	for ; scanner.Scan(); state++ {
-		if got := stateClassLine(state, caches); got != scanner.Text() {
-			t.Errorf("%v: got %q, azalea %q", state, got, scanner.Text())
+	failures, compared := 0, 0
+	for ; scanner.Scan(); compared++ {
+		number, want, _ := strings.Cut(scanner.Text(), " ")
+		id, err := strconv.Atoi(number)
+		if err != nil {
+			t.Fatal(err)
+		}
+		state := block.State(id)
+		if got := stateClassLine(state, caches); got != want {
+			t.Errorf("%v: got %q, azalea %q", state, got, want)
 			if failures++; failures > 20 {
 				t.FailNow()
 			}
@@ -72,8 +80,8 @@ func TestStateClassesMatchAzalea(t *testing.T) {
 	if err := scanner.Err(); err != nil {
 		t.Fatal(err)
 	}
-	if state != block.StateCount {
-		t.Errorf("azalea has %d states, Go %d", state, block.StateCount)
+	if compared != 35721 {
+		t.Errorf("compared %d states", compared)
 	}
 }
 

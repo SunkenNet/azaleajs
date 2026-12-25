@@ -11,7 +11,7 @@ import (
 var updateDimensionTypes = flag.Bool("update-dimension-types", false, "rewrite "+dimensionTypesPath+" from the server jar")
 
 func TestDimensionTypesAreUpToDate(t *testing.T) {
-	jar := envOr("AZALEAJS_SERVER_JAR", homePath(".cache", "azaleajs", "server", "26.3", "server.jar"))
+	jar := envOr("AZALEAJS_SERVER_JAR", homePath(".cache", "azaleajs", "server", "26.4.1", "server.jar"))
 	if !exists(jar) {
 		t.Skipf("no server jar at %s; set AZALEAJS_SERVER_JAR to check %s", jar, dimensionTypesPath)
 	}

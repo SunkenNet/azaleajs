@@ -17,8 +17,8 @@
 // refused too. A Writer leaves packets shorter than the threshold
 // uncompressed.
 //
-// Encryption is AES-128 in CFB8 mode with the shared secret as key and IV,
-// enabled mid-stream on each half.
+// Encryption is AES-128 in CFB8 mode, enabled mid-stream on each half with a
+// key and an IV of its own.
 //
 // Errors follow azalea with patch 0004: a StreamError (framing or
 // compression) ends the connection and a Reader keeps returning it,
@@ -32,6 +32,8 @@ import (
 	"net"
 	"sync/atomic"
 	"syscall"
+
+	"azaleajs/internal/crypto"
 )
 
 // ReceiveBuffer is SO_RCVBUF in bytes for connections Dial opens from now on;
@@ -93,11 +95,11 @@ func (c *Conn) SetCompressionThreshold(threshold int32) {
 	c.writer.SetCompressionThreshold(threshold)
 }
 
-// SetEncryptionKey enables encryption on both halves. It must be called from
-// the goroutine that reads.
-func (c *Conn) SetEncryptionKey(key [16]byte) {
-	c.reader.EnableDecryption(key)
-	c.writer.EnableEncryption(key)
+// SetEncryption enables encryption on both halves, each with a key of its
+// own. It must be called from the goroutine that reads.
+func (c *Conn) SetEncryption(inbound, outbound crypto.StreamKey) {
+	c.reader.EnableDecryption(inbound.Key, inbound.IV)
+	c.writer.EnableEncryption(outbound.Key, outbound.IV)
 }
 
 // Shutdown closes the write side only, like azalea's shutdown.

@@ -44,12 +44,12 @@ var BlockStateStrategy = Strategy{
 	registrySize: block.StateCount,
 }
 
-// BiomeStrategy is 4x4x4 biomes over a biome registry of registrySize
-// entries. Linear palettes take 1 to 3 bits; the global palette takes
+// BiomeStrategy is 16x16x16 biomes over a biome registry of registrySize
+// entries. Linear palettes take 1 to 4 bits, hashmap palettes 5 to 8; the global palette takes
 // ceil(log2(registrySize)) bits. A registrySize of 0 is a registry this side
 // does not know, whose global palette takes the bits the server sends.
 func BiomeStrategy(registrySize int) Strategy {
-	s := Strategy{sizeBits: 2, biomes: true, registrySize: uint32(max(registrySize, 0))}
+	s := Strategy{sizeBits: 4, biomes: true, registrySize: uint32(max(registrySize, 0))}
 	if registrySize > 0 {
 		s.globalBits = uint8(core.CeilLog2(uint32(registrySize)))
 	}
@@ -63,8 +63,10 @@ func (s Strategy) configuration(bits uint8) (PaletteKind, uint8) {
 		switch {
 		case bits == 0:
 			return SingleValue, 0
-		case bits <= 3:
+		case bits <= 4:
 			return Linear, bits
+		case bits <= 8:
+			return Hashmap, bits
 		}
 	} else {
 		switch {

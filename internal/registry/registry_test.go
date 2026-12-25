@@ -50,8 +50,8 @@ func TestTypedConstants(t *testing.T) {
 	if EntityKindZombie.Name() != "zombie" || !EntityKindPlayer.Valid() || EntityKind(NumEntityKind).Valid() {
 		t.Error("entity kinds are wrong")
 	}
-	if CommandArgumentKindBrigadierBool.Name() != "brigadier:bool" {
-		t.Errorf("brigadier:bool is %q", CommandArgumentKindBrigadierBool.Name())
+	if CommandArgumentKindBool.Name() != "bool" {
+		t.Errorf("bool is %q", CommandArgumentKindBool.Name())
 	}
 	if def, ok := RegistryEntityType.Default(); !ok || EntityKind(def) != EntityKindPig {
 		t.Errorf("entity_type default is %d", def)

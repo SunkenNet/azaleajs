@@ -116,10 +116,11 @@ func propertyValue(state block.State, name string) (string, bool) {
 	return state.ValueName(p)
 }
 
-func biomeCell(v int) int { return min(max((v-1)/4, 0), 3) }
+// own is a local coordinate, which has a block of the neighbours at each end, as one inside the section.
+func own(v int) int { return min(max(v-1, 0), 15) }
 
 func (c *colorContext) biomeAt(x, y, z int) *BiomeElement {
-	biome := int(c.section.biomes[biomeCell(x)][biomeCell(y)][biomeCell(z)])
+	biome := int(c.section.biomes[own(x)][own(y)][own(z)])
 	if biome >= len(c.biomes) {
 		return nil
 	}

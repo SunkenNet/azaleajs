@@ -16,7 +16,7 @@ type BlockTags interface {
 	Contains(tag core.Identifier, block registry.BlockKind) bool
 }
 
-// VanillaBlockTags is data/minecraft/tags/block from the 26.3 server jar,
+// VanillaBlockTags is data/minecraft/tags/block from the 26.4.1 server jar,
 // with included tags resolved.
 var VanillaBlockTags BlockTags = vanillaBlockTags{}
 

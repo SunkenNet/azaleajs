@@ -27,7 +27,7 @@ func statesHash(s *Section) uint64 {
 
 func TestVanillaChunkPayload(t *testing.T) {
 	fx, payload := readChunkFixture(t)
-	if fx.Version != "26.3" || fx.Protocol != 777 || fx.StateCount != block.StateCount {
+	if fx.Version != "26.4.1" || fx.Protocol != 779 || fx.StateCount != block.StateCount {
 		t.Fatalf("fixture is %s/%d with %d states", fx.Version, fx.Protocol, fx.StateCount)
 	}
 	r := buf.NewReader(payload)
@@ -60,8 +60,9 @@ func TestVanillaChunkPayload(t *testing.T) {
 			t.Errorf("section %d: block count %d, vanilla %d", i, s.BlockCount, want.NonAir)
 		}
 		for j, biome := range want.Biomes {
-			if got := s.Biomes.Get(j); uint32(got) != biome {
-				t.Fatalf("section %d biome %d = %d, vanilla %d", i, j, got, biome)
+			// the fixture has every fifth of a section's biomes
+			if got := s.Biomes.Get(j * 5); uint32(got) != biome {
+				t.Fatalf("section %d biome %d = %d, vanilla %d", i, j*5, got, biome)
 			}
 		}
 	}
@@ -138,7 +139,7 @@ func TestChunkPayloadBuiltInTest(t *testing.T) {
 	}
 	chunk.SetBlockState(core.ChunkBlockPos{X: 4, Y: 100, Z: 9}, glass, minY)
 	for i := range chunk.Sections {
-		chunk.Sections[i].Biomes.Set(i%64, data.Biome(i))
+		chunk.Sections[i].Biomes.Set(i*255, data.Biome(i))
 	}
 
 	var sections buf.Writer
@@ -185,9 +186,9 @@ func TestChunkPayloadBuiltInTest(t *testing.T) {
 		t.Errorf("block entities %+v", parsed.BlockEntities)
 	}
 	for i := range parsed.Sections {
-		x, y, z := parsed.Sections[i].Biomes.PosFromIndex(i % 64)
-		blockY := minY + int32(i)*16 + int32(y)*4
-		biome, ok := parsed.GetBiome(core.ChunkBlockPos{X: uint8(x * 4), Y: blockY, Z: uint8(z * 4)}.ChunkBiomePos(), minY)
+		x, y, z := parsed.Sections[i].Biomes.PosFromIndex(i * 255)
+		blockY := minY + int32(i)*16 + int32(y)
+		biome, ok := parsed.GetBiome(core.ChunkBlockPos{X: uint8(x), Y: blockY, Z: uint8(z)}, minY)
 		if !ok || biome != data.Biome(i) {
 			t.Fatalf("biome in section %d = %d", i, biome)
 		}

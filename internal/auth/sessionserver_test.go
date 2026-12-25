@@ -12,7 +12,6 @@ import (
 	"testing"
 
 	"azaleajs/internal/core"
-	"azaleajs/internal/crypto"
 )
 
 func notchUUID(t *testing.T) core.UUID {
@@ -28,12 +27,12 @@ func TestJoinSendsAzaleaBody(t *testing.T) {
 	err := client.Join(context.Background(), JoinOptions{
 		AccessToken: "mc-token",
 		UUID:        notchUUID(t),
-		ServerID:    "Notch",
+		ServerID:    "DUG9STMFNQ4M595AA1H68DSOAOC558CI8BA4Q34A",
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := `{"accessToken":"mc-token","selectedProfile":"069a79f444e94726a5befca90e38aaf5","serverId":"4ed1f46bbe04bc756bcb17c0c7ce3e4632f06a48"}`
+	want := `{"accessToken":"mc-token","selectedProfile":"069a79f444e94726a5befca90e38aaf5","serverId":"DUG9STMFNQ4M595AA1H68DSOAOC558CI8BA4Q34A"}`
 	if fake.lastJoinBody != want {
 		t.Fatalf("join body %s", fake.lastJoinBody)
 	}
@@ -59,7 +58,7 @@ func TestJoinErrors(t *testing.T) {
 	for _, c := range cases {
 		fake, client, _, _, _ := newFakeServices(t)
 		fake.joinStatus, fake.joinBody = c.status, c.body
-		err := client.JoinWithServerIDHash(context.Background(), "mc-token", notchUUID(t), "hash")
+		err := client.Join(context.Background(), JoinOptions{AccessToken: "mc-token", UUID: notchUUID(t), ServerID: "digest"})
 		if err == nil || err.Error() != c.message {
 			t.Errorf("status %d: got %v, want %q", c.status, err, c.message)
 		}
@@ -70,7 +69,7 @@ func TestJoinErrors(t *testing.T) {
 
 	fake, client, _, _, _ := newFakeServices(t)
 	fake.joinStatus, fake.joinBody = 403, `{"error":"UserBannedException"}`
-	err := client.JoinWithServerIDHash(context.Background(), "mc-token", notchUUID(t), "hash")
+	err := client.Join(context.Background(), JoinOptions{AccessToken: "mc-token", UUID: notchUUID(t), ServerID: "digest"})
 	var httpErr *SessionHTTPError
 	if !errors.As(err, &httpErr) || !strings.HasPrefix(err.Error(), "Error sending HTTP request to sessionserver: ") {
 		t.Fatalf("a 403 without path must be a decode error, got %v", err)
@@ -103,40 +102,39 @@ func TestJoinThroughProxy(t *testing.T) {
 func TestServersideAuth(t *testing.T) {
 	fake, client, _, _, _ := newFakeServices(t)
 	fake.hasJoinedBody = `{"id":"069a79f444e94726a5befca90e38aaf5","name":"Notch","properties":[{"name":"textures","value":"e30=","signature":"c2ln"}],"profileActions":[]}`
-	profile, err := client.ServersideAuth(context.Background(), "Notch", nil, nil, "")
+	profile, err := client.ServersideAuth(context.Background(), "Notch", "digest", "")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if profile.UUID != notchUUID(t) || profile.Name != "Notch" || len(profile.Properties) != 1 || *profile.Properties[0].Signature != "c2ln" {
 		t.Fatalf("profile %+v", profile)
 	}
-	emptyHash := crypto.ServerIDHash("", nil, nil)
-	if fake.lastHasJoinedURL != "username=Notch&serverId="+emptyHash {
+	if fake.lastHasJoinedURL != "username=Notch&serverId=digest" {
 		t.Fatalf("query %s", fake.lastHasJoinedURL)
 	}
 
-	if _, err := client.ServersideAuth(context.Background(), "Notch", []byte{1}, make([]byte, 16), "203.0.113.9"); err != nil {
+	if _, err := client.ServersideAuth(context.Background(), "Notch", "digest", "203.0.113.9"); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasSuffix(fake.lastHasJoinedURL, "&ip=203.0.113.9") || !strings.HasPrefix(fake.lastHasJoinedURL, "username=Notch&serverId=") {
+	if !strings.HasSuffix(fake.lastHasJoinedURL, "&ip=203.0.113.9") || !strings.HasPrefix(fake.lastHasJoinedURL, "username=Notch&serverId=digest&") {
 		t.Fatalf("query %s", fake.lastHasJoinedURL)
 	}
 
 	fake.hasJoinedStatus, fake.hasJoinedBody = http.StatusNoContent, ""
-	if _, err := client.ServersideAuth(context.Background(), "Notch", nil, nil, ""); !errors.Is(err, ErrInvalidSession) {
+	if _, err := client.ServersideAuth(context.Background(), "Notch", "digest", ""); !errors.Is(err, ErrInvalidSession) {
 		t.Fatalf("204: got %v", err)
 	}
 	fake.hasJoinedStatus, fake.hasJoinedBody = http.StatusForbidden, `{"error":"Nope","path":"/"}`
-	if _, err := client.ServersideAuth(context.Background(), "Notch", nil, nil, ""); err == nil || err.Error() != "Unknown sessionserver error: Nope" {
+	if _, err := client.ServersideAuth(context.Background(), "Notch", "digest", ""); err == nil || err.Error() != "Unknown sessionserver error: Nope" {
 		t.Fatalf("403: got %v", err)
 	}
 	fake.hasJoinedStatus, fake.hasJoinedBody = http.StatusBadGateway, "down"
 	var unexpected *UnexpectedResponseError
-	if _, err := client.ServersideAuth(context.Background(), "Notch", nil, nil, ""); !errors.As(err, &unexpected) || unexpected.StatusCode != 502 || unexpected.Body != "down" {
+	if _, err := client.ServersideAuth(context.Background(), "Notch", "digest", ""); !errors.As(err, &unexpected) || unexpected.StatusCode != 502 || unexpected.Body != "down" {
 		t.Fatalf("502: got %v", err)
 	}
 	fake.hasJoinedStatus, fake.hasJoinedBody = http.StatusOK, `{"properties":null}`
-	if _, err := client.ServersideAuth(context.Background(), "Notch", nil, nil, ""); err == nil {
+	if _, err := client.ServersideAuth(context.Background(), "Notch", "digest", ""); err == nil {
 		t.Fatal("null properties must fail")
 	}
 }
@@ -153,7 +151,7 @@ func TestDefaultJoinClientIgnoresProxyEnvironment(t *testing.T) {
 	}
 	client := NewClient()
 	client.Base.SessionServer = target.URL
-	if err := client.JoinWithServerIDHash(context.Background(), "mc-token", notchUUID(t), "hash"); err != nil {
+	if err := client.Join(context.Background(), JoinOptions{AccessToken: "mc-token", UUID: notchUUID(t), ServerID: "digest"}); err != nil {
 		t.Fatal(err)
 	}
 }

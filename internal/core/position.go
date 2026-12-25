@@ -205,8 +205,6 @@ func (p BlockPos) ChunkSectionBlockPos() ChunkSectionBlockPos {
 	return ChunkSectionBlockPos{uint8(p.X & 0xf), uint8(p.Y & 0xf), uint8(p.Z & 0xf)}
 }
 
-func (p BlockPos) ChunkBiomePos() ChunkBiomePos { return p.ChunkBlockPos().ChunkBiomePos() }
-
 // String is "x y z".
 func (p BlockPos) String() string {
 	return strconv.Itoa(int(p.X)) + " " + strconv.Itoa(int(p.Y)) + " " + strconv.Itoa(int(p.Z))
@@ -279,10 +277,6 @@ func (p ChunkBlockPos) ChunkSectionBlockPos() ChunkSectionBlockPos {
 	return ChunkSectionBlockPos{p.X, uint8(p.Y & 0xf), p.Z}
 }
 
-func (p ChunkBlockPos) ChunkBiomePos() ChunkBiomePos {
-	return ChunkBiomePos{p.X >> 2, p.Y >> 2, p.Z >> 2}
-}
-
 // ChunkSectionBlockPos is a block's position inside a section, each
 // coordinate in 0..15.
 type ChunkSectionBlockPos struct{ X, Y, Z uint8 }
@@ -295,22 +289,6 @@ func (p ChunkSectionBlockPos) Pack() uint16 {
 
 func (p ChunkSectionBlockPos) Add(o ChunkSectionBlockPos) ChunkSectionBlockPos {
 	return ChunkSectionBlockPos{p.X + o.X, p.Y + o.Y, p.Z + o.Z}
-}
-
-// ChunkSectionBiomePos is a biome's position inside a section, each
-// coordinate in 0..3.
-type ChunkSectionBiomePos struct{ X, Y, Z uint8 }
-
-// ChunkBiomePos is a biome's position inside a chunk column; biomes are 4x4x4
-// blocks.
-type ChunkBiomePos struct {
-	X uint8
-	Y int32
-	Z uint8
-}
-
-func (p ChunkBiomePos) ChunkSectionBiomePos() ChunkSectionBiomePos {
-	return ChunkSectionBiomePos{p.X, uint8(p.Y & 0b11), p.Z}
 }
 
 // GlobalPos is a block position in a dimension.

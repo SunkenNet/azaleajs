@@ -131,9 +131,9 @@ func (c *Client) handleGame(p game.ClientboundPacket) {
 		c.handleContainerSetSlot(p)
 	case *game.ClientboundContainerClose:
 		c.clientsideCloseContainer()
-	case *game.ClientboundExplode:
-		if p.PlayerKnockback != nil && c.hasEntity {
-			c.body.ApplyKnockback(physics.AddVelocity{Velocity: *p.PlayerKnockback})
+	case *game.ClientboundAddEntityMotion:
+		if c.hasID && c.minecraftID == p.EntityID && c.hasEntity {
+			c.body.ApplyKnockback(physics.AddVelocity{Velocity: p.Impulse.Vec3()})
 		}
 	case *game.ClientboundForgetLevelChunk:
 		c.holder.Partial.Chunks.Unload(p.Pos)

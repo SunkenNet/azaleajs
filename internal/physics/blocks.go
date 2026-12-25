@@ -9,7 +9,7 @@ import (
 	"azaleajs/internal/registry"
 )
 
-// Block shapes come from package block's tables, extracted from the 26.3
+// Block shapes come from package block's tables, extracted from the 26.4.1
 // jar, in place of azalea's generated blocks.rs. Each table shape is built
 // as azalea's codegen builds it: the first box, then Or with each next box.
 var tableShapes = sync.OnceValue(func() []*VoxelShape {
@@ -210,7 +210,7 @@ func LegacyCalculateSolid(s block.State) bool {
 	return s.Flags().Has(block.FlagSolid) || s.Block() == registry.BlockKindScaffolding
 }
 
-// Block tags azalea reads, as its registry has them for 26.3; package
+// Block tags azalea reads, as its registry has them for 26.4.1; package
 // registry does not carry tags yet.
 var (
 	tagClimbable = []registry.BlockKind{

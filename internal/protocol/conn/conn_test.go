@@ -12,6 +12,8 @@ import (
 	"testing"
 	"testing/iotest"
 	"time"
+
+	"azaleajs/internal/crypto"
 )
 
 var testKey = [16]byte{0x10, 0x32, 0x54, 0x76, 0x98, 0xba, 0xdc, 0xfe, 1, 2, 3, 4, 5, 6, 7, 8}
@@ -25,7 +27,7 @@ func TestEncryptionMidStream(t *testing.T) {
 	if err := w.WriteRaw(first); err != nil {
 		t.Fatal(err)
 	}
-	w.EnableEncryption(testKey)
+	w.EnableEncryption(testKey, testKey)
 	w.SetCompressionThreshold(256)
 	for _, raw := range rest {
 		if err := w.WriteRaw(raw); err != nil {
@@ -55,7 +57,7 @@ func TestEncryptionMidStream(t *testing.T) {
 		if !bytes.Equal(got, first) {
 			t.Fatalf("%s: first packet differs", name)
 		}
-		r.EnableDecryption(testKey)
+		r.EnableDecryption(testKey, testKey)
 		r.SetCompressionThreshold(256)
 		for i, raw := range readAll(t, r, len(rest)) {
 			if !bytes.Equal(raw, rest[i]) {
@@ -114,7 +116,7 @@ func TestConcurrentReadAndWrite(t *testing.T) {
 	client, server := loopbackPair(t)
 	for _, c := range []*Conn{client, server} {
 		c.SetCompressionThreshold(256)
-		c.SetEncryptionKey(testKey)
+		c.SetEncryption(crypto.StreamKey{Key: testKey, IV: testKey}, crypto.StreamKey{Key: testKey, IV: testKey})
 	}
 
 	var wg sync.WaitGroup

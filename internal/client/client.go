@@ -30,8 +30,8 @@ import (
 const (
 	// ProtocolVersion and VersionName are the Minecraft version azalea
 	// speaks.
-	ProtocolVersion = 777
-	VersionName     = "26.3"
+	ProtocolVersion = 779
+	VersionName     = "26.4.1"
 )
 
 // Options configure a client.

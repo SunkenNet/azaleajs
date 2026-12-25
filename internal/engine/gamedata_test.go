@@ -31,7 +31,7 @@ var realGameData = sync.OnceValues(func() (*GameData, string) {
 	return data, ""
 })
 
-// realData is the game data from the cached 26.3 server jar; the test is skipped without it.
+// realData is the game data from the cached 26.4.1 server jar; the test is skipped without it.
 func realData(t *testing.T) *GameData {
 	t.Helper()
 	data, why := realGameData()
@@ -319,7 +319,7 @@ func TestNumberProvidersAndCounts(t *testing.T) {
 }
 
 func TestQueryErrors(t *testing.T) {
-	data, err := GameDataFromBundle(jsonv.ParseOrNull(`{"format":1,"version":"26.3","files":{}}`))
+	data, err := GameDataFromBundle(jsonv.ParseOrNull(`{"format":1,"version":"26.4.1","files":{}}`))
 	if err != nil {
 		t.Fatal(err)
 	}

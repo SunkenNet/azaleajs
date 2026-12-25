@@ -1,4 +1,4 @@
-// Writes the vanilla 26.3 fixtures the world package tests read: a chunk data
+// Writes the vanilla 26.4.1 fixtures the world package tests read: a chunk data
 // payload encoded by the server's own ClientboundLevelChunkPacketData codec,
 // with sections, palettes and heightmaps built by the server's classes, and
 // SimpleBitStorage packing vectors with its magic divide table.
@@ -55,7 +55,7 @@ public class ChunkFixture {
         Bootstrap.bootStrap();
         Path out = Path.of(args[0]);
 
-        writeBitStorage(out.resolve("bitstorage_26.3.json"));
+        writeBitStorage(out.resolve("bitstorage_26.4.1.json"));
 
         int biomeCount = (int) VanillaRegistries.createWorldLookup()
             .lookupOrThrow(Registries.BIOME).listElementIds().count();
@@ -98,12 +98,9 @@ public class ChunkFixture {
             o.addProperty("statesHash", Long.toUnsignedString(hash));
             o.addProperty("nonAir", nonAir);
             JsonArray biomeIds = new JsonArray();
-            for (int y = 0; y < 4; y++) {
-                for (int z = 0; z < 4; z++) {
-                    for (int x = 0; x < 4; x++) {
-                        biomeIds.add(biomesOf(section).get(x, y, z));
-                    }
-                }
+            // one biome a block: every fifth of them, and the last
+            for (int i = 0; i < 4096; i += i + 5 < 4096 || i == 4095 ? 5 : 4095 - i) {
+                biomeIds.add(biomesOf(section).get(i & 15, i >> 8, i >> 4 & 15));
             }
             o.add("biomes", biomeIds);
             sectionsJson.add(o);
@@ -206,8 +203,8 @@ public class ChunkFixture {
         }
         root.add("probes", probes);
 
-        Files.write(out.resolve("chunk_26.3.bin"), payload);
-        Files.writeString(out.resolve("chunk_26.3.json"),
+        Files.write(out.resolve("chunk_26.4.1.bin"), payload);
+        Files.writeString(out.resolve("chunk_26.4.1.json"),
             new GsonBuilder().setPrettyPrinting().create().toJson(root) + "\n");
     }
 
@@ -292,10 +289,10 @@ public class ChunkFixture {
                 }
             }
         }
-        for (int y = 0; y < 4; y++) {
-            for (int z = 0; z < 4; z++) {
-                for (int x = 0; x < 4; x++) {
-                    int i = (y * 4 + z) * 4 + x;
+        for (int y = 0; y < 16; y++) {
+            for (int z = 0; z < 16; z++) {
+                for (int x = 0; x < 16; x++) {
+                    int i = (y * 16 + z) * 16 + x;
                     Integer biome = switch (s) {
                         case 1 -> i % 2;
                         case 2 -> 1 + i % 4;

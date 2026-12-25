@@ -59,10 +59,10 @@ func (x *cfb8) XORKeyStream(dst, src []byte) {
 	}
 }
 
-func newCiphers(key [16]byte) (enc, dec cipher.Stream) {
+func newBlock(key [16]byte) cipher.Block {
 	block, err := aes.NewCipher(key[:])
 	if err != nil {
 		panic(err)
 	}
-	return NewCFB8Encrypter(block, key[:]), NewCFB8Decrypter(block, key[:])
+	return block
 }

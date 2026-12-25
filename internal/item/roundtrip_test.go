@@ -107,6 +107,7 @@ func sampleComponents() []Component {
 		AttackAnimation{SwingAnimation{Kind: SwingStab, Duration: 17}},
 		InteractAnimation{SwingAnimation{Kind: SwingNone, Duration: 3}},
 		AdditionalTradeCost{-2},
+		DispenseBehavior{"minecraft:boat"},
 		BlockTransformer{2},
 		VillagerFood{6},
 		StoredEnchantments{EnchantmentLevels{{2, 5}}},

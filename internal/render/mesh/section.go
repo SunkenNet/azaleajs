@@ -17,7 +17,7 @@ const (
 type LocalSection struct {
 	blocks  [localVolume]block.State
 	present [localVolume]bool
-	biomes  [4][4][4]data.Biome
+	biomes  [16][16][16]data.Biome
 	Pos     core.ChunkSectionPos
 }
 
@@ -63,10 +63,10 @@ func BuildLocalSection(w *world.World, spos core.ChunkSectionPos) (*LocalSection
 				local.copyColumn(chunk, baseY, int(dx), int(dz))
 				if dx == 0 && dz == 0 && baseY >= 0 && baseY < len(chunk.Sections) {
 					section := &chunk.Sections[baseY]
-					for x := range 4 {
-						for y := range 4 {
-							for z := range 4 {
-								local.biomes[x][y][z] = section.GetBiome(core.ChunkSectionBiomePos{X: uint8(x), Y: uint8(y), Z: uint8(z)})
+					for x := range 16 {
+						for y := range 16 {
+							for z := range 16 {
+								local.biomes[x][y][z] = section.GetBiome(core.ChunkSectionBlockPos{X: uint8(x), Y: uint8(y), Z: uint8(z)})
 							}
 						}
 					}

@@ -25,7 +25,8 @@ type VecDeltaLinear struct {
 }
 
 type VecDeltaStepped struct {
-	Value []DeltaStep
+	Value            []DeltaStep
+	StartImmediately bool
 }
 
 func (VecDeltaLinear) isVecDelta()  {}
@@ -82,7 +83,8 @@ func ReadVecDelta(r *buf.Reader, steps int32) VecDelta {
 	if steps <= 0 {
 		return VecDeltaLinear{Value: core.ReadPositionDelta8(r)}
 	}
-	return VecDeltaStepped{Value: buf.Fixed(r, int(steps), ReadDeltaStep)}
+	startImmediately := r.Bool()
+	return VecDeltaStepped{Value: buf.Fixed(r, int(steps), ReadDeltaStep), StartImmediately: startImmediately}
 }
 
 // WriteVecDelta writes the delta alone; its step count goes in the
@@ -92,6 +94,7 @@ func WriteVecDelta(w *buf.Writer, v VecDelta) {
 	case VecDeltaLinear:
 		core.WritePositionDelta8(w, v.Value)
 	case VecDeltaStepped:
+		w.Bool(v.StartImmediately)
 		for _, step := range v.Value {
 			WriteDeltaStep(w, step)
 		}
@@ -134,7 +137,7 @@ func DecodeVecDelta(v VecDelta, codec entity.VecDeltaCodec) PositionPath {
 			steps = append(steps, PositionStep{Pos: pos, TickOffset: step.Ticks})
 			codec.SetBase(pos)
 		}
-		return PositionPathStepped{Value: steps}
+		return PositionPathStepped{Value: steps, StartImmediately: v.StartImmediately}
 	}
 	return nil
 }

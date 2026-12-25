@@ -387,10 +387,12 @@ type TooltipDisplay struct {
 }
 
 func ReadTooltipDisplay(r *buf.Reader) TooltipDisplay {
+	r.Bool() // split_lines
 	return TooltipDisplay{HideTooltip: r.Bool(), HiddenComponents: buf.List(r, registry.Read[registry.DataComponentKind])}
 }
 
 func WriteTooltipDisplay(w *buf.Writer, c TooltipDisplay) {
+	w.Bool(true)
 	w.Bool(c.HideTooltip)
 	buf.WriteList(w, c.HiddenComponents, registry.Write[registry.DataComponentKind])
 }
@@ -514,6 +516,17 @@ func ReadSoundHolder(r *buf.Reader) SoundHolder {
 	return registry.ReadHolder[registry.SoundEvent](r, core.ReadCustomSound)
 }
 
+func readSoundOrNone(r *buf.Reader) SoundHolder {
+	if !r.Bool() {
+		return SoundHolder{}
+	}
+	return ReadSoundHolder(r)
+}
+
+func readEquipSound(r *buf.Reader) registry.SoundEvent {
+	return readSoundOrNone(r).Reference
+}
+
 func WriteSoundHolder(w *buf.Writer, h SoundHolder) {
 	registry.WriteHolder(w, h, core.WriteCustomSound)
 }
@@ -539,7 +552,7 @@ func ReadConsumable(r *buf.Reader) Consumable {
 	return Consumable{
 		ConsumeSeconds:      r.F32(),
 		Animation:           readNamedEnum[ItemUseAnimation](r),
-		Sound:               ReadSoundHolder(r),
+		Sound:               readSoundOrNone(r),
 		HasConsumeParticles: r.Bool(),
 		OnConsumeEffects:    buf.List(r, ReadConsumeEffect),
 	}
@@ -548,6 +561,7 @@ func ReadConsumable(r *buf.Reader) Consumable {
 func WriteConsumable(w *buf.Writer, c Consumable) {
 	w.F32(c.ConsumeSeconds)
 	writeEnum(w, c.Animation)
+	w.Bool(true)
 	WriteSoundHolder(w, c.Sound)
 	w.Bool(c.HasConsumeParticles)
 	buf.WriteList(w, c.OnConsumeEffects, WriteConsumeEffect)
@@ -720,7 +734,7 @@ func (c *Equippable) initCodecDefaults() {
 func ReadEquippable(r *buf.Reader) Equippable {
 	return Equippable{
 		Slot:            readNamedEnum[EquipmentSlot](r),
-		EquipSound:      registry.Read[registry.SoundEvent](r),
+		EquipSound:      readEquipSound(r),
 		AssetID:         readIdentifierOption(r),
 		CameraOverlay:   readIdentifierOption(r),
 		AllowedEntities: buf.Option(r, registry.ReadRegistryHolderSet[registry.EntityKind]),
@@ -729,13 +743,14 @@ func ReadEquippable(r *buf.Reader) Equippable {
 		DamageOnHurt:    r.Bool(),
 		EquipOnInteract: r.Bool(),
 		CanBeSheared:    r.Bool(),
-		ShearingSound:   registry.Read[registry.SoundEvent](r),
+		ShearingSound:   readEquipSound(r),
 	}
 }
 
 func WriteEquippable(w *buf.Writer, c Equippable) {
 	writeEnum(w, c.Slot)
-	registry.Write(w, c.EquipSound)
+	w.Bool(true)
+	WriteSoundHolder(w, registry.ReferenceHolder[registry.SoundEvent, core.CustomSound](c.EquipSound))
 	writeIdentifierOption(w, c.AssetID)
 	writeIdentifierOption(w, c.CameraOverlay)
 	buf.WriteOption(w, c.AllowedEntities, registry.WriteRegistryHolderSet[registry.EntityKind])
@@ -744,7 +759,8 @@ func WriteEquippable(w *buf.Writer, c Equippable) {
 	w.Bool(c.DamageOnHurt)
 	w.Bool(c.EquipOnInteract)
 	w.Bool(c.CanBeSheared)
-	registry.Write(w, c.ShearingSound)
+	w.Bool(true)
+	WriteSoundHolder(w, registry.ReferenceHolder[registry.SoundEvent, core.CustomSound](c.ShearingSound))
 }
 func (Equippable) Kind() registry.DataComponentKind { return registry.DataComponentKindEquippable }
 
@@ -1043,6 +1059,28 @@ func ReadBlockTransformer(r *buf.Reader) BlockTransformer {
 func WriteBlockTransformer(w *buf.Writer, c BlockTransformer) { data.Write(w, c.Value) }
 func (BlockTransformer) Kind() registry.DataComponentKind {
 	return registry.DataComponentKindBlockTransformer
+}
+
+// DispenseBehavior names what a dispenser does with the item. It travels as NBT.
+type DispenseBehavior struct {
+	Value string `codec:",transparent"`
+}
+
+func ReadDispenseBehavior(r *buf.Reader) DispenseBehavior {
+	if tag := r.U8(); r.Err() == nil && tag != 8 {
+		r.Failf("a dispense behavior is a string, not tag %d", tag)
+	}
+	return DispenseBehavior{string(r.Bytes(int(r.U16())))}
+}
+
+func WriteDispenseBehavior(w *buf.Writer, c DispenseBehavior) {
+	w.U8(8)
+	w.U16(uint16(len(c.Value)))
+	w.B = append(w.B, c.Value...)
+}
+
+func (DispenseBehavior) Kind() registry.DataComponentKind {
+	return registry.DataComponentKindDispenseBehavior
 }
 
 type VillagerFood struct {

@@ -18,6 +18,7 @@ type ServerboundPacket interface {
 }
 
 var clientbound = []func() ClientboundPacket{
+	packetid.PlayClientboundAddEntityMotion:          func() ClientboundPacket { return new(ClientboundAddEntityMotion) },
 	packetid.PlayClientboundAddEntity:                func() ClientboundPacket { return new(ClientboundAddEntity) },
 	packetid.PlayClientboundAddTransientBlock:        func() ClientboundPacket { return new(ClientboundAddTransientBlock) },
 	packetid.PlayClientboundAnimate:                  func() ClientboundPacket { return new(ClientboundAnimate) },

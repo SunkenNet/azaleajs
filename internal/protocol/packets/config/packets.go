@@ -19,6 +19,7 @@ type ServerboundPacket interface {
 
 var clientbound = []func() ClientboundPacket{
 	packetid.ConfigurationClientboundClearDialog:           func() ClientboundPacket { return new(ClientboundClearDialog) },
+	packetid.ConfigurationClientboundCommands:              func() ClientboundPacket { return new(ClientboundCommands) },
 	packetid.ConfigurationClientboundCodeOfConduct:         func() ClientboundPacket { return new(ClientboundCodeOfConduct) },
 	packetid.ConfigurationClientboundCookieRequest:         func() ClientboundPacket { return new(ClientboundCookieRequest) },
 	packetid.ConfigurationClientboundCustomPayload:         func() ClientboundPacket { return new(ClientboundCustomPayload) },

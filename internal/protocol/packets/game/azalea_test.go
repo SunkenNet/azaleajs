@@ -62,7 +62,7 @@ func TestBrigadierNodeStubLiteral(t *testing.T) {
 
 func TestBrigadierNodeStubArgument(t *testing.T) {
 	redirect := uint32(5)
-	suggestions := core.NewIdentifier("minecraft:test_suggestion")
+	suggestions := core.NewIdentifier("minecraft:ask_server")
 	roundTripValue(t, game.BrigadierNodeStub{
 		Children:     []uint32{6, 9},
 		RedirectNode: &redirect,

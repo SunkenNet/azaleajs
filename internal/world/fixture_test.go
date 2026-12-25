@@ -66,8 +66,8 @@ func readJSON(t testing.TB, name string, v any) {
 func readChunkFixture(t testing.TB) (chunkFixture, []byte) {
 	t.Helper()
 	var fx chunkFixture
-	readJSON(t, "chunk_26.3.json", &fx)
-	payload, err := os.ReadFile(filepath.Join("testdata", "chunk_26.3.bin"))
+	readJSON(t, "chunk_26.4.1.json", &fx)
+	payload, err := os.ReadFile(filepath.Join("testdata", "chunk_26.4.1.bin"))
 	if err != nil {
 		t.Fatal(err)
 	}

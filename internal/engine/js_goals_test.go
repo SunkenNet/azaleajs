@@ -794,6 +794,11 @@ func TestGoalsClassTableClassifiesEverything(t *testing.T) {
 	}
 
 	snapshot, _ := jsonv.AsString(goalsAt(result, "snapshot"))
+	if os.Getenv("AZALEAJS_UPDATE_SNAPSHOTS") == "1" {
+		if err := os.WriteFile(filepath.Join("testdata", "classes.txt"), []byte(snapshot), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
 	expectedBytes, err := os.ReadFile(filepath.Join("testdata", "classes.txt"))
 	if err != nil {
 		t.Fatalf("the reviewed class snapshot: %v", err)
@@ -810,7 +815,7 @@ func TestGoalsClassTableClassifiesEverything(t *testing.T) {
 				changed = append(changed, string(line[:min(len(line), 160)]))
 			}
 		}
-		t.Fatalf("the class members changed (review, then AZALEAJS_UPDATE_SNAPSHOTS=1 in the Rust tests): %q", changed)
+		t.Fatalf("the class members changed (run with AZALEAJS_UPDATE_SNAPSHOTS=1 and review the difference): %q", changed)
 	}
 }
 

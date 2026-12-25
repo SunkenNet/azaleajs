@@ -9,16 +9,18 @@ const (
 	StatusServerboundStatusRequest                int32 = 0
 	StatusServerboundPingRequest                  int32 = 1
 	LoginClientboundLoginDisconnect               int32 = 0
-	LoginClientboundHello                         int32 = 1
+	LoginClientboundKey                           int32 = 1
 	LoginClientboundLoginFinished                 int32 = 2
-	LoginClientboundLoginCompression              int32 = 3
+	LoginClientboundSetupCompression              int32 = 3
 	LoginClientboundCustomQuery                   int32 = 4
 	LoginClientboundCookieRequest                 int32 = 5
+	LoginClientboundApplyOptions                  int32 = 6
 	LoginServerboundHello                         int32 = 0
 	LoginServerboundKey                           int32 = 1
 	LoginServerboundCustomQueryAnswer             int32 = 2
 	LoginServerboundLoginAcknowledged             int32 = 3
 	LoginServerboundCookieResponse                int32 = 4
+	LoginServerboundOptionsApplied                int32 = 5
 	ConfigurationClientboundCookieRequest         int32 = 0
 	ConfigurationClientboundCustomPayload         int32 = 1
 	ConfigurationClientboundDisconnect            int32 = 2
@@ -40,6 +42,7 @@ const (
 	ConfigurationClientboundClearDialog           int32 = 18
 	ConfigurationClientboundShowDialog            int32 = 19
 	ConfigurationClientboundCodeOfConduct         int32 = 20
+	ConfigurationClientboundCommands              int32 = 21
 	ConfigurationServerboundClientInformation     int32 = 0
 	ConfigurationServerboundCookieResponse        int32 = 1
 	ConfigurationServerboundCustomPayload         int32 = 2
@@ -52,148 +55,149 @@ const (
 	ConfigurationServerboundAcceptCodeOfConduct   int32 = 9
 	PlayClientboundBundleDelimiter                int32 = 0
 	PlayClientboundAddEntity                      int32 = 1
-	PlayClientboundAnimate                        int32 = 2
-	PlayClientboundAwardStats                     int32 = 3
-	PlayClientboundBlockChangedAck                int32 = 4
-	PlayClientboundBlockDestruction               int32 = 5
-	PlayClientboundBlockEntityData                int32 = 6
-	PlayClientboundBlockEvent                     int32 = 7
-	PlayClientboundBlockUpdate                    int32 = 8
-	PlayClientboundBossEvent                      int32 = 9
-	PlayClientboundChangeDifficulty               int32 = 10
-	PlayClientboundChunkBatchFinished             int32 = 11
-	PlayClientboundChunkBatchStart                int32 = 12
-	PlayClientboundChunksBiomes                   int32 = 13
-	PlayClientboundClearTitles                    int32 = 14
-	PlayClientboundCommandSuggestions             int32 = 15
-	PlayClientboundCommands                       int32 = 16
-	PlayClientboundContainerClose                 int32 = 17
-	PlayClientboundContainerSetContent            int32 = 18
-	PlayClientboundContainerSetData               int32 = 19
-	PlayClientboundContainerSetSlot               int32 = 20
-	PlayClientboundCookieRequest                  int32 = 21
-	PlayClientboundCooldown                       int32 = 22
-	PlayClientboundCustomChatCompletions          int32 = 23
-	PlayClientboundCustomPayload                  int32 = 24
-	PlayClientboundDamageEvent                    int32 = 25
-	PlayClientboundDebugBlockValue                int32 = 26
-	PlayClientboundDebugChunkValue                int32 = 27
-	PlayClientboundDebugEntityValue               int32 = 28
-	PlayClientboundDebugEvent                     int32 = 29
-	PlayClientboundDebugSample                    int32 = 30
-	PlayClientboundDeleteChat                     int32 = 31
-	PlayClientboundDisconnect                     int32 = 32
-	PlayClientboundDisguisedChat                  int32 = 33
-	PlayClientboundEntityEvent                    int32 = 34
-	PlayClientboundEntityPositionSync             int32 = 35
-	PlayClientboundExplode                        int32 = 36
-	PlayClientboundAddTransientBlock              int32 = 37
-	PlayClientboundForgetLevelChunk               int32 = 38
-	PlayClientboundGameEvent                      int32 = 39
-	PlayClientboundGameRuleValues                 int32 = 40
-	PlayClientboundGameTestHighlightPos           int32 = 41
-	PlayClientboundMountScreenOpen                int32 = 42
-	PlayClientboundHurtAnimation                  int32 = 43
-	PlayClientboundInitializeBorder               int32 = 44
-	PlayClientboundKeepAlive                      int32 = 45
-	PlayClientboundLevelChunkWithLight            int32 = 46
-	PlayClientboundLevelEvent                     int32 = 47
-	PlayClientboundLevelParticles                 int32 = 48
-	PlayClientboundLightUpdate                    int32 = 49
-	PlayClientboundLogin                          int32 = 50
-	PlayClientboundLowDiskSpaceWarning            int32 = 51
-	PlayClientboundMapItemData                    int32 = 52
-	PlayClientboundMerchantOffers                 int32 = 53
-	PlayClientboundMoveEntityPos                  int32 = 54
-	PlayClientboundMoveEntityPosRot               int32 = 55
-	PlayClientboundMoveMinecartAlongTrack         int32 = 56
-	PlayClientboundMoveEntityRot                  int32 = 57
-	PlayClientboundMoveVehicle                    int32 = 58
-	PlayClientboundOpenBook                       int32 = 59
-	PlayClientboundOpenScreen                     int32 = 60
-	PlayClientboundOpenSignEditor                 int32 = 61
-	PlayClientboundPing                           int32 = 62
-	PlayClientboundPongResponse                   int32 = 63
-	PlayClientboundPlaceGhostRecipe               int32 = 64
-	PlayClientboundPlayerAbilities                int32 = 65
-	PlayClientboundPlayerChat                     int32 = 66
-	PlayClientboundPlayerCombatEnd                int32 = 67
-	PlayClientboundPlayerCombatEnter              int32 = 68
-	PlayClientboundPlayerCombatKill               int32 = 69
-	PlayClientboundPlayerInfoRemove               int32 = 70
-	PlayClientboundPlayerInfoUpdate               int32 = 71
-	PlayClientboundPlayerLookAt                   int32 = 72
-	PlayClientboundPlayerPosition                 int32 = 73
-	PlayClientboundPlayerRotation                 int32 = 74
-	PlayClientboundRecipeBookAdd                  int32 = 75
-	PlayClientboundRecipeBookRemove               int32 = 76
-	PlayClientboundRecipeBookSettings             int32 = 77
-	PlayClientboundRemoveEntities                 int32 = 78
-	PlayClientboundRemoveMobEffect                int32 = 79
-	PlayClientboundResetScore                     int32 = 80
-	PlayClientboundResourcePackPop                int32 = 81
-	PlayClientboundResourcePackPush               int32 = 82
-	PlayClientboundPostEffects                    int32 = 83
-	PlayClientboundRespawn                        int32 = 84
-	PlayClientboundRotateHead                     int32 = 85
-	PlayClientboundSectionBlocksUpdate            int32 = 86
-	PlayClientboundSelectAdvancementsTab          int32 = 87
-	PlayClientboundServerData                     int32 = 88
-	PlayClientboundSetActionBarText               int32 = 89
-	PlayClientboundSetBorderCenter                int32 = 90
-	PlayClientboundSetBorderLerpSize              int32 = 91
-	PlayClientboundSetBorderSize                  int32 = 92
-	PlayClientboundSetBorderWarningDelay          int32 = 93
-	PlayClientboundSetBorderWarningDistance       int32 = 94
-	PlayClientboundSetCamera                      int32 = 95
-	PlayClientboundSetChunkCacheCenter            int32 = 96
-	PlayClientboundSetChunkCacheRadius            int32 = 97
-	PlayClientboundSetCursorItem                  int32 = 98
-	PlayClientboundSetDefaultSpawnPosition        int32 = 99
-	PlayClientboundSetDisplayObjective            int32 = 100
-	PlayClientboundSetEntityData                  int32 = 101
-	PlayClientboundSetEntityLink                  int32 = 102
-	PlayClientboundSetEntityMotion                int32 = 103
-	PlayClientboundSetEquipment                   int32 = 104
-	PlayClientboundSetExperience                  int32 = 105
-	PlayClientboundSetHealth                      int32 = 106
-	PlayClientboundSetHeldSlot                    int32 = 107
-	PlayClientboundSetObjective                   int32 = 108
-	PlayClientboundSetPassengers                  int32 = 109
-	PlayClientboundSetPlayerInventory             int32 = 110
-	PlayClientboundSetPlayerTeam                  int32 = 111
-	PlayClientboundSetScore                       int32 = 112
-	PlayClientboundSetSimulationDistance          int32 = 113
-	PlayClientboundSetSubtitleText                int32 = 114
-	PlayClientboundSetTime                        int32 = 115
-	PlayClientboundSetTitleText                   int32 = 116
-	PlayClientboundSetTitlesAnimation             int32 = 117
-	PlayClientboundSoundEntity                    int32 = 118
-	PlayClientboundSound                          int32 = 119
-	PlayClientboundStartConfiguration             int32 = 120
-	PlayClientboundStopSound                      int32 = 121
-	PlayClientboundStoreCookie                    int32 = 122
-	PlayClientboundSwingAnimation                 int32 = 123
-	PlayClientboundSystemChat                     int32 = 124
-	PlayClientboundTabList                        int32 = 125
-	PlayClientboundTagQuery                       int32 = 126
-	PlayClientboundTakeItemEntity                 int32 = 127
-	PlayClientboundTeleportEntity                 int32 = 128
-	PlayClientboundTestInstanceBlockStatus        int32 = 129
-	PlayClientboundTickingState                   int32 = 130
-	PlayClientboundTickingStep                    int32 = 131
-	PlayClientboundTransfer                       int32 = 132
-	PlayClientboundUpdateAdvancements             int32 = 133
-	PlayClientboundUpdateAttributes               int32 = 134
-	PlayClientboundUpdateMobEffect                int32 = 135
-	PlayClientboundUpdateRecipes                  int32 = 136
-	PlayClientboundUpdateTags                     int32 = 137
-	PlayClientboundProjectilePower                int32 = 138
-	PlayClientboundCustomReportDetails            int32 = 139
-	PlayClientboundServerLinks                    int32 = 140
-	PlayClientboundWaypoint                       int32 = 141
-	PlayClientboundClearDialog                    int32 = 142
-	PlayClientboundShowDialog                     int32 = 143
+	PlayClientboundAddEntityMotion                int32 = 2
+	PlayClientboundAnimate                        int32 = 3
+	PlayClientboundAwardStats                     int32 = 4
+	PlayClientboundBlockChangedAck                int32 = 5
+	PlayClientboundBlockDestruction               int32 = 6
+	PlayClientboundBlockEntityData                int32 = 7
+	PlayClientboundBlockEvent                     int32 = 8
+	PlayClientboundBlockUpdate                    int32 = 9
+	PlayClientboundBossEvent                      int32 = 10
+	PlayClientboundChangeDifficulty               int32 = 11
+	PlayClientboundChunkBatchFinished             int32 = 12
+	PlayClientboundChunkBatchStart                int32 = 13
+	PlayClientboundChunksBiomes                   int32 = 14
+	PlayClientboundClearTitles                    int32 = 15
+	PlayClientboundCommandSuggestions             int32 = 16
+	PlayClientboundCommands                       int32 = 17
+	PlayClientboundContainerClose                 int32 = 18
+	PlayClientboundContainerSetContent            int32 = 19
+	PlayClientboundContainerSetData               int32 = 20
+	PlayClientboundContainerSetSlot               int32 = 21
+	PlayClientboundCookieRequest                  int32 = 22
+	PlayClientboundCooldown                       int32 = 23
+	PlayClientboundCustomChatCompletions          int32 = 24
+	PlayClientboundCustomPayload                  int32 = 25
+	PlayClientboundDamageEvent                    int32 = 26
+	PlayClientboundDebugBlockValue                int32 = 27
+	PlayClientboundDebugChunkValue                int32 = 28
+	PlayClientboundDebugEntityValue               int32 = 29
+	PlayClientboundDebugEvent                     int32 = 30
+	PlayClientboundDebugSample                    int32 = 31
+	PlayClientboundDeleteChat                     int32 = 32
+	PlayClientboundDisconnect                     int32 = 33
+	PlayClientboundDisguisedChat                  int32 = 34
+	PlayClientboundEntityEvent                    int32 = 35
+	PlayClientboundEntityPositionSync             int32 = 36
+	PlayClientboundExplode                        int32 = 37
+	PlayClientboundAddTransientBlock              int32 = 38
+	PlayClientboundForgetLevelChunk               int32 = 39
+	PlayClientboundGameEvent                      int32 = 40
+	PlayClientboundGameRuleValues                 int32 = 41
+	PlayClientboundGameTestHighlightPos           int32 = 42
+	PlayClientboundMountScreenOpen                int32 = 43
+	PlayClientboundHurtAnimation                  int32 = 44
+	PlayClientboundInitializeBorder               int32 = 45
+	PlayClientboundKeepAlive                      int32 = 46
+	PlayClientboundLevelChunkWithLight            int32 = 47
+	PlayClientboundLevelEvent                     int32 = 48
+	PlayClientboundLevelParticles                 int32 = 49
+	PlayClientboundLightUpdate                    int32 = 50
+	PlayClientboundLogin                          int32 = 51
+	PlayClientboundLowDiskSpaceWarning            int32 = 52
+	PlayClientboundMapItemData                    int32 = 53
+	PlayClientboundMerchantOffers                 int32 = 54
+	PlayClientboundMoveEntityPos                  int32 = 55
+	PlayClientboundMoveEntityPosRot               int32 = 56
+	PlayClientboundMoveMinecartAlongTrack         int32 = 57
+	PlayClientboundMoveEntityRot                  int32 = 58
+	PlayClientboundMoveVehicle                    int32 = 59
+	PlayClientboundOpenBook                       int32 = 60
+	PlayClientboundOpenScreen                     int32 = 61
+	PlayClientboundOpenSignEditor                 int32 = 62
+	PlayClientboundPing                           int32 = 63
+	PlayClientboundPongResponse                   int32 = 64
+	PlayClientboundPlaceGhostRecipe               int32 = 65
+	PlayClientboundPlayerAbilities                int32 = 66
+	PlayClientboundPlayerChat                     int32 = 67
+	PlayClientboundPlayerCombatEnd                int32 = 68
+	PlayClientboundPlayerCombatEnter              int32 = 69
+	PlayClientboundPlayerCombatKill               int32 = 70
+	PlayClientboundPlayerInfoRemove               int32 = 71
+	PlayClientboundPlayerInfoUpdate               int32 = 72
+	PlayClientboundPlayerLookAt                   int32 = 73
+	PlayClientboundPlayerPosition                 int32 = 74
+	PlayClientboundPlayerRotation                 int32 = 75
+	PlayClientboundRecipeBookAdd                  int32 = 76
+	PlayClientboundRecipeBookRemove               int32 = 77
+	PlayClientboundRecipeBookSettings             int32 = 78
+	PlayClientboundRemoveEntities                 int32 = 79
+	PlayClientboundRemoveMobEffect                int32 = 80
+	PlayClientboundResetScore                     int32 = 81
+	PlayClientboundResourcePackPop                int32 = 82
+	PlayClientboundResourcePackPush               int32 = 83
+	PlayClientboundPostEffects                    int32 = 84
+	PlayClientboundRespawn                        int32 = 85
+	PlayClientboundRotateHead                     int32 = 86
+	PlayClientboundSectionBlocksUpdate            int32 = 87
+	PlayClientboundSelectAdvancementsTab          int32 = 88
+	PlayClientboundServerData                     int32 = 89
+	PlayClientboundSetActionBarText               int32 = 90
+	PlayClientboundSetBorderCenter                int32 = 91
+	PlayClientboundSetBorderLerpSize              int32 = 92
+	PlayClientboundSetBorderSize                  int32 = 93
+	PlayClientboundSetBorderWarningDelay          int32 = 94
+	PlayClientboundSetBorderWarningDistance       int32 = 95
+	PlayClientboundSetCamera                      int32 = 96
+	PlayClientboundSetChunkCacheCenter            int32 = 97
+	PlayClientboundSetChunkCacheRadius            int32 = 98
+	PlayClientboundSetCursorItem                  int32 = 99
+	PlayClientboundSetDefaultSpawnPosition        int32 = 100
+	PlayClientboundSetDisplayObjective            int32 = 101
+	PlayClientboundSetEntityData                  int32 = 102
+	PlayClientboundSetEntityLink                  int32 = 103
+	PlayClientboundSetEntityMotion                int32 = 104
+	PlayClientboundSetEquipment                   int32 = 105
+	PlayClientboundSetExperience                  int32 = 106
+	PlayClientboundSetHealth                      int32 = 107
+	PlayClientboundSetHeldSlot                    int32 = 108
+	PlayClientboundSetObjective                   int32 = 109
+	PlayClientboundSetPassengers                  int32 = 110
+	PlayClientboundSetPlayerInventory             int32 = 111
+	PlayClientboundSetPlayerTeam                  int32 = 112
+	PlayClientboundSetScore                       int32 = 113
+	PlayClientboundSetSimulationDistance          int32 = 114
+	PlayClientboundSetSubtitleText                int32 = 115
+	PlayClientboundSetTime                        int32 = 116
+	PlayClientboundSetTitleText                   int32 = 117
+	PlayClientboundSetTitlesAnimation             int32 = 118
+	PlayClientboundSoundEntity                    int32 = 119
+	PlayClientboundSound                          int32 = 120
+	PlayClientboundStartConfiguration             int32 = 121
+	PlayClientboundStopSound                      int32 = 122
+	PlayClientboundStoreCookie                    int32 = 123
+	PlayClientboundSwingAnimation                 int32 = 124
+	PlayClientboundSystemChat                     int32 = 125
+	PlayClientboundTabList                        int32 = 126
+	PlayClientboundTagQuery                       int32 = 127
+	PlayClientboundTakeItemEntity                 int32 = 128
+	PlayClientboundTeleportEntity                 int32 = 129
+	PlayClientboundTestInstanceBlockStatus        int32 = 130
+	PlayClientboundTickingState                   int32 = 131
+	PlayClientboundTickingStep                    int32 = 132
+	PlayClientboundTransfer                       int32 = 133
+	PlayClientboundUpdateAdvancements             int32 = 134
+	PlayClientboundUpdateAttributes               int32 = 135
+	PlayClientboundUpdateMobEffect                int32 = 136
+	PlayClientboundUpdateRecipes                  int32 = 137
+	PlayClientboundUpdateTags                     int32 = 138
+	PlayClientboundProjectilePower                int32 = 139
+	PlayClientboundCustomReportDetails            int32 = 140
+	PlayClientboundServerLinks                    int32 = 141
+	PlayClientboundWaypoint                       int32 = 142
+	PlayClientboundClearDialog                    int32 = 143
+	PlayClientboundShowDialog                     int32 = 144
 	PlayServerboundAcceptTeleportation            int32 = 0
 	PlayServerboundAttack                         int32 = 1
 	PlayServerboundBlockEntityTagQuery            int32 = 2
@@ -278,16 +282,18 @@ ping_request`,
 	},
 	{
 		`login_disconnect
-hello
+key
 login_finished
-login_compression
+setup_compression
 custom_query
-cookie_request`,
+cookie_request
+apply_options`,
 		`hello
 key
 custom_query_answer
 login_acknowledged
-cookie_response`,
+cookie_response
+options_applied`,
 	},
 	{
 		`cookie_request
@@ -310,7 +316,8 @@ custom_report_details
 server_links
 clear_dialog
 show_dialog
-code_of_conduct`,
+code_of_conduct
+commands`,
 		`client_information
 cookie_response
 custom_payload
@@ -325,6 +332,7 @@ accept_code_of_conduct`,
 	{
 		`bundle_delimiter
 add_entity
+add_entity_motion
 animate
 award_stats
 block_changed_ack

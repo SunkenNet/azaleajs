@@ -19,7 +19,7 @@ func (*ServerboundPlayerAction) ID() int32 { return packetid.PlayServerboundPlay
 func (*ServerboundPlayerAction) serverboundPacket() {}
 
 func (p *ServerboundPlayerAction) Read(r *buf.Reader) {
-	p.Action = common.ReadEnum[PlayerActionKind](r, 9)
+	p.Action = common.ReadEnum[PlayerActionKind](r, 10)
 	p.Pos = core.ReadBlockPos(r)
 	p.Direction = core.ReadDirection(r)
 	p.Seq = r.VarU32()
@@ -42,6 +42,7 @@ const (
 	PlayerActionKindDropAllItems
 	PlayerActionKindDropItem
 	PlayerActionKindReleaseUseItem
+	PlayerActionKindCancelUseItem
 	PlayerActionKindSwapItemWithOffhand
 	PlayerActionKindStab
 )

@@ -9,10 +9,8 @@ import (
 type CommonPlayerSpawnInfo struct {
 	DimensionType     data.DimensionKind
 	Dimension         core.Identifier
-	Seed              int64
 	GameType          core.GameMode
 	PreviousGameType  core.OptionalGameMode
-	IsDebug           bool
 	IsFlat            bool
 	LastDeathLocation *core.GlobalPos
 	PortalCooldown    uint32
@@ -23,10 +21,8 @@ func ReadCommonPlayerSpawnInfo(r *buf.Reader) CommonPlayerSpawnInfo {
 	return CommonPlayerSpawnInfo{
 		DimensionType:     data.Read[data.DimensionKind](r),
 		Dimension:         core.ReadIdentifier(r),
-		Seed:              r.I64(),
 		GameType:          core.ReadGameMode(r),
 		PreviousGameType:  core.ReadOptionalGameMode(r),
-		IsDebug:           r.Bool(),
 		IsFlat:            r.Bool(),
 		LastDeathLocation: buf.Option(r, core.ReadGlobalPos),
 		PortalCooldown:    r.VarU32(),
@@ -37,10 +33,8 @@ func ReadCommonPlayerSpawnInfo(r *buf.Reader) CommonPlayerSpawnInfo {
 func WriteCommonPlayerSpawnInfo(w *buf.Writer, v CommonPlayerSpawnInfo) {
 	data.Write[data.DimensionKind](w, v.DimensionType)
 	core.WriteIdentifier(w, v.Dimension)
-	w.I64(v.Seed)
 	core.WriteGameMode(w, v.GameType)
 	core.WriteOptionalGameMode(w, v.PreviousGameType)
-	w.Bool(v.IsDebug)
 	w.Bool(v.IsFlat)
 	buf.WriteOption(w, v.LastDeathLocation, core.WriteGlobalPos)
 	w.VarU32(v.PortalCooldown)

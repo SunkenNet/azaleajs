@@ -22,7 +22,7 @@ func TestProtocolWikiExample(t *testing.T) {
 
 func TestBitStorageVanillaVectors(t *testing.T) {
 	var fx bitStorageFixture
-	readJSON(t, "bitstorage_26.3.json", &fx)
+	readJSON(t, "bitstorage_26.4.1.json", &fx)
 	if len(fx.Magic) != 3*len(divideMagic) {
 		t.Fatalf("vanilla MAGIC has %d ints, the port %d rows", len(fx.Magic), len(divideMagic))
 	}

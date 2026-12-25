@@ -69,9 +69,9 @@ type PacketReadErrorEvent struct {
 	Err    error
 }
 
-// ReceiveHelloEvent is the server asking for encryption.
+// ReceiveHelloEvent is the server starting the key exchange.
 type ReceiveHelloEvent struct {
-	Packet  login.ClientboundHello
+	Packet  login.ClientboundKey
 	Account *Account
 }
 

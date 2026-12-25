@@ -210,7 +210,7 @@ func (s *ChunkStorage) GetBiome(pos core.BlockPos) (data.Biome, bool) {
 		return 0, false
 	}
 	c.mu.RLock()
-	biome, ok := c.chunk.GetBiome(pos.ChunkBiomePos(), s.minY)
+	biome, ok := c.chunk.GetBiome(pos.ChunkBlockPos(), s.minY)
 	c.mu.RUnlock()
 	return biome, ok
 }

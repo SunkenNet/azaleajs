@@ -45,9 +45,9 @@ func TestKnownIDs(t *testing.T) {
 		konst int32
 		want  int32
 	}{
-		{Play, Clientbound, "keep_alive", PlayClientboundKeepAlive, 0x2d},
-		{Play, Clientbound, "level_chunk_with_light", PlayClientboundLevelChunkWithLight, 0x2e},
-		{Login, Clientbound, "login_compression", LoginClientboundLoginCompression, 3},
+		{Play, Clientbound, "keep_alive", PlayClientboundKeepAlive, 0x2e},
+		{Play, Clientbound, "level_chunk_with_light", PlayClientboundLevelChunkWithLight, 0x2f},
+		{Login, Clientbound, "setup_compression", LoginClientboundSetupCompression, 3},
 		{Play, Serverbound, "keep_alive", PlayServerboundKeepAlive, 0x1c},
 		{Handshake, Serverbound, "intention", HandshakeServerboundIntention, 0},
 	} {
@@ -63,7 +63,7 @@ func reportsDir() string {
 		return dir
 	}
 	home, _ := os.UserHomeDir()
-	return filepath.Join(home, ".cache", "azaleajs", "reports", "26.3", "reports")
+	return filepath.Join(home, ".cache", "azaleajs", "reports", "26.4.1", "reports")
 }
 
 func TestMatchesReport(t *testing.T) {

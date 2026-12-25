@@ -38,7 +38,7 @@ func TestRegistryHasCommonEntries(t *testing.T) {
 	}
 	text := RegistryJSON()
 	for _, want := range []string{
-		`{"version":"26.3","protocol":777,"blocks":[{"id":0,"name":"air","displayName":"Air","hardness":0.0,"resistance":0.0,"diggable":true,"boundingBox":"empty","minStateId":0,"maxStateId":0,"defaultState":0,"transparent":true,"requiresTool":false},{"id":1,"name":"stone","displayName":"Stone","hardness":1.5,"resistance":6.0,"diggable":true,"boundingBox":"block","minStateId":1,"maxStateId":1,"defaultState":1,"transparent":false,"requiresTool":true},`,
+		`{"version":"26.4.1","protocol":779,"blocks":[{"id":0,"name":"air","displayName":"Air","hardness":0.0,"resistance":0.0,"diggable":true,"boundingBox":"empty","minStateId":0,"maxStateId":0,"defaultState":0,"transparent":true,"requiresTool":false},{"id":1,"name":"stone","displayName":"Stone","hardness":1.5,"resistance":6.0,"diggable":true,"boundingBox":"block","minStateId":1,"maxStateId":1,"defaultState":1,"transparent":false,"requiresTool":true},`,
 		`"name":"bread","displayName":"Bread","foodPoints":5,"stackSize":64}`,
 		`"name":"zombie","displayName":"Zombie","category":"hostile"}`,
 	} {

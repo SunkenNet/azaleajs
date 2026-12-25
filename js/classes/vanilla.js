@@ -7,7 +7,7 @@
 // health, how it fights, 0 to 15); a friendly mob's is what it is worth (food, wool, a mount, trades).
 
 const HOSTILE_TIERS = {
-  silverfish: 2, endermite: 2, slime: 3, zombie: 4, husk: 4, zombie_villager: 4, spider: 4, magma_cube: 4, drowned: 5,
+  silverfish: 2, endermite: 2, slime: 3, zombie: 4, husk: 4, zombie_villager: 4, frostbite: 5, spider: 4, magma_cube: 4, drowned: 5,
   cave_spider: 5, phantom: 5, skeleton: 6, stray: 6, bogged: 6, parched: 6, witch: 6, guardian: 6, shulker: 6, vex: 6,
   pillager: 6, creaking: 6, zombie_nautilus: 4, blaze: 7, ghast: 7, breeze: 7, hoglin: 7, zoglin: 7, creeper: 8,
   wither_skeleton: 8, vindicator: 8, illusioner: 8, evoker: 9, piglin_brute: 9, ravager: 10, giant: 10,
@@ -72,7 +72,7 @@ export const rules = [
 
   // Flags.
   { id: 'entity.ranged', kind: 'entity', flags: ['ranged'],
-    names: ['skeleton', 'stray', 'bogged', 'parched', 'pillager', 'witch', 'blaze', 'ghast', 'guardian', 'elder_guardian',
+    names: ['skeleton', 'stray', 'bogged', 'parched', 'frostbite', 'pillager', 'witch', 'blaze', 'ghast', 'guardian', 'elder_guardian',
       'shulker', 'evoker', 'illusioner', 'llama', 'trader_llama', 'breeze', 'drowned', 'wither', 'ender_dragon', 'snow_golem'] },
   { id: 'entity.explodes', kind: 'entity', names: ['creeper', 'ghast', 'wither'], flags: ['explodes'] },
   { id: 'entity.flies', kind: 'entity', flags: ['flies'],

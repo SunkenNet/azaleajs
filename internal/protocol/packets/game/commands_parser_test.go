@@ -9,19 +9,17 @@ import (
 	"azaleajs/internal/protocol/packets/game"
 )
 
-// The ids are positions in vanilla 26.3's command_argument_type registry; a
+// The ids are positions in vanilla 26.4.1's command_argument_type registry; a
 // captured commands packet that uses dialog, feature or uuid arguments put
 // azalea's older numbering out of step.
 func TestBrigadierParserRegistryIDs(t *testing.T) {
+	// the types that take a context name one, whose id follows
 	for id, parser := range map[int32]game.BrigadierParser{
-		0:  game.BrigadierParserBool{},
-		55: game.BrigadierParserContextFloatProvider{},
-		56: game.BrigadierParserContextIntProvider{},
-		57: game.BrigadierParserSlotSource{},
-		58: game.BrigadierParserDialog{},
-		59: game.BrigadierParserFeature{},
-		60: game.BrigadierParserSwingAnimation{},
-		61: game.BrigadierParserUUID{},
+		4:  game.BrigadierParserBool{},
+		9:  game.BrigadierParserDialog{},
+		14: game.BrigadierParserFeature{},
+		52: game.BrigadierParserSwingAnimation{},
+		59: game.BrigadierParserUUID{},
 	} {
 		var w buf.Writer
 		game.WriteBrigadierParser(&w, parser)
@@ -33,7 +31,7 @@ func TestBrigadierParserRegistryIDs(t *testing.T) {
 			t.Errorf("id %d read as %T (%v), want %T", id, got, r.Err(), parser)
 		}
 	}
-	r := buf.NewReader(buf.AppendVarInt(nil, 62))
+	r := buf.NewReader(buf.AppendVarInt(nil, 63))
 	if game.ReadBrigadierParser(r); r.Err() == nil {
 		t.Error("an unknown argument type id read without error")
 	}

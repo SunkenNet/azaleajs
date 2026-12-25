@@ -3,6 +3,7 @@ package conn
 import (
 	"bytes"
 	"crypto/aes"
+	"crypto/cipher"
 	"encoding/hex"
 	"math/rand/v2"
 	"testing"
@@ -118,4 +119,9 @@ func TestCFB8PanicsOnShortOutput(t *testing.T) {
 		}
 	}()
 	enc.XORKeyStream(make([]byte, 1), make([]byte, 2))
+}
+
+// newCiphers is both directions of a stream with its key as the IV.
+func newCiphers(key [16]byte) (enc, dec cipher.Stream) {
+	return NewCFB8Encrypter(newBlock(key), key[:]), NewCFB8Decrypter(newBlock(key), key[:])
 }

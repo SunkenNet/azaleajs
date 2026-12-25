@@ -155,7 +155,7 @@ func reportsDir() string {
 		return dir
 	}
 	home, _ := os.UserHomeDir()
-	return filepath.Join(home, ".cache", "azaleajs", "reports", "26.3", "reports")
+	return filepath.Join(home, ".cache", "azaleajs", "reports", "26.4.1", "reports")
 }
 
 func TestMatchesReport(t *testing.T) {

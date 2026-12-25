@@ -46,10 +46,6 @@ func blockIndex(pos core.ChunkSectionBlockPos) int {
 	return (int(pos.Y&15)<<4|int(pos.Z&15))<<4 | int(pos.X&15)
 }
 
-func biomeIndex(pos core.ChunkSectionBiomePos) int {
-	return (int(pos.Y&3)<<2|int(pos.Z&3))<<2 | int(pos.X&3)
-}
-
 func (s *Section) GetBlockState(pos core.ChunkSectionBlockPos) block.State {
 	return s.States.Get(blockIndex(pos))
 }
@@ -65,16 +61,17 @@ func (s *Section) GetAndSetBlockState(pos core.ChunkSectionBlockPos, state block
 	return previous
 }
 
-func (s *Section) GetBiome(pos core.ChunkSectionBiomePos) data.Biome {
-	return s.Biomes.Get(biomeIndex(pos))
+// GetBiome is the biome of one block.
+func (s *Section) GetBiome(pos core.ChunkSectionBlockPos) data.Biome {
+	return s.Biomes.Get(blockIndex(pos))
 }
 
-func (s *Section) SetBiome(pos core.ChunkSectionBiomePos, biome data.Biome) {
-	s.Biomes.Set(biomeIndex(pos), biome)
+func (s *Section) SetBiome(pos core.ChunkSectionBlockPos, biome data.Biome) {
+	s.Biomes.Set(blockIndex(pos), biome)
 }
 
-func (s *Section) GetAndSetBiome(pos core.ChunkSectionBiomePos, biome data.Biome) data.Biome {
-	return s.Biomes.GetAndSet(biomeIndex(pos), biome)
+func (s *Section) GetAndSetBiome(pos core.ChunkSectionBlockPos, biome data.Biome) data.Biome {
+	return s.Biomes.GetAndSet(blockIndex(pos), biome)
 }
 
 func (s Section) Clone() Section {

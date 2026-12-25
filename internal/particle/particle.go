@@ -97,7 +97,7 @@ type GeyserBaseParticle struct {
 }
 
 // DataFor is a zero value of the options a particle kind has, or nil. It
-// follows the option codecs vanilla 26.3's ParticleTypes registers, which
+// follows the option codecs vanilla 26.4.1's ParticleTypes registers, which
 // have outgrown azalea's list.
 func DataFor(k registry.ParticleKind) Data {
 	switch k {
@@ -114,7 +114,7 @@ func DataFor(k registry.ParticleKind) Data {
 		return DustColorTransitionParticle{}
 	case registry.ParticleKindEntityEffect, registry.ParticleKindTintedLeaves, registry.ParticleKindFlash:
 		return ColorParticle{}
-	case registry.ParticleKindDragonBreath:
+	case registry.ParticleKindDragonBreath, registry.ParticleKindCurrentDown, registry.ParticleKindBubbleColumnUp:
 		return PowerParticle{}
 	case registry.ParticleKindEffect, registry.ParticleKindInstantEffect:
 		return SpellParticle{}

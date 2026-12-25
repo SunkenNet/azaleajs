@@ -1793,11 +1793,13 @@ type SmallFireballMetadata struct {
 
 func (m *SmallFireballMetadata) AsSmallFireball() *SmallFireballMetadata { return m }
 
-type SnowballMetadata struct {
+type ThrowableBallProjectileMetadata struct {
 	ThrowableItemProjectileMetadata
 }
 
-func (m *SnowballMetadata) AsSnowball() *SnowballMetadata { return m }
+func (m *ThrowableBallProjectileMetadata) AsThrowableBallProjectile() *ThrowableBallProjectileMetadata {
+	return m
+}
 
 type ThrownEggMetadata struct {
 	ThrowableItemProjectileMetadata
@@ -2177,6 +2179,12 @@ func (m *GuardianMetadata) applyItem(index uint8, v DataValue) error {
 	return nil
 }
 
+type IceBallMetadata struct {
+	ThrowableBallProjectileMetadata
+}
+
+func (m *IceBallMetadata) AsIceBall() *IceBallMetadata { return m }
+
 type IronGolemMetadata struct {
 	AbstractGolemMetadata
 	PlayerCreated bool
@@ -2281,6 +2289,12 @@ func (m *SnowGolemMetadata) applyItem(index uint8, v DataValue) error {
 	}
 	return nil
 }
+
+type SnowballMetadata struct {
+	ThrowableBallProjectileMetadata
+}
+
+func (m *SnowballMetadata) AsSnowball() *SnowballMetadata { return m }
 
 type SpiderMetadata struct {
 	MonsterMetadata
@@ -2434,9 +2448,10 @@ func (m *ZoglinMetadata) applyItem(index uint8, v DataValue) error {
 
 type ZombieMetadata struct {
 	MonsterMetadata
-	ZombieBaby        bool
-	SpecialType       int32
-	DrownedConversion bool
+	ZombieBaby          bool
+	SpecialType         int32
+	DrownedConversion   bool
+	FrostbiteConversion bool
 }
 
 func (m *ZombieMetadata) AsZombie() *ZombieMetadata { return m }
@@ -2461,6 +2476,12 @@ func (m *ZombieMetadata) applyItem(index uint8, v DataValue) error {
 			return wrongType(v, index, "DrownedConversion")
 		}
 		m.DrownedConversion = bool(x)
+	case 19:
+		x, ok := v.(BooleanValue)
+		if !ok {
+			return wrongType(v, index, "FrostbiteConversion")
+		}
+		m.FrostbiteConversion = bool(x)
 	default:
 		if index < 16 {
 			return m.MonsterMetadata.applyItem(index, v)
@@ -3176,6 +3197,12 @@ func (m *RaiderMetadata) applyItem(index uint8, v DataValue) error {
 	return nil
 }
 
+type RangedZombieMetadata struct {
+	ZombieMetadata
+}
+
+func (m *RangedZombieMetadata) AsRangedZombie() *RangedZombieMetadata { return m }
+
 type SheepMetadata struct {
 	AnimalMetadata
 	SheepSheared bool
@@ -3478,26 +3505,26 @@ func (m *ZombieVillagerMetadata) AsZombieVillager() *ZombieVillagerMetadata { re
 
 func (m *ZombieVillagerMetadata) applyItem(index uint8, v DataValue) error {
 	switch index {
-	case 19:
+	case 20:
 		x, ok := v.(BooleanValue)
 		if !ok {
 			return wrongType(v, index, "Converting")
 		}
 		m.Converting = bool(x)
-	case 20:
+	case 21:
 		x, ok := v.(VillagerData)
 		if !ok {
 			return wrongType(v, index, "ZombieVillagerVillagerData")
 		}
 		m.ZombieVillagerVillagerData = x
-	case 21:
+	case 22:
 		x, ok := v.(BooleanValue)
 		if !ok {
 			return wrongType(v, index, "ZombieVillagerVillagerDataFinalized")
 		}
 		m.ZombieVillagerVillagerDataFinalized = bool(x)
 	default:
-		if index < 19 {
+		if index < 20 {
 			return m.ZombieMetadata.applyItem(index, v)
 		}
 	}
@@ -3680,6 +3707,12 @@ func (m *CowMetadata) applyItem(index uint8, v DataValue) error {
 	}
 	return nil
 }
+
+type FrostbiteMetadata struct {
+	RangedZombieMetadata
+}
+
+func (m *FrostbiteMetadata) AsFrostbite() *FrostbiteMetadata { return m }
 
 type GlowSquidMetadata struct {
 	SquidMetadata
@@ -4129,6 +4162,7 @@ var metadataConstructors = [registry.NumEntityKind]func() Metadata{
 	registry.EntityKindFireworkRocket:       func() Metadata { m := &FireworkRocketEntityMetadata{}; m.initDefaults(); return m },
 	registry.EntityKindFox:                  func() Metadata { m := &FoxMetadata{}; m.initDefaults(); return m },
 	registry.EntityKindFrog:                 func() Metadata { m := &FrogMetadata{}; m.initDefaults(); return m },
+	registry.EntityKindFrostbite:            func() Metadata { m := &FrostbiteMetadata{}; m.initDefaults(); return m },
 	registry.EntityKindFurnaceMinecart:      func() Metadata { m := &MinecartFurnaceMetadata{}; m.initDefaults(); return m },
 	registry.EntityKindGhast:                func() Metadata { m := &GhastMetadata{}; m.initDefaults(); return m },
 	registry.EntityKindHappyGhast:           func() Metadata { m := &HappyGhastMetadata{}; m.initDefaults(); return m },
@@ -4141,6 +4175,7 @@ var metadataConstructors = [registry.NumEntityKind]func() Metadata{
 	registry.EntityKindHopperMinecart:       newHopperMinecartMetadata,
 	registry.EntityKindHorse:                func() Metadata { m := &HorseMetadata{}; m.initDefaults(); return m },
 	registry.EntityKindHusk:                 func() Metadata { m := &HuskMetadata{}; m.initDefaults(); return m },
+	registry.EntityKindIceBall:              func() Metadata { m := &IceBallMetadata{}; m.initDefaults(); return m },
 	registry.EntityKindIllusioner:           func() Metadata { m := &IllusionerMetadata{}; m.initDefaults(); return m },
 	registry.EntityKindInteraction:          func() Metadata { m := &InteractionMetadata{}; m.initDefaults(); return m },
 	registry.EntityKindIronGolem:            func() Metadata { m := &IronGolemMetadata{}; m.initDefaults(); return m },

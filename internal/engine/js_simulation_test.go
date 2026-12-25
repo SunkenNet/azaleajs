@@ -305,7 +305,7 @@ func simuStateReadsTheEngine(t *testing.T, w simuWorld) {
 	simuEqual(t, jsonv.Get(state, "below"), `"stone"`, state)
 	simuEqual(t, jsonv.Get(state, "username"), `"sim_bot"`, state)
 	simuEqual(t, jsonv.Get(state, "mode"), `"survival"`, state)
-	simuEqual(t, jsonv.Get(state, "version"), `"26.3"`, state)
+	simuEqual(t, jsonv.Get(state, "version"), `"26.4.1"`, state)
 	if eyes := simuNumber(t, jsonv.Get(state, "eyes"), state); math.Abs(eyes-1.62) >= 0.01 {
 		t.Fatalf("eyes %v: %s", eyes, jsonv.Marshal(state))
 	}

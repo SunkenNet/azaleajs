@@ -12,11 +12,9 @@ type ClientboundExplode struct {
 	Center            core.Vec3
 	Radius            float32
 	BlockCount        int32
-	PlayerKnockback   *core.Vec3
-	ExplosionParticle particle.Particle
-	ExplosionSound    registry.Holder[registry.SoundEvent, core.CustomSound]
+	ExplosionParticle *particle.Particle
+	ExplosionSound    *registry.Holder[registry.SoundEvent, core.CustomSound]
 	BlockParticles    []WeightedParticle
-	PlaySound         bool
 }
 
 func (*ClientboundExplode) ID() int32 { return packetid.PlayClientboundExplode }
@@ -27,22 +25,26 @@ func (p *ClientboundExplode) Read(r *buf.Reader) {
 	p.Center = core.ReadVec3(r)
 	p.Radius = r.F32()
 	p.BlockCount = r.I32()
-	p.PlayerKnockback = buf.Option(r, core.ReadVec3)
-	p.ExplosionParticle = particle.ReadParticle(r)
-	p.ExplosionSound = registry.ReadHolder[registry.SoundEvent](r, core.ReadCustomSound)
+	p.ExplosionParticle = buf.Option(r, particle.ReadParticle)
+	p.ExplosionSound = buf.Option(r, readExplosionSound)
 	p.BlockParticles = buf.List(r, ReadWeightedParticle)
-	p.PlaySound = r.Bool()
 }
 
 func (p *ClientboundExplode) Write(w *buf.Writer) {
 	core.WriteVec3(w, p.Center)
 	w.F32(p.Radius)
 	w.I32(p.BlockCount)
-	buf.WriteOption(w, p.PlayerKnockback, core.WriteVec3)
-	particle.WriteParticle(w, p.ExplosionParticle)
-	registry.WriteHolder(w, p.ExplosionSound, core.WriteCustomSound)
+	buf.WriteOption(w, p.ExplosionParticle, particle.WriteParticle)
+	buf.WriteOption(w, p.ExplosionSound, writeExplosionSound)
 	buf.WriteList(w, p.BlockParticles, WriteWeightedParticle)
-	w.Bool(p.PlaySound)
+}
+
+func readExplosionSound(r *buf.Reader) registry.Holder[registry.SoundEvent, core.CustomSound] {
+	return registry.ReadHolder[registry.SoundEvent](r, core.ReadCustomSound)
+}
+
+func writeExplosionSound(w *buf.Writer, h registry.Holder[registry.SoundEvent, core.CustomSound]) {
+	registry.WriteHolder(w, h, core.WriteCustomSound)
 }
 
 type ExplosionParticleInfo struct {

@@ -336,8 +336,8 @@ func TestConvertCommands(t *testing.T) {
 		{game.BrigadierParserVec3{}, `{"parser":"minecraft:vec3"}`},
 		{game.BrigadierParserNbtCompoundTag{}, `{"parser":"minecraft:nbt_compound_tag"}`},
 		{game.BrigadierParserScoreHolder{AllowsMultiple: true}, `{"parser":"minecraft:score_holder"}`},
-		{game.BrigadierParserTime{Min: 1}, `{"parser":"minecraft:time"}`},
-		{game.BrigadierParserResourceOrTagKey{RegistryKey: core.NewIdentifier("item")}, `{"parser":"minecraft:resource_or_tag_key"}`},
+		{game.BrigadierParserTime{Value: game.BrigadierNumber[int32]{Min: pointerTo(int32(1))}}, `{"parser":"minecraft:time"}`},
+		{game.BrigadierParserResourceOrTag{RegistryKey: core.NewIdentifier("item")}, `{"parser":"minecraft:resource_or_tag"}`},
 		{game.BrigadierParserUUID{}, `{"parser":"minecraft:uuid"}`},
 	}
 	for _, test := range parsers {

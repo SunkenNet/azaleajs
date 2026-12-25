@@ -19,6 +19,7 @@ type dumpedShape struct {
 }
 
 type dumpedState struct {
+	id                 int
 	collision, outline int
 	full, empty        bool
 	fluidKind          string
@@ -93,6 +94,7 @@ func readBlockDump(t *testing.T) ([]dumpedShape, []dumpedState) {
 				return float32(v)
 			}
 			st := dumpedState{
+				id:           atoi(fields[1]),
 				collision:    atoi(fields[2]),
 				outline:      atoi(fields[3]),
 				full:         fields[4] == "1",
@@ -107,9 +109,6 @@ func readBlockDump(t *testing.T) ([]dumpedShape, []dumpedState) {
 			for _, p := range fields[12:] {
 				k, v, _ := strings.Cut(p, "=")
 				st.probes[k] = atoi(v)
-			}
-			if atoi(fields[1]) != len(states) {
-				t.Fatalf("state lines out of order at %s", fields[1])
 			}
 			states = append(states, st)
 		}
@@ -150,12 +149,10 @@ func sameShape(want dumpedShape, got *VoxelShape) bool {
 var fluidKindNames = map[FluidKind]string{FluidEmpty: "Empty", FluidWater: "Water", FluidLava: "Lava"}
 
 // TestBlocksMatchAzalea checks every block state's shapes, offset shapes,
-// fluid and friction against a dump from azalea itself.
+// fluid and friction against a dump from azalea itself, of 26.3 and numbered
+// as 26.4.1 numbers the same states.
 func TestBlocksMatchAzalea(t *testing.T) {
 	shapes, states := readBlockDump(t)
-	if len(states) != int(block.StateCount) {
-		t.Fatalf("azalea has %d states, block has %d", len(states), block.StateCount)
-	}
 	probes := map[string]core.BlockPos{"0": {X: 5, Y: 7, Z: -9}, "1": {X: -123, Y: 64, Z: 77}}
 	failures := 0
 	fail := func(format string, args ...any) {
@@ -164,8 +161,8 @@ func TestBlocksMatchAzalea(t *testing.T) {
 			t.Errorf(format, args...)
 		}
 	}
-	for id, want := range states {
-		s := block.State(id)
+	for _, want := range states {
+		s := block.State(want.id)
 		if !sameShape(shapes[want.collision], BaseCollisionShape(s)) {
 			fail("%v: collision shape differs from azalea's shape %d", s, want.collision)
 		}

@@ -99,19 +99,16 @@ func (c *Chunk) SetBlockState(pos core.ChunkBlockPos, state block.State, minY in
 	c.GetAndSetBlockState(pos, state, minY)
 }
 
-// GetBiome takes pos.Y in biome cells (block y >> 2), as core.ChunkBiomePos
-// has it. azalea finds the section from that y as if it were a block y, which
-// picks the wrong section; this finds it from the block y.
-func (c *Chunk) GetBiome(pos core.ChunkBiomePos, minY int32) (data.Biome, bool) {
-	blockY := pos.Y << 2
-	if blockY < minY {
+// GetBiome is the biome of one block; false outside the chunk.
+func (c *Chunk) GetBiome(pos core.ChunkBlockPos, minY int32) (data.Biome, bool) {
+	if pos.Y < minY {
 		return 0, false
 	}
-	index := SectionIndex(blockY, minY)
+	index := SectionIndex(pos.Y, minY)
 	if index >= uint32(len(c.Sections)) {
 		return 0, false
 	}
-	return c.Sections[index].GetBiome(pos.ChunkSectionBiomePos()), true
+	return c.Sections[index].GetBiome(pos.ChunkSectionBlockPos()), true
 }
 
 func (c Chunk) Clone() Chunk {

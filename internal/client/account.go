@@ -95,14 +95,8 @@ func (a *Account) Refresh(ctx context.Context) error {
 }
 
 // join tells the session server the client is joining the server.
-func (a *Account) join(ctx context.Context, publicKey, sharedSecret []byte, serverID string) error {
-	return a.authClient().Join(ctx, auth.JoinOptions{
-		AccessToken:  a.AccessToken(),
-		PublicKey:    publicKey,
-		SharedSecret: sharedSecret,
-		UUID:         a.uuid,
-		ServerID:     serverID,
-	})
+func (a *Account) join(ctx context.Context, serverID string) error {
+	return a.authClient().Join(ctx, auth.JoinOptions{AccessToken: a.AccessToken(), UUID: a.uuid, ServerID: serverID})
 }
 
 func (a *Account) fetchCertificates(ctx context.Context) (auth.Certificates, error) {

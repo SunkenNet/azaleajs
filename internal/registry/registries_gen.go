@@ -7,6 +7,7 @@ const (
 	RegistrySoundEvent
 	RegistryFluid
 	RegistryMobEffect
+	RegistryDispenseBehaviorType
 	RegistryBlock
 	RegistryDebugSubscription
 	RegistryEntityType
@@ -16,7 +17,7 @@ const (
 	RegistryBlockEntityType
 	RegistryCustomStat
 	RegistryChunkStatus
-	RegistryRuleTest
+	RegistryRuleTestType
 	RegistryRuleBlockEntityModifier
 	RegistryPosRuleTest
 	RegistryMenu
@@ -25,6 +26,7 @@ const (
 	RegistryAttribute
 	RegistryPositionSourceType
 	RegistryCommandArgumentType
+	RegistryCommandSuggestionType
 	RegistryStatType
 	RegistryVillagerType
 	RegistryVillagerProfession
@@ -106,16 +108,17 @@ var registryInfos = [registryCount]registryInfo{
 	{name: "sound_event", def: -1, names: soundEventNames},
 	{name: "fluid", def: 0, names: fluidNames},
 	{name: "mob_effect", def: -1, names: mobEffectNames},
+	{name: "dispense_behavior_type", def: -1, names: dispenseBehaviorKindNames},
 	{name: "block", def: 0, names: blockKindNames},
 	{name: "debug_subscription", def: -1, names: debugSubscriptionNames},
-	{name: "entity_type", def: 101, names: entityKindNames},
+	{name: "entity_type", def: 103, names: entityKindNames},
 	{name: "item", def: 0, names: itemKindNames},
 	{name: "potion", def: -1, names: potionNames},
 	{name: "particle_type", def: -1, names: particleKindNames},
 	{name: "block_entity_type", def: -1, names: blockEntityKindNames},
 	{name: "custom_stat", def: -1, names: customStatNames},
 	{name: "chunk_status", def: 0, names: chunkStatusNames},
-	{name: "rule_test", def: -1, names: ruleTestNames},
+	{name: "rule_test_type", def: -1, names: ruleTestKindNames},
 	{name: "rule_block_entity_modifier", def: -1, names: ruleBlockEntityModifierNames},
 	{name: "pos_rule_test", def: -1, names: posRuleTestNames},
 	{name: "menu", def: -1, names: menuKindNames},
@@ -124,6 +127,7 @@ var registryInfos = [registryCount]registryInfo{
 	{name: "attribute", def: -1, names: attributeNames},
 	{name: "position_source_type", def: -1, names: positionSourceKindNames},
 	{name: "command_argument_type", def: -1, names: commandArgumentKindNames},
+	{name: "command_suggestion_type", def: -1, names: commandSuggestionKindNames},
 	{name: "stat_type", def: -1, names: statKindNames},
 	{name: "villager_type", def: 2, names: villagerKindNames},
 	{name: "villager_profession", def: 0, names: villagerProfessionNames},
@@ -340,7 +344,7 @@ resonate_15`
 
 type SoundEvent int32
 
-const NumSoundEvent = 1991
+const NumSoundEvent = 2049
 
 const (
 	SoundEventEntityAllayAmbientWithItem SoundEvent = iota
@@ -372,30 +376,10 @@ const (
 	SoundEventAmbientUnderwaterLoopAdditions
 	SoundEventAmbientUnderwaterLoopAdditionsRare
 	SoundEventAmbientUnderwaterLoopAdditionsUltraRare
-	SoundEventBlockAmethystBlockBreak
 	SoundEventBlockAmethystBlockChime
-	SoundEventBlockAmethystBlockFall
-	SoundEventBlockAmethystBlockHit
-	SoundEventBlockAmethystBlockPlace
 	SoundEventBlockAmethystBlockResonate
-	SoundEventBlockAmethystBlockStep
-	SoundEventBlockAmethystClusterBreak
-	SoundEventBlockAmethystClusterFall
-	SoundEventBlockAmethystClusterHit
-	SoundEventBlockAmethystClusterPlace
-	SoundEventBlockAmethystClusterStep
-	SoundEventBlockAncientDebrisBreak
-	SoundEventBlockAncientDebrisStep
-	SoundEventBlockAncientDebrisPlace
-	SoundEventBlockAncientDebrisHit
-	SoundEventBlockAncientDebrisFall
-	SoundEventBlockAnvilBreak
 	SoundEventBlockAnvilDestroy
-	SoundEventBlockAnvilFall
-	SoundEventBlockAnvilHit
 	SoundEventBlockAnvilLand
-	SoundEventBlockAnvilPlace
-	SoundEventBlockAnvilStep
 	SoundEventBlockAnvilUse
 	SoundEventEntityArmadilloEat
 	SoundEventEntityArmadilloHurt
@@ -441,16 +425,6 @@ const (
 	SoundEventEntityAxolotlIdleWater
 	SoundEventEntityAxolotlSplash
 	SoundEventEntityAxolotlSwim
-	SoundEventBlockAzaleaBreak
-	SoundEventBlockAzaleaFall
-	SoundEventBlockAzaleaHit
-	SoundEventBlockAzaleaPlace
-	SoundEventBlockAzaleaStep
-	SoundEventBlockAzaleaLeavesBreak
-	SoundEventBlockAzaleaLeavesFall
-	SoundEventBlockAzaleaLeavesHit
-	SoundEventBlockAzaleaLeavesPlace
-	SoundEventBlockAzaleaLeavesStep
 	SoundEventEntityBabyNautilusAmbient
 	SoundEventEntityBabyNautilusAmbientLand
 	SoundEventEntityBabyNautilusDeath
@@ -460,19 +434,6 @@ const (
 	SoundEventEntityBabyNautilusHurtLand
 	SoundEventEntityNautilusRiding
 	SoundEventEntityBabyNautilusSwim
-	SoundEventBlockBambooBreak
-	SoundEventBlockBambooFall
-	SoundEventBlockBambooHit
-	SoundEventBlockBambooPlace
-	SoundEventBlockBambooStep
-	SoundEventBlockBambooSaplingBreak
-	SoundEventBlockBambooSaplingHit
-	SoundEventBlockBambooSaplingPlace
-	SoundEventBlockBambooWoodBreak
-	SoundEventBlockBambooWoodFall
-	SoundEventBlockBambooWoodHit
-	SoundEventBlockBambooWoodPlace
-	SoundEventBlockBambooWoodStep
 	SoundEventBlockBambooWoodDoorClose
 	SoundEventBlockBambooWoodDoorOpen
 	SoundEventBlockBambooWoodTrapdoorClose
@@ -485,11 +446,6 @@ const (
 	SoundEventBlockBambooWoodFenceGateOpen
 	SoundEventBlockBarrelClose
 	SoundEventBlockBarrelOpen
-	SoundEventBlockBasaltBreak
-	SoundEventBlockBasaltStep
-	SoundEventBlockBasaltPlace
-	SoundEventBlockBasaltHit
-	SoundEventBlockBasaltFall
 	SoundEventEntityBatAmbient
 	SoundEventEntityBatDeath
 	SoundEventEntityBatHurt
@@ -512,11 +468,6 @@ const (
 	SoundEventBlockBeehiveWork
 	SoundEventBlockBellUse
 	SoundEventBlockBellResonate
-	SoundEventBlockBigDripleafBreak
-	SoundEventBlockBigDripleafFall
-	SoundEventBlockBigDripleafHit
-	SoundEventBlockBigDripleafPlace
-	SoundEventBlockBigDripleafStep
 	SoundEventEntityBlazeAmbient
 	SoundEventEntityBlazeBurn
 	SoundEventEntityBlazeDeath
@@ -529,11 +480,6 @@ const (
 	SoundEventEntityBoggedHurt
 	SoundEventEntityBoggedShear
 	SoundEventEntityBoggedStep
-	SoundEventBlockBoneBlockBreak
-	SoundEventBlockBoneBlockFall
-	SoundEventBlockBoneBlockHit
-	SoundEventBlockBoneBlockPlace
-	SoundEventBlockBoneBlockStep
 	SoundEventItemBoneMealUse
 	SoundEventItemBookPageTurn
 	SoundEventItemBookPut
@@ -565,7 +511,6 @@ const (
 	SoundEventBlockBubbleColumnUpwardsInside
 	SoundEventBlockBubbleColumnWhirlpoolAmbient
 	SoundEventBlockBubbleColumnWhirlpoolInside
-	SoundEventUiHudBubblePop
 	SoundEventItemBucketEmpty
 	SoundEventItemBucketEmptyAxolotl
 	SoundEventItemBucketEmptyFish
@@ -584,14 +529,7 @@ const (
 	SoundEventItemBundleInsert
 	SoundEventItemBundleInsertFail
 	SoundEventItemBundleRemoveOne
-	SoundEventBlockCactusFlowerBreak
-	SoundEventBlockCactusFlowerPlace
 	SoundEventBlockCakeAddCandle
-	SoundEventBlockCalciteBreak
-	SoundEventBlockCalciteStep
-	SoundEventBlockCalcitePlace
-	SoundEventBlockCalciteHit
-	SoundEventBlockCalciteFall
 	SoundEventEntityCamelHuskAmbient
 	SoundEventEntityCamelHuskDash
 	SoundEventEntityCamelHuskDashReady
@@ -616,19 +554,14 @@ const (
 	SoundEventEntityCamelStepSand
 	SoundEventBlockCampfireCrackle
 	SoundEventBlockCandleAmbient
-	SoundEventBlockCandleBreak
 	SoundEventBlockCandleExtinguish
-	SoundEventBlockCandleFall
-	SoundEventBlockCandleHit
-	SoundEventBlockCandlePlace
-	SoundEventBlockCandleStep
 	SoundEventEntityBabyCatAmbient
 	SoundEventEntityBabyCatStrayAmbient
+	SoundEventEntityBabyCatHiss
+	SoundEventEntityBabyCatHurt
 	SoundEventEntityBabyCatDeath
 	SoundEventEntityBabyCatEat
-	SoundEventEntityBabyCatHiss
 	SoundEventEntityBabyCatBegForFood
-	SoundEventEntityBabyCatHurt
 	SoundEventEntityBabyCatPurr
 	SoundEventEntityBabyCatPurreow
 	SoundEventEntityCatAmbient
@@ -649,37 +582,7 @@ const (
 	SoundEventEntityCatRoyalBegForFood
 	SoundEventEntityCatRoyalPurr
 	SoundEventEntityCatRoyalPurreow
-	SoundEventBlockCaveVinesBreak
-	SoundEventBlockCaveVinesFall
-	SoundEventBlockCaveVinesHit
-	SoundEventBlockCaveVinesPlace
-	SoundEventBlockCaveVinesStep
 	SoundEventBlockCaveVinesPickBerries
-	SoundEventBlockChainBreak
-	SoundEventBlockChainFall
-	SoundEventBlockChainHit
-	SoundEventBlockChainPlace
-	SoundEventBlockChainStep
-	SoundEventBlockCherryWoodBreak
-	SoundEventBlockCherryWoodFall
-	SoundEventBlockCherryWoodHit
-	SoundEventBlockCherryWoodPlace
-	SoundEventBlockCherryWoodStep
-	SoundEventBlockCherrySaplingBreak
-	SoundEventBlockCherrySaplingFall
-	SoundEventBlockCherrySaplingHit
-	SoundEventBlockCherrySaplingPlace
-	SoundEventBlockCherrySaplingStep
-	SoundEventBlockCherryLeavesBreak
-	SoundEventBlockCherryLeavesFall
-	SoundEventBlockCherryLeavesHit
-	SoundEventBlockCherryLeavesPlace
-	SoundEventBlockCherryLeavesStep
-	SoundEventBlockCherryWoodHangingSignStep
-	SoundEventBlockCherryWoodHangingSignBreak
-	SoundEventBlockCherryWoodHangingSignFall
-	SoundEventBlockCherryWoodHangingSignHit
-	SoundEventBlockCherryWoodHangingSignPlace
 	SoundEventBlockCherryWoodDoorClose
 	SoundEventBlockCherryWoodDoorOpen
 	SoundEventBlockCherryWoodTrapdoorClose
@@ -693,35 +596,26 @@ const (
 	SoundEventBlockChestClose
 	SoundEventBlockChestLocked
 	SoundEventBlockChestOpen
-	SoundEventEntityBabyChickenAmbient
-	SoundEventEntityBabyChickenDeath
 	SoundEventEntityChickenEgg
+	SoundEventEntityBabyChickenAmbient
 	SoundEventEntityBabyChickenHurt
-	SoundEventEntityChickenStep
+	SoundEventEntityBabyChickenDeath
 	SoundEventEntityBabyChickenStep
 	SoundEventEntityChickenAmbient
 	SoundEventEntityChickenHurt
 	SoundEventEntityChickenDeath
+	SoundEventEntityChickenStep
 	SoundEventEntityChickenPickyAmbient
 	SoundEventEntityChickenPickyHurt
 	SoundEventEntityChickenPickyDeath
-	SoundEventBlockChiseledBookshelfBreak
-	SoundEventBlockChiseledBookshelfFall
-	SoundEventBlockChiseledBookshelfHit
+	SoundEventEntityChickenPickyStep
 	SoundEventBlockChiseledBookshelfInsert
 	SoundEventBlockChiseledBookshelfInsertEnchanted
-	SoundEventBlockChiseledBookshelfStep
 	SoundEventBlockChiseledBookshelfPickup
 	SoundEventBlockChiseledBookshelfPickupEnchanted
-	SoundEventBlockChiseledBookshelfPlace
 	SoundEventBlockChorusFlowerDeath
 	SoundEventBlockChorusFlowerGrow
 	SoundEventItemChorusFruitTeleport
-	SoundEventBlockCobwebBreak
-	SoundEventBlockCobwebStep
-	SoundEventBlockCobwebPlace
-	SoundEventBlockCobwebHit
-	SoundEventBlockCobwebFall
 	SoundEventEntityCodAmbient
 	SoundEventEntityCodDeath
 	SoundEventEntityCodFlop
@@ -736,18 +630,8 @@ const (
 	SoundEventBlockConduitAmbientShort
 	SoundEventBlockConduitAttackTarget
 	SoundEventBlockConduitDeactivate
-	SoundEventBlockCopperBulbBreak
-	SoundEventBlockCopperBulbStep
-	SoundEventBlockCopperBulbPlace
-	SoundEventBlockCopperBulbHit
-	SoundEventBlockCopperBulbFall
 	SoundEventBlockCopperBulbTurnOn
 	SoundEventBlockCopperBulbTurnOff
-	SoundEventBlockCopperBreak
-	SoundEventBlockCopperStep
-	SoundEventBlockCopperPlace
-	SoundEventBlockCopperHit
-	SoundEventBlockCopperFall
 	SoundEventBlockCopperChestClose
 	SoundEventBlockCopperChestOpen
 	SoundEventBlockCopperChestWeatheredClose
@@ -773,25 +657,10 @@ const (
 	SoundEventEntityCopperGolemItemDrop
 	SoundEventEntityCopperGolemItemNoDrop
 	SoundEventEntityCopperGolemBecomeStatue
-	SoundEventBlockCopperGolemStatueBreak
-	SoundEventBlockCopperGolemStatuePlace
-	SoundEventBlockCopperGolemStatueHit
-	SoundEventBlockCopperGolemStatueStep
-	SoundEventBlockCopperGolemStatueFall
 	SoundEventEntityCopperGolemSpawn
 	SoundEventEntityCopperGolemShear
-	SoundEventBlockCopperGrateBreak
-	SoundEventBlockCopperGrateStep
-	SoundEventBlockCopperGratePlace
-	SoundEventBlockCopperGrateHit
-	SoundEventBlockCopperGrateFall
 	SoundEventBlockCopperTrapdoorClose
 	SoundEventBlockCopperTrapdoorOpen
-	SoundEventBlockCoralBlockBreak
-	SoundEventBlockCoralBlockFall
-	SoundEventBlockCoralBlockHit
-	SoundEventBlockCoralBlockPlace
-	SoundEventBlockCoralBlockStep
 	SoundEventEntityCowMilk
 	SoundEventEntityCowAmbient
 	SoundEventEntityCowHurt
@@ -814,12 +683,7 @@ const (
 	SoundEventEntityCreakingSpawn
 	SoundEventEntityCreakingSway
 	SoundEventEntityCreakingTwitch
-	SoundEventBlockCreakingHeartBreak
-	SoundEventBlockCreakingHeartFall
-	SoundEventBlockCreakingHeartHit
 	SoundEventBlockCreakingHeartHurt
-	SoundEventBlockCreakingHeartPlace
-	SoundEventBlockCreakingHeartStep
 	SoundEventBlockCreakingHeartIdle
 	SoundEventBlockCreakingHeartSpawn
 	SoundEventEntityCreeperDeath
@@ -840,29 +704,9 @@ const (
 	SoundEventEntityCushionSit
 	SoundEventEntityCushionGetUp
 	SoundEventBlockDeadbushIdle
-	SoundEventBlockDecoratedPotBreak
-	SoundEventBlockDecoratedPotFall
-	SoundEventBlockDecoratedPotHit
 	SoundEventBlockDecoratedPotInsert
 	SoundEventBlockDecoratedPotInsertFail
-	SoundEventBlockDecoratedPotStep
-	SoundEventBlockDecoratedPotPlace
 	SoundEventBlockDecoratedPotShatter
-	SoundEventBlockDeepslateBricksBreak
-	SoundEventBlockDeepslateBricksFall
-	SoundEventBlockDeepslateBricksHit
-	SoundEventBlockDeepslateBricksPlace
-	SoundEventBlockDeepslateBricksStep
-	SoundEventBlockDeepslateBreak
-	SoundEventBlockDeepslateFall
-	SoundEventBlockDeepslateHit
-	SoundEventBlockDeepslatePlace
-	SoundEventBlockDeepslateStep
-	SoundEventBlockDeepslateTilesBreak
-	SoundEventBlockDeepslateTilesFall
-	SoundEventBlockDeepslateTilesHit
-	SoundEventBlockDeepslateTilesPlace
-	SoundEventBlockDeepslateTilesStep
 	SoundEventBlockDispenserDispense
 	SoundEventBlockDispenserFail
 	SoundEventBlockDispenserLaunch
@@ -883,25 +727,12 @@ const (
 	SoundEventEntityDonkeyEat
 	SoundEventEntityDonkeyHurt
 	SoundEventEntityDonkeyJump
-	SoundEventBlockDriedGhastBreak
-	SoundEventBlockDriedGhastStep
-	SoundEventBlockDriedGhastFall
 	SoundEventBlockDriedGhastAmbient
 	SoundEventBlockDriedGhastAmbientWater
 	SoundEventBlockDriedGhastPlace
 	SoundEventBlockDriedGhastPlaceInWater
 	SoundEventBlockDriedGhastTransition
-	SoundEventBlockDripstoneBlockBreak
-	SoundEventBlockDripstoneBlockStep
-	SoundEventBlockDripstoneBlockPlace
-	SoundEventBlockDripstoneBlockHit
-	SoundEventBlockDripstoneBlockFall
 	SoundEventBlockDryGrassAmbient
-	SoundEventBlockPointedDripstoneBreak
-	SoundEventBlockPointedDripstoneStep
-	SoundEventBlockPointedDripstonePlace
-	SoundEventBlockPointedDripstoneHit
-	SoundEventBlockPointedDripstoneFall
 	SoundEventBlockPointedDripstoneLand
 	SoundEventBlockPointedDripstoneDripLava
 	SoundEventBlockPointedDripstoneDripWater
@@ -911,6 +742,7 @@ const (
 	SoundEventBlockBigDripleafTiltUp
 	SoundEventEntityDrownedAmbient
 	SoundEventEntityDrownedAmbientWater
+	SoundEventEntityDrownedConvertedToZombie
 	SoundEventEntityDrownedDeath
 	SoundEventEntityDrownedDeathWater
 	SoundEventEntityDrownedHurt
@@ -990,11 +822,6 @@ const (
 	SoundEventEntityFishingBobberSplash
 	SoundEventEntityFishingBobberThrow
 	SoundEventItemFlintandsteelUse
-	SoundEventBlockFloweringAzaleaBreak
-	SoundEventBlockFloweringAzaleaFall
-	SoundEventBlockFloweringAzaleaHit
-	SoundEventBlockFloweringAzaleaPlace
-	SoundEventBlockFloweringAzaleaStep
 	SoundEventEntityFoxAggro
 	SoundEventEntityFoxAmbient
 	SoundEventEntityFoxBite
@@ -1006,27 +833,7 @@ const (
 	SoundEventEntityFoxSniff
 	SoundEventEntityFoxSpit
 	SoundEventEntityFoxTeleport
-	SoundEventBlockSuspiciousSandBreak
-	SoundEventBlockSuspiciousSandStep
-	SoundEventBlockSuspiciousSandPlace
-	SoundEventBlockSuspiciousSandHit
-	SoundEventBlockSuspiciousSandFall
-	SoundEventBlockSuspiciousGravelBreak
-	SoundEventBlockSuspiciousGravelStep
-	SoundEventBlockSuspiciousGravelPlace
-	SoundEventBlockSuspiciousGravelHit
-	SoundEventBlockSuspiciousGravelFall
-	SoundEventBlockFroglightBreak
-	SoundEventBlockFroglightFall
-	SoundEventBlockFroglightHit
-	SoundEventBlockFroglightPlace
-	SoundEventBlockFroglightStep
-	SoundEventBlockFrogspawnStep
-	SoundEventBlockFrogspawnBreak
-	SoundEventBlockFrogspawnFall
 	SoundEventBlockFrogspawnHatch
-	SoundEventBlockFrogspawnHit
-	SoundEventBlockFrogspawnPlace
 	SoundEventEntityFrogAmbient
 	SoundEventEntityFrogDeath
 	SoundEventEntityFrogEat
@@ -1035,11 +842,6 @@ const (
 	SoundEventEntityFrogLongJump
 	SoundEventEntityFrogStep
 	SoundEventEntityFrogTongue
-	SoundEventBlockRootsBreak
-	SoundEventBlockRootsStep
-	SoundEventBlockRootsPlace
-	SoundEventBlockRootsHit
-	SoundEventBlockRootsFall
 	SoundEventBlockFurnaceFireCrackle
 	SoundEventEntityGenericBigFall
 	SoundEventEntityGenericBurn
@@ -1062,16 +864,6 @@ const (
 	SoundEventEntityGhastlingDeath
 	SoundEventEntityGhastlingHurt
 	SoundEventEntityGhastlingSpawn
-	SoundEventBlockGildedBlackstoneBreak
-	SoundEventBlockGildedBlackstoneFall
-	SoundEventBlockGildedBlackstoneHit
-	SoundEventBlockGildedBlackstonePlace
-	SoundEventBlockGildedBlackstoneStep
-	SoundEventBlockGlassBreak
-	SoundEventBlockGlassFall
-	SoundEventBlockGlassHit
-	SoundEventBlockGlassPlace
-	SoundEventBlockGlassStep
 	SoundEventItemGlowInkSacUse
 	SoundEventEntityGlowItemFrameAddItem
 	SoundEventEntityGlowItemFrameBreak
@@ -1102,16 +894,6 @@ const (
 	SoundEventEntityGoatStep
 	SoundEventItemGoldenDandelionUse
 	SoundEventItemGoldenDandelionUnuse
-	SoundEventBlockGrassBreak
-	SoundEventBlockGrassFall
-	SoundEventBlockGrassHit
-	SoundEventBlockGrassPlace
-	SoundEventBlockGrassStep
-	SoundEventBlockGravelBreak
-	SoundEventBlockGravelFall
-	SoundEventBlockGravelHit
-	SoundEventBlockGravelPlace
-	SoundEventBlockGravelStep
 	SoundEventBlockGrindstoneUse
 	SoundEventBlockGrowingPlantCrop
 	SoundEventEntityGuardianAmbient
@@ -1122,40 +904,11 @@ const (
 	SoundEventEntityGuardianFlop
 	SoundEventEntityGuardianHurt
 	SoundEventEntityGuardianHurtLand
-	SoundEventBlockHangingRootsBreak
-	SoundEventBlockHangingRootsFall
-	SoundEventBlockHangingRootsHit
-	SoundEventBlockHangingRootsPlace
-	SoundEventBlockHangingRootsStep
-	SoundEventBlockHangingSignStep
-	SoundEventBlockHangingSignBreak
-	SoundEventBlockHangingSignFall
-	SoundEventBlockHangingSignHit
-	SoundEventBlockHangingSignPlace
 	SoundEventEntityHappyGhastAmbient
 	SoundEventEntityHappyGhastDeath
 	SoundEventEntityHappyGhastHurt
 	SoundEventEntityHappyGhastRiding
-	SoundEventBlockHeavyCoreBreak
-	SoundEventBlockHeavyCoreFall
-	SoundEventBlockHeavyCoreHit
-	SoundEventBlockHeavyCorePlace
-	SoundEventBlockHeavyCoreStep
-	SoundEventBlockNetherWoodHangingSignStep
-	SoundEventBlockNetherWoodHangingSignBreak
-	SoundEventBlockNetherWoodHangingSignFall
-	SoundEventBlockNetherWoodHangingSignHit
-	SoundEventBlockNetherWoodHangingSignPlace
-	SoundEventBlockBambooWoodHangingSignStep
-	SoundEventBlockBambooWoodHangingSignBreak
-	SoundEventBlockBambooWoodHangingSignFall
-	SoundEventBlockBambooWoodHangingSignHit
-	SoundEventBlockBambooWoodHangingSignPlace
-	SoundEventBlockTrialSpawnerBreak
-	SoundEventBlockTrialSpawnerStep
-	SoundEventBlockTrialSpawnerPlace
-	SoundEventBlockTrialSpawnerHit
-	SoundEventBlockTrialSpawnerFall
+	SoundEventUiHudBubblePop
 	SoundEventBlockTrialSpawnerSpawnMob
 	SoundEventBlockTrialSpawnerAboutToSpawnItem
 	SoundEventBlockTrialSpawnerSpawnItem
@@ -1180,12 +933,7 @@ const (
 	SoundEventEntityHoglinHurt
 	SoundEventEntityHoglinRetreat
 	SoundEventEntityHoglinStep
-	SoundEventBlockHoneyBlockBreak
-	SoundEventBlockHoneyBlockFall
-	SoundEventBlockHoneyBlockHit
-	SoundEventBlockHoneyBlockPlace
 	SoundEventBlockHoneyBlockSlide
-	SoundEventBlockHoneyBlockStep
 	SoundEventItemHoneycombWaxOn
 	SoundEventItemHoneyBottleDrink
 	SoundEventItemGoatHornSound0
@@ -1237,11 +985,6 @@ const (
 	SoundEventEntityIllusionerPrepareBlindness
 	SoundEventEntityIllusionerPrepareMirror
 	SoundEventItemInkSacUse
-	SoundEventBlockIronBreak
-	SoundEventBlockIronStep
-	SoundEventBlockIronPlace
-	SoundEventBlockIronHit
-	SoundEventBlockIronFall
 	SoundEventBlockIronDoorClose
 	SoundEventBlockIronDoorOpen
 	SoundEventEntityIronGolemAttack
@@ -1259,26 +1002,9 @@ const (
 	SoundEventEntityItemFrameRotateItem
 	SoundEventEntityItemBreak
 	SoundEventEntityItemPickup
-	SoundEventBlockLadderBreak
-	SoundEventBlockLadderFall
-	SoundEventBlockLadderHit
-	SoundEventBlockLadderPlace
-	SoundEventBlockLadderStep
-	SoundEventBlockLanternBreak
-	SoundEventBlockLanternFall
-	SoundEventBlockLanternHit
-	SoundEventBlockLanternPlace
-	SoundEventBlockLanternStep
-	SoundEventBlockLargeAmethystBudBreak
-	SoundEventBlockLargeAmethystBudPlace
 	SoundEventBlockLavaAmbient
 	SoundEventBlockLavaExtinguish
 	SoundEventBlockLavaPop
-	SoundEventBlockLeafLitterBreak
-	SoundEventBlockLeafLitterStep
-	SoundEventBlockLeafLitterPlace
-	SoundEventBlockLeafLitterHit
-	SoundEventBlockLeafLitterFall
 	SoundEventItemLeadUntied
 	SoundEventItemLeadTied
 	SoundEventItemLeadBreak
@@ -1297,11 +1023,6 @@ const (
 	SoundEventEntityLlamaSwag
 	SoundEventItemLlamaCarpetUnequip
 	SoundEventEntityMagmaCubeDeathSmall
-	SoundEventBlockLodestoneBreak
-	SoundEventBlockLodestoneStep
-	SoundEventBlockLodestonePlace
-	SoundEventBlockLodestoneHit
-	SoundEventBlockLodestoneFall
 	SoundEventItemLodestoneCompassLock
 	SoundEventItemSpearLunge1
 	SoundEventItemSpearLunge2
@@ -1315,20 +1036,8 @@ const (
 	SoundEventEntityMagmaCubeJump
 	SoundEventEntityMagmaCubeSquish
 	SoundEventEntityMagmaCubeSquishSmall
-	SoundEventBlockMangroveRootsBreak
-	SoundEventBlockMangroveRootsFall
-	SoundEventBlockMangroveRootsHit
-	SoundEventBlockMangroveRootsPlace
-	SoundEventBlockMangroveRootsStep
-	SoundEventBlockMediumAmethystBudBreak
-	SoundEventBlockMediumAmethystBudPlace
-	SoundEventBlockMetalBreak
-	SoundEventBlockMetalFall
-	SoundEventBlockMetalHit
-	SoundEventBlockMetalPlace
 	SoundEventBlockMetalPressurePlateClickOff
 	SoundEventBlockMetalPressurePlateClickOn
-	SoundEventBlockMetalStep
 	SoundEventEntityMinecartInsideUnderwater
 	SoundEventEntityMinecartInside
 	SoundEventEntityMinecartRiding
@@ -1337,36 +1046,6 @@ const (
 	SoundEventEntityMooshroomMilk
 	SoundEventEntityMooshroomSuspiciousMilk
 	SoundEventEntityMooshroomShear
-	SoundEventBlockMossCarpetBreak
-	SoundEventBlockMossCarpetFall
-	SoundEventBlockMossCarpetHit
-	SoundEventBlockMossCarpetPlace
-	SoundEventBlockMossCarpetStep
-	SoundEventBlockPinkPetalsBreak
-	SoundEventBlockPinkPetalsFall
-	SoundEventBlockPinkPetalsHit
-	SoundEventBlockPinkPetalsPlace
-	SoundEventBlockPinkPetalsStep
-	SoundEventBlockMossBreak
-	SoundEventBlockMossFall
-	SoundEventBlockMossHit
-	SoundEventBlockMossPlace
-	SoundEventBlockMossStep
-	SoundEventBlockMudBreak
-	SoundEventBlockMudFall
-	SoundEventBlockMudHit
-	SoundEventBlockMudPlace
-	SoundEventBlockMudStep
-	SoundEventBlockMudBricksBreak
-	SoundEventBlockMudBricksFall
-	SoundEventBlockMudBricksHit
-	SoundEventBlockMudBricksPlace
-	SoundEventBlockMudBricksStep
-	SoundEventBlockMuddyMangroveRootsBreak
-	SoundEventBlockMuddyMangroveRootsFall
-	SoundEventBlockMuddyMangroveRootsHit
-	SoundEventBlockMuddyMangroveRootsPlace
-	SoundEventBlockMuddyMangroveRootsStep
 	SoundEventEntityMuleAmbient
 	SoundEventEntityMuleAngry
 	SoundEventEntityMuleChest
@@ -1384,6 +1063,7 @@ const (
 	SoundEventMusicDiscCat
 	SoundEventMusicDiscChirp
 	SoundEventMusicDiscFar
+	SoundEventMusicDiscFlurry
 	SoundEventMusicDiscLavaChicken
 	SoundEventMusicDiscMall
 	SoundEventMusicDiscMellohi
@@ -1440,18 +1120,8 @@ const (
 	SoundEventEntityNautilusHurt
 	SoundEventEntityNautilusHurtLand
 	SoundEventEntityNautilusSwim
-	SoundEventBlockNetherBricksBreak
-	SoundEventBlockNetherBricksStep
-	SoundEventBlockNetherBricksPlace
-	SoundEventBlockNetherBricksHit
-	SoundEventBlockNetherBricksFall
 	SoundEventBlockNetherWartBreak
 	SoundEventItemNetherWartPlant
-	SoundEventBlockNetherWoodBreak
-	SoundEventBlockNetherWoodFall
-	SoundEventBlockNetherWoodHit
-	SoundEventBlockNetherWoodPlace
-	SoundEventBlockNetherWoodStep
 	SoundEventBlockNetherWoodDoorClose
 	SoundEventBlockNetherWoodDoorOpen
 	SoundEventBlockNetherWoodTrapdoorClose
@@ -1462,52 +1132,6 @@ const (
 	SoundEventBlockNetherWoodPressurePlateClickOn
 	SoundEventBlockNetherWoodFenceGateClose
 	SoundEventBlockNetherWoodFenceGateOpen
-	SoundEventIntentionallyEmpty
-	SoundEventBlockPackedMudBreak
-	SoundEventBlockPackedMudFall
-	SoundEventBlockPackedMudHit
-	SoundEventBlockPackedMudPlace
-	SoundEventBlockPackedMudStep
-	SoundEventBlockStemBreak
-	SoundEventBlockStemStep
-	SoundEventBlockStemPlace
-	SoundEventBlockStemHit
-	SoundEventBlockStemFall
-	SoundEventBlockNyliumBreak
-	SoundEventBlockNyliumStep
-	SoundEventBlockNyliumPlace
-	SoundEventBlockNyliumHit
-	SoundEventBlockNyliumFall
-	SoundEventBlockNetherSproutsBreak
-	SoundEventBlockNetherSproutsStep
-	SoundEventBlockNetherSproutsPlace
-	SoundEventBlockNetherSproutsHit
-	SoundEventBlockNetherSproutsFall
-	SoundEventBlockFungusBreak
-	SoundEventBlockFungusStep
-	SoundEventBlockFungusPlace
-	SoundEventBlockFungusHit
-	SoundEventBlockFungusFall
-	SoundEventBlockWeepingVinesBreak
-	SoundEventBlockWeepingVinesStep
-	SoundEventBlockWeepingVinesPlace
-	SoundEventBlockWeepingVinesHit
-	SoundEventBlockWeepingVinesFall
-	SoundEventBlockWartBlockBreak
-	SoundEventBlockWartBlockStep
-	SoundEventBlockWartBlockPlace
-	SoundEventBlockWartBlockHit
-	SoundEventBlockWartBlockFall
-	SoundEventBlockNetheriteBlockBreak
-	SoundEventBlockNetheriteBlockStep
-	SoundEventBlockNetheriteBlockPlace
-	SoundEventBlockNetheriteBlockHit
-	SoundEventBlockNetheriteBlockFall
-	SoundEventBlockNetherrackBreak
-	SoundEventBlockNetherrackStep
-	SoundEventBlockNetherrackPlace
-	SoundEventBlockNetherrackHit
-	SoundEventBlockNetherrackFall
 	SoundEventBlockNoteBlockBasedrum
 	SoundEventBlockNoteBlockBass
 	SoundEventBlockNoteBlockBell
@@ -1572,6 +1196,7 @@ const (
 	SoundEventEntityParrotImitateEnderDragon
 	SoundEventEntityParrotImitateEndermite
 	SoundEventEntityParrotImitateEvoker
+	SoundEventEntityParrotImitateFrostbite
 	SoundEventEntityParrotImitateGhast
 	SoundEventEntityParrotImitateGuardian
 	SoundEventEntityParrotImitateHoglin
@@ -1610,11 +1235,11 @@ const (
 	SoundEventEntityPhantomSwoop
 	SoundEventEntityPigSaddle
 	SoundEventEntityPigStep
-	SoundEventEntityBabyPigStep
 	SoundEventEntityBabyPigAmbient
-	SoundEventEntityBabyPigEat
 	SoundEventEntityBabyPigHurt
 	SoundEventEntityBabyPigDeath
+	SoundEventEntityBabyPigStep
+	SoundEventEntityBabyPigEat
 	SoundEventEntityPigAmbient
 	SoundEventEntityPigHurt
 	SoundEventEntityPigDeath
@@ -1676,19 +1301,9 @@ const (
 	SoundEventEntityPolarBearHurt
 	SoundEventEntityPolarBearStep
 	SoundEventEntityPolarBearWarning
-	SoundEventBlockPolishedDeepslateBreak
-	SoundEventBlockPolishedDeepslateFall
-	SoundEventBlockPolishedDeepslateHit
-	SoundEventBlockPolishedDeepslatePlace
-	SoundEventBlockPolishedDeepslateStep
 	SoundEventBlockPortalAmbient
 	SoundEventBlockPortalTravel
 	SoundEventBlockPortalTrigger
-	SoundEventBlockPowderSnowBreak
-	SoundEventBlockPowderSnowFall
-	SoundEventBlockPowderSnowHit
-	SoundEventBlockPowderSnowPlace
-	SoundEventBlockPowderSnowStep
 	SoundEventEntityPufferFishBlowOut
 	SoundEventEntityPufferFishBlowUp
 	SoundEventEntityPufferFishDeath
@@ -1710,81 +1325,22 @@ const (
 	SoundEventEntityRavagerStep
 	SoundEventEntityRavagerStunned
 	SoundEventEntityRavagerRoar
-	SoundEventBlockNetherGoldOreBreak
-	SoundEventBlockNetherGoldOreFall
-	SoundEventBlockNetherGoldOreHit
-	SoundEventBlockNetherGoldOrePlace
-	SoundEventBlockNetherGoldOreStep
-	SoundEventBlockNetherOreBreak
-	SoundEventBlockNetherOreFall
-	SoundEventBlockNetherOreHit
-	SoundEventBlockNetherOrePlace
-	SoundEventBlockNetherOreStep
 	SoundEventBlockRedstoneTorchBurnout
-	SoundEventBlockResinBreak
-	SoundEventBlockResinFall
-	SoundEventBlockResinPlace
-	SoundEventBlockResinStep
-	SoundEventBlockResinBricksBreak
-	SoundEventBlockResinBricksFall
-	SoundEventBlockResinBricksHit
-	SoundEventBlockResinBricksPlace
-	SoundEventBlockResinBricksStep
 	SoundEventBlockRespawnAnchorAmbient
 	SoundEventBlockRespawnAnchorCharge
 	SoundEventBlockRespawnAnchorDeplete
 	SoundEventBlockRespawnAnchorSetSpawn
-	SoundEventBlockRootedDirtBreak
-	SoundEventBlockRootedDirtFall
-	SoundEventBlockRootedDirtHit
-	SoundEventBlockRootedDirtPlace
-	SoundEventBlockRootedDirtStep
 	SoundEventEntitySalmonAmbient
 	SoundEventEntitySalmonDeath
 	SoundEventEntitySalmonFlop
 	SoundEventEntitySalmonHurt
-	SoundEventBlockSandBreak
-	SoundEventBlockSandFall
-	SoundEventBlockSandHit
-	SoundEventBlockSandPlace
-	SoundEventBlockSandStep
 	SoundEventBlockSandIdle
-	SoundEventBlockScaffoldingBreak
-	SoundEventBlockScaffoldingFall
-	SoundEventBlockScaffoldingHit
-	SoundEventBlockScaffoldingPlace
-	SoundEventBlockScaffoldingStep
 	SoundEventBlockSculkSpread
 	SoundEventBlockSculkCharge
-	SoundEventBlockSculkBreak
-	SoundEventBlockSculkFall
-	SoundEventBlockSculkHit
-	SoundEventBlockSculkPlace
-	SoundEventBlockSculkStep
 	SoundEventBlockSculkCatalystBloom
-	SoundEventBlockSculkCatalystBreak
-	SoundEventBlockSculkCatalystFall
-	SoundEventBlockSculkCatalystHit
-	SoundEventBlockSculkCatalystPlace
-	SoundEventBlockSculkCatalystStep
 	SoundEventBlockSculkSensorClicking
 	SoundEventBlockSculkSensorClickingStop
-	SoundEventBlockSculkSensorBreak
-	SoundEventBlockSculkSensorFall
-	SoundEventBlockSculkSensorHit
-	SoundEventBlockSculkSensorPlace
-	SoundEventBlockSculkSensorStep
-	SoundEventBlockSculkShriekerBreak
-	SoundEventBlockSculkShriekerFall
-	SoundEventBlockSculkShriekerHit
-	SoundEventBlockSculkShriekerPlace
 	SoundEventBlockSculkShriekerShriek
-	SoundEventBlockSculkShriekerStep
-	SoundEventBlockSculkVeinBreak
-	SoundEventBlockSculkVeinFall
-	SoundEventBlockSculkVeinHit
-	SoundEventBlockSculkVeinPlace
-	SoundEventBlockSculkVeinStep
 	SoundEventEntitySheepAmbient
 	SoundEventEntitySheepDeath
 	SoundEventEntitySheepHurt
@@ -1792,23 +1348,13 @@ const (
 	SoundEventEntitySheepStep
 	SoundEventItemShearsSnip
 	SoundEventBlockShelfActivate
-	SoundEventBlockShelfBreak
 	SoundEventBlockShelfDeactivate
-	SoundEventBlockShelfFall
-	SoundEventBlockShelfHit
 	SoundEventBlockShelfMultiSwap
-	SoundEventBlockShelfPlace
 	SoundEventBlockShelfPlaceItem
 	SoundEventBlockShelfSingleSwap
-	SoundEventBlockShelfStep
 	SoundEventBlockShelfTakeItem
 	SoundEventItemShieldBlock
 	SoundEventItemShieldBreak
-	SoundEventBlockShroomlightBreak
-	SoundEventBlockShroomlightStep
-	SoundEventBlockShroomlightPlace
-	SoundEventBlockShroomlightHit
-	SoundEventBlockShroomlightFall
 	SoundEventItemShovelFlatten
 	SoundEventEntityShulkerAmbient
 	SoundEventBlockShulkerBoxClose
@@ -1845,45 +1391,13 @@ const (
 	SoundEventEntitySlimeHurt
 	SoundEventEntitySlimeJump
 	SoundEventEntitySlimeSquish
-	SoundEventBlockSlimeBlockBreak
-	SoundEventBlockSlimeBlockFall
-	SoundEventBlockSlimeBlockHit
-	SoundEventBlockSlimeBlockPlace
-	SoundEventBlockSlimeBlockStep
-	SoundEventBlockSmallAmethystBudBreak
-	SoundEventBlockSmallAmethystBudPlace
-	SoundEventBlockSmallDripleafBreak
-	SoundEventBlockSmallDripleafFall
-	SoundEventBlockSmallDripleafHit
-	SoundEventBlockSmallDripleafPlace
-	SoundEventBlockSmallDripleafStep
-	SoundEventBlockSoulSandBreak
-	SoundEventBlockSoulSandStep
-	SoundEventBlockSoulSandPlace
-	SoundEventBlockSoulSandHit
-	SoundEventBlockSoulSandFall
-	SoundEventBlockSoulSoilBreak
-	SoundEventBlockSoulSoilStep
-	SoundEventBlockSoulSoilPlace
-	SoundEventBlockSoulSoilHit
-	SoundEventBlockSoulSoilFall
 	SoundEventParticleSoulEscape
-	SoundEventBlockSpawnerBreak
-	SoundEventBlockSpawnerFall
-	SoundEventBlockSpawnerHit
-	SoundEventBlockSpawnerPlace
-	SoundEventBlockSpawnerStep
 	SoundEventItemSpearUse
 	SoundEventItemSpearHit
 	SoundEventItemSpearAttack
 	SoundEventItemSpearWoodUse
 	SoundEventItemSpearWoodHit
 	SoundEventItemSpearWoodAttack
-	SoundEventBlockSporeBlossomBreak
-	SoundEventBlockSporeBlossomFall
-	SoundEventBlockSporeBlossomHit
-	SoundEventBlockSporeBlossomPlace
-	SoundEventBlockSporeBlossomStep
 	SoundEventEntityStriderAmbient
 	SoundEventEntityStriderHappy
 	SoundEventEntityStriderRetreat
@@ -1915,27 +1429,17 @@ const (
 	SoundEventBlockSnifferEggCrack
 	SoundEventBlockSnifferEggHatch
 	SoundEventEntitySnowballThrow
-	SoundEventBlockSnowBreak
-	SoundEventBlockSnowFall
 	SoundEventEntitySnowGolemAmbient
 	SoundEventEntitySnowGolemDeath
 	SoundEventEntitySnowGolemHurt
 	SoundEventEntitySnowGolemShoot
 	SoundEventEntitySnowGolemShear
-	SoundEventBlockSnowHit
-	SoundEventBlockSnowPlace
-	SoundEventBlockSnowStep
 	SoundEventEntitySpiderAmbient
 	SoundEventEntitySpiderDeath
 	SoundEventEntitySpiderHurt
 	SoundEventEntitySpiderStep
 	SoundEventEntitySplashPotionBreak
 	SoundEventEntitySplashPotionThrow
-	SoundEventBlockSpongeBreak
-	SoundEventBlockSpongeFall
-	SoundEventBlockSpongeHit
-	SoundEventBlockSpongePlace
-	SoundEventBlockSpongeStep
 	SoundEventBlockSpongeAbsorb
 	SoundEventItemSpyglassUse
 	SoundEventItemSpyglassStopUsing
@@ -1943,27 +1447,15 @@ const (
 	SoundEventEntitySquidDeath
 	SoundEventEntitySquidHurt
 	SoundEventEntitySquidSquirt
-	SoundEventBlockStoneBreak
 	SoundEventBlockStoneButtonClickOff
 	SoundEventBlockStoneButtonClickOn
-	SoundEventBlockStoneFall
-	SoundEventBlockStoneHit
-	SoundEventBlockStonePlace
 	SoundEventBlockStonePressurePlateClickOff
 	SoundEventBlockStonePressurePlateClickOn
-	SoundEventBlockStoneStep
 	SoundEventEntityStrayAmbient
 	SoundEventEntityStrayDeath
 	SoundEventEntityStrayHurt
 	SoundEventEntityStrayStep
-	SoundEventBlockSulfurSpikeBreak
-	SoundEventBlockSulfurSpikeStep
-	SoundEventBlockSulfurSpikePlace
-	SoundEventBlockSulfurSpikeHit
-	SoundEventBlockSulfurSpikeFall
 	SoundEventBlockSulfurSpikeLand
-	SoundEventBlockSweetBerryBushBreak
-	SoundEventBlockSweetBerryBushPlace
 	SoundEventBlockSweetBerryBushPickBerries
 	SoundEventEntityTadpoleDeath
 	SoundEventEntityTadpoleFlop
@@ -1988,21 +1480,6 @@ const (
 	SoundEventEntityTropicalFishDeath
 	SoundEventEntityTropicalFishFlop
 	SoundEventEntityTropicalFishHurt
-	SoundEventBlockTuffBreak
-	SoundEventBlockTuffStep
-	SoundEventBlockTuffPlace
-	SoundEventBlockTuffHit
-	SoundEventBlockTuffFall
-	SoundEventBlockTuffBricksBreak
-	SoundEventBlockTuffBricksFall
-	SoundEventBlockTuffBricksHit
-	SoundEventBlockTuffBricksPlace
-	SoundEventBlockTuffBricksStep
-	SoundEventBlockPolishedTuffBreak
-	SoundEventBlockPolishedTuffFall
-	SoundEventBlockPolishedTuffHit
-	SoundEventBlockPolishedTuffPlace
-	SoundEventBlockPolishedTuffStep
 	SoundEventEntityTurtleAmbientLand
 	SoundEventEntityTurtleDeath
 	SoundEventEntityTurtleDeathBaby
@@ -2026,18 +1503,13 @@ const (
 	SoundEventUiToastOut
 	SoundEventBlockVaultActivate
 	SoundEventBlockVaultAmbient
-	SoundEventBlockVaultBreak
 	SoundEventBlockVaultCloseShutter
 	SoundEventBlockVaultDeactivate
 	SoundEventBlockVaultEjectItem
 	SoundEventBlockVaultRejectRewardedPlayer
-	SoundEventBlockVaultFall
-	SoundEventBlockVaultHit
 	SoundEventBlockVaultInsertItem
 	SoundEventBlockVaultInsertItemFail
 	SoundEventBlockVaultOpenShutter
-	SoundEventBlockVaultPlace
-	SoundEventBlockVaultStep
 	SoundEventEntityVexAmbient
 	SoundEventEntityVexCharge
 	SoundEventEntityVexDeath
@@ -2066,12 +1538,6 @@ const (
 	SoundEventEntityVindicatorCelebrate
 	SoundEventEntityVindicatorDeath
 	SoundEventEntityVindicatorHurt
-	SoundEventBlockVineBreak
-	SoundEventBlockVineFall
-	SoundEventBlockVineHit
-	SoundEventBlockVinePlace
-	SoundEventBlockVineStep
-	SoundEventBlockLilyPadPlace
 	SoundEventEntityWanderingTraderAmbient
 	SoundEventEntityWanderingTraderDeath
 	SoundEventEntityWanderingTraderDisappeared
@@ -2108,17 +1574,7 @@ const (
 	SoundEventWeatherEndFlash
 	SoundEventWeatherRain
 	SoundEventWeatherRainAbove
-	SoundEventBlockWetGrassBreak
-	SoundEventBlockWetGrassFall
-	SoundEventBlockWetGrassHit
-	SoundEventBlockWetGrassPlace
-	SoundEventBlockWetGrassStep
-	SoundEventBlockWetSpongeBreak
 	SoundEventBlockWetSpongeDries
-	SoundEventBlockWetSpongeFall
-	SoundEventBlockWetSpongeHit
-	SoundEventBlockWetSpongePlace
-	SoundEventBlockWetSpongeStep
 	SoundEventEntityWindChargeWindBurst
 	SoundEventEntityWindChargeThrow
 	SoundEventEntityWitchAmbient
@@ -2138,18 +1594,18 @@ const (
 	SoundEventEntityWitherSkeletonStep
 	SoundEventEntityWitherSpawn
 	SoundEventItemWolfArmorBreak
-	SoundEventEntityBabyWolfAmbient
 	SoundEventItemWolfArmorCrack
 	SoundEventItemWolfArmorDamage
 	SoundEventItemWolfArmorRepair
+	SoundEventEntityWolfShake
+	SoundEventEntityWolfStep
+	SoundEventEntityBabyWolfAmbient
 	SoundEventEntityBabyWolfDeath
 	SoundEventEntityBabyWolfGrowl
 	SoundEventEntityBabyWolfHurt
 	SoundEventEntityBabyWolfPant
-	SoundEventEntityWolfShake
-	SoundEventEntityWolfStep
-	SoundEventEntityBabyWolfStep
 	SoundEventEntityBabyWolfWhine
+	SoundEventEntityBabyWolfStep
 	SoundEventEntityWolfAmbient
 	SoundEventEntityWolfDeath
 	SoundEventEntityWolfGrowl
@@ -2200,16 +1656,6 @@ const (
 	SoundEventBlockWoodenButtonClickOn
 	SoundEventBlockWoodenPressurePlateClickOff
 	SoundEventBlockWoodenPressurePlateClickOn
-	SoundEventBlockWoodBreak
-	SoundEventBlockWoodFall
-	SoundEventBlockWoodHit
-	SoundEventBlockWoodPlace
-	SoundEventBlockWoodStep
-	SoundEventBlockWoolBreak
-	SoundEventBlockWoolFall
-	SoundEventBlockWoolHit
-	SoundEventBlockWoolPlace
-	SoundEventBlockWoolStep
 	SoundEventEntityZoglinAmbient
 	SoundEventEntityZoglinAngry
 	SoundEventEntityZoglinAttack
@@ -2241,6 +1687,7 @@ const (
 	SoundEventEntityZombieNautilusEat
 	SoundEventEntityZombieNautilusHurt
 	SoundEventEntityZombieNautilusHurtLand
+	SoundEventEntityZombieNautilusRiding
 	SoundEventEntityZombieNautilusSwim
 	SoundEventEntityZombifiedPiglinAmbient
 	SoundEventEntityZombifiedPiglinAngry
@@ -2259,25 +1706,10 @@ const (
 	SoundEventItemSaddleUnequip
 	SoundEventItemNautilusSaddleUnderwaterEquip
 	SoundEventItemNautilusSaddleEquip
-	SoundEventBlockSulfurBreak
-	SoundEventBlockSulfurStep
-	SoundEventBlockSulfurPlace
-	SoundEventBlockSulfurHit
-	SoundEventBlockSulfurFall
-	SoundEventBlockPotentSulfurBreak
-	SoundEventBlockPotentSulfurStep
-	SoundEventBlockPotentSulfurPlace
-	SoundEventBlockPotentSulfurHit
-	SoundEventBlockPotentSulfurFall
 	SoundEventBlockPotentSulfurGeyserEruption
 	SoundEventBlockPotentSulfurGeyserEruptionActive
 	SoundEventBlockPotentSulfurGeyserContinuousEruption
 	SoundEventBlockPotentSulfurGeyserContinuousEruptionActive
-	SoundEventBlockCinnabarBreak
-	SoundEventBlockCinnabarStep
-	SoundEventBlockCinnabarPlace
-	SoundEventBlockCinnabarHit
-	SoundEventBlockCinnabarFall
 	SoundEventEntitySulfurCubeAbsorb
 	SoundEventEntitySulfurCubeBounce
 	SoundEventEntitySulfurCubeDeath
@@ -2315,25 +1747,655 @@ const (
 	SoundEventEntitySmallSulfurCubeJump
 	SoundEventEntitySmallSulfurCubeSquish
 	SoundEventEntitySmallSulfurCubeEat
-	SoundEventBlockShelfMushroomBreak
-	SoundEventBlockShelfMushroomFall
-	SoundEventBlockShelfMushroomPlace
-	SoundEventBlockShelfMushroomStep
 	SoundEventBlockShelfMushroomBounce
+	SoundEventBlockPoplarLeavesAmbient
+	SoundEventBlockStrawBedBreakLeave
+	SoundEventBlockIceAmbient
+	SoundEventEntityFrostbiteAmbient
+	SoundEventEntityFrostbiteDeath
+	SoundEventEntityFrostbiteHurt
+	SoundEventEntityFrostbiteStep
+	SoundEventEntityFrostbiteThrow
+	SoundEventBlockIceCrystalAmbient
+	SoundEventBlockIcicleLand
+	SoundEventEntityIceBallBreak
+	SoundEventEntityIceBallThrow
+	SoundEventBlockBrittleIceCrack
+	SoundEventEntityZombieConvertedToFrostbite
+	SoundEventEntityFrostbiteConvertedToZombie
+	SoundEventEventMobEffectFreezing
+	SoundEventBlockWoodBreak
+	SoundEventBlockWoodStep
+	SoundEventBlockWoodPlace
+	SoundEventBlockWoodHit
+	SoundEventBlockWoodFall
+	SoundEventBlockGravelBreak
+	SoundEventBlockGravelStep
+	SoundEventBlockGravelPlace
+	SoundEventBlockGravelHit
+	SoundEventBlockGravelFall
+	SoundEventBlockGrassBreak
+	SoundEventBlockGrassStep
+	SoundEventBlockGrassPlace
+	SoundEventBlockGrassHit
+	SoundEventBlockGrassFall
+	SoundEventBlockStoneBreak
+	SoundEventBlockStoneStep
+	SoundEventBlockStonePlace
+	SoundEventBlockStoneHit
+	SoundEventBlockStoneFall
+	SoundEventBlockMetalBreak
+	SoundEventBlockMetalStep
+	SoundEventBlockMetalPlace
+	SoundEventBlockMetalHit
+	SoundEventBlockMetalFall
+	SoundEventBlockGlassBreak
+	SoundEventBlockGlassStep
+	SoundEventBlockGlassPlace
+	SoundEventBlockGlassHit
+	SoundEventBlockGlassFall
+	SoundEventBlockWoolBreak
+	SoundEventBlockWoolStep
+	SoundEventBlockWoolPlace
+	SoundEventBlockWoolHit
+	SoundEventBlockWoolFall
+	SoundEventBlockSandBreak
+	SoundEventBlockSandStep
+	SoundEventBlockSandPlace
+	SoundEventBlockSandHit
+	SoundEventBlockSandFall
+	SoundEventBlockSnowBreak
+	SoundEventBlockSnowStep
+	SoundEventBlockSnowPlace
+	SoundEventBlockSnowHit
+	SoundEventBlockSnowFall
+	SoundEventBlockPowderSnowBreak
+	SoundEventBlockPowderSnowStep
+	SoundEventBlockPowderSnowPlace
+	SoundEventBlockPowderSnowHit
+	SoundEventBlockPowderSnowFall
+	SoundEventBlockLadderBreak
+	SoundEventBlockLadderStep
+	SoundEventBlockLadderPlace
+	SoundEventBlockLadderHit
+	SoundEventBlockLadderFall
+	SoundEventBlockAnvilBreak
+	SoundEventBlockAnvilStep
+	SoundEventBlockAnvilPlace
+	SoundEventBlockAnvilHit
+	SoundEventBlockAnvilFall
+	SoundEventBlockSlimeBlockBreak
+	SoundEventBlockSlimeBlockStep
+	SoundEventBlockSlimeBlockPlace
+	SoundEventBlockSlimeBlockHit
+	SoundEventBlockSlimeBlockFall
+	SoundEventBlockHoneyBlockBreak
+	SoundEventBlockHoneyBlockStep
+	SoundEventBlockHoneyBlockPlace
+	SoundEventBlockHoneyBlockHit
+	SoundEventBlockHoneyBlockFall
+	SoundEventBlockWetGrassBreak
+	SoundEventBlockWetGrassStep
+	SoundEventBlockWetGrassPlace
+	SoundEventBlockWetGrassHit
+	SoundEventBlockWetGrassFall
+	SoundEventBlockCoralBlockBreak
+	SoundEventBlockCoralBlockStep
+	SoundEventBlockCoralBlockPlace
+	SoundEventBlockCoralBlockHit
+	SoundEventBlockCoralBlockFall
+	SoundEventBlockBambooBreak
+	SoundEventBlockBambooStep
+	SoundEventBlockBambooPlace
+	SoundEventBlockBambooHit
+	SoundEventBlockBambooFall
+	SoundEventBlockScaffoldingBreak
+	SoundEventBlockScaffoldingStep
+	SoundEventBlockScaffoldingPlace
+	SoundEventBlockScaffoldingHit
+	SoundEventBlockScaffoldingFall
+	SoundEventBlockVineBreak
+	SoundEventBlockVineStep
+	SoundEventBlockVinePlace
+	SoundEventBlockVineHit
+	SoundEventBlockVineFall
+	SoundEventBlockLanternBreak
+	SoundEventBlockLanternStep
+	SoundEventBlockLanternPlace
+	SoundEventBlockLanternHit
+	SoundEventBlockLanternFall
+	SoundEventBlockStemBreak
+	SoundEventBlockStemStep
+	SoundEventBlockStemPlace
+	SoundEventBlockStemHit
+	SoundEventBlockStemFall
+	SoundEventBlockNyliumBreak
+	SoundEventBlockNyliumStep
+	SoundEventBlockNyliumPlace
+	SoundEventBlockNyliumHit
+	SoundEventBlockNyliumFall
+	SoundEventBlockFungusBreak
+	SoundEventBlockFungusStep
+	SoundEventBlockFungusPlace
+	SoundEventBlockFungusHit
+	SoundEventBlockFungusFall
+	SoundEventBlockRootsBreak
+	SoundEventBlockRootsStep
+	SoundEventBlockRootsPlace
+	SoundEventBlockRootsHit
+	SoundEventBlockRootsFall
+	SoundEventBlockShroomlightBreak
+	SoundEventBlockShroomlightStep
+	SoundEventBlockShroomlightPlace
+	SoundEventBlockShroomlightHit
+	SoundEventBlockShroomlightFall
+	SoundEventBlockWeepingVinesBreak
+	SoundEventBlockWeepingVinesStep
+	SoundEventBlockWeepingVinesPlace
+	SoundEventBlockWeepingVinesHit
+	SoundEventBlockWeepingVinesFall
+	SoundEventBlockSoulSandBreak
+	SoundEventBlockSoulSandStep
+	SoundEventBlockSoulSandPlace
+	SoundEventBlockSoulSandHit
+	SoundEventBlockSoulSandFall
+	SoundEventBlockSoulSoilBreak
+	SoundEventBlockSoulSoilStep
+	SoundEventBlockSoulSoilPlace
+	SoundEventBlockSoulSoilHit
+	SoundEventBlockSoulSoilFall
+	SoundEventBlockBasaltBreak
+	SoundEventBlockBasaltStep
+	SoundEventBlockBasaltPlace
+	SoundEventBlockBasaltHit
+	SoundEventBlockBasaltFall
+	SoundEventBlockWartBlockBreak
+	SoundEventBlockWartBlockStep
+	SoundEventBlockWartBlockPlace
+	SoundEventBlockWartBlockHit
+	SoundEventBlockWartBlockFall
+	SoundEventBlockNetherrackBreak
+	SoundEventBlockNetherrackStep
+	SoundEventBlockNetherrackPlace
+	SoundEventBlockNetherrackHit
+	SoundEventBlockNetherrackFall
+	SoundEventBlockNetherBricksBreak
+	SoundEventBlockNetherBricksStep
+	SoundEventBlockNetherBricksPlace
+	SoundEventBlockNetherBricksHit
+	SoundEventBlockNetherBricksFall
+	SoundEventBlockNetherSproutsBreak
+	SoundEventBlockNetherSproutsStep
+	SoundEventBlockNetherSproutsPlace
+	SoundEventBlockNetherSproutsHit
+	SoundEventBlockNetherSproutsFall
+	SoundEventBlockNetherOreBreak
+	SoundEventBlockNetherOreStep
+	SoundEventBlockNetherOrePlace
+	SoundEventBlockNetherOreHit
+	SoundEventBlockNetherOreFall
+	SoundEventBlockBoneBlockBreak
+	SoundEventBlockBoneBlockStep
+	SoundEventBlockBoneBlockPlace
+	SoundEventBlockBoneBlockHit
+	SoundEventBlockBoneBlockFall
+	SoundEventBlockNetheriteBlockBreak
+	SoundEventBlockNetheriteBlockStep
+	SoundEventBlockNetheriteBlockPlace
+	SoundEventBlockNetheriteBlockHit
+	SoundEventBlockNetheriteBlockFall
+	SoundEventBlockAncientDebrisBreak
+	SoundEventBlockAncientDebrisStep
+	SoundEventBlockAncientDebrisPlace
+	SoundEventBlockAncientDebrisHit
+	SoundEventBlockAncientDebrisFall
+	SoundEventBlockLodestoneBreak
+	SoundEventBlockLodestoneStep
+	SoundEventBlockLodestonePlace
+	SoundEventBlockLodestoneHit
+	SoundEventBlockLodestoneFall
+	SoundEventBlockChainBreak
+	SoundEventBlockChainStep
+	SoundEventBlockChainPlace
+	SoundEventBlockChainHit
+	SoundEventBlockChainFall
+	SoundEventBlockNetherGoldOreBreak
+	SoundEventBlockNetherGoldOreStep
+	SoundEventBlockNetherGoldOrePlace
+	SoundEventBlockNetherGoldOreHit
+	SoundEventBlockNetherGoldOreFall
+	SoundEventBlockGildedBlackstoneBreak
+	SoundEventBlockGildedBlackstoneStep
+	SoundEventBlockGildedBlackstonePlace
+	SoundEventBlockGildedBlackstoneHit
+	SoundEventBlockGildedBlackstoneFall
+	SoundEventBlockCandleBreak
+	SoundEventBlockCandleStep
+	SoundEventBlockCandlePlace
+	SoundEventBlockCandleHit
+	SoundEventBlockCandleFall
+	SoundEventBlockAmethystBlockBreak
+	SoundEventBlockAmethystBlockStep
+	SoundEventBlockAmethystBlockPlace
+	SoundEventBlockAmethystBlockHit
+	SoundEventBlockAmethystBlockFall
+	SoundEventBlockAmethystClusterBreak
+	SoundEventBlockAmethystClusterStep
+	SoundEventBlockAmethystClusterPlace
+	SoundEventBlockAmethystClusterHit
+	SoundEventBlockAmethystClusterFall
+	SoundEventBlockTuffBreak
+	SoundEventBlockTuffStep
+	SoundEventBlockTuffPlace
+	SoundEventBlockTuffHit
+	SoundEventBlockTuffFall
+	SoundEventBlockTuffBricksBreak
+	SoundEventBlockTuffBricksStep
+	SoundEventBlockTuffBricksPlace
+	SoundEventBlockTuffBricksHit
+	SoundEventBlockTuffBricksFall
+	SoundEventBlockPolishedTuffBreak
+	SoundEventBlockPolishedTuffStep
+	SoundEventBlockPolishedTuffPlace
+	SoundEventBlockPolishedTuffHit
+	SoundEventBlockPolishedTuffFall
+	SoundEventBlockCalciteBreak
+	SoundEventBlockCalciteStep
+	SoundEventBlockCalcitePlace
+	SoundEventBlockCalciteHit
+	SoundEventBlockCalciteFall
+	SoundEventBlockDripstoneBlockBreak
+	SoundEventBlockDripstoneBlockStep
+	SoundEventBlockDripstoneBlockPlace
+	SoundEventBlockDripstoneBlockHit
+	SoundEventBlockDripstoneBlockFall
+	SoundEventBlockPointedDripstoneBreak
+	SoundEventBlockPointedDripstoneStep
+	SoundEventBlockPointedDripstonePlace
+	SoundEventBlockPointedDripstoneHit
+	SoundEventBlockPointedDripstoneFall
+	SoundEventBlockCopperBreak
+	SoundEventBlockCopperStep
+	SoundEventBlockCopperPlace
+	SoundEventBlockCopperHit
+	SoundEventBlockCopperFall
+	SoundEventBlockCopperBulbBreak
+	SoundEventBlockCopperBulbStep
+	SoundEventBlockCopperBulbPlace
+	SoundEventBlockCopperBulbHit
+	SoundEventBlockCopperBulbFall
+	SoundEventBlockCopperGrateBreak
+	SoundEventBlockCopperGrateStep
+	SoundEventBlockCopperGratePlace
+	SoundEventBlockCopperGrateHit
+	SoundEventBlockCopperGrateFall
+	SoundEventBlockCopperGolemStatueBreak
+	SoundEventBlockCopperGolemStatueStep
+	SoundEventBlockCopperGolemStatuePlace
+	SoundEventBlockCopperGolemStatueHit
+	SoundEventBlockCopperGolemStatueFall
+	SoundEventBlockCaveVinesBreak
+	SoundEventBlockCaveVinesStep
+	SoundEventBlockCaveVinesPlace
+	SoundEventBlockCaveVinesHit
+	SoundEventBlockCaveVinesFall
+	SoundEventBlockSporeBlossomBreak
+	SoundEventBlockSporeBlossomStep
+	SoundEventBlockSporeBlossomPlace
+	SoundEventBlockSporeBlossomHit
+	SoundEventBlockSporeBlossomFall
+	SoundEventBlockAzaleaBreak
+	SoundEventBlockAzaleaStep
+	SoundEventBlockAzaleaPlace
+	SoundEventBlockAzaleaHit
+	SoundEventBlockAzaleaFall
+	SoundEventBlockFloweringAzaleaBreak
+	SoundEventBlockFloweringAzaleaStep
+	SoundEventBlockFloweringAzaleaPlace
+	SoundEventBlockFloweringAzaleaHit
+	SoundEventBlockFloweringAzaleaFall
+	SoundEventBlockMossCarpetBreak
+	SoundEventBlockMossCarpetStep
+	SoundEventBlockMossCarpetPlace
+	SoundEventBlockMossCarpetHit
+	SoundEventBlockMossCarpetFall
+	SoundEventBlockPinkPetalsBreak
+	SoundEventBlockPinkPetalsStep
+	SoundEventBlockPinkPetalsPlace
+	SoundEventBlockPinkPetalsHit
+	SoundEventBlockPinkPetalsFall
+	SoundEventBlockLeafLitterBreak
+	SoundEventBlockLeafLitterStep
+	SoundEventBlockLeafLitterPlace
+	SoundEventBlockLeafLitterHit
+	SoundEventBlockLeafLitterFall
+	SoundEventBlockMossBreak
+	SoundEventBlockMossStep
+	SoundEventBlockMossPlace
+	SoundEventBlockMossHit
+	SoundEventBlockMossFall
+	SoundEventBlockBigDripleafBreak
+	SoundEventBlockBigDripleafStep
+	SoundEventBlockBigDripleafPlace
+	SoundEventBlockBigDripleafHit
+	SoundEventBlockBigDripleafFall
+	SoundEventBlockSmallDripleafBreak
+	SoundEventBlockSmallDripleafStep
+	SoundEventBlockSmallDripleafPlace
+	SoundEventBlockSmallDripleafHit
+	SoundEventBlockSmallDripleafFall
+	SoundEventBlockRootedDirtBreak
+	SoundEventBlockRootedDirtStep
+	SoundEventBlockRootedDirtPlace
+	SoundEventBlockRootedDirtHit
+	SoundEventBlockRootedDirtFall
+	SoundEventBlockHangingRootsBreak
+	SoundEventBlockHangingRootsStep
+	SoundEventBlockHangingRootsPlace
+	SoundEventBlockHangingRootsHit
+	SoundEventBlockHangingRootsFall
+	SoundEventBlockAzaleaLeavesBreak
+	SoundEventBlockAzaleaLeavesStep
+	SoundEventBlockAzaleaLeavesPlace
+	SoundEventBlockAzaleaLeavesHit
+	SoundEventBlockAzaleaLeavesFall
+	SoundEventBlockSculkSensorBreak
+	SoundEventBlockSculkSensorStep
+	SoundEventBlockSculkSensorPlace
+	SoundEventBlockSculkSensorHit
+	SoundEventBlockSculkSensorFall
+	SoundEventBlockSculkCatalystBreak
+	SoundEventBlockSculkCatalystStep
+	SoundEventBlockSculkCatalystPlace
+	SoundEventBlockSculkCatalystHit
+	SoundEventBlockSculkCatalystFall
+	SoundEventBlockSculkBreak
+	SoundEventBlockSculkStep
+	SoundEventBlockSculkPlace
+	SoundEventBlockSculkHit
+	SoundEventBlockSculkFall
+	SoundEventBlockSculkVeinBreak
+	SoundEventBlockSculkVeinStep
+	SoundEventBlockSculkVeinPlace
+	SoundEventBlockSculkVeinHit
+	SoundEventBlockSculkVeinFall
+	SoundEventBlockSculkShriekerBreak
+	SoundEventBlockSculkShriekerStep
+	SoundEventBlockSculkShriekerPlace
+	SoundEventBlockSculkShriekerHit
+	SoundEventBlockSculkShriekerFall
+	SoundEventBlockDeepslateBreak
+	SoundEventBlockDeepslateStep
+	SoundEventBlockDeepslatePlace
+	SoundEventBlockDeepslateHit
+	SoundEventBlockDeepslateFall
+	SoundEventBlockDeepslateBricksBreak
+	SoundEventBlockDeepslateBricksStep
+	SoundEventBlockDeepslateBricksPlace
+	SoundEventBlockDeepslateBricksHit
+	SoundEventBlockDeepslateBricksFall
+	SoundEventBlockDeepslateTilesBreak
+	SoundEventBlockDeepslateTilesStep
+	SoundEventBlockDeepslateTilesPlace
+	SoundEventBlockDeepslateTilesHit
+	SoundEventBlockDeepslateTilesFall
+	SoundEventBlockPolishedDeepslateBreak
+	SoundEventBlockPolishedDeepslateStep
+	SoundEventBlockPolishedDeepslatePlace
+	SoundEventBlockPolishedDeepslateHit
+	SoundEventBlockPolishedDeepslateFall
+	SoundEventBlockFroglightBreak
+	SoundEventBlockFroglightStep
+	SoundEventBlockFroglightPlace
+	SoundEventBlockFroglightHit
+	SoundEventBlockFroglightFall
+	SoundEventBlockFrogspawnBreak
+	SoundEventBlockFrogspawnStep
+	SoundEventBlockFrogspawnPlace
+	SoundEventBlockFrogspawnHit
+	SoundEventBlockFrogspawnFall
+	SoundEventBlockMangroveRootsBreak
+	SoundEventBlockMangroveRootsStep
+	SoundEventBlockMangroveRootsPlace
+	SoundEventBlockMangroveRootsHit
+	SoundEventBlockMangroveRootsFall
+	SoundEventBlockMuddyMangroveRootsBreak
+	SoundEventBlockMuddyMangroveRootsStep
+	SoundEventBlockMuddyMangroveRootsPlace
+	SoundEventBlockMuddyMangroveRootsHit
+	SoundEventBlockMuddyMangroveRootsFall
+	SoundEventBlockMudBreak
+	SoundEventBlockMudStep
+	SoundEventBlockMudPlace
+	SoundEventBlockMudHit
+	SoundEventBlockMudFall
+	SoundEventBlockMudBricksBreak
+	SoundEventBlockMudBricksStep
+	SoundEventBlockMudBricksPlace
+	SoundEventBlockMudBricksHit
+	SoundEventBlockMudBricksFall
+	SoundEventBlockPackedMudBreak
+	SoundEventBlockPackedMudStep
+	SoundEventBlockPackedMudPlace
+	SoundEventBlockPackedMudHit
+	SoundEventBlockPackedMudFall
+	SoundEventBlockHangingSignBreak
+	SoundEventBlockHangingSignStep
+	SoundEventBlockHangingSignPlace
+	SoundEventBlockHangingSignHit
+	SoundEventBlockHangingSignFall
+	SoundEventBlockNetherWoodHangingSignBreak
+	SoundEventBlockNetherWoodHangingSignStep
+	SoundEventBlockNetherWoodHangingSignPlace
+	SoundEventBlockNetherWoodHangingSignHit
+	SoundEventBlockNetherWoodHangingSignFall
+	SoundEventBlockBambooWoodHangingSignBreak
+	SoundEventBlockBambooWoodHangingSignStep
+	SoundEventBlockBambooWoodHangingSignPlace
+	SoundEventBlockBambooWoodHangingSignHit
+	SoundEventBlockBambooWoodHangingSignFall
+	SoundEventBlockBambooWoodBreak
+	SoundEventBlockBambooWoodStep
+	SoundEventBlockBambooWoodPlace
+	SoundEventBlockBambooWoodHit
+	SoundEventBlockBambooWoodFall
+	SoundEventBlockNetherWoodBreak
+	SoundEventBlockNetherWoodStep
+	SoundEventBlockNetherWoodPlace
+	SoundEventBlockNetherWoodHit
+	SoundEventBlockNetherWoodFall
+	SoundEventBlockCherryWoodBreak
+	SoundEventBlockCherryWoodStep
+	SoundEventBlockCherryWoodPlace
+	SoundEventBlockCherryWoodHit
+	SoundEventBlockCherryWoodFall
+	SoundEventBlockCherrySaplingBreak
+	SoundEventBlockCherrySaplingStep
+	SoundEventBlockCherrySaplingPlace
+	SoundEventBlockCherrySaplingHit
+	SoundEventBlockCherrySaplingFall
+	SoundEventBlockCherryLeavesBreak
+	SoundEventBlockCherryLeavesStep
+	SoundEventBlockCherryLeavesPlace
+	SoundEventBlockCherryLeavesHit
+	SoundEventBlockCherryLeavesFall
+	SoundEventBlockCherryWoodHangingSignBreak
+	SoundEventBlockCherryWoodHangingSignStep
+	SoundEventBlockCherryWoodHangingSignPlace
+	SoundEventBlockCherryWoodHangingSignHit
+	SoundEventBlockCherryWoodHangingSignFall
+	SoundEventBlockChiseledBookshelfBreak
+	SoundEventBlockChiseledBookshelfStep
+	SoundEventBlockChiseledBookshelfPlace
+	SoundEventBlockChiseledBookshelfHit
+	SoundEventBlockChiseledBookshelfFall
+	SoundEventBlockShelfBreak
+	SoundEventBlockShelfStep
+	SoundEventBlockShelfPlace
+	SoundEventBlockShelfHit
+	SoundEventBlockShelfFall
+	SoundEventBlockSuspiciousSandBreak
+	SoundEventBlockSuspiciousSandStep
+	SoundEventBlockSuspiciousSandPlace
+	SoundEventBlockSuspiciousSandHit
+	SoundEventBlockSuspiciousSandFall
+	SoundEventBlockSuspiciousGravelBreak
+	SoundEventBlockSuspiciousGravelStep
+	SoundEventBlockSuspiciousGravelPlace
+	SoundEventBlockSuspiciousGravelHit
+	SoundEventBlockSuspiciousGravelFall
+	SoundEventBlockDecoratedPotBreak
+	SoundEventBlockDecoratedPotStep
+	SoundEventBlockDecoratedPotPlace
+	SoundEventBlockDecoratedPotHit
+	SoundEventBlockDecoratedPotFall
+	SoundEventBlockTrialSpawnerBreak
+	SoundEventBlockTrialSpawnerStep
+	SoundEventBlockTrialSpawnerPlace
+	SoundEventBlockTrialSpawnerHit
+	SoundEventBlockTrialSpawnerFall
+	SoundEventBlockSpongeBreak
+	SoundEventBlockSpongeStep
+	SoundEventBlockSpongePlace
+	SoundEventBlockSpongeHit
+	SoundEventBlockSpongeFall
+	SoundEventBlockWetSpongeBreak
+	SoundEventBlockWetSpongeStep
+	SoundEventBlockWetSpongePlace
+	SoundEventBlockWetSpongeHit
+	SoundEventBlockWetSpongeFall
+	SoundEventBlockVaultBreak
+	SoundEventBlockVaultStep
+	SoundEventBlockVaultPlace
+	SoundEventBlockVaultHit
+	SoundEventBlockVaultFall
+	SoundEventBlockCreakingHeartBreak
+	SoundEventBlockCreakingHeartStep
+	SoundEventBlockCreakingHeartPlace
+	SoundEventBlockCreakingHeartHit
+	SoundEventBlockCreakingHeartFall
+	SoundEventBlockHeavyCoreBreak
+	SoundEventBlockHeavyCoreStep
+	SoundEventBlockHeavyCorePlace
+	SoundEventBlockHeavyCoreHit
+	SoundEventBlockHeavyCoreFall
+	SoundEventBlockCobwebBreak
+	SoundEventBlockCobwebStep
+	SoundEventBlockCobwebPlace
+	SoundEventBlockCobwebHit
+	SoundEventBlockCobwebFall
+	SoundEventBlockSpawnerBreak
+	SoundEventBlockSpawnerStep
+	SoundEventBlockSpawnerPlace
+	SoundEventBlockSpawnerHit
+	SoundEventBlockSpawnerFall
+	SoundEventBlockResinBricksBreak
+	SoundEventBlockResinBricksStep
+	SoundEventBlockResinBricksPlace
+	SoundEventBlockResinBricksHit
+	SoundEventBlockResinBricksFall
+	SoundEventBlockIronBreak
+	SoundEventBlockIronStep
+	SoundEventBlockIronPlace
+	SoundEventBlockIronHit
+	SoundEventBlockIronFall
+	SoundEventBlockSulfurBreak
+	SoundEventBlockSulfurStep
+	SoundEventBlockSulfurPlace
+	SoundEventBlockSulfurHit
+	SoundEventBlockSulfurFall
+	SoundEventBlockPotentSulfurBreak
+	SoundEventBlockPotentSulfurStep
+	SoundEventBlockPotentSulfurPlace
+	SoundEventBlockPotentSulfurHit
+	SoundEventBlockPotentSulfurFall
+	SoundEventBlockSulfurSpikeBreak
+	SoundEventBlockSulfurSpikeStep
+	SoundEventBlockSulfurSpikePlace
+	SoundEventBlockSulfurSpikeHit
+	SoundEventBlockSulfurSpikeFall
+	SoundEventBlockCinnabarBreak
+	SoundEventBlockCinnabarStep
+	SoundEventBlockCinnabarPlace
+	SoundEventBlockCinnabarHit
+	SoundEventBlockCinnabarFall
 	SoundEventBlockPoplarLeavesBreak
+	SoundEventBlockPoplarLeavesStep
+	SoundEventBlockPoplarLeavesPlace
 	SoundEventBlockPoplarLeavesHit
 	SoundEventBlockPoplarLeavesFall
-	SoundEventBlockPoplarLeavesPlace
-	SoundEventBlockPoplarLeavesStep
-	SoundEventBlockPoplarLeavesAmbient
 	SoundEventBlockStrawBedBreak
-	SoundEventBlockStrawBedBreakLeave
 	SoundEventBlockStrawBedStep
 	SoundEventBlockStrawBedPlace
 	SoundEventBlockStrawBedHit
 	SoundEventBlockStrawBedFall
+	SoundEventBlockIceBreak
+	SoundEventBlockIceStep
+	SoundEventBlockIcePlace
+	SoundEventBlockIceHit
+	SoundEventBlockIceFall
+	SoundEventBlockBlueIceBreak
+	SoundEventBlockBlueIceStep
+	SoundEventBlockBlueIcePlace
+	SoundEventBlockBlueIceHit
+	SoundEventBlockBlueIceFall
+	SoundEventBlockBrittleIceBreak
+	SoundEventBlockBrittleIceStep
+	SoundEventBlockBrittleIcePlace
+	SoundEventBlockBrittleIceHit
+	SoundEventBlockBrittleIceFall
+	SoundEventBlockFrostedIceBreak
+	SoundEventBlockFrostedIceStep
+	SoundEventBlockFrostedIcePlace
+	SoundEventBlockFrostedIceHit
+	SoundEventBlockFrostedIceFall
+	SoundEventBlockPackedIceBreak
+	SoundEventBlockPackedIceStep
+	SoundEventBlockPackedIcePlace
+	SoundEventBlockPackedIceHit
+	SoundEventBlockPackedIceFall
+	SoundEventBlockIcicleBreak
+	SoundEventBlockIcicleStep
+	SoundEventBlockIciclePlace
+	SoundEventBlockIcicleHit
+	SoundEventBlockIcicleFall
+	SoundEventBlockIceCrystalBreak
+	SoundEventBlockIceCrystalStep
+	SoundEventBlockIceCrystalPlace
+	SoundEventBlockIceCrystalHit
+	SoundEventBlockIceCrystalFall
+	SoundEventBlockChiseledSoulshaleBreak
+	SoundEventBlockChiseledSoulshaleStep
+	SoundEventBlockChiseledSoulshalePlace
+	SoundEventBlockChiseledSoulshaleHit
+	SoundEventBlockChiseledSoulshaleFall
+	SoundEventBlockLilyPadPlace
+	SoundEventBlockBambooSaplingBreak
+	SoundEventBlockBambooSaplingPlace
+	SoundEventBlockBambooSaplingHit
+	SoundEventBlockSweetBerryBushBreak
+	SoundEventBlockSweetBerryBushPlace
+	SoundEventBlockSmallAmethystBudBreak
+	SoundEventBlockSmallAmethystBudPlace
+	SoundEventBlockMediumAmethystBudBreak
+	SoundEventBlockMediumAmethystBudPlace
+	SoundEventBlockLargeAmethystBudBreak
+	SoundEventBlockLargeAmethystBudPlace
+	SoundEventBlockResinBreak
+	SoundEventBlockResinStep
+	SoundEventBlockResinPlace
+	SoundEventBlockResinFall
+	SoundEventBlockDriedGhastBreak
+	SoundEventBlockDriedGhastStep
+	SoundEventBlockDriedGhastFall
+	SoundEventBlockShelfMushroomBreak
+	SoundEventBlockShelfMushroomStep
+	SoundEventBlockShelfMushroomPlace
+	SoundEventBlockShelfMushroomFall
 	SoundEventBlockRedShrubBreak
 	SoundEventBlockRedShrubPlace
+	SoundEventBlockCactusFlowerBreak
+	SoundEventBlockCactusFlowerPlace
 )
 
 func (v SoundEvent) Name() string   { return RegistrySoundEvent.entry(int32(v)) }
@@ -2374,30 +2436,10 @@ ambient.underwater.loop
 ambient.underwater.loop.additions
 ambient.underwater.loop.additions.rare
 ambient.underwater.loop.additions.ultra_rare
-block.amethyst_block.break
 block.amethyst_block.chime
-block.amethyst_block.fall
-block.amethyst_block.hit
-block.amethyst_block.place
 block.amethyst_block.resonate
-block.amethyst_block.step
-block.amethyst_cluster.break
-block.amethyst_cluster.fall
-block.amethyst_cluster.hit
-block.amethyst_cluster.place
-block.amethyst_cluster.step
-block.ancient_debris.break
-block.ancient_debris.step
-block.ancient_debris.place
-block.ancient_debris.hit
-block.ancient_debris.fall
-block.anvil.break
 block.anvil.destroy
-block.anvil.fall
-block.anvil.hit
 block.anvil.land
-block.anvil.place
-block.anvil.step
 block.anvil.use
 entity.armadillo.eat
 entity.armadillo.hurt
@@ -2443,16 +2485,6 @@ entity.axolotl.idle_air
 entity.axolotl.idle_water
 entity.axolotl.splash
 entity.axolotl.swim
-block.azalea.break
-block.azalea.fall
-block.azalea.hit
-block.azalea.place
-block.azalea.step
-block.azalea_leaves.break
-block.azalea_leaves.fall
-block.azalea_leaves.hit
-block.azalea_leaves.place
-block.azalea_leaves.step
 entity.baby_nautilus.ambient
 entity.baby_nautilus.ambient_land
 entity.baby_nautilus.death
@@ -2462,19 +2494,6 @@ entity.baby_nautilus.hurt
 entity.baby_nautilus.hurt_land
 entity.nautilus.riding
 entity.baby_nautilus.swim
-block.bamboo.break
-block.bamboo.fall
-block.bamboo.hit
-block.bamboo.place
-block.bamboo.step
-block.bamboo_sapling.break
-block.bamboo_sapling.hit
-block.bamboo_sapling.place
-block.bamboo_wood.break
-block.bamboo_wood.fall
-block.bamboo_wood.hit
-block.bamboo_wood.place
-block.bamboo_wood.step
 block.bamboo_wood_door.close
 block.bamboo_wood_door.open
 block.bamboo_wood_trapdoor.close
@@ -2487,11 +2506,6 @@ block.bamboo_wood_fence_gate.close
 block.bamboo_wood_fence_gate.open
 block.barrel.close
 block.barrel.open
-block.basalt.break
-block.basalt.step
-block.basalt.place
-block.basalt.hit
-block.basalt.fall
 entity.bat.ambient
 entity.bat.death
 entity.bat.hurt
@@ -2514,11 +2528,6 @@ block.beehive.shear
 block.beehive.work
 block.bell.use
 block.bell.resonate
-block.big_dripleaf.break
-block.big_dripleaf.fall
-block.big_dripleaf.hit
-block.big_dripleaf.place
-block.big_dripleaf.step
 entity.blaze.ambient
 entity.blaze.burn
 entity.blaze.death
@@ -2531,11 +2540,6 @@ entity.bogged.death
 entity.bogged.hurt
 entity.bogged.shear
 entity.bogged.step
-block.bone_block.break
-block.bone_block.fall
-block.bone_block.hit
-block.bone_block.place
-block.bone_block.step
 item.bone_meal.use
 item.book.page_turn
 item.book.put
@@ -2567,7 +2571,6 @@ block.bubble_column.upwards_ambient
 block.bubble_column.upwards_inside
 block.bubble_column.whirlpool_ambient
 block.bubble_column.whirlpool_inside
-ui.hud.bubble_pop
 item.bucket.empty
 item.bucket.empty_axolotl
 item.bucket.empty_fish
@@ -2586,14 +2589,7 @@ item.bundle.drop_contents
 item.bundle.insert
 item.bundle.insert_fail
 item.bundle.remove_one
-block.cactus_flower.break
-block.cactus_flower.place
 block.cake.add_candle
-block.calcite.break
-block.calcite.step
-block.calcite.place
-block.calcite.hit
-block.calcite.fall
 entity.camel_husk.ambient
 entity.camel_husk.dash
 entity.camel_husk.dash_ready
@@ -2618,19 +2614,14 @@ entity.camel.step
 entity.camel.step_sand
 block.campfire.crackle
 block.candle.ambient
-block.candle.break
 block.candle.extinguish
-block.candle.fall
-block.candle.hit
-block.candle.place
-block.candle.step
 entity.baby_cat.ambient
 entity.baby_cat.stray_ambient
+entity.baby_cat.hiss
+entity.baby_cat.hurt
 entity.baby_cat.death
 entity.baby_cat.eat
-entity.baby_cat.hiss
 entity.baby_cat.beg_for_food
-entity.baby_cat.hurt
 entity.baby_cat.purr
 entity.baby_cat.purreow
 entity.cat.ambient
@@ -2651,37 +2642,7 @@ entity.cat_royal.eat
 entity.cat_royal.beg_for_food
 entity.cat_royal.purr
 entity.cat_royal.purreow
-block.cave_vines.break
-block.cave_vines.fall
-block.cave_vines.hit
-block.cave_vines.place
-block.cave_vines.step
 block.cave_vines.pick_berries
-block.chain.break
-block.chain.fall
-block.chain.hit
-block.chain.place
-block.chain.step
-block.cherry_wood.break
-block.cherry_wood.fall
-block.cherry_wood.hit
-block.cherry_wood.place
-block.cherry_wood.step
-block.cherry_sapling.break
-block.cherry_sapling.fall
-block.cherry_sapling.hit
-block.cherry_sapling.place
-block.cherry_sapling.step
-block.cherry_leaves.break
-block.cherry_leaves.fall
-block.cherry_leaves.hit
-block.cherry_leaves.place
-block.cherry_leaves.step
-block.cherry_wood_hanging_sign.step
-block.cherry_wood_hanging_sign.break
-block.cherry_wood_hanging_sign.fall
-block.cherry_wood_hanging_sign.hit
-block.cherry_wood_hanging_sign.place
 block.cherry_wood_door.close
 block.cherry_wood_door.open
 block.cherry_wood_trapdoor.close
@@ -2695,35 +2656,26 @@ block.cherry_wood_fence_gate.open
 block.chest.close
 block.chest.locked
 block.chest.open
-entity.baby_chicken.ambient
-entity.baby_chicken.death
 entity.chicken.egg
+entity.baby_chicken.ambient
 entity.baby_chicken.hurt
-entity.chicken.step
+entity.baby_chicken.death
 entity.baby_chicken.step
 entity.chicken.ambient
 entity.chicken.hurt
 entity.chicken.death
+entity.chicken.step
 entity.chicken_picky.ambient
 entity.chicken_picky.hurt
 entity.chicken_picky.death
-block.chiseled_bookshelf.break
-block.chiseled_bookshelf.fall
-block.chiseled_bookshelf.hit
+entity.chicken_picky.step
 block.chiseled_bookshelf.insert
 block.chiseled_bookshelf.insert.enchanted
-block.chiseled_bookshelf.step
 block.chiseled_bookshelf.pickup
 block.chiseled_bookshelf.pickup.enchanted
-block.chiseled_bookshelf.place
 block.chorus_flower.death
 block.chorus_flower.grow
 item.chorus_fruit.teleport
-block.cobweb.break
-block.cobweb.step
-block.cobweb.place
-block.cobweb.hit
-block.cobweb.fall
 entity.cod.ambient
 entity.cod.death
 entity.cod.flop
@@ -2738,18 +2690,8 @@ block.conduit.ambient
 block.conduit.ambient.short
 block.conduit.attack.target
 block.conduit.deactivate
-block.copper_bulb.break
-block.copper_bulb.step
-block.copper_bulb.place
-block.copper_bulb.hit
-block.copper_bulb.fall
 block.copper_bulb.turn_on
 block.copper_bulb.turn_off
-block.copper.break
-block.copper.step
-block.copper.place
-block.copper.hit
-block.copper.fall
 block.copper_chest.close
 block.copper_chest.open
 block.copper_chest_weathered.close
@@ -2775,25 +2717,10 @@ entity.copper_golem.no_item_no_get
 entity.copper_golem.item_drop
 entity.copper_golem.item_no_drop
 entity.copper_golem_become_statue
-block.copper_golem_statue.break
-block.copper_golem_statue.place
-block.copper_golem_statue.hit
-block.copper_golem_statue.step
-block.copper_golem_statue.fall
 entity.copper_golem.spawn
 entity.copper_golem.shear
-block.copper_grate.break
-block.copper_grate.step
-block.copper_grate.place
-block.copper_grate.hit
-block.copper_grate.fall
 block.copper_trapdoor.close
 block.copper_trapdoor.open
-block.coral_block.break
-block.coral_block.fall
-block.coral_block.hit
-block.coral_block.place
-block.coral_block.step
 entity.cow.milk
 entity.cow.ambient
 entity.cow.hurt
@@ -2816,12 +2743,7 @@ entity.creaking.unfreeze
 entity.creaking.spawn
 entity.creaking.sway
 entity.creaking.twitch
-block.creaking_heart.break
-block.creaking_heart.fall
-block.creaking_heart.hit
 block.creaking_heart.hurt
-block.creaking_heart.place
-block.creaking_heart.step
 block.creaking_heart.idle
 block.creaking_heart.spawn
 entity.creeper.death
@@ -2842,29 +2764,9 @@ entity.cushion.place
 entity.cushion.sit
 entity.cushion.get_up
 block.deadbush.idle
-block.decorated_pot.break
-block.decorated_pot.fall
-block.decorated_pot.hit
 block.decorated_pot.insert
 block.decorated_pot.insert_fail
-block.decorated_pot.step
-block.decorated_pot.place
 block.decorated_pot.shatter
-block.deepslate_bricks.break
-block.deepslate_bricks.fall
-block.deepslate_bricks.hit
-block.deepslate_bricks.place
-block.deepslate_bricks.step
-block.deepslate.break
-block.deepslate.fall
-block.deepslate.hit
-block.deepslate.place
-block.deepslate.step
-block.deepslate_tiles.break
-block.deepslate_tiles.fall
-block.deepslate_tiles.hit
-block.deepslate_tiles.place
-block.deepslate_tiles.step
 block.dispenser.dispense
 block.dispenser.fail
 block.dispenser.launch
@@ -2885,25 +2787,12 @@ entity.donkey.death
 entity.donkey.eat
 entity.donkey.hurt
 entity.donkey.jump
-block.dried_ghast.break
-block.dried_ghast.step
-block.dried_ghast.fall
 block.dried_ghast.ambient
 block.dried_ghast.ambient_water
 block.dried_ghast.place
 block.dried_ghast.place_in_water
 block.dried_ghast.transition
-block.dripstone_block.break
-block.dripstone_block.step
-block.dripstone_block.place
-block.dripstone_block.hit
-block.dripstone_block.fall
 block.dry_grass.ambient
-block.pointed_dripstone.break
-block.pointed_dripstone.step
-block.pointed_dripstone.place
-block.pointed_dripstone.hit
-block.pointed_dripstone.fall
 block.pointed_dripstone.land
 block.pointed_dripstone.drip_lava
 block.pointed_dripstone.drip_water
@@ -2913,6 +2802,7 @@ block.big_dripleaf.tilt_down
 block.big_dripleaf.tilt_up
 entity.drowned.ambient
 entity.drowned.ambient_water
+entity.drowned.converted_to_zombie
 entity.drowned.death
 entity.drowned.death_water
 entity.drowned.hurt
@@ -2992,11 +2882,6 @@ entity.fishing_bobber.retrieve
 entity.fishing_bobber.splash
 entity.fishing_bobber.throw
 item.flintandsteel.use
-block.flowering_azalea.break
-block.flowering_azalea.fall
-block.flowering_azalea.hit
-block.flowering_azalea.place
-block.flowering_azalea.step
 entity.fox.aggro
 entity.fox.ambient
 entity.fox.bite
@@ -3008,27 +2893,7 @@ entity.fox.sleep
 entity.fox.sniff
 entity.fox.spit
 entity.fox.teleport
-block.suspicious_sand.break
-block.suspicious_sand.step
-block.suspicious_sand.place
-block.suspicious_sand.hit
-block.suspicious_sand.fall
-block.suspicious_gravel.break
-block.suspicious_gravel.step
-block.suspicious_gravel.place
-block.suspicious_gravel.hit
-block.suspicious_gravel.fall
-block.froglight.break
-block.froglight.fall
-block.froglight.hit
-block.froglight.place
-block.froglight.step
-block.frogspawn.step
-block.frogspawn.break
-block.frogspawn.fall
 block.frogspawn.hatch
-block.frogspawn.hit
-block.frogspawn.place
 entity.frog.ambient
 entity.frog.death
 entity.frog.eat
@@ -3037,11 +2902,6 @@ entity.frog.lay_spawn
 entity.frog.long_jump
 entity.frog.step
 entity.frog.tongue
-block.roots.break
-block.roots.step
-block.roots.place
-block.roots.hit
-block.roots.fall
 block.furnace.fire_crackle
 entity.generic.big_fall
 entity.generic.burn
@@ -3064,16 +2924,6 @@ entity.ghastling.ambient
 entity.ghastling.death
 entity.ghastling.hurt
 entity.ghastling.spawn
-block.gilded_blackstone.break
-block.gilded_blackstone.fall
-block.gilded_blackstone.hit
-block.gilded_blackstone.place
-block.gilded_blackstone.step
-block.glass.break
-block.glass.fall
-block.glass.hit
-block.glass.place
-block.glass.step
 item.glow_ink_sac.use
 entity.glow_item_frame.add_item
 entity.glow_item_frame.break
@@ -3104,16 +2954,6 @@ entity.goat.screaming.ram_impact
 entity.goat.step
 item.golden_dandelion.use
 item.golden_dandelion.unuse
-block.grass.break
-block.grass.fall
-block.grass.hit
-block.grass.place
-block.grass.step
-block.gravel.break
-block.gravel.fall
-block.gravel.hit
-block.gravel.place
-block.gravel.step
 block.grindstone.use
 block.growing_plant.crop
 entity.guardian.ambient
@@ -3124,40 +2964,11 @@ entity.guardian.death_land
 entity.guardian.flop
 entity.guardian.hurt
 entity.guardian.hurt_land
-block.hanging_roots.break
-block.hanging_roots.fall
-block.hanging_roots.hit
-block.hanging_roots.place
-block.hanging_roots.step
-block.hanging_sign.step
-block.hanging_sign.break
-block.hanging_sign.fall
-block.hanging_sign.hit
-block.hanging_sign.place
 entity.happy_ghast.ambient
 entity.happy_ghast.death
 entity.happy_ghast.hurt
 entity.happy_ghast.riding
-block.heavy_core.break
-block.heavy_core.fall
-block.heavy_core.hit
-block.heavy_core.place
-block.heavy_core.step
-block.nether_wood_hanging_sign.step
-block.nether_wood_hanging_sign.break
-block.nether_wood_hanging_sign.fall
-block.nether_wood_hanging_sign.hit
-block.nether_wood_hanging_sign.place
-block.bamboo_wood_hanging_sign.step
-block.bamboo_wood_hanging_sign.break
-block.bamboo_wood_hanging_sign.fall
-block.bamboo_wood_hanging_sign.hit
-block.bamboo_wood_hanging_sign.place
-block.trial_spawner.break
-block.trial_spawner.step
-block.trial_spawner.place
-block.trial_spawner.hit
-block.trial_spawner.fall
+ui.hud.bubble_pop
 block.trial_spawner.spawn_mob
 block.trial_spawner.about_to_spawn_item
 block.trial_spawner.spawn_item
@@ -3182,12 +2993,7 @@ entity.hoglin.death
 entity.hoglin.hurt
 entity.hoglin.retreat
 entity.hoglin.step
-block.honey_block.break
-block.honey_block.fall
-block.honey_block.hit
-block.honey_block.place
 block.honey_block.slide
-block.honey_block.step
 item.honeycomb.wax_on
 item.honey_bottle.drink
 item.goat_horn.sound.0
@@ -3239,11 +3045,6 @@ entity.illusioner.mirror_move
 entity.illusioner.prepare_blindness
 entity.illusioner.prepare_mirror
 item.ink_sac.use
-block.iron.break
-block.iron.step
-block.iron.place
-block.iron.hit
-block.iron.fall
 block.iron_door.close
 block.iron_door.open
 entity.iron_golem.attack
@@ -3261,26 +3062,9 @@ entity.item_frame.remove_item
 entity.item_frame.rotate_item
 entity.item.break
 entity.item.pickup
-block.ladder.break
-block.ladder.fall
-block.ladder.hit
-block.ladder.place
-block.ladder.step
-block.lantern.break
-block.lantern.fall
-block.lantern.hit
-block.lantern.place
-block.lantern.step
-block.large_amethyst_bud.break
-block.large_amethyst_bud.place
 block.lava.ambient
 block.lava.extinguish
 block.lava.pop
-block.leaf_litter.break
-block.leaf_litter.step
-block.leaf_litter.place
-block.leaf_litter.hit
-block.leaf_litter.fall
 item.lead.untied
 item.lead.tied
 item.lead.break
@@ -3299,11 +3083,6 @@ entity.llama.step
 entity.llama.swag
 item.llama_carpet.unequip
 entity.magma_cube.death_small
-block.lodestone.break
-block.lodestone.step
-block.lodestone.place
-block.lodestone.hit
-block.lodestone.fall
 item.lodestone_compass.lock
 item.spear.lunge_1
 item.spear.lunge_2
@@ -3317,20 +3096,8 @@ entity.magma_cube.hurt_small
 entity.magma_cube.jump
 entity.magma_cube.squish
 entity.magma_cube.squish_small
-block.mangrove_roots.break
-block.mangrove_roots.fall
-block.mangrove_roots.hit
-block.mangrove_roots.place
-block.mangrove_roots.step
-block.medium_amethyst_bud.break
-block.medium_amethyst_bud.place
-block.metal.break
-block.metal.fall
-block.metal.hit
-block.metal.place
 block.metal_pressure_plate.click_off
 block.metal_pressure_plate.click_on
-block.metal.step
 entity.minecart.inside.underwater
 entity.minecart.inside
 entity.minecart.riding
@@ -3339,36 +3106,6 @@ entity.mooshroom.eat
 entity.mooshroom.milk
 entity.mooshroom.suspicious_milk
 entity.mooshroom.shear
-block.moss_carpet.break
-block.moss_carpet.fall
-block.moss_carpet.hit
-block.moss_carpet.place
-block.moss_carpet.step
-block.pink_petals.break
-block.pink_petals.fall
-block.pink_petals.hit
-block.pink_petals.place
-block.pink_petals.step
-block.moss.break
-block.moss.fall
-block.moss.hit
-block.moss.place
-block.moss.step
-block.mud.break
-block.mud.fall
-block.mud.hit
-block.mud.place
-block.mud.step
-block.mud_bricks.break
-block.mud_bricks.fall
-block.mud_bricks.hit
-block.mud_bricks.place
-block.mud_bricks.step
-block.muddy_mangrove_roots.break
-block.muddy_mangrove_roots.fall
-block.muddy_mangrove_roots.hit
-block.muddy_mangrove_roots.place
-block.muddy_mangrove_roots.step
 entity.mule.ambient
 entity.mule.angry
 entity.mule.chest
@@ -3386,6 +3123,7 @@ music_disc.bounce
 music_disc.cat
 music_disc.chirp
 music_disc.far
+music_disc.flurry
 music_disc.lava_chicken
 music_disc.mall
 music_disc.mellohi
@@ -3442,18 +3180,8 @@ entity.nautilus.eat
 entity.nautilus.hurt
 entity.nautilus.hurt_land
 entity.nautilus.swim
-block.nether_bricks.break
-block.nether_bricks.step
-block.nether_bricks.place
-block.nether_bricks.hit
-block.nether_bricks.fall
 block.nether_wart.break
 item.nether_wart.plant
-block.nether_wood.break
-block.nether_wood.fall
-block.nether_wood.hit
-block.nether_wood.place
-block.nether_wood.step
 block.nether_wood_door.close
 block.nether_wood_door.open
 block.nether_wood_trapdoor.close
@@ -3464,52 +3192,6 @@ block.nether_wood_pressure_plate.click_off
 block.nether_wood_pressure_plate.click_on
 block.nether_wood_fence_gate.close
 block.nether_wood_fence_gate.open
-intentionally_empty
-block.packed_mud.break
-block.packed_mud.fall
-block.packed_mud.hit
-block.packed_mud.place
-block.packed_mud.step
-block.stem.break
-block.stem.step
-block.stem.place
-block.stem.hit
-block.stem.fall
-block.nylium.break
-block.nylium.step
-block.nylium.place
-block.nylium.hit
-block.nylium.fall
-block.nether_sprouts.break
-block.nether_sprouts.step
-block.nether_sprouts.place
-block.nether_sprouts.hit
-block.nether_sprouts.fall
-block.fungus.break
-block.fungus.step
-block.fungus.place
-block.fungus.hit
-block.fungus.fall
-block.weeping_vines.break
-block.weeping_vines.step
-block.weeping_vines.place
-block.weeping_vines.hit
-block.weeping_vines.fall
-block.wart_block.break
-block.wart_block.step
-block.wart_block.place
-block.wart_block.hit
-block.wart_block.fall
-block.netherite_block.break
-block.netherite_block.step
-block.netherite_block.place
-block.netherite_block.hit
-block.netherite_block.fall
-block.netherrack.break
-block.netherrack.step
-block.netherrack.place
-block.netherrack.hit
-block.netherrack.fall
 block.note_block.basedrum
 block.note_block.bass
 block.note_block.bell
@@ -3574,6 +3256,7 @@ entity.parrot.imitate.elder_guardian
 entity.parrot.imitate.ender_dragon
 entity.parrot.imitate.endermite
 entity.parrot.imitate.evoker
+entity.parrot.imitate.frostbite
 entity.parrot.imitate.ghast
 entity.parrot.imitate.guardian
 entity.parrot.imitate.hoglin
@@ -3612,11 +3295,11 @@ entity.phantom.hurt
 entity.phantom.swoop
 entity.pig.saddle
 entity.pig.step
-entity.baby_pig.step
 entity.baby_pig.ambient
-entity.baby_pig.eat
 entity.baby_pig.hurt
 entity.baby_pig.death
+entity.baby_pig.step
+entity.baby_pig.eat
 entity.pig.ambient
 entity.pig.hurt
 entity.pig.death
@@ -3678,19 +3361,9 @@ entity.polar_bear.death
 entity.polar_bear.hurt
 entity.polar_bear.step
 entity.polar_bear.warning
-block.polished_deepslate.break
-block.polished_deepslate.fall
-block.polished_deepslate.hit
-block.polished_deepslate.place
-block.polished_deepslate.step
 block.portal.ambient
 block.portal.travel
 block.portal.trigger
-block.powder_snow.break
-block.powder_snow.fall
-block.powder_snow.hit
-block.powder_snow.place
-block.powder_snow.step
 entity.puffer_fish.blow_out
 entity.puffer_fish.blow_up
 entity.puffer_fish.death
@@ -3712,81 +3385,22 @@ entity.ravager.hurt
 entity.ravager.step
 entity.ravager.stunned
 entity.ravager.roar
-block.nether_gold_ore.break
-block.nether_gold_ore.fall
-block.nether_gold_ore.hit
-block.nether_gold_ore.place
-block.nether_gold_ore.step
-block.nether_ore.break
-block.nether_ore.fall
-block.nether_ore.hit
-block.nether_ore.place
-block.nether_ore.step
 block.redstone_torch.burnout
-block.resin.break
-block.resin.fall
-block.resin.place
-block.resin.step
-block.resin_bricks.break
-block.resin_bricks.fall
-block.resin_bricks.hit
-block.resin_bricks.place
-block.resin_bricks.step
 block.respawn_anchor.ambient
 block.respawn_anchor.charge
 block.respawn_anchor.deplete
 block.respawn_anchor.set_spawn
-block.rooted_dirt.break
-block.rooted_dirt.fall
-block.rooted_dirt.hit
-block.rooted_dirt.place
-block.rooted_dirt.step
 entity.salmon.ambient
 entity.salmon.death
 entity.salmon.flop
 entity.salmon.hurt
-block.sand.break
-block.sand.fall
-block.sand.hit
-block.sand.place
-block.sand.step
 block.sand.idle
-block.scaffolding.break
-block.scaffolding.fall
-block.scaffolding.hit
-block.scaffolding.place
-block.scaffolding.step
 block.sculk.spread
 block.sculk.charge
-block.sculk.break
-block.sculk.fall
-block.sculk.hit
-block.sculk.place
-block.sculk.step
 block.sculk_catalyst.bloom
-block.sculk_catalyst.break
-block.sculk_catalyst.fall
-block.sculk_catalyst.hit
-block.sculk_catalyst.place
-block.sculk_catalyst.step
 block.sculk_sensor.clicking
 block.sculk_sensor.clicking_stop
-block.sculk_sensor.break
-block.sculk_sensor.fall
-block.sculk_sensor.hit
-block.sculk_sensor.place
-block.sculk_sensor.step
-block.sculk_shrieker.break
-block.sculk_shrieker.fall
-block.sculk_shrieker.hit
-block.sculk_shrieker.place
 block.sculk_shrieker.shriek
-block.sculk_shrieker.step
-block.sculk_vein.break
-block.sculk_vein.fall
-block.sculk_vein.hit
-block.sculk_vein.place
-block.sculk_vein.step
 entity.sheep.ambient
 entity.sheep.death
 entity.sheep.hurt
@@ -3794,23 +3408,13 @@ entity.sheep.shear
 entity.sheep.step
 item.shears.snip
 block.shelf.activate
-block.shelf.break
 block.shelf.deactivate
-block.shelf.fall
-block.shelf.hit
 block.shelf.multi_swap
-block.shelf.place
 block.shelf.place_item
 block.shelf.single_swap
-block.shelf.step
 block.shelf.take_item
 item.shield.block
 item.shield.break
-block.shroomlight.break
-block.shroomlight.step
-block.shroomlight.place
-block.shroomlight.hit
-block.shroomlight.fall
 item.shovel.flatten
 entity.shulker.ambient
 block.shulker_box.close
@@ -3847,45 +3451,13 @@ entity.slime.death
 entity.slime.hurt
 entity.slime.jump
 entity.slime.squish
-block.slime_block.break
-block.slime_block.fall
-block.slime_block.hit
-block.slime_block.place
-block.slime_block.step
-block.small_amethyst_bud.break
-block.small_amethyst_bud.place
-block.small_dripleaf.break
-block.small_dripleaf.fall
-block.small_dripleaf.hit
-block.small_dripleaf.place
-block.small_dripleaf.step
-block.soul_sand.break
-block.soul_sand.step
-block.soul_sand.place
-block.soul_sand.hit
-block.soul_sand.fall
-block.soul_soil.break
-block.soul_soil.step
-block.soul_soil.place
-block.soul_soil.hit
-block.soul_soil.fall
 particle.soul_escape
-block.spawner.break
-block.spawner.fall
-block.spawner.hit
-block.spawner.place
-block.spawner.step
 item.spear.use
 item.spear.hit
 item.spear.attack
 item.spear_wood.use
 item.spear_wood.hit
 item.spear_wood.attack
-block.spore_blossom.break
-block.spore_blossom.fall
-block.spore_blossom.hit
-block.spore_blossom.place
-block.spore_blossom.step
 entity.strider.ambient
 entity.strider.happy
 entity.strider.retreat
@@ -3917,27 +3489,17 @@ block.sniffer_egg.plop
 block.sniffer_egg.crack
 block.sniffer_egg.hatch
 entity.snowball.throw
-block.snow.break
-block.snow.fall
 entity.snow_golem.ambient
 entity.snow_golem.death
 entity.snow_golem.hurt
 entity.snow_golem.shoot
 entity.snow_golem.shear
-block.snow.hit
-block.snow.place
-block.snow.step
 entity.spider.ambient
 entity.spider.death
 entity.spider.hurt
 entity.spider.step
 entity.splash_potion.break
 entity.splash_potion.throw
-block.sponge.break
-block.sponge.fall
-block.sponge.hit
-block.sponge.place
-block.sponge.step
 block.sponge.absorb
 item.spyglass.use
 item.spyglass.stop_using
@@ -3945,27 +3507,15 @@ entity.squid.ambient
 entity.squid.death
 entity.squid.hurt
 entity.squid.squirt
-block.stone.break
 block.stone_button.click_off
 block.stone_button.click_on
-block.stone.fall
-block.stone.hit
-block.stone.place
 block.stone_pressure_plate.click_off
 block.stone_pressure_plate.click_on
-block.stone.step
 entity.stray.ambient
 entity.stray.death
 entity.stray.hurt
 entity.stray.step
-block.sulfur_spike.break
-block.sulfur_spike.step
-block.sulfur_spike.place
-block.sulfur_spike.hit
-block.sulfur_spike.fall
 block.sulfur_spike.land
-block.sweet_berry_bush.break
-block.sweet_berry_bush.place
 block.sweet_berry_bush.pick_berries
 entity.tadpole.death
 entity.tadpole.flop
@@ -3990,21 +3540,6 @@ entity.tropical_fish.ambient
 entity.tropical_fish.death
 entity.tropical_fish.flop
 entity.tropical_fish.hurt
-block.tuff.break
-block.tuff.step
-block.tuff.place
-block.tuff.hit
-block.tuff.fall
-block.tuff_bricks.break
-block.tuff_bricks.fall
-block.tuff_bricks.hit
-block.tuff_bricks.place
-block.tuff_bricks.step
-block.polished_tuff.break
-block.polished_tuff.fall
-block.polished_tuff.hit
-block.polished_tuff.place
-block.polished_tuff.step
 entity.turtle.ambient_land
 entity.turtle.death
 entity.turtle.death_baby
@@ -4028,18 +3563,13 @@ ui.toast.in
 ui.toast.out
 block.vault.activate
 block.vault.ambient
-block.vault.break
 block.vault.close_shutter
 block.vault.deactivate
 block.vault.eject_item
 block.vault.reject_rewarded_player
-block.vault.fall
-block.vault.hit
 block.vault.insert_item
 block.vault.insert_item_fail
 block.vault.open_shutter
-block.vault.place
-block.vault.step
 entity.vex.ambient
 entity.vex.charge
 entity.vex.death
@@ -4068,12 +3598,6 @@ entity.vindicator.ambient
 entity.vindicator.celebrate
 entity.vindicator.death
 entity.vindicator.hurt
-block.vine.break
-block.vine.fall
-block.vine.hit
-block.vine.place
-block.vine.step
-block.lily_pad.place
 entity.wandering_trader.ambient
 entity.wandering_trader.death
 entity.wandering_trader.disappeared
@@ -4110,17 +3634,7 @@ block.water.ambient
 weather.end_flash
 weather.rain
 weather.rain.above
-block.wet_grass.break
-block.wet_grass.fall
-block.wet_grass.hit
-block.wet_grass.place
-block.wet_grass.step
-block.wet_sponge.break
 block.wet_sponge.dries
-block.wet_sponge.fall
-block.wet_sponge.hit
-block.wet_sponge.place
-block.wet_sponge.step
 entity.wind_charge.wind_burst
 entity.wind_charge.throw
 entity.witch.ambient
@@ -4140,18 +3654,18 @@ entity.wither_skeleton.hurt
 entity.wither_skeleton.step
 entity.wither.spawn
 item.wolf_armor.break
-entity.baby_wolf.ambient
 item.wolf_armor.crack
 item.wolf_armor.damage
 item.wolf_armor.repair
+entity.wolf.shake
+entity.wolf.step
+entity.baby_wolf.ambient
 entity.baby_wolf.death
 entity.baby_wolf.growl
 entity.baby_wolf.hurt
 entity.baby_wolf.pant
-entity.wolf.shake
-entity.wolf.step
-entity.baby_wolf.step
 entity.baby_wolf.whine
+entity.baby_wolf.step
 entity.wolf.ambient
 entity.wolf.death
 entity.wolf.growl
@@ -4202,16 +3716,6 @@ block.wooden_button.click_off
 block.wooden_button.click_on
 block.wooden_pressure_plate.click_off
 block.wooden_pressure_plate.click_on
-block.wood.break
-block.wood.fall
-block.wood.hit
-block.wood.place
-block.wood.step
-block.wool.break
-block.wool.fall
-block.wool.hit
-block.wool.place
-block.wool.step
 entity.zoglin.ambient
 entity.zoglin.angry
 entity.zoglin.attack
@@ -4243,6 +3747,7 @@ entity.zombie_nautilus.death_land
 entity.zombie_nautilus.eat
 entity.zombie_nautilus.hurt
 entity.zombie_nautilus.hurt_land
+entity.zombie_nautilus.riding
 entity.zombie_nautilus.swim
 entity.zombified_piglin.ambient
 entity.zombified_piglin.angry
@@ -4261,25 +3766,10 @@ event.mob_effect.raid_omen
 item.saddle.unequip
 item.nautilus_saddle_underwater_equip
 item.nautilus_saddle_equip
-block.sulfur.break
-block.sulfur.step
-block.sulfur.place
-block.sulfur.hit
-block.sulfur.fall
-block.potent_sulfur.break
-block.potent_sulfur.step
-block.potent_sulfur.place
-block.potent_sulfur.hit
-block.potent_sulfur.fall
 block.potent_sulfur.geyser_eruption
 block.potent_sulfur.geyser_eruption_active
 block.potent_sulfur.geyser_continuous_eruption
 block.potent_sulfur.geyser_continuous_eruption_active
-block.cinnabar.break
-block.cinnabar.step
-block.cinnabar.place
-block.cinnabar.hit
-block.cinnabar.fall
 entity.sulfur_cube.absorb
 entity.sulfur_cube.bounce
 entity.sulfur_cube.death
@@ -4317,35 +3807,663 @@ entity.small_sulfur_cube.hurt
 entity.small_sulfur_cube.jump
 entity.small_sulfur_cube.squish
 entity.small_sulfur_cube.eat
-block.shelf_mushroom.break
-block.shelf_mushroom.fall
-block.shelf_mushroom.place
-block.shelf_mushroom.step
 block.shelf_mushroom.bounce
+block.poplar_leaves.ambient
+block.straw_bed.break_leave
+block.ice.ambient
+entity.frostbite.ambient
+entity.frostbite.death
+entity.frostbite.hurt
+entity.frostbite.step
+entity.frostbite.throw
+block.ice_crystal.ambient
+block.icicle.land
+entity.ice_ball.break
+entity.ice_ball.throw
+block.brittle_ice.crack
+entity.zombie.converted_to_frostbite
+entity.frostbite.converted_to_zombie
+event.mob_effect.freezing
+block.wood.break
+block.wood.step
+block.wood.place
+block.wood.hit
+block.wood.fall
+block.gravel.break
+block.gravel.step
+block.gravel.place
+block.gravel.hit
+block.gravel.fall
+block.grass.break
+block.grass.step
+block.grass.place
+block.grass.hit
+block.grass.fall
+block.stone.break
+block.stone.step
+block.stone.place
+block.stone.hit
+block.stone.fall
+block.metal.break
+block.metal.step
+block.metal.place
+block.metal.hit
+block.metal.fall
+block.glass.break
+block.glass.step
+block.glass.place
+block.glass.hit
+block.glass.fall
+block.wool.break
+block.wool.step
+block.wool.place
+block.wool.hit
+block.wool.fall
+block.sand.break
+block.sand.step
+block.sand.place
+block.sand.hit
+block.sand.fall
+block.snow.break
+block.snow.step
+block.snow.place
+block.snow.hit
+block.snow.fall
+block.powder_snow.break
+block.powder_snow.step
+block.powder_snow.place
+block.powder_snow.hit
+block.powder_snow.fall
+block.ladder.break
+block.ladder.step
+block.ladder.place
+block.ladder.hit
+block.ladder.fall
+block.anvil.break
+block.anvil.step
+block.anvil.place
+block.anvil.hit
+block.anvil.fall
+block.slime_block.break
+block.slime_block.step
+block.slime_block.place
+block.slime_block.hit
+block.slime_block.fall
+block.honey_block.break
+block.honey_block.step
+block.honey_block.place
+block.honey_block.hit
+block.honey_block.fall
+block.wet_grass.break
+block.wet_grass.step
+block.wet_grass.place
+block.wet_grass.hit
+block.wet_grass.fall
+block.coral_block.break
+block.coral_block.step
+block.coral_block.place
+block.coral_block.hit
+block.coral_block.fall
+block.bamboo.break
+block.bamboo.step
+block.bamboo.place
+block.bamboo.hit
+block.bamboo.fall
+block.scaffolding.break
+block.scaffolding.step
+block.scaffolding.place
+block.scaffolding.hit
+block.scaffolding.fall
+block.vine.break
+block.vine.step
+block.vine.place
+block.vine.hit
+block.vine.fall
+block.lantern.break
+block.lantern.step
+block.lantern.place
+block.lantern.hit
+block.lantern.fall
+block.stem.break
+block.stem.step
+block.stem.place
+block.stem.hit
+block.stem.fall
+block.nylium.break
+block.nylium.step
+block.nylium.place
+block.nylium.hit
+block.nylium.fall
+block.fungus.break
+block.fungus.step
+block.fungus.place
+block.fungus.hit
+block.fungus.fall
+block.roots.break
+block.roots.step
+block.roots.place
+block.roots.hit
+block.roots.fall
+block.shroomlight.break
+block.shroomlight.step
+block.shroomlight.place
+block.shroomlight.hit
+block.shroomlight.fall
+block.weeping_vines.break
+block.weeping_vines.step
+block.weeping_vines.place
+block.weeping_vines.hit
+block.weeping_vines.fall
+block.soul_sand.break
+block.soul_sand.step
+block.soul_sand.place
+block.soul_sand.hit
+block.soul_sand.fall
+block.soul_soil.break
+block.soul_soil.step
+block.soul_soil.place
+block.soul_soil.hit
+block.soul_soil.fall
+block.basalt.break
+block.basalt.step
+block.basalt.place
+block.basalt.hit
+block.basalt.fall
+block.wart_block.break
+block.wart_block.step
+block.wart_block.place
+block.wart_block.hit
+block.wart_block.fall
+block.netherrack.break
+block.netherrack.step
+block.netherrack.place
+block.netherrack.hit
+block.netherrack.fall
+block.nether_bricks.break
+block.nether_bricks.step
+block.nether_bricks.place
+block.nether_bricks.hit
+block.nether_bricks.fall
+block.nether_sprouts.break
+block.nether_sprouts.step
+block.nether_sprouts.place
+block.nether_sprouts.hit
+block.nether_sprouts.fall
+block.nether_ore.break
+block.nether_ore.step
+block.nether_ore.place
+block.nether_ore.hit
+block.nether_ore.fall
+block.bone_block.break
+block.bone_block.step
+block.bone_block.place
+block.bone_block.hit
+block.bone_block.fall
+block.netherite_block.break
+block.netherite_block.step
+block.netherite_block.place
+block.netherite_block.hit
+block.netherite_block.fall
+block.ancient_debris.break
+block.ancient_debris.step
+block.ancient_debris.place
+block.ancient_debris.hit
+block.ancient_debris.fall
+block.lodestone.break
+block.lodestone.step
+block.lodestone.place
+block.lodestone.hit
+block.lodestone.fall
+block.chain.break
+block.chain.step
+block.chain.place
+block.chain.hit
+block.chain.fall
+block.nether_gold_ore.break
+block.nether_gold_ore.step
+block.nether_gold_ore.place
+block.nether_gold_ore.hit
+block.nether_gold_ore.fall
+block.gilded_blackstone.break
+block.gilded_blackstone.step
+block.gilded_blackstone.place
+block.gilded_blackstone.hit
+block.gilded_blackstone.fall
+block.candle.break
+block.candle.step
+block.candle.place
+block.candle.hit
+block.candle.fall
+block.amethyst_block.break
+block.amethyst_block.step
+block.amethyst_block.place
+block.amethyst_block.hit
+block.amethyst_block.fall
+block.amethyst_cluster.break
+block.amethyst_cluster.step
+block.amethyst_cluster.place
+block.amethyst_cluster.hit
+block.amethyst_cluster.fall
+block.tuff.break
+block.tuff.step
+block.tuff.place
+block.tuff.hit
+block.tuff.fall
+block.tuff_bricks.break
+block.tuff_bricks.step
+block.tuff_bricks.place
+block.tuff_bricks.hit
+block.tuff_bricks.fall
+block.polished_tuff.break
+block.polished_tuff.step
+block.polished_tuff.place
+block.polished_tuff.hit
+block.polished_tuff.fall
+block.calcite.break
+block.calcite.step
+block.calcite.place
+block.calcite.hit
+block.calcite.fall
+block.dripstone_block.break
+block.dripstone_block.step
+block.dripstone_block.place
+block.dripstone_block.hit
+block.dripstone_block.fall
+block.pointed_dripstone.break
+block.pointed_dripstone.step
+block.pointed_dripstone.place
+block.pointed_dripstone.hit
+block.pointed_dripstone.fall
+block.copper.break
+block.copper.step
+block.copper.place
+block.copper.hit
+block.copper.fall
+block.copper_bulb.break
+block.copper_bulb.step
+block.copper_bulb.place
+block.copper_bulb.hit
+block.copper_bulb.fall
+block.copper_grate.break
+block.copper_grate.step
+block.copper_grate.place
+block.copper_grate.hit
+block.copper_grate.fall
+block.copper_golem_statue.break
+block.copper_golem_statue.step
+block.copper_golem_statue.place
+block.copper_golem_statue.hit
+block.copper_golem_statue.fall
+block.cave_vines.break
+block.cave_vines.step
+block.cave_vines.place
+block.cave_vines.hit
+block.cave_vines.fall
+block.spore_blossom.break
+block.spore_blossom.step
+block.spore_blossom.place
+block.spore_blossom.hit
+block.spore_blossom.fall
+block.azalea.break
+block.azalea.step
+block.azalea.place
+block.azalea.hit
+block.azalea.fall
+block.flowering_azalea.break
+block.flowering_azalea.step
+block.flowering_azalea.place
+block.flowering_azalea.hit
+block.flowering_azalea.fall
+block.moss_carpet.break
+block.moss_carpet.step
+block.moss_carpet.place
+block.moss_carpet.hit
+block.moss_carpet.fall
+block.pink_petals.break
+block.pink_petals.step
+block.pink_petals.place
+block.pink_petals.hit
+block.pink_petals.fall
+block.leaf_litter.break
+block.leaf_litter.step
+block.leaf_litter.place
+block.leaf_litter.hit
+block.leaf_litter.fall
+block.moss.break
+block.moss.step
+block.moss.place
+block.moss.hit
+block.moss.fall
+block.big_dripleaf.break
+block.big_dripleaf.step
+block.big_dripleaf.place
+block.big_dripleaf.hit
+block.big_dripleaf.fall
+block.small_dripleaf.break
+block.small_dripleaf.step
+block.small_dripleaf.place
+block.small_dripleaf.hit
+block.small_dripleaf.fall
+block.rooted_dirt.break
+block.rooted_dirt.step
+block.rooted_dirt.place
+block.rooted_dirt.hit
+block.rooted_dirt.fall
+block.hanging_roots.break
+block.hanging_roots.step
+block.hanging_roots.place
+block.hanging_roots.hit
+block.hanging_roots.fall
+block.azalea_leaves.break
+block.azalea_leaves.step
+block.azalea_leaves.place
+block.azalea_leaves.hit
+block.azalea_leaves.fall
+block.sculk_sensor.break
+block.sculk_sensor.step
+block.sculk_sensor.place
+block.sculk_sensor.hit
+block.sculk_sensor.fall
+block.sculk_catalyst.break
+block.sculk_catalyst.step
+block.sculk_catalyst.place
+block.sculk_catalyst.hit
+block.sculk_catalyst.fall
+block.sculk.break
+block.sculk.step
+block.sculk.place
+block.sculk.hit
+block.sculk.fall
+block.sculk_vein.break
+block.sculk_vein.step
+block.sculk_vein.place
+block.sculk_vein.hit
+block.sculk_vein.fall
+block.sculk_shrieker.break
+block.sculk_shrieker.step
+block.sculk_shrieker.place
+block.sculk_shrieker.hit
+block.sculk_shrieker.fall
+block.deepslate.break
+block.deepslate.step
+block.deepslate.place
+block.deepslate.hit
+block.deepslate.fall
+block.deepslate_bricks.break
+block.deepslate_bricks.step
+block.deepslate_bricks.place
+block.deepslate_bricks.hit
+block.deepslate_bricks.fall
+block.deepslate_tiles.break
+block.deepslate_tiles.step
+block.deepslate_tiles.place
+block.deepslate_tiles.hit
+block.deepslate_tiles.fall
+block.polished_deepslate.break
+block.polished_deepslate.step
+block.polished_deepslate.place
+block.polished_deepslate.hit
+block.polished_deepslate.fall
+block.froglight.break
+block.froglight.step
+block.froglight.place
+block.froglight.hit
+block.froglight.fall
+block.frogspawn.break
+block.frogspawn.step
+block.frogspawn.place
+block.frogspawn.hit
+block.frogspawn.fall
+block.mangrove_roots.break
+block.mangrove_roots.step
+block.mangrove_roots.place
+block.mangrove_roots.hit
+block.mangrove_roots.fall
+block.muddy_mangrove_roots.break
+block.muddy_mangrove_roots.step
+block.muddy_mangrove_roots.place
+block.muddy_mangrove_roots.hit
+block.muddy_mangrove_roots.fall
+block.mud.break
+block.mud.step
+block.mud.place
+block.mud.hit
+block.mud.fall
+block.mud_bricks.break
+block.mud_bricks.step
+block.mud_bricks.place
+block.mud_bricks.hit
+block.mud_bricks.fall
+block.packed_mud.break
+block.packed_mud.step
+block.packed_mud.place
+block.packed_mud.hit
+block.packed_mud.fall
+block.hanging_sign.break
+block.hanging_sign.step
+block.hanging_sign.place
+block.hanging_sign.hit
+block.hanging_sign.fall
+block.nether_wood_hanging_sign.break
+block.nether_wood_hanging_sign.step
+block.nether_wood_hanging_sign.place
+block.nether_wood_hanging_sign.hit
+block.nether_wood_hanging_sign.fall
+block.bamboo_wood_hanging_sign.break
+block.bamboo_wood_hanging_sign.step
+block.bamboo_wood_hanging_sign.place
+block.bamboo_wood_hanging_sign.hit
+block.bamboo_wood_hanging_sign.fall
+block.bamboo_wood.break
+block.bamboo_wood.step
+block.bamboo_wood.place
+block.bamboo_wood.hit
+block.bamboo_wood.fall
+block.nether_wood.break
+block.nether_wood.step
+block.nether_wood.place
+block.nether_wood.hit
+block.nether_wood.fall
+block.cherry_wood.break
+block.cherry_wood.step
+block.cherry_wood.place
+block.cherry_wood.hit
+block.cherry_wood.fall
+block.cherry_sapling.break
+block.cherry_sapling.step
+block.cherry_sapling.place
+block.cherry_sapling.hit
+block.cherry_sapling.fall
+block.cherry_leaves.break
+block.cherry_leaves.step
+block.cherry_leaves.place
+block.cherry_leaves.hit
+block.cherry_leaves.fall
+block.cherry_wood_hanging_sign.break
+block.cherry_wood_hanging_sign.step
+block.cherry_wood_hanging_sign.place
+block.cherry_wood_hanging_sign.hit
+block.cherry_wood_hanging_sign.fall
+block.chiseled_bookshelf.break
+block.chiseled_bookshelf.step
+block.chiseled_bookshelf.place
+block.chiseled_bookshelf.hit
+block.chiseled_bookshelf.fall
+block.shelf.break
+block.shelf.step
+block.shelf.place
+block.shelf.hit
+block.shelf.fall
+block.suspicious_sand.break
+block.suspicious_sand.step
+block.suspicious_sand.place
+block.suspicious_sand.hit
+block.suspicious_sand.fall
+block.suspicious_gravel.break
+block.suspicious_gravel.step
+block.suspicious_gravel.place
+block.suspicious_gravel.hit
+block.suspicious_gravel.fall
+block.decorated_pot.break
+block.decorated_pot.step
+block.decorated_pot.place
+block.decorated_pot.hit
+block.decorated_pot.fall
+block.trial_spawner.break
+block.trial_spawner.step
+block.trial_spawner.place
+block.trial_spawner.hit
+block.trial_spawner.fall
+block.sponge.break
+block.sponge.step
+block.sponge.place
+block.sponge.hit
+block.sponge.fall
+block.wet_sponge.break
+block.wet_sponge.step
+block.wet_sponge.place
+block.wet_sponge.hit
+block.wet_sponge.fall
+block.vault.break
+block.vault.step
+block.vault.place
+block.vault.hit
+block.vault.fall
+block.creaking_heart.break
+block.creaking_heart.step
+block.creaking_heart.place
+block.creaking_heart.hit
+block.creaking_heart.fall
+block.heavy_core.break
+block.heavy_core.step
+block.heavy_core.place
+block.heavy_core.hit
+block.heavy_core.fall
+block.cobweb.break
+block.cobweb.step
+block.cobweb.place
+block.cobweb.hit
+block.cobweb.fall
+block.spawner.break
+block.spawner.step
+block.spawner.place
+block.spawner.hit
+block.spawner.fall
+block.resin_bricks.break
+block.resin_bricks.step
+block.resin_bricks.place
+block.resin_bricks.hit
+block.resin_bricks.fall
+block.iron.break
+block.iron.step
+block.iron.place
+block.iron.hit
+block.iron.fall
+block.sulfur.break
+block.sulfur.step
+block.sulfur.place
+block.sulfur.hit
+block.sulfur.fall
+block.potent_sulfur.break
+block.potent_sulfur.step
+block.potent_sulfur.place
+block.potent_sulfur.hit
+block.potent_sulfur.fall
+block.sulfur_spike.break
+block.sulfur_spike.step
+block.sulfur_spike.place
+block.sulfur_spike.hit
+block.sulfur_spike.fall
+block.cinnabar.break
+block.cinnabar.step
+block.cinnabar.place
+block.cinnabar.hit
+block.cinnabar.fall
 block.poplar_leaves.break
+block.poplar_leaves.step
+block.poplar_leaves.place
 block.poplar_leaves.hit
 block.poplar_leaves.fall
-block.poplar_leaves.place
-block.poplar_leaves.step
-block.poplar_leaves.ambient
 block.straw_bed.break
-block.straw_bed.break_leave
 block.straw_bed.step
 block.straw_bed.place
 block.straw_bed.hit
 block.straw_bed.fall
+block.ice.break
+block.ice.step
+block.ice.place
+block.ice.hit
+block.ice.fall
+block.blue_ice.break
+block.blue_ice.step
+block.blue_ice.place
+block.blue_ice.hit
+block.blue_ice.fall
+block.brittle_ice.break
+block.brittle_ice.step
+block.brittle_ice.place
+block.brittle_ice.hit
+block.brittle_ice.fall
+block.frosted_ice.break
+block.frosted_ice.step
+block.frosted_ice.place
+block.frosted_ice.hit
+block.frosted_ice.fall
+block.packed_ice.break
+block.packed_ice.step
+block.packed_ice.place
+block.packed_ice.hit
+block.packed_ice.fall
+block.icicle.break
+block.icicle.step
+block.icicle.place
+block.icicle.hit
+block.icicle.fall
+block.ice_crystal.break
+block.ice_crystal.step
+block.ice_crystal.place
+block.ice_crystal.hit
+block.ice_crystal.fall
+block.chiseled_soulshale.break
+block.chiseled_soulshale.step
+block.chiseled_soulshale.place
+block.chiseled_soulshale.hit
+block.chiseled_soulshale.fall
+block.lily_pad.place
+block.bamboo_sapling.break
+block.bamboo_sapling.place
+block.bamboo_sapling.hit
+block.sweet_berry_bush.break
+block.sweet_berry_bush.place
+block.small_amethyst_bud.break
+block.small_amethyst_bud.place
+block.medium_amethyst_bud.break
+block.medium_amethyst_bud.place
+block.large_amethyst_bud.break
+block.large_amethyst_bud.place
+block.resin.break
+block.resin.step
+block.resin.place
+block.resin.fall
+block.dried_ghast.break
+block.dried_ghast.step
+block.dried_ghast.fall
+block.shelf_mushroom.break
+block.shelf_mushroom.step
+block.shelf_mushroom.place
+block.shelf_mushroom.fall
 block.red_shrub.break
-block.red_shrub.place`
+block.red_shrub.place
+block.cactus_flower.break
+block.cactus_flower.place`
 
 type Fluid int32
 
-const NumFluid = 5
+const NumFluid = 3
 
 const (
 	FluidEmpty Fluid = iota
-	FluidFlowingWater
 	FluidWater
-	FluidFlowingLava
 	FluidLava
 )
 
@@ -4359,14 +4477,12 @@ func FluidByName(name string) (Fluid, bool) {
 }
 
 const fluidNames = `empty
-flowing_water
 water
-flowing_lava
 lava`
 
 type MobEffect int32
 
-const NumMobEffect = 40
+const NumMobEffect = 41
 
 const (
 	MobEffectSpeed MobEffect = iota
@@ -4409,6 +4525,7 @@ const (
 	MobEffectOozing
 	MobEffectInfested
 	MobEffectBreathOfTheNautilus
+	MobEffectFreezing
 )
 
 func (v MobEffect) Name() string   { return RegistryMobEffect.entry(int32(v)) }
@@ -4459,11 +4576,77 @@ wind_charged
 weaving
 oozing
 infested
-breath_of_the_nautilus`
+breath_of_the_nautilus
+freezing`
+
+type DispenseBehaviorKind int32
+
+const NumDispenseBehaviorKind = 24
+
+const (
+	DispenseBehaviorKindBrushArmadillo DispenseBehaviorKind = iota
+	DispenseBehaviorKindChargeRespawnAnchor
+	DispenseBehaviorKindConvertToMud
+	DispenseBehaviorKindDropItem
+	DispenseBehaviorKindEmptyBucket
+	DispenseBehaviorKindEquip
+	DispenseBehaviorKindEquipChest
+	DispenseBehaviorKindEquipSulfurCube
+	DispenseBehaviorKindFillBottle
+	DispenseBehaviorKindFillBucket
+	DispenseBehaviorKindGrowPlant
+	DispenseBehaviorKindIgnite
+	DispenseBehaviorKindInsertIntoContainer
+	DispenseBehaviorKindPlaceArmorStand
+	DispenseBehaviorKindPlaceBoat
+	DispenseBehaviorKindPlaceMinecart
+	DispenseBehaviorKindPlaceBlock
+	DispenseBehaviorKindShear
+	DispenseBehaviorKindShootProjectile
+	DispenseBehaviorKindSpawnGolemFromCarvedPumpkin
+	DispenseBehaviorKindSpawnMob
+	DispenseBehaviorKindSpawnTnt
+	DispenseBehaviorKindSpawnWitherFromWitherSkeletonSkull
+	DispenseBehaviorKindTransformBlock
+)
+
+func (v DispenseBehaviorKind) Name() string   { return RegistryDispenseBehaviorType.entry(int32(v)) }
+func (v DispenseBehaviorKind) String() string { return RegistryDispenseBehaviorType.entry(int32(v)) }
+func (v DispenseBehaviorKind) Valid() bool    { return v >= 0 && v < NumDispenseBehaviorKind }
+
+func DispenseBehaviorKindByName(name string) (DispenseBehaviorKind, bool) {
+	id, ok := RegistryDispenseBehaviorType.ID(name)
+	return DispenseBehaviorKind(id), ok
+}
+
+const dispenseBehaviorKindNames = `brush_armadillo
+charge_respawn_anchor
+convert_to_mud
+drop_item
+empty_bucket
+equip
+equip_chest
+equip_sulfur_cube
+fill_bottle
+fill_bucket
+grow_plant
+ignite
+insert_into_container
+place_armor_stand
+place_boat
+place_minecart
+place_block
+shear
+shoot_projectile
+spawn_golem_from_carved_pumpkin
+spawn_mob
+spawn_tnt
+spawn_wither_from_wither_skeleton_skull
+transform_block`
 
 type BlockKind int32
 
-const NumBlockKind = 1286
+const NumBlockKind = 1311
 
 const (
 	BlockKindAir BlockKind = iota
@@ -4794,6 +4977,10 @@ const (
 	BlockKindSnow
 	BlockKindIce
 	BlockKindSnowBlock
+	BlockKindSnowBricks
+	BlockKindSnowBrickSlab
+	BlockKindSnowBrickStairs
+	BlockKindSnowBrickWall
 	BlockKindCactus
 	BlockKindCactusFlower
 	BlockKindClay
@@ -5077,6 +5264,11 @@ const (
 	BlockKindTerracotta
 	BlockKindCoalBlock
 	BlockKindPackedIce
+	BlockKindPackedIceBricks
+	BlockKindPackedIceBrickSlab
+	BlockKindPackedIceBrickStairs
+	BlockKindPackedIceBrickWall
+	BlockKindChiseledPackedIce
 	BlockKindSunflower
 	BlockKindLilac
 	BlockKindRoseBush
@@ -5195,6 +5387,7 @@ const (
 	BlockKindRepeatingCommandBlock
 	BlockKindChainCommandBlock
 	BlockKindFrostedIce
+	BlockKindBrittleIce
 	BlockKindMagmaBlock
 	BlockKindNetherWartBlock
 	BlockKindRedNetherBricks
@@ -5535,6 +5728,7 @@ const (
 	BlockKindRedCandleCake
 	BlockKindBlackCandleCake
 	BlockKindAmethystBlock
+	BlockKindIceCrystal
 	BlockKindBuddingAmethyst
 	BlockKindAmethystCluster
 	BlockKindLargeAmethystBud
@@ -5582,6 +5776,18 @@ const (
 	BlockKindCinnabarBrickWall
 	BlockKindChiseledCinnabar
 	BlockKindCalcite
+	BlockKindCalcitePillar
+	BlockKindCalciteSlab
+	BlockKindCalciteStairs
+	BlockKindCalciteWall
+	BlockKindPolishedCalcite
+	BlockKindPolishedCalciteSlab
+	BlockKindPolishedCalciteStairs
+	BlockKindPolishedCalciteWall
+	BlockKindPolishedCalciteBricks
+	BlockKindPolishedCalciteBrickSlab
+	BlockKindPolishedCalciteBrickStairs
+	BlockKindPolishedCalciteBrickWall
 	BlockKindTintedGlass
 	BlockKindPowderSnow
 	BlockKindSculkSensor
@@ -5590,6 +5796,7 @@ const (
 	BlockKindSculkVein
 	BlockKindSculkCatalyst
 	BlockKindSculkShrieker
+	BlockKindChiseledSoulshale
 	BlockKindCopperBlock
 	BlockKindExposedCopper
 	BlockKindWeatheredCopper
@@ -5689,6 +5896,7 @@ const (
 	BlockKindWaxedWeatheredLightningRod
 	BlockKindWaxedOxidizedLightningRod
 	BlockKindDripstoneBlock
+	BlockKindIcicle
 	BlockKindPointedDripstone
 	BlockKindSulfurSpike
 	BlockKindCaveVines
@@ -6091,6 +6299,10 @@ stone_button
 snow
 ice
 snow_block
+snow_bricks
+snow_brick_slab
+snow_brick_stairs
+snow_brick_wall
 cactus
 cactus_flower
 clay
@@ -6374,6 +6586,11 @@ black_carpet
 terracotta
 coal_block
 packed_ice
+packed_ice_bricks
+packed_ice_brick_slab
+packed_ice_brick_stairs
+packed_ice_brick_wall
+chiseled_packed_ice
 sunflower
 lilac
 rose_bush
@@ -6492,6 +6709,7 @@ end_gateway
 repeating_command_block
 chain_command_block
 frosted_ice
+brittle_ice
 magma_block
 nether_wart_block
 red_nether_bricks
@@ -6832,6 +7050,7 @@ green_candle_cake
 red_candle_cake
 black_candle_cake
 amethyst_block
+ice_crystal
 budding_amethyst
 amethyst_cluster
 large_amethyst_bud
@@ -6879,6 +7098,18 @@ cinnabar_brick_stairs
 cinnabar_brick_wall
 chiseled_cinnabar
 calcite
+calcite_pillar
+calcite_slab
+calcite_stairs
+calcite_wall
+polished_calcite
+polished_calcite_slab
+polished_calcite_stairs
+polished_calcite_wall
+polished_calcite_bricks
+polished_calcite_brick_slab
+polished_calcite_brick_stairs
+polished_calcite_brick_wall
 tinted_glass
 powder_snow
 sculk_sensor
@@ -6887,6 +7118,7 @@ sculk
 sculk_vein
 sculk_catalyst
 sculk_shrieker
+chiseled_soulshale
 copper_block
 exposed_copper
 weathered_copper
@@ -6986,6 +7218,7 @@ waxed_exposed_lightning_rod
 waxed_weathered_lightning_rod
 waxed_oxidized_lightning_rod
 dripstone_block
+icicle
 pointed_dripstone
 sulfur_spike
 cave_vines
@@ -7101,7 +7334,7 @@ game_events`
 
 type EntityKind int32
 
-const NumEntityKind = 161
+const NumEntityKind = 163
 
 const (
 	EntityKindAcaciaBoat EntityKind = iota
@@ -7161,6 +7394,7 @@ const (
 	EntityKindFireworkRocket
 	EntityKindFox
 	EntityKindFrog
+	EntityKindFrostbite
 	EntityKindFurnaceMinecart
 	EntityKindGhast
 	EntityKindHappyGhast
@@ -7173,6 +7407,7 @@ const (
 	EntityKindHopperMinecart
 	EntityKindHorse
 	EntityKindHusk
+	EntityKindIceBall
 	EntityKindIllusioner
 	EntityKindInteraction
 	EntityKindIronGolem
@@ -7333,6 +7568,7 @@ fireball
 firework_rocket
 fox
 frog
+frostbite
 furnace_minecart
 ghast
 happy_ghast
@@ -7345,6 +7581,7 @@ hoglin
 hopper_minecart
 horse
 husk
+ice_ball
 illusioner
 interaction
 iron_golem
@@ -7440,7 +7677,7 @@ fishing_bobber`
 
 type ItemKind int32
 
-const NumItemKind = 1658
+const NumItemKind = 1686
 
 const (
 	ItemKindAir ItemKind = iota
@@ -7455,6 +7692,18 @@ const (
 	ItemKindCobbledDeepslate
 	ItemKindPolishedDeepslate
 	ItemKindCalcite
+	ItemKindCalcitePillar
+	ItemKindCalciteSlab
+	ItemKindCalciteStairs
+	ItemKindCalciteWall
+	ItemKindPolishedCalcite
+	ItemKindPolishedCalciteSlab
+	ItemKindPolishedCalciteStairs
+	ItemKindPolishedCalciteWall
+	ItemKindPolishedCalciteBricks
+	ItemKindPolishedCalciteBrickSlab
+	ItemKindPolishedCalciteBrickStairs
+	ItemKindPolishedCalciteBrickWall
 	ItemKindTuff
 	ItemKindTuffSlab
 	ItemKindTuffStairs
@@ -7856,6 +8105,10 @@ const (
 	ItemKindSnow
 	ItemKindIce
 	ItemKindSnowBlock
+	ItemKindSnowBricks
+	ItemKindSnowBrickStairs
+	ItemKindSnowBrickSlab
+	ItemKindSnowBrickWall
 	ItemKindCactus
 	ItemKindCactusFlower
 	ItemKindClay
@@ -7950,6 +8203,7 @@ const (
 	ItemKindSculkVein
 	ItemKindSculkCatalyst
 	ItemKindSculkShrieker
+	ItemKindChiseledSoulshale
 	ItemKindEnchantingTable
 	ItemKindEndPortalFrame
 	ItemKindEndStone
@@ -8041,6 +8295,11 @@ const (
 	ItemKindBlackCarpet
 	ItemKindTerracotta
 	ItemKindPackedIce
+	ItemKindPackedIceBricks
+	ItemKindPackedIceBrickSlab
+	ItemKindPackedIceBrickStairs
+	ItemKindPackedIceBrickWall
+	ItemKindChiseledPackedIce
 	ItemKindDirtPath
 	ItemKindSunflower
 	ItemKindLilac
@@ -8230,6 +8489,7 @@ const (
 	ItemKindDeadFireCoralFan
 	ItemKindDeadHornCoralFan
 	ItemKindBlueIce
+	ItemKindBrittleIce
 	ItemKindConduit
 	ItemKindPolishedGraniteStairs
 	ItemKindSmoothRedSandstoneStairs
@@ -8576,6 +8836,7 @@ const (
 	ItemKindLavaBucket
 	ItemKindPowderSnowBucket
 	ItemKindSnowball
+	ItemKindIceBall
 	ItemKindLeather
 	ItemKindMilkBucket
 	ItemKindPufferfishBucket
@@ -8769,6 +9030,7 @@ const (
 	ItemKindBoggedSpawnEgg
 	ItemKindCamelHuskSpawnEgg
 	ItemKindDrownedSpawnEgg
+	ItemKindFrostbiteSpawnEgg
 	ItemKindHuskSpawnEgg
 	ItemKindParchedSpawnEgg
 	ItemKindSkeletonSpawnEgg
@@ -8911,6 +9173,7 @@ const (
 	ItemKindMusicDiscCreator
 	ItemKindMusicDiscCreatorMusicBox
 	ItemKindMusicDiscFar
+	ItemKindMusicDiscFlurry
 	ItemKindMusicDiscLavaChicken
 	ItemKindMusicDiscMall
 	ItemKindMusicDiscMellohi
@@ -9014,6 +9277,8 @@ const (
 	ItemKindMediumAmethystBud
 	ItemKindLargeAmethystBud
 	ItemKindAmethystCluster
+	ItemKindIceCrystal
+	ItemKindIcicle
 	ItemKindPointedDripstone
 	ItemKindSulfurSpike
 	ItemKindOchreFroglight
@@ -9124,6 +9389,18 @@ deepslate
 cobbled_deepslate
 polished_deepslate
 calcite
+calcite_pillar
+calcite_slab
+calcite_stairs
+calcite_wall
+polished_calcite
+polished_calcite_slab
+polished_calcite_stairs
+polished_calcite_wall
+polished_calcite_bricks
+polished_calcite_brick_slab
+polished_calcite_brick_stairs
+polished_calcite_brick_wall
 tuff
 tuff_slab
 tuff_stairs
@@ -9525,6 +9802,10 @@ cobblestone_stairs
 snow
 ice
 snow_block
+snow_bricks
+snow_brick_stairs
+snow_brick_slab
+snow_brick_wall
 cactus
 cactus_flower
 clay
@@ -9619,6 +9900,7 @@ sculk
 sculk_vein
 sculk_catalyst
 sculk_shrieker
+chiseled_soulshale
 enchanting_table
 end_portal_frame
 end_stone
@@ -9710,6 +9992,11 @@ red_carpet
 black_carpet
 terracotta
 packed_ice
+packed_ice_bricks
+packed_ice_brick_slab
+packed_ice_brick_stairs
+packed_ice_brick_wall
+chiseled_packed_ice
 dirt_path
 sunflower
 lilac
@@ -9899,6 +10186,7 @@ dead_bubble_coral_fan
 dead_fire_coral_fan
 dead_horn_coral_fan
 blue_ice
+brittle_ice
 conduit
 polished_granite_stairs
 smooth_red_sandstone_stairs
@@ -10245,6 +10533,7 @@ water_bucket
 lava_bucket
 powder_snow_bucket
 snowball
+ice_ball
 leather
 milk_bucket
 pufferfish_bucket
@@ -10438,6 +10727,7 @@ wandering_trader_spawn_egg
 bogged_spawn_egg
 camel_husk_spawn_egg
 drowned_spawn_egg
+frostbite_spawn_egg
 husk_spawn_egg
 parched_spawn_egg
 skeleton_spawn_egg
@@ -10580,6 +10870,7 @@ music_disc_chirp
 music_disc_creator
 music_disc_creator_music_box
 music_disc_far
+music_disc_flurry
 music_disc_lava_chicken
 music_disc_mall
 music_disc_mellohi
@@ -10683,6 +10974,8 @@ small_amethyst_bud
 medium_amethyst_bud
 large_amethyst_bud
 amethyst_cluster
+ice_crystal
+icicle
 pointed_dripstone
 sulfur_spike
 ochre_froglight
@@ -10773,7 +11066,7 @@ ominous_bottle`
 
 type Potion int32
 
-const NumPotion = 46
+const NumPotion = 48
 
 const (
 	PotionWater Potion = iota
@@ -10822,6 +11115,8 @@ const (
 	PotionWeaving
 	PotionOozing
 	PotionInfested
+	PotionFreezing
+	PotionLongFreezing
 )
 
 func (v Potion) Name() string   { return RegistryPotion.entry(int32(v)) }
@@ -10878,7 +11173,9 @@ long_slow_falling
 wind_charged
 weaving
 oozing
-infested`
+infested
+freezing
+long_freezing`
 
 type ParticleKind int32
 
@@ -10916,6 +11213,7 @@ const (
 	ParticleKindEntityEffect
 	ParticleKindExplosionEmitter
 	ParticleKindExplosion
+	ParticleKindFreezing
 	ParticleKindGust
 	ParticleKindSmallGust
 	ParticleKindGustEmitterLarge
@@ -10949,7 +11247,6 @@ const (
 	ParticleKindResetMobGrowth
 	ParticleKindItemSlime
 	ParticleKindItemCobweb
-	ParticleKindItemSnowball
 	ParticleKindLargeSmoke
 	ParticleKindLava
 	ParticleKindMycelium
@@ -11055,6 +11352,7 @@ end_rod
 entity_effect
 explosion_emitter
 explosion
+freezing
 gust
 small_gust
 gust_emitter_large
@@ -11088,7 +11386,6 @@ pause_mob_growth
 reset_mob_growth
 item_slime
 item_cobweb
-item_snowball
 large_smoke
 lava
 mycelium
@@ -11443,12 +11740,13 @@ interact_with_smithing_table`
 
 type ChunkStatus int32
 
-const NumChunkStatus = 10
+const NumChunkStatus = 11
 
 const (
 	ChunkStatusEmpty ChunkStatus = iota
 	ChunkStatusStructureStarts
 	ChunkStatusStructureReferences
+	ChunkStatusNoiseBiomes
 	ChunkStatusBiomes
 	ChunkStatusTerrain
 	ChunkStatusFeatures
@@ -11470,6 +11768,7 @@ func ChunkStatusByName(name string) (ChunkStatus, bool) {
 const chunkStatusNames = `empty
 structure_starts
 structure_references
+noise_biomes
 biomes
 terrain
 features
@@ -11478,42 +11777,42 @@ light
 spawn
 full`
 
-type RuleTest int32
+type RuleTestKind int32
 
-const NumRuleTest = 10
+const NumRuleTestKind = 10
 
 const (
-	RuleTestAllOf RuleTest = iota
-	RuleTestAlwaysTrue
-	RuleTestAnyOf
-	RuleTestBlockMatch
-	RuleTestBlockstateMatch
-	RuleTestNot
-	RuleTestTagMatch
-	RuleTestHeightMatch
-	RuleTestRandomBlockMatch
-	RuleTestRandomBlockstateMatch
+	RuleTestKindAllOf RuleTestKind = iota
+	RuleTestKindAlwaysTrue
+	RuleTestKindAnyOf
+	RuleTestKindBlockMatch
+	RuleTestKindBlockstateMatch
+	RuleTestKindHeightMatch
+	RuleTestKindNot
+	RuleTestKindRandomBlockMatch
+	RuleTestKindRandomBlockstateMatch
+	RuleTestKindTagMatch
 )
 
-func (v RuleTest) Name() string   { return RegistryRuleTest.entry(int32(v)) }
-func (v RuleTest) String() string { return RegistryRuleTest.entry(int32(v)) }
-func (v RuleTest) Valid() bool    { return v >= 0 && v < NumRuleTest }
+func (v RuleTestKind) Name() string   { return RegistryRuleTestType.entry(int32(v)) }
+func (v RuleTestKind) String() string { return RegistryRuleTestType.entry(int32(v)) }
+func (v RuleTestKind) Valid() bool    { return v >= 0 && v < NumRuleTestKind }
 
-func RuleTestByName(name string) (RuleTest, bool) {
-	id, ok := RegistryRuleTest.ID(name)
-	return RuleTest(id), ok
+func RuleTestKindByName(name string) (RuleTestKind, bool) {
+	id, ok := RegistryRuleTestType.ID(name)
+	return RuleTestKind(id), ok
 }
 
-const ruleTestNames = `all_of
+const ruleTestKindNames = `all_of
 always_true
 any_of
 block_match
 blockstate_match
-not
-tag_match
 height_match
+not
 random_block_match
-random_blockstate_match`
+random_blockstate_match
+tag_match`
 
 type RuleBlockEntityModifier int32
 
@@ -11569,7 +11868,7 @@ axis_aligned_linear_pos`
 
 type MenuKind int32
 
-const NumMenuKind = 25
+const NumMenuKind = 26
 
 const (
 	MenuKindGeneric9x1 MenuKind = iota
@@ -11580,6 +11879,7 @@ const (
 	MenuKindGeneric9x6
 	MenuKindGeneric3x3
 	MenuKindCrafter3x3
+	MenuKindJukebox
 	MenuKindAnvil
 	MenuKindBeacon
 	MenuKindBlastFurnace
@@ -11616,6 +11916,7 @@ generic_9x5
 generic_9x6
 generic_3x3
 crafter_3x3
+jukebox
 anvil
 beacon
 blast_furnace
@@ -11848,71 +12149,72 @@ entity`
 
 type CommandArgumentKind int32
 
-const NumCommandArgumentKind = 62
+const NumCommandArgumentKind = 63
 
 const (
-	CommandArgumentKindBrigadierBool CommandArgumentKind = iota
-	CommandArgumentKindBrigadierFloat
-	CommandArgumentKindBrigadierDouble
-	CommandArgumentKindBrigadierInteger
-	CommandArgumentKindBrigadierLong
-	CommandArgumentKindBrigadierString
-	CommandArgumentKindEntity
-	CommandArgumentKindGameProfile
+	CommandArgumentKindAngle CommandArgumentKind = iota
 	CommandArgumentKindBlockPos
-	CommandArgumentKindColumnPos
-	CommandArgumentKindVec3
-	CommandArgumentKindVec2
-	CommandArgumentKindBlockState
 	CommandArgumentKindBlockPredicate
-	CommandArgumentKindItemStack
-	CommandArgumentKindItemPredicate
-	CommandArgumentKindTeamColor
-	CommandArgumentKindHexColor
+	CommandArgumentKindBlockState
+	CommandArgumentKindBool
+	CommandArgumentKindColumnPos
 	CommandArgumentKindComponent
-	CommandArgumentKindStyle
+	CommandArgumentKindContextFloatProvider
+	CommandArgumentKindContextIntProvider
+	CommandArgumentKindDialog
+	CommandArgumentKindDimension
+	CommandArgumentKindDouble
+	CommandArgumentKindEntity
+	CommandArgumentKindEntityAnchor
+	CommandArgumentKindFeature
+	CommandArgumentKindFloat
+	CommandArgumentKindFloatRange
+	CommandArgumentKindFunction
+	CommandArgumentKindGameProfile
+	CommandArgumentKindGamemode
+	CommandArgumentKindGreedyString
+	CommandArgumentKindHeightmap
+	CommandArgumentKindHexColor
+	CommandArgumentKindIntRange
+	CommandArgumentKindInteger
+	CommandArgumentKindItemPredicate
+	CommandArgumentKindItemSlot
+	CommandArgumentKindItemSlots
+	CommandArgumentKindItemStack
+	CommandArgumentKindLong
+	CommandArgumentKindLootModifier
+	CommandArgumentKindLootPredicate
+	CommandArgumentKindLootTable
 	CommandArgumentKindMessage
 	CommandArgumentKindNbtCompoundTag
-	CommandArgumentKindNbtTag
 	CommandArgumentKindNbtPath
+	CommandArgumentKindNbtTag
 	CommandArgumentKindObjective
 	CommandArgumentKindObjectiveCriteria
 	CommandArgumentKindOperation
 	CommandArgumentKindParticle
-	CommandArgumentKindAngle
+	CommandArgumentKindPattern
+	CommandArgumentKindQuotedString
+	CommandArgumentKindResource
+	CommandArgumentKindResourceLocation
+	CommandArgumentKindResourceOrTag
+	CommandArgumentKindResourceSelector
 	CommandArgumentKindRotation
-	CommandArgumentKindScoreboardSlot
 	CommandArgumentKindScoreHolder
+	CommandArgumentKindScoreboardSlot
+	CommandArgumentKindSlotSource
+	CommandArgumentKindStyle
+	CommandArgumentKindSwingAnimation
 	CommandArgumentKindSwizzle
 	CommandArgumentKindTeam
-	CommandArgumentKindItemSlot
-	CommandArgumentKindItemSlots
-	CommandArgumentKindResourceLocation
-	CommandArgumentKindFunction
-	CommandArgumentKindEntityAnchor
-	CommandArgumentKindIntRange
-	CommandArgumentKindFloatRange
-	CommandArgumentKindDimension
-	CommandArgumentKindGamemode
-	CommandArgumentKindTime
-	CommandArgumentKindResourceOrTag
-	CommandArgumentKindResourceOrTagKey
-	CommandArgumentKindResource
-	CommandArgumentKindResourceKey
-	CommandArgumentKindResourceSelector
+	CommandArgumentKindTeamColor
 	CommandArgumentKindTemplateMirror
 	CommandArgumentKindTemplateRotation
-	CommandArgumentKindHeightmap
-	CommandArgumentKindLootTable
-	CommandArgumentKindLootPredicate
-	CommandArgumentKindLootModifier
-	CommandArgumentKindContextFloatProvider
-	CommandArgumentKindContextIntProvider
-	CommandArgumentKindSlotSource
-	CommandArgumentKindDialog
-	CommandArgumentKindFeature
-	CommandArgumentKindSwingAnimation
+	CommandArgumentKindTime
 	CommandArgumentKindUuid
+	CommandArgumentKindVec2
+	CommandArgumentKindVec3
+	CommandArgumentKindWord
 )
 
 func (v CommandArgumentKind) Name() string   { return RegistryCommandArgumentType.entry(int32(v)) }
@@ -11924,68 +12226,96 @@ func CommandArgumentKindByName(name string) (CommandArgumentKind, bool) {
 	return CommandArgumentKind(id), ok
 }
 
-const commandArgumentKindNames = `brigadier:bool
-brigadier:float
-brigadier:double
-brigadier:integer
-brigadier:long
-brigadier:string
-entity
-game_profile
+const commandArgumentKindNames = `angle
 block_pos
-column_pos
-vec3
-vec2
-block_state
 block_predicate
-item_stack
-item_predicate
-team_color
-hex_color
+block_state
+bool
+column_pos
 component
-style
+context_float_provider
+context_int_provider
+dialog
+dimension
+double
+entity
+entity_anchor
+feature
+float
+float_range
+function
+game_profile
+gamemode
+greedy_string
+heightmap
+hex_color
+int_range
+integer
+item_predicate
+item_slot
+item_slots
+item_stack
+long
+loot_modifier
+loot_predicate
+loot_table
 message
 nbt_compound_tag
-nbt_tag
 nbt_path
+nbt_tag
 objective
 objective_criteria
 operation
 particle
-angle
+pattern
+quoted_string
+resource
+resource_location
+resource_or_tag
+resource_selector
 rotation
-scoreboard_slot
 score_holder
+scoreboard_slot
+slot_source
+style
+swing_animation
 swizzle
 team
-item_slot
-item_slots
-resource_location
-function
-entity_anchor
-int_range
-float_range
-dimension
-gamemode
-time
-resource_or_tag
-resource_or_tag_key
-resource
-resource_key
-resource_selector
+team_color
 template_mirror
 template_rotation
-heightmap
-loot_table
-loot_predicate
-loot_modifier
-context_float_provider
-context_int_provider
-slot_source
-dialog
-feature
-swing_animation
-uuid`
+time
+uuid
+vec2
+vec3
+word`
+
+type CommandSuggestionKind int32
+
+const NumCommandSuggestionKind = 5
+
+const (
+	CommandSuggestionKindAskServer CommandSuggestionKind = iota
+	CommandSuggestionKindAvailableSounds
+	CommandSuggestionKindSummonableEntities
+	CommandSuggestionKindPostEffects
+	CommandSuggestionKindLiteral
+)
+
+func (v CommandSuggestionKind) Name() string   { return RegistryCommandSuggestionType.entry(int32(v)) }
+func (v CommandSuggestionKind) String() string { return RegistryCommandSuggestionType.entry(int32(v)) }
+func (v CommandSuggestionKind) Valid() bool    { return v >= 0 && v < NumCommandSuggestionKind }
+
+func CommandSuggestionKindByName(name string) (CommandSuggestionKind, bool) {
+	id, ok := RegistryCommandSuggestionType.ID(name)
+	return CommandSuggestionKind(id), ok
+}
+
+const commandSuggestionKindNames = `ask_server
+available_sounds
+summonable_entities
+post_effects
+literal`
 
 type StatKind int32
 
@@ -12124,8 +12454,8 @@ const (
 	PointOfInterestKindBeeNest
 	PointOfInterestKindNetherPortal
 	PointOfInterestKindLodestone
-	PointOfInterestKindTestInstance
 	PointOfInterestKindLightningRod
+	PointOfInterestKindTestInstance
 )
 
 func (v PointOfInterestKind) Name() string   { return RegistryPointOfInterestType.entry(int32(v)) }
@@ -12156,8 +12486,8 @@ beehive
 bee_nest
 nether_portal
 lodestone
-test_instance
-lightning_rod`
+lightning_rod
+test_instance`
 
 type MemoryModuleKind int32
 
@@ -13006,7 +13336,7 @@ weighted_list`
 
 type BlockPredicateKind int32
 
-const NumBlockPredicateKind = 16
+const NumBlockPredicateKind = 17
 
 const (
 	BlockPredicateKindMatchingBlocks BlockPredicateKind = iota
@@ -13025,6 +13355,7 @@ const (
 	BlockPredicateKindUnobstructed
 	BlockPredicateKindHeightRange
 	BlockPredicateKindVolumeMatch
+	BlockPredicateKindBelowHeightmap
 )
 
 func (v BlockPredicateKind) Name() string   { return RegistryBlockPredicateType.entry(int32(v)) }
@@ -13051,7 +13382,8 @@ not
 true
 unobstructed
 height_range
-volume_match`
+volume_match
+below_heightmap`
 
 type WorldgenCarverKind int32
 
@@ -13076,7 +13408,7 @@ canyon`
 
 type WorldgenFeatureKind int32
 
-const NumWorldgenFeatureKind = 58
+const NumWorldgenFeatureKind = 59
 
 const (
 	WorldgenFeatureKindBamboo WorldgenFeatureKind = iota
@@ -13088,6 +13420,7 @@ const (
 	WorldgenFeatureKindChorusPlant
 	WorldgenFeatureKindCoralClaw
 	WorldgenFeatureKindCoralTree
+	WorldgenFeatureKindCrevasse
 	WorldgenFeatureKindDeltaFeature
 	WorldgenFeatureKindDisk
 	WorldgenFeatureKindEndGateway
@@ -13105,7 +13438,7 @@ const (
 	WorldgenFeatureKindHugeRedMushroom
 	WorldgenFeatureKindIceberg
 	WorldgenFeatureKindLake
-	WorldgenFeatureKindLargeDripstone
+	WorldgenFeatureKindLargeSpeleothem
 	WorldgenFeatureKindMonsterRoom
 	WorldgenFeatureKindMultifaceGrowth
 	WorldgenFeatureKindNetherrackReplaceBlobs
@@ -13157,6 +13490,7 @@ bonus_chest
 chorus_plant
 coral_claw
 coral_tree
+crevasse
 delta_feature
 disk
 end_gateway
@@ -13174,7 +13508,7 @@ huge_fungus
 huge_red_mushroom
 iceberg
 lake
-large_dripstone
+large_speleothem
 monster_room
 multiface_growth
 netherrack_replace_blobs
@@ -13819,7 +14153,7 @@ ore_vein`
 
 type WorldgenDensityFunctionKind int32
 
-const NumWorldgenDensityFunctionKind = 44
+const NumWorldgenDensityFunctionKind = 45
 
 const (
 	WorldgenDensityFunctionKindConstant WorldgenDensityFunctionKind = iota
@@ -13862,9 +14196,10 @@ const (
 	WorldgenDensityFunctionKindIntervalSelect
 	WorldgenDensityFunctionKindCache
 	WorldgenDensityFunctionKindBlendDensity
-	WorldgenDensityFunctionKindInterpolated
+	WorldgenDensityFunctionKindUpscale
 	WorldgenDensityFunctionKindSlice
 	WorldgenDensityFunctionKindFindTopSurface
+	WorldgenDensityFunctionKindDomainWarp
 	WorldgenDensityFunctionKindOldBlendedNoise
 )
 
@@ -13923,9 +14258,10 @@ range_choice
 interval_select
 cache
 blend_density
-interpolated
+upscale
 slice
 find_top_surface
+domain_warp
 old_blended_noise`
 
 type WorldgenStructureProcessor int32
@@ -14234,7 +14570,7 @@ fixed`
 
 type DataComponentKind int32
 
-const NumDataComponentKind = 122
+const NumDataComponentKind = 123
 
 const (
 	DataComponentKindCustomData DataComponentKind = iota
@@ -14282,6 +14618,7 @@ const (
 	DataComponentKindAdditionalTradeCost
 	DataComponentKindBlockTransformer
 	DataComponentKindVillagerFood
+	DataComponentKindDispenseBehavior
 	DataComponentKindStoredEnchantments
 	DataComponentKindDye
 	DataComponentKindDyedColor
@@ -14415,6 +14752,7 @@ interact_animation
 additional_trade_cost
 block_transformer
 villager_food
+dispense_behavior
 stored_enchantments
 dye
 dyed_color
@@ -15751,7 +16089,7 @@ require`
 
 type EnvironmentAttribute int32
 
-const NumEnvironmentAttribute = 51
+const NumEnvironmentAttribute = 52
 
 const (
 	EnvironmentAttributeVisualFogColor EnvironmentAttribute = iota
@@ -15771,6 +16109,7 @@ const (
 	EnvironmentAttributeVisualStarAngle
 	EnvironmentAttributeVisualMoonPhase
 	EnvironmentAttributeVisualStarBrightness
+	EnvironmentAttributeVisualHasSkyOccluder
 	EnvironmentAttributeVisualBlockLightTint
 	EnvironmentAttributeVisualSkyLightColor
 	EnvironmentAttributeVisualSkyLightFactor
@@ -15833,6 +16172,7 @@ visual/moon_angle
 visual/star_angle
 visual/moon_phase
 visual/star_brightness
+visual/has_sky_occluder
 visual/block_light_tint
 visual/sky_light_color
 visual/sky_light_factor
@@ -15946,13 +16286,14 @@ empty`
 
 type ContextKeySet int32
 
-const NumContextKeySet = 31
+const NumContextKeySet = 32
 
 const (
 	ContextKeySetEmpty ContextKeySet = iota
 	ContextKeySetGeneric
 	ContextKeySetChest
-	ContextKeySetCommand
+	ContextKeySetCommandPredicate
+	ContextKeySetCommandModifier
 	ContextKeySetCommandSlotSource
 	ContextKeySetCommandComputeDefault
 	ContextKeySetCommandComputePosition
@@ -15994,7 +16335,8 @@ func ContextKeySetByName(name string) (ContextKeySet, bool) {
 const contextKeySetNames = `empty
 generic
 chest
-command
+command_predicate
+command_modifier
 command_slot_source
 command_compute_default
 command_compute_position

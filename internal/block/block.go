@@ -1,4 +1,4 @@
-// Package block holds every block state of Java Edition 26.3: which block a
+// Package block holds every block state of Java Edition 26.4.1: which block a
 // state belongs to, its property values, each block's default state, and the
 // behaviour, shapes, light and fluid of every state.
 //

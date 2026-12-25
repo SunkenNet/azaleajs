@@ -5,27 +5,27 @@ import (
 	"azaleajs/internal/protocol/packetid"
 )
 
-type ClientboundHello struct {
+type ClientboundKey struct {
+	Salt               int64
 	ServerID           string
 	PublicKey          []byte
-	Challenge          []byte
 	ShouldAuthenticate bool
 }
 
-func (*ClientboundHello) ID() int32 { return packetid.LoginClientboundHello }
+func (*ClientboundKey) ID() int32 { return packetid.LoginClientboundKey }
 
-func (*ClientboundHello) clientboundPacket() {}
+func (*ClientboundKey) clientboundPacket() {}
 
-func (p *ClientboundHello) Read(r *buf.Reader) {
+func (p *ClientboundKey) Read(r *buf.Reader) {
+	p.Salt = r.I64()
 	p.ServerID = r.LimitedText(20)
 	p.PublicKey = r.ByteArray()
-	p.Challenge = r.ByteArray()
 	p.ShouldAuthenticate = r.Bool()
 }
 
-func (p *ClientboundHello) Write(w *buf.Writer) {
+func (p *ClientboundKey) Write(w *buf.Writer) {
+	w.I64(p.Salt)
 	w.LimitedText(p.ServerID, 20)
 	w.ByteArray(p.PublicKey)
-	w.ByteArray(p.Challenge)
 	w.Bool(p.ShouldAuthenticate)
 }

@@ -177,7 +177,7 @@ public final class Extract {
             json.name("lightDampening").value(state.getLightDampening());
             json.name("fluid").value(BuiltInRegistries.FLUID.getId(fluid.getType()));
             json.name("fluidAmount").value(fluid.getAmount());
-            json.name("fluidFalling").value(fluid.hasProperty(FlowingFluid.FALLING) && fluid.getValue(FlowingFluid.FALLING));
+            json.name("fluidFalling").value(fluid.isFalling());
             json.endObject();
         }
         json.endArray();

@@ -2,7 +2,7 @@
 // interface, the decoder and encoder each state wraps, their errors, and the
 // wire types azalea keeps in azalea_protocol::common and packets/common.rs.
 //
-// Packets are ports of azalea-protocol at protocol 777 (Java Edition 26.3).
+// Packets are ports of azalea-protocol at protocol 777 (Java Edition 26.3), brought to 779 (26.4.1).
 // Each packet is a struct with its fields in wire order; ID, Read and Write
 // are methods on its pointer. A Reader keeps its first error, so Read reads
 // every field and the decoder checks the error once.

@@ -2,8 +2,8 @@ package client_test
 
 import (
 	"context"
+	"crypto/ecdh"
 	"crypto/rand"
-	"crypto/rsa"
 	"crypto/x509"
 	"errors"
 	"fmt"
@@ -18,6 +18,7 @@ import (
 	"azaleajs/internal/client"
 	"azaleajs/internal/client/simtest"
 	"azaleajs/internal/core"
+	"azaleajs/internal/crypto"
 	"azaleajs/internal/nbt"
 	"azaleajs/internal/protocol/conn"
 	"azaleajs/internal/protocol/packets/common"
@@ -134,31 +135,29 @@ func serveLogin(t *testing.T, nc net.Conn, profile auth.GameProfile) *fakeServer
 	if hello.Name != profile.Name || hello.ProfileID != profile.UUID {
 		t.Fatalf("hello %+v", hello)
 	}
-	key, err := rsa.GenerateKey(rand.Reader, 1024)
+	key, err := ecdh.X25519().GenerateKey(rand.Reader)
 	if err != nil {
 		t.Fatal(err)
 	}
-	der, err := x509.MarshalPKIXPublicKey(&key.PublicKey)
+	der, err := x509.MarshalPKIXPublicKey(key.PublicKey())
 	if err != nil {
 		t.Fatal(err)
 	}
 	s := &fakeServer{t: t, cn: cn, in: make(chan common.Packet, 4096)}
-	challenge := []byte{1, 2, 3, 4}
-	s.send(&login.ClientboundHello{PublicKey: der, Challenge: challenge})
+	params := crypto.SessionParams{ProtocolVersion: client.ProtocolVersion, Salt: 42, ServerName: "server", ServerKey: der, ClientName: profile.Name}
+	s.send(&login.ClientboundKey{Salt: params.Salt, ServerID: params.ServerName, PublicKey: der})
 	answer := readAs(t, cn, login.NewServerbound).(*login.ServerboundKey)
-	secret, err := rsa.DecryptPKCS1v15(nil, key, answer.KeyBytes)
-	if err != nil || len(secret) != 16 {
-		t.Fatalf("shared secret: %v", err)
+	session, err := crypto.ServerSession(params, key, answer.ClientKey)
+	if err != nil || session.Signature != answer.Signature {
+		t.Fatalf("the client's signature is not ours: %v", err)
 	}
-	gotChallenge, err := rsa.DecryptPKCS1v15(nil, key, answer.EncryptedChallenge)
-	if err != nil || string(gotChallenge) != string(challenge) {
-		t.Fatalf("challenge %v %v", gotChallenge, err)
-	}
-	cn.SetEncryptionKey([16]byte(secret))
-	s.send(&login.ClientboundLoginCompression{CompressionThreshold: 64})
-	cn.SetCompressionThreshold(64)
-	s.send(&login.ClientboundLoginFinished{GameProfile: profile})
+	s.send(&login.ClientboundApplyOptions{Options: login.OptionEncryption})
+	_ = readAs(t, cn, login.NewServerbound).(*login.ServerboundOptionsApplied)
+	cn.SetEncryption(session.Inbound, session.Outbound)
+	s.send(&login.ClientboundSetupCompression{CompressionThreshold: 64})
+	s.send(&login.ClientboundLoginFinished{GameProfile: profile, Options: login.OptionCompression})
 	_ = readAs(t, cn, login.NewServerbound).(*login.ServerboundLoginAcknowledged)
+	cn.SetCompressionThreshold(64)
 	go s.readLoop()
 
 	brand := awaitPacket[*config.ServerboundCustomPayload](s)

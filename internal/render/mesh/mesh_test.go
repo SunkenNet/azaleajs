@@ -278,10 +278,10 @@ func TestAverageHeights(t *testing.T) {
 func TestBuildLocalSectionCopiesBiomes(t *testing.T) {
 	w := newTestWorld()
 	w.Chunks.Get(core.ChunkPos{}).Write(func(c *world.Chunk) {
-		c.Sections[1].SetBiome(core.ChunkSectionBiomePos{X: 1, Y: 2, Z: 3}, 7)
+		c.Sections[1].SetBiome(core.ChunkSectionBlockPos{X: 1, Y: 12, Z: 3}, 7)
 	})
 	local, ok := BuildLocalSection(w, core.ChunkSectionPos{Y: 1})
-	if !ok || local.Biome(1, 2, 3) != 7 || local.Biome(0, 0, 0) != 0 {
+	if !ok || local.Biome(1, 12, 3) != 7 || local.Biome(0, 0, 0) != 0 {
 		t.Error("biomes")
 	}
 	if local.Pos != (core.ChunkSectionPos{Y: 1}) {

@@ -19,7 +19,7 @@ func TestResize0BitsTo1(t *testing.T) {
 	}
 }
 
-// azalea grows a linear block palette through 1, 2 and 3 bits; the 26.3
+// azalea grows a linear block palette through 1, 2 and 3 bits; the
 // client keeps every linear block palette at 4 bits, so this port of
 // test_resize_0_bits_to_5 expects 0, then 4, then 5.
 func TestResize0BitsTo5(t *testing.T) {
@@ -58,8 +58,8 @@ func TestCoordsFromIndex(t *testing.T) {
 		}
 	}
 	b := NewPalettedContainer[data.Biome](BiomeStrategy(0))
-	if b.IndexFromPos(1, 2, 3) != (2*4+3)*4+1 {
-		t.Error("biome index is y, z, x at 2 bits each")
+	if b.IndexFromPos(1, 2, 3) != (2*16+3)*16+1 {
+		t.Error("biome index is y, z, x at 4 bits each, one biome a block")
 	}
 }
 
@@ -95,15 +95,13 @@ func TestBlockStateThresholds(t *testing.T) {
 }
 
 func TestBiomeThresholds(t *testing.T) {
-	for _, tc := range []struct {
-		registry   int
-		globalBits int
-	}{{67, 7}, {0, 6}} {
+	for _, tc := range []struct{ registry int }{{68}, {0}} {
 		c := NewPalettedContainer[data.Biome](BiomeStrategy(tc.registry))
 		steps := []struct {
 			bits int
 			kind PaletteKind
-		}{{1, Linear}, {2, Linear}, {2, Linear}, {3, Linear}, {3, Linear}, {3, Linear}, {3, Linear}, {tc.globalBits, Global}}
+		}{{1, Linear}, {2, Linear}, {2, Linear}, {3, Linear}, {3, Linear}, {3, Linear}, {3, Linear}, {4, Linear}, {4, Linear},
+			{4, Linear}, {4, Linear}, {4, Linear}, {4, Linear}, {4, Linear}, {4, Linear}, {5, Hashmap}}
 		for i, step := range steps {
 			value := data.Biome(i+1) * 5
 			c.Set(i+1, value)

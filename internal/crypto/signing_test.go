@@ -5,7 +5,10 @@ import (
 	"crypto"
 	"crypto/rsa"
 	"crypto/sha256"
+	"crypto/x509"
 	"encoding/hex"
+	"encoding/pem"
+	"os"
 	"testing"
 	"time"
 
@@ -14,6 +17,23 @@ import (
 )
 
 const openSSLChatSignature = "70b8856c645ae0a6efaeec5cbe34cb5692b6db1e8c9ec95abbff3f2e8e5beacdfffe9353ef63239c2fd56428d8a9a94a5c6cb588dd20fcccbef75643884681d16b8fe11707017ac42a0dbc6ad10fe416ac20f831126b5232b70a07bcb9d004b63cd730b31515edf6788afceb18d50ccb4721bc11bd6455fd014b35bb807a72e99a0933b5723bfdcf72c28cdea4c0396c3512703b64a521c778a7d9b689013b53ccb6dc3006b65a1be9b8722d5616313194e3359f0a6f5fc06c8c5555aa380b0a8e5cde66a5a8622925d4c352845be2c3a87050882e61d3e2c9c1146909bf7defc8568be1e96ba9ae7a2ccb1bb357ef455fefb2407a37c38bf4df193f727a23fc"
+
+func loadPrivateKey(t *testing.T, path string) *rsa.PrivateKey {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	block, _ := pem.Decode(data)
+	if block == nil {
+		t.Fatalf("%s: no PEM block", path)
+	}
+	parsed, err := x509.ParsePKCS8PrivateKey(block.Bytes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return parsed.(*rsa.PrivateKey)
+}
 
 func mustHex(t *testing.T, text string) []byte {
 	t.Helper()

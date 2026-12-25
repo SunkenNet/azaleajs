@@ -19,7 +19,7 @@ func raw(id int32, payload []byte) []byte {
 
 func intention() []byte {
 	var w buf.Writer
-	w.VarInt(777)
+	w.VarInt(779)
 	w.Text("localhost")
 	w.U16(25565)
 	w.VarInt(2)

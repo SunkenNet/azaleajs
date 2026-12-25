@@ -8,7 +8,7 @@ import (
 	"azaleajs/internal/protocol/packets/packettest"
 )
 
-var takesRest = map[string]bool{"ClientboundCustomPayload": true, "ServerboundCustomPayload": true}
+var takesRest = map[string]bool{"ClientboundCustomPayload": true, "ClientboundCommands": true, "ServerboundCustomPayload": true}
 
 var clientbound = packettest.Direction[config.ClientboundPacket]{
 	State:     packetid.Configuration,

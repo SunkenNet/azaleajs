@@ -8,7 +8,6 @@ import (
 	"sync"
 
 	"azaleajs/internal/core"
-	"azaleajs/internal/crypto"
 )
 
 type ForbiddenError struct {
@@ -17,12 +16,11 @@ type ForbiddenError struct {
 }
 
 type JoinOptions struct {
-	AccessToken  string
-	PublicKey    []byte
-	SharedSecret []byte
-	UUID         core.UUID
-	ServerID     string
-	Proxy        *url.URL
+	AccessToken string
+	UUID        core.UUID
+	// ServerID is the digest of the login's keys (crypto.Session.ServerID).
+	ServerID string
+	Proxy    *url.URL
 }
 
 // The default join client ignores the proxy environment variables because
@@ -52,20 +50,15 @@ func (c *Client) joinClient(proxy *url.URL) *http.Client {
 }
 
 func (c *Client) Join(ctx context.Context, opts JoinOptions) error {
-	serverHash := crypto.ServerIDHash(opts.ServerID, opts.PublicKey, opts.SharedSecret)
-	return c.joinWith(ctx, c.joinClient(opts.Proxy), opts.AccessToken, opts.UUID, serverHash)
+	return c.joinWith(ctx, c.joinClient(opts.Proxy), opts.AccessToken, opts.UUID, opts.ServerID)
 }
 
-func (c *Client) JoinWithServerIDHash(ctx context.Context, accessToken string, uuid core.UUID, serverHash string) error {
-	return c.joinWith(ctx, c.joinClient(nil), accessToken, uuid, serverHash)
-}
-
-func (c *Client) joinWith(ctx context.Context, client *http.Client, accessToken string, uuid core.UUID, serverHash string) error {
+func (c *Client) joinWith(ctx context.Context, client *http.Client, accessToken string, uuid core.UUID, serverID string) error {
 	payload, err := marshalCompact(struct {
 		AccessToken     string `json:"accessToken"`
 		SelectedProfile string `json:"selectedProfile"`
 		ServerID        string `json:"serverId"`
-	}{accessToken, uuid.Simple(), serverHash})
+	}{accessToken, uuid.Simple(), serverID})
 	if err != nil {
 		return &SessionHTTPError{err}
 	}
@@ -108,9 +101,8 @@ func (c *Client) joinWith(ctx context.Context, client *http.Client, accessToken 
 
 // A non-empty ip makes Mojang reject players connecting from elsewhere, like
 // prevent-proxy-connections.
-func (c *Client) ServersideAuth(ctx context.Context, username string, publicKey, sharedSecret []byte, ip string) (GameProfile, error) {
-	hash := crypto.ServerIDHash("", publicKey, sharedSecret)
-	query := [][2]string{{"username", username}, {"serverId", hash}}
+func (c *Client) ServersideAuth(ctx context.Context, username, serverID, ip string) (GameProfile, error) {
+	query := [][2]string{{"username", username}, {"serverId", serverID}}
 	if ip != "" {
 		query = append(query, [2]string{"ip", ip})
 	}

@@ -114,7 +114,7 @@ func filler(n int, seed byte) []byte {
 
 func intentionPacket(next int32) conn.Packet {
 	var w buf.Writer
-	w.VarInt(777)
+	w.VarInt(779)
 	w.Text("localhost")
 	w.U16(25565)
 	w.VarInt(next)
@@ -145,7 +145,7 @@ func TestProxyRecordsAFullSession(t *testing.T) {
 	const threshold = 64
 	intent := intentionPacket(2)
 	hello := conn.Packet{ID: 0, Payload: append([]byte{3, 'b', 'o', 't'}, filler(16, 1)...)}
-	compression := conn.Packet{ID: packetid.LoginClientboundLoginCompression, Payload: buf.AppendVarInt(nil, threshold)}
+	compression := conn.Packet{ID: packetid.LoginClientboundSetupCompression, Payload: buf.AppendVarInt(nil, threshold)}
 	finished := conn.Packet{ID: packetid.LoginClientboundLoginFinished, Payload: filler(200, 2)}
 	acknowledged := conn.Packet{ID: packetid.LoginServerboundLoginAcknowledged}
 	registry := conn.Packet{ID: 0x07, Payload: filler(5000, 3)}
@@ -168,11 +168,13 @@ func TestProxyRecordsAFullSession(t *testing.T) {
 				if err := c.WritePacket(compression); err != nil {
 					return err
 				}
-				c.SetCompressionThreshold(threshold)
-				return c.Writer().WriteBatch(finished.AppendRaw(nil))
+				return c.WritePacket(finished)
 			},
 			expecting(c, packetid.LoginServerboundLoginAcknowledged),
-			func() error { return c.Writer().WriteBatch(registry.AppendRaw(nil), finishConfig.AppendRaw(nil)) },
+			func() error {
+				c.SetCompressionThreshold(threshold)
+				return c.Writer().WriteBatch(registry.AppendRaw(nil), finishConfig.AppendRaw(nil))
+			},
 			expecting(c, brand.ID),
 			expecting(c, packetid.ConfigurationServerboundFinishConfiguration),
 			func() error {
@@ -197,13 +199,16 @@ func TestProxyRecordsAFullSession(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if _, err := expectPacket(c, packetid.LoginClientboundLoginCompression); err != nil {
+	if _, err := expectPacket(c, packetid.LoginClientboundSetupCompression); err != nil {
 		t.Fatal(err)
 	}
-	c.SetCompressionThreshold(threshold)
 	for _, step := range []func() error{
 		expecting(c, packetid.LoginClientboundLoginFinished),
-		func() error { return c.WritePacket(acknowledged) },
+		func() error {
+			err := c.WritePacket(acknowledged)
+			c.SetCompressionThreshold(threshold)
+			return err
+		},
 		expecting(c, registry.ID),
 		expecting(c, packetid.ConfigurationClientboundFinishConfiguration),
 		func() error { return c.Writer().WriteBatch(brand.AppendRaw(nil), finishConfigAck.AppendRaw(nil)) },
@@ -320,7 +325,7 @@ func TestProxyRecordsStatus(t *testing.T) {
 }
 
 func TestProxyStopsAtEncryptionRequest(t *testing.T) {
-	encryptionRequest := conn.Packet{ID: packetid.LoginClientboundHello, Payload: filler(40, 8)}
+	encryptionRequest := conn.Packet{ID: packetid.LoginClientboundKey, Payload: filler(40, 8)}
 	h := startHarness(t, func(c *conn.Conn) error {
 		if _, err := expectPacket(c, packetid.HandshakeServerboundIntention); err != nil {
 			return err

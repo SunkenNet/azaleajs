@@ -31,13 +31,13 @@ func exists(path string) bool {
 func testConfig(t *testing.T) config {
 	t.Helper()
 	cfg := config{
-		reports: envOr("AZALEAJS_REPORTS", homePath(".cache", "azaleajs", "reports", "26.3", "reports")),
-		jar:     envOr("AZALEAJS_SERVER_JAR", homePath(".cache", "azaleajs", "server", "26.3", "server.jar")),
+		reports: envOr("AZALEAJS_REPORTS", homePath(".cache", "azaleajs", "reports", "26.4.1", "reports")),
+		jar:     envOr("AZALEAJS_SERVER_JAR", homePath(".cache", "azaleajs", "server", "26.4.1", "server.jar")),
 		java:    os.Getenv("AZALEAJS_JAVA"),
 		log:     t.Logf,
 	}
 	if !exists(filepath.Join(cfg.reports, "blocks.json")) {
-		t.Skipf("no data reports at %s; set AZALEAJS_REPORTS to a 26.3 reports directory to check the generated files", cfg.reports)
+		t.Skipf("no data reports at %s; set AZALEAJS_REPORTS to a 26.4.1 reports directory to check the generated files", cfg.reports)
 	}
 	if cfg.java == "" {
 		if jdk := homePath(".jdks", "temurin-25", "bin", "java"); exists(jdk) {

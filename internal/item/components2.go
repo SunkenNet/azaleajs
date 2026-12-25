@@ -1089,6 +1089,7 @@ func init() {
 		registry.DataComponentKindAttackAnimation:          newCodec(ReadAttackAnimation, WriteAttackAnimation),
 		registry.DataComponentKindInteractAnimation:        newCodec(ReadInteractAnimation, WriteInteractAnimation),
 		registry.DataComponentKindAdditionalTradeCost:      newCodec(ReadAdditionalTradeCost, WriteAdditionalTradeCost),
+		registry.DataComponentKindDispenseBehavior:         newCodec(ReadDispenseBehavior, WriteDispenseBehavior),
 		registry.DataComponentKindBlockTransformer:         newCodec(ReadBlockTransformer, WriteBlockTransformer),
 		registry.DataComponentKindVillagerFood:             newCodec(ReadVillagerFood, WriteVillagerFood),
 		registry.DataComponentKindStoredEnchantments:       newCodec(ReadStoredEnchantments, WriteStoredEnchantments),

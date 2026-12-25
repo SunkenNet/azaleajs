@@ -29,7 +29,7 @@ func TestEntityDimensions(t *testing.T) {
 
 func TestEntityMetadata(t *testing.T) {
 	zombie := EntityKindZombie.Metadata()
-	if len(zombie) != 19 {
+	if len(zombie) != 20 {
 		t.Fatalf("zombie has %d fields", len(zombie))
 	}
 	base := []struct {

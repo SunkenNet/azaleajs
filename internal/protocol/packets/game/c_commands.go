@@ -78,9 +78,10 @@ type BrigadierParserBlockPos struct{}
 
 type BrigadierParserColumnPos struct{}
 
-type BrigadierParserVec3 struct{}
+// Centered moves whole numbers to the middle of their block.
+type BrigadierParserVec3 struct{ Centered bool }
 
-type BrigadierParserVec2 struct{}
+type BrigadierParserVec2 struct{ Centered bool }
 
 type BrigadierParserBlockState struct{}
 
@@ -113,6 +114,8 @@ type BrigadierParserObjectiveCriteria struct{}
 type BrigadierParserOperation struct{}
 
 type BrigadierParserParticle struct{}
+
+type BrigadierParserPattern struct{}
 
 type BrigadierParserAngle struct{}
 
@@ -147,22 +150,14 @@ type BrigadierParserDimension struct{}
 type BrigadierParserGameMode struct{}
 
 type BrigadierParserTime struct {
-	Min int32
+	Value BrigadierNumber[int32]
 }
 
 type BrigadierParserResourceOrTag struct {
 	RegistryKey core.Identifier
 }
 
-type BrigadierParserResourceOrTagKey struct {
-	RegistryKey core.Identifier
-}
-
 type BrigadierParserResource struct {
-	RegistryKey core.Identifier
-}
-
-type BrigadierParserResourceKey struct {
 	RegistryKey core.Identifier
 }
 
@@ -176,17 +171,21 @@ type BrigadierParserTemplateRotation struct{}
 
 type BrigadierParserHeightmap struct{}
 
-type BrigadierParserLootTable struct{}
+// ContextKeySet is an id of the context_key_set registry: the loot parameters
+// that a command gives the value it takes.
+type ContextKeySet uint32
 
-type BrigadierParserLootPredicate struct{}
+type BrigadierParserLootTable struct{ Context ContextKeySet }
 
-type BrigadierParserLootModifier struct{}
+type BrigadierParserLootPredicate struct{ Context ContextKeySet }
 
-type BrigadierParserContextFloatProvider struct{}
+type BrigadierParserLootModifier struct{ Context ContextKeySet }
 
-type BrigadierParserContextIntProvider struct{}
+type BrigadierParserContextFloatProvider struct{ Context ContextKeySet }
 
-type BrigadierParserSlotSource struct{}
+type BrigadierParserContextIntProvider struct{ Context ContextKeySet }
+
+type BrigadierParserSlotSource struct{ Context ContextKeySet }
 
 type BrigadierParserDialog struct{}
 
@@ -224,6 +223,7 @@ func (BrigadierParserObjective) isBrigadierParser()            {}
 func (BrigadierParserObjectiveCriteria) isBrigadierParser()    {}
 func (BrigadierParserOperation) isBrigadierParser()            {}
 func (BrigadierParserParticle) isBrigadierParser()             {}
+func (BrigadierParserPattern) isBrigadierParser()              {}
 func (BrigadierParserAngle) isBrigadierParser()                {}
 func (BrigadierParserRotation) isBrigadierParser()             {}
 func (BrigadierParserScoreboardSlot) isBrigadierParser()       {}
@@ -241,9 +241,7 @@ func (BrigadierParserDimension) isBrigadierParser()            {}
 func (BrigadierParserGameMode) isBrigadierParser()             {}
 func (BrigadierParserTime) isBrigadierParser()                 {}
 func (BrigadierParserResourceOrTag) isBrigadierParser()        {}
-func (BrigadierParserResourceOrTagKey) isBrigadierParser()     {}
 func (BrigadierParserResource) isBrigadierParser()             {}
-func (BrigadierParserResourceKey) isBrigadierParser()          {}
 func (BrigadierParserResourceSelector) isBrigadierParser()     {}
 func (BrigadierParserTemplateMirror) isBrigadierParser()       {}
 func (BrigadierParserTemplateRotation) isBrigadierParser()     {}
@@ -260,56 +258,112 @@ func (BrigadierParserSwingAnimation) isBrigadierParser()       {}
 func (BrigadierParserUUID) isBrigadierParser()                 {}
 
 // brigadierParsers holds every parser at its id in the command_argument_type
-// registry of 26.3; the ones with fields are read and written by hand.
+// registry of 26.4; the ones with fields are read by hand.
 var brigadierParsers = [...]BrigadierParser{
-	BrigadierParserBool{}, BrigadierParserFloat{}, BrigadierParserDouble{}, BrigadierParserInteger{},
-	BrigadierParserLong{}, BrigadierParserString{}, BrigadierParserEntity{}, BrigadierParserGameProfile{},
-	BrigadierParserBlockPos{}, BrigadierParserColumnPos{}, BrigadierParserVec3{}, BrigadierParserVec2{},
-	BrigadierParserBlockState{}, BrigadierParserBlockPredicate{}, BrigadierParserItemStack{},
-	BrigadierParserItemPredicate{}, BrigadierParserTeamColor{}, BrigadierParserHexColor{},
-	BrigadierParserFormattedText{}, BrigadierParserStyle{}, BrigadierParserMessage{}, BrigadierParserNbtCompoundTag{},
-	BrigadierParserNbtTag{}, BrigadierParserNbtPath{}, BrigadierParserObjective{}, BrigadierParserObjectiveCriteria{},
-	BrigadierParserOperation{}, BrigadierParserParticle{}, BrigadierParserAngle{}, BrigadierParserRotation{},
-	BrigadierParserScoreboardSlot{}, BrigadierParserScoreHolder{}, BrigadierParserSwizzle{}, BrigadierParserTeam{},
-	BrigadierParserItemSlot{}, BrigadierParserItemSlots{}, BrigadierParserIdentifier{}, BrigadierParserFunction{},
-	BrigadierParserEntityAnchor{}, BrigadierParserIntRange{}, BrigadierParserFloatRange{}, BrigadierParserDimension{},
-	BrigadierParserGameMode{}, BrigadierParserTime{}, BrigadierParserResourceOrTag{}, BrigadierParserResourceOrTagKey{},
-	BrigadierParserResource{}, BrigadierParserResourceKey{}, BrigadierParserResourceSelector{},
-	BrigadierParserTemplateMirror{}, BrigadierParserTemplateRotation{}, BrigadierParserHeightmap{},
-	BrigadierParserLootTable{}, BrigadierParserLootPredicate{}, BrigadierParserLootModifier{},
-	BrigadierParserContextFloatProvider{}, BrigadierParserContextIntProvider{}, BrigadierParserSlotSource{},
-	BrigadierParserDialog{}, BrigadierParserFeature{}, BrigadierParserSwingAnimation{}, BrigadierParserUUID{},
+	BrigadierParserAngle{},
+	BrigadierParserBlockPos{},
+	BrigadierParserBlockPredicate{},
+	BrigadierParserBlockState{},
+	BrigadierParserBool{},
+	BrigadierParserColumnPos{},
+	BrigadierParserFormattedText{},
+	BrigadierParserContextFloatProvider{},
+	BrigadierParserContextIntProvider{},
+	BrigadierParserDialog{},
+	BrigadierParserDimension{},
+	BrigadierParserDouble{},
+	BrigadierParserEntity{},
+	BrigadierParserEntityAnchor{},
+	BrigadierParserFeature{},
+	BrigadierParserFloat{},
+	BrigadierParserFloatRange{},
+	BrigadierParserFunction{},
+	BrigadierParserGameProfile{},
+	BrigadierParserGameMode{},
+	BrigadierParserString{Value: BrigadierStringGreedyPhrase},
+	BrigadierParserHeightmap{},
+	BrigadierParserHexColor{},
+	BrigadierParserIntRange{},
+	BrigadierParserInteger{},
+	BrigadierParserItemPredicate{},
+	BrigadierParserItemSlot{},
+	BrigadierParserItemSlots{},
+	BrigadierParserItemStack{},
+	BrigadierParserLong{},
+	BrigadierParserLootModifier{},
+	BrigadierParserLootPredicate{},
+	BrigadierParserLootTable{},
+	BrigadierParserMessage{},
+	BrigadierParserNbtCompoundTag{},
+	BrigadierParserNbtPath{},
+	BrigadierParserNbtTag{},
+	BrigadierParserObjective{},
+	BrigadierParserObjectiveCriteria{},
+	BrigadierParserOperation{},
+	BrigadierParserParticle{},
+	BrigadierParserPattern{},
+	BrigadierParserString{Value: BrigadierStringQuotablePhrase},
+	BrigadierParserResource{},
+	BrigadierParserIdentifier{},
+	BrigadierParserResourceOrTag{},
+	BrigadierParserResourceSelector{},
+	BrigadierParserRotation{},
+	BrigadierParserScoreHolder{},
+	BrigadierParserScoreboardSlot{},
+	BrigadierParserSlotSource{},
+	BrigadierParserStyle{},
+	BrigadierParserSwingAnimation{},
+	BrigadierParserSwizzle{},
+	BrigadierParserTeam{},
+	BrigadierParserTeamColor{},
+	BrigadierParserTemplateMirror{},
+	BrigadierParserTemplateRotation{},
+	BrigadierParserTime{},
+	BrigadierParserUUID{},
+	BrigadierParserVec2{},
+	BrigadierParserVec3{},
+	BrigadierParserString{Value: BrigadierStringSingleWord},
 }
 
 func ReadBrigadierParser(r *buf.Reader) BrigadierParser {
 	id := r.VarU32()
 	switch id {
-	case 1:
+	case 15:
 		return BrigadierParserFloat{Value: ReadBrigadierNumber(r, (*buf.Reader).F32)}
-	case 2:
+	case 11:
 		return BrigadierParserDouble{Value: ReadBrigadierNumber(r, (*buf.Reader).F64)}
-	case 3:
+	case 24:
 		return BrigadierParserInteger{Value: ReadBrigadierNumber(r, (*buf.Reader).I32)}
-	case 4:
+	case 29:
 		return BrigadierParserLong{Value: ReadBrigadierNumber(r, (*buf.Reader).I64)}
-	case 5:
-		return BrigadierParserString{Value: common.ReadEnum[BrigadierString](r, 3)}
-	case 6:
+	case 12:
 		return BrigadierParserEntity{Value: ReadEntityParser(r)}
-	case 31:
-		return BrigadierParserScoreHolder{AllowsMultiple: r.Bool()}
-	case 43:
-		return BrigadierParserTime{Min: r.I32()}
-	case 44:
-		return BrigadierParserResourceOrTag{RegistryKey: core.ReadIdentifier(r)}
-	case 45:
-		return BrigadierParserResourceOrTagKey{RegistryKey: core.ReadIdentifier(r)}
-	case 46:
-		return BrigadierParserResource{RegistryKey: core.ReadIdentifier(r)}
-	case 47:
-		return BrigadierParserResourceKey{RegistryKey: core.ReadIdentifier(r)}
 	case 48:
+		return BrigadierParserScoreHolder{AllowsMultiple: r.Bool()}
+	case 58:
+		return BrigadierParserTime{Value: ReadBrigadierNumber(r, (*buf.Reader).I32)}
+	case 45:
+		return BrigadierParserResourceOrTag{RegistryKey: core.ReadIdentifier(r)}
+	case 43:
+		return BrigadierParserResource{RegistryKey: core.ReadIdentifier(r)}
+	case 46:
 		return BrigadierParserResourceSelector{RegistryKey: core.ReadIdentifier(r)}
+	case 60:
+		return BrigadierParserVec2{Centered: r.Bool()}
+	case 61:
+		return BrigadierParserVec3{Centered: r.Bool()}
+	case 7:
+		return BrigadierParserContextFloatProvider{Context: ContextKeySet(r.VarU32())}
+	case 8:
+		return BrigadierParserContextIntProvider{Context: ContextKeySet(r.VarU32())}
+	case 30:
+		return BrigadierParserLootModifier{Context: ContextKeySet(r.VarU32())}
+	case 31:
+		return BrigadierParserLootPredicate{Context: ContextKeySet(r.VarU32())}
+	case 32:
+		return BrigadierParserLootTable{Context: ContextKeySet(r.VarU32())}
+	case 50:
+		return BrigadierParserSlotSource{Context: ContextKeySet(r.VarU32())}
 	}
 	if id < uint32(len(brigadierParsers)) {
 		return brigadierParsers[id]
@@ -321,52 +375,66 @@ func ReadBrigadierParser(r *buf.Reader) BrigadierParser {
 func WriteBrigadierParser(w *buf.Writer, v BrigadierParser) {
 	switch v := v.(type) {
 	case BrigadierParserFloat:
-		w.VarU32(1)
+		w.VarU32(15)
 		WriteBrigadierNumber(w, v.Value, (*buf.Writer).F32)
 	case BrigadierParserDouble:
-		w.VarU32(2)
+		w.VarU32(11)
 		WriteBrigadierNumber(w, v.Value, (*buf.Writer).F64)
 	case BrigadierParserInteger:
-		w.VarU32(3)
+		w.VarU32(24)
 		WriteBrigadierNumber(w, v.Value, (*buf.Writer).I32)
 	case BrigadierParserLong:
-		w.VarU32(4)
+		w.VarU32(29)
 		WriteBrigadierNumber(w, v.Value, (*buf.Writer).I64)
-	case BrigadierParserString:
-		w.VarU32(5)
-		w.VarU32(uint32(v.Value))
+	case BrigadierParserTime:
+		w.VarU32(58)
+		WriteBrigadierNumber(w, v.Value, (*buf.Writer).I32)
 	case BrigadierParserEntity:
-		w.VarU32(6)
+		w.VarU32(12)
 		WriteEntityParser(w, v.Value)
 	case BrigadierParserScoreHolder:
-		w.VarU32(31)
+		w.VarU32(48)
 		w.Bool(v.AllowsMultiple)
-	case BrigadierParserTime:
-		w.VarU32(43)
-		w.I32(v.Min)
+	case BrigadierParserVec2:
+		w.VarU32(60)
+		w.Bool(v.Centered)
+	case BrigadierParserVec3:
+		w.VarU32(61)
+		w.Bool(v.Centered)
 	case BrigadierParserResourceOrTag:
-		w.VarU32(44)
-		core.WriteIdentifier(w, v.RegistryKey)
-	case BrigadierParserResourceOrTagKey:
 		w.VarU32(45)
 		core.WriteIdentifier(w, v.RegistryKey)
 	case BrigadierParserResource:
-		w.VarU32(46)
-		core.WriteIdentifier(w, v.RegistryKey)
-	case BrigadierParserResourceKey:
-		w.VarU32(47)
+		w.VarU32(43)
 		core.WriteIdentifier(w, v.RegistryKey)
 	case BrigadierParserResourceSelector:
-		w.VarU32(48)
+		w.VarU32(46)
 		core.WriteIdentifier(w, v.RegistryKey)
+	case BrigadierParserContextFloatProvider:
+		writeContextArgument(w, 7, v.Context)
+	case BrigadierParserContextIntProvider:
+		writeContextArgument(w, 8, v.Context)
+	case BrigadierParserLootModifier:
+		writeContextArgument(w, 30, v.Context)
+	case BrigadierParserLootPredicate:
+		writeContextArgument(w, 31, v.Context)
+	case BrigadierParserLootTable:
+		writeContextArgument(w, 32, v.Context)
+	case BrigadierParserSlotSource:
+		writeContextArgument(w, 50, v.Context)
 	default:
 		id := slices.Index(brigadierParsers[:], v)
 		if id < 0 {
-			w.Failf("unknown BrigadierParser variant %T", v)
+			w.Failf("no 26.4 form of %T", v)
 			return
 		}
 		w.VarU32(uint32(id))
 	}
+}
+
+func writeContextArgument(w *buf.Writer, id uint32, context ContextKeySet) {
+	w.VarU32(id)
+	w.VarU32(uint32(context))
 }
 
 type EntityParser struct {
@@ -386,6 +454,8 @@ type NodeTypeArgument struct {
 	Name            string
 	Parser          BrigadierParser
 	SuggestionsType *core.Identifier
+	// SuggestedValues are what the literal suggestions type suggests.
+	SuggestedValues []string
 }
 
 func (NodeTypeRoot) isNodeType()     {}
@@ -469,8 +539,8 @@ func ReadBrigadierNodeStub(r *buf.Reader) BrigadierNodeStub {
 	case 2:
 		arg := NodeTypeArgument{Name: r.Text(), Parser: ReadBrigadierParser(r)}
 		if flags.Index(4) {
-			suggestions := core.ReadIdentifier(r)
-			arg.SuggestionsType = &suggestions
+			suggestions, values := readSuggestions(r)
+			arg.SuggestionsType, arg.SuggestedValues = &suggestions, values
 		}
 		n.NodeType = arg
 	case 1:
@@ -479,6 +549,33 @@ func ReadBrigadierNodeStub(r *buf.Reader) BrigadierNodeStub {
 		n.NodeType = NodeTypeRoot{}
 	}
 	return n
+}
+
+var suggestionTypes = [...]string{"ask_server", "available_sounds", "summonable_entities", "post_effects", "literal"}
+
+// readSuggestions reads a node's own suggestions; the literal ones carry their values.
+func readSuggestions(r *buf.Reader) (kind core.Identifier, values []string) {
+	id := r.VarU32()
+	if id >= uint32(len(suggestionTypes)) {
+		r.Failf("unknown suggestion type %d", id)
+		return core.Identifier{}, nil
+	}
+	if suggestionTypes[id] == "literal" {
+		values = buf.List(r, (*buf.Reader).Text)
+	}
+	return core.MinecraftID(suggestionTypes[id]), values
+}
+
+func writeSuggestions(w *buf.Writer, kind core.Identifier, values []string) {
+	id := slices.IndexFunc(suggestionTypes[:], func(name string) bool { return core.MinecraftID(name) == kind })
+	if id < 0 {
+		w.Failf("unknown suggestion type %v", kind)
+		return
+	}
+	w.VarU32(uint32(id))
+	if suggestionTypes[id] == "literal" {
+		buf.WriteList(w, values, (*buf.Writer).Text)
+	}
 }
 
 // WriteBrigadierNodeStub writes the restricted flag too, which azalea drops,
@@ -515,7 +612,7 @@ func WriteBrigadierNodeStub(w *buf.Writer, n BrigadierNodeStub) {
 		w.Text(t.Name)
 		WriteBrigadierParser(w, t.Parser)
 		if t.SuggestionsType != nil {
-			core.WriteIdentifier(w, *t.SuggestionsType)
+			writeSuggestions(w, *t.SuggestionsType, t.SuggestedValues)
 		}
 	}
 }

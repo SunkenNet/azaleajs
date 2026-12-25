@@ -61,8 +61,8 @@ func (r *Reader) CompressionThreshold() (int32, bool) {
 }
 
 // EnableDecryption decrypts every byte not yet split into a frame.
-func (r *Reader) EnableDecryption(key [16]byte) {
-	_, r.stream = newCiphers(key)
+func (r *Reader) EnableDecryption(key, iv [16]byte) {
+	r.stream = NewCFB8Decrypter(newBlock(key), iv[:])
 	// The peer encrypts everything after the frame that preceded the key, so
 	// bytes already buffered past it are ciphertext too. azalea decrypts only
 	// what it reads afterwards, which is the same as long as the peer waits.

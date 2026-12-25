@@ -87,8 +87,11 @@ func TestSectionBlockCount(t *testing.T) {
 	if s.BlockCount != 0 || s.GetBlockState(pos) != 0 {
 		t.Fatalf("clearing: count %d", s.BlockCount)
 	}
-	biomePos := core.ChunkSectionBiomePos{X: 3, Y: 1, Z: 2}
+	biomePos := core.ChunkSectionBlockPos{X: 13, Y: 1, Z: 6}
 	s.SetBiome(biomePos, 9)
+	if s.GetBiome(core.ChunkSectionBlockPos{X: 12, Y: 1, Z: 6}) != 0 {
+		t.Error("the block beside it has the biome too")
+	}
 	if s.GetBiome(biomePos) != 9 || s.GetAndSetBiome(biomePos, 4) != 9 || s.GetBiome(biomePos) != 4 {
 		t.Error("biomes")
 	}

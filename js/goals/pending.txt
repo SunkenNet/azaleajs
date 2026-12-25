@@ -283,6 +283,7 @@ advancement:adventure/spyglass_at_dragon
 advancement:adventure/totem_of_undying
 advancement:adventure/under_lock_and_key
 advancement:adventure/voluntary_exile
+advancement:adventure/what_goes_around_comes_around
 advancement:adventure/who_needs_rockets
 biome:deep_dark
 craft:beacon

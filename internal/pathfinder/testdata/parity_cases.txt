@@ -28,9 +28,9 @@ fill 8 67 4 8 67 4 5534
 fill 9 64 4 9 67 4 1
 fill 9 68 4 9 68 4 5534
 fill 10 64 4 14 68 4 1
-fill 0 64 8 3 64 8 15325
+fill 0 64 8 3 64 8 16150
 fill 4 64 8 4 64 8 1
-fill 5 65 8 7 65 8 15325
+fill 5 65 8 7 65 8 16150
 fill -10 64 -10 -8 66 -8 1
 world parkour 0 0 8
 chunks -2 -2 3 1
@@ -81,8 +81,8 @@ chunks -2 -2 1 1
 fill -20 63 -20 20 63 20 1
 fill -3 64 -3 3 65 3 2362
 fill 5 63 -6 8 63 6 105
-fill -8 64 -10 8 64 -10 8666
-fill -8 63 10 8 63 12 16826
+fill -8 64 -10 8 64 -10 9079
+fill -8 63 10 8 63 12 17655
 fill -12 64 -4 -12 66 4 661
 world corridor 20 0 25
 chunks 0 0 40 0
@@ -159,7 +159,7 @@ fill 4 73 9 4 73 9 1
 world sim_mine_through_non_colliding_block 0 0 8
 chunks 0 0 0 0
 fill 0 71 1 0 71 1 1
-fill 0 71 0 0 71 0 31128
+fill 0 71 0 0 71 0 33204
 fill 0 70 0 0 70 0 9
 fill 0 69 0 0 69 0 3834
 case flat_line flat 0 64 0 1 - default 50000 50000 block 20 64 0
@@ -175,7 +175,7 @@ case stairs_up stairs 0 64 -2 0 - default 50000 50000 block 16 72 -2
 case stairs_down stairs 16 72 -2 0 - default 50000 50000 block 0 64 -2
 case stairs_blocks stairs 2 64 4 0 - default 50000 50000 block 13 69 4
 case stairs_slabs stairs -2 64 8 0 - default 50000 50000 block 7 66 8
-case stairs_pillar_top stairs 0 64 0 1 1052 default 50000 50000 block -9 67 -9
+case stairs_pillar_top stairs 0 64 0 1 1075 default 50000 50000 block -9 67 -9
 case stairs_jump_down stairs 18 72 -2 0 - default 50000 50000 block 25 64 -2
 case parkour_one parkour -3 64 0 0 - default 50000 50000 block 3 64 0
 case parkour_two parkour 3 64 0 0 - default 50000 50000 block 8 64 0
@@ -188,25 +188,25 @@ case water_cross water -5 56 0 0 - default 50000 50000 block 25 56 0
 case water_dive water -5 56 0 0 - default 50000 50000 block 5 51 0
 case water_onto_rock water -5 56 0 0 - default 50000 50000 block 9 53 0
 case water_out water 10 56 5 0 - default 50000 50000 xz -8 5
-case water_mine_floor water -5 56 0 1 1052 default 50000 50000 block 5 49 0
-case mine_pickaxe mining 0 64 0 1 1052 default 50000 50000 block 34 64 0
+case water_mine_floor water -5 56 0 1 1075 default 50000 50000 block 5 49 0
+case mine_pickaxe mining 0 64 0 1 1075 default 50000 50000 block 34 64 0
 case mine_hand mining 0 64 0 1 - default 50000 50000 block 34 64 0
-case mine_tools mining 0 64 0 1 1027,1036,1048 default 50000 50000 block 37 64 0
+case mine_tools mining 0 64 0 1 1050,1059,1071 default 50000 50000 block 37 64 0
 case mine_off mining 0 64 0 0 - default 20000 20000 block 15 64 0
-case mine_obsidian mining 36 64 0 1 1052 default 50000 50000 block 42 64 0
-case mine_down mining 0 64 0 1 1052 default 50000 50000 y 60
+case mine_obsidian mining 36 64 0 1 1075 default 50000 50000 block 42 64 0
+case mine_down mining 0 64 0 1 1075 default 50000 50000 y 60
 case minebench minebench -64 4 -64 1 - default 1000000 1000000 block 0 4 0
-case caves_pickaxe caves 0 60 0 1 1052 default 50000 50000 block 25 55 -20
+case caves_pickaxe caves 0 60 0 1 1075 default 50000 50000 block 25 55 -20
 case caves_hand caves 0 60 0 1 - default 50000 50000 block -20 66 18
 case caves_no_mining caves 0 60 0 0 - default 50000 50000 block 20 58 20
-case caves_xz caves 0 60 0 1 1027,1036,1048 default 50000 50000 xz -30 -30
-case caves_up caves 0 60 0 1 1052 default 50000 50000 y 79
+case caves_xz caves 0 60 0 1 1050,1059,1071 default 50000 50000 xz -30 -30
+case caves_up caves 0 60 0 1 1075 default 50000 50000 y 79
 case caves_partial caves 0 60 0 0 - default 10000 10000 block 38 45 38
 case hazards_cobweb hazards -6 64 0 0 - default 50000 50000 block 4 64 0
 case hazards_lava hazards 3 64 0 0 - default 50000 50000 block 12 64 0
 case hazards_fence hazards 0 64 -14 0 - default 50000 50000 block 0 64 -6
 case hazards_magma hazards 0 64 6 0 - default 50000 50000 block 0 64 15
-case hazards_glass_mine hazards -15 64 0 1 1052 default 50000 50000 block -9 64 0
+case hazards_glass_mine hazards -15 64 0 1 1075 default 50000 50000 block -9 64 0
 case corridor_long corridor 2 64 8 0 - default 200000 200000 block 600 64 8
 case corridor_short corridor 2 64 8 0 - basic 50000 50000 block 200 64 8
 case sim_simple_forward sim_simple_forward 0 71 0 0 - default 1000000 5000000 block 0 71 1

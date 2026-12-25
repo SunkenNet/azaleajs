@@ -22,9 +22,9 @@ const (
 // FluidKindOf folds flowing and still fluids together.
 func FluidKindOf(f registry.Fluid) FluidKind {
 	switch f {
-	case registry.FluidWater, registry.FluidFlowingWater:
+	case registry.FluidWater:
 		return FluidWater
-	case registry.FluidLava, registry.FluidFlowingLava:
+	case registry.FluidLava:
 		return FluidLava
 	}
 	return FluidEmpty

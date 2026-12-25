@@ -34,10 +34,10 @@ func (w *Writer) SetCompressionThreshold(threshold int32) {
 }
 
 // EnableEncryption encrypts every byte written from now on.
-func (w *Writer) EnableEncryption(key [16]byte) {
+func (w *Writer) EnableEncryption(key, iv [16]byte) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	w.stream, _ = newCiphers(key)
+	w.stream = NewCFB8Encrypter(newBlock(key), iv[:])
 }
 
 // WritePacket refuses packets over MaxUncompressedLength, as azalea's

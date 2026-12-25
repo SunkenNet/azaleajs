@@ -10,6 +10,7 @@ type ClientboundEntityPositionSync struct {
 	EntityID      core.MinecraftEntityID
 	Position      PositionPath
 	LookDirection core.LookDirection
+	HeadYaw       float32
 	OnGround      bool
 }
 
@@ -21,6 +22,7 @@ func (p *ClientboundEntityPositionSync) Read(r *buf.Reader) {
 	p.EntityID = core.ReadMinecraftEntityIDVar(r)
 	p.Position = ReadPositionPath(r)
 	p.LookDirection = core.ReadLookDirection(r)
+	p.HeadYaw = r.F32()
 	p.OnGround = r.Bool()
 }
 
@@ -28,6 +30,7 @@ func (p *ClientboundEntityPositionSync) Write(w *buf.Writer) {
 	core.WriteMinecraftEntityIDVar(w, p.EntityID)
 	WritePositionPath(w, p.Position)
 	core.WriteLookDirection(w, p.LookDirection)
+	w.F32(p.HeadYaw)
 	w.Bool(p.OnGround)
 }
 
@@ -38,7 +41,8 @@ type PositionPathLinear struct {
 }
 
 type PositionPathStepped struct {
-	Value []PositionStep
+	Value            []PositionStep
+	StartImmediately bool
 }
 
 func (PositionPathLinear) isPositionPath()  {}
@@ -47,7 +51,7 @@ func (PositionPathStepped) isPositionPath() {}
 func ReadPositionPath(r *buf.Reader) PositionPath {
 	switch r.VarU32() {
 	case 1:
-		return PositionPathStepped{Value: buf.List(r, ReadPositionStep)}
+		return PositionPathStepped{Value: buf.List(r, ReadPositionStep), StartImmediately: r.Bool()}
 	}
 	return PositionPathLinear{Value: core.ReadVec3(r)}
 }
@@ -60,6 +64,7 @@ func WritePositionPath(w *buf.Writer, v PositionPath) {
 	case PositionPathStepped:
 		w.VarU32(1)
 		buf.WriteList(w, v.Value, WritePositionStep)
+		w.Bool(v.StartImmediately)
 	default:
 		w.Failf("unknown PositionPath variant %T", v)
 	}

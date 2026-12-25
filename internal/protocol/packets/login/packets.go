@@ -20,8 +20,9 @@ type ServerboundPacket interface {
 var clientbound = []func() ClientboundPacket{
 	packetid.LoginClientboundCookieRequest:    func() ClientboundPacket { return new(ClientboundCookieRequest) },
 	packetid.LoginClientboundCustomQuery:      func() ClientboundPacket { return new(ClientboundCustomQuery) },
-	packetid.LoginClientboundHello:            func() ClientboundPacket { return new(ClientboundHello) },
-	packetid.LoginClientboundLoginCompression: func() ClientboundPacket { return new(ClientboundLoginCompression) },
+	packetid.LoginClientboundKey:              func() ClientboundPacket { return new(ClientboundKey) },
+	packetid.LoginClientboundApplyOptions:     func() ClientboundPacket { return new(ClientboundApplyOptions) },
+	packetid.LoginClientboundSetupCompression: func() ClientboundPacket { return new(ClientboundSetupCompression) },
 	packetid.LoginClientboundLoginDisconnect:  func() ClientboundPacket { return new(ClientboundLoginDisconnect) },
 	packetid.LoginClientboundLoginFinished:    func() ClientboundPacket { return new(ClientboundLoginFinished) },
 }
@@ -30,6 +31,7 @@ var serverbound = []func() ServerboundPacket{
 	packetid.LoginServerboundCookieResponse:    func() ServerboundPacket { return new(ServerboundCookieResponse) },
 	packetid.LoginServerboundCustomQueryAnswer: func() ServerboundPacket { return new(ServerboundCustomQueryAnswer) },
 	packetid.LoginServerboundHello:             func() ServerboundPacket { return new(ServerboundHello) },
+	packetid.LoginServerboundOptionsApplied:    func() ServerboundPacket { return new(ServerboundOptionsApplied) },
 	packetid.LoginServerboundKey:               func() ServerboundPacket { return new(ServerboundKey) },
 	packetid.LoginServerboundLoginAcknowledged: func() ServerboundPacket { return new(ServerboundLoginAcknowledged) },
 }

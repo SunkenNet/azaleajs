@@ -77,7 +77,7 @@ func TestBlockColors(t *testing.T) {
 		{"untinted", c.color(stone, providerOf(stone.Block()), 1, 1, 1, 0), white},
 		{"grass from biome", c.color(stone, tintGrass, 1, 1, 1, 0), intColorToRGB(grass)},
 		{"grass index -1", c.color(stone, tintGrass, 1, 1, 1, -1), white},
-		{"grass from colormap", c.color(stone, tintGrass, 5, 1, 1, 0), plainsGrass},
+		{"grass from colormap", c.color(stone, tintGrass, 2, 1, 1, 0), plainsGrass},
 		{"water", c.color(water, tintWater, 1, 1, 1, 0), intColorToRGB(0x445566)},
 		{"birch", c.color(stone, tintBirch, 1, 1, 1, 0), intColorToRGB(-8345771)},
 		{"lily pad", c.color(stone, tintLilyPad, 1, 1, 1, 0), intColorToRGB(-14647248)},
@@ -95,7 +95,7 @@ func TestBlockColors(t *testing.T) {
 	if got := rgbColor(7*32, 255-7*8, 7*4); got != [3]float32{224.0 / 255, 199.0 / 255, 28.0 / 255} {
 		t.Errorf("stem age 7 %v", got)
 	}
-	if biomeCell(0) != 0 || biomeCell(1) != 0 || biomeCell(5) != 1 || biomeCell(16) != 3 || biomeCell(17) != 3 {
-		t.Error("biomeCell")
+	if own(0) != 0 || own(1) != 0 || own(5) != 4 || own(16) != 15 || own(17) != 15 {
+		t.Error("own")
 	}
 }

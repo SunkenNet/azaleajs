@@ -123,13 +123,13 @@ func TestABotCountsItsConnectAndItsPositionPackets(t *testing.T) {
 	}
 }
 
-// The order of ServerboundPlayerActionPacket.Action in the 26.3 server jar: a finished dig must say STOP (3).
-func TestPlayerActionsUseThe263IDs(t *testing.T) {
+// The order of ServerboundPlayerActionPacket.Action in the 26.4.1 server jar: a finished dig must say STOP (3).
+func TestPlayerActionsUseTheServersIDs(t *testing.T) {
 	for want, action := range []game.PlayerActionKind{
 		game.PlayerActionKindStartDestroyBlock, game.PlayerActionKindChangeDestroyDirection,
 		game.PlayerActionKindAbortDestroyBlock, game.PlayerActionKindStopDestroyBlock,
 		game.PlayerActionKindDropAllItems, game.PlayerActionKindDropItem, game.PlayerActionKindReleaseUseItem,
-		game.PlayerActionKindSwapItemWithOffhand, game.PlayerActionKindStab,
+		game.PlayerActionKindCancelUseItem, game.PlayerActionKindSwapItemWithOffhand, game.PlayerActionKindStab,
 	} {
 		payload, err := common.Marshal(&game.ServerboundPlayerAction{Action: action})
 		if err != nil {
@@ -190,10 +190,8 @@ func TestAStreamThatCannotBeReadIsABadStream(t *testing.T) {
 		buffer := make([]byte, 4096)
 		socket.Read(buffer)
 		uuid := core.OfflineUUID("sim_badstream")
-		socket.Write(frame(rawPacket(t, &login.ClientboundLoginCompression{CompressionThreshold: 256})))
-		// Under the threshold: a data length of 0, then the packet as is.
-		finished := rawPacket(t, &login.ClientboundLoginFinished{GameProfile: auth.GameProfile{UUID: uuid, Name: "sim_badstream"}, SessionID: uuid})
-		socket.Write(frame(append([]byte{0}, finished...)))
+		socket.Write(frame(rawPacket(t, &login.ClientboundSetupCompression{CompressionThreshold: 256})))
+		socket.Write(frame(rawPacket(t, &login.ClientboundLoginFinished{GameProfile: auth.GameProfile{UUID: uuid, Name: "sim_badstream"}, SessionID: uuid, Options: login.OptionCompression})))
 		time.Sleep(500 * time.Millisecond)
 		socket.Read(buffer)
 		socket.Write(frame([]byte{5, 1, 2, 3, 4, 5}))
