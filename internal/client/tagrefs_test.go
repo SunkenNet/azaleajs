@@ -15,6 +15,7 @@ func TestTagRefs(t *testing.T) {
 	overworld := nbt.Compound{
 		{Name: "infiniburn", Value: nbt.String("#minecraft:infiniburn_overworld")},
 		{Name: "sky_color", Value: nbt.String("#78a7ff")},
+		{Name: "spawn_conditions", Value: nbt.Compound{{Name: "structures", Value: nbt.String("#minecraft:cats_spawn_as_black")}}},
 		{Name: "effects", Value: nbt.List{ElementID: nbt.CompoundID, Elements: []nbt.Tag{
 			nbt.Compound{{Name: "blocks", Value: nbt.String("#minecraft:lightning_rods")}},
 		}}},
@@ -31,7 +32,7 @@ func TestTagRefs(t *testing.T) {
 	refs.tags(block("lightning_rods"))
 	reason := refs.missing()
 	if reason == nil || !strings.Contains(plain(reason), "#minecraft:infiniburn_overworld of minecraft:dimension_type/minecraft:overworld") ||
-		strings.Contains(plain(reason), "lightning_rods") {
+		strings.Contains(plain(reason), "lightning_rods") || strings.Contains(plain(reason), "cats") {
 		t.Fatalf("missing() = %v", reason)
 	}
 

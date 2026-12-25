@@ -10,6 +10,7 @@ import (
 	"azaleajs/internal/nbt"
 	"azaleajs/internal/physics"
 	"azaleajs/internal/protocol/packetid"
+	"azaleajs/internal/protocol/packets/common"
 	"azaleajs/internal/protocol/packets/config"
 	"azaleajs/internal/protocol/packets/game"
 	"azaleajs/internal/registry"
@@ -142,6 +143,9 @@ func TestEnchantments(t *testing.T) {
 		RegistryID: core.NewIdentifier("minecraft:enchantment"),
 		Entries:    []config.RegistryDataEntry{{Key: core.NewIdentifier("minecraft:efficiency"), Value: efficiencyEnchantmentNBT()}},
 	})
+	s.ReceivePacket(&config.ClientboundUpdateTags{Tags: common.TagMap{{
+		Key: core.NewIdentifier("item"), Value: []common.Tags{{Name: core.NewIdentifier("enchantable/mining")}},
+	}}})
 	s.Tick()
 	s.ReceivePacket(&config.ClientboundFinishConfiguration{})
 	s.Tick()

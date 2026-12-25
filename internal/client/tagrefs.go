@@ -37,7 +37,10 @@ func (t *tagRefs) element(name string, value nbt.Tag) {
 		}
 	case nbt.Compound:
 		for _, e := range v {
-			t.element(name, e.Value)
+			// Where a cat or wolf variant spawns is the server's affair: the client's codec leaves it out.
+			if e.Name != "spawn_conditions" {
+				t.element(name, e.Value)
+			}
 		}
 	}
 }
