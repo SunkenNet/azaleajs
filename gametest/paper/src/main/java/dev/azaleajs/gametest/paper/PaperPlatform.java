@@ -187,7 +187,7 @@ final class PaperPlatform implements Platform {
 			return Optional.empty();
 		};
 		if (!(text instanceof Component component)) {
-			text.visit(collect);
+			text.visitUnbounded(collect);
 			return;
 		}
 
@@ -202,7 +202,7 @@ final class PaperPlatform implements Platform {
 				append(part, out);
 			}
 		} else {
-			component.getContents().visit(collect);
+			component.getContents().visitUnbounded(collect);
 		}
 
 		for (Component sibling : component.getSiblings()) {
