@@ -11,7 +11,7 @@ require (
 	github.com/sandertv/gophertunnel v1.64.1
 	golang.org/x/sys v0.49.0
 	golang.org/x/term v0.40.0
-	modernc.org/libc v1.83.0
+	modernc.org/libc v1.83.3
 	modernc.org/libquickjs v0.16.0
 	modernc.org/quickjs v0.28.0
 )
@@ -59,5 +59,5 @@ require (
 	golang.org/x/text v0.34.0 // indirect
 	golang.org/x/time v0.14.0 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
-	modernc.org/memory v1.13.1 // indirect
+	modernc.org/memory v1.13.2 // indirect
 )
