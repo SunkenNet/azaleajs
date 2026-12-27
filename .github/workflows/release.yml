@@ -42,7 +42,7 @@ jobs:
             gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes \
               --title "azaleajs ${{ steps.version.outputs.version }}"
 
-  # Pure Go (CGO_ENABLED=0; the renderer loads Vulkan through purego), so one runner cross-builds every target.
+  # Pure Go (CGO_ENABLED=0; the renderer and V8 are loaded through purego), so one runner cross-builds every target.
   cli:
     name: CLI
     needs: version
@@ -58,6 +58,11 @@ jobs:
         with:
           go-version-file: go.mod
           cache-dependency-path: go.sum
+      # Linked in Debian 12, so that the engine runs with any glibc from 2.36 on.
+      - name: V8
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work debian:12 bash -c \
+            'apt-get update -qq && apt-get install -y -qq gcc curl ca-certificates > /dev/null && scripts/v8.sh linux_amd64'
       - name: Build
         env:
           VERSION: ${{ needs.version.outputs.version }}
@@ -67,7 +72,8 @@ jobs:
           # Rust target triples, the names `azaleajs update` has always looked for.
           while read -r target goos goarch; do
             suffix=""; [[ "$goos" == windows ]] && suffix=.exe
-            GOOS=$goos GOARCH=$goarch go build -trimpath -tags render \
+            tags=render; [[ -f "internal/v8/library/${goos}_$goarch.so.gz" ]] && tags=render,v8
+            GOOS=$goos GOARCH=$goarch go build -trimpath -tags "$tags" \
               -ldflags "-s -w -X $pkg.Version=$VERSION -X $pkg.Target=$target" \
               -o "dist/azaleajs-$target$suffix" ./cmd/azaleajs
           done <<'EOF'
@@ -78,6 +84,8 @@ jobs:
           x86_64-pc-windows-msvc windows amd64
           EOF
           ls -l dist
+      - name: Its scripts run in V8
+        run: go test -tags v8 ./internal/js ./internal/v8
       - name: It reports the version
         run: |
           got=$(dist/azaleajs-x86_64-unknown-linux-gnu --version)
