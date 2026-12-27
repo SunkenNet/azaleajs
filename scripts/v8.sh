@@ -32,7 +32,7 @@ printf '{ global: az_*; local: *; };\n' > "$work/exports"
   echo '#include <stdlib.h>'
   nm -u "$work/libv8.a" 2> /dev/null | grep -o 'temporal_rs_[A-Za-z0-9_]*' | sort -u | sed 's/.*/void &(void) { abort(); }/'
 } > "$work/temporal.c"
-"${CC:-cc}" -std=c11 -O2 -Wall -Wextra -Werror -fPIC -shared -o "$work/library" internal/v8/engine.c "$work/temporal.c" "$work/libv8.a" \
+"${CC:-cc}" -std=c11 -O2 -Wall -Wextra -Werror -fPIC -shared -o "$work/library" internal/v8/engine/engine.c "$work/temporal.c" "$work/libv8.a" \
   -static-libgcc -Wl,--no-undefined -Wl,--gc-sections -Wl,-s -Wl,--version-script="$work/exports" -lgcc_eh -lpthread -ldl -lm
 gzip -9 -n -c "$work/library" > "internal/v8/library/$target.so.gz"
 ls -l "internal/v8/library/$target.so.gz"
