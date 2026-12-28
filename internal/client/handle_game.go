@@ -15,6 +15,12 @@ import (
 
 // handleGame is azalea's game packet handler.
 func (c *Client) handleGame(p game.ClientboundPacket) {
+	if c.joined != nil {
+		if fault := c.joined.shown.see(p); fault != "" {
+			c.fail(fault)
+			return
+		}
+	}
 	switch p := p.(type) {
 	case *game.ClientboundLogin:
 		c.handleLogin(p)
@@ -463,6 +469,10 @@ func (c *Client) handleSetEntityData(p *game.ClientboundSetEntityData) {
 	})
 	if err != nil {
 		c.log.Warn("entity metadata", "id", p.EntityID, "err", err)
+		if fault := c.joined.shown.misfit(p.EntityID, self, p.PackedItems); fault != "" {
+			c.fail(fault)
+			return
+		}
 	}
 	if self && c.hasEntity {
 		c.selfView(func(e *entity.Entity) {

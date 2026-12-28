@@ -8,6 +8,7 @@ import (
 	"azaleajs/internal/client"
 	"azaleajs/internal/client/simtest"
 	"azaleajs/internal/core"
+	"azaleajs/internal/entity"
 	"azaleajs/internal/item"
 	"azaleajs/internal/protocol/packetid"
 	"azaleajs/internal/protocol/packets/game"
@@ -178,6 +179,20 @@ func TestDeathAndAutoRespawn(t *testing.T) {
 		c, ok := p.(*game.ServerboundClientCommand)
 		return ok && c.Action == game.ClientCommandActionPerformRespawn
 	})
+}
+
+func TestLeavesOverAValueOfAnotherType(t *testing.T) {
+	s, _ := loggedIn(t)
+	s.Events()
+	s.ReceivePacket(&game.ClientboundAddEntity{EntityID: 7, UUID: simtest.UUID(7), EntityType: registry.EntityKindPlayer})
+	s.ReceivePacket(&game.ClientboundSetEntityData{EntityID: 7, PackedItems: entity.MetadataItems{{Index: 17, Value: entity.ResolvableProfileValue{}}}})
+	s.Update()
+	for _, e := range s.Events() {
+		if d, ok := e.(client.DisconnectEvent); ok && d.Reason != nil {
+			return
+		}
+	}
+	t.Fatal("still there")
 }
 
 func TestSetHeldSlot(t *testing.T) {
