@@ -13,7 +13,8 @@ import { native } from 'azaleajs:runtime';
 let cached = null;
 
 function withoutNamespace(name) {
-  return String(name).replace(/^#/, '').replace(/^minecraft:/, '');
+  const text = String(name);
+  return text.includes(':') || text.startsWith('#') ? text.replace(/^#/, '').replace(/^minecraft:/, '') : text;
 }
 
 // One answer per question, kept for the runtime's life (the data never changes within a process). The first argument

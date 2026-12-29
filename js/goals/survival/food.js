@@ -31,8 +31,9 @@ export function foodPoints(ctx) {
 const FORAGE = [['bread', 3], ['baked_potato', 4], ['cooked_cod', 3], ['cooked_salmon', 3], ['sweet_berries', 8], ['carrot', 6],
   ['beetroot', 8], ['dried_kelp', 12], ['apple', 3], ['melon_slice', 8], ['glow_berries', 8], ['mushroom_stew', 1], ['pumpkin_pie', 2]];
 
-// The cheapest food plan from here: { item, count, cost } per point of food, or null.
-export function cheapestFood(ctx) {
+// The cheapest food plan from here: { item, count, cost } per point of food, or null when every one costs `within` or
+// more a point.
+export function cheapestFood(ctx, within = Infinity) {
   const world = plannerWorld(ctx);
   let best = null;
   for (const [item, count] of FORAGE) {
@@ -40,17 +41,16 @@ export function cheapestFood(ctx) {
     if (!food) {
       continue;
     }
+    const points = food.foodPoints * count;
+    const least = best === null ? within : best.perPoint;
     let plan;
     try {
-      plan = planObtain(item, carried(ctx, item) + count, { ...world, have: new Map(world.have), stations: { ...world.stations } });
+      plan = planObtain(item, carried(ctx, item) + count, { ...world, stations: { ...world.stations } }, least * points + 0.001);
     } catch {
       continue;
     }
-    if (!Number.isFinite(plan.cost)) {
-      continue;
-    }
-    const perPoint = plan.cost / (food.foodPoints * count);
-    if (best === null || perPoint < best.perPoint) {
+    const perPoint = plan.cost / points;
+    if (perPoint < least) {
       best = { item, count, cost: plan.cost, perPoint };
     }
   }
@@ -124,8 +124,8 @@ export class Food extends Goal {
       return result;
     }
     // Nothing to hunt (or nothing it can catch): the cheapest food the land gives from here.
-    const forage = this.state.foraged ? null : cheapestFood(ctx);
-    if (forage !== null && forage.perPoint < this.params.forageCost) {
+    const forage = this.state.foraged ? null : cheapestFood(ctx, this.params.forageCost);
+    if (forage !== null) {
       // Once per taking up: a forage that failed is not tried over and over.
       this.state.foraged = true;
       ctx.count('forage.' + forage.item);

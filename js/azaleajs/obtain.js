@@ -154,32 +154,98 @@ function expected(drop) {
   return ((drop.min + drop.max) / 2) * (drop.chance ?? 1);
 }
 
-// The weakest correct tool kind (item name) for a block from what `mining` says, or null when the hand does.
-function weakestTool(block) {
-  const mining = registry().mining(block);
-  if (mining === null || !mining.requiresTool) {
-    return null;
+// --- what the game data says of an item and a block ---------------------------------------------------------------
+//
+// One plan asks for the same few hundreds of times, so each is worked out once. What was asked for while there was no
+// game data is not kept: it may come yet.
+
+const sourceFacts = new Map();
+const toolFacts = new Map();
+const dropFacts = new Map();
+
+// Where an item can come from, whatever the world is like: { recipes: [{ recipe, crafted, crafting, smelting }] (the
+// last two its names in `without` and `failed`), madeOf (what its crafting recipes take, any of it), blocks (natural
+// ones that drop it), mobs, uses (usesFor) }.
+function factsOf(item) {
+  let facts = sourceFacts.get(item);
+  if (facts !== undefined) {
+    return facts;
   }
-  const correct = mining.tools.filter((tool) => tool.correct).map((tool) => tool.item);
-  for (const material of TOOL_ORDER) {
-    const found = correct.find((item) => item.startsWith(material + '_'));
-    if (found) {
-      return found;
-    }
+  let recipes = [];
+  let sources = null;
+  try {
+    recipes = registry().recipesFor(item) ?? [];
+    sources = registry().sourcesOf(item);
+  } catch {
+    // no game data
   }
-  return correct[0] ?? null;
+  const usable = recipes.filter((recipe) => CRAFTING.has(recipe.type) || COOKING.has(recipe.type));
+  const crafts = usable.filter((recipe) => CRAFTING.has(recipe.type));
+  facts = {
+    recipes: usable.map((recipe) => ({ recipe, crafted: CRAFTING.has(recipe.type), crafting: 'craft:' + recipe.id, smelting: 'smelt:' + recipe.id })),
+    madeOf: [...new Set(crafts.flatMap((recipe) => recipe.needs.flatMap((need) => need.items)))],
+    // Natural blocks only: a table or furnace in sight is someone's (or its own at home), not a source to dig up.
+    blocks: (sources?.blocks ?? []).filter(isNatural),
+    mobs: (sources?.entities ?? []).filter((mob) => !ELSEWHERE_MOBS.has(mob) && !NOT_PREY.has(mob) && huntable(mob)),
+    uses: usesFor(item),
+  };
+  if (sources !== null) {
+    sourceFacts.set(item, facts);
+  }
+  return facts;
 }
 
-// Whether `have` holds a tool the block drops with (or needs none).
-function canHarvestWith(block, have) {
-  const mining = registry().mining(block);
-  if (mining === null) {
-    return false;
+// The tools a block drops with, from what `mining` says: { needed (or the hand does), correct (as the data lists them),
+// weakest (the one to make first, null when none is needed) }, or null for no such block.
+function toolsFor(block) {
+  let facts = toolFacts.get(block);
+  if (facts === undefined) {
+    const mining = registry().mining(block);
+    facts = null;
+    if (mining !== null) {
+      const correct = mining.tools.filter((tool) => tool.correct).map((tool) => tool.item);
+      let weakest = null;
+      if (mining.requiresTool) {
+        const material = TOOL_ORDER.find((name) => correct.some((item) => item.startsWith(name + '_')));
+        weakest = (material ? correct.find((item) => item.startsWith(material + '_')) : correct[0]) ?? null;
+      }
+      facts = { needed: mining.requiresTool, correct, weakest };
+    }
+    toolFacts.set(block, facts);
   }
-  if (!mining.requiresTool) {
-    return true;
+  return facts;
+}
+
+// The weakest correct tool kind (item name) for a block, or null when the hand does.
+function weakestTool(block) {
+  return toolsFor(block)?.weakest ?? null;
+}
+
+// The first correct tool for a block that `have` holds, or null.
+function correctHeld(block, have) {
+  for (const tool of toolsFor(block)?.correct ?? []) {
+    if ((have.get(tool) ?? 0) > 0) {
+      return tool;
+    }
   }
-  return mining.tools.some((tool) => tool.correct && (have.get(tool.item) ?? 0) > 0);
+  return null;
+}
+
+// How many of `item` a block broken with `tool` (null is the hand) gives on average, or undefined when it never does.
+// Throws when there is no game data.
+function dropsEach(block, tool, item) {
+  const key = tool === null ? block : block + ' ' + tool;
+  let each = dropFacts.get(key);
+  if (each === undefined) {
+    each = new Map();
+    for (const drop of registry().dropsOf(block, tool)) {
+      if (!each.has(drop.item)) {
+        each.set(drop.item, expected(drop));
+      }
+    }
+    dropFacts.set(key, each);
+  }
+  return each.get(item);
 }
 
 // What the planner knows of the world, with defaults: { have: Map, seen(block) -> bool, chests: [{ position, items:
@@ -211,231 +277,311 @@ function penalty(world, key) {
   return until !== undefined && until > world.now ? 400 : 0;
 }
 
-// The plan (a node, see the module comment) for `count` of `item`. `left` is what it still has to use (taken from
-// as the plan goes); `path` the items being planned above.
-export function planObtain(item, count, world, left = new Map(world.have), path = new Set(), depth = 0) {
-  item = String(item).replace(/^minecraft:/, '');
+// --- the search ----------------------------------------------------------------------------------------------------
+//
+// The cheapest plan is found by trying every way, and there are thousands even for a bed: a need has kinds, each kind
+// recipes, each of those needs. Two things keep that small. A way is only followed while it can still cost less than
+// the best one known (`limit`; no way costs less than nothing), and ways that need nothing else are looked at first,
+// as their cost is a bound for the others at once. And what a way takes from what is left is noted in a journal and put
+// back, where a copy of everything carried for each way was most of the work.
+
+// Costs are sums taken in different orders: a limit is given this much room, and the sums themselves decide.
+const ROOM = 1e-6;
+
+// The plan (a node, see the module comment) for `count` of `item`. Counts the stations it plans into world.stations,
+// so that a second plan for the same world can use them. With a `limit` (above 0): only a plan that costs less.
+export function planObtain(item, count, world, limit = Infinity) {
+  const search = { world, left: new Map(world.have), path: new Set(), journal: [] };
+  return plan(search, String(item).replace(/^minecraft:/, ''), count, 0, limit);
+}
+
+// Sets what is left of an item.
+function leave(search, item, count) {
+  search.journal.push(item, search.left.get(item));
+  search.left.set(item, count);
+}
+
+// Puts back what was left when the journal was `noted` long.
+function undo(search, noted) {
+  const { journal, left } = search;
+  while (journal.length > noted) {
+    const count = journal.pop();
+    const item = journal.pop();
+    if (count === undefined) {
+      left.delete(item);
+    } else {
+      left.set(item, count);
+    }
+  }
+}
+
+// What changed since then, for redo after an undo: [item, count, item, count, ...].
+function changesSince(search, noted) {
+  const { journal, left } = search;
+  const changes = [];
+  for (let index = noted; index < journal.length; index += 2) {
+    changes.push(journal[index], left.get(journal[index]));
+  }
+  return changes;
+}
+
+function redo(search, changes) {
+  for (let index = 0; index < changes.length; index += 2) {
+    if (search.left.get(changes[index]) !== changes[index + 1]) {
+      leave(search, changes[index], changes[index + 1]);
+    }
+  }
+}
+
+function plan(search, item, count, depth, limit) {
+  const { world, left, path } = search;
   const held = left.get(item) ?? 0;
   if (held >= count) {
-    left.set(item, held - count);
+    leave(search, item, held - count);
     return { item, count, how: 'have', cost: 0, children: [] };
   }
   const short = count - held;
   if (held > 0) {
-    left.set(item, 0);
+    leave(search, item, 0);
   }
   if (depth >= world.maxDepth || path.has(item)) {
     return { item, count: short, how: 'none', cost: Infinity, children: [], reason: depth >= world.maxDepth ? 'too deep' : 'cycle' };
   }
   path.add(item);
-  const options = [];
+  const noted = search.journal.length;
+  const stations = world.stations;
+  const ways = waysTo(search, item, short, depth, limit);
+  let best = null;
+  let bestAt = 0;
+  let changes = null;
+  let planned = stations;
+  let within = limit;
+  for (const way of ways.sort(easiestFirst)) {
+    if (way.cost > within) {
+      continue;
+    }
+    const node = way.needs === null ? way.node : way.needs(within + ROOM);
+    // Of two that cost the same it is the first in the list of sources.
+    if (node !== null && Number.isFinite(node.cost) && (node.cost < within || (best !== null && node.cost === within && way.at < bestAt))) {
+      best = node;
+      bestAt = way.at;
+      changes = changesSince(search, noted);
+      planned = world.stations;
+      within = node.cost;
+    }
+    undo(search, noted);
+    world.stations = stations;
+  }
+  path.delete(item);
+  if (best === null) {
+    return { item, count: short, how: 'none', cost: Infinity, children: [], reason: ways.length === 0 ? 'no source' : 'no way' };
+  }
+  // The chosen way's view of what is left becomes the plan's.
+  redo(search, changes);
+  world.stations = planned;
+  return best;
+}
+
+function easiestFirst(a, b) {
+  return (a.needs === null ? 0 : 1) - (b.needs === null ? 0 : 1) || a.cost - b.cost || a.at - b.at;
+}
+
+// The ways to come by an item: [{ at (its place in the list), cost, node, needs }]. One that needs nothing else is its
+// node; of any other `cost` is what it costs at the least and needs(limit) works out the rest: its node, or null when
+// it cannot be done for less than `limit`.
+function waysTo(search, item, short, depth, limit) {
+  const { world, left } = search;
+  const { recipes, blocks, mobs, uses } = factsOf(item);
+  const ways = [];
+  const done = (node) => ways.push({ at: ways.length, cost: node?.cost ?? Infinity, node, needs: null });
+  const needing = (cost, needs) => ways.push({ at: ways.length, cost, node: null, needs });
   // A known chest.
   for (const chest of world.chests) {
     const inChest = chest.items.get(item) ?? 0;
     if (inChest > 0 && !world.without.has('withdraw:' + item)) {
-      const cost = 10 + penalty(world, 'withdraw:' + item);
-      const node = { item, count: Math.min(short, inChest), how: 'withdraw', chest: chest.position, cost, children: [] };
-      options.push((trial) => ({ node, left: trial }));
+      done({ item, count: Math.min(short, inChest), how: 'withdraw', chest: chest.position, cost: 10 + penalty(world, 'withdraw:' + item), children: [] });
       break;
     }
   }
-  for (const recipe of recipesOf(item)) {
-    if (world.without.has('craft:' + recipe.id) || world.without.has('smelt:' + recipe.id)) {
+  for (const { recipe, crafted, crafting, smelting } of recipes) {
+    if (world.without.has(crafting) || world.without.has(smelting)) {
       continue;
     }
-    if (CRAFTING.has(recipe.type)) {
-      options.push((trial) => craftOption(item, short, recipe, world, trial, path, depth));
-    } else if (COOKING.has(recipe.type)) {
-      options.push((trial) => smeltOption(item, short, recipe, world, trial, path, depth));
+    if (crafted) {
+      const times = Math.ceil(short / recipe.result.count);
+      const cost = 3 + times * 0.5 + penalty(world, crafting);
+      needing(cost, (within) => craftWay(search, item, short, recipe, times, cost, depth, within));
+    } else {
+      const cost = 10 + short * 6 + penalty(world, smelting);
+      needing(cost, (within) => smeltWay(search, item, short, recipe, cost, depth, within));
     }
   }
-  const sources = sourcesOf(item);
-  // Natural blocks only: a table or furnace in sight is someone's (or its own at home), not a source to dig up.
-  const blocks = sources.blocks.filter((block) => !world.without.has('mine:' + block) && isNatural(block));
-  if (blocks.length > 0) {
-    options.push((trial) => mineOption(item, short, blocks, world, trial, path, depth));
+  const minable = world.without.size === 0 ? blocks : blocks.filter((block) => !world.without.has('mine:' + block));
+  if (minable.length > 0) {
+    // Whether a block is in sight is asked of the world, so not for what costs too much however near it is.
+    const source = limit > MINE_LEAST ? easiestBlock(item, short, minable, world, left) : null;
+    if (source === null || source.tool === null) {
+      done(source && mineNode(item, short, minable, source, source.cost, []));
+    } else {
+      needing(source.cost, (within) => mineWay(search, item, short, minable, source, depth, within));
+    }
   }
-  const mobs = sources.entities.filter((mob) => !ELSEWHERE_MOBS.has(mob) && !NOT_PREY.has(mob) && huntable(mob) && !world.without.has('hunt:' + mob));
-  if (mobs.length > 0) {
-    options.push((trial) => huntOption(item, short, mobs, world, trial));
+  const prey = world.without.size === 0 ? mobs : mobs.filter((mob) => !world.without.has('hunt:' + mob));
+  if (prey.length > 0) {
+    done(huntNode(item, short, prey, world));
   }
   // What a player gets by using things: crops, fishing, an item on a block or a mob, a trade, a wait.
-  for (const option of usesOf(item, short, world, path, depth)) {
-    options.push(option);
+  if (uses !== null || world.offers.length > 0) {
+    useWays(search, item, short, uses ?? NO_USES, depth, done, needing);
   }
-  let best = null;
-  const stations = { ...world.stations };
-  for (const option of options) {
-    const trial = new Map(left);
-    world.stations = { ...stations };
-    const result = option(trial);
-    if (result === null || !Number.isFinite(result.node.cost)) {
-      continue;
-    }
-    if (best === null || result.node.cost < best.node.cost) {
-      best = result;
-      best.stations = world.stations;
-    }
-  }
-  world.stations = best ? best.stations : stations;
-  path.delete(item);
-  if (best === null) {
-    return { item, count: short, how: 'none', cost: Infinity, children: [], reason: options.length === 0 ? 'no source' : 'no way' };
-  }
-  // The chosen option's view of what is left becomes the plan's.
-  left.clear();
-  for (const [key, value] of best.left) {
-    left.set(key, value);
-  }
-  return best.node;
-}
-
-function recipesOf(item) {
-  try {
-    return registry().recipesFor(item) ?? [];
-  } catch {
-    return [];
-  }
-}
-
-function sourcesOf(item) {
-  try {
-    return registry().sourcesOf(item) ?? { recipes: [], blocks: [], entities: [] };
-  } catch {
-    return { recipes: [], blocks: [], entities: [] };
-  }
+  return ways;
 }
 
 // One alternative of a need: the one it holds most of, else the first few tried and the cheapest kept.
-function needOption(need, count, world, left, path, depth) {
-  const held = need.items.filter((kind) => (left.get(kind) ?? 0) >= count).sort((a, b) => (left.get(b) ?? 0) - (left.get(a) ?? 0));
-  if (held.length > 0) {
-    return planObtain(held[0], count, world, left, path, depth + 1);
+function needOf(search, items, count, depth, limit) {
+  const { left } = search;
+  let most = null;
+  for (const kind of items) {
+    const held = left.get(kind) ?? 0;
+    if (held >= count && (most === null || held > left.get(most))) {
+      most = kind;
+    }
+  }
+  if (most !== null) {
+    return plan(search, most, count, depth + 1, limit);
   }
   // Partly held: that kind first; then a kind made straight from something it holds (dark oak planks when it felled
   // a dark oak, not oak planks from oak it has yet to find). Else the first three (oak before the rest, as the data
   // lists them).
-  const partly = need.items.filter((kind) => (left.get(kind) ?? 0) > 0);
-  const fromHeld = need.items.filter((kind) => !partly.includes(kind) && madeFromHeld(kind, left)).slice(0, 2);
-  const tries = [...new Set([...partly, ...fromHeld, ...need.items.slice(0, 3)])].slice(0, 5);
+  const holds = (kind) => (left.get(kind) ?? 0) > 0;
+  const tries = new Set(items.filter(holds));
+  let fromHeld = 0;
+  for (let index = 0; index < items.length && fromHeld < 2; index++) {
+    if (!holds(items[index]) && factsOf(items[index]).madeOf.some(holds)) {
+      tries.add(items[index]);
+      fromHeld++;
+    }
+  }
+  items.slice(0, 3).forEach((kind) => tries.add(kind));
+  const kinds = [...tries].slice(0, 5);
+  const noted = search.journal.length;
   let best = null;
-  let bestLeft = null;
-  for (const kind of tries) {
-    const trial = new Map(left);
-    const node = planObtain(kind, count, world, trial, path, depth + 1);
+  let changes = [];
+  for (const [index, kind] of kinds.entries()) {
+    // The stations a kind plans count for the next ones too, taken or not, so each is followed to its end; but for the
+    // last, when none before it will do.
+    const last = index === kinds.length - 1 && (best === null || best.cost >= limit);
+    const node = plan(search, kind, count, depth + 1, last ? limit : Infinity);
     if (best === null || node.cost < best.cost) {
       best = node;
-      bestLeft = trial;
+      changes = changesSince(search, noted);
     }
+    undo(search, noted);
   }
-  if (bestLeft !== null) {
-    left.clear();
-    for (const [key, value] of bestLeft) {
-      left.set(key, value);
-    }
-  }
+  redo(search, changes);
   return best;
 }
 
-// Whether a crafting recipe of `kind` takes something `left` holds.
-function madeFromHeld(kind, left) {
-  for (const recipe of recipesOf(kind)) {
-    if (CRAFTING.has(recipe.type) && recipe.needs.some((need) => need.items.some((item) => (left.get(item) ?? 0) > 0))) {
-      return true;
-    }
-  }
-  return false;
-}
-
-function craftOption(item, short, recipe, world, left, path, depth) {
-  const times = Math.ceil(short / recipe.result.count);
+function craftWay(search, item, short, recipe, times, least, depth, limit) {
+  const { world, left } = search;
   const children = [];
-  let cost = 3 + times * 0.5 + penalty(world, 'craft:' + recipe.id);
+  let cost = least;
   for (const need of recipe.needs) {
-    const node = needOption(need, need.count * times, world, left, path, depth);
-    if (node === null || !Number.isFinite(node.cost)) {
+    const node = needOf(search, need.items, need.count * times, depth, limit - cost);
+    if (node === null || (cost += node.cost) >= limit) {
       return null;
     }
     children.push(node);
-    cost += node.cost;
   }
   if (recipe.station === 'crafting_table' && !world.stations.crafting_table) {
-    const table = planObtain('crafting_table', 1, world, left, path, depth + 1);
-    if (!Number.isFinite(table.cost)) {
+    const table = plan(search, 'crafting_table', 1, depth + 1, limit - cost);
+    if ((cost += table.cost) >= limit) {
       return null;
     }
     // The table, once there, serves every later craft of the plan.
     children.push(table);
-    cost += table.cost;
-    world.stations.crafting_table = 'planned';
+    world.stations = { ...world.stations, crafting_table: 'planned' };
   }
   // What the craft makes beyond the need is there for the next one.
   const made = times * recipe.result.count;
   if (made > short) {
-    left.set(item, (left.get(item) ?? 0) + made - short);
+    leave(search, item, (left.get(item) ?? 0) + made - short);
   }
-  return { node: { item, count: short, how: 'craft', recipe: recipe.id, station: recipe.station, times, cost, children }, left };
+  return { item, count: short, how: 'craft', recipe: recipe.id, station: recipe.station, times, cost, children };
 }
 
-function smeltOption(item, short, recipe, world, left, path, depth) {
+function smeltWay(search, item, short, recipe, least, depth, limit) {
+  const { world, left } = search;
   const children = [];
-  const input = needOption({ items: recipe.ingredients[0], count: short }, short, world, left, path, depth);
-  if (input === null || !Number.isFinite(input.cost)) {
+  let cost = least;
+  const input = needOf(search, recipe.ingredients[0], short, depth, limit - cost);
+  if (input === null || (cost += input.cost) >= limit) {
     return null;
   }
   children.push(input);
-  let cost = 10 + short * 6 + input.cost + penalty(world, 'smelt:' + recipe.id);
   // Fuel: what it holds that burns, else coal or planks (one plank smelts 1.5 items).
   const fuelHeld = ['coal', 'charcoal', 'coal_block'].find((kind) => (left.get(kind) ?? 0) > 0)
-    ?? [...left.keys()].find((kind) => /_planks$|_log$|_wood$/.test(kind) && left.get(kind) >= Math.ceil(short / 1.5));
-  if (fuelHeld) {
+    ?? heldKind(left, (kind, count) => count >= Math.ceil(short / 1.5) && /_planks$|_log$|_wood$/.test(kind));
+  if (fuelHeld !== null) {
     const amount = /coal/.test(fuelHeld) ? Math.ceil(short / 8) : Math.ceil(short / 1.5);
-    const node = planObtain(fuelHeld, Math.min(amount, left.get(fuelHeld)), world, left, path, depth + 1);
-    children.push(node);
+    children.push(plan(search, fuelHeld, Math.min(amount, left.get(fuelHeld)), depth + 1, limit - cost));
   } else {
-    // Coal, else planks of whatever wood it holds (needOption tries the kinds made from what it carries first).
-    const fuel = needOption({ items: burnables() }, Math.ceil(short / 1.5), world, left, path, depth);
-    if (fuel === null || !Number.isFinite(fuel.cost)) {
+    // Coal, else planks of whatever wood it holds (needOf tries the kinds made from what it carries first).
+    const fuel = needOf(search, burnables(), Math.ceil(short / 1.5), depth, limit - cost);
+    if (fuel === null || (cost += fuel.cost) >= limit) {
       return null;
     }
     children.push(fuel);
-    cost += fuel.cost;
   }
   const station = recipe.station ?? 'furnace';
   if (!world.stations[station]) {
-    const furnace = planObtain(station, 1, world, left, path, depth + 1);
-    if (!Number.isFinite(furnace.cost)) {
+    const furnace = plan(search, station, 1, depth + 1, limit - cost);
+    if ((cost += furnace.cost) >= limit) {
       return null;
     }
     children.push(furnace);
-    cost += furnace.cost;
-    world.stations[station] = 'planned';
+    world.stations = { ...world.stations, [station]: 'planned' };
   }
-  return { node: { item, count: short, how: 'smelt', recipe: recipe.id, station, cost, children }, left };
+  return { item, count: short, how: 'smelt', recipe: recipe.id, station, cost, children };
 }
 
-function mineOption(item, short, blocks, world, left, path, depth) {
+// The first kind it holds that `accepts` takes, or null.
+function heldKind(left, accepts) {
+  for (const [kind, count] of left) {
+    if (count > 0 && accepts(kind, count)) {
+      return kind;
+    }
+  }
+  return null;
+}
+
+// What mining costs when the block is right there and one does (underground a block of the rock is ten nearer).
+const MINE_LEAST = 9;
+
+// The block that gives an item for the least, its tool aside: { block, tool (to be made first, or null), count, cost },
+// or null when none gives it.
+function easiestBlock(item, short, blocks, world, left) {
   let best = null;
   for (const block of blocks) {
-    let tool = canHarvestWith(block, left) ? null : weakestTool(block);
-    let drops;
+    const tools = toolsFor(block);
+    const held = correctHeld(block, left);
+    let tool = tools === null || !tools.needed || held !== null ? null : tools.weakest;
+    let each;
     try {
-      drops = registry().dropsOf(block, tool ?? bestCorrect(block, left));
+      each = dropsEach(block, tool ?? held, item);
     } catch {
       continue;
     }
-    let drop = drops.find((entry) => entry.item === item);
-    if (!drop) {
+    if (each === undefined) {
       // Some blocks give an item only to shears (vines, seagrass, a cobweb's block, leaves).
       try {
-        drop = registry().dropsOf(block, 'shears').find((entry) => entry.item === item);
+        each = dropsEach(block, 'shears', item);
       } catch {
-        drop = null;
+        each = undefined;
       }
-      tool = drop ? 'shears' : tool;
+      tool = each === undefined ? tool : 'shears';
     }
-    const each = drop ? expected(drop) : 0;
-    if (each <= 0) {
+    if (each === undefined || each <= 0) {
       continue;
     }
     const count = Math.ceil(short / each);
@@ -447,36 +593,28 @@ function mineOption(item, short, blocks, world, left, path, depth) {
       best = { block, tool, count, cost };
     }
   }
-  if (best === null) {
-    return null;
-  }
-  const children = [];
-  let cost = best.cost;
-  if (best.tool !== null) {
-    const toolNode = planObtain(best.tool, 1, world, left, path, depth + 1);
-    if (!Number.isFinite(toolNode.cost)) {
-      return null;
-    }
-    // The tool stays: whatever needs it next has it too.
-    left.set(best.tool, (left.get(best.tool) ?? 0) + 1);
-    children.push(toolNode);
-    cost += toolNode.cost;
-  }
+  return best;
+}
+
+function mineNode(item, short, blocks, source, cost, children) {
   // Every block kind it could mine for the item with the tools it will have (stone or deepslate iron alike).
-  const kinds = blocks.filter((block) => block === best.block || weakestTool(block) === weakestTool(best.block));
-  return { node: { item, count: short, how: 'mine', block: best.block, blocks: kinds, tool: best.tool, cost, children }, left };
+  const kinds = blocks.filter((block) => block === source.block || weakestTool(block) === weakestTool(source.block));
+  return { item, count: short, how: 'mine', block: source.block, blocks: kinds, tool: source.tool, cost, children };
 }
 
-function bestCorrect(block, have) {
-  const mining = registry().mining(block);
-  if (mining === null) {
+// Mining with a tool to be made first.
+function mineWay(search, item, short, blocks, source, depth, limit) {
+  const tool = plan(search, source.tool, 1, depth + 1, limit - source.cost);
+  const cost = source.cost + tool.cost;
+  if (cost >= limit) {
     return null;
   }
-  const tool = mining.tools.find((candidate) => candidate.correct && (have.get(candidate.item) ?? 0) > 0);
-  return tool ? tool.item : null;
+  // The tool stays: whatever needs it next has it too.
+  leave(search, source.tool, (search.left.get(source.tool) ?? 0) + 1);
+  return mineNode(item, short, blocks, source, cost, [tool]);
 }
 
-function huntOption(item, short, mobs, world, left) {
+function huntNode(item, short, mobs, world) {
   let best = null;
   for (const mob of mobs) {
     let drops;
@@ -504,10 +642,7 @@ function huntOption(item, short, mobs, world, left) {
       best = { mob, kills, cost };
     }
   }
-  if (best === null) {
-    return null;
-  }
-  return { node: { item, count: short, how: 'hunt', mob: best.mob, mobs, kills: best.kills, cost: best.cost, children: [] }, left };
+  return best && { item, count: short, how: 'hunt', mob: best.mob, mobs, kills: best.kills, cost: best.cost, children: [] };
 }
 
 // --- sources a player gets by using things ------------------------------------------------------------------------
@@ -606,135 +741,135 @@ export function weatheringOf(item) {
   }
 }
 
-// The options for an item from the uses above; each a function of a trial `left` map, as planObtain's.
-function usesOf(item, short, world, path, depth) {
-  const out = [];
-  const weathering = weatheringOf(item);
-  if (weathering && !world.without.has('weather:' + item)) {
-    out.push((trial) => {
-      const from = planObtain(weathering.from, short, world, trial, path, depth + 1);
-      if (!Number.isFinite(from.cost)) {
-        return null;
-      }
-      const node = { item, count: short, how: 'weather', from: weathering.from, stage: weathering.stage, cost: from.cost + 400 * weathering.stage,
-        children: [from] };
-      return toolOption(node, world, trial, path, depth, (kind) => /_pickaxe$/.test(kind), 'wooden_pickaxe');
+// What of the uses above gives an item, or null for none: { weathering, crop, chance (per catch on a rod), block, powder
+// (the concrete's), liquid, mob, laid }.
+function usesFor(item) {
+  const powder = CONCRETE.test(item) ? item + '_powder' : null;
+  const uses = {
+    weathering: weatheringOf(item),
+    crop: CROP_OF[item] ?? null,
+    chance: fishingLoot().get(item) ?? 0,
+    block: blockUseOf(item),
+    powder: powder !== null && registry().item(powder) !== null ? powder : null,
+    liquid: LIQUID_USES.find((entry) => entry.item === item) ?? null,
+    mob: MOB_USES.find((entry) => entry.item === item) ?? null,
+    laid: LAID[item] ?? null,
+  };
+  return Object.values(uses).some(Boolean) ? uses : null;
+}
+
+const NO_USES = { weathering: null, crop: null, chance: 0, block: null, powder: null, liquid: null, mob: null, laid: null };
+const isPickaxe = (kind) => /_pickaxe$/.test(kind);
+const isAxe = (kind) => /_axe$/.test(kind);
+
+// The ways to an item by its uses and by a trade, for waysTo (whose done and needing take them).
+function useWays(search, item, short, uses, depth, done, needing) {
+  const { world } = search;
+  const { weathering, crop, chance, block: blockUse, powder, liquid, mob: mobUse, laid } = uses;
+  const key = (how) => how + ':' + item;
+  const allowed = (how) => !world.without.has(key(how));
+  if (weathering && allowed('weather')) {
+    const least = 400 * weathering.stage;
+    needing(least, (within) => {
+      const from = plan(search, weathering.from, short, depth + 1, within - least);
+      const node = { item, count: short, how: 'weather', from: weathering.from, stage: weathering.stage, cost: from.cost + least, children: [from] };
+      return withTool(search, node, depth, within, isPickaxe, 'wooden_pickaxe');
     });
   }
-  const key = (how) => how + ':' + item;
-  const crop = CROP_OF[item];
-  if (crop && !world.without.has(key('harvest'))) {
-    const ready = world.cropsReady ? world.cropsReady(crop) : 0;
-    if (ready > 0) {
-      out.push((trial) => ({ node: { item, count: short, how: 'harvest', block: crop, cost: 8 + short * 3 + penalty(world, key('harvest')), children: [] },
-        left: trial }));
-    }
+  if (crop && allowed('harvest') && (world.cropsReady ? world.cropsReady(crop) : 0) > 0) {
+    done({ item, count: short, how: 'harvest', block: crop, cost: 8 + short * 3 + penalty(world, key('harvest')), children: [] });
   }
-  const chance = fishingLoot().get(item) ?? 0;
-  if (chance > 0 && !world.without.has(key('fish'))) {
-    out.push((trial) => toolOption({ item, count: short, how: 'fish', tool: 'fishing_rod',
-      cost: (world.seen('water') ? 20 : 60) + Math.ceil(short / chance) * 20 + penalty(world, key('fish')) }, world, trial, path, depth));
+  if (chance > 0 && allowed('fish')) {
+    const cost = (world.seen('water') ? 20 : 60) + Math.ceil(short / chance) * 20 + penalty(world, key('fish'));
+    needing(cost, (within) => withTool(search, { item, count: short, how: 'fish', tool: 'fishing_rod', cost }, depth, within));
   }
-  const blockUse = blockUseOf(item);
-  if (blockUse && !world.without.has(key('use'))) {
-    const seen = blockUse.blocks.some((block) => world.seen(block));
-    const tool = blockUse.use === '#axes' ? 'wooden_axe' : blockUse.use;
-    const anyAxe = blockUse.use === '#axes';
-    const each = blockUse.yields ?? 1;
-    const searching = blockUse.blocks.reduce((best, block) => Math.min(best, isNatural(block) ? searchCost(block) : Infinity), Infinity);
-    const base = seen ? 12 : Math.max(searching, blockUse.ready ? 150 : 0);
-    if (!Number.isFinite(base) && !blockUse.ready) {
+  if (blockUse && allowed('use')) {
+    const { use, blocks } = blockUse;
+    const becomes = blockUse.becomes ?? null;
+    const accepts = use === '#axes' ? isAxe : null;
+    const tool = use === '#axes' ? 'wooden_axe' : use;
+    const searching = blocks.reduce((best, block) => Math.min(best, isNatural(block) ? searchCost(block) : Infinity), Infinity);
+    const base = blocks.some((block) => world.seen(block)) ? 12 : Math.max(searching, blockUse.ready ? 150 : 0);
+    if (Number.isFinite(base)) {
+      const cost = base + (blockUse.extra ?? 0) + Math.ceil(short / (blockUse.yields ?? 1)) * 6 + penalty(world, key('use'));
+      needing(cost, (within) => withTool(search, { item, count: short, how: 'use', use, blocks, becomes, ready: blockUse.ready ?? null, cost },
+        depth, within, accepts, tool));
+    } else if (!blockUse.ready) {
       // A block the land does not have (bamboo planks' block): made, put down, then used.
-      out.push((trial) => {
-        const block = planObtain(blockUse.blocks[0], short, world, trial, path, depth + 1);
-        if (!Number.isFinite(block.cost)) {
-          return null;
-        }
-        const node = { item, count: short, how: 'use', use: blockUse.use, blocks: blockUse.blocks, becomes: blockUse.becomes ?? null, place: blockUse.blocks[0],
-          cost: block.cost + 10 + short * 8 + penalty(world, key('use')), children: [block] };
-        return toolOption(node, world, trial, path, depth, blockUse.use === '#axes' ? (kind) => /_axe$/.test(kind) : null, tool);
+      const least = 10 + short * 8 + penalty(world, key('use'));
+      needing(least, (within) => {
+        const block = plan(search, blocks[0], short, depth + 1, within - least);
+        const node = { item, count: short, how: 'use', use, blocks, becomes, place: blocks[0], cost: block.cost + least, children: [block] };
+        return withTool(search, node, depth, within, accepts, tool);
       });
     }
-    if (Number.isFinite(base)) {
-      out.push((trial) => toolOption({ item, count: short, how: 'use', use: blockUse.use, blocks: blockUse.blocks, becomes: blockUse.becomes ?? null,
-        ready: blockUse.ready ?? null, cost: base + (blockUse.extra ?? 0) + Math.ceil(short / each) * 6 + penalty(world, key('use')) }, world, trial, path, depth,
-      anyAxe ? (kind) => /_axe$/.test(kind) : null, tool));
-    }
   }
-  const concrete = CONCRETE.exec(item);
-  if (concrete && registry().item(concrete[1] + '_concrete_powder') && !world.without.has(key('set'))) {
-    out.push((trial) => {
-      const powder = planObtain(concrete[1] + '_concrete_powder', short, world, trial, path, depth + 1);
-      if (!Number.isFinite(powder.cost)) {
-        return null;
-      }
-      const node = { item, count: short, how: 'set', from: concrete[1] + '_concrete_powder', cost: powder.cost + 20 + short * 5, children: [powder] };
-      return toolOption(node, world, trial, path, depth, (kind) => /_pickaxe$/.test(kind), 'wooden_pickaxe');
+  if (powder && allowed('set')) {
+    const least = 20 + short * 5;
+    needing(least, (within) => {
+      const from = plan(search, powder, short, depth + 1, within - least);
+      return withTool(search, { item, count: short, how: 'set', from: powder, cost: from.cost + least, children: [from] }, depth, within,
+        isPickaxe, 'wooden_pickaxe');
     });
   }
-  const liquid = LIQUID_USES.find((entry) => entry.item === item);
-  if (liquid && !world.without.has(key('fill'))) {
-    out.push((trial) => toolOption({ item, count: short, how: 'fill', use: liquid.use, liquid: liquid.liquid,
-      cost: (world.seen(liquid.liquid) ? 8 : liquid.liquid === 'lava' ? 120 : 40) + short * 4 + penalty(world, key('fill')) }, world, trial, path, depth,
-    null, liquid.use, true));
+  if (liquid && allowed('fill')) {
+    const cost = (world.seen(liquid.liquid) ? 8 : liquid.liquid === 'lava' ? 120 : 40) + short * 4 + penalty(world, key('fill'));
+    needing(cost, (within) => withTool(search, { item, count: short, how: 'fill', use: liquid.use, liquid: liquid.liquid, cost }, depth, within,
+      null, liquid.use, true));
   }
-  const mobUse = MOB_USES.find((entry) => entry.item === item);
-  if (mobUse && !world.without.has(key('use'))) {
+  if (mobUse && allowed('use')) {
     const seen = mobUse.mobs.some((mob) => world.mobsSeen.has(mob));
-    out.push((trial) => toolOption({ item, count: short, how: 'use', use: mobUse.use, mobs: mobUse.mobs,
-      cost: (seen ? 15 : 70) + short * 8 + penalty(world, key('use')) }, world, trial, path, depth, null, mobUse.use, true));
+    const cost = (seen ? 15 : 70) + short * 8 + penalty(world, key('use'));
+    needing(cost, (within) => withTool(search, { item, count: short, how: 'use', use: mobUse.use, mobs: mobUse.mobs, cost }, depth, within,
+      null, mobUse.use, true));
   }
-  if (LAID[item] && !world.without.has(key('wait'))) {
-    const seen = LAID[item].some((mob) => world.mobsSeen.has(mob));
-    out.push((trial) => ({ node: { item, count: short, how: 'wait', mobs: LAID[item], cost: (seen ? 90 : 160) + short * 40 + penalty(world, key('wait')),
-      children: [] }, left: trial }));
+  if (laid && allowed('wait')) {
+    const seen = laid.some((mob) => world.mobsSeen.has(mob));
+    done({ item, count: short, how: 'wait', mobs: laid, cost: (seen ? 90 : 160) + short * 40 + penalty(world, key('wait')), children: [] });
   }
-  for (const offer of world.offers ?? []) {
-    if (offer.result?.item !== item || offer.outOfStock || world.without.has(key('trade'))) {
-      continue;
-    }
-    out.push((trial) => {
-      const times = Math.ceil(short / Math.max(1, offer.result.count));
+  const offer = allowed('trade') ? world.offers?.find((entry) => entry.result?.item === item && !entry.outOfStock) : undefined;
+  if (offer) {
+    const times = Math.ceil(short / Math.max(1, offer.result.count));
+    const least = 25 + times * 3 + penalty(world, key('trade'));
+    needing(least, (within) => {
       const children = [];
-      let cost = 25 + times * 3 + penalty(world, key('trade'));
+      let cost = least;
       for (const price of [offer.costA, offer.costB].filter(Boolean)) {
-        const paid = planObtain(price.item, price.count * times, world, trial, path, depth + 1);
-        if (!Number.isFinite(paid.cost)) {
+        const paid = plan(search, price.item, price.count * times, depth + 1, within - cost);
+        if ((cost += paid.cost) >= within) {
           return null;
         }
         children.push(paid);
-        cost += paid.cost;
       }
-      return { node: { item, count: short, how: 'trade', merchant: offer.merchant, offer: offer.index, position: offer.position, times, cost, children },
-        left: trial };
+      return { item, count: short, how: 'trade', merchant: offer.merchant, offer: offer.index, position: offer.position, times, cost, children };
     });
-    break;
   }
-  return out;
 }
 
-// A use node with the tool it needs as a child (made first, kept after). `accepts` takes any carried kind as the tool
-// (any axe); `consumed`: the tool is used up (a bucket becomes a water bucket).
-function toolOption(node, world, left, path, depth, accepts = null, tool = node.tool ?? node.use, consumed = false) {
+// A use node with the tool it needs as a child (made first, kept after), or null when that makes it cost `limit` or
+// more. `accepts` takes any carried kind as the tool (any axe); `consumed`: the tool is used up (a bucket becomes a
+// water bucket).
+function withTool(search, node, depth, limit, accepts = null, tool = node.tool ?? node.use, consumed = false) {
   const children = node.children ?? [];
   let cost = node.cost;
-  const held = accepts ? [...left.keys()].find((kind) => accepts(kind) && (left.get(kind) ?? 0) > 0) : null;
-  if (held) {
+  if (cost >= limit) {
+    return null;
+  }
+  const held = accepts === null ? null : heldKind(search.left, accepts);
+  if (held !== null) {
     node.tool = held;
   } else if (tool) {
-    const amount = consumed ? node.count : 1;
-    const toolNode = planObtain(tool, amount, world, left, path, depth + 1);
-    if (!Number.isFinite(toolNode.cost)) {
+    const made = plan(search, tool, consumed ? node.count : 1, depth + 1, limit - cost);
+    if ((cost += made.cost) >= limit) {
       return null;
     }
     if (!consumed) {
-      left.set(tool, (left.get(tool) ?? 0) + 1);
+      leave(search, tool, (search.left.get(tool) ?? 0) + 1);
     }
-    children.push(toolNode);
-    cost += toolNode.cost;
+    children.push(made);
     node.tool = tool;
   }
-  return { node: { ...node, cost, children }, left };
+  return { ...node, cost, children };
 }
 
 // The first node to act on: depth first, the first whose children are all in hand. Null when the plan is done or
@@ -770,37 +905,23 @@ let reachable = null;
 
 // Whether the uses above give an item from what `has` says is reachable: the tool and a natural block or an overworld
 // mob to use it on.
-function usableFrom(item, has) {
-  const crop = CROP_OF[item];
+function usableFrom(item, uses, has) {
+  const { weathering, crop, chance, block, powder, liquid, mob, laid } = uses;
   // A village's fields grow them; a field of its own from a seed it has.
-  if (crop && (VILLAGE_CROPS.has(crop) || Object.entries(CROP_OF).some(([seed, block]) => block === crop && seed !== item && has(seed)))) {
+  if (crop && (VILLAGE_CROPS.has(crop) || Object.entries(CROP_OF).some(([seed, grown]) => grown === crop && seed !== item && has(seed)))) {
     return true;
   }
-  if ((fishingLoot().get(item) ?? 0) > 0 && has('fishing_rod')) {
+  if (chance > 0 && has('fishing_rod')) {
     return true;
   }
-  const blockUse = blockUseOf(item);
-  if (blockUse && blockUse.blocks.some((block) => isNatural(block) || (!blockUse.ready && has(block)))
-    && (blockUse.use === '#axes' ? has('wooden_axe') || has('stone_axe') : has(blockUse.use))) {
+  if (block && block.blocks.some((name) => isNatural(name) || (!block.ready && has(name)))
+    && (block.use === '#axes' ? has('wooden_axe') || has('stone_axe') : has(block.use))) {
     return true;
   }
-  const weathering = weatheringOf(item);
-  if (weathering && has(weathering.from) && has('wooden_pickaxe')) {
+  if (((weathering && has(weathering.from)) || (powder && has(powder))) && has('wooden_pickaxe')) {
     return true;
   }
-  const concrete = CONCRETE.exec(item);
-  if (concrete && has(concrete[1] + '_concrete_powder') && has('wooden_pickaxe')) {
-    return true;
-  }
-  const liquid = LIQUID_USES.find((entry) => entry.item === item);
-  if (liquid && has(liquid.use)) {
-    return true;
-  }
-  const mobUse = MOB_USES.find((entry) => entry.item === item);
-  if (mobUse && has(mobUse.use)) {
-    return true;
-  }
-  return Boolean(LAID[item]);
+  return Boolean((liquid && has(liquid.use)) || (mob && has(mob.use)) || laid);
 }
 
 // Every item the need-tree can come by from nothing in the overworld: a fixpoint over natural blocks (with a tool it
@@ -822,25 +943,13 @@ export function reachableItems() {
       if (out.has(item)) {
         continue;
       }
-      const sources = sourcesOf(item);
-      let ok = sources.entities.some((mob) => !ELSEWHERE_MOBS.has(mob) && !NOT_PREY.has(mob) && huntable(mob));
-      ok = ok || sources.blocks.some((block) => {
-        if (!isNatural(block)) {
-          return false;
-        }
-        const tool = weakestTool(block);
-        return tool === null || has(tool);
-      });
-      ok = ok || usableFrom(item, has);
-      ok = ok || recipesOf(item).some((recipe) => {
-        if (CRAFTING.has(recipe.type)) {
-          return recipe.needs.every((need) => need.items.some(has)) && (recipe.station !== 'crafting_table' || has('crafting_table'));
-        }
-        if (COOKING.has(recipe.type)) {
-          return recipe.ingredients[0].some(has) && has(recipe.station ?? 'furnace') && fuel();
-        }
-        return false;
-      });
+      const { recipes, blocks, mobs, uses } = factsOf(item);
+      const ok = mobs.length > 0
+        || blocks.some((block) => weakestTool(block) === null || has(weakestTool(block)))
+        || (uses !== null && usableFrom(item, uses, has))
+        || recipes.some(({ recipe, crafted }) => (crafted
+          ? recipe.needs.every((need) => need.items.some(has)) && (recipe.station !== 'crafting_table' || has('crafting_table'))
+          : recipe.ingredients[0].some(has) && has(recipe.station ?? 'furnace') && fuel()));
       if (ok) {
         out.add(item);
         changed = true;

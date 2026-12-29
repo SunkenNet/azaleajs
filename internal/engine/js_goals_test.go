@@ -1584,6 +1584,74 @@ func TestGoalsUseSourcesInTheNeedTree(t *testing.T) {
 	}
 }
 
+// The cheapest plans of wide needs, with the first step of each: what trying every way without a bound finds.
+func TestGoalsPlansAreTheCheapest(t *testing.T) {
+	goalsRequireGameData(t)
+	host := goalsHost(t)
+	result := evalJS(t, host, `
+        const { planObtain, worldFor, nextStep } = await import('azaleajs:obtain');
+        const { classes } = await import('azaleajs:classes');
+        await classes();
+        const inSight = new Set(['oak_log', 'stone', 'grass_block', 'short_grass']);
+        const have = [['oak_log', 3], ['oak_planks', 5], ['stick', 6], ['cobblestone', 24], ['stone_pickaxe', 1], ['stone_sword', 1], ['stone_axe', 1],
+          ['dirt', 14], ['oak_sapling', 2], ['wheat_seeds', 4]];
+        const worlds = {
+          nothing: () => worldFor(),
+          stone: () => worldFor({ have: new Map(have), stations: { crafting_table: 'near' }, seen: (block) => inSight.has(block) }),
+        };
+        const wrong = [];
+        const lines = [];
+        for (const [name, make] of Object.entries(worlds)) {
+          for (const item of ['white_bed', 'red_bed', 'iron_pickaxe', 'shield', 'cooked_cod', 'stripped_oak_log', 'white_concrete', 'water_bucket',
+            'milk_bucket', 'exposed_copper', 'egg', 'torch']) {
+            const world = make();
+            const plan = planObtain(item, 2, world);
+            const step = nextStep(plan);
+            lines.push([name, item, plan.cost, step.how, step.item, step.count].join(' '));
+            // Nothing it carries is touched, and a limit gives the same plan or none.
+            const within = JSON.stringify(planObtain(item, 2, make(), plan.cost + 0.5));
+            const without = planObtain(item, 2, make(), plan.cost);
+            if (world.have.size !== make().have.size || within !== JSON.stringify(plan) || without.how !== 'none' || without.cost !== Infinity) {
+              wrong.push(name + ' ' + item);
+            }
+          }
+        }
+        return { lines, wrong };
+        `)
+	if wrong := goalsStrings(t, goalsAt(result, "wrong")); len(wrong) > 0 {
+		t.Errorf("a limit changes the plan, or a plan what is carried: %q", wrong)
+	}
+	want := []string{
+		"nothing white_bed 151 hunt white_wool 6",
+		"nothing red_bed 222.5 mine rose_bush 1",
+		"nothing iron_pickaxe 352.5 mine oak_log 1",
+		"nothing shield 327.5 mine oak_log 3",
+		"nothing cooked_cod 204.5 hunt cod 2",
+		"nothing stripped_oak_log 205 mine oak_log 1",
+		"nothing white_concrete 334 mine lily_of_the_valley 1",
+		"nothing water_bucket 397 mine oak_log 1",
+		"nothing milk_bucket 435 mine oak_log 1",
+		"nothing exposed_copper 802 mine oak_log 1",
+		"nothing egg 240 wait egg 2",
+		"nothing torch 125.5 mine oak_log 1",
+		"stone white_bed 112.5 hunt white_wool 6",
+		"stone red_bed 184 mine rose_bush 1",
+		"stone iron_pickaxe 161.5 mine raw_iron 6",
+		"stone shield 125.5 craft oak_planks 7",
+		"stone cooked_cod 170.5 hunt cod 2",
+		"stone stripped_oak_log 64 use stripped_oak_log 2",
+		"stone white_concrete 211 mine lily_of_the_valley 1",
+		"stone water_bucket 209.5 mine raw_iron 6",
+		"stone milk_bucket 247.5 mine raw_iron 6",
+		"stone exposed_copper 606 mine raw_copper 18",
+		"stone egg 240 wait egg 2",
+		"stone torch 23 craft furnace 1",
+	}
+	if got := goalsStrings(t, goalsAt(result, "lines")); !slices.Equal(got, want) {
+		t.Errorf("got\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+}
+
 // Lava fired at from one spot is covered with a block the second time, or with nothing to cover it with, let be.
 func TestGoalsLavaBesideItIsCoveredThenLetBe(t *testing.T) {
 	host := goalsHost(t)

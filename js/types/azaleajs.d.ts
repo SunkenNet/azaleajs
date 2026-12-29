@@ -1963,7 +1963,8 @@ declare module 'azaleajs:obtain' {
   export function weatheringOf(item: string): { from: string; stage: number } | null;
   /** Whether a player hunts a mob for its drops (not a pet). */
   export function huntable(mob: string): boolean;
-  export function planObtain(item: string, count: number, world: PlannerWorld): PlanNode;
+  /** The cheapest plan; with `limit` only one that costs less, else a node of no way. */
+  export function planObtain(item: string, count: number, world: PlannerWorld, limit?: number): PlanNode;
   export function nextStep(node: PlanNode): PlanNode | null;
   export function describePlan(node: PlanNode): string[];
   export function isNatural(block: string): boolean;
