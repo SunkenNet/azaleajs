@@ -20,7 +20,8 @@ func soundRuntime(t testing.TB) *runtimeLoop {
 	engine := newFakeEngine()
 	shared := &Shared{Engine: engine, Engines: []Engine{engine}, Game: NoGameData{}, Stderr: io.Discard, report: NewReport("sound")}
 	state := &rtState{clock: NewScriptClock(engine.sprint)}
-	if err := install(m, state, shared, botMailbox{newMailbox[BotMsg]()}); err != nil {
+	bots := newBotMailbox()
+	if err := install(m, state, shared, bots); err != nil {
 		t.Fatal(err)
 	}
 	if err := m.evalModule(`
@@ -43,7 +44,7 @@ func soundRuntime(t testing.TB) *runtimeLoop {
     `); err != nil {
 		t.Fatal(err)
 	}
-	return &runtimeLoop{machine: m, state: state, shared: shared}
+	return &runtimeLoop{machine: m, state: state, shared: shared, bots: bots}
 }
 
 // A nearby footstep delivered through the same runtime and hearing listener as a player.

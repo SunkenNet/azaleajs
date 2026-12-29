@@ -119,6 +119,9 @@ type Shared struct {
 	allow      guardedValue[[]string]
 	hud        guardedValue[map[string]jsonv.Value]
 
+	// namesVersion changes with botNames, for the scripts that keep a copy.
+	namesVersion atomic.Uint64
+
 	logMu  sync.Mutex
 	log    []LogLine
 	logSeq atomic.Uint64
@@ -181,7 +184,20 @@ func (s *Shared) SetConnection(connection Connection) { s.connection.set(connect
 
 func (s *Shared) BotNames() []string { return append([]string(nil), s.botNames.get()...) }
 
-func (s *Shared) SetBotNames(names []string) { s.botNames.set(append([]string(nil), names...)) }
+func (s *Shared) SetBotNames(names []string) {
+	s.botNames.set(append([]string(nil), names...))
+	s.namesVersion.Add(1)
+}
+
+// AddBotName adds a name unless it is there.
+func (s *Shared) AddBotName(name string) {
+	s.botNames.update(func(names *[]string) {
+		if !slices.Contains(*names, name) {
+			*names = append(*names, name)
+		}
+	})
+	s.namesVersion.Add(1)
+}
 
 func (s *Shared) Allow() []string { return append([]string(nil), s.allow.get()...) }
 

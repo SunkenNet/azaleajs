@@ -299,7 +299,7 @@ func appendBlockCollisions(out []*VoxelShape, w *world.World, area core.AABB, fi
 	} else {
 		states = make([]block.State, n)
 	}
-	w.Chunks.ReadBlocks(origin, end, states)
+	w.Chunks.ReadBlocks(origin, end, 0, states)
 	// The order is Cursor3D's: x fastest, then y, then z.
 	i := 0
 	for z := range depth {

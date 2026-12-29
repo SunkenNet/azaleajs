@@ -209,3 +209,34 @@ func TestPacketRoundTrip(t *testing.T) {
 		}
 	}
 }
+
+// TestReadyNeedsNoRead reads a stream in pieces: whenever the reader says it
+// is ready, the next packet must come without another read, and otherwise
+// with one.
+func TestReadyNeedsNoRead(t *testing.T) {
+	raws := [][]byte{rawOfSize(1, 1), rawOfSize(300, 2), rawOfSize(5, 3), rawOfSize(20_000, 4), rawOfSize(2, 5)}
+	reads := 0
+	src := &chunkReader{data: encode(t, 64, raws...), rng: rand.New(rand.NewPCG(1, 2)), max: 700}
+	r := NewReader(readFunc(func(p []byte) (int, error) {
+		reads++
+		return src.Read(p)
+	}))
+	r.SetCompressionThreshold(64)
+	for i := range len(raws) + 1 {
+		ready, before := r.Ready(), reads
+		raw, err := r.ReadRaw()
+		if ready != (reads == before) {
+			t.Errorf("packet %d: ready %v, but it took %d reads", i, ready, reads-before)
+		}
+		if i < len(raws) && (err != nil || !bytes.Equal(raw, raws[i])) {
+			t.Fatalf("packet %d: %v", i, err)
+		}
+	}
+	if !r.Ready() {
+		t.Error("a reader that ended has its error ready")
+	}
+}
+
+type readFunc func([]byte) (int, error)
+
+func (f readFunc) Read(p []byte) (int, error) { return f(p) }

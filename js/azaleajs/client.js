@@ -183,8 +183,21 @@ export const SprintDirection = Object.freeze({
 // The bits of Entity.traits (azaleajs_engine::snapshot TRAIT_*).
 export const ENTITY_TRAITS = Object.freeze({ baby: 1, sheared: 2, tame: 4, biting: 8, converting: 16 });
 
+// An entity's place in its world's lists (WorldEntities), which nobody else has a use for.
+let placeOf;
+let setPlace;
+
 // Another entity as the bot sees it, as of the last game tick.
 export class Entity {
+  #place = -1;
+
+  static {
+    placeOf = (entity) => entity.#place;
+    setPlace = (entity, place) => {
+      entity.#place = place;
+    };
+  }
+
   constructor(id) {
     // The entity's network id (azalea's MinecraftEntityId).
     this.id = id;
@@ -298,12 +311,15 @@ class WorldEntities {
     this.entities = new Map();
     // Entities changed here other than by an answer of the engine's, which has to tell them again.
     this.touched = new Set();
-    this._list = null;
-  }
-
-  // The entities as an array, to walk through; not to change.
-  get list() {
-    return this._list ?? (this._list = [...this.entities.values()]);
+    // The same entities in the order they came, with their ids and positions beside them: every bot goes through all of
+    // them for every look, and numbers in a row take a small part of the time that visiting each object did. The place
+    // of one that is gone stays empty (null, and NaN for its x) until many are.
+    this.order = [];
+    this.ids = [];
+    this.xyz = new Float64Array(3 * 64);
+    this.gaps = 0;
+    // Goes up with every change of the above.
+    this.changes = 0;
   }
 
   // The entity with this id, made when it is new.
@@ -312,18 +328,54 @@ class WorldEntities {
     if (!entity) {
       entity = new Entity(id);
       this.entities.set(id, entity);
-      this._list = null;
+      this.place(entity);
     }
     return entity;
   }
 
   drop(id) {
     const entity = this.entities.get(id);
-    if (entity) {
-      entity.alive = false;
-      this.entities.delete(id);
-      this._list = null;
+    if (!entity) {
+      return;
     }
+    entity.alive = false;
+    this.entities.delete(id);
+    const place = placeOf(entity);
+    this.order[place] = null;
+    this.xyz[place * 3] = NaN;
+    this.gaps++;
+    this.changes++;
+    if (this.gaps > 64 && this.gaps * 2 > this.order.length) {
+      this.order = [];
+      this.ids = [];
+      this.gaps = 0;
+      for (const kept of this.entities.values()) {
+        this.place(kept);
+      }
+    }
+  }
+
+  // Gives the entity the next place.
+  place(entity) {
+    setPlace(entity, this.order.length);
+    this.order.push(entity);
+    this.ids.push(entity.id);
+    if (this.order.length * 3 > this.xyz.length) {
+      const larger = new Float64Array(this.xyz.length * 2);
+      larger.set(this.xyz);
+      this.xyz = larger;
+    }
+    this.follow(entity);
+  }
+
+  // Takes over the entity's position; after every change of it.
+  follow(entity) {
+    const at = placeOf(entity) * 3;
+    const { x, y, z } = entity.position;
+    this.xyz[at] = x;
+    this.xyz[at + 1] = y;
+    this.xyz[at + 2] = z;
+    this.changes++;
   }
 
   // Takes in an answer of the engine: all entities, or with `moved` and `gone` what changed since `version`.
@@ -332,18 +384,22 @@ class WorldEntities {
     this.version = answer.version;
     this.touched.clear();
     for (const json of answer.entities) {
-      this.obtain(json.id).update(json);
+      const entity = this.obtain(json.id);
+      entity.update(json);
+      this.follow(entity);
     }
     if (answer.moved) {
       const moved = answer.moved;
       for (let at = 0; at < moved.length; at += MOTION_NUMBERS) {
-        this.obtain(moved[at]).updateMotion(moved, at + 1);
+        const entity = this.obtain(moved[at]);
+        entity.updateMotion(moved, at + 1);
+        this.follow(entity);
       }
       answer.gone.forEach((id) => this.drop(id));
       return;
     }
     const told = new Set(answer.entities.map((json) => json.id));
-    for (const { id } of this.list) {
+    for (const id of [...this.entities.keys()]) {
       if (!told.has(id)) {
         this.drop(id);
       }
@@ -542,8 +598,10 @@ export class World {
     return json ? BlockState.fromJson(json) : null;
   }
 
-  _forget(position) {
-    this._cache.delete(Math.floor(position.x) + ',' + Math.floor(position.y) + ',' + Math.floor(position.z));
+  _forget(x, y, z) {
+    if (this._cacheTick === this.client._ticks && this._cache.size > 0) {
+      this._cache.delete(x + ',' + y + ',' + z);
+    }
   }
 
   // The nearest blocks of these kinds (registry names) within `maxDistance` of `origin` (the bot by default), nearest
@@ -624,8 +682,10 @@ export class Client extends EventEmitter {
     this._ticks = 0;
     this._stateTick = -1;
     this._state = null;
-    this._entities = [];
+    this._setEntities(null, [], []);
     this._entitiesTick = -1;
+    // The events that came and found no listener; the engine keeps them to itself (native.listens).
+    this._unheard = new Set();
     this._inventory = null;
     this._inventoryDirty = true;
     this._container = null;
@@ -659,6 +719,7 @@ export class Client extends EventEmitter {
         this.emit('init');
       },
       onEvent: (name, data) => this._onEvent(name, data),
+      onBlock: (x, y, z, stateId) => this._onBlock(x, y, z, stateId),
       onTick: (count) => this._onTick(count),
       onEnded: (reason) => this._onEnded(reason),
     });
@@ -865,6 +926,38 @@ export class Client extends EventEmitter {
     return this._entities.filter((entity) => entity.position.distanceTo(here) <= range);
   }
 
+  // Those of `entities()` that may be within `range` of the point at (x, z) and any height, for who measures each more
+  // closely. In a crowd most are farther off, and are passed over without a look at them. Not to change, nor to keep.
+  _entitiesAround(x, z, range) {
+    this._refreshEntities();
+    const world = this._entitiesWorld;
+    if (world === null || world.changes !== this._entitiesChanges) {
+      return this._entities;
+    }
+    const xyz = world.xyz;
+    // A little more than the range, whatever the rounding.
+    const reach = (range + 0.01) * (range + 0.01);
+    const out = [];
+    for (let index = 0; index < this._entityPlaces.length; index++) {
+      const at = this._entityPlaces[index] * 3;
+      const dx = xyz[at] - x;
+      const dz = xyz[at + 2] - z;
+      if (dx * dx + dz * dz <= reach) {
+        out.push(this._entities[index]);
+      }
+    }
+    return out;
+  }
+
+  // The entities near the bot, and where the world they are from keeps them.
+  _setEntities(world, entities, places) {
+    this._entities = entities;
+    this._entityPlaces = places;
+    this._entityIds = places.map((place) => world.ids[place]);
+    this._entitiesWorld = world;
+    this._entitiesChanges = world?.changes;
+  }
+
   // The entity with this network id, or null.
   entity(id) {
     if (!this._started) {
@@ -895,6 +988,7 @@ export class Client extends EventEmitter {
     }
     const entity = world ? world.obtain(id) : new Entity(id);
     entity.update(json);
+    world?.follow(entity);
     world?.touched.add(id);
     return entity;
   }
@@ -928,17 +1022,19 @@ export class Client extends EventEmitter {
     }
     const me = this.entityId();
     const { x, y, z } = this.position();
+    const { order, ids, xyz } = world;
     const nearby = [];
-    for (const entity of world.list) {
-      const at = entity.position;
-      const dx = at.x - x;
-      const dy = at.y - y;
-      const dz = at.z - z;
-      if (dx * dx + dy * dy + dz * dz <= ENTITY_RANGE * ENTITY_RANGE && entity.id !== me) {
-        nearby.push(entity);
+    const places = [];
+    for (let place = 0; place < order.length; place++) {
+      const dx = xyz[place * 3] - x;
+      const dy = xyz[place * 3 + 1] - y;
+      const dz = xyz[place * 3 + 2] - z;
+      if (dx * dx + dy * dy + dz * dz <= ENTITY_RANGE * ENTITY_RANGE && ids[place] !== me) {
+        nearby.push(order[place]);
+        places.push(place);
       }
     }
-    this._entities = nearby;
+    this._setEntities(world, nearby, places);
   }
 
   // The block the bot looks at within `range`, or null (azalea's HitResult).
@@ -1484,6 +1580,22 @@ export class Client extends EventEmitter {
 
   // --- events ----------------------------------------------------------------------------------------------------
 
+  // Everything that adds a listener asks for its list here.
+  _list(name) {
+    if (this._unheard.delete(name)) {
+      native.listens(this._id, name, true);
+    }
+    return super._list(name);
+  }
+
+  // An event found no listener: the engine need not hand over the next one, until there is.
+  _unheardOf(name) {
+    if (this.emit === EventEmitter.prototype.emit) {
+      this._unheard.add(name);
+      native.listens(this._id, name, false);
+    }
+  }
+
   // `count` game ticks passed (more than one when this runtime fell behind its bots' ticks).
   _onTick(count = 1) {
     this._ticks += count;
@@ -1510,6 +1622,20 @@ export class Client extends EventEmitter {
     }
   }
 
+  // The server changed a block.
+  _onBlock(x, y, z, stateId) {
+    this._world._forget(x, y, z);
+    if (this.listenerCount('blockUpdate') === 0 && this.emit === EventEmitter.prototype.emit) {
+      return;
+    }
+    const position = new Vec3(x, y, z);
+    const state = BlockState.fromId(stateId);
+    if (state) {
+      state.position = position;
+    }
+    this.emit('blockUpdate', { position, state });
+  }
+
   // Engine events, re-emitted with their payload turned into this module's types where there is one.
   _onEvent(name, data) {
     switch (name) {
@@ -1529,39 +1655,34 @@ export class Client extends EventEmitter {
         break;
       case 'addEntity': {
         if (this.listenerCount('addEntity') === 0) {
+          this._unheardOf('addEntity');
           return;
         }
         const entity = this.entity(data.id) ?? Object.assign(new Entity(data.id), { kind: data.kind, category: data.category });
         entity.position.set(data.position.x, data.position.y, data.position.z);
-        knownWorld(this)?.touched.add(data.id);
+        const world = knownWorld(this);
+        world?.touched.add(data.id);
+        if (world?.entities.get(data.id) === entity) {
+          world.follow(entity);
+        }
         // The type's own number from the packet: a fishing bobber's or arrow's owner id.
         entity.data = data.data ?? 0;
         this.emit('addEntity', entity);
         return;
       }
       case 'removeEntities': {
-        const world = knownWorld(this);
-        const removed = new Set(data.ids);
-        this._entities = this._entities.filter((entity) => {
-          if (!removed.has(entity.id)) {
-            return true;
+        for (const id of data.ids) {
+          const index = this._entityIds.indexOf(id);
+          if (index >= 0) {
+            this._entities[index].alive = false;
+            this._entities.splice(index, 1);
+            this._entityIds.splice(index, 1);
+            this._entityPlaces.splice(index, 1);
+            // Another bot may still have it in sight.
+            knownWorld(this)?.touched.add(id);
           }
-          entity.alive = false;
-          // Another bot may still have it in sight.
-          world?.touched.add(entity.id);
-          return false;
-        });
-        break;
-      }
-      case 'blockUpdate': {
-        const position = new Vec3(data.position.x, data.position.y, data.position.z);
-        this._world._forget(position);
-        const state = BlockState.fromId(data.stateId);
-        if (state) {
-          state.position = position;
         }
-        this.emit('blockUpdate', { position, state });
-        return;
+        break;
       }
       case 'blockChangedAck': {
         const sentAt = this._acks.get(data.seq);
@@ -1686,7 +1807,7 @@ export class Client extends EventEmitter {
         }
         break;
       case 'respawn':
-        this._entities = [];
+        this._setEntities(null, [], []);
         this._stateTick = -1;
         break;
       case 'error':
@@ -1697,7 +1818,10 @@ export class Client extends EventEmitter {
         this.emit('error', new Error(data.message));
         return;
       default:
-        break;
+        if (!this.emit(name, data)) {
+          this._unheardOf(name);
+        }
+        return;
     }
     this.emit(name, data);
   }

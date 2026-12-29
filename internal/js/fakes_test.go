@@ -298,6 +298,8 @@ func (b *fakeBackend) Disconnect() {
 
 // fakeEngine starts every bot at once (Started, then a tick every few milliseconds) with a recording backend.
 type fakeEngine struct {
+	// still is one whose bots start before Spawn returns, and never tick.
+	still        bool
 	nextID       atomic.Uint64
 	stats        *fakeStats
 	sprint       *fakeSprint
@@ -325,6 +327,10 @@ func (e *fakeEngine) Spawn(id BotID, spec BotSpec, sink BotSink) {
 	backend := &fakeBackend{id: id, engine: e, sink: sink, stop: make(chan struct{}), endReason: "disconnected"}
 	if strings.HasSuffix(spec.Address, ":1") {
 		backend.endReason = "Connection refused (os error 111)"
+	}
+	if e.still {
+		sink.Send(Started{ID: id, Ctl: backend})
+		return
 	}
 	go func() {
 		sink.Send(Started{ID: id, Ctl: backend})

@@ -227,11 +227,13 @@ func (c *Client) HeldItem() (item.ItemStack, bool) {
 // ContainerClick clicks in the open container and tells the server.
 func (c *Client) ContainerClick(windowID int32, op inventory.ClickOperation) {
 	c.withLock(func() { c.containerClick(windowID, op) })
+	c.flushLater()
 }
 
 // CloseContainer closes the open container.
 func (c *Client) CloseContainer(windowID int32) {
 	c.withLock(func() { c.closeContainer(windowID) })
+	c.flushLater()
 }
 
 // SwingArm swings the main hand.
@@ -378,6 +380,47 @@ func (c *Client) MinecraftID() (core.MinecraftEntityID, bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return c.minecraftID, c.hasID
+}
+
+// SelfView is what a client knows of itself at one moment. What it points
+// to belongs to the client: ViewState's fn must not keep it.
+type SelfView struct {
+	Body        *physics.Body
+	Entity      *entity.Entity
+	WorldName   *world.WorldName // nil when unknown
+	Experience  *Experience      // nil before the client joined
+	HeldSlot    uint8            // the selected hotbar slot, once joined
+	MinecraftID core.MinecraftEntityID
+	HasID       bool
+	GameMode    core.GameMode
+	HasGameMode bool
+}
+
+// ViewState runs fn with the client's own state, or returns false when it
+// has no entity.
+func (c *Client) ViewState(fn func(SelfView)) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.hasEntity {
+		return false
+	}
+	view := SelfView{
+		Body:        c.body,
+		WorldName:   c.worldName,
+		MinecraftID: c.minecraftID,
+		HasID:       c.hasID,
+		GameMode:    c.gameMode,
+		HasGameMode: c.hasGameMode,
+	}
+	if c.joined != nil {
+		view.Experience = &c.joined.experience
+		view.HeldSlot = c.joined.inventory.SelectedHotbarSlot
+	}
+	c.selfView(func(e *entity.Entity) {
+		view.Entity = e
+		fn(view)
+	})
+	return true
 }
 
 // ViewSelf runs fn with the client's own entity, which it must not keep.

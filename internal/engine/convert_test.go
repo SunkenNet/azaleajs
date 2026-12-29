@@ -2,6 +2,7 @@ package engine
 
 import (
 	"errors"
+	"fmt"
 	"reflect"
 	"strings"
 	"sync/atomic"
@@ -77,6 +78,8 @@ func describeMessages(messages []js.BotMsg) string {
 			lines[index] = "sound " + jsonv.Marshal(jsonv.Obj(
 				"name", typed.Name, "position", vec3JSON(float64(typed.X)/8, float64(typed.Y)/8, float64(typed.Z)/8),
 				"volume", f32JSON(typed.Volume), "pitch", f32JSON(typed.Pitch)))
+		case js.BlockUpdates:
+			lines[index] = "blocks " + fmt.Sprint(typed.Blocks)
 		case js.Tick:
 			lines[index] = "tick"
 		case js.Ended:
@@ -158,15 +161,14 @@ func TestConvertEntityAndWorldPackets(t *testing.T) {
 			EntityID: 4, Volume: 1, Pitch: 1,
 		}), `sound {"name":"CustomSound { sound_id: minecraft:boom, range: None }","entityId":4,"position":null,"volume":1.0,"pitch":1.0}`},
 		{"block update", packetEvent(&game.ClientboundBlockUpdate{Pos: core.BlockPos{X: 1, Y: -2, Z: 3}, BlockState: block.State(1)}),
-			`blockUpdate {"position":{"x":1.0,"y":-2.0,"z":3.0},"stateId":1}`},
+			`blocks [1 -2 3 1]`},
 		{"section blocks update", packetEvent(&game.ClientboundSectionBlocksUpdate{
 			SectionPos: core.ChunkSectionPos{X: -1, Y: 4, Z: 2},
 			States: []game.BlockStateWithPosition{
 				{Pos: core.ChunkSectionBlockPos{X: 1, Y: 2, Z: 3}, State: block.State(10)},
 				{Pos: core.ChunkSectionBlockPos{X: 15}, State: block.State(0)},
 			},
-		}), `blockUpdate {"position":{"x":-15.0,"y":66.0,"z":35.0},"stateId":10}` + "\n" +
-			`blockUpdate {"position":{"x":-1.0,"y":64.0,"z":32.0},"stateId":0}`},
+		}), `blocks [-15 66 35 10 -1 64 32 0]`},
 		{"open sign editor", packetEvent(&game.ClientboundOpenSignEditor{Pos: core.BlockPos{X: 1, Y: -2, Z: 3}, IsFrontText: true}),
 			`openSignEditor {"position":{"x":1,"y":-2,"z":3},"front":true}`},
 		{"set time without clocks", packetEvent(&game.ClientboundSetTime{GameTime: 100}),
@@ -546,25 +548,5 @@ func TestHelpers(t *testing.T) {
 		if got := rustFloatDebug(float64(value), 32); got != want {
 			t.Errorf("debug of %v: got %s want %s", value, got, want)
 		}
-	}
-}
-
-// What the engine counts without converting must be what conversion makes nothing of.
-func TestSilentPacketsMakeNoMessage(t *testing.T) {
-	for _, packet := range []game.ClientboundPacket{
-		&game.ClientboundMoveEntityPos{}, &game.ClientboundMoveEntityPosRot{}, &game.ClientboundMoveEntityRot{},
-		&game.ClientboundRotateHead{}, &game.ClientboundEntityPositionSync{}, &game.ClientboundSetEntityMotion{},
-		&game.ClientboundSetEntityData{}, &game.ClientboundUpdateAttributes{}, &game.ClientboundSetEquipment{},
-	} {
-		if !silentPacket(packet) {
-			t.Errorf("%T is converted", packet)
-		}
-		stats := NewStats()
-		if out := NewConverter(1, "bot", nil, stats, time.Now()).Convert(packetEvent(packet)); len(out) != 0 {
-			t.Errorf("%T makes %v", packet, out)
-		}
-	}
-	if silentPacket(nil) || silentPacket(&game.ClientboundSetHealth{}) {
-		t.Error("a packet scripts hear of is silent")
 	}
 }

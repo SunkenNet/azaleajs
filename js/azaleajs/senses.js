@@ -854,7 +854,7 @@ export class Senses {
     const worths = this.worths;
     candidates.length = 0;
     worths.length = 0;
-    for (const entity of this.player.entities()) {
+    for (const entity of this.client._entitiesAround?.(ex, ez, range) ?? this.player.entities()) {
       const at = entity.position;
       const dx = at.x - ex;
       const dy = at.y + (entity.height ?? 1.8) * 0.8 - ey;

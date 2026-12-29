@@ -70,6 +70,13 @@ func (r *Reader) EnableDecryption(key, iv [16]byte) {
 	r.stream.XORKeyStream(rest, rest)
 }
 
+// Ready reports whether ReadRaw has its next packet, or an error, without
+// reading from the connection.
+func (r *Reader) Ready() bool {
+	length, n, err := frameLength(r.buf[r.off:])
+	return r.err != nil || r.pending != nil || err != nil || n > 0 && length <= r.Buffered()-n
+}
+
 // Buffered is the number of received bytes not yet returned as a packet.
 func (r *Reader) Buffered() int { return len(r.buf) - r.off }
 

@@ -90,6 +90,7 @@ func TestAWorldToldInChangesIsTheWholeWorld(t *testing.T) {
 		globalThis.checks = 0;
 		globalThis.wrong = [];
 		globalThis.told = { whole: 0, news: 0, moved: 0, gone: 0 };
+		globalThis.around = { inRange: 0, passedOver: 0, missing: 0 };
 		const [client] = clients;
 		const op = client._op.bind(client);
 		client._op = (name, args) => {
@@ -112,6 +113,18 @@ func TestAWorldToldInChangesIsTheWholeWorld(t *testing.T) {
 		  }).sort();
 		  if (JSON.stringify(known) !== JSON.stringify(whole)) {
 		    wrong.push({ check: checks, known: known.filter((one) => !whole.includes(one)), whole: whole.filter((one) => !known.includes(one)) });
+		  }
+		  const here = client.position();
+		  for (const range of [4, 16, 40]) {
+		    const near = client._entitiesAround(here.x, here.z, range);
+		    const within = (list) => list.filter(({ position }) => Math.hypot(position.x - here.x, position.y - here.y, position.z - here.z) <= range);
+		    const wanted = within(client.entities());
+		    const given = within(near);
+		    around.inRange += wanted.length;
+		    around.passedOver += client.entities().length - near.length;
+		    if (given.length !== wanted.length || given.some((entity, index) => entity !== wanted[index])) {
+		      around.missing++;
+		    }
 		  }
 		  checks++;
 		});
@@ -166,6 +179,15 @@ func TestAWorldToldInChangesIsTheWholeWorld(t *testing.T) {
 	tick([3][]common.Packet{2: {leave, arrive, named("second")}})
 	if wrong, _ := jsonv.AsArray(evalJS(t, host, "return wrong;")); len(wrong) > 0 {
 		t.Fatalf("%d checks failed, the first: %s", len(wrong), jsonv.Marshal(wrong[0]))
+	}
+	around := evalJS(t, host, "return around;")
+	if missing, _ := jsonv.AsF64(jsonv.Get(around, "missing")); missing != 0 {
+		t.Errorf("entities in range are missing near the bot: %s", jsonv.Marshal(around))
+	}
+	for _, key := range []string{"inRange", "passedOver"} {
+		if count, _ := jsonv.AsF64(jsonv.Get(around, key)); count < rounds {
+			t.Errorf("too few entities %s to tell by: %s", key, jsonv.Marshal(around))
+		}
 	}
 	told := evalJS(t, host, "return told;")
 	t.Logf("told %s", jsonv.Marshal(told))

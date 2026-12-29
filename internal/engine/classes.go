@@ -3,6 +3,7 @@ package engine
 import (
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 	"sync"
 
@@ -125,28 +126,42 @@ type scanCandidate struct {
 	position core.BlockPos
 }
 
+// boxRecords is the records of a box of blocks, x varying fastest, then y, then z.
 type boxRecords struct {
 	origin  core.BlockPos
 	size    [3]int32
 	records []uint16
 }
 
-func readBoxRecords(w *world.World, table *ClassTable, origin core.BlockPos, size [3]int32) boxRecords {
-	records := make([]uint16, 0, int(size[0]*size[1]*size[2]))
-	for y := range size[1] {
-		for z := range size[2] {
-			for x := range size[0] {
-				position := core.BlockPos{X: origin.X + x, Y: origin.Y + y, Z: origin.Z + z}
-				// An unloaded block reads as solid filler: nothing to see, nothing to fall into.
-				record := ClassFiller | FlagSolid
-				if state, ok := w.GetBlockState(position); ok && int(state) < len(table.States) {
-					record = table.States[state]
-				}
-				records = append(records, record)
-			}
+// notLoaded stands for a block that is not loaded; no state has this number.
+const notLoaded = block.State(math.MaxUint32)
+
+type scanScratch struct {
+	states  []block.State
+	records []uint16
+}
+
+var scanScratches = sync.Pool{New: func() any { return new(scanScratch) }}
+
+func (s *scanScratch) readBox(w *world.World, table *ClassTable, origin core.BlockPos, size [3]int32) boxRecords {
+	volume := int(size[0] * size[1] * size[2])
+	s.states = slices.Grow(s.states[:0], volume)[:volume]
+	s.records = slices.Grow(s.records[:0], volume)[:volume]
+	end := core.BlockPos{X: origin.X + size[0] - 1, Y: origin.Y + size[1] - 1, Z: origin.Z + size[2] - 1}
+	w.Chunks.ReadBlocks(origin, end, notLoaded, s.states)
+	for i, state := range s.states {
+		// An unloaded block reads as solid filler: nothing to see, nothing to fall into.
+		record := ClassFiller | FlagSolid
+		if int(state) < len(table.States) {
+			record = table.States[state]
 		}
+		s.records[i] = record
 	}
-	return boxRecords{origin: origin, size: size, records: records}
+	return boxRecords{origin: origin, size: size, records: s.records}
+}
+
+func (b *boxRecords) index(x, y, z int32) int32 {
+	return ((z-b.origin.Z)*b.size[1]+y-b.origin.Y)*b.size[0] + x - b.origin.X
 }
 
 func (b *boxRecords) at(x, y, z int32) (uint16, bool) {
@@ -154,7 +169,7 @@ func (b *boxRecords) at(x, y, z int32) (uint16, bool) {
 	if dx < 0 || dy < 0 || dz < 0 || dx >= b.size[0] || dy >= b.size[1] || dz >= b.size[2] {
 		return 0, false
 	}
-	return b.records[(dy*b.size[2]+dz)*b.size[0]+dx], true
+	return b.records[(dz*b.size[1]+dy)*b.size[0]+dx], true
 }
 
 func (b *boxRecords) or0(x, y, z int32) uint16 {
@@ -188,7 +203,9 @@ func Scan(w *world.World, table *ClassTable, feet core.BlockPos, eyes core.Vec3,
 	// One block of margin round the box, for the neighbour checks.
 	origin := core.BlockPos{X: feet.X - r - 1, Y: feet.Y - params.Down - 1, Z: feet.Z - r - 1}
 	size := [3]int32{2*r + 3, params.Down + params.Up + 3, 2*r + 3}
-	cells := readBoxRecords(w, table, origin, size)
+	scratch := scanScratches.Get().(*scanScratch)
+	defer scanScratches.Put(scratch)
+	cells := scratch.readBox(w, table, origin, size)
 	o[OutRead] = int32(len(cells.records))
 
 	var hazards int32
@@ -291,50 +308,32 @@ func Scan(w *world.World, table *ClassTable, feet core.BlockPos, eyes core.Vec3,
 	}
 	o[OutWaterDepth] = water
 
-	sky := int32(1)
-	for y := feet.Y + 2; y < feet.Y+2+48; y++ {
-		record, ok := cells.at(feet.X, y, feet.Z)
-		if !ok {
-			state, loaded := w.GetBlockState(core.BlockPos{X: feet.X, Y: y, Z: feet.Z})
-			if !loaded {
-				break
-			}
-			record = 0
-			if int(state) < len(table.States) {
-				record = table.States[state]
-			}
-		}
-		if record&FlagSolid != 0 {
-			sky = 0
-			break
-		}
+	o[OutSky] = 1
+	if skyBlocked(w, table, &cells, feet) {
+		o[OutSky] = 0
 	}
-	o[OutSky] = sky
 
 	var light int32
-	for y := range size[1] {
-		for z := range size[2] {
-			for x := range size[0] {
-				record := cells.records[(y*size[2]+z)*size[0]+x]
-				var level int32
-				switch {
-				case ClassOf(record) == int(ClassLight):
-					level = TierOf(record)
-				case record&FlagGlows != 0:
-					level = 13
-					if TierOf(record) >= 9 {
-						level = 15
-					}
-				default:
-					continue
-				}
-				distance := abs32(origin.X+x-feet.X) + abs32(origin.Y+y-feet.Y) + abs32(origin.Z+z-feet.Z)
-				light = max(light, level-distance)
+	for i, record := range cells.records {
+		var level int32
+		switch {
+		case ClassOf(record) == int(ClassLight):
+			level = TierOf(record)
+		case record&FlagGlows != 0:
+			level = 13
+			if TierOf(record) >= 9 {
+				level = 15
 			}
+		default:
+			continue
 		}
+		row, x := int32(i)/size[0], int32(i)%size[0]
+		z, y := row/size[1], row%size[1]
+		distance := abs32(origin.X+x-feet.X) + abs32(origin.Y+y-feet.Y) + abs32(origin.Z+z-feet.Z)
+		light = max(light, level-distance)
 	}
 	o[OutLightBlock] = light
-	dark := sky == 0 && light < 4
+	dark := o[OutSky] == 0 && light < 4
 	sight := int32(math.MaxInt32)
 	if dark {
 		sight = params.DarkRange
@@ -343,24 +342,21 @@ func Scan(w *world.World, table *ClassTable, feet core.BlockPos, eyes core.Vec3,
 	var candidates [Classes][]scanCandidate
 	var nearestHazard *scanCandidate
 	keep := params.PerClass * 3
+	records, up, south := cells.records, size[0], size[0]*size[1]
 	for dy := -params.Down; dy <= params.Up; dy++ {
 		for dz := -r; dz <= r; dz++ {
-			for dx := -r; dx <= r; dx++ {
-				x, y, z := feet.X+dx, feet.Y+dy, feet.Z+dz
-				record := cells.or0(x, y, z)
+			at := cells.index(feet.X-r, feet.Y+dy, feet.Z+dz)
+			for dx := -r; dx <= r; dx, at = dx+1, at+1 {
+				record := records[at]
 				class := ClassOf(record)
 				if class == int(ClassAir) {
 					continue
 				}
-				open := !cells.solid(x+1, y, z) ||
-					!cells.solid(x-1, y, z) ||
-					!cells.solid(x, y+1, z) ||
-					!cells.solid(x, y-1, z) ||
-					!cells.solid(x, y, z+1) ||
-					!cells.solid(x, y, z-1)
-				if !open {
+				// The margin round the box keeps every neighbour inside it.
+				if records[at+1]&records[at-1]&records[at+up]&records[at-up]&records[at+south]&records[at-south]&FlagSolid != 0 {
 					continue
 				}
+				x, y, z := feet.X+dx, feet.Y+dy, feet.Z+dz
 				distanceSq := int64(dx*dx + dy*dy + dz*dz)
 				if max(abs32(dx), abs32(dy), abs32(dz)) > sight {
 					continue
@@ -431,6 +427,37 @@ func Scan(w *world.World, table *ClassTable, feet core.BlockPos, eyes core.Vec3,
 		}
 	}
 	o[OutTopCount] = int32(written)
+}
+
+// skyBlocked says whether a solid block is among the 48 above the head.
+func skyBlocked(w *world.World, table *ClassTable, cells *boxRecords, feet core.BlockPos) bool {
+	const height = 48
+	bottom, top := feet.Y+2, feet.Y+2+height
+	y := bottom
+	for ; y < top; y++ {
+		record, ok := cells.at(feet.X, y, feet.Z)
+		if !ok {
+			break
+		}
+		if record&FlagSolid != 0 {
+			return true
+		}
+	}
+	if y == top {
+		return false
+	}
+	var column [height]block.State
+	above := column[:top-y]
+	w.Chunks.ReadBlocks(core.BlockPos{X: feet.X, Y: y, Z: feet.Z}, core.BlockPos{X: feet.X, Y: top - 1, Z: feet.Z}, notLoaded, above)
+	for _, state := range above {
+		if state == notLoaded {
+			return false
+		}
+		if int(state) < len(table.States) && table.States[state]&FlagSolid != 0 {
+			return true
+		}
+	}
+	return false
 }
 
 func sees(w *world.World, eyes, centre core.Vec3, target core.BlockPos) bool {

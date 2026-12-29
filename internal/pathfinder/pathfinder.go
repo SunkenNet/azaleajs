@@ -179,6 +179,18 @@ func (p *Pathfinder) Goal() (Goal, bool) {
 	return p.goal.goal, true
 }
 
+// ViewExecuting runs fn with the path being followed, which it must not keep
+// or change; false when there is none.
+func (p *Pathfinder) ViewExecuting(fn func(*ExecutingPath)) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.executing == nil {
+		return false
+	}
+	fn(p.executing)
+	return true
+}
+
 // Executing is a copy of the path being followed.
 func (p *Pathfinder) Executing() (ExecutingPath, bool) {
 	p.mu.Lock()

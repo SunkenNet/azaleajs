@@ -226,6 +226,38 @@ func (c *PalettedContainer[T]) PosFromIndex(index int) (x, y, z int) {
 // palette does not have reads as 0, as in azalea.
 func (c *PalettedContainer[T]) Get(index int) T { return c.valueFor(c.storage.Get(index)) }
 
+// GetRun is Get for the len(dst) entries from index on. It takes them out of
+// their words in order, where Get works out each entry's word again.
+func (c *PalettedContainer[T]) GetRun(index int, dst []T) {
+	s := &c.storage
+	if index < 0 || index+len(dst) > s.size {
+		panic(fmt.Sprintf("Entries %d to %d out of bounds (must be less than %d)", index, index+len(dst), s.size))
+	}
+	if len(dst) == 0 {
+		return
+	}
+	if len(s.data) == 0 {
+		value := c.valueFor(0)
+		for i := range dst {
+			dst[i] = value
+		}
+		return
+	}
+	cell := s.cellIndex(index)
+	left := s.valuesPerLong - (index - cell*s.valuesPerLong)
+	word := s.data[cell] >> (uint(s.valuesPerLong-left) * uint(s.bits))
+	for i := range dst {
+		if left == 0 {
+			cell++
+			left = s.valuesPerLong
+			word = s.data[cell]
+		}
+		dst[i] = c.valueFor(word & s.mask)
+		word >>= s.bits
+		left--
+	}
+}
+
 func (c *PalettedContainer[T]) valueFor(id uint64) T {
 	if c.kind == Global {
 		return T(id)

@@ -15,6 +15,7 @@ import (
 // RunFrame; packets it would send only reach Options.OnSend.
 func NewSimulated(opts Options, shared *world.World, pos core.Vec3) *Client {
 	c := newClient(opts)
+	c.manual = true
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.session = 1

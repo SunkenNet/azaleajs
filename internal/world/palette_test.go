@@ -1,6 +1,7 @@
 package world
 
 import (
+	"math/rand/v2"
 	"testing"
 
 	"azaleajs/internal/block"
@@ -246,5 +247,25 @@ func TestMaybeHasAndClone(t *testing.T) {
 	clone.Set(1, 6)
 	if c.Get(1) != 5 || clone.Get(1) != 6 {
 		t.Error("Clone shares memory")
+	}
+}
+
+func TestGetRunMatchesGet(t *testing.T) {
+	rng := rand.New(rand.NewPCG(3, 9))
+	for _, distinct := range []int{1, 2, 15, 16, 17, 40, 100, 250, 400} {
+		c := NewPalettedContainer[block.State](BlockStateStrategy)
+		for i := range 4096 {
+			c.Set(i, block.State(rng.IntN(distinct)))
+		}
+		for range 2000 {
+			index := rng.IntN(4097)
+			got := make([]block.State, rng.IntN(min(40, 4097-index)))
+			c.GetRun(index, got)
+			for i, value := range got {
+				if want := c.Get(index + i); value != want {
+					t.Fatalf("%d bits: entry %d is %d, want %d", c.BitsPerEntry(), index+i, value, want)
+				}
+			}
+		}
 	}
 }

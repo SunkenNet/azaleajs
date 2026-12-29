@@ -48,8 +48,8 @@ type Options struct {
 	// ClientInformation is sent during configuration; nil is vanilla's
 	// default.
 	ClientInformation *common.ClientInformation
-	// Handler gets every event, on the client's goroutine, after the frame
-	// that produced it. It must not block for long.
+	// Handler gets every event, one at a time and in order, on the goroutine
+	// that ran the frame that produced it. It must not block for long.
 	Handler func(*Client, Event)
 	Logger  *slog.Logger
 	// Worlds, Store and TabList are shared between the clients of a swarm;
@@ -253,24 +253,27 @@ type Client struct {
 	inConfig   bool
 	tagRefs    tagRefs
 	conn       *conn.Conn
-	out        *eventQueue[[]byte]
+	out        *outbox
 	inboxMu    sync.Mutex
 	inbox      []inboxItem
-	wake       chan struct{}
 	done       chan struct{}
 	stopOnce   sync.Once
 	ticks      *tickSource
-	pending    atomic.Int32
-	tickWake   chan struct{}
 	cancel     context.CancelFunc
 	closed     bool
 	session    uint64
 	ended      chan struct{}
 	ownTicks   bool
 	closedCh   chan struct{}
-	finished   chan struct{}
 	connecting bool
 	dead       bool
+
+	manual   bool         // frames run only with RunFrame
+	wanted   atomic.Bool  // there is something for a frame
+	pending  atomic.Int32 // game ticks that are due
+	framing  atomic.Bool  // a goroutine is running a frame
+	finished atomic.Bool  // the next frame is the last
+	over     bool         // the last frame has run; belongs to the one framing
 
 	profile       auth.GameProfile
 	clientInfo    common.ClientInformation
@@ -352,10 +355,7 @@ func newClient(opts Options) *Client {
 		store:      opts.Store,
 		tabRes:     opts.TabList,
 		state:      packetid.Handshake,
-		wake:       make(chan struct{}, 1),
-		tickWake:   make(chan struct{}, 1),
 		done:       make(chan struct{}),
-		finished:   make(chan struct{}),
 		ticks:      opts.ticks,
 		clientInfo: info,
 		profile:    auth.GameProfile{UUID: opts.Account.UUID(), Name: opts.Account.Username()},
@@ -382,19 +382,11 @@ func (c *Client) Done() <-chan struct{} { return c.done }
 
 func (c *Client) emit(e Event) { c.events = append(c.events, e) }
 
-// pushInbox queues a frame from the reader goroutine.
-func (c *Client) pushInbox(item inboxItem) {
+// pushInbox queues packets for the next frame.
+func (c *Client) pushInbox(items ...inboxItem) {
 	c.inboxMu.Lock()
-	c.inbox = append(c.inbox, item)
+	c.inbox = append(c.inbox, items...)
 	c.inboxMu.Unlock()
-	c.signal()
-}
-
-func (c *Client) signal() {
-	select {
-	case c.wake <- struct{}{}:
-	default:
-	}
 }
 
 func (c *Client) drainInbox() []inboxItem {
@@ -414,9 +406,11 @@ func (c *Client) queue(fn func()) {
 }
 
 // frame is one app update (packets, Update, PostUpdate) followed by ticks
-// game ticks, as azalea's tick_app does.
-func (c *Client) frame(ticks int) {
+// game ticks, as azalea's tick_app does. What it sent is in the outbox it
+// returns, for the caller to flush.
+func (c *Client) frame(ticks int) *outbox {
 	c.mu.Lock()
+	out := c.out
 	for _, it := range c.drainInbox() {
 		c.handleInbox(it)
 	}
@@ -446,6 +440,7 @@ func (c *Client) frame(ticks int) {
 			h(c, e)
 		}
 	}
+	return out
 }
 
 func (c *Client) handleInbox(it inboxItem) {

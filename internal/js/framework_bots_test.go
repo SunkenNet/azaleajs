@@ -1082,3 +1082,38 @@ func TestAfterGetsTheLiveBotRecords(t *testing.T) {
 	})
 	sameJSON(t, ran, "1", "the report is the run's shared one")
 }
+
+// The set of fellow bots that perceive() hands over is made anew only when the run's names changed.
+func TestFriendsAreTheRunsOtherBots(t *testing.T) {
+	host := startTestHost(t, newFakeEngine(), 1, nil, "")
+	result := evalWithFakes(t, host, `
+		const { Archetype } = await import('azaleajs:archetype');
+		const { native } = await import('azaleajs:runtime');
+		const known = { get botNames() { return JSON.parse(native.botNames()); }, get _namesVersion() { return native.botNamesVersion(); } };
+		const friendsOf = (archetype) => {
+		  let given = null;
+		  archetype.player.senses.perceive = (friends) => { given = friends; return { at: 0 }; };
+		  archetype.perceive();
+		  return given;
+		};
+		const run = Object.defineProperties(fakeRun(), Object.getOwnPropertyDescriptors(known));
+		const archetype = new Archetype(fakePlayer(), run);
+		native.addBotName('me');
+		native.addBotName('first');
+		const before = friendsOf(archetype);
+		const again = friendsOf(archetype);
+		native.addBotName('second');
+		const after = friendsOf(archetype);
+		class Loner extends Archetype {
+		  otherBots() { return new Set(['nobody']); }
+		}
+		const plain = new Archetype(fakePlayer(), fakeRun({}, { botNames: ['me', 'one'] }));
+		const others = archetype.otherBots();
+		others.add('stranger');
+		return { before: [...before], same: before === again, after: [...after], own: [...friendsOf(new Loner(fakePlayer(), run))],
+		  plain: [...friendsOf(plain)], fresh: [...friendsOf(archetype)] };`)
+	want := `{"before":["first"],"same":true,"after":["first","second"],"own":["nobody"],"plain":["one"],"fresh":["first","second"]}`
+	if got := jsonv.Marshal(result); got != want {
+		t.Fatalf("got %s, want %s", got, want)
+	}
+}

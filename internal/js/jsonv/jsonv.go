@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -395,6 +396,13 @@ var errTrailing = errors.New("trailing characters")
 
 // Parse reads JSON text, keeping the order of object keys; a key given twice keeps its first place and its last value.
 func Parse(text string) (Value, error) {
+	if value, ok := (&reader{text: text}).document(); ok {
+		return value, nil
+	}
+	return decode(text)
+}
+
+func decode(text string) (Value, error) {
 	decoder := json.NewDecoder(strings.NewReader(text))
 	decoder.UseNumber()
 	value, err := parseValue(decoder)
@@ -496,6 +504,9 @@ const maxPooledBuffer = 1 << 20
 
 // Marshal writes compact JSON (serde_json::to_string).
 func Marshal(value Value) string {
+	if text, ok := value.(Raw); ok {
+		return string(text)
+	}
 	buffer := marshalBuffers.Get().(*bytes.Buffer)
 	buffer.Reset()
 	write(buffer, value, "", 0)
@@ -511,6 +522,18 @@ func MarshalPretty(value Value) string {
 	var buffer bytes.Buffer
 	write(&buffer, value, "  ", 0)
 	return buffer.String()
+}
+
+// AppendInts appends the numbers as a JSON array.
+func AppendInts[T int32 | int64](out []byte, values []T) []byte {
+	out = append(slices.Grow(out, 2+5*len(values)), '[')
+	for index, value := range values {
+		if index > 0 {
+			out = append(out, ',')
+		}
+		out = strconv.AppendInt(out, int64(value), 10)
+	}
+	return append(out, ']')
 }
 
 func newline(buffer *bytes.Buffer, indent string, depth int) {

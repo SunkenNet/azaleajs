@@ -408,6 +408,11 @@ class BotContext {
     return JSON.parse(native.botNames());
   }
 
+  // Another number each time botNames may have changed.
+  get _namesVersion() {
+    return native.botNamesVersion();
+  }
+
   // A bot of the run's archetype id and join order ({ archetype, index }), or null.
   botInfo(name) {
     return JSON.parse(native.kvGet(BOT_INFO_KEY + name));
@@ -1235,6 +1240,11 @@ class RunBotContext extends BotContext {
 
   get botNames() {
     return this.shared.botNames;
+  }
+
+  // The Run's own list, which its script may change.
+  get _namesVersion() {
+    return undefined;
   }
 
   checkText(botName, source, text) {

@@ -315,20 +315,6 @@ func textEvent(t chat.FormattedText) *jsonv.Object {
 	return jsonv.Obj("text", TextOf(t), "json", ComponentJSON(t))
 }
 
-// silentPacket reports the packets of a crowd moving about, which
-// convertPacket makes no message of. They are most of a crowded run's
-// packets, so they are counted where they arrive rather than handed to the
-// bot's forwarder.
-func silentPacket(packet game.ClientboundPacket) bool {
-	switch packet.(type) {
-	case *game.ClientboundMoveEntityPos, *game.ClientboundMoveEntityPosRot, *game.ClientboundMoveEntityRot,
-		*game.ClientboundRotateHead, *game.ClientboundEntityPositionSync, *game.ClientboundSetEntityMotion,
-		*game.ClientboundSetEntityData, *game.ClientboundUpdateAttributes, *game.ClientboundSetEquipment:
-		return true
-	}
-	return false
-}
-
 func (cv *Converter) convertPacket(packet game.ClientboundPacket, out []js.BotMsg) []js.BotMsg {
 	switch p := packet.(type) {
 	case *game.ClientboundSetHealth:
@@ -384,15 +370,15 @@ func (cv *Converter) convertPacket(packet game.ClientboundPacket, out []js.BotMs
 			"pitch", f32JSON(p.Pitch),
 		)))
 	case *game.ClientboundBlockUpdate:
-		position := vec3JSON(float64(p.Pos.X), float64(p.Pos.Y), float64(p.Pos.Z))
-		out = append(out, cv.event("blockUpdate", jsonv.Obj("position", position, "stateId", u32JSON(uint32(p.BlockState)))))
+		out = append(out, js.BlockUpdates{ID: cv.id, Blocks: []int32{p.Pos.X, p.Pos.Y, p.Pos.Z, int32(p.BlockState)}})
 	case *game.ClientboundSectionBlocksUpdate:
+		blocks := make([]int32, 0, 4*len(p.States))
 		for _, state := range p.States {
-			x := p.SectionPos.X*16 + int32(state.Pos.X)
-			y := p.SectionPos.Y*16 + int32(state.Pos.Y)
-			z := p.SectionPos.Z*16 + int32(state.Pos.Z)
-			position := vec3JSON(float64(x), float64(y), float64(z))
-			out = append(out, cv.event("blockUpdate", jsonv.Obj("position", position, "stateId", u32JSON(uint32(state.State)))))
+			blocks = append(blocks, p.SectionPos.X*16+int32(state.Pos.X), p.SectionPos.Y*16+int32(state.Pos.Y),
+				p.SectionPos.Z*16+int32(state.Pos.Z), int32(state.State))
+		}
+		if len(blocks) > 0 {
+			out = append(out, js.BlockUpdates{ID: cv.id, Blocks: blocks})
 		}
 	case *game.ClientboundOpenScreen:
 		out = append(out, cv.event("openScreen", jsonv.Obj(

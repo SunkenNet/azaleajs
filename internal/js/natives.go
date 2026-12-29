@@ -5,7 +5,6 @@ import (
 	"math"
 	"os"
 	"path/filepath"
-	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -179,12 +178,19 @@ const scanWrapper = `function (bot, params, out) {
   return values.length;
 }`
 
-func install(machine *vm, state *rtState, shared *Shared, bots botMailbox) error {
+// opWrapper is what a native that fails gets anyway, without gathering its arguments: most calls are ops.
+const opWrapper = `function (bot, name, args) {
+  const result = raw(bot, name, args);
+  if (result === mark) { raise(); }
+  return result;
+}`
+
+func install(machine *vm, state *rtState, shared *Shared, bots *botMailbox) error {
 	index := state.index
 	engineOf := func() Engine { return shared.Engines[index%len(shared.Engines)] }
 	stats := func() Stats { return shared.Engine.Stats() }
 	natives := []nativeFunction{
-		{name: "op", fails: true, fn: func(args []any) any {
+		{name: "op", wrapper: opWrapper, fn: func(args []any) any {
 			bot := BotID(asU64(argF64(args, 0)))
 			name := argString(args, 1)
 			opArgs := argJSON(args, 2)
@@ -249,16 +255,7 @@ func install(machine *vm, state *rtState, shared *Shared, bots botMailbox) error
 			if length < len(state.scanBuffer) {
 				return machine.fail(fmt.Sprintf("scan needs an Int32Array of %d values", len(state.scanBuffer)))
 			}
-			var out strings.Builder
-			out.WriteByte('[')
-			for position, value := range state.scanBuffer {
-				if position > 0 {
-					out.WriteByte(',')
-				}
-				out.WriteString(strconv.FormatInt(int64(value), 10))
-			}
-			out.WriteByte(']')
-			return out.String()
+			return string(jsonv.AppendInts(nil, state.scanBuffer))
 		}},
 		{name: "spawn", fails: true, fn: func(args []any) any {
 			spec, err := specFrom(shared, argJSON(args, 0))
@@ -286,6 +283,10 @@ func install(machine *vm, state *rtState, shared *Shared, bots botMailbox) error
 			}
 			return float64(id)
 		}},
+		// Whether any listener is there for a bot's event; what nobody hears isn't handed over.
+		{name: "listens", fn: void(func(args []any) {
+			bots.listens(BotID(asU64(argF64(args, 0))), argString(args, 1), argBool(args, 2))
+		})},
 		// A timer on the script clock: virtual in a sprinted run (setTimeout, sleep).
 		{name: "timer", fn: func(args []any) any {
 			millis := argF64(args, 0)
@@ -400,14 +401,9 @@ func install(machine *vm, state *rtState, shared *Shared, bots botMailbox) error
 		{name: "stopping", fn: func([]any) any { return shared.Stopping.Load() }},
 		{name: "setStopping", fn: void(func(args []any) { shared.Stopping.Store(argBool(args, 0)) })},
 		{name: "botNames", fn: func([]any) any { return jsonv.Marshal(jsonv.From(shared.BotNames())) }},
-		{name: "addBotName", fn: void(func(args []any) {
-			name := argString(args, 0)
-			shared.botNames.update(func(names *[]string) {
-				if !slices.Contains(*names, name) {
-					*names = append(*names, name)
-				}
-			})
-		})},
+		// Another number each time the names may have changed.
+		{name: "botNamesVersion", fn: func([]any) any { return float64(shared.namesVersion.Load()) }},
+		{name: "addBotName", fn: void(func(args []any) { shared.AddBotName(argString(args, 0)) })},
 		{name: "stats", fn: func([]any) any {
 			out := jsonv.NewObject()
 			for _, counter := range stats().Values() {

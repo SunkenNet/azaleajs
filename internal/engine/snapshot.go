@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"maps"
 	"math"
 	"slices"
 	"strconv"
@@ -10,7 +11,6 @@ import (
 	"azaleajs/internal/core"
 	"azaleajs/internal/entity"
 	"azaleajs/internal/js/jsonv"
-	"azaleajs/internal/physics"
 	"azaleajs/internal/registry"
 	"azaleajs/internal/world"
 )
@@ -36,93 +36,113 @@ func optionalFloat32(value float32, ok bool) jsonv.Value {
 
 // BotStateJSON is a bot's own state as the `state` op reports it, or nil when it is not in a world.
 func BotStateJSON(c *client.Client) jsonv.Value {
-	if _, ok := c.Entity(); !ok {
+	var text jsonv.Raw
+	if !c.ViewState(func(s client.SelfView) {
+		text = jsonv.Raw(appendState(make([]byte, 0, 768), s))
+	}) {
 		return nil
 	}
-	var body physics.Body
-	c.ViewBody(func(b *physics.Body) { body = *b })
-	air := int64(20)
-	onFire := false
-	var effects entity.ActiveEffects
-	c.ViewSelf(func(e *entity.Entity) {
-		air = int64(e.Metadata.AsEntity().AirSupply / 15)
-		onFire = e.Metadata.AsEntity().OnFire
-		if len(e.Effects) > 0 {
-			effects = make(entity.ActiveEffects, len(e.Effects))
-			for effect, data := range e.Effects {
-				effects[effect] = data
-			}
-		}
-	})
-	health, hasHealth := c.Health()
-	hunger, hasHunger := c.Hunger()
-	var food, saturation, experience jsonv.Value
-	if hasHunger {
-		food = jsonv.Uint(uint64(hunger.Food))
-		saturation = f32JSON(hunger.Saturation)
-	}
-	if xp, ok := c.Experience(); ok {
-		experience = jsonv.Obj("level", jsonv.Uint(uint64(xp.Level)), "points", jsonv.Uint(uint64(xp.Total)), "progress", f32JSON(xp.Progress))
-	}
-	var entityID, dimension, heldSlot, gameMode jsonv.Value
-	if id, ok := c.MinecraftID(); ok {
-		entityID = jsonv.Int(int64(id))
-	}
-	if name, ok := c.WorldName(); ok {
-		dimension = name.String()
-	}
-	if slot, ok := c.SelectedHotbarSlot(); ok {
-		heldSlot = jsonv.Uint(uint64(slot))
-	}
-	if mode, ok := c.GameMode(); ok {
-		gameMode = mode.Name()
-	}
-	state := jsonv.Obj(
-		"position", Vec3JSON(body.Position),
-		"velocity", Vec3JSON(body.Physics.Velocity),
-		"yRot", f32JSON(body.Look.YRot),
-		"xRot", f32JSON(body.Look.XRot),
-		"onGround", body.Physics.OnGround,
-		"isInWater", body.Physics.WasTouchingWater,
-		"isInLava", body.Physics.LavaFluidHeight > 0,
-		"horizontalCollision", body.Physics.HorizontalCollision,
-		"health", optionalFloat32(health, hasHealth),
-		"food", food,
-		"saturation", saturation,
-		"oxygen", jsonv.Int(air),
-		"experience", experience,
-		"height", f32JSON(body.Dimensions.Height),
-		"width", f32JSON(body.Dimensions.Width),
-		"eyeHeight", f32JSON(body.Dimensions.EyeHeight),
-		"entityId", entityID,
-		"dimension", dimension,
-		"heldSlot", heldSlot,
-		"dead", c.Dead(),
-		"gameMode", gameMode,
-		"onFire", onFire,
-		"fallDistance", jsonv.Float(body.Physics.FallDistance),
-	)
-	addEffects(state, effects)
-	return state
+	return text
 }
 
-// addEffects adds the bot's mob effects ([name, amplifier, ticks left]) when it has any. azalea keeps them in a
+// appendState writes the state straight as text: the script of nearly every bot reads it in nearly every tick.
+func appendState(out []byte, s client.SelfView) []byte {
+	body, meta := s.Body, s.Entity.Metadata.AsEntity()
+	number := func(key string, value float32) {
+		out = append(out, key...)
+		out = jsonv.AppendFloat(out, float64(value))
+	}
+	flag := func(key string, value bool) {
+		out = append(out, key...)
+		out = strconv.AppendBool(out, value)
+	}
+	whole := func(key string, value int64) {
+		out = append(out, key...)
+		out = strconv.AppendInt(out, value, 10)
+	}
+	out = append(out, `{"position":`...)
+	out = appendVec3(out, body.Position)
+	out = append(out, `,"velocity":`...)
+	out = appendVec3(out, body.Physics.Velocity)
+	number(`,"yRot":`, body.Look.YRot)
+	number(`,"xRot":`, body.Look.XRot)
+	flag(`,"onGround":`, body.Physics.OnGround)
+	flag(`,"isInWater":`, body.Physics.WasTouchingWater)
+	flag(`,"isInLava":`, body.Physics.LavaFluidHeight > 0)
+	flag(`,"horizontalCollision":`, body.Physics.HorizontalCollision)
+	if health, ok := s.Entity.Health(); ok {
+		number(`,"health":`, health)
+	} else {
+		out = append(out, `,"health":null`...)
+	}
+	if hunger := body.Player.Hunger; hunger != nil {
+		whole(`,"food":`, int64(hunger.Food))
+		number(`,"saturation":`, hunger.Saturation)
+	} else {
+		out = append(out, `,"food":null,"saturation":null`...)
+	}
+	whole(`,"oxygen":`, int64(meta.AirSupply/15))
+	if xp := s.Experience; xp != nil {
+		whole(`,"experience":{"level":`, int64(xp.Level))
+		whole(`,"points":`, int64(xp.Total))
+		number(`,"progress":`, xp.Progress)
+		out = append(out, '}')
+	} else {
+		out = append(out, `,"experience":null`...)
+	}
+	number(`,"height":`, body.Dimensions.Height)
+	number(`,"width":`, body.Dimensions.Width)
+	number(`,"eyeHeight":`, body.Dimensions.EyeHeight)
+	if s.HasID {
+		whole(`,"entityId":`, int64(s.MinecraftID))
+	} else {
+		out = append(out, `,"entityId":null`...)
+	}
+	out = append(out, `,"dimension":`...)
+	if s.WorldName != nil {
+		out = jsonv.AppendString(out, s.WorldName.String())
+	} else {
+		out = append(out, "null"...)
+	}
+	if s.Experience != nil {
+		whole(`,"heldSlot":`, int64(s.HeldSlot))
+	} else {
+		out = append(out, `,"heldSlot":null`...)
+	}
+	flag(`,"dead":`, s.Entity.Dead)
+	out = append(out, `,"gameMode":`...)
+	if s.HasGameMode {
+		out = jsonv.AppendString(out, s.GameMode.Name())
+	} else {
+		out = append(out, "null"...)
+	}
+	flag(`,"onFire":`, meta.OnFire)
+	out = append(out, `,"fallDistance":`...)
+	out = jsonv.AppendFloat(out, body.Physics.FallDistance)
+	return append(appendEffects(out, s.Entity.Effects), '}')
+}
+
+// appendEffects adds the bot's mob effects ([name, amplifier, ticks left]) when it has any. azalea keeps them in a
 // HashMap, whose order is random; here they go in registry order.
-func addEffects(state *jsonv.Object, effects entity.ActiveEffects) {
+func appendEffects(out []byte, effects entity.ActiveEffects) []byte {
 	if len(effects) == 0 {
-		return
+		return out
 	}
-	kinds := make([]registry.MobEffect, 0, len(effects))
-	for effect := range effects {
-		kinds = append(kinds, effect)
-	}
-	slices.Sort(kinds)
-	list := make([]jsonv.Value, 0, len(kinds))
-	for _, effect := range kinds {
+	out = append(out, `,"effects":[`...)
+	for index, effect := range slices.Sorted(maps.Keys(effects)) {
+		if index > 0 {
+			out = append(out, ',')
+		}
 		data := effects[effect]
-		list = append(list, []jsonv.Value{ShortName(effect.String()), jsonv.Int(int64(data.Amplifier)), jsonv.Int(int64(data.Duration))})
+		out = append(out, '[')
+		out = jsonv.AppendString(out, ShortName(effect.String()))
+		out = append(out, ',')
+		out = strconv.AppendInt(out, int64(data.Amplifier), 10)
+		out = append(out, ',')
+		out = strconv.AppendInt(out, int64(data.Duration), 10)
+		out = append(out, ']')
 	}
-	state.Set("effects", list)
+	return append(out, ']')
 }
 
 type entitySnapshot struct {
@@ -415,7 +435,7 @@ func EntityJSON(c *client.Client, id int32, maxRange float64) jsonv.Value {
 	if distance > maxRange {
 		return nil
 	}
-	return s.json(distance)
+	return jsonv.Raw(s.appendJSON(make([]byte, 0, 768), distance))
 }
 
 // EntitiesJSON is the entities within maxRange of the bot (not the bot itself), each with its distance, from the

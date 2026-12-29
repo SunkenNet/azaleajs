@@ -63,7 +63,7 @@ func updateFluidHeightAndDoFluidPushing(p *Physics, w *world.World, checking Flu
 	if width > 0 && height > 0 && depth > 0 && width <= len(buf) && height <= len(buf) && depth <= len(buf) &&
 		width*height*depth <= len(buf) {
 		states = buf[:width*height*depth]
-		w.Chunks.ReadBlocks(core.BlockPos{X: minX, Y: minY, Z: minZ}, core.BlockPos{X: maxX - 1, Y: maxY - 1, Z: maxZ - 1}, states)
+		w.Chunks.ReadBlocks(core.BlockPos{X: minX, Y: minY, Z: minZ}, core.BlockPos{X: maxX - 1, Y: maxY - 1, Z: maxZ - 1}, 0, states)
 	}
 	for x := minX; x < maxX; x++ {
 		for y := minY; y < maxY; y++ {

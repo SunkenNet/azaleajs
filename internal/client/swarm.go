@@ -52,7 +52,7 @@ type SwarmOptions struct {
 	ServerPort uint16
 	Dial       func(ctx context.Context, address string) (net.Conn, error)
 	Logger     *slog.Logger
-	// Handler gets every bot's events, on that bot's goroutine.
+	// Handler gets every bot's events, as Options.Handler does.
 	Handler func(*Client, Event)
 	// SwarmHandler gets swarm events, one at a time, on the swarm's own
 	// goroutine.
@@ -374,7 +374,7 @@ func (s *swarmChat) shrink() {
 func (s *swarmChat) forget(c *Client) { delete(s.index, c) }
 
 // eventQueue is an unbounded queue drained by one goroutine, so a slow
-// handler or socket never blocks the bots.
+// handler never blocks the bots.
 type eventQueue[T any] struct {
 	mu     sync.Mutex
 	cond   *sync.Cond

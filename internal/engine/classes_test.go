@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"math/rand/v2"
 	"slices"
 	"testing"
 
@@ -102,5 +103,67 @@ func TestScanSeesLavaBesideTheFeet(t *testing.T) {
 	}
 	if got := out[OutTop : OutTop+5]; !slices.Equal(got, []int32{int32(ClassHazard), 9, 9, 64, 8}) {
 		t.Errorf("top %v", got)
+	}
+}
+
+// The scan reads its box and the column above it in bulk; each block has to be what the world says it is.
+func TestScanReadsEachBlockOfTheWorld(t *testing.T) {
+	random := rand.New(rand.NewPCG(11, 5))
+	w := findBlocksWorld(t, random)
+	table := &ClassTable{States: make([]uint16, block.StateCount)}
+	for state := range table.States {
+		table.States[state] = uint16(random.IntN(1 << 16))
+		if random.IntN(3) > 0 {
+			table.States[state] &^= FlagSolid
+		}
+	}
+	table.States[0] = ClassAir
+	short := &ClassTable{States: table.States[:500]}
+	recordAt := func(table *ClassTable, position core.BlockPos) (record uint16, loaded bool) {
+		state, loaded := w.GetBlockState(position)
+		if loaded && int(state) < len(table.States) {
+			return table.States[state], true
+		}
+		return ClassFiller | FlagSolid, loaded
+	}
+	var scratch scanScratch
+	blocked, open := 0, 0
+	for trial := range 3000 {
+		table := []*ClassTable{table, short}[trial%2]
+		feet := core.BlockPos{X: random.Int32N(100) - 50, Y: random.Int32N(400) - 80, Z: random.Int32N(100) - 50}
+		origin := core.BlockPos{X: feet.X - random.Int32N(9), Y: feet.Y - random.Int32N(9), Z: feet.Z - random.Int32N(9)}
+		size := [3]int32{9 + random.Int32N(9), 9 + random.Int32N(9), 9 + random.Int32N(9)}
+		cells := scratch.readBox(w, table, origin, size)
+		for range 200 {
+			position := core.BlockPos{X: origin.X + random.Int32N(size[0]), Y: origin.Y + random.Int32N(size[1]), Z: origin.Z + random.Int32N(size[2])}
+			want, _ := recordAt(table, position)
+			if got, ok := cells.at(position.X, position.Y, position.Z); !ok || got != want {
+				t.Fatalf("trial %d: record %#x (in the box: %t) at %v, want %#x", trial, got, ok, position, want)
+			}
+		}
+		want := false
+		for y := feet.Y + 2; y < feet.Y+50; y++ {
+			record, loaded := recordAt(table, core.BlockPos{X: feet.X, Y: y, Z: feet.Z})
+			state, _ := w.GetBlockState(core.BlockPos{X: feet.X, Y: y, Z: feet.Z})
+			_, inBox := cells.at(feet.X, y, feet.Z)
+			if !loaded && !inBox {
+				break
+			}
+			if record&FlagSolid != 0 && (inBox || int(state) < len(table.States)) {
+				want = true
+				break
+			}
+		}
+		if got := skyBlocked(w, table, &cells, feet); got != want {
+			t.Fatalf("trial %d: sky blocked %t above %v, want %t", trial, got, feet, want)
+		}
+		if want {
+			blocked++
+		} else {
+			open++
+		}
+	}
+	if blocked < 300 || open < 300 {
+		t.Fatalf("too few skies to tell by: %d blocked, %d open", blocked, open)
 	}
 }

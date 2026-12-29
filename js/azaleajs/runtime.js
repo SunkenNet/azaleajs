@@ -9,7 +9,9 @@
 //   __azaleajs_started(botId)                 the bot's entity exists; ops can be sent to it
 //   __azaleajs_dispatch(botId, name, json)    an event (azalea's Event or packet name)
 //   __azaleajs_sound(botId, name, x, y, z, volume, pitch)    positional sound in packet units
-//   __azaleajs_tick(botId, count)             game ticks passed for the bot (more than one when the runtime fell behind)
+//   __azaleajs_blocks(botId, numbers)         blocks changed: x, y, z and the new state's id of each
+//   __azaleajs_ticks(numbers)                 game ticks passed: the bot and how many (more than one when the runtime
+//                                             fell behind), for each bot
 //   __azaleajs_ended(botId, reason)           the bot is gone
 //   __azaleajs_resolve(pendingId, ok, json)   a pending op settled
 //   __azaleajs_timer(timerId)                 a timer is due
@@ -121,10 +123,32 @@ globalThis.__azaleajs_sound = function (botId, name, x, y, z, volume, pitch) {
   }
 };
 
-globalThis.__azaleajs_tick = function (botId, count = 1) {
+// One call for all blocks of a packet: each is an event of its own to the scripts.
+globalThis.__azaleajs_blocks = function (botId, numbers) {
   const handler = handlers.get(botId);
-  if (handler && handler.onTick) {
-    safely('tick', () => handler.onTick(count));
+  for (let at = 0; at < numbers.length; at += 4) {
+    // A listener may have let go of the bot.
+    if (!handler || !handler.onBlock || handlers.get(botId) !== handler) {
+      return;
+    }
+    try {
+      handler.onBlock(numbers[at], numbers[at + 1], numbers[at + 2], numbers[at + 3]);
+    } catch (error) {
+      reportError('event blockUpdate', error);
+    }
+  }
+};
+
+globalThis.__azaleajs_ticks = function (numbers) {
+  for (let at = 0; at < numbers.length; at += 2) {
+    const handler = handlers.get(numbers[at]);
+    if (handler && handler.onTick) {
+      try {
+        handler.onTick(numbers[at + 1]);
+      } catch (error) {
+        reportError('tick', error);
+      }
+    }
   }
 };
 

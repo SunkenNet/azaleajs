@@ -13,6 +13,9 @@ function stateInfo(id) {
   let info = infoCache.get(id);
   if (info === undefined) {
     info = JSON.parse(native.stateInfo(id));
+    if (info) {
+      info.typed = typedProperties(info.properties);
+    }
     infoCache.set(id, info);
   }
   return info;
@@ -28,16 +31,21 @@ function typed(value) {
   return value;
 }
 
+function typedProperties(properties) {
+  const out = {};
+  for (const [key, value] of Object.entries(properties || {})) {
+    out[key] = typed(value);
+  }
+  return out;
+}
+
 export class BlockState {
   constructor(info, position) {
     // The state id (azalea's BlockState) and the block's registry name (azalea's BlockKind).
     this.id = info.stateId;
     this.kind = info.name;
     this.position = position ? new Vec3(position.x, position.y, position.z) : new Vec3(0, 0, 0);
-    this.properties = {};
-    for (const [key, value] of Object.entries(info.properties || {})) {
-      this.properties[key] = typed(value);
-    }
+    this.properties = info.typed ? { ...info.typed } : typedProperties(info.properties);
     this.hardness = info.hardness;
     // Whether a survival player can mine it at all (bedrock and friends cannot be).
     this.diggable = info.diggable;

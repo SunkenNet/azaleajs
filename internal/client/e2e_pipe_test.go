@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -326,6 +327,74 @@ func TestPipeJoinLoginConfigPlay(t *testing.T) {
 	if c.LoggedIn() {
 		t.Fatal("still logged in after disconnecting")
 	}
+}
+
+// gatedConn takes nothing more from the client while its gate is locked.
+type gatedConn struct {
+	net.Conn
+	gate sync.Mutex
+}
+
+func (g *gatedConn) Read(p []byte) (int, error) {
+	g.gate.Lock()
+	defer g.gate.Unlock()
+	return g.Conn.Read(p)
+}
+
+// TestASlowSocketHoldsUpNobody has a server that stops reading one of two
+// bots: both go on ticking, and what the slow one sent arrives in the end.
+func TestASlowSocketHoldsUpNobody(t *testing.T) {
+	serverConns := make(chan net.Conn, 1)
+	var ticks sync.Map
+	count := func(c *client.Client) int32 {
+		n, _ := ticks.LoadOrStore(c, new(atomic.Int32))
+		return n.(*atomic.Int32).Load()
+	}
+	swarm := client.NewSwarm(client.SwarmOptions{
+		Address: "fake.invalid:25565", Dial: pipeDial(serverConns), Logger: simtest.QuietLogger(), ReconnectDelay: -1,
+		Handler: func(c *client.Client, e client.Event) {
+			if _, ok := e.(client.TickEvent); ok {
+				n, _ := ticks.LoadOrStore(c, new(atomic.Int32))
+				n.(*atomic.Int32).Add(1)
+			}
+		},
+	})
+	defer swarm.Close()
+	var bots []*client.Client
+	var servers []*fakeServer
+	var gates []*gatedConn
+	for i, name := range []string{"slow", "quick"} {
+		account := client.OfflineAccount(name)
+		bots = append(bots, swarm.Add(account, nil))
+		nc := &gatedConn{Conn: <-serverConns}
+		defer nc.Close()
+		s := serveLogin(t, nc, auth.GameProfile{UUID: account.UUID(), Name: name})
+		s.send(&game.ClientboundLogin{
+			EntityID: core.MinecraftEntityID(7 + i), MaxPlayers: 20, ChunkRadius: 8,
+			Common: common.CommonPlayerSpawnInfo{Dimension: core.NewIdentifier("minecraft:overworld"), GameType: core.Survival, SeaLevel: 63},
+		})
+		awaitPacket[*game.ServerboundClientTickEnd](s)
+		servers, gates = append(servers, s), append(gates, nc)
+	}
+
+	gates[0].gate.Lock()
+	time.Sleep(100 * time.Millisecond)
+	before := []int32{count(bots[0]), count(bots[1])}
+	bots[0].Chat("is anybody there")
+	until := time.Now().Add(5 * time.Second)
+	for i, bot := range bots {
+		for count(bot) < before[i]+20 {
+			if time.Now().After(until) {
+				t.Fatalf("bot %d ticked %d times while the server read nothing of bot 0", i, count(bot)-before[i])
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+	}
+	gates[0].gate.Unlock()
+	servers[0].await("the chat message", func(p common.Packet) bool {
+		m, ok := p.(*game.ServerboundChat)
+		return ok && m.Message == "is anybody there"
+	})
 }
 
 func TestPipeLoginDisconnect(t *testing.T) {

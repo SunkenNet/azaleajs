@@ -144,9 +144,22 @@ export class Archetype {
   // a few times a second; the run's other bots count as friends.
   perceive() {
     if (this.perception === null || Date.now() - this.perception.at > PERCEPTION_MILLIS) {
-      this.perception = this.senses.perceive(this.otherBots());
+      this.perception = this.senses.perceive(this._friends());
     }
     return this.perception;
+  }
+
+  // otherBots() to look at only: made anew when the run's names changed, not for every look around.
+  _friends() {
+    const version = this.run._namesVersion;
+    if (version === undefined || this.otherBots !== Archetype.prototype.otherBots) {
+      return this.otherBots();
+    }
+    if (this._friendsSet === undefined || this._friendsVersion !== version) {
+      this._friendsVersion = version;
+      this._friendsSet = this.otherBots();
+    }
+    return this._friendsSet;
   }
 
   // How much this archetype wants to run now, from 0 (not at all) to 1 (drop everything), when a Brain chooses

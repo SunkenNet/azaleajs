@@ -18,26 +18,27 @@ export class Edge extends Reaction {
     if (perception.edges === 0 || perception.falling || perception.inWater) {
       return 0;
     }
-    // Only when not on a path (the path finder plans its own drops).
-    const pathing = this.client.pathfinderState?.()?.hasGoal ?? false;
-    if (pathing) {
-      return 0;
-    }
+    // Only when not on a path (the path finder plans its own drops); asked last, as the path is the dearest to read.
+    return this.towardEdge(perception.edges) && !(this.client.pathfinderState?.()?.hasGoal ?? false) ? 0.75 : 0;
+  }
+
+  // Whether it moves toward one of the edges.
+  towardEdge(edges) {
     const velocity = this.client.physics().velocity;
     const speed = Math.hypot(velocity.x, velocity.z);
     if (speed < 0.12) {
-      return 0;
+      return false;
     }
     for (let bit = 0; bit < DIRECTIONS.length; bit++) {
-      if ((perception.edges & (1 << bit)) === 0) {
+      if ((edges & (1 << bit)) === 0) {
         continue;
       }
       const [dx, dz] = DIRECTIONS[bit];
       if ((dx * velocity.x + dz * velocity.z) / (Math.hypot(dx, dz) * speed) > 0.7) {
-        return 0.75;
+        return true;
       }
     }
-    return 0;
+    return false;
   }
 
   armed(perception) {

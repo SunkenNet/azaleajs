@@ -63,7 +63,7 @@ func benchMachine(b *testing.B) *vm {
 		replies:         map[uint64]chan<- CallResult{},
 		clock:           NewScriptClock(engine.sprint),
 	}
-	if err := install(machine, state, shared, botMailbox{newMailbox[BotMsg]()}); err != nil {
+	if err := install(machine, state, shared, newBotMailbox()); err != nil {
 		b.Fatal(err)
 	}
 	return machine

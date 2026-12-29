@@ -80,6 +80,15 @@ type PositionedSound struct {
 
 func (m PositionedSound) Bot() BotID { return m.ID }
 
+// BlockUpdates is blocks the server changed, in its order: x, y, z and the new state of each. A `blockUpdate` for each
+// of them is most of what a crowd's scripts are told.
+type BlockUpdates struct {
+	ID     BotID
+	Blocks []int32
+}
+
+func (m BlockUpdates) Bot() BotID { return m.ID }
+
 // Tick: game ticks passed for the bot. While one Tick is still queued later ticks only add to Ticks, which the
 // runtime takes with a swap to 0.
 type Tick struct {
@@ -101,6 +110,16 @@ func (m Ended) Bot() BotID   { return m.ID }
 // BotSink takes a runtime's bot messages; it never blocks.
 type BotSink interface {
 	Send(message BotMsg)
+}
+
+// TickSink is a BotSink that can take the ticks of a group of bots as one: waking its runtime for each of them costs
+// more than most take there.
+type TickSink interface {
+	BotSink
+	// HoldTicks has the sink keep each Tick from now on until ticks are handed over or something else comes.
+	HoldTicks()
+	// HandOverTicks gives the runtime what is held, if anything is, and with last set ends one HoldTicks.
+	HandOverTicks(last bool)
 }
 
 // Engine is one ECS of bots.

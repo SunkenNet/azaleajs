@@ -104,6 +104,9 @@ func call(t *testing.T, ctl *BotCtl, op string, args jsonv.Value) jsonv.Value {
 	if !ok {
 		t.Fatalf("%s is pending", op)
 	}
+	if text, ok := done.Value.(jsonv.Raw); ok {
+		return parse(t, string(text))
+	}
 	return done.Value
 }
 

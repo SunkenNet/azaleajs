@@ -264,13 +264,18 @@ func TestReadBlocksMatchesGetBlockState(t *testing.T) {
 		hi := core.BlockPos{X: lo.X + rng.Int32N(20), Y: lo.Y + rng.Int32N(6), Z: lo.Z + rng.Int32N(20)}
 		got := make([]block.State, int(hi.X-lo.X+1)*int(hi.Y-lo.Y+1)*int(hi.Z-lo.Z+1))
 		got[0] = 1
-		storage.ReadBlocks(lo, hi, got)
+		missing := []block.State{0, 1, 1 << 31}[rng.IntN(3)]
+		storage.ReadBlocks(lo, hi, missing, got)
 		i := 0
 		for z := lo.Z; z <= hi.Z; z++ {
 			for y := lo.Y; y <= hi.Y; y++ {
 				for x := lo.X; x <= hi.X; x++ {
 					pos := core.BlockPos{X: x, Y: y, Z: z}
-					if want, _ := storage.GetBlockState(pos); got[i] != want {
+					want, loaded := storage.GetBlockState(pos)
+					if !loaded {
+						want = missing
+					}
+					if got[i] != want {
 						t.Fatalf("box %v to %v: %v is %d, want %d", lo, hi, pos, got[i], want)
 					}
 					i++

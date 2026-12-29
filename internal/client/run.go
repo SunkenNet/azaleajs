@@ -3,7 +3,10 @@ package client
 import (
 	"context"
 	"errors"
+	"runtime"
+	"slices"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"azaleajs/internal/chat"
@@ -24,18 +27,21 @@ var ErrClosed = errors.New("client closed")
 // ErrNotInGame is returned for what needs the client in the play state.
 var ErrNotInGame = errors.New("client not in game")
 
+// clientsPerTicker is how many clients one goroutine ticks.
+const clientsPerTicker = 8
+
 // tickSource is a 20 TPS ticker shared by the clients it drives, so a
 // swarm's bots tick together.
 type tickSource struct {
 	mu       sync.Mutex
-	subs     map[*Client]struct{}
+	clients  []*Client // replaced, never changed
 	stop     chan struct{}
 	stopOnce sync.Once
 	ticks    func()
 }
 
 func newTickSource(interval time.Duration) *tickSource {
-	t := &tickSource{subs: map[*Client]struct{}{}, stop: make(chan struct{})}
+	t := &tickSource{stop: make(chan struct{})}
 	go t.run(interval)
 	return t
 }
@@ -48,35 +54,67 @@ func (t *tickSource) run(interval time.Duration) {
 		case <-t.stop:
 			return
 		case <-ticker.C:
-			t.tick()
+			t.tick(func(bool) {})
 		}
 	}
 }
 
-func (t *tickSource) tick() {
+// tick gives every client a game tick, on a few goroutines for all of them:
+// waking one for each costs more than most ticks do. Each takes a group of
+// clients at a time, runs their frames, which wait for nobody, calls ticked,
+// and writes what they send. A server that is slow to read from one client
+// holds up others for no longer than until the next tick, whose goroutines
+// pass that client by.
+//
+// One call of ticked, and there is at least that, has last set: every client
+// has had its tick by then.
+func (t *tickSource) tick(ticked func(last bool)) {
 	t.mu.Lock()
-	defer t.mu.Unlock()
-	if t.ticks != nil {
-		t.ticks()
+	clients, ticks := t.clients, t.ticks
+	t.mu.Unlock()
+	if ticks != nil {
+		ticks()
 	}
-	for c := range t.subs {
+	for _, c := range clients {
 		c.pending.Add(1)
-		select {
-		case c.tickWake <- struct{}{}:
-		default:
-		}
+	}
+	tickers := min((len(clients)+clientsPerTicker-1)/clientsPerTicker, runtime.GOMAXPROCS(0))
+	if tickers == 0 {
+		ticked(true)
+		return
+	}
+	next, running := new(atomic.Int64), new(atomic.Int64)
+	running.Store(int64(tickers))
+	for range tickers {
+		go func() {
+			var group [clientsPerTicker]*outbox
+			for more := true; more; {
+				sent := group[:0]
+				for len(sent) < clientsPerTicker {
+					i := next.Add(1) - 1
+					if more = i < int64(len(clients)); !more {
+						break
+					}
+					sent = append(sent, clients[i].runTicks())
+				}
+				ticked(!more && running.Add(-1) == 0)
+				for _, out := range sent {
+					out.flush()
+				}
+			}
+		}()
 	}
 }
 
 func (t *tickSource) add(c *Client) {
 	t.mu.Lock()
-	t.subs[c] = struct{}{}
+	t.clients = append(slices.Clip(t.clients), c)
 	t.mu.Unlock()
 }
 
 func (t *tickSource) remove(c *Client) {
 	t.mu.Lock()
-	delete(t.subs, c)
+	t.clients = slices.DeleteFunc(slices.Clone(t.clients), func(o *Client) bool { return o == c })
 	t.mu.Unlock()
 }
 
@@ -118,27 +156,71 @@ func (c *Client) launch(ctx context.Context, first chan<- error) {
 		c.ownTicks = true
 	}
 	c.ticks.add(c)
-	go c.run()
 	go c.lifecycle(ctx, first)
 }
 
-// run is the client's frame loop: a frame for new packets and messages,
-// and the client's pending game ticks when the ticker fires.
-func (c *Client) run() {
-	for {
-		select {
-		case <-c.finished:
-			// One last frame hands the handler the final events.
-			c.frame(0)
-			close(c.done)
-			return
-		case <-c.wake:
-			c.frame(0)
-		case <-c.tickWake:
-			n := min(c.pending.Swap(0), maxCatchUpTicks)
-			c.frame(int(n))
-		}
+// A client's frames run one at a time, on whichever goroutine has something
+// for them: the one that reads its packets, the one that ticks it, or one
+// started by signal. A goroutine that finds another running a frame leaves
+// its part to that one, which looks for more after every frame.
+
+// signal asks for a frame.
+func (c *Client) signal() {
+	if !c.wanted.Swap(true) && !c.framing.Load() && !c.manual {
+		go c.pump()
 	}
+}
+
+func (c *Client) due() bool { return c.wanted.Load() || c.pending.Load() > 0 }
+
+// pump runs frames for as long as there is something for them. It never
+// waits for the server.
+func (c *Client) pump() {
+	for c.due() {
+		out, ran := c.tryFrame()
+		if !ran {
+			return
+		}
+		out.flushLater()
+	}
+}
+
+// runTicks runs the game ticks that are due, and gives what is left to do for
+// it: writing what they send, which may take as long as the server is slow.
+func (c *Client) runTicks() *outbox {
+	if c.pending.Load() == 0 {
+		return nil
+	}
+	out, ran := c.tryFrame()
+	if !ran {
+		return nil
+	}
+	if c.due() {
+		go c.pump()
+	}
+	return out
+}
+
+// tryFrame runs one frame with the game ticks that are due, unless another
+// goroutine is running one. The caller has to look for more afterwards.
+func (c *Client) tryFrame() (out *outbox, ran bool) {
+	if !c.framing.CompareAndSwap(false, true) {
+		return nil, false
+	}
+	defer c.framing.Store(false)
+	c.wanted.Store(false)
+	ticks := min(c.pending.Swap(0), maxCatchUpTicks)
+	if c.over {
+		return nil, true
+	}
+	// The last frame hands the handler the final events.
+	last := c.finished.Load()
+	out = c.frame(int(ticks))
+	if last {
+		c.over = true
+		close(c.done)
+	}
+	return out, true
 }
 
 // lifecycle connects, waits for the session to end and, with a
@@ -237,8 +319,7 @@ func (c *Client) connect(parent context.Context) error {
 		return err
 	}
 	c.conn = cn
-	c.out = newEventQueue[[]byte]()
-	go c.writeLoop(cn, c.out)
+	c.out = &outbox{cn: cn, log: c.log}
 	go c.readLoop(cn, c.session)
 	c.actions = append(c.actions, c.sendBrandAndInformation)
 	c.signal()
@@ -251,7 +332,8 @@ func (c *Client) stop() {
 		if c.ownTicks {
 			c.ticks.close()
 		}
-		close(c.finished)
+		c.finished.Store(true)
+		c.signal()
 	})
 }
 
@@ -297,6 +379,7 @@ func (c *Client) requestDisconnect(reason chat.FormattedText) {
 // InjectPacket and frames run with RunFrame.
 func NewManual(opts Options, state packetid.State) *Client {
 	c := newClient(opts)
+	c.manual = true
 	c.session = 1
 	c.state = state
 	if state == packetid.Configuration {
@@ -312,6 +395,7 @@ func NewManual(opts Options, state packetid.State) *Client {
 // the server sent it.
 func (c *Client) InjectPacket(p conn.Packet) {
 	c.pushInbox(inboxItem{packet: p, session: c.currentSession()})
+	c.signal()
 }
 
 func (c *Client) currentSession() uint64 {

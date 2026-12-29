@@ -224,35 +224,29 @@ func (c *Client) authWithAccount(ctx context.Context, p *login.ClientboundKey) (
 	}
 }
 
+// readLoop reads the session's packets and runs the frames that handle them,
+// one for all that have arrived.
 func (c *Client) readLoop(cn *conn.Conn, session uint64) {
+	var arrived []inboxItem
 	for {
+		item := inboxItem{session: session}
 		raw, err := cn.ReadRaw()
 		if err != nil {
-			c.pushInbox(inboxItem{err: err, fatal: true, session: session})
-			return
+			item.fatal = true
+		} else {
+			item.packet, err = conn.DecodePacket(raw)
 		}
-		pk, err := conn.DecodePacket(raw)
-		if err != nil {
-			c.pushInbox(inboxItem{err: err, session: session})
+		item.err = err
+		arrived = append(arrived, item)
+		if !item.fatal && cn.Reader().Ready() {
 			continue
 		}
-		c.pushInbox(inboxItem{packet: pk, session: session})
-	}
-}
-
-func (c *Client) writeLoop(cn *conn.Conn, q *eventQueue[[]byte]) {
-	for {
-		batch, ok := q.take()
-		if !ok {
-			cn.Shutdown()
-			// The server closes its side once it sees ours closed; this is
-			// for one that doesn't.
-			time.AfterFunc(2*time.Second, func() { cn.Close() })
-			return
-		}
-		if err := cn.Writer().WriteBatch(batch...); err != nil {
-			c.log.Debug("write failed", "err", err)
-			cn.Close()
+		c.pushInbox(arrived...)
+		clear(arrived)
+		arrived = arrived[:0]
+		c.wanted.Store(true)
+		c.pump()
+		if item.fatal {
 			return
 		}
 	}

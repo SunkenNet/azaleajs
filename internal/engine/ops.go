@@ -210,44 +210,70 @@ func ItemJSON(slot uint64, stack item.ItemStack) jsonv.Value {
 	)
 }
 
-// sortedProperties is a state's properties by name. azalea's property map is a HashMap, so Rust's order varies from
-// run to run; here it is fixed.
-func sortedProperties(state block.State) [][2]string {
-	var out [][2]string
+// sortedProperties appends a state's properties by name to out. azalea's property map is a HashMap, so Rust's order
+// varies from run to run; here it is fixed.
+func sortedProperties(out [][2]string, state block.State) [][2]string {
 	for _, property := range state.Properties() {
 		value, _ := state.ValueName(property)
 		out = append(out, [2]string{property.Name(), value})
 	}
-	slices.SortFunc(out, func(a, b [2]string) int { return cmp.Or(strings.Compare(a[0], b[0]), strings.Compare(a[1], b[1])) })
+	slices.SortFunc(out, func(a, b [2]string) int { return strings.Compare(a[0], b[0]) })
 	return out
 }
 
-// BlockJSON is a block state as the scripts see it: the state and the block behaviour scripts read.
-func BlockJSON(pos core.BlockPos, state block.State) jsonv.Value {
-	behavior := state.Behavior()
-	properties := jsonv.NewObject()
-	for _, pair := range sortedProperties(state) {
-		properties.Set(pair[0], pair[1])
-	}
+// appendBlock appends a block state as the scripts see it, the state and the block behaviour scripts read: an object
+// that is still open.
+func appendBlock(out []byte, pos core.BlockPos, state block.State) []byte {
 	name := state.Block().Name()
+	hardness, air := state.Behavior().DestroyTime, state.IsAir()
 	fluid := name == "water" || name == "lava" || name == "bubble_column"
-	boundingBox := "block"
-	if state.IsCollisionEmpty() {
-		boundingBox = "empty"
+	out = jsonv.AppendString(append(out, `{"name":`...), name)
+	out = strconv.AppendUint(append(out, `,"stateId":`...), uint64(state), 10)
+	out = appendBlockPos(append(out, `,"position":`...), pos)
+	out = append(out, `,"properties":{`...)
+	var pairs [16][2]string
+	for index, pair := range sortedProperties(pairs[:0], state) {
+		if index > 0 {
+			out = append(out, ',')
+		}
+		out = append(jsonv.AppendString(out, pair[0]), ':')
+		out = jsonv.AppendString(out, pair[1])
 	}
-	return jsonv.Obj(
-		"name", name,
-		"stateId", jsonv.Uint(uint64(state)),
-		"position", blockPosJSON(pos),
-		"properties", properties,
-		"boundingBox", boundingBox,
-		"fullCube", state.IsCollisionFull(),
-		"hardness", f32JSON(behavior.DestroyTime),
-		"diggable", behavior.DestroyTime >= 0 && !fluid && !state.IsAir(),
-		"needsTool", state.Flags().Has(block.FlagRequiresCorrectToolForDrops),
-		"liquid", fluid,
-		"air", state.IsAir(),
-	)
+	if state.IsCollisionEmpty() {
+		out = append(out, `},"boundingBox":"empty"`...)
+	} else {
+		out = append(out, `},"boundingBox":"block"`...)
+	}
+	out = strconv.AppendBool(append(out, `,"fullCube":`...), state.IsCollisionFull())
+	out = jsonv.AppendFloat(append(out, `,"hardness":`...), float64(hardness))
+	out = strconv.AppendBool(append(out, `,"diggable":`...), hardness >= 0 && !fluid && !air)
+	out = strconv.AppendBool(append(out, `,"needsTool":`...), state.Flags().Has(block.FlagRequiresCorrectToolForDrops))
+	out = strconv.AppendBool(append(out, `,"liquid":`...), fluid)
+	return strconv.AppendBool(append(out, `,"air":`...), air)
+}
+
+func appendBlockPos(out []byte, pos core.BlockPos) []byte {
+	out = strconv.AppendInt(append(out, `{"x":`...), int64(pos.X), 10)
+	out = strconv.AppendInt(append(out, `,"y":`...), int64(pos.Y), 10)
+	out = strconv.AppendInt(append(out, `,"z":`...), int64(pos.Z), 10)
+	return append(out, '}')
+}
+
+// BlockJSON is a block state as the scripts see it.
+func BlockJSON(pos core.BlockPos, state block.State) jsonv.Raw {
+	return jsonv.Raw(append(appendBlock(make([]byte, 0, 320), pos, state), '}'))
+}
+
+// listJSON is an array of what appendItem appends for each item.
+func listJSON[T any](items []T, each int, appendItem func(out []byte, item T) []byte) jsonv.Raw {
+	out := append(make([]byte, 0, 2+(each+1)*len(items)), '[')
+	for index, item := range items {
+		if index > 0 {
+			out = append(out, ',')
+		}
+		out = appendItem(out, item)
+	}
+	return jsonv.Raw(append(out, ']'))
 }
 
 // BlockStateName is `minecraft:name[key=value,...]` for a block state, keys sorted, like prismarine-block's state names.
@@ -255,7 +281,7 @@ func BlockStateName(state block.State) string {
 	var out strings.Builder
 	out.WriteString("minecraft:")
 	out.WriteString(state.Block().Name())
-	properties := sortedProperties(state)
+	properties := sortedProperties(nil, state)
 	if len(properties) > 0 {
 		out.WriteByte('[')
 		for index, pair := range properties {
@@ -582,16 +608,14 @@ func runOp(ctl *BotCtl, op string, args jsonv.Value) (js.OpResult, error) {
 		if err != nil {
 			return nil, err
 		}
-		out := make([]jsonv.Value, 0, len(list))
-		for _, entry := range list {
+		return done(listJSON(list, 280, func(out []byte, entry jsonv.Value) []byte {
 			pos := blockPosArg(entry)
-			if state, ok := w.GetBlockState(pos); ok {
-				out = append(out, BlockJSON(pos, state))
-			} else {
-				out = append(out, nil)
+			state, ok := w.GetBlockState(pos)
+			if !ok {
+				return append(out, "null"...)
 			}
-		}
-		return done(out)
+			return append(appendBlock(out, pos, state), '}')
+		}))
 	case "stateIds":
 		return stateIDs(c, args)
 	case "stateInfo":
@@ -618,10 +642,10 @@ func runOp(ctl *BotCtl, op string, args jsonv.Value) (js.OpResult, error) {
 			return done(nil)
 		}
 		state, _ := w.GetBlockState(hit.BlockPos)
-		out := BlockJSON(hit.BlockPos, state).(*jsonv.Object)
-		out.Set("face", hit.Direction.String())
-		out.Set("intersect", Vec3JSON(hit.Location))
-		return done(out)
+		out := appendBlock(nil, hit.BlockPos, state)
+		out = jsonv.AppendString(append(out, `,"face":`...), hit.Direction.String())
+		out = appendVec3(append(out, `,"intersect":`...), hit.Location)
+		return done(jsonv.Raw(append(out, '}')))
 	case "lineOfSight":
 		from := vec3Arg(args, "x", "y", "z")
 		targets, ok := jsonv.AsArray(jsonv.Get(args, "targets"))
@@ -632,18 +656,15 @@ func runOp(ctl *BotCtl, op string, args jsonv.Value) (js.OpResult, error) {
 		if err != nil {
 			return nil, err
 		}
-		out := make([]jsonv.Value, 0, len(targets))
-		for _, target := range targets {
+		return done(listJSON(targets, len("false"), func(out []byte, target jsonv.Value) []byte {
 			to := vec3Arg(target, "x", "y", "z")
 			distance := to.DistanceTo(from)
 			if distance < 0.01 {
-				out = append(out, true)
-				continue
+				return append(out, "true"...)
 			}
 			hit := physics.Clip(w, physics.ClipContext{From: from, To: to, BlockShape: physics.ShapeOutline, FluidPick: physics.FluidPickNone})
-			out = append(out, hit.Miss || hit.Location.DistanceTo(from) >= distance-0.1)
-		}
-		return done(out)
+			return strconv.AppendBool(out, hit.Miss || hit.Location.DistanceTo(from) >= distance-0.1)
+		}))
 	case "world":
 		w, err := worldOf(c)
 		if err != nil {
@@ -932,15 +953,17 @@ func runOp(ctl *BotCtl, op string, args jsonv.Value) (js.OpResult, error) {
 	case "pathState":
 		pf := c.Pathfinder()
 		_, hasGoal := pf.Goal()
-		path := []jsonv.Value{}
+		path := jsonv.Raw("[]")
 		partial := false
-		if executing, ok := pf.Executing(); ok {
+		pf.ViewExecuting(func(executing *pathfinder.ExecutingPath) {
 			partial = executing.IsPathPartial
-			for _, edge := range executing.Path[:min(len(executing.Path), 64)] {
-				target := edge.Target
-				path = append(path, []jsonv.Value{jsonv.Float(float64(target.X) + 0.5), jsonv.Float(float64(target.Y)), jsonv.Float(float64(target.Z) + 0.5)})
-			}
-		}
+			path = listJSON(executing.Path[:min(len(executing.Path), 64)], 24, func(out []byte, edge pathfinder.PathEdge) []byte {
+				for axis, value := range [3]float64{float64(edge.Target.X) + 0.5, float64(edge.Target.Y), float64(edge.Target.Z) + 0.5} {
+					out = jsonv.AppendFloat(append(out, "[,,"[axis]), value)
+				}
+				return append(out, ']')
+			})
+		})
 		return done(jsonv.Obj("calculating", pf.IsCalculatingPath(), "hasGoal", hasGoal, "partial", partial, "path", path))
 	case "customClickAction":
 		id := argStr(args, "id")
@@ -1040,11 +1063,7 @@ func findBlocks(c *client.Client, args jsonv.Value) (js.OpResult, error) {
 		return nil, err
 	}
 	found := findBlocksWithin(w, origin, maxDistance, states, count)
-	positions := make([]jsonv.Value, 0, len(found))
-	for _, entry := range found {
-		positions = append(positions, blockPosJSON(entry.pos))
-	}
-	return done(positions)
+	return done(listJSON(found, 32, func(out []byte, entry foundBlock) []byte { return appendBlockPos(out, entry.pos) }))
 }
 
 type foundBlock struct {

@@ -15,6 +15,7 @@ import (
 	"net"
 	"os"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -49,6 +50,7 @@ type Engine struct {
 	bots      map[js.BotID]*engineBot
 	byUUID    map[core.UUID]*engineBot
 	simulated map[js.BotID]*SimulatedBot
+	sinks     []js.TickSink // those of the bots' that take the ticks of several bots at once
 
 	resolveMu sync.Mutex
 	resolved  map[string]ResolvedAddr
@@ -60,7 +62,7 @@ type Engine struct {
 	observer atomic.Pointer[func(*client.Client, client.Event)]
 }
 
-// SetObserver makes fn see every bot's events as they happen, on the bot's goroutine (the renderer meshes chunks
+// SetObserver makes fn see every bot's events as they happen, one at a time for each bot (the renderer meshes chunks
 // from them); nil removes it.
 func (e *Engine) SetObserver(fn func(*client.Client, client.Event)) {
 	if fn == nil {
@@ -181,6 +183,13 @@ func (e *Engine) Spawn(id js.BotID, spec js.BotSpec, sink js.BotSink) {
 		sink.Send(js.Ended{ID: id, Reason: "the engine has stopped"})
 		return
 	default:
+	}
+	if sink, ok := sink.(js.TickSink); ok {
+		e.mu.Lock()
+		if !slices.Contains(e.sinks, sink) {
+			e.sinks = append(e.sinks, sink)
+		}
+		e.mu.Unlock()
 	}
 	// Every spawn is a bot to connect: the attempt counts before anything can fail.
 	e.stats.ConnectAttempts.Add(1)
@@ -459,12 +468,14 @@ func (e *Engine) snapshotBots() []*engineBot {
 
 // runLoop is azalea's run_schedule_loop (a game tick every 50 ms, given up past ten behind) while sprint is off or no
 // bot is in lockstep, and the sprint gate while one is. The Go clients run their Update whenever packets or ops
-// arrive, so the loop's own Update is the sprint systems.
+// arrive, so the loop's own Update is the sprint systems, and without sprint there is nothing to do between ticks.
 func (e *Engine) runLoop() {
 	defer close(e.loopDone)
 	var lastUpdate, lastTick time.Time
 	var gate Gate
 	lockstepping := false
+	sleep := time.NewTimer(0)
+	defer sleep.Stop()
 	for {
 		now := time.Now()
 		if lockstepping {
@@ -474,8 +485,16 @@ func (e *Engine) runLoop() {
 				time.Sleep(time.Millisecond)
 			}
 		} else if !lastUpdate.IsZero() {
-			if elapsed := now.Sub(lastUpdate); elapsed < updateDurationTarget {
-				time.Sleep(updateDurationTarget - elapsed)
+			next := lastUpdate.Add(updateDurationTarget)
+			if !e.sprint.IsOn() && !lastTick.IsZero() {
+				next = lastTick.Add(gameTickDurationTarget)
+			}
+			if wait := next.Sub(now); wait > 0 {
+				sleep.Reset(wait)
+				select {
+				case <-sleep.C:
+				case <-e.stop:
+				}
 			}
 		}
 		select {
@@ -545,7 +564,7 @@ func (e *Engine) runLoop() {
 
 // gameTick ticks every bot of the swarm, then measures: the bots in the game, their pings and the ticks given up.
 func (e *Engine) gameTick() {
-	e.swarm.Tick()
+	e.swarm.TickGroups(e.holdTicks())
 	e.tick.Add(1)
 	bots := e.snapshotBots()
 	inGame := bots[:0:0]
@@ -558,6 +577,25 @@ func (e *Engine) gameTick() {
 	for _, bot := range inGame {
 		if PingsOn(tick, uint32(bot.id)) {
 			bot.c.WritePacket(&game.ServerboundPingRequest{Time: PingTime(e.stats)})
+		}
+	}
+}
+
+// holdTicks has the runtimes take the ticks of a group of bots at once; what it returns hands over those of a group. Not
+// in a sprint, whose gate may take a runtime for idle until it was woken.
+func (e *Engine) holdTicks() func(last bool) {
+	if e.sprint.IsOn() {
+		return func(bool) {}
+	}
+	e.mu.Lock()
+	sinks := e.sinks
+	e.mu.Unlock()
+	for _, sink := range sinks {
+		sink.HoldTicks()
+	}
+	return func(last bool) {
+		for _, sink := range sinks {
+			sink.HandOverTicks(last)
 		}
 	}
 }
@@ -612,8 +650,8 @@ func anySearching(bots []*engineBot) bool {
 	return false
 }
 
-// observe is what the engine reads of a bot's events itself, on the bot's goroutine as they happen: whether it is in
-// the game, its lockstep markers, and the measurements of measure.go.
+// observe is what the engine reads of a bot's events itself, as they happen: whether it is in the game, its lockstep
+// markers, and the measurements of measure.go.
 func (e *Engine) observe(bot *engineBot, c *client.Client, event client.Event) {
 	if fn := e.observer.Load(); fn != nil {
 		(*fn)(c, event)
@@ -659,108 +697,84 @@ func (e *Engine) observe(bot *engineBot, c *client.Client, event client.Event) {
 	}
 }
 
-// forwarder converts a bot's events and sends them on until it is gone, after its Started.
+// forwarder converts a bot's events and sends them on, as they happen, until it is gone. Those from before its Started
+// wait for that.
 type forwarder struct {
 	engine         *Engine
 	bot            *engineBot
 	sink           js.BotSink
 	connectStarted time.Time
+	diag           bool
 
-	mu      sync.Mutex
-	queue   []client.Event
-	wake    chan struct{}
-	stopped bool
+	mu        sync.Mutex
+	early     []client.Event
+	converter *Converter // nil before Started
+	ended     bool
 }
 
 func newForwarder(e *Engine, bot *engineBot, sink js.BotSink, connectStarted time.Time) *forwarder {
-	return &forwarder{engine: e, bot: bot, sink: sink, connectStarted: connectStarted, wake: make(chan struct{}, 1)}
+	return &forwarder{engine: e, bot: bot, sink: sink, connectStarted: connectStarted, diag: DiagEnabled()}
 }
 
 func (f *forwarder) handle(c *client.Client, event client.Event) {
 	f.engine.observe(f.bot, c, event)
-	if ev, ok := event.(client.PacketEvent); ok && silentPacket(ev.Packet) {
-		f.engine.stats.Packets.Add(1)
-		return
-	}
-	f.mu.Lock()
-	if f.stopped {
-		f.mu.Unlock()
-		return
-	}
-	f.queue = append(f.queue, event)
-	f.mu.Unlock()
-	select {
-	case f.wake <- struct{}{}:
-	default:
-	}
-}
-
-func (f *forwarder) take() []client.Event {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	out := f.queue
-	f.queue = nil
-	return out
+	if f.converter == nil {
+		f.early = append(f.early, event)
+		return
+	}
+	f.forward(event)
 }
 
 func (f *forwarder) start(c *client.Client, ctl *BotCtl) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	f.sink.Send(js.Started{ID: f.bot.id, Ctl: ctl})
-	go f.run(c)
+	f.converter = NewConverter(f.bot.id, f.bot.name, c, f.engine.stats, f.connectStarted)
+	for _, event := range f.early {
+		f.forward(event)
+	}
+	f.early = nil
+	go func() {
+		// The client's last frame handed over its last events before it was done.
+		<-c.Done()
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		f.end("disconnected")
+	}()
 }
 
-func (f *forwarder) run(c *client.Client) {
-	converter := NewConverter(f.bot.id, f.bot.name, c, f.engine.stats, f.connectStarted)
-	diag := DiagEnabled()
-	backlog := 0
-	var ended *string
-	finished := false
-	convert := func(events []client.Event) bool {
-		for index, event := range events {
-			if diag {
-				now := len(events) - index - 1
-				DiagEventBacklog(backlog, now)
-				backlog = now
-			}
-			for _, message := range converter.Convert(event) {
-				if end, ok := message.(js.Ended); ok {
-					reason := end.Reason
-					ended = &reason
-					continue
-				}
-				f.sink.Send(message)
-			}
-			if ended != nil {
-				return true
-			}
+func (f *forwarder) forward(event client.Event) {
+	if f.ended {
+		return
+	}
+	if f.diag {
+		DiagEventBacklog(0, 0)
+	}
+	var end *js.Ended
+	for _, message := range f.converter.Convert(event) {
+		if ended, ok := message.(js.Ended); ok {
+			end = &ended
+			continue
 		}
-		return false
+		f.sink.Send(message)
 	}
-	for !finished {
-		select {
-		case <-f.wake:
-			finished = convert(f.take())
-		case <-c.Done():
-			// The client's last frame handed over its last events before it was done.
-			finished = true
-			convert(f.take())
-		}
+	if end != nil {
+		f.end(end.Reason)
 	}
-	f.mu.Lock()
-	f.stopped = true
-	f.queue = nil
-	f.mu.Unlock()
-	if diag {
-		DiagEventBacklog(backlog, 0)
+}
+
+func (f *forwarder) end(reason string) {
+	if f.ended {
+		return
 	}
-	converter.Finish()
-	reason := "disconnected"
-	if ended != nil {
-		reason = *ended
-	}
+	f.ended = true
+	f.converter.Finish()
 	f.engine.forget(f.bot)
 	f.sink.Send(js.Ended{ID: f.bot.id, Reason: reason})
 	// Close the client so a long run with rejoins does not keep ended bots.
-	c.Close()
+	f.bot.c.Close()
 }
 
 // HostGameData is the engine's game data for a js host: the registries, the tool tables, block states, the class table

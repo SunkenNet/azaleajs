@@ -2,6 +2,7 @@ package js
 
 import (
 	"container/heap"
+	"encoding/json"
 	"fmt"
 	"math"
 	"sync/atomic"
@@ -86,7 +87,7 @@ func runtimeMain(index int, shared *Shared, control *mailbox[RtMsg], ready chan<
 		clock:           NewScriptClock(sprint),
 		caughtUp:        sprint.RegisterScript(),
 	}
-	bots := botMailbox{newMailbox[BotMsg]()}
+	bots := newBotMailbox()
 	if err := install(machine, state, shared, bots); err != nil {
 		ready <- fmt.Errorf("could not install natives: %w", err)
 		return
@@ -156,17 +157,16 @@ func runtimeMain(index int, shared *Shared, control *mailbox[RtMsg], ready chan<
 				return false
 			}
 			busyFrom := time.Now()
-			runtime.handleTimed(message)
 			// Drain whatever else is queued for bots before running jobs, to keep up under load.
-			for drained := 0; drained < 512; {
+			for drained, jobsAt := runtime.handleTimed(message), jobsEvery; drained < 512; {
 				next, ok := bots.TryRecv()
 				if !ok {
 					break
 				}
-				runtime.handleTimed(next)
-				drained++
-				if drained%32 == 0 {
+				drained += runtime.handleTimed(next)
+				if drained >= jobsAt {
 					machine.runJobs(jobError)
+					jobsAt = drained + jobsEvery
 				}
 			}
 			diag.Busy(time.Since(busyFrom))
@@ -197,11 +197,15 @@ type runtimeLoop struct {
 	machine    *vm
 	state      *rtState
 	shared     *Shared
-	bots       botMailbox
+	bots       *botMailbox
 	diag       RuntimeDiag
 	diagnosing bool
 	jobError   func(string)
+	ticked     []int64
 }
+
+// jobsEvery is how many messages are handled between two runs of the promise jobs while more are queued.
+const jobsEvery = 32
 
 func (r *runtimeLoop) handleCall(message CallMsg) {
 	var replyID uint64
@@ -229,6 +233,8 @@ func messageKind(message BotMsg) string {
 		return "started"
 	case PositionedSound:
 		return "sound"
+	case BlockUpdates:
+		return "blockUpdate"
 	case Event:
 		return message.Name
 	case Tick:
@@ -239,15 +245,18 @@ func messageKind(message BotMsg) string {
 	return "unknown"
 }
 
-func (r *runtimeLoop) handleTimed(message BotMsg) {
+func (r *runtimeLoop) handleTimed(message BotMsg) (handled int) {
 	if !r.diagnosing {
-		r.handleBotMessage(message)
-		return
+		return r.handleBotMessage(message)
 	}
 	kind := messageKind(message)
 	started := time.Now()
-	r.handleBotMessage(message)
-	r.diag.Handled(kind, time.Since(started))
+	handled = r.handleBotMessage(message)
+	elapsed := time.Since(started)
+	for range handled {
+		r.diag.Handled(kind, elapsed/time.Duration(handled))
+	}
+	return handled
 }
 
 func (r *runtimeLoop) reportError(err error) {
@@ -262,23 +271,30 @@ func (r *runtimeLoop) engine() Engine {
 	return r.shared.Engines[r.state.index%len(r.shared.Engines)]
 }
 
-func (r *runtimeLoop) handleBotMessage(message BotMsg) {
+// handleBotMessage handles the message, and with a Tick those queued right behind it. It says how many it handled.
+func (r *runtimeLoop) handleBotMessage(message BotMsg) (handled int) {
+	handled = 1
 	switch message := message.(type) {
 	case Started:
 		if r.state.quitBeforeStart[message.ID] {
 			delete(r.state.quitBeforeStart, message.ID)
 			r.engine().QuitBeforeStart(message.Ctl)
-			return
+			return handled
 		}
 		r.state.ctls[message.ID] = message.Ctl
 		r.reportError(r.machine.call("__azaleajs_started", float64(message.ID)))
 	case PositionedSound:
+		if r.bots.unheard(message) {
+			return handled
+		}
 		r.reportError(r.machine.call("__azaleajs_sound", message.ID, message.Name, message.X, message.Y, message.Z,
 			message.Volume, message.Pitch))
+	case BlockUpdates:
+		r.reportError(r.machine.call("__azaleajs_blocks", float64(message.ID), json.RawMessage(jsonv.AppendInts(nil, message.Blocks))))
 	case Event:
 		if message.Name == "bedrockReady" {
 			r.reportError(r.machine.call("__azaleajs_started", float64(message.ID)))
-			return
+			return handled
 		}
 		if message.Name == "spawn" && r.shared.Connection().Bedrock {
 			path := r.shared.takeSetting("bedrockScreenshot")
@@ -294,12 +310,14 @@ func (r *runtimeLoop) handleBotMessage(message BotMsg) {
 			text, _ := jsonv.AsString(jsonv.Get(message.Data, "text"))
 			r.shared.Log(r.state.names[message.ID], "chat", text)
 		}
+		if r.bots.unheard(message) {
+			return handled
+		}
 		r.reportError(r.machine.call("__azaleajs_dispatch", float64(message.ID), message.Name, jsonv.Marshal(message.Data)))
 	case Tick:
-		count := max(message.Ticks.Swap(0), 1)
-		r.settlePendings(message.ID)
-		r.reportError(r.machine.call("__azaleajs_tick", float64(message.ID), float64(count)))
+		return r.handleTicks(message)
 	case Ended:
+		r.bots.forget(message.ID)
 		delete(r.state.ctls, message.ID)
 		var pendingIDs []uint64
 		kept := r.state.pendings[:0]
@@ -321,6 +339,23 @@ func (r *runtimeLoop) handleBotMessage(message BotMsg) {
 		}
 		r.reportError(r.machine.call("__azaleajs_ended", float64(message.ID), message.Reason))
 	}
+	return handled
+}
+
+// handleTicks has the scripts run a tick and those of other bots queued right behind it in one call.
+func (r *runtimeLoop) handleTicks(tick Tick) (handled int) {
+	r.ticked = r.ticked[:0]
+	for more := true; more; {
+		count := max(tick.Ticks.Swap(0), 1)
+		r.settlePendings(tick.ID)
+		r.ticked = append(r.ticked, int64(tick.ID), int64(count))
+		if handled++; handled == jobsEvery {
+			break
+		}
+		tick, more = r.bots.nextTick()
+	}
+	r.reportError(r.machine.call("__azaleajs_ticks", json.RawMessage(jsonv.AppendInts(nil, r.ticked))))
+	return handled
 }
 
 type settledOp struct {
