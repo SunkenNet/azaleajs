@@ -238,6 +238,12 @@ func TestBlockOpsReadTheSimulatedWorld(t *testing.T) {
 	if got := callJSON(t, ctl, "lineOfSight", `{"x":0.5,"y":65,"z":0.5,"targets":[{"x":4.5,"y":65,"z":0.5},{"x":0.5,"y":60,"z":0.5}]}`); got != "[true,false]" {
 		t.Fatalf("lineOfSight %s", got)
 	}
+	if got := callJSON(t, ctl, "lineOfSight", `{"pairs":[[0.5,65,0.5,4.5,65,0.5],[0.5,65,0.5,0.5,60,0.5]]}`); got != "[true,false]" {
+		t.Fatalf("lineOfSight of pairs %s", got)
+	}
+	if _, err := Call(ctl, "lineOfSight", parse(t, `{"pairs":[[0.5,65,0.5]]}`)); err == nil || err.Error() != "missing number `pairs`" {
+		t.Fatalf("lineOfSight of half a pair: %v", err)
+	}
 
 	columns, _ := jsonv.AsArray(call(t, ctl, "loadedColumns", nil))
 	if len(columns) != 9 {

@@ -347,6 +347,11 @@ func simuStateReadsTheEngine(t *testing.T, w simuWorld) {
 	simuEqual(t, jsonv.Get(nearest, "category"), `"animal"`, nearest)
 	found := evalJS(t, host, "return client.world().findBlocks(['stone'], { maxDistance: 4, count: 3 }).length;")
 	simuEqual(t, found, `3`, found)
+	sight := evalJS(t, host, `
+		const { Vec3 } = await import('azaleajs:vec3');
+		const eyes = new Vec3(0.5, 65, 0.5);
+		return client.world().lineOfSight([[eyes, new Vec3(4.5, 65, 0.5)], [eyes, new Vec3(0.5, 60, 0.5)]]);`)
+	simuEqual(t, sight, `[true,false]`, sight)
 }
 
 func simuActionsSendVanillaPackets(t *testing.T, w simuWorld) {

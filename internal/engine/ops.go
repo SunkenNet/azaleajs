@@ -647,24 +647,7 @@ func runOp(ctl *BotCtl, op string, args jsonv.Value) (js.OpResult, error) {
 		out = appendVec3(append(out, `,"intersect":`...), hit.Location)
 		return done(jsonv.Raw(append(out, '}')))
 	case "lineOfSight":
-		from := vec3Arg(args, "x", "y", "z")
-		targets, ok := jsonv.AsArray(jsonv.Get(args, "targets"))
-		if !ok {
-			return nil, errors.New("targets")
-		}
-		w, err := worldOf(c)
-		if err != nil {
-			return nil, err
-		}
-		return done(listJSON(targets, len("false"), func(out []byte, target jsonv.Value) []byte {
-			to := vec3Arg(target, "x", "y", "z")
-			distance := to.DistanceTo(from)
-			if distance < 0.01 {
-				return append(out, "true"...)
-			}
-			hit := physics.Clip(w, physics.ClipContext{From: from, To: to, BlockShape: physics.ShapeOutline, FluidPick: physics.FluidPickNone})
-			return strconv.AppendBool(out, hit.Miss || hit.Location.DistanceTo(from) >= distance-0.1)
-		}))
+		return lineOfSight(c, args)
 	case "world":
 		w, err := worldOf(c)
 		if err != nil {
@@ -1029,6 +1012,45 @@ func stateIDs(c *client.Client, args jsonv.Value) (js.OpResult, error) {
 		}
 	}
 	return done(out)
+}
+
+// lineOfSight is whether nothing solid lies on each line: those of `pairs`, six numbers each from one point to another,
+// or those from x, y, z to each of `targets`.
+func lineOfSight(c *client.Client, args jsonv.Value) (js.OpResult, error) {
+	var ends func(line jsonv.Value) (from, to core.Vec3)
+	lines, ok := jsonv.AsArray(jsonv.Get(args, "pairs"))
+	if ok {
+		ends = func(pair jsonv.Value) (core.Vec3, core.Vec3) {
+			var at [6]float64
+			for index := range at {
+				value, ok := jsonv.AsF64(jsonv.At(pair, index))
+				if !ok {
+					missingArg("number", "pairs")
+				}
+				at[index] = value
+			}
+			return core.Vec3{X: at[0], Y: at[1], Z: at[2]}, core.Vec3{X: at[3], Y: at[4], Z: at[5]}
+		}
+	} else {
+		from := vec3Arg(args, "x", "y", "z")
+		if lines, ok = jsonv.AsArray(jsonv.Get(args, "targets")); !ok {
+			return nil, errors.New("targets")
+		}
+		ends = func(target jsonv.Value) (core.Vec3, core.Vec3) { return from, vec3Arg(target, "x", "y", "z") }
+	}
+	w, err := worldOf(c)
+	if err != nil {
+		return nil, err
+	}
+	return done(listJSON(lines, len("false"), func(out []byte, line jsonv.Value) []byte {
+		from, to := ends(line)
+		distance := to.DistanceTo(from)
+		if distance < 0.01 {
+			return append(out, "true"...)
+		}
+		hit := physics.Clip(w, physics.ClipContext{From: from, To: to, BlockShape: physics.ShapeOutline, FluidPick: physics.FluidPickNone})
+		return strconv.AppendBool(out, hit.Miss || hit.Location.DistanceTo(from) >= distance-0.1)
+	}))
 }
 
 func findBlocks(c *client.Client, args jsonv.Value) (js.OpResult, error) {
