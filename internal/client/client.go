@@ -165,6 +165,7 @@ type joinedState struct {
 	experience      Experience
 	cookies         map[core.Identifier][]byte
 	ids             *entity.IDIndex
+	shown           shown
 
 	mineDelay    uint32
 	mineProgress float32
@@ -183,6 +184,7 @@ func newJoinedState() *joinedState {
 		chunkBatch: chunkBatchInfo{startTime: time.Now(), aggregatedPerChk: 2 * time.Millisecond, oldSamplesWeight: 1},
 		cookies:    map[core.Identifier][]byte{},
 		ids:        entity.NewIDIndex(),
+		shown:      newShown(),
 	}
 }
 

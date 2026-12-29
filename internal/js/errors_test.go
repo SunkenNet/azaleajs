@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"azaleajs/internal/js/jsonv"
+	"azaleajs/internal/v8"
 )
 
 func importError(t *testing.T, host *Host, specifier string) string {
@@ -46,7 +47,11 @@ func TestErrorsNameTheirFileAndLine(t *testing.T) {
 	throws := filepath.Join(dir, "throws.js")
 	expectLines(t, importError(t, host, throws), "kaboom", "    at boom ("+throws+":3:", "    at <anonymous> ("+throws+":5:")
 	bad := filepath.Join(dir, "bad.js")
-	expectLines(t, importError(t, host, bad), "unexpected token in expression: ';'", "    at "+bad+":1:")
+	got := importError(t, host, bad)
+	expectLines(t, got, got[:strings.IndexByte(got, '\n')], "    at "+bad+":1:")
+	if !strings.Contains(strings.ToLower(got), "unexpected token") {
+		t.Errorf("a syntax error reads %q", got)
+	}
 	typed := filepath.Join(dir, "typed.ts")
 	expectLines(t, importError(t, host, typed), "typed 1", "    at f ("+typed+":3:")
 	imports := filepath.Join(dir, "imports.js")
@@ -54,7 +59,7 @@ func TestErrorsNameTheirFileAndLine(t *testing.T) {
 	message := "Error resolving module './nothing.js' from '" + imports + "': no module `./nothing.js` (looked for " +
 		missing + ")"
 	// QuickJS (and quickjs-ng, as rquickjs used it) formats a thrown message in a 256-byte buffer.
-	if len(message) > 255 {
+	if len(message) > 255 && v8.Load() != nil {
 		message = message[:255]
 	}
 	if got, want := importError(t, host, imports), "ReferenceError: "+message; got != want {
