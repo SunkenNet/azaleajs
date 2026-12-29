@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -260,6 +261,12 @@ func simuEventsReachJavaScript(t *testing.T, w simuWorld) {
 	simuReceive(t, bot, &game.ClientboundSetTime{GameTime: 1240})
 	running := waitJS(t, host, "return client.time.gameTime === 1240 ? client.time : null;", 5*time.Second)
 	simuEqual(t, jsonv.Get(running, "dayTime"), `2040`, running)
+	// The End's clock says nothing about the day, neither before the overworld's in a packet nor alone in one.
+	end := buf.Pair[data.WorldClock, game.ClockState]{Key: 1, Value: game.ClockState{TotalTicks: 18_000, Rate: 1}}
+	simuReceive(t, bot, &game.ClientboundSetTime{GameTime: 1300, ClockUpdates: slices.Insert(simuClock(4000, 1), 0, end)})
+	simuReceive(t, bot, &game.ClientboundSetTime{GameTime: 1320, ClockUpdates: []buf.Pair[data.WorldClock, game.ClockState]{end}})
+	running = waitJS(t, host, "return client.time.gameTime === 1320 ? client.time : null;", 5*time.Second)
+	simuEqual(t, jsonv.Get(running, "dayTime"), `4020`, running)
 
 	simuReceive(t, bot, &game.ClientboundRemoveEntities{EntityIds: []core.MinecraftEntityID{77}})
 	removed := jsonv.At(simuEventSeen(t, host, "removeEntities"), 1)

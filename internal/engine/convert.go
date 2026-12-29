@@ -501,18 +501,33 @@ func (cv *Converter) setTime(p *game.ClientboundSetTime) *jsonv.Object {
 		cv.stats.GameTimeFirst.CompareAndSwap(0, p.GameTime)
 		storeMax(&cv.stats.GameTimeLast, p.GameTime)
 	}
-	// 26.3 sends the world clocks only when they change; dayTime is null otherwise.
+	// The server sends a clock only when it changes, in any order and the End's among them. The day is the
+	// overworld's, wherever the bot is, or the first one's when the server has no clock of that name; dayTime is
+	// null when the packet has none for it.
 	var dayTime, dayRate jsonv.Value
+	overworld, known := cv.overworldClock()
 	for _, update := range p.ClockUpdates {
-		// Rust matched on the clock's Debug text, `WorldClock { id: N }`, which never names the overworld: the
-		// first clock always wins.
-		clockName := strings.ToLower(fmt.Sprintf("WorldClock { id: %d }", uint32(update.Key)))
-		if strings.Contains(clockName, "overworld") || dayTime == nil {
-			dayTime = jsonv.Uint(update.Value.TotalTicks)
-			dayRate = f32JSON(update.Value.Rate)
+		if !known || update.Key == overworld {
+			dayTime, dayRate = jsonv.Uint(update.Value.TotalTicks), f32JSON(update.Value.Rate)
+			break
 		}
 	}
 	return jsonv.Obj("gameTime", jsonv.Uint(p.GameTime), "dayTime", dayTime, "dayRate", dayRate)
+}
+
+// overworldClock is the overworld's clock as the server numbers it, false when its registry has none.
+func (cv *Converter) overworldClock() (clock data.WorldClock, known bool) {
+	if cv.client == nil {
+		return 0, false
+	}
+	cv.client.WithRegistryHolder(func(registries *data.RegistryHolder) {
+		if registries != nil {
+			var id uint32
+			id, known = registries.IdentifierToProtocolID("world_clock", core.MinecraftID("overworld"))
+			clock = data.WorldClock(id)
+		}
+	})
+	return clock, known
 }
 
 func bossEventJSON(p *game.ClientboundBossEvent) *jsonv.Object {

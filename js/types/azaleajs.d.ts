@@ -537,6 +537,7 @@ declare module 'azaleajs:client' {
     on<K extends keyof ClientEvents>(name: K, listener: ClientEvents[K]): this;
     once<K extends keyof ClientEvents>(name: K, listener: ClientEvents[K]): this;
     off<K extends keyof ClientEvents>(name: K, listener: ClientEvents[K]): this;
+    /** `dayTime` is the overworld's clock, wherever the bot is. */
     time: { gameTime: number; dayTime: number };
     commands: { rootIndex: number; entries: object[] } | null;
     bossBars: Map<string, { title: string; progress: number; color: string }>;

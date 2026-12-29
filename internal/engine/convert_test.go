@@ -173,7 +173,7 @@ func TestConvertEntityAndWorldPackets(t *testing.T) {
 			`openSignEditor {"position":{"x":1,"y":-2,"z":3},"front":true}`},
 		{"set time without clocks", packetEvent(&game.ClientboundSetTime{GameTime: 100}),
 			`setTime {"gameTime":100,"dayTime":null,"dayRate":null}`},
-		{"set time takes the first clock", packetEvent(&game.ClientboundSetTime{GameTime: 100, ClockUpdates: []buf.Pair[data.WorldClock, game.ClockState]{
+		{"set time takes the first clock when none is known as the overworld's", packetEvent(&game.ClientboundSetTime{GameTime: 100, ClockUpdates: []buf.Pair[data.WorldClock, game.ClockState]{
 			{Key: 1, Value: game.ClockState{TotalTicks: 6000, Rate: 1}},
 			{Key: 0, Value: game.ClockState{TotalTicks: 99, Rate: 2}},
 		}}), `setTime {"gameTime":100,"dayTime":6000,"dayRate":1.0}`},
@@ -525,6 +525,38 @@ func TestSetTimeMeasuresGameTicks(t *testing.T) {
 	}
 	if first, last := converter.stats.GameTimeFirst.Load(), converter.stats.GameTimeLast.Load(); first != 100 || last != 120 {
 		t.Fatalf("first %d last %d", first, last)
+	}
+}
+
+// A data pack's clocks can come before the overworld's in the registry, and a packet lists the ones that changed in any
+// order.
+func TestSetTimeReadsTheOverworldsClock(t *testing.T) {
+	e := StartSimulated()
+	defer e.Close()
+	bot, _ := joinSim(t, e, "sim_clock", 0, 0)
+	registries := bot.Client.World().Registries().Clone()
+	registries.WorldClock = data.RegistryType[struct{}]{}
+	for _, clock := range []string{"custom:moon", "minecraft:overworld", "minecraft:the_end"} {
+		registries.WorldClock.Insert(core.NewIdentifier(clock), struct{}{})
+	}
+	bot.Client.World().SetRegistries(registries)
+
+	type update = buf.Pair[data.WorldClock, game.ClockState]
+	moon := update{Key: 0, Value: game.ClockState{TotalTicks: 500, Rate: 1}}
+	overworld := update{Key: 1, Value: game.ClockState{TotalTicks: 6000, Rate: 2}}
+	end := update{Key: 2, Value: game.ClockState{TotalTicks: 18000, Rate: 1}}
+	converter := NewConverter(testBot, "bot", bot.Client, NewStats(), time.Now())
+	for _, test := range []struct {
+		clocks []update
+		want   string
+	}{
+		{[]update{end, moon, overworld}, `{"gameTime":100,"dayTime":6000,"dayRate":2.0}`},
+		{[]update{overworld, end}, `{"gameTime":100,"dayTime":6000,"dayRate":2.0}`},
+		{[]update{end, moon}, `{"gameTime":100,"dayTime":null,"dayRate":null}`},
+	} {
+		if got := jsonv.Marshal(converter.setTime(&game.ClientboundSetTime{GameTime: 100, ClockUpdates: test.clocks})); got != test.want {
+			t.Errorf("clocks %v: got %s, want %s", test.clocks, got, test.want)
+		}
 	}
 }
 
