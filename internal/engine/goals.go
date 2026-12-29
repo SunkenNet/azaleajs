@@ -159,6 +159,12 @@ func (g NearXZGoal) Success(n core.BlockPos) bool {
 	return dx*dx+dz*dz <= g.Range*g.Range
 }
 
+func (g NearXZGoal) Within(h float32) pathfinder.Box {
+	return pathfinder.XZGoal{X: floorI32(g.X), Z: floorI32(g.Z)}.Within(max(h, float32(g.Range)*pathfinder.CostHeuristic))
+}
+
+func (g NearXZGoal) Floor(n core.BlockPos) float32 { return g.Heuristic(n) }
+
 func (g InvertGoal) Heuristic(n core.BlockPos) float32 { return -g.Goal.Heuristic(n) }
 
 func (g InvertGoal) Success(n core.BlockPos) bool { return !g.Goal.Success(n) }

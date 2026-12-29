@@ -37,6 +37,31 @@ func TestNearAndComposites(t *testing.T) {
 	}
 }
 
+// TestNearXZForTheDeadEnd checks what the pathfinder's proof that a goal is
+// out of reach takes for granted about it.
+func TestNearXZForTheDeadEnd(t *testing.T) {
+	for _, text := range []string{
+		`{"type":"nearXZ","x":-3,"z":8,"range":0}`, `{"type":"nearXZ","x":4.7,"z":-2.2,"range":3}`, `{"type":"nearXZ","x":0,"z":0,"range":6.5}`,
+	} {
+		goal := parseGoalText(t, text).(NearXZGoal)
+		for _, h := range []float32{0, 5, 17, 30} {
+			box := goal.Within(h)
+			for x := int32(-20); x <= 20; x++ {
+				for z := int32(-20); z <= 20; z++ {
+					n := core.BlockPos{X: x, Y: 64, Z: z}
+					inside := x >= box.Lo.X && x <= box.Hi.X && z >= box.Lo.Z && z <= box.Hi.Z && box.Lo.Y <= 64 && box.Hi.Y >= 64
+					if !inside && (goal.Success(n) || goal.Heuristic(n) < h) {
+						t.Fatalf("%s within %v is %+v, which leaves out %v", text, h, box, n)
+					}
+					if goal.Floor(n) > goal.Heuristic(n) {
+						t.Fatalf("%s: the floor of %v is above its heuristic", text, n)
+					}
+				}
+			}
+		}
+	}
+}
+
 func TestGoalErrors(t *testing.T) {
 	for text, want := range map[string]string{
 		`{"type":"block","x":1}`:      "goal needs a number `y`: {\"type\":\"block\",\"x\":1}",

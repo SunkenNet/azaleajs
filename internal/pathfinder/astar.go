@@ -103,8 +103,13 @@ func AStar(
 	success func(RelBlockPos) bool,
 	minTimeout, maxTimeout Timeout,
 ) Path {
-	return aStar(start, heuristic, successors, success, minTimeout, maxTimeout, nil)
+	return aStar(start, heuristic, successors, success, minTimeout, maxTimeout, nil, nil)
 }
+
+// deadEndCheck reports whether a search that has opened count nodes would
+// answer the same however many more it opened, and otherwise at how many to
+// ask again. paths and scores are the best partial paths so far.
+type deadEndCheck func(st *searchState, count int, paths *[7]uint32, scores *[7]float32, start uint32) (bool, int)
 
 // cancelCheckInterval is how often a cancellable search looks at its flag.
 // A cancelled search's result is thrown away, so this cannot change a path.
@@ -117,6 +122,7 @@ func aStar(
 	success func(RelBlockPos) bool,
 	minTimeout, maxTimeout Timeout,
 	cancelled *atomic.Bool,
+	atDeadEnd deadEndCheck,
 ) Path {
 	started := time.Now()
 	st := searchStates.get()
@@ -136,6 +142,10 @@ func aStar(
 		bestPaths[i] = startID
 	}
 
+	nextCheck := math.MaxInt
+	if atDeadEnd != nil {
+		nextCheck = firstDeadEndCheck
+	}
 	numNodes := 0
 	for {
 		current, ok := st.open.pop()
@@ -186,6 +196,11 @@ func aStar(
 
 		if numNodes%10_000 == 0 && minTimeout.reached(started, numNodes) {
 			if bestPaths[6] != startID || maxTimeout.reached(started, numNodes) {
+				break
+			}
+		}
+		if numNodes >= nextCheck {
+			if ok, nextCheck = atDeadEnd(st, numNodes, &bestPaths, &bestScores, startID); ok {
 				break
 			}
 		}
@@ -298,6 +313,16 @@ func (m *nodeIndex) at(id uint32) (*searchNode, RelBlockPos) {
 	return &t.layers[i>>6&7][i&63], p
 }
 
+// has reports whether a search has reached p.
+func (m *nodeIndex) has(p RelBlockPos) bool {
+	if t := m.tiles[tileSlot(p)]; t != nil && t.origin == tileOrigin(p) {
+		layer := t.layers[p.Y&7]
+		return layer != nil && layer[tileCell(p)].cameFrom != 0
+	}
+	_, ok := m.overflow[p.Pack()]
+	return ok
+}
+
 func tileOrigin(p RelBlockPos) RelBlockPos {
 	return RelBlockPos{X: p.X &^ 7, Y: p.Y &^ 7, Z: p.Z &^ 7}
 }
@@ -380,10 +405,12 @@ func (m *nodeIndex) relax(p RelBlockPos, parent uint32, g float32) (uint32, bool
 	return m.relaxMissing(slot, p, parent, g)
 }
 
+// Group four columns of two rows in each eight-node run. This
+// keeps more of a node's horizontal neighbors in the same cache line.
+func tileCell(p RelBlockPos) int { return int(p.X&3) | int(p.Z&7)<<2 | int(p.X&4)<<3 }
+
 func (m *nodeIndex) relaxCell(layer *nodeLayer, slot int, p RelBlockPos, parent uint32, g float32) (uint32, bool) {
-	// Group four columns of two rows in each eight-node run. This
-	// keeps more of a node's horizontal neighbors in the same cache line.
-	cell := int(p.X&3) | int(p.Z&7)<<2 | int(p.X&4)<<3
+	cell := tileCell(p)
 	node := &layer[cell]
 	if node.cameFrom == 0 {
 		m.count++

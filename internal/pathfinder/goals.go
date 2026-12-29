@@ -60,6 +60,32 @@ func (g BlockPosGoal) Heuristic(n core.BlockPos) float32 {
 
 func (g BlockPosGoal) Success(n core.BlockPos) bool { return n == g.Pos }
 
+func (g BlockPosGoal) Within(h float32) Box { return around(g.Pos, h, 0) }
+
+func (g BlockPosGoal) Floor(n core.BlockPos) float32 {
+	return g.Heuristic(n) - float32(fallOverestimate*float32(max(n.Y-g.Pos.Y, 0)))
+}
+
+// fallOverestimate is how much more yHeuristic counts for each block down
+// than the cheapest way down costs, which is dropping three blocks at once.
+var fallOverestimate = float32(FallNBlocksCost[2]/2) - (WalkOffBlockCost+FallNBlocksCost[3]-CostHeuristic)/3 + 0.001
+
+// around holds the positions up to radius blocks from center, and those
+// whose heuristic to it is below h.
+func around(center core.BlockPos, h, radius float32) Box {
+	reach := func(perBlock float32) int32 {
+		if blocks := max(h/perBlock, radius); blocks < 1<<24 {
+			return int32(math.Ceil(float64(blocks))) + 1
+		}
+		return 1 << 24 // farther than any search, and no overflow
+	}
+	flat, up, down := reach(CostHeuristic), reach(yHeuristic(-1)), reach(yHeuristic(1))
+	return Box{
+		Lo: core.BlockPos{X: center.X - flat, Y: center.Y - down, Z: center.Z - flat},
+		Hi: core.BlockPos{X: center.X + flat, Y: center.Y + up, Z: center.Z + flat},
+	}
+}
+
 // XZGoal is reaching a column at any height.
 type XZGoal struct{ X, Z int32 }
 
@@ -68,6 +94,14 @@ func (g XZGoal) Heuristic(n core.BlockPos) float32 {
 }
 
 func (g XZGoal) Success(n core.BlockPos) bool { return n.X == g.X && n.Z == g.Z }
+
+func (g XZGoal) Within(h float32) Box {
+	box := around(core.BlockPos{X: g.X, Z: g.Z}, h, 0)
+	box.Lo.Y, box.Hi.Y = math.MinInt32, math.MaxInt32
+	return box
+}
+
+func (g XZGoal) Floor(n core.BlockPos) float32 { return g.Heuristic(n) }
 
 // YGoal is reaching a height.
 type YGoal struct{ Y int32 }
@@ -96,6 +130,12 @@ func (g RadiusGoal) Success(n core.BlockPos) bool {
 	dy := float32(g.Pos.Y - c.Y)
 	dz := float32(g.Pos.Z - c.Z)
 	return float32(dx*dx)+float32(dy*dy)+float32(dz*dz) <= float32(g.Radius*g.Radius)
+}
+
+func (g RadiusGoal) Within(h float32) Box { return around(g.Pos.BlockPos(), h, g.Radius) }
+
+func (g RadiusGoal) Floor(n core.BlockPos) float32 {
+	return g.Heuristic(n) - float32(fallOverestimate*max(float32(n.Center().Y-g.Pos.Y), 0))
 }
 
 // OrGoals is whichever of the goals is closest.

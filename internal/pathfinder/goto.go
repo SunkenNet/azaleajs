@@ -85,6 +85,11 @@ func CalculatePath(ctx CalculatePathCtx) *PathFoundEvent {
 
 	caller := newSuccessorsCaller(cached, ctx.Mining, ctx.Opts.SuccessorsFn)
 	goal := ctx.Goal
+	var atDeadEnd deadEndCheck
+	if d := newDeadEnd(&ctx); d != nil {
+		defer d.release()
+		atDeadEnd = d.check
+	}
 
 	started := time.Now()
 	path := aStar(
@@ -95,6 +100,7 @@ func CalculatePath(ctx CalculatePathCtx) *PathFoundEvent {
 		ctx.Opts.MinTimeout,
 		ctx.Opts.MaxTimeout,
 		ctx.cancelled,
+		atDeadEnd,
 	)
 	duration := time.Since(started)
 
