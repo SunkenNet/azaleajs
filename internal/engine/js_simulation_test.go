@@ -238,6 +238,18 @@ func simuEventsReachJavaScript(t *testing.T, w simuWorld) {
 	simuReceive(t, bot, &game.ClientboundBlockUpdate{Pos: core.BlockPos{X: 2, Y: 64, Z: 2}, BlockState: block.Default(registry.BlockKindOakPlanks)})
 	waitJS(t, host, "return events.find((e) => e[0] === 'blockUpdate' && e[1].kind === 'oak_planks') ?? null;", 5*time.Second)
 
+	// Lava that comes up beside the bot wakes the lava reaction, by the event as the client gives it.
+	evalJS(t, host, `
+		const { Reflexes } = await import('azaleajs:reactions');
+		globalThis.reflexes = new Reflexes({ player: { client }, options: {}, traits: { skill: 1 }, stopping: false, random: Math.random,
+		  perception: { position: { x: 0.5, y: 64, z: 0.5 }, inLava: false, hazards: 0 }, count() {}, problem(level, text) { throw new Error(text); } }, ['lava']);
+		await reflexes.setup();`)
+	simuReceive(t, bot, &game.ClientboundBlockUpdate{Pos: core.BlockPos{X: 2, Y: 64, Z: 1}, BlockState: block.Default(registry.BlockKindLava)})
+	pending := waitJS(t, host, "const { pending } = reflexes; return pending && { reaction: pending.reaction.id, urgency: pending.urgency };", 5*time.Second)
+	simuEqual(t, pending, `{"reaction":"lava","urgency":0.9}`, pending)
+	evalJS(t, host, "reflexes.detach();")
+	simuReceive(t, bot, &game.ClientboundBlockUpdate{Pos: core.BlockPos{X: 2, Y: 64, Z: 1}, BlockState: block.Default(registry.BlockKindAir)})
+
 	simuReceive(t, bot, &game.ClientboundOpenScreen{ContainerID: 5, MenuType: registry.MenuKindGeneric9x3, Title: chat.Text("Loot")})
 	opened := jsonv.At(simuEventSeen(t, host, "openScreen"), 1)
 	simuEqual(t, jsonv.Get(opened, "id"), `5`, opened)

@@ -3,28 +3,18 @@
 // that it did not get away from (walled in, or its goal walked it back) is covered with a block, as a player does;
 // lava that stays beside a bot that is not moving toward it is let be for a while, not fled from three times a second.
 import { Reaction, runFrom } from 'azaleajs:reactions';
-import { native } from 'azaleajs:runtime';
 import { HAZARD } from 'azaleajs:senses';
 import { Vec3 } from 'azaleajs:vec3';
 import { placeAt, buildingBlocks } from 'azaleajs:skills/build';
 
-const lavaStates = new Map();
 // Fired again this soon from about the same spot (not in lava) is the same lava: cover it.
 const AGAIN_MILLIS = 20000;
 // Lava beside it that it could neither get away from nor cover is let be this long (unless it is in it).
 const LET_BE_MILLIS = 15000;
 
-function isLava(stateId) {
-  let lava = lavaStates.get(stateId);
-  if (lava === undefined) {
-    try {
-      lava = JSON.parse(native.stateInfo(stateId))?.name === 'lava';
-    } catch {
-      lava = false;
-    }
-    lavaStates.set(stateId, lava);
-  }
-  return lava;
+// Where lava came up, when that is what the event tells, else null.
+function lavaIn(event) {
+  return event?.name === 'blockUpdate' && event.data.state?.kind === 'lava' ? event.data.position : null;
 }
 
 // The lava cells round the feet a block could cover: beside the body and one down beside it.
@@ -55,14 +45,11 @@ export class Lava extends Reaction {
     if (perception.inLava) {
       return 1;
     }
-    if (event && event.name === 'blockUpdate' && perception.position) {
-      const at = event.data.position;
-      const here = perception.position;
-      if (Math.abs(at.x - here.x) <= this.options.breakthroughRange && Math.abs(at.y - here.y) <= 3
-        && Math.abs(at.z - here.z) <= this.options.breakthroughRange && isLava(event.data.stateId)) {
-        this.breakthrough = new Vec3(at.x + 0.5, at.y, at.z + 0.5);
-        return 0.9;
-      }
+    const at = lavaIn(event);
+    const here = perception.position;
+    if (at && here && Math.abs(at.x - here.x) <= this.options.breakthroughRange && Math.abs(at.y - here.y) <= 3
+      && Math.abs(at.z - here.z) <= this.options.breakthroughRange) {
+      return 0.9;
     }
     if (Date.now() < (this.letBeUntil ?? 0) && this.letBeAt && perception.position
       && Math.abs(perception.position.x - this.letBeAt.x) + Math.abs(perception.position.z - this.letBeAt.z) < 2) {
@@ -106,12 +93,12 @@ export class Lava extends Reaction {
       ctx.count('let-be');
       return;
     }
+    // The nearest lava it knows of: what just came up, or what its senses saw.
     const hazard = ctx.perception.nearestHazard;
-    let source = this.breakthrough ?? null;
-    this.breakthrough = null;
-    if (source === null && hazard && hazard.tier >= 9) {
-      source = new Vec3(hazard.x + 0.5, hazard.y, hazard.z + 0.5);
-    }
+    const known = [lavaIn(ctx.event), hazard?.tier >= 9 ? hazard : null].filter((at) => at !== null)
+      .map((at) => new Vec3(at.x + 0.5, at.y, at.z + 0.5))
+      .sort((a, b) => here.distanceTo(a) - here.distanceTo(b));
+    let source = known[0] ?? null;
     if (source === null) {
       // In lava with none seen: back the way it was facing.
       const view = client.viewVector();

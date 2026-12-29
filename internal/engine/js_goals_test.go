@@ -483,6 +483,7 @@ func TestGoalsReactionsTriggerAndAct(t *testing.T) {
         const { registry } = await import('azaleajs:registry');
         const { HAZARD } = await import('azaleajs:senses');
         const { ItemStack } = await import('azaleajs:item');
+        const { BlockState } = await import('azaleajs:block');
         const { PlaceMemory } = await import('azaleajs:senses');
         const known = await loadReactions();
         const base = (extra = {}) => ({ position: new Vec3(0.5, 64, 0.5), fuse: null, explosive: null, inLava: false, hazards: 0, edges: 0,
@@ -511,11 +512,17 @@ func TestGoalsReactionsTriggerAndAct(t *testing.T) {
         // Lava: in it; beside the feet; a block turning to lava where it digs.
         const lava = make('lava');
         out.lava = [lava.trigger(base({ inLava: true }), null), lava.trigger(base({ hazards: HAZARD.LAVA_NEAR }), null), lava.trigger(base(), null)];
-        const lavaState = registry().block('lava').defaultState;
-        out.breakthrough = lava.trigger(base(), { name: 'blockUpdate', data: { position: { x: 1, y: 64, z: 2 }, stateId: lavaState } });
-        out.farLava = make('lava').trigger(base(), { name: 'blockUpdate', data: { position: { x: 20, y: 64, z: 2 }, stateId: lavaState } });
-        await lava.run(ctxFor(lava, base()));
-        out.lavaActs = [lava.client.calls.some((call) => call[0] === 'stopMining'), lava.player.calls.some((call) => call[0] === 'walkStraight')];
+        const update = (kind, x) => ({ name: 'blockUpdate', data: { position: new Vec3(x, 64, 2), state: BlockState.fromId(registry().block(kind).defaultState) } });
+        out.breakthrough = lava.trigger(base(), update('lava', 1));
+        out.notLava = [make('lava').trigger(base(), update('lava', 20)), make('lava').trigger(base(), update('stone', 1))];
+        const heading = (reaction) => reaction.player.calls.find((call) => call[0] === 'walkStraight')?.[1];
+        await lava.run({ ...ctxFor(lava, base()), event: update('lava', 1) });
+        out.lavaActs = [lava.client.calls.some((call) => call[0] === 'stopMining'), heading(lava)];
+        // One it missed is not what it runs from later: that is the lava it sees then, west of it.
+        const later = make('lava');
+        later.trigger(base(), update('lava', 1));
+        await later.run(ctxFor(later, base({ nearestHazard: { tier: 9, x: -2, y: 64, z: 0 } })));
+        out.lavaLater = heading(later);
         // Drowning: air 4 of 20 under water.
         const drowning = make('drowning');
         out.drowning = [drowning.trigger(base({ eyesInWater: true, air: 4 })), drowning.trigger(base({ eyesInWater: true, air: 15 }))];
@@ -567,11 +574,14 @@ func TestGoalsReactionsTriggerAndAct(t *testing.T) {
 	if goalsNum(goalsAt(result, "breakthrough")) != 0.9 {
 		t.Errorf("breakthrough: %s", shown)
 	}
-	if goalsNum(goalsAt(result, "farLava")) != 0 {
-		t.Errorf("farLava: %s", shown)
+	if !goalsSame(t, goalsAt(result, "notLava"), `[0, 0]`) {
+		t.Errorf("lava far off, stone beside it: %s", shown)
 	}
-	if !goalsSame(t, goalsAt(result, "lavaActs"), `[true, true]`) {
-		t.Errorf("stops the dig and runs: %s", shown)
+	if !goalsSame(t, goalsAt(result, "lavaActs"), `[true, 153]`) {
+		t.Errorf("stops the dig and runs away from the lava, to the north-west: %s", shown)
+	}
+	if goalsNum(goalsAt(result, "lavaLater")) != -90 {
+		t.Errorf("runs east, from the lava it sees: %s", shown)
 	}
 	if !(goalsNum(goalsAt(result, "drowning", 0)) > 0.6 && goalsNum(goalsAt(result, "drowning", 1)) == 0) {
 		t.Errorf("drowning: %s", shown)
