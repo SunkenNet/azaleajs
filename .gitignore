@@ -1,5 +1,6 @@
 # Builds
 /target/
+/internal/v8/library/
 
 # Runs, reports, logs
 /run/

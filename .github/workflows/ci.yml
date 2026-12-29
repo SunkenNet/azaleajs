@@ -63,6 +63,13 @@ jobs:
           CGO_ENABLED=0 go vet -tags render ./...
       - name: Test
         run: go test ./...
+      # The release's Linux build runs its scripts in V8, and every other build in QuickJS.
+      - name: Test the scripts in V8
+        if: runner.os == 'Linux'
+        run: |
+          scripts/v8.sh linux_amd64
+          CGO_ENABLED=0 go vet -tags v8 ./...
+          go test -tags v8 ./internal/js ./internal/v8 ./internal/cli/...
       - name: Build
         env:
           CGO_ENABLED: 0

@@ -12,17 +12,16 @@ import (
 	"unicode/utf8"
 
 	"azaleajs/internal/js/jsonv"
-	"modernc.org/quickjs"
 )
 
-// Arguments as the natives read them: a JavaScript value converted by modernc.org/quickjs (string, int, float64,
-// bool, nil for null, quickjs.Undefined, *quickjs.Object as JSON).
+// Arguments as the natives read them: a JavaScript value as the engine hands it over (string, int, float64, bool, nil for
+// null, undefinedValue, an object as JSON).
 
 func argument(args []any, index int) any {
 	if index < len(args) {
 		return args[index]
 	}
-	return quickjs.Undefined{}
+	return undefinedValue{}
 }
 
 func argF64(args []any, index int) float64 {
@@ -60,9 +59,9 @@ func argString(args []any, index int) string {
 		return strconv.FormatBool(value)
 	case nil:
 		return "null"
-	case quickjs.Undefined:
+	case undefinedValue:
 		return "undefined"
-	case *quickjs.Object:
+	case objectValue:
 		return value.String()
 	}
 	return fmt.Sprint(argument(args, index))
@@ -70,7 +69,7 @@ func argString(args []any, index int) string {
 
 func argOptionalString(args []any, index int) *string {
 	switch argument(args, index).(type) {
-	case nil, quickjs.Undefined:
+	case nil, undefinedValue:
 		return nil
 	}
 	text := argString(args, index)
@@ -87,7 +86,7 @@ func argBool(args []any, index int) bool {
 		return value != 0 && !math.IsNaN(value)
 	case string:
 		return value != ""
-	case nil, quickjs.Undefined:
+	case nil, undefinedValue:
 		return false
 	}
 	return true
@@ -121,7 +120,7 @@ func asI32(value float64) int32 {
 	return int32(value)
 }
 
-var undefined = quickjs.Undefined{}
+var undefined = undefinedValue{}
 
 // void is a native that answers undefined.
 func void(fn func(args []any)) func([]any) any {
