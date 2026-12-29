@@ -106,6 +106,9 @@ type Entity struct {
 	Attributes Attributes
 	Effects    ActiveEffects
 	Metadata   Metadata
+	// MetadataChanges counts the packets applied to Metadata, for whoever
+	// keeps a copy of what it says. Health and Pose also change without one.
+	MetadataChanges uint32
 
 	Jumping       bool
 	Crouching     bool
@@ -224,6 +227,7 @@ func (e *Entity) AfterMetadata() {
 // ApplyMetadata applies a set_entity_data packet's items.
 func (e *Entity) ApplyMetadata(items MetadataItems) error {
 	err := ApplyMetadata(e.Metadata, items)
+	e.MetadataChanges++
 	e.AfterMetadata()
 	return err
 }

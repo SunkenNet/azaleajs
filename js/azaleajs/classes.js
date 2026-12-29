@@ -311,7 +311,8 @@ class ClassTable {
 
   // The packed record of a name ('creeper', 'minecraft:iron_ore'), 0 when there is no such entry.
   record(kind, name) {
-    const id = this.ids[kind].get(String(name).replace(/^minecraft:/, ''));
+    const ids = this.ids[kind];
+    const id = ids.get(name) ?? ids.get(String(name).replace(/^minecraft:/, ''));
     return id === undefined ? 0 : this.records[kind][id];
   }
 

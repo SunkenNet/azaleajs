@@ -43,6 +43,7 @@ type Engine struct {
 	nextID  atomic.Uint64
 	tick    atomic.Uint64
 	sent    *SentLog
+	shown   shownWorlds
 
 	mu        sync.Mutex
 	bots      map[js.BotID]*engineBot
@@ -259,7 +260,7 @@ func (e *Engine) attach(bot *engineBot) {
 		},
 		stats.CountPathRequests,
 	)
-	bot.forward.start(bot.c, NewBotCtl(bot.id, bot.c, stats, e.SnapshotTick))
+	bot.forward.start(bot.c, NewBotCtl(bot.id, bot.c, stats, e.SnapshotTick, &e.shown))
 }
 
 func debugJoinf(format string, args ...any) {
@@ -677,6 +678,10 @@ func newForwarder(e *Engine, bot *engineBot, sink js.BotSink, connectStarted tim
 
 func (f *forwarder) handle(c *client.Client, event client.Event) {
 	f.engine.observe(f.bot, c, event)
+	if ev, ok := event.(client.PacketEvent); ok && silentPacket(ev.Packet) {
+		f.engine.stats.Packets.Add(1)
+		return
+	}
 	f.mu.Lock()
 	if f.stopped {
 		f.mu.Unlock()

@@ -29,7 +29,7 @@ func startJSHost(t *testing.T, e *Engine, scenario string) *js.Host {
 	return host
 }
 
-func evalJS(t *testing.T, host *js.Host, code string) jsonv.Value {
+func evalJS(t testing.TB, host *js.Host, code string) jsonv.Value {
 	t.Helper()
 	value, err := host.Call(0, "__azaleajs_eval", jsonv.Obj("code", code), 120*time.Second)
 	if err != nil {

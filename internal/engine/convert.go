@@ -315,6 +315,20 @@ func textEvent(t chat.FormattedText) *jsonv.Object {
 	return jsonv.Obj("text", TextOf(t), "json", ComponentJSON(t))
 }
 
+// silentPacket reports the packets of a crowd moving about, which
+// convertPacket makes no message of. They are most of a crowded run's
+// packets, so they are counted where they arrive rather than handed to the
+// bot's forwarder.
+func silentPacket(packet game.ClientboundPacket) bool {
+	switch packet.(type) {
+	case *game.ClientboundMoveEntityPos, *game.ClientboundMoveEntityPosRot, *game.ClientboundMoveEntityRot,
+		*game.ClientboundRotateHead, *game.ClientboundEntityPositionSync, *game.ClientboundSetEntityMotion,
+		*game.ClientboundSetEntityData, *game.ClientboundUpdateAttributes, *game.ClientboundSetEquipment:
+		return true
+	}
+	return false
+}
+
 func (cv *Converter) convertPacket(packet game.ClientboundPacket, out []js.BotMsg) []js.BotMsg {
 	switch p := packet.(type) {
 	case *game.ClientboundSetHealth:

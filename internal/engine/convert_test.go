@@ -548,3 +548,23 @@ func TestHelpers(t *testing.T) {
 		}
 	}
 }
+
+// What the engine counts without converting must be what conversion makes nothing of.
+func TestSilentPacketsMakeNoMessage(t *testing.T) {
+	for _, packet := range []game.ClientboundPacket{
+		&game.ClientboundMoveEntityPos{}, &game.ClientboundMoveEntityPosRot{}, &game.ClientboundMoveEntityRot{},
+		&game.ClientboundRotateHead{}, &game.ClientboundEntityPositionSync{}, &game.ClientboundSetEntityMotion{},
+		&game.ClientboundSetEntityData{}, &game.ClientboundUpdateAttributes{}, &game.ClientboundSetEquipment{},
+	} {
+		if !silentPacket(packet) {
+			t.Errorf("%T is converted", packet)
+		}
+		stats := NewStats()
+		if out := NewConverter(1, "bot", nil, stats, time.Now()).Convert(packetEvent(packet)); len(out) != 0 {
+			t.Errorf("%T makes %v", packet, out)
+		}
+	}
+	if silentPacket(nil) || silentPacket(&game.ClientboundSetHealth{}) {
+		t.Error("a packet scripts hear of is silent")
+	}
+}

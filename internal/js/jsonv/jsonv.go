@@ -95,11 +95,23 @@ func AppendFloat(out []byte, value float64) []byte {
 		}
 		return append(out, "0.0"...)
 	}
-	var scratch, digitBuffer [32]byte
 	if value < 0 {
 		out = append(out, '-')
 		value = -value
 	}
+	if value >= 1e-5 && value < 1e15 {
+		// Plain decimals, nearly every number a snapshot writes.
+		if whole := int64(value); float64(whole) == value {
+			return append(strconv.AppendInt(out, whole, 10), ".0"...)
+		}
+		return strconv.AppendFloat(out, value, 'f', -1, 64)
+	}
+	return appendDigits(out, value)
+}
+
+// appendDigits writes a positive value from its shortest digits.
+func appendDigits(out []byte, value float64) []byte {
+	var scratch, digitBuffer [32]byte
 	scientific := strconv.AppendFloat(scratch[:0], value, 'e', -1, 64)
 	exponentAt := bytes.IndexByte(scientific, 'e')
 	digits := digitBuffer[:0]

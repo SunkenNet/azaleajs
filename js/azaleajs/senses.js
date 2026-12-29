@@ -220,6 +220,15 @@ class Recall {
   }
 }
 
+// What an entity scores (EntityMemory.score) the moment it is seen, this far off.
+function worthOf(record, dx, dy, dz) {
+  const tier = tierOf(record) + 1;
+  return (tier * tier) / (1 + Math.sqrt(dx * dx + dy * dy + dz * dz) / 16);
+}
+
+// What the slots of a memory score while one look or claim lasts (EntityMemory.rank): scratch that all memories share.
+let slotScores = new Float64Array(32);
+
 // Remembered entities, struct-of-arrays: id, class record, bits, position, seen-at, hurt-at, hits taken from it.
 // Times are seconds since the memory was made, as float32.
 export class EntityMemory {
@@ -232,6 +241,8 @@ export class EntityMemory {
     this.xyz = new Float32Array(capacity * 3);
     this.seen = new Float32Array(capacity);
     this.hurt = new Float32Array(capacity);
+    // The slot that scores lowest, as last ranked.
+    this.worst = 0;
     this.views = [];
     for (let slot = 0; slot < capacity; slot++) {
       this.views.push(new Recall(this, slot));
@@ -258,12 +269,7 @@ export class EntityMemory {
   }
 
   slotOf(id) {
-    for (let slot = 0; slot < this.capacity; slot++) {
-      if (this.ids[slot] === id) {
-        return slot;
-      }
-    }
-    return -1;
+    return this.ids.indexOf(id);
   }
 
   get(id) {
@@ -287,35 +293,57 @@ export class EntityMemory {
     return (tier + 1) * (tier + 1) * (1 / (1 + age / 10)) * (1 / (1 + distance / 16));
   }
 
+  // Scores every slot, a free one below all others. A look ranks once and rescores the slots it changes: in a crowd
+  // nearly everything in sight is turned down by the same worst slot.
+  rank(now, here) {
+    if (slotScores.length < this.capacity) {
+      slotScores = new Float64Array(this.capacity);
+    }
+    for (let slot = 0; slot < this.capacity; slot++) {
+      slotScores[slot] = this.ids[slot] === -1 ? -Infinity : this.score(slot, now, here.x, here.y, here.z);
+    }
+    this.findWorst();
+  }
+
+  rescore(slot, now, here) {
+    const lowest = slotScores[this.worst];
+    const score = this.score(slot, now, here.x, here.y, here.z);
+    slotScores[slot] = score;
+    if (slot === this.worst) {
+      this.findWorst();
+    } else if (score < lowest || (score === lowest && slot < this.worst)) {
+      this.worst = slot;
+    }
+  }
+
+  findWorst() {
+    let worst = 0;
+    for (let slot = 1; slot < this.capacity; slot++) {
+      if (slotScores[slot] < slotScores[worst]) {
+        worst = slot;
+      }
+    }
+    this.worst = worst;
+  }
+
   // The slot for this entity: its own, a free one, else the one with the lowest score (unless the newcomer scores
   // lower still: then -1, and it is not remembered).
   claim(id, record, now, here, x, y, z) {
-    let slot = this.slotOf(id);
+    const slot = this.slotOf(id);
     if (slot >= 0) {
       return slot;
     }
-    slot = this.slotOf(-1);
-    if (slot < 0) {
-      let worst = -1;
-      let worstScore = Infinity;
-      for (let index = 0; index < this.capacity; index++) {
-        const score = this.score(index, now, here.x, here.y, here.z);
-        if (score < worstScore) {
-          worst = index;
-          worstScore = score;
-        }
-      }
-      const dx = x - here.x;
-      const dy = y - here.y;
-      const dz = z - here.z;
-      const tier = tierOf(record) + 1;
-      const newcomer = (tier * tier) / (1 + Math.sqrt(dx * dx + dy * dy + dz * dz) / 16);
-      if (newcomer <= worstScore) {
-        return -1;
-      }
-      slot = worst;
-      this.release(slot);
+    this.rank(now, here);
+    return this.take(id, record, worthOf(record, x - here.x, y - here.y, z - here.z));
+  }
+
+  // The worst slot (as ranked) for a newcomer that scores `worth`, or -1 when that is no more than the slot scores.
+  take(id, record, worth) {
+    const slot = this.worst;
+    if (!(worth > slotScores[slot])) {
+      return -1;
     }
+    this.release(slot);
     this.ids[slot] = id;
     this.records[slot] = record;
     this.bits[slot] = 0;
@@ -542,6 +570,7 @@ export class Senses {
     this.perception = null;
     // Reused lists for look().
     this.candidates = [];
+    this.worths = [];
     this.targets = [];
     this.targetPool = [];
     this.seenList = [];
@@ -779,7 +808,12 @@ export class Senses {
     const dz = tz - ez;
     const length = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
     const cosine = (facing.x * dx + facing.y * dy + facing.z * dz) / length;
-    return cosine >= Math.cos((this.options.fieldOfView / 2) * Math.PI / 180);
+    return cosine >= this.viewEdge();
+  }
+
+  // The cosine of the angle from straight ahead to the edge of its field of view.
+  viewEdge() {
+    return Math.cos((this.options.fieldOfView / 2) * Math.PI / 180);
   }
 
   // Whether a straight line between two points passes no solid block.
@@ -799,44 +833,69 @@ export class Senses {
   }
 
   // Every entity the player can see now, remembered. The lines of sight are checked in one engine call (a call per
-  // entity was the run's busiest call by far).
+  // entity was the run's busiest call by far), and only of what the memory would keep.
   look() {
     const seen = this.seenList;
     seen.length = 0;
+    const now = Date.now();
     const here = this.client.position();
     const ex = here.x;
     const ey = here.y + EYE_HEIGHT;
     const ez = here.z;
     const facing = this.client.viewVector();
-    const candidates = this.candidates;
-    const targets = this.targets;
-    candidates.length = 0;
-    targets.length = 0;
+    const edge = this.viewEdge();
     const range = this.options.sightRange;
     const feel = this.options.feelRange;
+    const memory = this.memory;
+    memory.rank(now, here);
+    // No slot scores below this while the look lasts, so a newcomer worth less is turned down whether in sight or not.
+    let floor = slotScores[memory.worst];
+    const candidates = this.candidates;
+    const worths = this.worths;
+    candidates.length = 0;
+    worths.length = 0;
     for (const entity of this.player.entities()) {
-      const tx = entity.position.x;
-      const ty = entity.position.y + (entity.height ?? 1.8) * 0.8;
-      const tz = entity.position.z;
-      const dx = tx - ex;
-      const dy = ty - ey;
-      const dz = tz - ez;
+      const at = entity.position;
+      const dx = at.x - ex;
+      const dy = at.y + (entity.height ?? 1.8) * 0.8 - ey;
+      const dz = at.z - ez;
       const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
       if (distance > range) {
         continue;
       }
-      if (distance > feel && !this.inView(facing, ex, ey, ez, tx, ty, tz)) {
+      if (distance > feel && !((facing.x * dx + facing.y * dy + facing.z * dz) / (distance || 1) >= edge)) {
         continue;
       }
-      let target = this.targetPool[targets.length];
+      const worth = worthOf(this.recordOf(entity), dx, at.y - here.y, dz);
+      const slot = memory.slotOf(entity.id);
+      if (slot >= 0) {
+        // Its slot scores no less than this once it is seen.
+        floor = Math.min(floor, worth,
+          worthOf(memory.records[slot], Math.fround(at.x) - here.x, Math.fround(at.y) - here.y, Math.fround(at.z) - here.z));
+      }
+      candidates.push(entity);
+      worths.push(worth);
+    }
+    // The memory keeps times and places as float32s, so a score may come out a little lower.
+    floor *= 0.99;
+    const targets = this.targets;
+    targets.length = 0;
+    for (let index = 0; index < candidates.length; index++) {
+      if (worths[index] < floor) {
+        continue;
+      }
+      const entity = candidates[index];
+      const kept = targets.length;
+      candidates[kept] = entity;
+      worths[kept] = worths[index];
+      let target = this.targetPool[kept];
       if (!target) {
         target = { x: 0, y: 0, z: 0 };
         this.targetPool.push(target);
       }
-      target.x = tx;
-      target.y = ty;
-      target.z = tz;
-      candidates.push(entity);
+      target.x = entity.position.x;
+      target.y = entity.position.y + (entity.height ?? 1.8) * 0.8;
+      target.z = entity.position.z;
       targets.push(target);
     }
     let visible = null;
@@ -847,21 +906,26 @@ export class Senses {
         visible = null;
       }
     }
-    const now = Date.now();
-    for (let index = 0; index < candidates.length; index++) {
+    for (let index = 0; index < targets.length; index++) {
       if (!visible || !visible[index]) {
         continue;
       }
       const entity = candidates[index];
-      const memory = this.remember(entity);
-      if (memory === null) {
-        continue;
+      const record = this.recordOf(entity);
+      let slot = memory.slotOf(entity.id);
+      if (slot < 0) {
+        slot = memory.take(entity.id, record, worths[index]);
+        if (slot < 0) {
+          continue;
+        }
       }
-      memory.seenAt = now;
-      this.memory.setPosition(memory.slot, entity.position.x, entity.position.y, entity.position.z);
-      memory.gone = false;
-      memory.searched = false;
-      seen.push(memory);
+      const view = this.viewOf(slot, entity, record);
+      view.seenAt = now;
+      memory.setPosition(slot, entity.position.x, entity.position.y, entity.position.z);
+      view.gone = false;
+      view.searched = false;
+      memory.rescore(slot, now, here);
+      seen.push(view);
     }
     return seen;
   }
@@ -881,6 +945,11 @@ export class Senses {
       this.memory.records[slot] = record;
       this.memory.setPosition(slot, entity.position.x, entity.position.y, entity.position.z);
     }
+    return this.viewOf(slot, entity, record);
+  }
+
+  // The view of a slot, which is this entity's.
+  viewOf(slot, entity, record) {
     const view = this.memory.views[slot];
     view.entity = entity;
     view.name = entity.username ?? entity.kind;

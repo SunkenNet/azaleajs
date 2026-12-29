@@ -42,12 +42,14 @@ type BotCtl struct {
 	Client        *client.Client
 	Stats         *Stats
 	ticks         func() uint64
+	shown         *shownWorlds
 	tabCompleteID atomic.Uint32
 }
 
-// NewBotCtl is the ops of one bot; ticks is the engine's snapshot tick, for `worldEntities`.
-func NewBotCtl(id js.BotID, c *client.Client, stats *Stats, ticks func() uint64) *BotCtl {
-	ctl := &BotCtl{ID: id, Client: c, Stats: stats, ticks: ticks}
+// NewBotCtl is the ops of one bot. ticks is the engine's snapshot tick and shown what the script runtimes know of the
+// worlds, both for `worldEntities`.
+func NewBotCtl(id js.BotID, c *client.Client, stats *Stats, ticks func() uint64, shown *shownWorlds) *BotCtl {
+	ctl := &BotCtl{ID: id, Client: c, Stats: stats, ticks: ticks, shown: shown}
 	ctl.tabCompleteID.Store(1)
 	return ctl
 }
@@ -538,7 +540,7 @@ func runOp(ctl *BotCtl, op string, args jsonv.Value) (js.OpResult, error) {
 	case "state":
 		return done(BotStateJSON(c))
 	case "worldEntities":
-		return done(WorldEntitiesJSON(c, ctl.tick()))
+		return done(ctl.shown.worldEntities(c, ctl.tick(), args))
 	case "entity":
 		id, ok := asI64(jsonv.Get(args, "id"))
 		if !ok {

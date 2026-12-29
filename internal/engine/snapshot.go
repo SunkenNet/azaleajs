@@ -4,6 +4,7 @@ import (
 	"math"
 	"slices"
 	"strconv"
+	"sync"
 
 	"azaleajs/internal/client"
 	"azaleajs/internal/core"
@@ -147,7 +148,7 @@ type entitySnapshot struct {
 	villager    *entity.VillagerData
 }
 
-func snapshotEntity(e *entity.Entity, players map[core.UUID]client.PlayerInfo) entitySnapshot {
+func snapshotEntity(e *entity.Entity) entitySnapshot {
 	s := entitySnapshot{
 		handle:      e.Handle,
 		minecraftID: int32(e.MinecraftID),
@@ -162,12 +163,6 @@ func snapshotEntity(e *entity.Entity, players map[core.UUID]client.PlayerInfo) e
 		width:       e.Dimensions.Width,
 		dead:        e.Dead,
 		isBot:       e.Local,
-	}
-	if e.Kind == registry.EntityKindPlayer {
-		if info, ok := players[e.UUID]; ok {
-			name := info.Profile.Name
-			s.username = &name
-		}
 	}
 	meta := e.Metadata
 	if name := meta.AsEntity().CustomName; name != nil {
@@ -266,15 +261,15 @@ func (s entitySnapshot) json(distance float64) *jsonv.Object {
 // appendJSON appends jsonv.Marshal(s.json(distance)), written straight as text: worldEntities writes every entity
 // of the world for every runtime every tick, and building each as values first was a large share of a crowded run.
 func (s entitySnapshot) appendJSON(out []byte, distance float64) []byte {
-	name := s.kind.String()
 	out = append(out, `{"id":`...)
 	out = strconv.AppendInt(out, int64(s.minecraftID), 10)
 	out = append(out, `,"uuid":`...)
 	out = jsonv.AppendString(out, s.uuid.String())
-	out = append(out, `,"kind":`...)
-	out = jsonv.AppendString(out, ShortName(name))
-	out = append(out, `,"category":`...)
-	out = jsonv.AppendString(out, EntityCategory(name))
+	if s.kind.Valid() {
+		out = append(out, kindJSON()[s.kind]...)
+	} else {
+		out = appendKind(out, s.kind)
+	}
 	out = append(out, `,"username":`...)
 	out = appendOptionalString(out, s.username)
 	out = append(out, `,"customName":`...)
@@ -324,6 +319,23 @@ func (s entitySnapshot) appendJSON(out []byte, distance float64) []byte {
 	return append(out, '}')
 }
 
+// kindJSON is appendKind of every entity kind.
+var kindJSON = sync.OnceValue(func() []string {
+	out := make([]string, registry.NumEntityKind)
+	for i := range out {
+		out[i] = string(appendKind(nil, registry.EntityKind(i)))
+	}
+	return out
+})
+
+func appendKind(out []byte, kind registry.EntityKind) []byte {
+	name := kind.String()
+	out = append(out, `,"kind":`...)
+	out = jsonv.AppendString(out, ShortName(name))
+	out = append(out, `,"category":`...)
+	return jsonv.AppendString(out, EntityCategory(name))
+}
+
 func appendOptionalString(out []byte, text *string) []byte {
 	if text == nil {
 		return append(out, "null"...)
@@ -347,7 +359,7 @@ type botView struct {
 	name     world.WorldName
 	world    *world.World
 	store    *entity.Store
-	players  map[core.UUID]client.PlayerInfo
+	client   *client.Client
 }
 
 func viewOf(c *client.Client) (botView, bool) {
@@ -359,7 +371,7 @@ func viewOf(c *client.Client) (botView, bool) {
 	if !ok {
 		return botView{}, false
 	}
-	return botView{self: self, position: c.Position(), name: name, world: c.World(), store: c.Store(), players: c.TabList()}, true
+	return botView{self: self, position: c.Position(), name: name, world: c.World(), store: c.Store(), client: c}, true
 }
 
 func (v botView) snapshot(handle world.Entity) (entitySnapshot, bool) {
@@ -369,38 +381,19 @@ func (v botView) snapshot(handle world.Entity) (entitySnapshot, bool) {
 		if e.WorldName != v.name {
 			return
 		}
-		s = snapshotEntity(e, v.players)
+		s = snapshotEntity(e)
 		found = true
 	})
-	return s, found
-}
-
-// WorldEntitiesJSON is every entity of the bot's world (distance from the bot included), with the world's name and
-// the tick.
-func WorldEntitiesJSON(c *client.Client, tick uint64) jsonv.Value {
-	v, ok := viewOf(c)
-	if !ok {
-		return jsonv.Obj("tick", jsonv.Uint(tick), "world", nil, "entities", []jsonv.Value{})
-	}
-	var handles []world.Entity
-	v.store.Each(func(e *entity.Entity) bool {
-		if e.WorldName == v.name {
-			handles = append(handles, e.Handle)
-		}
-		return true
-	})
-	out := make([]byte, 0, 512*len(handles)+2)
-	out = append(out, '[')
-	for _, handle := range handles {
-		if s, ok := v.snapshot(handle); ok {
-			if len(out) > 1 {
-				out = append(out, ',')
+	// Outside View: a client locks itself before the store.
+	if found && s.kind == registry.EntityKindPlayer {
+		v.client.ViewTabList(func(players map[core.UUID]client.PlayerInfo) {
+			if info, ok := players[s.uuid]; ok {
+				name := info.Profile.Name
+				s.username = &name
 			}
-			out = s.appendJSON(out, s.position.DistanceTo(v.position))
-		}
+		})
 	}
-	out = append(out, ']')
-	return jsonv.Obj("tick", jsonv.Uint(tick), "world", v.name.String(), "entities", jsonv.Raw(out))
+	return s, found
 }
 
 // EntityJSON is one entity of the bot's world by its network id, with its distance, when it is within maxRange of the

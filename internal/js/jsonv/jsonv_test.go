@@ -180,3 +180,25 @@ func TestRawIsWrittenAsItIs(t *testing.T) {
 		t.Fatalf("pretty\n%s\nwant\n%s", got, want)
 	}
 }
+
+// The plain decimals AppendFloat writes directly are the text their digits give.
+func TestPlainFloatsMatchTheirDigits(t *testing.T) {
+	check := func(value float64) {
+		t.Helper()
+		if got, want := string(AppendFloat(nil, value)), string(appendDigits(nil, value)); got != want {
+			t.Fatalf("%b: %s, want %s", value, got, want)
+		}
+	}
+	for _, edge := range []float64{1e-5, 1e-4, 0.1, 1, 10, 1e14, 1e15, 1e16} {
+		for _, value := range []float64{edge, math.Nextafter(edge, 0), math.Nextafter(edge, math.Inf(1))} {
+			check(value)
+		}
+	}
+	rng := rand.New(rand.NewPCG(1, 2))
+	for range 200000 {
+		value := math.Pow(10, rng.Float64()*24-7)
+		check(value)
+		check(float64(float32(value)))
+		check(math.Trunc(value) + 1)
+	}
+}
