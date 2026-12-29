@@ -57,9 +57,7 @@ func ReadChunkData(r *buf.Reader) ChunkData {
 			break
 		}
 		longs := make([]uint64, count)
-		for j := range longs {
-			longs[j] = r.U64()
-		}
+		r.U64s(longs)
 		d.Heightmaps = append(d.Heightmaps, HeightmapData{Kind: kind, Data: longs})
 	}
 	size := r.LimitedLength(maxChunkBuffer)

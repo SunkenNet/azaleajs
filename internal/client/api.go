@@ -144,10 +144,11 @@ func (c *Client) Attack(target world.Entity) {
 func (c *Client) HitResult() (HitResult, bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.hitResult == nil {
+	hit := c.lookingAt()
+	if hit == nil {
 		return HitResult{}, false
 	}
-	return *c.hitResult, true
+	return *hit, true
 }
 
 // BlockInteract right-clicks a block, even one not looked at.

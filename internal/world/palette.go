@@ -143,9 +143,7 @@ func ReadPalettedContainer[T ~uint32](r *buf.Reader, strategy Strategy) Paletted
 	var data []uint64
 	if longs > 0 {
 		data = make([]uint64, longs)
-		for i := range data {
-			data[i] = r.U64()
-		}
+		r.U64s(data)
 	}
 	storage, err := NewBitStorage(int(memBits), strategy.Entries(), data)
 	if err != nil {

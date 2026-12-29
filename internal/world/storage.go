@@ -182,6 +182,44 @@ func (s *ChunkStorage) GetBlockState(pos core.BlockPos) (block.State, bool) {
 	return state, ok
 }
 
+// ReadBlocks copies the states of the box from lo to hi, both included, into
+// dst, x varying fastest, then y, then z. dst must be exactly the box's
+// volume. Blocks that are not loaded read as 0. Each chunk the box touches is
+// locked once, where GetBlockState takes two locks for every block.
+func (s *ChunkStorage) ReadBlocks(lo, hi core.BlockPos, dst []block.State) {
+	clear(dst)
+	width, height := int(hi.X-lo.X)+1, int(hi.Y-lo.Y)+1
+	for cz := lo.Z >> 4; cz <= hi.Z>>4; cz++ {
+		for cx := lo.X >> 4; cx <= hi.X>>4; cx++ {
+			c := s.Get(core.ChunkPos{X: cx, Z: cz})
+			if c == nil {
+				continue
+			}
+			x0, x1 := max(lo.X, cx<<4), min(hi.X, cx<<4|15)
+			z0, z1 := max(lo.Z, cz<<4), min(hi.Z, cz<<4|15)
+			c.mu.RLock()
+			for y := max(lo.Y, s.minY); y <= hi.Y; y++ {
+				index := SectionIndex(y, s.minY)
+				if index >= uint32(len(c.chunk.Sections)) {
+					break
+				}
+				states := &c.chunk.Sections[index].States
+				if states.kind == SingleValue && states.values[0] == 0 {
+					continue
+				}
+				for z := z0; z <= z1; z++ {
+					cell := int(y&15)<<8 | int(z&15)<<4
+					row := (int(z-lo.Z)*height + int(y-lo.Y)) * width
+					for x := x0; x <= x1; x++ {
+						dst[row+int(x-lo.X)] = states.Get(cell | int(x&15))
+					}
+				}
+			}
+			c.mu.RUnlock()
+		}
+	}
+}
+
 func (s *ChunkStorage) SetBlockState(pos core.BlockPos, state block.State) (block.State, bool) {
 	if pos.Y < s.minY || pos.Y >= s.minY+int32(s.height) {
 		return 0, false

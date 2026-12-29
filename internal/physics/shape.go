@@ -122,14 +122,33 @@ func (v *VoxelShape) Move(delta core.Vec3) *VoxelShape {
 	if v.shape.IsEmpty() {
 		return EmptyShape
 	}
-	shift := func(cs []float64, d float64) []float64 {
-		out := make([]float64, len(cs))
-		for i, c := range cs {
-			out[i] = c + d
-		}
-		return out
+	if len(v.xs) == 2 && len(v.ys) == 2 && len(v.zs) == 2 {
+		// One box, as most blocks are: the shape and its coordinates are
+		// one allocation.
+		box := &struct {
+			shape  VoxelShape
+			coords [6]float64
+		}{coords: [6]float64{
+			v.xs[0] + delta.X, v.xs[1] + delta.X,
+			v.ys[0] + delta.Y, v.ys[1] + delta.Y,
+			v.zs[0] + delta.Z, v.zs[1] + delta.Z,
+		}}
+		box.shape = VoxelShape{shape: v.shape, xs: box.coords[0:2:2], ys: box.coords[2:4:4], zs: box.coords[4:6:6]}
+		return &box.shape
 	}
-	return newArrayShape(v.shape, shift(v.xs, delta.X), shift(v.ys, delta.Y), shift(v.zs, delta.Z))
+	nx, ny := len(v.xs), len(v.xs)+len(v.ys)
+	coords := make([]float64, ny+len(v.zs))
+	xs, ys, zs := coords[:nx:nx], coords[nx:ny:ny], coords[ny:]
+	for i, c := range v.xs {
+		xs[i] = c + delta.X
+	}
+	for i, c := range v.ys {
+		ys[i] = c + delta.Y
+	}
+	for i, c := range v.zs {
+		zs[i] = c + delta.Z
+	}
+	return newArrayShape(v.shape, xs, ys, zs)
 }
 
 // FindIndex is the cell along a that contains coord, -1 before the first.

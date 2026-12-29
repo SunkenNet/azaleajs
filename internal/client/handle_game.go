@@ -380,6 +380,7 @@ func (c *Client) removeEntityBundle() {
 	c.mining = nil
 	c.miningQueued = nil
 	c.hitResult = nil
+	c.pickPending = false
 }
 
 // resetWorldHolder is WorldHolder::reset: a private world keeping the

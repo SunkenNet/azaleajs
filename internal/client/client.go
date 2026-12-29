@@ -301,7 +301,9 @@ type Client struct {
 	certsRetryAt     time.Time
 
 	joined          *joinedState
-	hitResult       *HitResult
+	hitResult       *HitResult // read it through lookingAt
+	nextPick        pickInput
+	pickPending     bool
 	lastSentHotbar  *uint8
 	lastEquipment   map[item.EquipmentSlot]item.ItemStack
 	leftClickMine   bool
@@ -545,7 +547,11 @@ func (c *Client) sendConfig(p config.ServerboundPacket) {
 func (c *Client) sendLogin(p login.ServerboundPacket) { c.write(packetid.Login, p) }
 
 func (c *Client) env() physics.Env {
-	return physics.Env{World: c.holder.Shared, Colliders: c.colliders}
+	env := physics.Env{World: c.holder.Shared}
+	if c.store.AnyCollidable() {
+		env.Colliders = c.colliders
+	}
+	return env
 }
 
 // colliders is azalea's get_entity_collisions: boats and shulkers near the
@@ -553,13 +559,7 @@ func (c *Client) env() physics.Env {
 func (c *Client) colliders(area core.AABB) []core.AABB {
 	var out []core.AABB
 	c.forEntitiesNear(area, func(h world.Entity, e *entity.Entity) {
-		if h == c.viewer.Self {
-			return
-		}
-		_, boat := e.Metadata.(interface {
-			AsAbstractBoat() *entity.AbstractBoatMetadata
-		})
-		if !boat && e.Kind != registry.EntityKindShulker {
+		if h == c.viewer.Self || !e.Collidable() {
 			return
 		}
 		if area.Intersects(e.Physics.BoundingBox) {

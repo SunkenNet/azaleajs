@@ -195,7 +195,7 @@ func canFallAtLeast(ctx *moveCtx, dx, dz, maxUpStep float64) bool {
 func collideBoundingBox(movement core.Vec3, box core.AABB, w *world.World, entityShapes []*VoxelShape) core.Vec3 {
 	shapes := make([]*VoxelShape, 0, len(entityShapes)+8)
 	shapes = append(shapes, entityShapes...)
-	shapes = append(shapes, BlockCollisions(w, box.ExpandTowards(movement))...)
+	shapes = appendBlockCollisions(shapes, w, box.ExpandTowards(movement), false)
 	return collideWithShapes(movement, box, shapes)
 }
 
@@ -228,9 +228,19 @@ func collideWithShapes(movement core.Vec3, box core.AABB, shapes []*VoxelShape) 
 	return movement
 }
 
+// maxBlockRead bounds the boxes read in one go; a longer sweep, as after a
+// huge knockback, looks its blocks up one at a time.
+const maxBlockRead = 4096
+
 // BlockCollisions is the collision shape, placed in the world, of every
 // block that touches area.
 func BlockCollisions(w *world.World, area core.AABB) []*VoxelShape {
+	return appendBlockCollisions(nil, w, area, false)
+}
+
+// appendBlockCollisions appends BlockCollisions to out; with first it stops
+// at the first shape, for callers that only ask whether there is one.
+func appendBlockCollisions(out []*VoxelShape, w *world.World, area core.AABB, first bool) []*VoxelShape {
 	origin := core.BlockPos{
 		X: floorI32(area.Min.X-core.Epsilon) - 1,
 		Y: floorI32(area.Min.Y-core.Epsilon) - 1,
@@ -241,32 +251,71 @@ func BlockCollisions(w *world.World, area core.AABB) []*VoxelShape {
 		Y: floorI32(area.Max.Y+core.Epsilon) + 1,
 		Z: floorI32(area.Max.Z+core.Epsilon) + 1,
 	}
-	var out []*VoxelShape
 	var areaShape *VoxelShape
-	for item := range core.Cursor3D(origin, end) {
-		if item.Type == core.CursorCorner {
-			continue
-		}
-		state := blockStateAt(w, item.Pos)
-		if state == 0 {
-			continue
-		}
-		at := item.Pos.Vec3()
+	// visit reports whether to go on to the next block.
+	visit := func(state block.State, pos core.BlockPos) bool {
+		at := pos.Vec3()
 		if state.IsCollisionFull() {
-			if !area.Intersects(core.AABB{Min: at, Max: item.Pos.AddScalar(1).Vec3()}) {
-				continue
+			if !area.Intersects(core.AABB{Min: at, Max: pos.AddScalar(1).Vec3()}) {
+				return true
 			}
 			out = append(out, BlockShape.Move(at))
-			continue
+			return !first
 		}
-		shape := CollisionShape(state, item.Pos).Move(at)
+		shape := CollisionShape(state, pos).Move(at)
+		if shape.IsEmpty() {
+			return true
+		}
 		if areaShape == nil {
 			areaShape = AABBShape(area)
 		}
 		if !MatchesAnywhere(shape, areaShape, OpAnd) {
-			continue
+			return true
 		}
 		out = append(out, shape)
+		return !first
+	}
+
+	width, height, depth := int(end.X-origin.X)+1, int(end.Y-origin.Y)+1, int(end.Z-origin.Z)+1
+	small := width > 0 && height > 0 && depth > 0 &&
+		width <= maxBlockRead && height <= maxBlockRead && depth <= maxBlockRead &&
+		width*height*depth <= maxBlockRead
+	if !small {
+		for item := range core.Cursor3D(origin, end) {
+			if item.Type == core.CursorCorner {
+				continue
+			}
+			if state := blockStateAt(w, item.Pos); state != 0 && !visit(state, item.Pos) {
+				break
+			}
+		}
+		return out
+	}
+	// A walking player's box reads 4x5x4 blocks.
+	var buf [128]block.State
+	states := buf[:]
+	if n := width * height * depth; n <= len(buf) {
+		states = buf[:n]
+	} else {
+		states = make([]block.State, n)
+	}
+	w.Chunks.ReadBlocks(origin, end, states)
+	// The order is Cursor3D's: x fastest, then y, then z.
+	i := 0
+	for z := range depth {
+		for y := range height {
+			outerYZ := (y == 0 || y == height-1) && (z == 0 || z == depth-1)
+			for x := range width {
+				state := states[i]
+				i++
+				if state == 0 || outerYZ && (x == 0 || x == width-1) {
+					continue
+				}
+				if !visit(state, core.BlockPos{X: origin.X + int32(x), Y: origin.Y + int32(y), Z: origin.Z + int32(z)}) {
+					return out
+				}
+			}
+		}
 	}
 	return out
 }
@@ -288,10 +337,9 @@ func entityCollisions(env Env, area core.AABB) []*VoxelShape {
 // NoCollision reports whether nothing solid, block or collidable entity,
 // touches area. azalea has no world border, so it never blocks.
 func NoCollision(env Env, area core.AABB) bool {
-	for _, s := range BlockCollisions(env.World, area) {
-		if !s.IsEmpty() {
-			return false
-		}
+	var buf [1]*VoxelShape
+	if len(appendBlockCollisions(buf[:0], env.World, area, true)) > 0 {
+		return false
 	}
 	return len(entityCollisions(env, area)) == 0
 }

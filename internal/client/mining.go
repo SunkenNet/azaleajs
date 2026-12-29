@@ -52,13 +52,17 @@ func (c *Client) mineProgress(state block.State, held item.ItemStack) float32 {
 func (c *Client) swingArm() { c.sendGame(&game.ServerboundPunch{}) }
 
 func (c *Client) handleAutoMine() {
-	if !c.leftClickMine || c.hitResult == nil {
+	if !c.leftClickMine {
 		return
 	}
-	hit, ok := c.hitResult.BlockHit()
+	looked := c.lookingAt()
+	if looked == nil {
+		return
+	}
+	hit, ok := looked.BlockHit()
 	if ok && (c.mining == nil || !c.isSameMiningTarget(hit.BlockPos)) {
 		c.msgs.startMining = append(c.msgs.startMining, startMiningRequest{pos: hit.BlockPos, force: true})
-	} else if c.mining != nil && c.hitResult.Miss() {
+	} else if c.mining != nil && looked.Miss() {
 		c.msgs.stopMining++
 	}
 }
@@ -66,10 +70,11 @@ func (c *Client) handleAutoMine() {
 // handleStartMiningBlockEvent queues mining a block; without force the
 // client must be looking at it.
 func (c *Client) handleStartMiningBlockEvent(e startMiningRequest) {
-	if c.hitResult == nil {
+	looked := c.lookingAt()
+	if looked == nil {
 		return
 	}
-	hit, looking := c.hitResult.BlockHit()
+	hit, looking := looked.BlockHit()
 	looking = looking && hit.BlockPos == e.pos
 	if e.force {
 		dir := core.Down
@@ -99,10 +104,14 @@ func (c *Client) handleStopMiningBlockEvent() {
 }
 
 func (c *Client) updateMiningComponent() {
-	if c.mining == nil || c.hitResult == nil {
+	if c.mining == nil {
 		return
 	}
-	if hit, ok := c.hitResult.BlockHit(); ok {
+	looked := c.lookingAt()
+	if looked == nil {
+		return
+	}
+	if hit, ok := looked.BlockHit(); ok {
 		if c.mining.Force && hit.BlockPos != c.mining.Pos {
 			return
 		}
@@ -236,6 +245,8 @@ func (c *Client) finishMiningBlock(pos core.BlockPos) {
 	if state.IsAir() {
 		return
 	}
+	// What is looked at is as of the last update, when this block was there.
+	c.lookingAt()
 	old, _ := w.SetBlockState(pos, blockStateForFluid(physics.FluidOf(state)))
 	j.prediction.retainKnownServerState(pos, old, c.body.Position)
 }

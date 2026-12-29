@@ -15,17 +15,41 @@ import (
 	"azaleajs/internal/world"
 )
 
-// updateHitResult is update_hit_result_component.
+// pickInput is what a pick starts from, as of one update.
+type pickInput struct {
+	look                    core.LookDirection
+	eye                     core.Vec3
+	box                     core.AABB
+	entityRange, blockRange float64
+}
+
+// updateHitResult is update_hit_result_component. An update runs for every
+// batch of packets, but only mining, using an item and HitResult read what is
+// looked at, so this only records where the ray starts; lookingAt casts it.
 func (c *Client) updateHitResult() {
 	if !c.hasEntity {
 		return
 	}
 	b := c.body
-	blockRange := b.Attributes.BlockInteractionRange.Calculate()
-	entityRange := b.Attributes.EntityInteractionRange.Calculate()
-	eye := b.Position.Up(float64(b.Dimensions.EyeHeight))
-	hit := c.pick(b.Look, eye, b.Physics.BoundingBox, entityRange, blockRange)
-	c.hitResult = &hit
+	c.nextPick = pickInput{
+		look:        b.Look,
+		eye:         b.Position.Up(float64(b.Dimensions.EyeHeight)),
+		box:         b.Physics.BoundingBox,
+		entityRange: b.Attributes.EntityInteractionRange.Calculate(),
+		blockRange:  b.Attributes.BlockInteractionRange.Calculate(),
+	}
+	c.pickPending = true
+}
+
+// lookingAt is the hit result of the last update, nil before the first.
+func (c *Client) lookingAt() *HitResult {
+	if c.pickPending {
+		c.pickPending = false
+		p := &c.nextPick
+		hit := c.pick(p.look, p.eye, p.box, p.entityRange, p.blockRange)
+		c.hitResult = &hit
+	}
+	return c.hitResult
 }
 
 // pick is azalea's pick: the nearer of the block and entity looked at,
@@ -129,17 +153,18 @@ func (c *Client) pickEntity(eye, end core.Vec3, rangeSquared float64, area core.
 // handleStartUseItemQueued is handle_start_use_item_queued.
 func (c *Client) handleStartUseItemQueued() {
 	q := c.startUseItem
-	if q == nil || c.hitResult == nil {
+	if q == nil {
+		return
+	}
+	looked := c.lookingAt()
+	if looked == nil {
 		return
 	}
 	c.startUseItem = nil
 	if c.mining != nil {
 		c.log.Warn("got a start use item event for a client that was mining")
 	}
-	var hit HitResult
-	if c.hitResult != nil {
-		hit = *c.hitResult
-	}
+	hit := *looked
 	if q.forceBlock != nil {
 		if hit.Entity != nil || hit.Block.BlockPos != *q.forceBlock {
 			hit = HitResult{Block: core.BlockHitResult{Location: q.forceBlock.Center(), Direction: core.Up, BlockPos: *q.forceBlock}}
@@ -173,15 +198,12 @@ func (c *Client) entityInteract(target world.Entity, location *core.Vec3) {
 		return
 	}
 	var loc core.Vec3
-	switch {
-	case location != nil:
+	if location != nil {
 		loc = *location
-	case c.hitResult != nil && c.hitResult.Entity != nil && c.hitResult.Entity.Entity == target:
-		loc = c.hitResult.Entity.Location
-	default:
-		if !c.store.View(target, func(e *entity.Entity) { loc = e.Position }) {
-			return
-		}
+	} else if hit := c.lookingAt(); hit != nil && hit.Entity != nil && hit.Entity.Entity == target {
+		loc = hit.Entity.Location
+	} else if !c.store.View(target, func(e *entity.Entity) { loc = e.Position }) {
+		return
 	}
 	p := &game.ServerboundInteract{
 		EntityID:             id,

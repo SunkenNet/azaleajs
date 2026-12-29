@@ -23,7 +23,10 @@ type storeShard struct {
 // is read and changed under its shard's lock through View and Update, and
 // the UUID index is shared as azalea's EntityUuidIndex resource is.
 type Store struct {
-	next   atomic.Uint64
+	next atomic.Uint64
+	// solid counts the stored entities that others collide with, so the
+	// movement of every bot need not look for them where there are none.
+	solid  atomic.Int64
 	shards [storeShards]storeShard
 	uuids  UUIDIndex
 }
@@ -46,6 +49,9 @@ func (s *Store) Insert(e *Entity) world.Entity {
 	sh.mu.Lock()
 	sh.entities[h] = e
 	sh.mu.Unlock()
+	if e.Collidable() {
+		s.solid.Add(1)
+	}
 	return h
 }
 
@@ -85,9 +91,27 @@ func (s *Store) Remove(h world.Entity) (*Entity, bool) {
 	delete(sh.entities, h)
 	sh.mu.Unlock()
 	if ok {
+		if e.Collidable() {
+			s.solid.Add(-1)
+		}
 		s.uuids.removeIf(e.UUID, h)
 	}
 	return e, ok
+}
+
+// AnyCollidable reports whether the store holds a boat or a shulker.
+func (s *Store) AnyCollidable() bool { return s.solid.Load() > 0 }
+
+// Collidable reports whether other entities collide with this one: boats and
+// shulkers. It depends on the kind alone, which never changes.
+func (e *Entity) Collidable() bool {
+	if e.Kind == registry.EntityKindShulker {
+		return true
+	}
+	_, boat := e.Metadata.(interface {
+		AsAbstractBoat() *AbstractBoatMetadata
+	})
+	return boat
 }
 
 // Len is the number of entities stored.

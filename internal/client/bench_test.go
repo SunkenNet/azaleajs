@@ -51,9 +51,29 @@ func BenchmarkClientTick(b *testing.B) {
 	}
 }
 
-// Between game ticks, each packet batch updates the target under the cursor.
-// Most of a crowded spawn chunk lies outside the player's reach.
+// BenchmarkCrowdedUpdate is a packet batch between game ticks in a crowded
+// spawn chunk, where nothing asks what the player looks at.
+func BenchmarkCrowdedUpdate(b *testing.B) {
+	s := crowdedChunk(b)
+	b.ReportAllocs()
+	for b.Loop() {
+		s.Update()
+	}
+}
+
+// BenchmarkCrowdedPick also reads the target under the cursor. Most of the
+// crowd lies outside the player's reach.
 func BenchmarkCrowdedPick(b *testing.B) {
+	s := crowdedChunk(b)
+	b.ReportAllocs()
+	for b.Loop() {
+		s.Update()
+		s.Client.HitResult()
+	}
+}
+
+func crowdedChunk(b *testing.B) *simtest.Simulation {
+	b.Helper()
 	s := simtest.New(packetid.Play)
 	s.ReceivePacket(simtest.DefaultLoginPacket(s))
 	s.Tick()
@@ -69,8 +89,5 @@ func BenchmarkCrowdedPick(b *testing.B) {
 	if n := len(s.World().EntitiesInChunk(core.ChunkPos{})); n < 256 {
 		b.Fatalf("only %d entities in spawn chunk", n)
 	}
-	b.ReportAllocs()
-	for b.Loop() {
-		s.Update()
-	}
+	return s
 }

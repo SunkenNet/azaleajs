@@ -167,11 +167,14 @@ func traversalStart(sign, start float64) float64 {
 func BoxTraverseBlocks(from, to core.Vec3, box core.AABB) []core.BlockPos {
 	delta := to.Sub(from)
 	traversed := core.BetweenClosedAABB(box)
-	set := make(map[core.BlockPos]struct{}, len(traversed))
-	if !(lengthSquared(delta) < float64(float32(0.99999)*0.99999)) {
-		targetMin := box.Min
-		AddCollisionsAlongTravel(set, targetMin.Sub(delta), targetMin, box)
+	if lengthSquared(delta) < float64(float32(0.99999)*0.99999) {
+		// Only the box's own blocks, which are distinct.
+		slices.SortFunc(traversed, compareBlockPos)
+		return traversed
 	}
+	set := make(map[core.BlockPos]struct{}, len(traversed))
+	targetMin := box.Min
+	AddCollisionsAlongTravel(set, targetMin.Sub(delta), targetMin, box)
 	for _, p := range traversed {
 		set[p] = struct{}{}
 	}

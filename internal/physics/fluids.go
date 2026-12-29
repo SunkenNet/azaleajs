@@ -3,6 +3,7 @@ package physics
 import (
 	"math"
 
+	"azaleajs/internal/block"
 	"azaleajs/internal/core"
 	"azaleajs/internal/registry"
 	"azaleajs/internal/world"
@@ -55,12 +56,27 @@ func updateFluidHeightAndDoFluidPushing(p *Physics, w *world.World, checking Flu
 	touching := false
 	var push core.Vec3
 	count := 0
+	// A player's box spans at most 2x3x2 blocks; read them together.
+	var buf [16]block.State
+	states := buf[:0]
+	width, height, depth := int(maxX-minX), int(maxY-minY), int(maxZ-minZ)
+	if width > 0 && height > 0 && depth > 0 && width <= len(buf) && height <= len(buf) && depth <= len(buf) &&
+		width*height*depth <= len(buf) {
+		states = buf[:width*height*depth]
+		w.Chunks.ReadBlocks(core.BlockPos{X: minX, Y: minY, Z: minZ}, core.BlockPos{X: maxX - 1, Y: maxY - 1, Z: maxZ - 1}, states)
+	}
 	for x := minX; x < maxX; x++ {
 		for y := minY; y < maxY; y++ {
 			for z := minZ; z < maxZ; z++ {
 				pos := core.BlockPos{X: x, Y: y, Z: z}
-				fluid, ok := fluidStateAt(w, pos)
-				if !ok || fluid.Kind != checking {
+				var state block.State
+				if len(states) > 0 {
+					state = states[(int(z-minZ)*height+int(y-minY))*width+int(x-minX)]
+				} else {
+					state = blockStateAt(w, pos)
+				}
+				fluid := FluidOf(state)
+				if fluid.Kind != checking {
 					continue
 				}
 				fluidMaxY := float64(float32(y) + fluid.Height())

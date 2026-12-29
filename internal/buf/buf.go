@@ -134,6 +134,17 @@ func (r *Reader) U64() uint64 {
 	return binary.BigEndian.Uint64(b)
 }
 
+// U64s fills dst with big-endian longs.
+func (r *Reader) U64s(dst []uint64) {
+	b := r.Bytes(len(dst) * 8)
+	if b == nil {
+		return
+	}
+	for i := range dst {
+		dst[i] = binary.BigEndian.Uint64(b[i*8:])
+	}
+}
+
 func (r *Reader) I64() int64 { return int64(r.U64()) }
 
 func (r *Reader) F32() float32 { return math.Float32frombits(r.U32()) }

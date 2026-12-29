@@ -1,6 +1,7 @@
 package world
 
 import (
+	"math/rand/v2"
 	"slices"
 	"sync"
 	"testing"
@@ -234,5 +235,47 @@ func TestConcurrentReadersAndWriter(t *testing.T) {
 	wg.Wait()
 	if storage.Len() != 16 {
 		t.Fatalf("%d chunks", storage.Len())
+	}
+}
+
+// ReadBlocks agrees with GetBlockState across chunk borders, unloaded chunks
+// and the world's top and bottom.
+func TestReadBlocksMatchesGetBlockState(t *testing.T) {
+	storage := NewDefaultChunkStorage()
+	partial := NewPartialChunkStorage(4)
+	for x := int32(-1); x <= 1; x++ {
+		for z := int32(-1); z <= 0; z++ {
+			partial.Set(core.ChunkPos{X: x, Z: z}, NewChunk(), storage)
+		}
+	}
+	rng := rand.New(rand.NewPCG(7, 8))
+	for range 20000 {
+		pos := core.BlockPos{X: rng.Int32N(48) - 16, Y: rng.Int32N(384) - 64, Z: rng.Int32N(32) - 16}
+		if rng.IntN(2) == 0 {
+			pos.Y = rng.Int32N(12) - 64
+		}
+		storage.SetBlockState(pos, block.State(rng.IntN(500)))
+	}
+	for range 5000 {
+		lo := core.BlockPos{X: rng.Int32N(60) - 25, Y: rng.Int32N(400) - 72, Z: rng.Int32N(50) - 25}
+		if rng.IntN(2) == 0 {
+			lo.Y = rng.Int32N(16) - 72
+		}
+		hi := core.BlockPos{X: lo.X + rng.Int32N(20), Y: lo.Y + rng.Int32N(6), Z: lo.Z + rng.Int32N(20)}
+		got := make([]block.State, int(hi.X-lo.X+1)*int(hi.Y-lo.Y+1)*int(hi.Z-lo.Z+1))
+		got[0] = 1
+		storage.ReadBlocks(lo, hi, got)
+		i := 0
+		for z := lo.Z; z <= hi.Z; z++ {
+			for y := lo.Y; y <= hi.Y; y++ {
+				for x := lo.X; x <= hi.X; x++ {
+					pos := core.BlockPos{X: x, Y: y, Z: z}
+					if want, _ := storage.GetBlockState(pos); got[i] != want {
+						t.Fatalf("box %v to %v: %v is %d, want %d", lo, hi, pos, got[i], want)
+					}
+					i++
+				}
+			}
+		}
 	}
 }
