@@ -650,7 +650,7 @@ export class World {
 
   // The chunk columns the bot has loaded, as [x, z] chunk coordinates.
   loadedChunks() {
-    return this.client._op('loadedColumns');
+    return this.client._op('loadedColumns').map(({ x, z }) => [x, z]);
   }
 
   // One chunk column's blocks (palette and indices per section).

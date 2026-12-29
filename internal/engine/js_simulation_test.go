@@ -352,6 +352,8 @@ func simuStateReadsTheEngine(t *testing.T, w simuWorld) {
 		const eyes = new Vec3(0.5, 65, 0.5);
 		return client.world().lineOfSight([[eyes, new Vec3(4.5, 65, 0.5)], [eyes, new Vec3(0.5, 60, 0.5)]]);`)
 	simuEqual(t, sight, `[true,false]`, sight)
+	chunks := evalJS(t, host, "const chunks = client.world().loadedChunks(); return [chunks.length, chunks.some(([x, z]) => x === -1 && z === 1)];")
+	simuEqual(t, chunks, `[9,true]`, chunks)
 }
 
 func simuActionsSendVanillaPackets(t *testing.T, w simuWorld) {
