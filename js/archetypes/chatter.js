@@ -13,7 +13,7 @@ const LINES = ['hi all', 'anyone want to team up?', 'gg', 'where is spawn?', 'lo
 export const CHAT_LINES = ['hi', 'anyone around?', 'nice day', 'lol', 'where is everyone', 'brb', 'gg', 'anyone want to trade?',
   'found a cave', 'how do i get to spawn', 'this server is smooth', 'back'];
 // The commands a chatter runs in a load run (--commands replaces them).
-export const CHAT_COMMANDS = ['/list', '/help', '/me waves', '/seed', '/time query daytime'];
+export const CHAT_COMMANDS = ['/list', '/help', '/me waves', '/seed', '/time query gametime'];
 
 export class Chatter extends Archetype {
 

@@ -436,7 +436,7 @@ func TestChatEveryAndChatterCommands(t *testing.T) {
 	sameJSON(t, jsonv.Get(result, "wanderCommands"), "0", "chatEvery bots never run commands")
 	sameJSON(t, jsonv.Get(result, "wanderLinesAreChatLines"), "true", "wanderLinesAreChatLines")
 	sameJSON(t, jsonv.Get(result, "chatterExtra"), "0", "chatters talk at their own pace")
-	sameJSON(t, jsonv.Get(result, "loadDefault"), `["/list","/help","/me waves","/seed","/time query daytime"]`,
+	sameJSON(t, jsonv.Get(result, "loadDefault"), `["/list","/help","/me waves","/seed","/time query gametime"]`,
 		"loadDefault")
 	commands := stringsOf(t, jsonv.Get(result, "loadCommands"))
 	if len(commands) < 8 || numberOf(t, jsonv.Get(result, "loadSays"), "loadSays") < 8 {
