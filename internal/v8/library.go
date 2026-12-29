@@ -1,13 +1,14 @@
-//go:build linux || darwin
+//go:build linux || darwin || windows
 
 package v8
 
 import (
-	"bytes"
 	"compress/gzip"
+	"embed"
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"runtime"
 	"sync"
@@ -16,8 +17,10 @@ import (
 	"github.com/ebitengine/purego"
 )
 
-// embedded is the packed library of this build, if it has one (embed_*.go).
-var embedded []byte
+// embedded has the packed library of this build, if there was one to put in (embed_*.go).
+var embedded embed.FS
+
+const packedLibrary = "library/" + runtime.GOOS + "_" + runtime.GOARCH + "/v8.gz"
 
 const (
 	compileThreads = 4
@@ -35,7 +38,7 @@ var load = sync.OnceValue(func() error {
 	if err != nil {
 		return err
 	}
-	library, err := purego.Dlopen(path, purego.RTLD_NOW|purego.RTLD_LOCAL)
+	library, err := openLibrary(path)
 	release()
 	if err != nil {
 		return fmt.Errorf("could not load V8: %w", err)
@@ -44,7 +47,7 @@ var load = sync.OnceValue(func() error {
 		"az_start": &calls.start, "az_new": &calls.create, "az_free": &calls.free, "az_free_text": &calls.freeText,
 		"az_native": &calls.native, "az_eval": &calls.eval, "az_call": &calls.call, "az_run_jobs": &calls.runJobs,
 	} {
-		if *at, err = purego.Dlsym(library, name); err != nil {
+		if *at, err = symbolOf(library, name); err != nil {
 			return fmt.Errorf("the V8 library lacks %s: %w", name, err)
 		}
 	}
@@ -57,31 +60,30 @@ var load = sync.OnceValue(func() error {
 // Load loads the library once for the process, or says why there is none.
 func Load() error { return load() }
 
-// libraryFile is where dlopen finds the library; release undoes what it took to put it there.
+// Included reports whether there is a library to load: this build's own or the one that AZALEAJS_V8_LIBRARY names.
+func Included() bool {
+	_, err := fs.Stat(embedded, packedLibrary)
+	return err == nil || os.Getenv("AZALEAJS_V8_LIBRARY") != ""
+}
+
+// libraryFile is where the system finds the library; release undoes what it took to put it there, once it is loaded.
 func libraryFile() (path string, release func(), err error) {
 	if path := os.Getenv("AZALEAJS_V8_LIBRARY"); path != "" {
 		return path, func() {}, nil
 	}
-	if len(embedded) == 0 {
-		return "", nil, errors.New("this build has no V8")
-	}
-	unpacked, err := gzip.NewReader(bytes.NewReader(embedded))
+	packed, err := embedded.Open(packedLibrary)
 	if err != nil {
-		return "", nil, err
+		return "", nil, errors.New("this build has no V8: scripts/v8.sh makes it, for the builds that follow")
 	}
-	file, path, err := libraryTarget()
+	defer packed.Close()
+	return placeLibrary(packed.(io.ReadSeeker))
+}
+
+func unpack(packed io.Reader, to io.Writer) error {
+	unpacked, err := gzip.NewReader(packed)
 	if err != nil {
-		return "", nil, err
+		return err
 	}
-	if _, err := io.Copy(file, unpacked); err != nil {
-		file.Close()
-		return "", nil, err
-	}
-	// dlopen maps the file; the name and the descriptor may go then.
-	return path, func() {
-		file.Close()
-		if runtime.GOOS != "linux" {
-			os.Remove(path)
-		}
-	}, nil
+	_, err = io.Copy(to, unpacked)
+	return err
 }

@@ -1,4 +1,4 @@
-//go:build !linux && !darwin
+//go:build !linux && !darwin && !windows
 
 package v8
 
@@ -7,6 +7,8 @@ import "errors"
 var errUnavailable = errors.New("V8 is not available on this system")
 
 func Load() error { return errUnavailable }
+
+func Included() bool { return false }
 
 // VM is never made here.
 type VM struct{}

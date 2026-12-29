@@ -45,19 +45,20 @@ type moduleLoader struct {
 	load    func(name string) (string, error)
 }
 
-// newVM starts the engine that AZALEAJS_ENGINE names (`v8` or `quickjs`), by default V8 if this build has it.
+// newVM starts V8 if this build has it, else QuickJS. AZALEAJS_ENGINE (`v8` or `quickjs`) insists on one. A V8 that is
+// there and does not start is an error: QuickJS would run the same scripts, but several times slower.
 func newVM(loader *moduleLoader) (*vm, error) {
-	wanted := os.Getenv("AZALEAJS_ENGINE")
 	start := newQuickJS
-	switch wanted {
+	switch wanted := os.Getenv("AZALEAJS_ENGINE"); wanted {
 	case "quickjs":
 	case "", "v8":
-		err := v8.Load()
-		if err == nil {
-			start = newV8
-		} else if wanted != "" {
-			return nil, err
+		if wanted == "" && !v8.Included() {
+			break
 		}
+		if err := v8.Load(); err != nil {
+			return nil, fmt.Errorf("%w (AZALEAJS_ENGINE=quickjs does without it)", err)
+		}
+		start = newV8
 	default:
 		return nil, fmt.Errorf("AZALEAJS_ENGINE is v8 or quickjs, not %q", wanted)
 	}

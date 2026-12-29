@@ -2,8 +2,8 @@
 // the V8 that rusty_v8 (Deno) builds, linked by scripts/v8.sh. This package loads it with purego, so azaleajs itself
 // stays pure Go.
 //
-// The library is part of a build with the tag `v8` where scripts/v8.sh made one for the target. AZALEAJS_V8_LIBRARY
-// names another file. Without either, Load says why, and internal/js runs its scripts in QuickJS.
+// The library is part of every build that is made once scripts/v8.sh has linked it for the target: Linux and Windows on
+// x86-64 so far. AZALEAJS_V8_LIBRARY names another file. Without either, internal/js runs its scripts in QuickJS.
 package v8
 
 import "encoding/json"

@@ -1,10 +1,8 @@
-//go:build v8
-
 package v8
 
-import _ "embed"
+import "embed"
 
-//go:embed library/linux_amd64.so.gz
-var packed []byte
+//go:embed all:library/linux_amd64
+var library embed.FS
 
-func init() { embedded = packed }
+func init() { embedded = library }

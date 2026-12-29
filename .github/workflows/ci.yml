@@ -63,13 +63,15 @@ jobs:
           CGO_ENABLED=0 go vet -tags render ./...
       - name: Test
         run: go test ./...
-      # The release's Linux build runs its scripts in V8, and every other build in QuickJS.
+      # The release's builds for Linux and Windows on x86-64 run their scripts in V8; the others do so in QuickJS, as the
+      # tests above did.
       - name: Test the scripts in V8
-        if: runner.os == 'Linux'
+        if: runner.os != 'macOS'
+        env:
+          AZALEAJS_ENGINE: v8
         run: |
-          scripts/v8.sh linux_amd64
-          CGO_ENABLED=0 go vet -tags v8 ./...
-          go test -tags v8 ./internal/js ./internal/v8 ./internal/cli/...
+          scripts/v8.sh
+          go test ./internal/js ./internal/v8 ./internal/cli/...
       - name: Build
         env:
           CGO_ENABLED: 0

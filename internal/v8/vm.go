@@ -1,4 +1,4 @@
-//go:build linux || darwin
+//go:build linux || darwin || windows
 
 package v8
 
@@ -238,13 +238,16 @@ func guarded(work func() (string, error)) (result string, err error) {
 	return work()
 }
 
-func onNative(host uintptr, index int32, arguments *[argumentsMax]value, count int32, out *value) {
+// The functions that the C side calls answer through their arguments. Windows wants a result all the same, which nobody reads.
+
+func onNative(host uintptr, index int32, arguments *[argumentsMax]value, count int32, out *value) uintptr {
 	vm := of(host)
 	args := make([]any, count)
 	for i := range args {
 		args[i] = arguments[i].get()
 	}
 	vm.answer(out, vm.natives[index](args))
+	return 0
 }
 
 func withMessage(prefix string, err error) error {
@@ -254,26 +257,29 @@ func withMessage(prefix string, err error) error {
 	return errors.New(prefix + ": " + err.Error())
 }
 
-func onResolve(host uintptr, base, name, out *value) {
+func onResolve(host uintptr, base, name, out *value) uintptr {
 	vm, from, wanted := of(host), base.string(), name.string()
 	resolved, err := guarded(func() (string, error) { return vm.host.Resolve(from, wanted) })
 	if err != nil {
 		vm.refuse(out, withMessage("Error resolving module '"+wanted+"' from '"+from+"'", err))
-		return
+		return 0
 	}
 	vm.answer(out, resolved)
+	return 0
 }
 
-func onLoad(host uintptr, name, out *value) {
+func onLoad(host uintptr, name, out *value) uintptr {
 	vm, wanted := of(host), name.string()
 	source, err := guarded(func() (string, error) { return vm.host.Load(wanted) })
 	if err != nil {
 		vm.refuse(out, withMessage("Error loading module '"+wanted+"'", err))
-		return
+		return 0
 	}
 	vm.answer(out, source)
+	return 0
 }
 
-func onJobError(host uintptr, text *value) {
+func onJobError(host uintptr, text *value) uintptr {
 	of(host).host.JobError(text.string())
+	return 0
 }

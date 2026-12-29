@@ -37,8 +37,15 @@ typedef struct callback_parts {
 	int count;
 } callback_parts;
 
+// These two answer with a MaybeLocal. It is one pointer, but a class: Windows returns it at an address that comes before
+// the arguments.
+#ifdef _WIN32
+typedef handle *(*resolve_module)(handle *out, handle context, handle specifier, handle attributes, handle referrer);
+typedef handle *(*import_module)(handle *out, handle context, handle options, handle base, handle specifier, handle attributes);
+#else
 typedef handle (*resolve_module)(handle context, handle specifier, handle attributes, handle referrer);
 typedef handle (*import_module)(handle context, handle options, handle base, handle specifier, handle attributes);
+#endif
 
 extern const char *v8__V8__GetVersion(void);
 extern void v8__V8__SetFlagsFromString(const char *flags, size_t length);
@@ -392,9 +399,18 @@ static handle on_resolve(handle context, handle specifier, handle attributes, ha
 	return module;
 }
 
+#ifdef _WIN32
+static handle *resolve_callback(handle *out, handle context, handle specifier, handle attributes, handle referrer) {
+	*out = on_resolve(context, specifier, attributes, referrer);
+	return out;
+}
+#else
+static const resolve_module resolve_callback = on_resolve;
+#endif
+
 static bool instantiate(handle module, handle context) {
 	return v8__Module__GetStatus(module) >= MODULE_INSTANTIATED ||
-	       v8__Module__InstantiateModule(module, context, on_resolve, NULL) == BINDING_TRUE;
+	       v8__Module__InstantiateModule(module, context, resolve_callback, NULL) == BINDING_TRUE;
 }
 
 static handle on_import(handle context, handle options, handle base, handle specifier, handle attributes) {
@@ -429,6 +445,15 @@ static handle on_import(handle context, handle options, handle base, handle spec
 	free(name);
 	return promise;
 }
+
+#ifdef _WIN32
+static handle *import_callback(handle *out, handle context, handle options, handle base, handle specifier, handle attributes) {
+	*out = on_import(context, options, base, specifier, attributes);
+	return out;
+}
+#else
+static const import_module import_callback = on_import;
+#endif
 
 // ---------------------------------------------------------------------------------------------------------------
 // The host's functions
@@ -532,7 +557,7 @@ az_vm *az_new(uintptr_t its_host, size_t heap_max) {
 	void *isolate = vm->isolate;
 	v8__Isolate__SetData(isolate, 0, vm);
 	v8__Isolate__SetMicrotasksPolicy(isolate, 0);
-	v8__Isolate__SetHostImportModuleDynamicallyCallback(isolate, on_import);
+	v8__Isolate__SetHostImportModuleDynamicallyCallback(isolate, import_callback);
 	v8__Isolate__Enter(isolate);
 	uintptr_t handles[8];
 	v8__HandleScope__CONSTRUCT(handles, isolate);
