@@ -406,7 +406,7 @@ func (v botView) snapshot(handle world.Entity) (entitySnapshot, bool) {
 	})
 	// Outside View: a client locks itself before the store.
 	if found && s.kind == registry.EntityKindPlayer {
-		v.client.ViewTabList(func(players map[core.UUID]client.PlayerInfo) {
+		v.client.ViewTabList(func(players map[core.UUID]client.PlayerInfo, _ uint64) {
 			if info, ok := players[s.uuid]; ok {
 				name := info.Profile.Name
 				s.username = &name

@@ -157,6 +157,7 @@ type blockUpdate struct {
 type joinedState struct {
 	inventory       *inventory.Inventory
 	tabList         map[core.UUID]PlayerInfo
+	tabVersion      uint64
 	prediction      BlockStatePredictionHandler
 	queuedUpdates   []blockUpdate
 	abilities       entity.PlayerAbilities
@@ -177,10 +178,14 @@ type joinedState struct {
 	attackStrengthScale  float32
 }
 
+// tabVersions numbers the states of every client's tab list (ViewTabList).
+var tabVersions atomic.Uint64
+
 func newJoinedState() *joinedState {
 	return &joinedState{
 		inventory:  inventory.NewInventory(),
 		tabList:    map[core.UUID]PlayerInfo{},
+		tabVersion: tabVersions.Add(1),
 		chunkBatch: chunkBatchInfo{startTime: time.Now(), aggregatedPerChk: 2 * time.Millisecond, oldSamplesWeight: 1},
 		cookies:    map[core.Identifier][]byte{},
 		ids:        entity.NewIDIndex(),

@@ -270,6 +270,11 @@ func (c *Client) collectEquipmentChanges() {
 		current, _ := inv.Equipment(slot)
 		last := c.lastEquipment[slot]
 		if current.Equal(last) {
+			// The server sends an item again without a change. From now on it is compared with this one, which is told to be the
+			// same at a glance: this runs every tick.
+			if last.IsPresent() {
+				c.lastEquipment[slot] = current
+			}
 			continue
 		}
 		if last.IsPresent() {

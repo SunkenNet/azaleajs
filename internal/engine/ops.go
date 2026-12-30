@@ -1014,9 +1014,51 @@ func stateIDs(c *client.Client, args jsonv.Value) (js.OpResult, error) {
 	return done(out)
 }
 
+// inSight is whether nothing solid lies between the point and each of the entities, at four fifths of its height: a 1 or
+// a 0 for each id, 0 too for one that the bot does not have.
+func inSight(c *client.Client, from core.Vec3, ids []jsonv.Value) (js.OpResult, error) {
+	w, err := worldOf(c)
+	if err != nil {
+		return nil, err
+	}
+	store, seen := c.Store(), make([]byte, len(ids))
+	for index, value := range ids {
+		seen[index] = '0'
+		id, ok := asI64(value)
+		if !ok {
+			return nil, errors.New("ids")
+		}
+		handle, ok := c.EntityByMinecraftID(core.MinecraftEntityID(id))
+		if !ok {
+			continue
+		}
+		var to core.Vec3
+		if !store.View(handle, func(e *entity.Entity) { to = e.Position.Up(float64(e.Dimensions.Height) * 0.8) }) {
+			continue
+		}
+		if isClear(w, from, to) {
+			seen[index] = '1'
+		}
+	}
+	return done(string(seen))
+}
+
+// isClear is whether nothing solid lies on the line, but for the last tenth of a block.
+func isClear(w *world.World, from, to core.Vec3) bool {
+	distance := to.DistanceTo(from)
+	if distance < 0.01 {
+		return true
+	}
+	hit := physics.Clip(w, physics.ClipContext{From: from, To: to, BlockShape: physics.ShapeOutline, FluidPick: physics.FluidPickNone})
+	return hit.Miss || hit.Location.DistanceTo(from) >= distance-0.1
+}
+
 // lineOfSight is whether nothing solid lies on each line: those of `pairs`, six numbers each from one point to another,
 // or those from x, y, z to each of `targets`.
 func lineOfSight(c *client.Client, args jsonv.Value) (js.OpResult, error) {
+	if ids, ok := jsonv.AsArray(jsonv.Get(args, "ids")); ok {
+		return inSight(c, vec3Arg(args, "x", "y", "z"), ids)
+	}
 	var ends func(line jsonv.Value) (from, to core.Vec3)
 	lines, ok := jsonv.AsArray(jsonv.Get(args, "pairs"))
 	if ok {
@@ -1044,12 +1086,7 @@ func lineOfSight(c *client.Client, args jsonv.Value) (js.OpResult, error) {
 	}
 	return done(listJSON(lines, len("false"), func(out []byte, line jsonv.Value) []byte {
 		from, to := ends(line)
-		distance := to.DistanceTo(from)
-		if distance < 0.01 {
-			return append(out, "true"...)
-		}
-		hit := physics.Clip(w, physics.ClipContext{From: from, To: to, BlockShape: physics.ShapeOutline, FluidPick: physics.FluidPickNone})
-		return strconv.AppendBool(out, hit.Miss || hit.Location.DistanceTo(from) >= distance-0.1)
+		return strconv.AppendBool(out, isClear(w, from, to))
 	}))
 }
 

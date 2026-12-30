@@ -343,15 +343,16 @@ func (c *Client) TabList() map[core.UUID]PlayerInfo {
 }
 
 // ViewTabList runs fn with the players in the tab list, which it must not
-// change or keep. The client is locked meanwhile, so fn may view entities
-// but not ask the client for anything.
-func (c *Client) ViewTabList(fn func(map[core.UUID]PlayerInfo)) {
+// change or keep, and with a number that is another one after every change
+// of who is in it, and for every client. The client is locked meanwhile, so
+// fn may view entities but not ask the client for anything.
+func (c *Client) ViewTabList(fn func(players map[core.UUID]PlayerInfo, version uint64)) {
 	c.withLock(func() {
 		if c.joined == nil {
-			fn(nil)
+			fn(nil, 0)
 			return
 		}
-		fn(c.joined.tabList)
+		fn(c.joined.tabList, c.joined.tabVersion)
 	})
 }
 

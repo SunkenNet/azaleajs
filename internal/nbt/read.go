@@ -33,6 +33,17 @@ func ReadOptionalTagBorrowed(r *buf.Reader) Tag {
 	return d.optional()
 }
 
+// SkipOptionalTagBorrowed is ReadOptionalTagBorrowed for the length of the tag alone: it goes past the same tags and
+// fails on the same ones, and makes nothing.
+func SkipOptionalTagBorrowed(r *buf.Reader) {
+	d := decoder{r: r, limit: MaxDepth - 1, leafListsExempt: true}
+	id := r.U8()
+	if r.Err() != nil || id == EndID {
+		return
+	}
+	d.skip(id, 0)
+}
+
 // ReadCompound reads a tag that must be a compound, as azalea's AzBuf for
 // NbtCompound.
 func ReadCompound(r *buf.Reader) Compound {
@@ -185,6 +196,53 @@ func (d *decoder) payload(id byte, depth int) Tag {
 	return nil
 }
 
+// skip goes past the payload that d.payload reads.
+func (d *decoder) skip(id byte, depth int) {
+	r := d.r
+	switch id {
+	case ByteID, ShortID, IntID, LongID, FloatID, DoubleID:
+		d.bytes(listElementWidth[id])
+	case ByteArrayID:
+		d.bytes(uint64(r.U32()))
+	case StringID:
+		d.bytes(uint64(r.U16()))
+	case IntArrayID:
+		d.bytes(uint64(r.U32()) * 4)
+	case LongArrayID:
+		d.bytes(uint64(r.U32()) * 8)
+	case CompoundID:
+		if depth+1 > d.limit {
+			r.Fail(ErrMaxDepth)
+			return
+		}
+		for r.Err() == nil {
+			id := r.U8()
+			if r.Err() != nil || id == EndID {
+				return
+			}
+			d.bytes(uint64(r.U16()))
+			d.skip(id, depth+1)
+		}
+	case ListID:
+		id, ok := d.listElement(depth + 1)
+		if !ok {
+			return
+		}
+		switch id {
+		case EndID:
+			d.bytes(4)
+		case ByteID, ShortID, IntID, LongID, FloatID, DoubleID:
+			d.bytes(uint64(r.U32()) * listElementWidth[id])
+		default:
+			for n := r.U32(); n > 0 && r.Err() == nil; n-- {
+				d.skip(id, depth+1)
+			}
+		}
+	default:
+		r.Fail(&UnknownTagError{ID: id})
+	}
+}
+
 func (d *decoder) compound(depth int) Compound {
 	if depth > d.limit {
 		d.r.Fail(ErrMaxDepth)
@@ -210,18 +268,32 @@ func (d *decoder) compound(depth int) Compound {
 
 var listElementWidth = [...]uint64{ByteID: 1, ShortID: 2, IntID: 4, LongID: 8, FloatID: 4, DoubleID: 8}
 
-func (d *decoder) list(depth int) Tag {
+// listElement reads the type of a list's elements; false when the list fails.
+func (d *decoder) listElement(depth int) (id byte, ok bool) {
 	r := d.r
 	if !d.leafListsExempt && depth > d.limit {
 		r.Fail(ErrMaxDepth)
-		return nil
+		return 0, false
 	}
-	id := r.U8()
+	id = r.U8()
 	if r.Err() != nil {
-		return nil
+		return 0, false
 	}
 	if d.leafListsExempt && (id == CompoundID || id == ListID) && depth > d.limit {
 		r.Fail(ErrMaxDepth)
+		return 0, false
+	}
+	if id > LongArrayID {
+		r.Fail(&UnknownTagError{ID: id})
+		return 0, false
+	}
+	return id, true
+}
+
+func (d *decoder) list(depth int) Tag {
+	r := d.r
+	id, ok := d.listElement(depth)
+	if !ok {
 		return nil
 	}
 	switch id {

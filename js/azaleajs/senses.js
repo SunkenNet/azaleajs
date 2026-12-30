@@ -571,8 +571,6 @@ export class Senses {
     // Reused lists for look().
     this.candidates = [];
     this.worths = [];
-    this.targets = [];
-    this.targetPool = [];
     this.seenList = [];
   }
 
@@ -878,35 +876,25 @@ export class Senses {
     }
     // The memory keeps times and places as float32s, so a score may come out a little lower.
     floor *= 0.99;
-    const targets = this.targets;
-    targets.length = 0;
+    let kept = 0;
     for (let index = 0; index < candidates.length; index++) {
       if (worths[index] < floor) {
         continue;
       }
-      const entity = candidates[index];
-      const kept = targets.length;
-      candidates[kept] = entity;
+      candidates[kept] = candidates[index];
       worths[kept] = worths[index];
-      let target = this.targetPool[kept];
-      if (!target) {
-        target = { x: 0, y: 0, z: 0 };
-        this.targetPool.push(target);
-      }
-      target.x = entity.position.x;
-      target.y = entity.position.y + (entity.height ?? 1.8) * 0.8;
-      target.z = entity.position.z;
-      targets.push(target);
+      kept++;
     }
+    candidates.length = kept;
     let visible = null;
-    if (targets.length > 0) {
+    if (kept > 0) {
       try {
-        visible = this.client._op('lineOfSight', { x: ex, y: ey, z: ez, targets });
+        visible = this.client._inSight(ex, ey, ez, candidates);
       } catch {
         visible = null;
       }
     }
-    for (let index = 0; index < targets.length; index++) {
+    for (let index = 0; index < kept; index++) {
       if (!visible || !visible[index]) {
         continue;
       }

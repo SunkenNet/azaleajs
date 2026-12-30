@@ -157,10 +157,7 @@ const sensesScript = `
           inventory: () => ({ playerItems: () => [new ItemStack('stone', 3), new ItemStack('bread', 2)] }),
           world: () => ({ raycast: () => null }),
           // The engine's line-of-sight check: a wall hides the blocked entities.
-          _op: (name, args) => args.targets.map((target) => ![...blocked].some((id) => {
-            const at = entities.get(id)?.position;
-            return at && Math.abs(at.x - target.x) < 0.01 && Math.abs(at.z - target.z) < 0.01;
-          })),
+          _inSight: (x, y, z, looked) => looked.map(({ id }) => !blocked.has(id)),
         });
         const player = { name: 'sim_bot', entities: () => [...entities.values()] };
         const senses = new Senses(player);

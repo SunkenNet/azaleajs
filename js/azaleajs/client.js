@@ -949,6 +949,17 @@ export class Client extends EventEmitter {
     return out;
   }
 
+  // Whether nothing solid lies between the point and each of the entities, at four fifths of its height. A bot in a crowd
+  // asks for dozens several times a second, so only their ids cross to the engine, which knows where they are.
+  _inSight(x, y, z, entities) {
+    if (this.edition === 'bedrock') {
+      const targets = entities.map(({ position, height }) => ({ x: position.x, y: position.y + (height ?? 1.8) * 0.8, z: position.z }));
+      return this._op('lineOfSight', { x, y, z, targets });
+    }
+    const seen = this._op('lineOfSight', { x, y, z, ids: entities.map(({ id }) => id) });
+    return entities.map((_, index) => seen[index] === '1');
+  }
+
   // The entities near the bot, and where the world they are from keeps them.
   _setEntities(world, entities, places) {
     this._entities = entities;

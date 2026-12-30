@@ -52,7 +52,8 @@ var load = sync.OnceValue(func() error {
 		}
 	}
 	host := [...]uintptr{purego.NewCallback(onNative), purego.NewCallback(onResolve), purego.NewCallback(onLoad), purego.NewCallback(onJobError)}
-	options := append([]byte(flags), 0)
+	// A hidden switch for looking into a run: AZALEAJS_V8_FLAGS="--perf-basic-prof" names the scripts' functions to perf.
+	options := append([]byte(flags+" "+os.Getenv("AZALEAJS_V8_FLAGS")), 0)
 	purego.SyscallN(calls.start, uintptr(unsafe.Pointer(&host)), compileThreads, uintptr(unsafe.Pointer(&options[0])))
 	return nil
 })
