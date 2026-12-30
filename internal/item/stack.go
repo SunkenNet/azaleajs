@@ -312,6 +312,10 @@ func (p DataComponentPatch) Equal(o DataComponentPatch) bool {
 	if len(p.entries) != len(o.entries) {
 		return false
 	}
+	// A patch never changes, so one compared with a copy of itself needs no look at what it holds.
+	if len(p.entries) == 0 || &p.entries[0] == &o.entries[0] {
+		return true
+	}
 	for _, e := range p.entries {
 		i := o.find(e.Kind)
 		if i < 0 || !componentsEqual(e.Value, o.entries[i].Value) {

@@ -75,6 +75,7 @@ func (s *Store) Update(h world.Entity, fn func(*Entity)) bool {
 	defer sh.mu.Unlock()
 	e, ok := sh.entities[h]
 	if ok {
+		e.Changes++
 		fn(e)
 	}
 	return ok
@@ -407,14 +408,15 @@ func (v *Viewer) Update(id core.MinecraftEntityID, fn func(*Entity)) bool {
 	if !ok {
 		return false
 	}
-	var local bool
-	if !v.Store.View(h, func(e *Entity) { local = e.Local }) {
-		return false
-	}
-	if v.Partial != nil && !v.World.ShouldApplyEntityUpdate(&v.Partial.EntityInfos, h, id, local) {
-		return false
-	}
-	return v.Store.Update(h, fn)
+	applied := false
+	v.Store.Update(h, func(e *Entity) {
+		if v.Partial != nil && !v.World.ShouldApplyEntityUpdate(&v.Partial.EntityInfos, h, id, e.Local) {
+			return
+		}
+		fn(e)
+		applied = true
+	})
+	return applied
 }
 
 // MoveEntity handles move_entity_pos, move_entity_pos_rot and

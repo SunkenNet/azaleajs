@@ -54,6 +54,7 @@ func (c *Client) handleGame(p game.ClientboundPacket) {
 		for _, id := range p.ProfileIds {
 			if info, ok := c.joined.tabList[id]; ok {
 				delete(c.joined.tabList, id)
+				c.joined.tabVersion = tabVersions.Add(1)
 				c.emit(RemovePlayerEvent{Info: info})
 			}
 			c.tabRes.remove(id)
@@ -413,6 +414,9 @@ func (c *Client) handlePlayerInfoUpdate(p *game.ClientboundPlayerInfoUpdate) {
 		id := u.Profile.UUID
 		if p.Actions.AddPlayer {
 			info := PlayerInfo{Profile: u.Profile, UUID: id, GameMode: u.GameMode, Latency: u.Latency, DisplayName: u.DisplayName}
+			if before, ok := c.joined.tabList[id]; !ok || before.Profile.Name != info.Profile.Name {
+				c.joined.tabVersion = tabVersions.Add(1)
+			}
 			c.joined.tabList[id] = info
 			c.tabRes.insert(info)
 			c.emit(AddPlayerEvent{Info: info})

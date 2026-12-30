@@ -9,13 +9,8 @@ import (
 	"azaleajs/internal/nbt/jsonvalue"
 )
 
-// Read reads a component as azalea's AzBuf does: one unnamed NBT tag, read
-// with simdnbt's borrowed reader (so nesting stops at 511 containers), then
-// decoded. A bare End tag is empty text. A tag that is no component fails r.
-//
-// When the codec would write the component back differently, the tag read
-// is kept with it for Write; see wireForm.
-func Read(r *buf.Reader) FormattedText {
+// read is Read without a look at the texts that are known.
+func read(r *buf.Reader) FormattedText {
 	start := r.Offset()
 	tag := nbt.ReadOptionalTagBorrowed(r)
 	if r.Err() != nil {

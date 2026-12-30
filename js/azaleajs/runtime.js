@@ -52,6 +52,7 @@ export function opAsync(botId, name, args = {}) {
 }
 
 globalThis.__azaleajs_resolve = function (id, ok, json) {
+  stoppingKnown = false;
   const entry = pending.get(id);
   if (!entry) {
     return;
@@ -64,6 +65,24 @@ globalThis.__azaleajs_resolve = function (id, ok, json) {
     entry.reject(new Error(value && value.message ? value.message : String(value)));
   }
 };
+
+// Whether the run is stopping. Scripts ask before everything that they do, for every sound and every block that changed,
+// so the engine is asked once for all that a tick, a timer or an answer sets off.
+let stopping = false;
+let stoppingKnown = false;
+
+export function isStopping() {
+  if (!stoppingKnown) {
+    stopping = native.stopping();
+    stoppingKnown = true;
+  }
+  return stopping;
+}
+
+export function stopRun() {
+  native.setStopping(true);
+  stopping = true;
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // Bots: whoever created a bot registers a handler for its events.
@@ -140,6 +159,7 @@ globalThis.__azaleajs_blocks = function (botId, numbers) {
 };
 
 globalThis.__azaleajs_ticks = function (numbers) {
+  stoppingKnown = false;
   for (let at = 0; at < numbers.length; at += 2) {
     const handler = handlers.get(numbers[at]);
     if (handler && handler.onTick) {
@@ -166,6 +186,7 @@ globalThis.__azaleajs_ended = function (botId, reason) {
 const timers = new Map();
 
 globalThis.__azaleajs_timer = function (id) {
+  stoppingKnown = false;
   const timer = timers.get(id);
   if (!timer) {
     return;
@@ -441,6 +462,7 @@ export function replyError(replyId, error) {
 
 // Runs code (or an async function body) and replies with its JSON result. Used by tests and the MCP.
 globalThis.__azaleajs_eval = function (argument, replyId) {
+  stoppingKnown = false;
   Promise.resolve()
     .then(() => {
       const fn = new Function('return (async () => {\n' + argument.code + '\n})();');
@@ -459,6 +481,7 @@ globalThis.__azaleajs_import = function (argument, replyId) {
 
 // Runs `fn(argument)` exported by a module, and replies with what it returns (awaited).
 globalThis.__azaleajs_invoke = function (argument, replyId) {
+  stoppingKnown = false;
   import(argument.specifier)
     .then((module) => {
       const fn = module[argument.export || 'default'];

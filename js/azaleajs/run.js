@@ -29,7 +29,7 @@
 //     async after(report, bots) {},            checks once the bots stopped (bots: their records)
 //   };
 
-import { native, reply, replyError, sleep, wallSleep, machineNow, reportError } from 'azaleajs:runtime';
+import { native, reply, replyError, sleep, wallSleep, machineNow, reportError, isStopping, stopRun } from 'azaleajs:runtime';
 import { CHAT_CHECKS, failedChecks } from 'azaleajs:checks';
 import { runArchetype } from 'azaleajs:archetype';
 import { Player } from 'azaleajs:player';
@@ -396,7 +396,7 @@ class BotContext {
   }
 
   get stopping() {
-    return native.stopping();
+    return isStopping();
   }
 
   // True between the player leaving and joining again (a session's rejoin): the archetype waits for the new player.
@@ -463,7 +463,7 @@ class ProcessRun {
   }
 
   get stopping() {
-    return native.stopping();
+    return isStopping();
   }
 
   get botNames() {
@@ -488,7 +488,7 @@ class ProcessRun {
 
   // The run ends for every runtime (run.rs stops the bots and reports).
   async stop() {
-    native.setStopping(true);
+    stopRun();
   }
 }
 
@@ -1235,7 +1235,7 @@ class RunBotContext extends BotContext {
   }
 
   get stopping() {
-    return this.shared.stopping || native.stopping();
+    return this.shared.stopping || isStopping();
   }
 
   get botNames() {

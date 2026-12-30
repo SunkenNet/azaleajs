@@ -185,7 +185,7 @@ const stoneJSON = `{"name":"stone","stateId":1,"position":{"x":2,"y":63,"z":-3},
 func TestBlockOpsReadTheSimulatedWorld(t *testing.T) {
 	e := StartSimulated()
 	defer e.Close()
-	_, _, ctl := joinedCtl(t, e, "sim_blocks", 0, 0)
+	bot, _, ctl := joinedCtl(t, e, "sim_blocks", 0, 0)
 
 	if got := callJSON(t, ctl, "blockAt", `{"x":2,"y":63,"z":-3}`); got != stoneJSON {
 		t.Fatalf("blockAt\n got %s\nwant %s", got, stoneJSON)
@@ -240,6 +240,20 @@ func TestBlockOpsReadTheSimulatedWorld(t *testing.T) {
 	}
 	if got := callJSON(t, ctl, "lineOfSight", `{"pairs":[[0.5,65,0.5,4.5,65,0.5],[0.5,65,0.5,0.5,60,0.5]]}`); got != "[true,false]" {
 		t.Fatalf("lineOfSight of pairs %s", got)
+	}
+	for id, y := range map[core.MinecraftEntityID]float64{501: 64, 502: 58} {
+		if err := bot.Receive(&game.ClientboundAddEntity{EntityID: id, UUID: simuUUID(uint64(id)), EntityType: registry.EntityKindCow,
+			Position: core.Vec3{X: 4.5, Y: y, Z: 0.5}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	waitFor(t, "two cows", 5*time.Second, func() bool {
+		_, one := bot.Client.EntityByMinecraftID(501)
+		_, two := bot.Client.EntityByMinecraftID(502)
+		return one && two
+	})
+	if got := callJSON(t, ctl, "lineOfSight", `{"x":0.5,"y":65,"z":0.5,"ids":[501,502,503]}`); got != `"100"` {
+		t.Fatalf("a cow on the ground is in sight, one under it is not, and one that is not there neither: %s", got)
 	}
 	if _, err := Call(ctl, "lineOfSight", parse(t, `{"pairs":[[0.5,65,0.5]]}`)); err == nil || err.Error() != "missing number `pairs`" {
 		t.Fatalf("lineOfSight of half a pair: %v", err)

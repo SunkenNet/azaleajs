@@ -109,6 +109,9 @@ type Entity struct {
 	// MetadataChanges counts the packets applied to Metadata, for whoever
 	// keeps a copy of what it says. Health and Pose also change without one.
 	MetadataChanges uint32
+	// Changes counts every Store.Update of the entity: while it stays the same,
+	// so does all of the entity.
+	Changes uint64
 
 	Jumping       bool
 	Crouching     bool

@@ -37,11 +37,15 @@ type shownWorld struct {
 	mu       sync.Mutex
 	version  uint64
 	entities map[int32]*shownEntity
+	// tabs is the tab list that the players' names were last taken from.
+	tabs uint64
 }
 
 // shownEntity is an entity as last told, and the last version it was there in.
 type shownEntity struct {
 	version uint64
+	// changes is the entity's own count then: most of a crowd stands still, and is passed over by it.
+	changes uint64
 	look    entityLook
 	motion  entityMotion
 }
@@ -133,7 +137,9 @@ func (w *shownWorld) update(v botView, version uint64) (told, moved, gone []byte
 	}
 	there := 0
 	// The tab list goes round the store: a client locks itself before the store.
-	v.client.ViewTabList(func(players map[core.UUID]client.PlayerInfo) {
+	v.client.ViewTabList(func(players map[core.UUID]client.PlayerInfo, tabs uint64) {
+		sameNames := tabs == w.tabs
+		w.tabs = tabs
 		v.store.Each(func(e *entity.Entity) bool {
 			if e.WorldName != v.name {
 				return true
@@ -150,6 +156,10 @@ func (w *shownWorld) update(v botView, version uint64) (told, moved, gone []byte
 			}
 			known.version = version
 			there++
+			if known.changes == e.Changes && known.look.handle == e.Handle && (sameNames || e.Kind != registry.EntityKindPlayer) {
+				return true
+			}
+			known.changes = e.Changes
 			look, motion := lookOf(e, players), motionOf(e)
 			if look != known.look {
 				s := snapshotEntity(e)
