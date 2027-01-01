@@ -580,6 +580,8 @@ func TestHostileInterfaces(t *testing.T) {
 			`{"type":"form","title":"t","content":"","buttons":[]}`},
 		"huge pictures": {map[string][]byte{"ui/server_form.json": []byte(`{"long_form": {"controls": [` + many(300, `{"x": {"type": "image", "texture": "textures/ui/white", "size": ["100000%", "1e30px"], "offset": ["-1e9%", -5000]}}`) + `]}}`)},
 			`{"type":"form","title":"t","content":"","buttons":[]}`},
+		"a list for a word": {map[string][]byte{"ui/server_form.json": []byte(`{"long_form": {"controls": [{"x": {"type": "image", "texture": "textures/ui/white", "size": [10, 10], "tiled": ["x"]}}, {"y": {"type": "image", "texture": "textures/ui/white", "size": [10, 10], "tiled": {"x": true}}}]}}`)},
+			`{"type":"form","title":"t","content":"","buttons":[]}`},
 		"endless texts": {map[string][]byte{"ui/server_form.json": []byte(`{"long_form": {"controls": [` + many(400, `{"x": {"type": "label", "text": "#title_text", "font_scale_factor": 1e9, "size": [3, "default"], "line_padding": -1e9}}`) + `]}}`)}, string(data)},
 	} {
 		t.Run(name, func(t *testing.T) {

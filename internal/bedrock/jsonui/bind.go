@@ -1,6 +1,7 @@
 package jsonui
 
 import (
+	"maps"
 	"slices"
 	"strings"
 )
@@ -135,10 +136,13 @@ func (c *Control) set(name string, v any, from string) {
 }
 
 func sameValue(a, b any) bool {
-	x, listA := a.([]any)
-	y, listB := b.([]any)
-	if listA || listB {
-		return listA && listB && slices.EqualFunc(x, y, sameValue)
+	switch x := a.(type) {
+	case []any:
+		y, ok := b.([]any)
+		return ok && slices.EqualFunc(x, y, sameValue)
+	case map[string]any:
+		y, ok := b.(map[string]any)
+		return ok && maps.EqualFunc(x, y, sameValue)
 	}
 	return a == b
 }
@@ -203,7 +207,7 @@ func (c *Control) run(b *binding) {
 		case string:
 			v = from.property(p)
 		case *expr:
-			v = p.eval(from.property)
+			v = p.eval(s.work, from.property)
 		default:
 			v = plain(p)
 		}
@@ -226,7 +230,7 @@ func (c *Control) run(b *binding) {
 		}
 		if b.expression != nil {
 			if b.target != "" {
-				c.set(b.target, b.expression.eval(item), b.collection)
+				c.set(b.target, b.expression.eval(s.work, item), b.collection)
 			}
 			return
 		}
@@ -238,7 +242,7 @@ func (c *Control) run(b *binding) {
 	default:
 		if b.expression != nil {
 			if b.target != "" {
-				c.set(b.target, b.expression.eval(func(name string) any {
+				c.set(b.target, b.expression.eval(s.work, func(name string) any {
 					v, ok := s.model.Global(name)
 					if !ok {
 						s.unknown(name)

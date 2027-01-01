@@ -5,6 +5,7 @@ import (
 	"math"
 	"strings"
 	"testing"
+	"time"
 )
 
 type filePack map[string]string
@@ -157,7 +158,7 @@ func TestExpressions(t *testing.T) {
 			t.Errorf("%s: %v", src, err)
 			continue
 		}
-		if got := e.eval(func(name string) any { return bag[name] }); got != want {
+		if got := e.eval(&work{}, func(name string) any { return bag[name] }); got != want {
 			t.Errorf("%s is %#v, not %#v", src, got, want)
 		}
 	}
@@ -771,6 +772,12 @@ func TestValuesOfTheWrongType(t *testing.T) {
 
 // Whatever a server sends, the screen stays within bounds.
 func TestHostileScreens(t *testing.T) {
+	var lists, sums strings.Builder
+	for i := range 30 {
+		fmt.Fprintf(&lists, `"$a%d": ["$a%d", "$a%d"], `, i, i+1, i+1)
+		fmt.Fprintf(&sums, `"$a%d": "($a%d + $a%d)", `, i, i+1, i+1)
+	}
+	joined := "(#a" + strings.Repeat(" + #a", 2000) + ")"
 	deep := strings.Repeat(`{"type":"panel","controls":[{"x":`, 400) + `{}` + strings.Repeat(`}]}`, 400)
 	for name, body := range map[string]string{
 		"a ring of bases":       `"main@t.b": {}, "b@t.main": {}`,
@@ -786,6 +793,12 @@ func TestHostileScreens(t *testing.T) {
 		"an endless animation":  `"a": {"anim_type": "alpha", "duration": 0, "next": "@t.b"}, "b": {"anim_type": "alpha", "duration": 0, "next": "@t.a"}, "main": {"type": "image", "alpha": "@t.a"}`,
 		"controls nested deep":  `"main": ` + deep,
 		"a list as a reference": `"main": {"type": "panel", "$b": ["x"], "controls": [{"a@$b": {}}, {"c@$c": {}}, {"@": {}}, {"": {}}, "x", 3, null]}`,
+		"names of no length":    `"main": {"type": "panel", "": 1, "property_bag": {"": 1}, "variables": [{"requires": true, "": 1}], "controls": [{"@": {"": 2}}, {"a@t.": {}}, {"b@.x": {}}], "bindings": [{"": "", "binding_name": ""}]}`,
+		"lists of lists":        `"main": {"type": "label", ` + lists.String() + `"$a30": "x", "text": "$a0", "controls": [{"a": {"type": "label", "text": "$a1"}}]}`,
+		"sums of sums":          `"main": {"type": "label", ` + sums.String() + `"$a30": "x", "text": "$a0"}`,
+		"sums of bindings":      `"main": {"type": "label", ` + sums.String() + `"$a30": "#a", "property_bag": {"#a": "x"}, "text": "$a0"}`,
+		"texts joined often":    `"main": {"type": "grid", "grid_dimensions": [20, 20], "grid_item_template": "t.c"}, "c": {"type": "label", "property_bag": {"#a": "` + strings.Repeat("x", 60000) + `"}, "bindings": [{"binding_type": "view", "source_property_name": "` + joined + `", "target_property_name": "#b"}]}`,
+		"objects as values":     `"main": {"type": "panel", "property_bag": {"#a": {"x": [1]}, "#b": [{"x": 1}]}, "bindings": [{"binding_type": "view", "source_property_name": "#a", "target_property_name": "#c"}, {"binding_type": "view", "source_property_name": "#b", "target_property_name": "#d"}]}`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			l := Load([]Pack{one(body)})
@@ -793,11 +806,15 @@ func TestHostileScreens(t *testing.T) {
 			if err != nil {
 				return
 			}
+			start := time.Now()
 			for i := range 3 {
 				s.Update(float64(i), 200, 100)
 				s.Point(100, 50)
 				s.Scroll(100, 50, 5)
 				s.Items()
+			}
+			if took := time.Since(start); took > 15*time.Second {
+				t.Errorf("three updates took %v", took)
 			}
 			if s.count > maxControls || s.count != s.Root().total() {
 				t.Errorf("%d controls are counted, and %d are there", s.count, s.Root().total())

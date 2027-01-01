@@ -280,7 +280,7 @@ func (e *expr) names(out []string) []string {
 	return e.right.names(e.left.names(out))
 }
 
-func (e *expr) eval(binding func(string) any) any {
+func (e *expr) eval(w *work, binding func(string) any) any {
 	switch e.op {
 	case opLiteral:
 		return e.value
@@ -289,18 +289,21 @@ func (e *expr) eval(binding func(string) any) any {
 	case opBinding:
 		return binding(e.name)
 	case opNot:
-		return !truth(e.left.eval(binding))
+		return !truth(e.left.eval(w, binding))
 	case opNegate:
-		if n, ok := number(e.left.eval(binding)); ok {
+		if n, ok := number(e.left.eval(w, binding)); ok {
 			return -n
 		}
 		return nil
 	case opAnd:
-		return truth(e.left.eval(binding)) && truth(e.right.eval(binding))
+		return truth(e.left.eval(w, binding)) && truth(e.right.eval(w, binding))
 	case opOr:
-		return truth(e.left.eval(binding)) || truth(e.right.eval(binding))
+		return truth(e.left.eval(w, binding)) || truth(e.right.eval(w, binding))
 	}
-	a, b := e.left.eval(binding), e.right.eval(binding)
+	a, b := e.left.eval(w, binding), e.right.eval(w, binding)
+	if (e.op == opAdd || e.op == opSubtract || e.op == opMultiply) && !w.write(a, b) {
+		return nil
+	}
 	switch e.op {
 	case opEqual:
 		return equal(a, b)

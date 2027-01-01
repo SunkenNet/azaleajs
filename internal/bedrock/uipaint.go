@@ -256,7 +256,15 @@ func (p *painter) picture(it jsonui.Item) {
 	if tiled == nil {
 		tiled = t.tiled
 	}
-	along := map[any][2]float64{true: {1, 1}, "x": {1, 0}, "y": {0, 1}}[tiled]
+	along := [2]float64{}
+	switch tiled {
+	case true:
+		along = [2]float64{1, 1}
+	case "x":
+		along = [2]float64{1, 0}
+	case "y":
+		along = [2]float64{0, 1}
+	}
 	switch {
 	case w == 0 || h == 0:
 		return

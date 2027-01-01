@@ -27,6 +27,7 @@ type Screen struct {
 	compared int
 	// searched counts the controls that were looked at to find others.
 	searched int
+	work     *work
 	changed  bool
 	// generation counts how often controls came or went.
 	generation int
@@ -48,8 +49,9 @@ func (l *Library) Open(name string, vars map[string]any, model Model, letters Ty
 		return nil, fmt.Errorf("the packs have no %s", name)
 	}
 	s := &Screen{library: l, model: model, letters: letters, keep: map[*Control]bool{}, told: map[string]bool{}, measures: map[*Control]*measured{}, cursor: [2]float64{-1, -1}}
-	globals := &scope{vars: l.globals, parsed: l.parsed}
-	outer := &scope{parent: globals, vars: vars, given: true}
+	s.work = &work{parsed: l.parsed}
+	outer := (&scope{vars: l.globals, work: s.work}).inner(vars)
+	outer.given = true
 	s.root = s.build(d.name, l.flatten(d, 0), nil, nil, outer, 0)
 	if s.root == nil {
 		return nil, fmt.Errorf("%s is ignored", name)
@@ -69,6 +71,7 @@ const (
 func (s *Screen) Update(now, width, height float64) {
 	s.now, s.size, s.built = now, [2]float64{width, height}, 0
 	s.visits, s.compared, s.searched = 0, 0, 0
+	s.work.all, s.work.written = 0, 0
 	s.root.animate()
 	for pass := 0; ; pass++ {
 		s.changed = false
@@ -84,6 +87,9 @@ func (s *Screen) Update(now, width, height float64) {
 	}
 	s.root.animate()
 	s.Layout()
+	if s.work.over {
+		s.Problem("the variables and bindings of %s make too much of each other", s.root.Name)
+	}
 }
 
 // Layout places everything again, for a change of the cursor or the scrolling.

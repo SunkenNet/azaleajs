@@ -84,19 +84,63 @@ type scope struct {
 	// given tells that the client gave the values, in which nothing stands for
 	// something else.
 	given bool
-	// parsed are the expressions read so far, in the outermost scope.
-	parsed map[string]*expr
+	work  *work
 }
 
-// A few screens have all the expressions there are, unless a pack makes them up.
-const maxParsed = 1 << 15
+// inner is a scope with more variables.
+func (s *scope) inner(vars map[string]any) *scope {
+	return &scope{parent: s, vars: vars, work: s.work}
+}
+
+// work is what the scopes of a screen share: the expressions read so far, and
+// how much an update has put together. A variable that names another twice
+// doubles what it takes, so that a few lines could ask for more than there is
+// memory.
+type work struct {
+	parsed map[string]*expr
+	// depth is how many values are put together inside of each other, one what
+	// the outermost of them took so far, and all what the whole update took.
+	depth, one, all int
+	// written is how long the texts are that went into others.
+	written int
+	over    bool
+}
+
+const (
+	// A few screens have all the expressions there are, unless a pack makes them up.
+	maxParsed = 1 << 15
+	// The largest value of the game's files takes 34, and a form with 3000
+	// buttons 1.5 million.
+	maxOne     = 1 << 14
+	maxAll     = 1 << 22
+	maxWritten = 1 << 27
+)
+
+// spend tells whether a value may take this much more.
+func (w *work) spend(n int) bool {
+	w.one += n
+	w.all += n
+	if w.one > maxOne || w.all > maxAll {
+		w.over = true
+		return false
+	}
+	return true
+}
+
+// write tells whether these values may still go into a text.
+func (w *work) write(a, b any) bool {
+	for _, v := range []any{a, b} {
+		if text, ok := v.(string); ok {
+			w.written += len(text)
+		}
+	}
+	w.over = w.over || w.written > maxWritten
+	return w.written <= maxWritten
+}
 
 // parse reads an expression, or gives nil for a text that is none.
-func (s *scope) parse(src string) *expr {
-	for s.parent != nil {
-		s = s.parent
-	}
-	e, known := s.parsed[src]
+func (w *work) parse(src string) *expr {
+	e, known := w.parsed[src]
 	if known {
 		return e
 	}
@@ -104,10 +148,10 @@ func (s *scope) parse(src string) *expr {
 	if err != nil {
 		e = nil
 	}
-	if s.parsed == nil || len(s.parsed) >= maxParsed {
-		s.parsed = map[string]*expr{}
+	if w.parsed == nil || len(w.parsed) >= maxParsed {
+		w.parsed = map[string]*expr{}
 	}
-	s.parsed[src] = e
+	w.parsed[src] = e
 	return e
 }
 
@@ -163,22 +207,38 @@ func (s *scope) has(name string) bool {
 }
 
 // resolve puts the variables into a value. Bindings stay in it as names, and
-// expressions with bindings as expressions.
+// expressions with bindings as expressions. A value that takes too much is nil.
 func (s *scope) resolve(raw any) any {
+	w := s.work
+	if w.depth == 0 {
+		w.one = 0
+	}
+	w.depth++
+	defer func() { w.depth-- }()
+	if !w.spend(1) {
+		return nil
+	}
 	switch v := raw.(type) {
 	case string:
 		switch {
 		case len(v) > 1 && v[0] == '$':
 			return s.get(v)
 		case len(v) > 1 && v[0] == '(':
-			e := s.parse(v)
+			e := w.parse(v)
 			if e == nil {
 				return v
 			}
-			if e = e.with(s.get); e.constant() {
-				return e.eval(nil)
+			if !w.spend(len(v) / 4) {
+				return nil
 			}
-			return e
+			if e = e.with(s.get); !e.constant() {
+				return e
+			}
+			out := e.eval(w, nil)
+			if text, ok := out.(string); ok && !w.spend(len(text)/16) {
+				return nil
+			}
+			return out
 		}
 	case []any:
 		out := make([]any, len(v))
@@ -274,9 +334,10 @@ func (s *Screen) build(name string, f *flattened, over map[string]any, parent *C
 		overlay(props, over)
 	}
 	c := &Control{Name: name, Parent: parent, screen: s, space: f.space, props: map[string]any{}, bag: map[string]any{}, since: s.now}
-	c.scope = &scope{parent: outer, vars: map[string]any{}, soft: map[string]bool{}}
+	c.scope = outer.inner(map[string]any{})
+	c.scope.soft = map[string]bool{}
 	for key, v := range props {
-		if key[0] != '$' {
+		if !strings.HasPrefix(key, "$") {
 			continue
 		}
 		if plain, ok := strings.CutSuffix(key, "|default"); ok {
@@ -298,7 +359,7 @@ func (s *Screen) build(name string, f *flattened, over map[string]any, parent *C
 		// The values are those of before this entry.
 		set := map[string]any{}
 		for key, v := range cond {
-			if key[0] == '$' {
+			if strings.HasPrefix(key, "$") {
 				plain, isDefault := strings.CutSuffix(key, "|default")
 				if !isDefault || !c.scope.has(plain) {
 					set[plain] = c.scope.resolve(v)
@@ -315,7 +376,7 @@ func (s *Screen) build(name string, f *flattened, over map[string]any, parent *C
 		return nil
 	}
 	for key, v := range props {
-		if key[0] != '$' && !structural[key] {
+		if !strings.HasPrefix(key, "$") && !structural[key] {
 			c.props[key] = c.scope.resolve(v)
 		}
 	}
@@ -414,7 +475,7 @@ func (c *Control) add(key string, own map[string]any, outer *scope, depth int) *
 	// The variable that names the base may be one of the control's own.
 	if strings.HasPrefix(base, "$") || strings.HasPrefix(base, "(") {
 		v := any(nil)
-		inner := &scope{parent: outer, vars: own}
+		inner := outer.inner(own)
 		if v = inner.resolve(base); v == nil {
 			if d, ok := own[base+"|default"]; ok {
 				v = outer.resolve(d)
@@ -570,7 +631,8 @@ func (c *Control) replace(wanted []Product, depth int, ref func(Product) string)
 			if label == "" || label == name {
 				_, label, _ = cutSpace(name[strings.LastIndexByte(name, '@')+1:])
 			}
-			inner := &scope{parent: c.scope, vars: p.Vars, given: true}
+			inner := c.scope.inner(p.Vars)
+			inner.given = true
 			holder := *c
 			if collection != "" {
 				holder.index(collection, i)
@@ -626,7 +688,7 @@ func (c *Control) value(raw any) any {
 			return c.lookup(v)
 		}
 	case *expr:
-		return v.eval(c.lookup)
+		return v.eval(c.screen.work, c.lookup)
 	case []any:
 		for i := range v {
 			switch v[i].(type) {

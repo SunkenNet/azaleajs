@@ -52,7 +52,7 @@ func (m uiMaker) value() any {
 	case 5:
 		return m.pick("#title_text", "$v", "#a", "$container_title", "horizontal", "left", "top_right", "center", "textures/ui/white", "@fz.c1", "fz.c2", "large", "none")
 	case 6:
-		return map[string]any{"#a": m.length(), "$v": m.expression(2)}
+		return map[string]any{"#a": m.value(), "$v": m.expression(2), m.pick("", "x", "#b"): m.value()}
 	case 7:
 		return []any{}
 	}
@@ -78,7 +78,7 @@ func (m uiMaker) control(depth int) map[string]any {
 	keys := []string{"size", "offset", "min_size", "max_size", "anchor_from", "anchor_to", "layer", "alpha", "visible", "enabled", "text", "texture", "color", "font_size", "font_scale_factor", "line_padding", "clips_children",
 		"clip_ratio", "clip_direction", "uv", "uv_size", "nineslice_size", "tiled", "tiled_scale", "keep_ratio", "fill", "orientation", "grid_dimensions", "grid_item_template", "grid_rescaling_type", "maximum_grid_items",
 		"collection_name", "collection_index", "property_bag", "ignored", "variables", "anims", "$v", "$v|default", "renderer", "hover_text", "default_control", "hover_control", "use_anchored_offset", "propagate_alpha",
-		"scroll_content", "scroll_view_port", "scrollbar_box", "scrollbar_track", "slider_box_control", "slider_steps", "text_alignment", "localize", "shadow", "hide_hyphen", "inherit_max_sibling_width"}
+		"scroll_content", "scroll_view_port", "scrollbar_box", "scrollbar_track", "slider_box_control", "slider_steps", "text_alignment", "localize", "shadow", "hide_hyphen", "inherit_max_sibling_width", ""}
 	for range m.IntN(12) {
 		key := keys[m.IntN(len(keys))]
 		if out[key] = m.value(); key == "size" || key == "offset" || strings.HasSuffix(key, "_size") {
