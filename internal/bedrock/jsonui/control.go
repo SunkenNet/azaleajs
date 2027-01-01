@@ -84,6 +84,31 @@ type scope struct {
 	// given tells that the client gave the values, in which nothing stands for
 	// something else.
 	given bool
+	// parsed are the expressions read so far, in the outermost scope.
+	parsed map[string]*expr
+}
+
+// A few screens have all the expressions there are, unless a pack makes them up.
+const maxParsed = 1 << 15
+
+// parse reads an expression, or gives nil for a text that is none.
+func (s *scope) parse(src string) *expr {
+	for s.parent != nil {
+		s = s.parent
+	}
+	e, known := s.parsed[src]
+	if known {
+		return e
+	}
+	e, err := parseExpr(src)
+	if err != nil {
+		e = nil
+	}
+	if s.parsed == nil || len(s.parsed) >= maxParsed {
+		s.parsed = map[string]*expr{}
+	}
+	s.parsed[src] = e
+	return e
 }
 
 // verbatim is a text that is no variable, binding or expression, whatever it
@@ -146,8 +171,8 @@ func (s *scope) resolve(raw any) any {
 		case len(v) > 1 && v[0] == '$':
 			return s.get(v)
 		case len(v) > 1 && v[0] == '(':
-			e, err := parseExpr(v)
-			if err != nil {
+			e := s.parse(v)
+			if e == nil {
 				return v
 			}
 			if e = e.with(s.get); e.constant() {
@@ -209,6 +234,21 @@ type Control struct {
 	anims     []*animation
 
 	buttonMappings any
+	// complaints counts its problems, and mismatched has the values of the wrong
+	// type that are known.
+	complaints int
+	mismatched map[string]bool
+}
+
+const maxComplaints = 8
+
+// problem notes what is wrong with a control. It is found again at every update.
+func (c *Control) problem(format string, args ...any) {
+	if c.complaints >= maxComplaints || len(c.screen.problems) >= maxProblems {
+		return
+	}
+	c.complaints++
+	c.screen.Problem("%s: "+format, append([]any{c.Path()}, args...)...)
 }
 
 type factory struct {
@@ -222,11 +262,12 @@ type factory struct {
 var structural = map[string]bool{"controls": true, "variables": true, "factory": true, "control_ids": true, "bindings": true, "button_mappings": true, "modifications": true}
 
 func (s *Screen) build(name string, f *flattened, over map[string]any, parent *Control, outer *scope, depth int) *Control {
-	if s.count >= maxControls || depth > maxDepth {
+	if s.count >= maxControls || s.built >= maxControls || depth > maxDepth {
 		s.Problem("the screen has too many controls, or they nest too deeply")
 		return nil
 	}
 	s.count++
+	s.built++
 	props := f.props
 	if len(over) > 0 {
 		props = maps.Clone(f.props)
@@ -381,14 +422,14 @@ func (c *Control) add(key string, own map[string]any, outer *scope, depth int) *
 		}
 		ref := asText(v)
 		if ref == "" {
-			c.screen.Problem("%s: %s has no value, so there is no %s", c.Path(), base, name)
+			c.problem("%s has no value, so there is no %s", base, name)
 			return nil
 		}
 		base = strings.TrimPrefix(ref, "@")
 	}
 	f := c.screen.reference(base, c.space)
 	if f == nil {
-		c.screen.Problem("%s: there is no %s for %s", c.Path(), base, name)
+		c.problem("there is no %s for %s", base, name)
 		return nil
 	}
 	// Names in its own controls belong to where its base is from, which packs
@@ -470,7 +511,7 @@ func (c *Control) made(depth int) {
 		if p.ID != "" && c.factory.ids != nil {
 			ref, _ := c.factory.ids[p.ID].(string)
 			if ref == "" {
-				c.screen.Problem("%s: the factory %s has no control for %q", c.Path(), c.factory.name, p.ID)
+				c.problem("the factory %s has no control for %q", c.factory.name, p.ID)
 			}
 			return ref
 		}
@@ -481,11 +522,17 @@ func (c *Control) made(depth int) {
 // replace keeps the children whose keys stay and makes the others.
 func (c *Control) replace(wanted []Product, depth int, ref func(Product) string) {
 	if slices.EqualFunc(wanted, c.asked, func(p Product, key string) bool { return p.Key == key }) {
+		// The children are in the order of what was asked for.
+		i := 0
 		for _, child := range c.Children {
-			for _, p := range wanted {
-				if child.dynamic && child.key == p.Key {
-					child.given = p.Bag
-				}
+			if !child.dynamic {
+				continue
+			}
+			for i < len(wanted) && wanted[i].Key != child.key {
+				i++
+			}
+			if i < len(wanted) {
+				child.given = wanted[i].Bag
 			}
 		}
 		return
@@ -516,7 +563,7 @@ func (c *Control) replace(wanted []Product, depth int, ref func(Product) string)
 			}
 			f := c.screen.reference(name, c.space)
 			if f == nil {
-				c.screen.Problem("%s: there is no %s", c.Path(), name)
+				c.problem("there is no %s", name)
 				continue
 			}
 			label, _, _ := strings.Cut(name, "@")
@@ -613,7 +660,7 @@ func (c *Control) held(name string) (any, bool) {
 func (c *Control) lookup(name string) any {
 	v, ok := c.held(name)
 	if !ok {
-		c.screen.Problem("%s: no binding gives it %s", c.Path(), name)
+		c.problem("no binding gives it %s", name)
 	}
 	return v
 }

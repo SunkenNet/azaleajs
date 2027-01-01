@@ -1,13 +1,15 @@
 package jsonui
 
 import (
-	"fmt"
 	"math"
+	"strconv"
 )
 
-// gridState is how many cells a grid has now.
+// gridState is how many cells a grid has now, and what it was filled with.
 type gridState struct {
 	columns, rows int
+	count         int
+	template      string
 }
 
 const maxCells = 4096
@@ -59,12 +61,13 @@ func (c *Control) fillGrid(depth int) {
 		c.screen.changed = true
 		c.screen.forget()
 	}
-	if template == "" {
+	if template == "" || g.template == template && g.count == count {
 		return
 	}
+	g.template, g.count = template, count
 	wanted := make([]Product, count)
 	for i := range wanted {
-		wanted[i] = Product{Key: fmt.Sprint(i), Since: c.since}
+		wanted[i] = Product{Key: strconv.Itoa(i), Since: c.since}
 	}
 	c.replace(wanted, depth, func(Product) string { return template })
 }

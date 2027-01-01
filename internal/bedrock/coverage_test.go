@@ -261,6 +261,25 @@ func fuzzRounds(usual int) (first, rounds int) {
 
 // Any server packet with any content leaves the client able to go on: to
 // take a tick, to tell its state and to draw a frame.
+// gameOf is a game's pack for random rounds: a small one, or the copy that the
+// user has.
+func gameOf(t testing.TB) *vanillaPack {
+	t.Helper()
+	files := ownPlayer()
+	for name, data := range smallUI() {
+		files[name] = []byte(data)
+	}
+	path := os.Getenv("AZALEAJS_BEDROCK_ASSETS")
+	if path == "" {
+		return gameFiles(t, files)
+	}
+	v, err := openVanilla(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return v
+}
+
 func TestHostilePackets(t *testing.T) {
 	first, rounds := fuzzRounds(40)
 	pool := packet.NewServerPool()
@@ -271,6 +290,7 @@ func TestHostilePackets(t *testing.T) {
 		}
 	}
 	slices.Sort(ids)
+	game := gameOf(t)
 	for seed := first; seed < first+rounds; seed++ {
 		h := hostile{rand.New(rand.NewPCG(uint64(seed), 7))}
 		s, _ := joinedSession(t, nil, func(d *minecraft.GameData) {
@@ -278,6 +298,9 @@ func TestHostilePackets(t *testing.T) {
 			d.CustomBlocks = []protocol.BlockEntry{{Name: "test:block", Properties: map[string]any{"components": h.tree(0), "properties": []any{h.tree(1)}, "permutations": []any{h.tree(1)}}}}
 			d.Items = []protocol.ItemEntry{{Name: "minecraft:stone", RuntimeID: 1}, {Name: "test:block", RuntimeID: 2, ComponentBased: true, Data: map[string]any{"components": h.tree(0)}}}
 		})
+		if seed%3 != 0 {
+			s.usePacks(loadAssetsOver(game, nil))
+		}
 		addFloor(s, "stone", 0)
 		var last packet.Packet
 		what := ""
@@ -322,6 +345,24 @@ func TestHostilePackets(t *testing.T) {
 			})
 		}
 		try("render", func() { s.renderView(64, 36, defaults, true) })
+		if seed%3 != 0 {
+			try("screen", func() { s.renderView(960, 540, defaults, true) })
+			for range 6 {
+				x, y, text := h.Float64()*480, h.Float64()*270, "x"
+				try("click", func() {
+					_, _ = s.clickAt(x, y, h.IntN(2) == 0, h.IntN(2) == 0, &text)
+					_, _ = s.scrollAt(x, y, h.Float64()*100-50)
+					_ = s.step()
+				})
+			}
+			try("layout", func() {
+				if out, err := s.screenLayout(""); err == nil {
+					if _, err = encode(out); err != nil {
+						t.Errorf("seed %d: %v", seed, err)
+					}
+				}
+			})
+		}
 		if t.Failed() {
 			t.FailNow()
 		}

@@ -30,7 +30,7 @@ func (c *Control) readAnimations() {
 		for ref != "" && len(a.steps) < maxSteps {
 			f := c.screen.reference(ref, space)
 			if f == nil {
-				c.screen.Problem("%s: there is no animation %s", c.Path(), ref)
+				c.problem("there is no animation %s", ref)
 				break
 			}
 			space = f.space

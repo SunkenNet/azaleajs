@@ -51,7 +51,7 @@ func (c *Control) readBindings(raw any) {
 		case "none":
 			continue
 		default:
-			c.screen.Problem("%s: a binding of the unknown type %q", c.Path(), kind)
+			c.problem("a binding of the unknown type %q", kind)
 			continue
 		}
 		b.condition, _ = m["binding_condition"].(string)
@@ -116,7 +116,13 @@ type Mismatch struct {
 
 func (c *Control) set(name string, v any, from string) {
 	if want := propertyTypes[name]; want != "" && typeOf(v) != want {
-		c.screen.mismatch(Mismatch{c.Path(), name, want, typeOf(v), from})
+		if key := name + " " + typeOf(v); !c.mismatched[key] {
+			if c.mismatched == nil {
+				c.mismatched = map[string]bool{}
+			}
+			c.mismatched[key] = true
+			c.screen.mismatch(Mismatch{c.Path(), name, want, typeOf(v), from})
+		}
 		// The property keeps what it has.
 		if v == nil || want == "number" || want == "list" {
 			return
@@ -140,6 +146,7 @@ func sameValue(a, b any) bool {
 // update runs the bindings of a control and of everything in it. hidden tells
 // that something around it is not visible.
 func (c *Control) update(hidden bool, depth int) {
+	c.screen.visits++
 	for i := range c.bindings {
 		b := &c.bindings[i]
 		switch b.condition {
@@ -187,7 +194,7 @@ func (c *Control) run(b *binding) {
 		from := c
 		if b.source != "" {
 			if from = c.source(b.source, b.siblings); from == nil {
-				s.Problem("%s: no control %s to take %s from", c.Path(), b.source, b.target)
+				c.problem("no control %s to take %s from", b.source, b.target)
 				return
 			}
 		}
@@ -207,7 +214,7 @@ func (c *Control) run(b *binding) {
 	case bindCollection:
 		i := c.Index(b.collection)
 		if i < 0 {
-			s.Problem("%s: it is no entry of %s", c.Path(), b.collection)
+			c.problem("it is no entry of %s", b.collection)
 			return
 		}
 		item := func(name string) any {
@@ -314,6 +321,10 @@ func (c *Control) source(name string, siblings bool) *Control {
 func (c *Control) below(name string) *Control {
 	level := c.Children
 	for range maxDepth {
+		if c.screen.searched += len(level); c.screen.searched > maxSearched {
+			c.screen.Problem("too many controls take something from others")
+			return nil
+		}
 		var next []*Control
 		for _, child := range level {
 			if child.Name == name {

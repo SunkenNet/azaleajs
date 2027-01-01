@@ -140,7 +140,7 @@ func (c *Control) lengths(name string) (out [2]length, static bool) {
 	for i := range min(2, len(list)) {
 		l, ok := parseLength(list[i])
 		if !ok {
-			c.screen.Problem("%s: the %s %q cannot be read", c.Path(), name, asText(list[i]))
+			c.problem("the %s %q cannot be read", name, asText(list[i]))
 			l = length{auto: true}
 		}
 		out[i] = l
@@ -267,6 +267,11 @@ func (c *Control) parentExtent(axis int, loose bool) float64 {
 func (c *Control) siblings(axis int, loose bool) float64 {
 	widest := 0.
 	if c.Parent == nil {
+		return 0
+	}
+	// Each of many may ask for all others.
+	if c.screen.compared += len(c.Parent.Children); c.screen.compared > maxVisits {
+		c.screen.Problem("too many controls are as large as their siblings")
 		return 0
 	}
 	for _, other := range c.Parent.Children {

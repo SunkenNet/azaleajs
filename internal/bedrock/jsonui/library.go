@@ -28,6 +28,8 @@ type Library struct {
 	problems []string
 	// client are the bindings that the lowest pack, the game's own, names.
 	client map[string]bool
+	// parsed has the expressions of all screens.
+	parsed map[string]*expr
 	// Count is how many files it was made of.
 	Count int
 }
@@ -55,7 +57,7 @@ func (l *Library) Problems() []string { return l.problems }
 
 // Load reads the UI of packs, the top of the stack first.
 func Load(packs []Pack) *Library {
-	l := &Library{spaces: map[string]map[string]*definition{}, globals: map[string]any{}, flat: map[*definition]*flattened{}, client: map[string]bool{}}
+	l := &Library{spaces: map[string]map[string]*definition{}, globals: map[string]any{}, flat: map[*definition]*flattened{}, parsed: map[string]*expr{}, client: map[string]bool{}}
 	var files []string
 	seen := map[string]bool{}
 	for _, p := range slices.Backward(packs) {

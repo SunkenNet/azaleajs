@@ -18,7 +18,16 @@ type Screen struct {
 	now     float64
 	cursor  [2]float64
 	count   int
-	changed bool
+	// built is how many controls were made since the last update, as grids and
+	// factories can ask for others again and again.
+	built int
+	// visits counts the controls that an update went through.
+	visits int
+	// compared counts the siblings that were measured for each other.
+	compared int
+	// searched counts the controls that were looked at to find others.
+	searched int
+	changed  bool
 	// generation counts how often controls came or went.
 	generation int
 	measures   map[*Control]*measured
@@ -39,7 +48,7 @@ func (l *Library) Open(name string, vars map[string]any, model Model, letters Ty
 		return nil, fmt.Errorf("the packs have no %s", name)
 	}
 	s := &Screen{library: l, model: model, letters: letters, keep: map[*Control]bool{}, told: map[string]bool{}, measures: map[*Control]*measured{}, cursor: [2]float64{-1, -1}}
-	globals := &scope{vars: l.globals}
+	globals := &scope{vars: l.globals, parsed: l.parsed}
 	outer := &scope{parent: globals, vars: vars, given: true}
 	s.root = s.build(d.name, l.flatten(d, 0), nil, nil, outer, 0)
 	if s.root == nil {
@@ -48,12 +57,18 @@ func (l *Library) Open(name string, vars map[string]any, model Model, letters Ty
 	return s, nil
 }
 
-const maxPasses = 24
+// How much one update may do. The largest screens of the game take a fifth of it.
+const (
+	maxPasses   = 24
+	maxVisits   = 1 << 18
+	maxSearched = 1 << 20
+)
 
 // Update takes what the model says now, at a time in seconds and for a screen of
 // this size in GUI pixels, and lays everything out.
 func (s *Screen) Update(now, width, height float64) {
-	s.now, s.size = now, [2]float64{width, height}
+	s.now, s.size, s.built = now, [2]float64{width, height}, 0
+	s.visits, s.compared, s.searched = 0, 0, 0
 	s.root.animate()
 	for pass := 0; ; pass++ {
 		s.changed = false
@@ -62,7 +77,7 @@ func (s *Screen) Update(now, width, height float64) {
 		if !s.changed {
 			break
 		}
-		if pass == maxPasses {
+		if pass == maxPasses || s.visits > maxVisits {
 			s.Problem("the bindings of %s never settle", s.root.Name)
 			break
 		}
@@ -110,7 +125,10 @@ func (s *Screen) Problem(format string, args ...any) {
 }
 
 func (s *Screen) unknown(name string) {
-	if key := "unknown " + name; !s.told[key] && len(s.unknowns) < 4*maxProblems {
+	if len(s.unknowns) >= 4*maxProblems {
+		return
+	}
+	if key := "unknown " + name; !s.told[key] {
 		s.told[key] = true
 		s.unknowns = append(s.unknowns, name)
 	}
