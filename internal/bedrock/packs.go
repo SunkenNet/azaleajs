@@ -255,7 +255,8 @@ type assets struct {
 	soundEvents map[string]eventSound
 	lang        map[string]string
 	fonts       map[int]*image.NRGBA
-	texts       map[textKey]*image.NRGBA
+	signs       map[signKey]sign
+	texts       map[textKey]textPicture
 	rims        map[*image.NRGBA][]rim
 	// engine is the version that the top pack is made for.
 	engine engineVersion
@@ -279,7 +280,7 @@ func emptyAssets() *assets {
 		geometries: map[string]*geometry{}, animations: map[string]*animation{}, controllers: map[string]*animController{},
 		renderers: map[string]*renderController{}, images: map[string]*image.NRGBA{}, sounds: map[string]*soundDefinition{}, blockTex: newBlockTextures(),
 		attachables: map[string][]*attachable{}, fogs: map[string]fogDef{}, biomes: map[string]*biomeLook{}, itemTex: map[string][]string{},
-		soundEvents: map[string]eventSound{}, lang: map[string]string{}, fonts: map[int]*image.NRGBA{}, texts: map[textKey]*image.NRGBA{}, rims: map[*image.NRGBA][]rim{},
+		soundEvents: map[string]eventSound{}, lang: map[string]string{}, fonts: map[int]*image.NRGBA{}, signs: map[signKey]sign{}, texts: map[textKey]textPicture{}, rims: map[*image.NRGBA][]rim{},
 		packs: map[string]bool{}, unread: map[string]error{}}
 }
 

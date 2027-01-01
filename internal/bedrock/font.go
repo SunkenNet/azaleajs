@@ -3,6 +3,7 @@ package bedrock
 import (
 	"fmt"
 	"image"
+	"math"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -11,17 +12,17 @@ import (
 // A bitmap font of this project's own: five by seven pixels for each printable
 // character from the space on, a row in two digits, the left pixel highest.
 const fontRows = "" +
-	"00000000000000" + "04040404040004" + "0a0a0a00000000" + "0a0a1f0a1f0a0a" + "040f140e051e04" + "18190204081303" + "0c12140815120d" + "04040800000000" +
-	"02040808080402" + "08040202020408" + "0004150e150400" + "0004041f040400" + "000000000c0408" + "0000001f000000" + "00000000000c0c" + "00010204081000" +
-	"0e11131519110e" + "040c040404040e" + "0e11010204081f" + "1f02040201110e" + "02060a121f0202" + "1f101e0101110e" + "0608101e11110e" + "1f010204080808" +
-	"0e11110e11110e" + "0e11110f01020c" + "000c0c000c0c00" + "000c0c000c0408" + "02040810080402" + "00001f001f0000" + "08040201020408" + "0e110102040004" +
+	"00000000000000" + "04040404040004" + "0a0a0a00000000" + "0a0a1f0a1f0a0a" + "040f140e051e04" + "18190204081303" + "0c12140815120d" + "10100000000000" +
+	"02040808080402" + "08040202020408" + "00140814000000" + "0004041f040400" + "00000000001010" + "0000001f000000" + "00000000000010" + "00010204081000" +
+	"0e11131519110e" + "040c040404041f" + "0e11010204081f" + "1f02040201110e" + "02060a121f0202" + "1f101e0101110e" + "0608101e11110e" + "1f010204080808" +
+	"0e11110e11110e" + "0e11110f01020c" + "00001000000010" + "00001000001010" + "02040810080402" + "00001f001f0000" + "08040201020408" + "0e110102040004" +
 	"0e11010d15150e" + "0e1111111f1111" + "1e11111e11111e" + "0e11101010110e" + "1c12111111121c" + "1f10101e10101f" + "1f10101e101010" + "0e11101711110f" +
 	"1111111f111111" + "0e04040404040e" + "0702020202120c" + "11121418141211" + "1010101010101f" + "111b1515111111" + "11111915131111" + "0e11111111110e" +
 	"1e11111e101010" + "0e11111115120d" + "1e11111e141211" + "0f10100e01011e" + "1f040404040404" + "1111111111110e" + "11111111110a04" + "1111111515150a" +
 	"11110a040a1111" + "1111110a040404" + "1f01020408101f" + "0e08080808080e" + "00100804020100" + "0e02020202020e" + "040a1100000000" + "0000000000001f" +
-	"08040200000000" + "00000e010f110f" + "1010161911111e" + "00000e1010110e" + "01010d1311110f" + "00000e111f100e" + "0609081c080808" + "000f11110f010e" +
-	"10101619111111" + "04000c0404040e" + "0200060202120c" + "10101214181412" + "0c04040404040e" + "00001a15151111" + "00001619111111" + "00000e1111110e" +
-	"00001e111e1010" + "00000d130f0101" + "00001619101010" + "00000e100e011e" + "08081c08080906" + "0000111111130d" + "00001111110a04" + "0000111115150a" +
+	"10080000000000" + "00000e010f110f" + "1010161911111e" + "00000e1010110e" + "01010d1311110f" + "00000e111f100e" + "06081e08080808" + "000f11110f010e" +
+	"10101619111111" + "10001010101010" + "0100010101110e" + "10101214181412" + "10101010101008" + "00001a15151111" + "00001619111111" + "00000e1111110e" +
+	"00001e111e1010" + "00000d130f0101" + "00001619101010" + "00000e100e011e" + "08081c08080804" + "0000111111130d" + "00001111110a04" + "0000111115150a" +
 	"0000110a040a11" + "000011110f010e" + "00001f0204081f" + "02040408040402" + "04040404040404" + "08040402040408" + "00000815020000"
 
 // Letters with marks are drawn without them, and some signs as their nearest one.
@@ -29,7 +30,8 @@ var plainRunes = func() map[rune]rune {
 	out := map[rune]rune{}
 	for _, set := range []string{"AÀÁÂÃÄÅĀĂĄ", "CÇĆĈĊČ", "DÐĎĐ", "EÈÉÊËĒĔĖĘĚ", "GĜĞĠĢ", "HĤĦ", "IÌÍÎÏĨĪĬĮİ", "JĴ", "KĶ", "LĹĻĽĿŁ", "NÑŃŅŇ", "OÒÓÔÕÖØŌŎŐ",
 		"RŔŖŘ", "SŚŜŞŠ", "TŢŤŦ", "UÙÚÛÜŨŪŬŮŰŲ", "WŴ", "YÝŶŸ", "ZŹŻŽ", "aàáâãäåāăą", "cçćĉċč", "dðďđ", "eèéêëēĕėęě", "gĝğġģ", "hĥħ", "iìíîïĩīĭįı", "jĵ",
-		"kķ", "lĺļľŀł", "nñńņň", "oòóôõöøōŏő", "rŕŗř", "sśŝşšß", "tţťŧ", "uùúûüũūŭůűų", "wŵ", "yýÿŷ", "zźżž", "-–—−", "'‘’", "\"“”„«»", ".·•…", "x×"} {
+		"kķ", "lĺļľŀł", "nñńņň", "oòóôõöøōŏő", "rŕŗř", "sśŝşšß", "tţťŧ", "uùúûüũūŭůűų", "wŵ", "yýÿŷ", "zźżž", "-–—−¬", "'‘’", "\"“”„«»", ".·•…∙", "x×", "0∅", "2²", "?¿", "!¡", "AªΔ", "Bβ", "EΣ∈Œ", "OΦΘΩº", "aα", "cȇ©", "dδ", "nπⁿ∩", "oσœ", "uμ", "tτ",
+		"8∞", "=≡", ">≥", "<≤", "|⌠⌡", "~≈", "v√", "%½¼", "R®", "T™", "S§", "L£", "fƒ", "+÷", "GΓ"} {
 		runes := []rune(set)
 		for _, r := range runes[1:] {
 			out[r] = runes[0]
@@ -43,131 +45,38 @@ const (
 	lineHeight  = 10
 )
 
-type glyph struct {
-	rows  [7]uint8
-	width int
-	// A picture from a pack's sheet instead of rows.
-	tex *image.NRGBA
-	box image.Rectangle
-}
-
-var builtinGlyphs = func() [95]glyph {
-	var out [95]glyph
+var builtinRows = func() [95][7]uint8 {
+	var out [95][7]uint8
 	for i := range out {
-		g := &out[i]
-		used := uint8(0)
 		for row := range 7 {
-			var v uint8
-			fmt.Sscanf(fontRows[i*14+row*2:i*14+row*2+2], "%02x", &v)
-			g.rows[row] = v
-			used |= v
-		}
-		if used == 0 {
-			g.width = 3
-			continue
-		}
-		// Narrow letters move to the left and take less room.
-		for used&0x10 == 0 {
-			used <<= 1
-			for row := range g.rows {
-				g.rows[row] <<= 1
-			}
-		}
-		for g.width = 5; used&1 == 0; g.width-- {
-			used >>= 1
+			fmt.Sscanf(fontRows[i*14+row*2:i*14+row*2+2], "%02x", &out[i][row])
 		}
 	}
 	return out
 }()
 
-// The sign for a character that no font here has.
-var boxGlyph = glyph{rows: [7]uint8{0x1e, 0x12, 0x12, 0x12, 0x12, 0x12, 0x1e}, width: 4}
-
-// glyph finds a character. Packs bring sheets of 16 by 16 pictures, which
-// servers use for icons in their texts.
-func (a *assets) glyph(r rune) glyph {
-	if r < ' ' {
-		return glyph{width: 0}
-	}
-	if a != nil && r < 0x10000 {
-		if g, ok := a.sheetGlyph(r); ok {
-			return g
-		}
-	}
-	if p, ok := plainRunes[r]; ok {
-		r = p
-	}
-	if r == 0xa0 {
-		r = ' '
-	}
-	if i := int(r - ' '); i < len(builtinGlyphs) {
-		return builtinGlyphs[i]
-	}
-	return boxGlyph
-}
-
-func (a *assets) sheetGlyph(r rune) (glyph, bool) {
-	page := int(r >> 8)
-	sheet, known := a.fonts[page]
-	if !known {
-		name := fmt.Sprintf("font/glyph_%02x", page)
-		if page == 0 {
-			name = "font/default8"
-		}
-		if _, ok := a.packFile(name, ".png", ".tga"); ok {
-			im, err := a.texture(name)
-			if err != nil {
-				a.problem("%v", err)
-			}
-			sheet = im
-		}
-		a.fonts[page] = sheet
-	}
-	if sheet == nil || sheet.Rect.Dx() < 16 || sheet.Rect.Dy() < 16 {
-		return glyph{}, false
-	}
-	w, h := sheet.Rect.Dx()/16, sheet.Rect.Dy()/16
-	cell := image.Rect(0, 0, w, h).Add(sheet.Rect.Min).Add(image.Pt(int(r&15)*w, int(r>>4&15)*h))
-	last := -1
-	for y := cell.Min.Y; y < cell.Max.Y; y++ {
-		for x := cell.Max.X - 1; x > cell.Min.X+last; x-- {
-			if sheet.Pix[sheet.PixOffset(x, y)+3] > 0 {
-				last = x - cell.Min.X
-				break
-			}
-		}
-	}
-	if last < 0 {
-		if r == ' ' {
-			return glyph{width: 3}, true
-		}
-		return glyph{}, page != 0
-	}
-	cell.Max.X = cell.Min.X + last + 1
-	// A cell is as high as a line, whatever its resolution.
-	return glyph{tex: sheet, box: cell, width: max(1, (last+1)*glyphHeight/h)}, true
-}
-
-// The colours of formatting codes.
-var textColors = map[rune]uint32{'0': 0x000000, '1': 0x0000aa, '2': 0x00aa00, '3': 0x00aaaa, '4': 0xaa0000, '5': 0xaa00aa, '6': 0xffaa00, '7': 0xc6c6c6,
-	'8': 0x555555, '9': 0x5555ff, 'a': 0x55ff55, 'b': 0x55ffff, 'c': 0xff5555, 'd': 0xff55ff, 'e': 0xffff55, 'f': 0xffffff, 'g': 0xddd605,
-	'h': 0xe3d4d1, 'i': 0xcecaca, 'j': 0x443a3b, 'm': 0x971607, 'n': 0xb4684d, 'p': 0xdeb12d, 'q': 0x119f36, 's': 0x2cbaa8, 't': 0x21497b, 'u': 0x9a5cc6, 'v': 0xeb7114}
-
-type styled struct {
-	r           rune
-	color       uint32
-	set         bool
-	bold, slant bool
-	scramble    bool
-}
+// The colours of formatting codes, as the client has them since 26.50.
+var textColors = map[rune]uint32{'0': 0x000000, '1': 0x0000aa, '2': 0x00aa00, '3': 0x00aaaa, '4': 0xaa0000, '5': 0xaa00aa, '6': 0xffaa00, '7': 0xaaaaaa,
+	'8': 0x555555, '9': 0x447fff, 'a': 0x55ff55, 'b': 0x55ffff, 'c': 0xff5555, 'd': 0xff55ff, 'e': 0xffff55, 'f': 0xffffff, 'g': 0xefce16,
+	'h': 0xd9ccb8, 'i': 0xa9b4b7, 'j': 0x8f727d, 'm': 0xee222c, 'n': 0xc87363, 'p': 0xffbf1e, 'q': 0x13a045, 's': 0x5fecff, 't': 0x577bff, 'u': 0xb66cdd,
+	'v': 0xff6a00, 'w': 0x8bb3ff}
 
 const (
 	maxTextRunes = 8192
 	maxTextLines = 256
 )
 
-// styledLines splits a text into lines of characters with their looks.
+// styledLines splits a text into lines of characters with their looks. Each line
+// is written with the pages if it needs them.
 func styledLines(text string) [][]styled {
+	lines := splitLines(text)
+	for _, line := range lines {
+		markPages(line)
+	}
+	return lines
+}
+
+func splitLines(text string) [][]styled {
 	var lines [][]styled
 	var line []styled
 	style := styled{}
@@ -191,8 +100,9 @@ func styledLines(text string) [][]styled {
 				if code >= '0' && code <= '9' {
 					c = code
 				}
+				// A colour leaves the other codes as they are.
 				if color, ok := textColors[c]; ok {
-					style = styled{color: color, set: true}
+					style.color, style.set = color, true
 				}
 			}
 			continue
@@ -226,45 +136,6 @@ func plainText(text string) string {
 		}
 	}
 	return b.String()
-}
-
-func (a *assets) lineWidth(line []styled) int {
-	w := 0
-	for _, c := range line {
-		w += a.glyph(c.r).width + 1
-		if c.bold {
-			w++
-		}
-	}
-	return max(0, w-1)
-}
-
-// wrap breaks lines at spaces so that none is wider than width.
-func (a *assets) wrap(lines [][]styled, width int) [][]styled {
-	var out [][]styled
-	for _, line := range lines {
-		for a.lineWidth(line) > width && len(out) < maxTextLines {
-			used, cut, space := 0, 0, -1
-			for i, c := range line {
-				used += a.glyph(c.r).width + 1
-				if used > width+1 {
-					break
-				}
-				cut = i + 1
-				if c.r == ' ' {
-					space = i
-				}
-			}
-			if space > 0 {
-				out, line = append(out, line[:space]), line[space+1:]
-				continue
-			}
-			cut = max(1, cut)
-			out, line = append(out, line[:cut]), line[cut:]
-		}
-		out = append(out, line)
-	}
-	return out
 }
 
 // canvas draws the overlay in units of its own, which are several pixels on a
@@ -350,9 +221,14 @@ func (c *canvas) frame(x, y, w, h int, color uint32, alpha float64) {
 func (c *canvas) width(text string) int {
 	w := 0
 	for _, line := range styledLines(text) {
-		w = max(w, c.a.lineWidth(line))
+		w = max(w, c.lineWidth(line))
 	}
 	return w
+}
+
+// lineWidth is how wide a line looks, without the gap behind it.
+func (c *canvas) lineWidth(line []styled) int {
+	return max(0, int(math.Ceil(c.a.lineWidth(line)))-1)
 }
 
 // line draws one line with its top left at a place, size times as large.
@@ -360,66 +236,9 @@ func (c *canvas) line(line []styled, x, y, size int, color uint32, alpha float64
 	if c.idle {
 		return
 	}
-	k := c.scale * size
-	px0, py0 := x*c.scale, y*c.scale
-	for i, s := range line {
-		g := c.a.glyph(s.r)
-		if s.scramble && g.tex == nil && s.r != ' ' {
-			// Scrambled letters change every few ticks.
-			g = builtinGlyphs[1+(uint64(i)*31+c.tick/2*17+uint64(s.r))%94]
-		}
-		ink := color
-		if s.set {
-			ink = s.color
-		}
-		if shadow {
-			c.glyph(g, s, px0+k, py0+k, k, ink>>2&0x3f3f3f, alpha, true)
-		}
-		c.glyph(g, s, px0, py0, k, ink, alpha, false)
-		px0 += (g.width + 1) * k
-		if s.bold {
-			px0 += k
-		}
-	}
-}
-
-func (c *canvas) glyph(g glyph, s styled, x, y, k int, color uint32, alpha float64, shadow bool) {
-	if g.tex != nil {
-		w, h := g.width*k, glyphHeight*k
-		tint := rgb8(color)
-		for py := range h {
-			for px := range w {
-				o := g.tex.PixOffset(g.box.Min.X+px*g.box.Dx()/w, g.box.Min.Y+py*g.box.Dy()/h)
-				t := g.tex.Pix[o : o+4]
-				if t[3] == 0 {
-					continue
-				}
-				c.pixel(x+px, y+py, [3]uint8{uint8(int(t[0]) * int(tint[0]) / 255), uint8(int(t[1]) * int(tint[1]) / 255), uint8(int(t[2]) * int(tint[2]) / 255)},
-					alpha*float64(t[3])/255)
-			}
-		}
-		return
-	}
-	for row, bits := range g.rows {
-		lean := 0
-		if s.slant {
-			lean = (6 - row) * k / 3
-		}
-		for col := range 5 {
-			if bits&(0x10>>col) == 0 {
-				continue
-			}
-			wide := k
-			if s.bold {
-				wide = 2 * k
-			}
-			for py := range k {
-				for px := range wide {
-					c.pixel(x+col*k+px+lean, y+row*k+py, rgb8(color), alpha)
-				}
-			}
-		}
-	}
+	c.a.write(line, float64(x*c.scale), float64(y*c.scale), float64(c.scale*size), color, c.tick, shadow, func(px, py int, ink [3]uint8, share float64) {
+		c.pixel(px, py, ink, alpha*share)
+	})
 }
 
 // text draws lines from the top left. align moves each to the middle (.5) or
@@ -427,14 +246,14 @@ func (c *canvas) glyph(g glyph, s styled, x, y, k int, color uint32, alpha float
 func (c *canvas) text(text string, x, y, size int, color uint32, alpha, align float64, shadow bool) int {
 	lines := styledLines(text)
 	for i, line := range lines {
-		c.line(line, x-int(float64(c.a.lineWidth(line)*size)*align), y+i*lineHeight*size, size, color, alpha, shadow)
+		c.line(line, x-int(float64(c.lineWidth(line)*size)*align), y+i*lineHeight*size, size, color, alpha, shadow)
 	}
 	return len(lines) * lineHeight * size
 }
 
 // paragraph wraps a text to a width and draws at most so many lines of it.
 func (c *canvas) paragraph(text string, x, y, width, lines int, color uint32, alpha float64) int {
-	all := c.a.wrap(styledLines(text), width)
+	all := c.a.wrap(styledLines(text), float64(width+1), false)
 	for i, line := range all[:min(len(all), lines)] {
 		c.line(line, x, y+i*lineHeight, 1, color, alpha, false)
 	}
@@ -470,50 +289,58 @@ type textKey struct {
 	tick  uint64
 }
 
-// textImage draws a text on a clear picture, for texts that stand in the world.
-// Every line is centred.
-func (a *assets) textImage(text string, color uint32, gap int, tick uint64) *image.NRGBA {
+// A textPicture is a text drawn on a clear picture, for texts that stand in the
+// world. w and h are its size in pixels of the interface. The picture has k for
+// each of them and begins at x and y, as icons may be larger than their line.
+type textPicture struct {
+	im            *image.NRGBA
+	w, h, x, y, k float64
+}
+
+// textImage draws a text with every line in the middle.
+func (a *assets) textImage(text string, color uint32, gap int, tick uint64) textPicture {
 	key := textKey{text: clip(text, 4096), color: color, gap: gap}
 	if strings.Contains(text, "\u00a7k") {
 		key.tick = tick / 2
 	}
 	if a != nil {
-		if im, ok := a.texts[key]; ok {
-			return im
+		if out, ok := a.texts[key]; ok {
+			return out
 		}
 	}
 	lines := styledLines(key.text)
 	lines = lines[:min(len(lines), 64)]
-	w := 1
-	for _, line := range lines {
-		w = max(w, min(2048, a.lineWidth(line)))
-	}
-	h := len(lines)*(glyphHeight+gap) - gap
-	over := image.NewRGBA(image.Rect(0, 0, w, h))
-	c := &canvas{im: over, scale: 1, w: w, h: h, a: a, tick: tick, alpha: 1}
-	out := image.NewNRGBA(over.Rect)
+	out := textPicture{w: 1, h: float64(len(lines)*(glyphHeight+gap) - gap), k: 1}
+	above, below := 0., 0.
 	for i, line := range lines {
-		c.line(line, (w-a.lineWidth(line))/2, i*(glyphHeight+gap), 1, color, 1, false)
-	}
-	// The ink is drawn twice, on black and as a mask, to know where it is.
-	mask := image.NewRGBA(over.Rect)
-	c.im = mask
-	for i, line := range lines {
-		ink := make([]styled, len(line))
-		for k, s := range line {
-			s.set = false
-			ink[k] = s
-		}
-		c.line(ink, (w-a.lineWidth(line))/2, i*(glyphHeight+gap), 1, 0xffffff, 1, false)
-	}
-	for o := 0; o < len(out.Pix); o += 4 {
-		if alpha := max(mask.Pix[o], mask.Pix[o+1], mask.Pix[o+2]); alpha > 0 {
-			for k := range 3 {
-				out.Pix[o+k] = uint8(min(255, int(over.Pix[o+k])*255/int(alpha)))
+		out.w = max(out.w, min(2048, a.lineWidth(line)))
+		top := float64(i * (glyphHeight + gap))
+		for _, s := range line {
+			g := a.sign(s.r, s.pages)
+			if g.unit == pageUnit {
+				out.k = 1 / pageUnit
 			}
-			out.Pix[o+3] = alpha
+			above, below = max(above, -g.y-top), max(below, top+g.y+float64(g.ink.Dy())*g.unit-out.h)
 		}
 	}
+	out.x, out.y = -1, -math.Ceil(above)-1
+	im := image.NewNRGBA(image.Rect(0, 0, int(math.Ceil(out.w+2)*out.k), int((out.h-out.y+math.Ceil(below)+1)*out.k)))
+	for i, line := range lines {
+		x, y := (out.w-a.lineWidth(line))/2-out.x, float64(i*(glyphHeight+gap))-out.y
+		a.write(line, x*out.k, y*out.k, out.k, color, tick, false, func(px, py int, ink [3]uint8, share float64) {
+			if !image.Pt(px, py).In(im.Rect) {
+				return
+			}
+			p := im.Pix[im.PixOffset(px, py):]
+			// Ink on ink, for letters that overlap.
+			under := float64(p[3]) / 255 * (1 - share)
+			for k := range 3 {
+				p[k] = uint8((float64(ink[k])*share + float64(p[k])*under) / (share + under))
+			}
+			p[3] = uint8(255*(share+under) + .5)
+		})
+	}
+	out.im = im
 	if a != nil {
 		if len(a.texts) > 512 {
 			clear(a.texts)

@@ -232,7 +232,7 @@ func (s *session) drawChat(c *canvas) {
 			text = "<" + source + "> " + text
 		}
 		alpha := min(1, float64(chatTicks-(s.tick-since))/20)
-		lines := c.a.wrap(styledLines(text), width)
+		lines := c.a.wrap(styledLines(text), float64(width+1), false)
 		for _, line := range slices.Backward(lines) {
 			if y -= lineHeight; y < c.h/2 {
 				return
@@ -298,13 +298,13 @@ func (c *canvas) panel(title string, w, h int) (x, y int) {
 }
 
 func (c *canvas) button(label string, x, y, w int, color uint32) int {
-	lines := c.a.wrap(styledLines(label), w-8)
+	lines := c.a.wrap(styledLines(label), float64(w-7), false)
 	lines = lines[:min(len(lines), 2)]
 	h := len(lines)*lineHeight + 4
 	c.rect(x, y, w, h, color, 1)
 	c.frame(x, y, w, h, 0x8d9199, 1)
 	for i, line := range lines {
-		c.line(line, x+(w-c.a.lineWidth(line))/2, y+3+i*lineHeight, 1, inkColor, 1, false)
+		c.line(line, x+(w-c.lineWidth(line))/2, y+3+i*lineHeight, 1, inkColor, 1, false)
 	}
 	return h
 }

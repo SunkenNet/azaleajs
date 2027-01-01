@@ -348,24 +348,25 @@ type plate struct {
 }
 
 func (s *session) drawPlate(f *frame, p plate) {
-	im := s.assets.textImage(p.text, p.color, p.gap, s.tick)
-	w, h := float32(im.Rect.Dx())*p.size, float32(im.Rect.Dy())*p.size
-	corners := func(w, h float32, lift float32) [4]vec {
+	t := s.assets.textImage(p.text, p.color, p.gap, s.tick)
+	// corners are those of a part of the text, from its top left in its pixels.
+	corners := func(x0, y0, x1, y1 float64, lift float32) [4]vec {
 		n := p.right.Cross(p.up).Mul(lift)
 		if p.flipped {
 			n = n.Mul(-1)
 		}
-		c := p.at.Add(n)
-		r, u := p.right.Mul(w/2), p.up.Mul(h/2)
-		return [4]vec{c.Sub(r).Add(u), c.Add(r).Add(u), c.Add(r).Sub(u), c.Sub(r).Sub(u)}
+		at := func(x, y float64) vec {
+			return p.at.Add(n).Add(p.right.Mul(float32(x-t.w/2) * p.size)).Sub(p.up.Mul(float32(y-t.h/2) * p.size))
+		}
+		return [4]vec{at(x0, y0), at(x1, y0), at(x1, y1), at(x0, y1)}
 	}
 	if p.backPlate && p.back.A > 0 {
-		f.quad(corners(w+2*p.size, h+2*p.size, 0), [4][2]float32{}, paint{mode: paintBlend, through: p.through,
+		f.quad(corners(-1, -1, t.w+1, t.h+1, 0), [4][2]float32{}, paint{mode: paintBlend, through: p.through,
 			color: [4]float64{float64(p.back.R) / 255, float64(p.back.G) / 255, float64(p.back.B) / 255, float64(p.back.A) / 255}})
 	}
 	if p.backText {
-		tw, th := float32(im.Rect.Dx()), float32(im.Rect.Dy())
-		f.quad(corners(w, h, .004), [4][2]float32{{0, 0}, {tw, 0}, {tw, th}, {0, th}}, paint{tex: im, mode: paintBlend, through: p.through, color: [4]float64{1, 1, 1, p.alpha}})
+		tw, th := float32(t.im.Rect.Dx()), float32(t.im.Rect.Dy())
+		f.quad(corners(t.x, t.y, t.x+float64(tw)/t.k, t.y+float64(th)/t.k, .004), [4][2]float32{{0, 0}, {tw, 0}, {tw, th}, {0, th}}, paint{tex: t.im, mode: paintBlend, through: p.through, color: [4]float64{1, 1, 1, p.alpha}})
 	}
 }
 
