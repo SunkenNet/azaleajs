@@ -262,6 +262,10 @@ func (s *session) receiveActors(pk packet.Packet) (bool, error) {
 		a.metadata(p.EntityMetadata)
 		a.properties(p.EntityProperties, s.propertyDefs[a.Kind])
 		a.equipment[slotMainHand] = p.HeldItem
+		if l := s.players[p.UUID]; l != nil {
+			// A server may take the player off the list right after this.
+			a.player = l.look
+		}
 		s.addActor(a)
 		s.addLinks(p.EntityLinks)
 		if data, ok := p.PassengerOfBlock.Value(); ok {
@@ -306,7 +310,7 @@ func (s *session) receiveActors(pk packet.Packet) (bool, error) {
 		s.movePlayer(p)
 	case *packet.MoveActorAbsolute:
 		if a := s.actors[p.EntityRuntimeID]; a != nil {
-			a.Position, a.Pitch, a.Yaw, a.HeadYaw = finiteVec(p.Position), p.Rotation[0], p.Rotation[1], p.Rotation[2]
+			a.Position, a.Pitch, a.Yaw, a.HeadYaw = finiteVec(p.Position).Sub(vec{0, a.moveOffset(), 0}), p.Rotation[0], p.Rotation[1], p.Rotation[2]
 			a.OnGround = p.Flags&packet.MoveFlagOnGround != 0
 			if p.Flags&packet.MoveFlagTeleport != 0 {
 				a.placed = false
@@ -416,10 +420,24 @@ func (s *session) movePlayer(p *packet.MovePlayer) {
 	if p.Mode == packet.MoveModeRotation {
 		return
 	}
-	a.Position = finiteVec(p.Position).Sub(vec{0, eyeHeight, 0})
+	a.Position = finiteVec(p.Position).Sub(vec{0, a.moveOffset(), 0})
 	if p.Mode == packet.MoveModeTeleport || p.Mode == packet.MoveModeReset {
 		a.placed = false
 	}
+}
+
+// moveOffset is how high over its feet the packets that move an entity have its
+// position. The packet that adds it has the feet themselves.
+func (a *actor) moveOffset() float32 {
+	switch a.Kind {
+	case "minecraft:player":
+		return eyeHeight
+	case "minecraft:tnt", "minecraft:falling_block":
+		return .49
+	case "minecraft:item":
+		return .125
+	}
+	return 0
 }
 
 func (s *session) moveDelta(p *packet.MoveActorDelta) {
@@ -438,9 +456,8 @@ func (s *session) moveDelta(p *packet.MoveActorDelta) {
 		}
 	}
 	a.Position = finiteVec(a.Position)
-	// The position of a player is at its eyes, as in every packet that moves one.
-	if _, ok := p.PositionY.Value(); ok && a.Kind == "minecraft:player" {
-		a.Position[1] -= eyeHeight
+	if _, ok := p.PositionY.Value(); ok {
+		a.Position[1] -= a.moveOffset()
 	}
 	a.OnGround = p.OnGround
 	if p.ForceMove || p.ForceMoveLocalEntity {

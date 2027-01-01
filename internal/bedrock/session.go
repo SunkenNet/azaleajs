@@ -212,7 +212,11 @@ func play(addr, name string, requests <-chan request, answer func(r request, res
 			return over(err)
 		case j := <-l.ready:
 			conn = j.c
+			before := s
 			s = newSession(j)
+			if before != nil {
+				s.takeOver(before)
+			}
 			if err := conn.WritePacket(&packet.ServerBoundLoadingScreen{Type: packet.LoadingScreenTypeEnd}); err != nil {
 				return over(err)
 			}
@@ -311,6 +315,7 @@ type session struct {
 	pointedAt    uint64
 	links        map[int64]protocol.EntityLink
 	players      map[uuid.UUID]*listedPlayer
+	skinBytes    int
 	propertyDefs map[string][]propertyDef
 
 	messages    []object
@@ -356,6 +361,20 @@ func startSession(d minecraft.GameData, a *assets, skin *image.NRGBA) *session {
 	s.usePacks(a)
 	s.start(d)
 	return s
+}
+
+// takeOver goes on with a recording that began before a transfer. A trace ends
+// there, as it is of one world.
+func (s *session) takeOver(before *session) {
+	s.movie, before.movie = before.movie, nil
+	s.audio.record, s.audio.capture, s.audio.played = before.audio.record, before.audio.capture, before.audio.played
+	if before.tracer != nil {
+		if _, err := before.tracer.stop(before); err != nil {
+			log.Printf("movie trace: %v", err)
+		}
+	}
+	s.life.deaths = before.life.deaths
+	s.life.transfer = before.life.transfer
 }
 
 // usePacks loads what the server's packs say.

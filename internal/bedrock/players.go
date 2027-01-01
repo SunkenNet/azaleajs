@@ -38,31 +38,65 @@ type playerLook struct {
 }
 
 const (
-	maxPlayers  = 1 << 13
-	maxSkinSide = 1024
+	maxPlayers   = 1 << 13
+	maxSkinSide  = 1024
+	maxSkinBytes = 256 << 20
 )
+
+func (l *playerLook) size() int {
+	n := 0
+	for _, im := range []*image.NRGBA{l.skin, l.cape} {
+		if im != nil {
+			n += len(im.Pix)
+		}
+	}
+	return n
+}
+
+// keepLook puts a look into the list, without its pictures once all of them
+// together are too large.
+func (s *session) keepLook(l *listedPlayer, look *playerLook) {
+	if l.look != nil {
+		s.skinBytes -= l.look.size()
+	}
+	if s.skinBytes+look.size() > maxSkinBytes {
+		look = &playerLook{id: look.id, slim: look.slim, problem: "the skins of all players are larger than 256 MiB"}
+	}
+	s.skinBytes += look.size()
+	l.look = look
+}
 
 func (s *session) playerList(p *packet.PlayerList) {
 	if s.players == nil {
 		s.players = map[uuid.UUID]*listedPlayer{}
 	}
 	for _, e := range p.Entries {
+		known := s.players[e.UUID]
 		if e.ActionType == protocol.PlayerListActionRemove {
-			delete(s.players, e.UUID)
+			if known != nil {
+				s.skinBytes -= known.look.size()
+				delete(s.players, e.UUID)
+			}
 			continue
 		}
-		if len(s.players) >= maxPlayers {
+		if known == nil && len(s.players) >= maxPlayers {
 			continue
 		}
-		s.players[e.UUID] = &listedPlayer{uuid: e.UUID, unique: e.EntityUniqueID, name: clip(e.Username, 256), xuid: clip(e.XUID, 64), platform: e.BuildPlatform,
-			color: uint32(e.PlayerColour.R)<<16 | uint32(e.PlayerColour.G)<<8 | uint32(e.PlayerColour.B), host: e.Host, teacher: e.Teacher, look: newPlayerLook(e.Skin)}
+		l := &listedPlayer{uuid: e.UUID, unique: e.EntityUniqueID, name: clip(e.Username, 256), xuid: clip(e.XUID, 64), platform: e.BuildPlatform,
+			color: uint32(e.PlayerColour.R)<<16 | uint32(e.PlayerColour.G)<<8 | uint32(e.PlayerColour.B), host: e.Host, teacher: e.Teacher}
+		if known != nil {
+			l.look = known.look
+		}
+		s.keepLook(l, newPlayerLook(e.Skin))
+		s.players[e.UUID] = l
 	}
 }
 
 func (s *session) changeSkin(p *packet.PlayerSkin) {
 	look := newPlayerLook(p.Skin)
 	if l := s.players[p.UUID]; l != nil {
-		l.look = look
+		s.keepLook(l, look)
+		look = l.look
 	}
 	for _, a := range s.actors {
 		if a.Kind == "minecraft:player" && a.uuid == p.UUID {

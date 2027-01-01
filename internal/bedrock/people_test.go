@@ -423,3 +423,46 @@ func TestEntityEventsEffectsAndOverrides(t *testing.T) {
 		t.Error("it flashes red")
 	}
 }
+
+// The packets that move an entity have its position higher than its feet by a
+// known amount, the one that adds it has the feet.
+func TestPositionsCountFromTheFeet(t *testing.T) {
+	s, _ := joinedSession(t, nil, nil)
+	at := vec{1, 64, 1}
+	p := joinPlayer(t, s, 7, "Walker", at, 0, skinOf(markedSkin(0x604020), nil), flagsOf())
+	s.receive(&packet.AddActor{EntityUniqueID: 8, EntityRuntimeID: 8, EntityType: "minecraft:pig", Position: at})
+	if p.Position != at {
+		t.Error("added", p.Position)
+	}
+	up := vec{0, eyeHeight, 0}
+	for name, pk := range map[string]packet.Packet{
+		"MovePlayer":        &packet.MovePlayer{EntityRuntimeID: 7, Position: at.Add(up)},
+		"MoveActorAbsolute": &packet.MoveActorAbsolute{EntityRuntimeID: 7, Position: at.Add(up)},
+		"MoveActorDelta":    &packet.MoveActorDelta{EntityRuntimeID: 7, PositionY: some(float32(64 + eyeHeight))},
+	} {
+		p.Position[1] = 0
+		if s.receive(pk); !near(p.Position, at, 1e-4) {
+			t.Error(name, p.Position)
+		}
+	}
+	if s.receive(&packet.MoveActorAbsolute{EntityRuntimeID: 8, Position: at}); s.actors[8].Position != at {
+		t.Error("a pig has its feet there", s.actors[8].Position)
+	}
+}
+
+// A player whom the server takes off the list right after adding it keeps the
+// skin, and all skins together have a limit.
+func TestSkinsOutliveTheList(t *testing.T) {
+	s, _ := joinedSession(t, nil, nil)
+	skin := markedSkin(0x123456)
+	p := joinPlayer(t, s, 7, "Hidden", vec{1, 64, 1}, 0, skinOf(skin, nil), flagsOf())
+	receive(t, s, &packet.PlayerList{Entries: []protocol.PlayerListEntry{{ActionType: protocol.PlayerListActionRemove, UUID: p.uuid}}})
+	if len(s.players) != 0 || s.skinBytes != 0 || s.looks(p).skin == nil || s.looks(p).skin.Pix[1] != skin.Pix[1] {
+		t.Error("the skin is gone", len(s.players), s.skinBytes)
+	}
+	s.skinBytes = maxSkinBytes - 100
+	late := joinPlayer(t, s, 9, "Late", vec{1, 64, 1}, 0, skinOf(skin, nil), flagsOf())
+	if l := s.looks(late); l.skin != nil || l.problem == "" {
+		t.Error("beyond the limit")
+	}
+}
