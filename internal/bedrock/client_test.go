@@ -100,22 +100,22 @@ func TestFixtureOrbit(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	e := effects{programs: map[string]effect{}}
-	if err = e.load(b); err != nil {
-		t.Fatal(err)
+	s := &session{terrain: newTerrain(false), actors: map[uint64]*actor{}}
+	s.effects = loadEffects(map[string][]byte{"particles/orbit.particle.json": b}, s.problem)
+	a := s.emit("azaleajs:orbit", vec{})
+	if len(s.problemList) != 0 || len(s.active) != 1 || len(a.particles) != 48 {
+		t.Fatal("wrong number of particles", s.problemList)
 	}
-	e.emit("azaleajs:orbit", vec{}, 1)
-	if len(e.active) != 1 || len(e.active[0].seeds) != 48 {
-		t.Fatal("wrong number of particles")
-	}
-	a := e.active[0]
-	p, _ := a.point(0, 1)
-	q, _ := a.point(0, 21)
+	p := a.particles[0].position
+	stepTicks(s, 20)
+	q := a.particles[0].position
 	if math.Abs(float64(p.Len())-1.2) > .001 || q.Sub(vec{-p[1], p[0], 0}).Len() > .001 {
 		t.Fatal(p, q)
 	}
-	e.expire(161)
-	if len(e.active) != 0 {
+	if stepTicks(s, 139); len(s.active) != 1 {
+		t.Fatal("the effect ended early")
+	}
+	if stepTicks(s, 1); len(s.active) != 0 {
 		t.Fatal("expired effect still active")
 	}
 	var expr molang

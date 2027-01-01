@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
+	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
 )
 
 func bonePose(t *testing.T, a *actor, bone string) boneTransform {
@@ -226,13 +227,15 @@ func TestMovieReplayParity(t *testing.T) {
 			p.Position = p.Position.Add(vec{-.4, 0, 0})
 			live.update(protocol.BlockPos{0, 0, -1}, 1000+uint32(len(live.names)-1))
 		case 50:
+			live.setTime(13000)
+			live.sky.rain = .5
 			delete(live.actors, 1)
 			l.Properties = map[string]any{"labtest:phase": 2.0}
 		case 60:
 			p = spawnActor(live, 3, "azaleajs:probe", vec{0, 0, .5}, 90)
 		}
 		live.tick++
-		live.expire(live.tick)
+		live.stepEffects()
 		live.animateActors()
 		live.tracer.record(live)
 		frames = append(frames, live.render(160, 90, defaults).Pix)
@@ -251,5 +254,49 @@ func TestMovieReplayParity(t *testing.T) {
 		if !bytes.Equal(replay.render(160, 90, defaults).Pix, frames[i]) {
 			t.Fatalf("replay differs at tick %d", f.Tick)
 		}
+	}
+}
+
+func TestTemporariesLiveThroughAListOfExpressions(t *testing.T) {
+	files := map[string][]byte{
+		"entity/layers.json": []byte(`{"format_version":"1.10.0","minecraft:client_entity":{"description":{"identifier":"test:layers","materials":{"default":"entity"},
+			"textures":{"default":"textures/entity/layers"},"geometry":{"default":"geometry.test.layers"},"render_controllers":["controller.render.test.layers"],
+			"animations":{"turn":"animation.test.turn","beat":"animation.test.beat","main":"controller.animation.test.layers"},
+			"scripts":{"animate":["main","beat"],
+				"initialize":["t.seed = 7;","v.seed = t.seed;"],
+				"pre_animation":["v.list_before = t.seed ?? -1;","v.frame_before = t.said ?? -1;","t.said = q.property('test:layer');","t.start = math.mod(t.said, 256);","v.a = math.mod(t.start, 128);"]}}}}`),
+		"textures/entity/layers.png":     grain(0xff8040, 10),
+		"models/entity/layers.geo.json":  []byte(`{"format_version":"1.12.0","minecraft:geometry":[{"description":{"identifier":"geometry.test.layers","texture_width":16,"texture_height":16},"bones":[{"name":"body","pivot":[0,0,0],"cubes":[{"origin":[-1,0,-1],"size":[2,16,2],"uv":[0,0]}]}]}]}`),
+		"render_controllers/layers.json": []byte(`{"format_version":"1.8.0","render_controllers":{"controller.render.test.layers":{"geometry":"Geometry.default","materials":[{"*":"Material.default"}],"textures":["Texture.default"]}}}`),
+		"animations/layers.json": []byte(`{"format_version":"1.8.0","animations":{
+			"animation.test.turn":{"loop":true,"bones":{"body":{"rotation":[0,0,"v.a * 10"]}}},
+			"animation.test.beat":{"loop":true,"animation_length":5.0,"timeline":{"0.0":["t.beat = 6;","v.beat = t.beat;"]}}}}`),
+		"animation_controllers/layers.json": []byte(`{"format_version":"1.10.0","animation_controllers":{"controller.animation.test.layers":{"initial_state":"rest","states":{
+			"rest":{"on_entry":["t.in = 3;","v.rest = t.in;"],"on_exit":["t.out = 4;","v.out = t.out;"],"transitions":[{"turning":"v.a == 3"}]},
+			"turning":{"animations":["turn"],"on_entry":["v.exit_before = t.out ?? -1;","t.in = 5;","v.turning = t.in;"]}}}}}`),
+	}
+	s, _ := joinedSession(t, files, nil)
+	receive(t, s, &packet.SyncActorProperty{PropertyData: map[string]any{"type": "test:layers", "properties": []any{map[string]any{"name": "test:layer", "type": int32(0)}}}},
+		&packet.AddActor{EntityUniqueID: 5, EntityRuntimeID: 5, EntityType: "test:layers", Position: vec{0, 4, 0},
+			EntityProperties: protocol.EntityProperties{IntegerProperties: []protocol.IntegerEntityProperty{{Index: 0, Value: 16752771}}}})
+	a := s.actors[5]
+	stepTicks(s, 1)
+	check := func(want map[string]float64) {
+		t.Helper()
+		for name, n := range want {
+			if got := a.animator.vars[name].n; got != n {
+				t.Errorf("tick %d: v.%s = %v, want %v", s.tick, name, got, n)
+			}
+		}
+	}
+	want := map[string]float64{"seed": 7, "list_before": -1, "frame_before": -1, "a": 3, "rest": 3, "out": 4, "exit_before": -1, "turning": 5, "beat": 6}
+	check(want)
+	stepTicks(s, 3)
+	check(want)
+	if r := bonePose(t, a, "body").rotation[2]; math.Abs(r) != 30 {
+		t.Error("the animation that waits for v.a turns the body by", r)
+	}
+	if problems := a.animator.info().Problems; len(problems) > 0 {
+		t.Error(problems)
 	}
 }

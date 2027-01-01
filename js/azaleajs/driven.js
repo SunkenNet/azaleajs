@@ -6,6 +6,7 @@
 import { BlockState } from 'azaleajs:block';
 import { Vec3 } from 'azaleajs:vec3';
 import { WalkDirection, SprintDirection } from 'azaleajs:client';
+import { BedrockDialogs } from 'azaleajs:bedrock-dialogs';
 import { Dialogs } from 'azaleajs:dialogs';
 import { Hud } from 'azaleajs:hud';
 import { Player, itemEntry, sleep, slotEntry } from 'azaleajs:player';
@@ -22,6 +23,7 @@ const MENU_EVENTS = ['openScreen', 'containerClose', 'containerSetContent', 'con
 // A menu redraws in a burst of slot packets, often a tick or two after the click: the answer counts as complete once
 // the server has been quiet this long.
 const ANSWER_QUIET_MILLIS = 150;
+const FACE_STEPS = { down: [0, -1, 0], up: [0, 1, 0], north: [0, 0, -1], south: [0, 0, 1], west: [-1, 0, 0], east: [1, 0, 0] };
 
 // A yaw in (-180, 180].
 // What mc_entities shows of a Bedrock client model: enough to assert state and pose.
@@ -63,6 +65,9 @@ export class DrivenPlayer extends Player {
   join(timeoutMillis) {
     const joining = super.join(timeoutMillis);
     this.hud.attach(this.client);
+    if (this.client.edition === 'bedrock') {
+      this.dialogs = new BedrockDialogs();
+    }
     this.dialogs.attach(this.client);
     return joining;
   }
@@ -173,17 +178,18 @@ export class DrivenPlayer extends Player {
   }
 
   // Left hits the entity under the crosshair or breaks the block, right uses the entity or the block (or the held item
-  // when there is neither).
+  // when there is neither). On Bedrock middle picks the entity or the block.
   async click(button) {
-    if (this.client.edition === 'bedrock') {
-      if (button === 'right') {
-        const entity = this.client.entityLookingAt(REACH_BLOCKS);
-        if (entity) return this.client.entityInteract(entity) ? 'used ' + entity.kind : 'entity out of reach';
-      }
-      this.client.bedrockInput({ press: [button === 'left' ? 'MouseLeft' : 'MouseRight'] });
-      return 'clicked';
-    }
     const entity = this.client.entityLookingAt(REACH_BLOCKS);
+    if (this.client.edition === 'bedrock' && entity === null && button === 'right') {
+      // The client clicks the exact point of the block under the crosshair.
+      const target = this.blockUnderCrosshair();
+      this.client.startUseItem();
+      return 'used ' + (target?.kind ?? this.heldItem() ?? 'an empty hand');
+    }
+    if (button === 'middle') {
+      return this.pick(entity);
+    }
     if (entity !== null) {
       return this.clickEntity(button, entity);
     }
@@ -204,14 +210,63 @@ export class DrivenPlayer extends Player {
     return 'used ' + (this.heldItem() ?? 'an empty hand');
   }
 
+  pick(entity) {
+    if (this.client.edition !== 'bedrock') {
+      throw new Error('the middle button works on Bedrock only');
+    }
+    if (entity !== null) {
+      this.client.pickEntity(entity);
+      return 'picked ' + entity.kind;
+    }
+    const target = this.blockUnderCrosshair();
+    if (target === null) {
+      return 'nothing in reach';
+    }
+    this.client.pickBlock(target.position);
+    return 'picked ' + target.kind;
+  }
+
+  // Uses, attacks or picks an entity by its id, wherever the player looks.
+  actOnEntity(id, action) {
+    const entity = this.client.entity(id);
+    if (entity === null) {
+      throw new Error('no entity ' + id + ' near the player; mc_entities lists them');
+    }
+    let done;
+    if (action === 'attack') {
+      done = this.client.attack(entity);
+    } else if (action === 'pick') {
+      done = this.client.pickEntity(entity);
+    } else {
+      done = this.client.entityInteract(entity);
+    }
+    return { entity: entity.kind, action, done: done !== false };
+  }
+
+  // Uses (places the held block against), breaks or picks a block by its position.
+  async actOnBlock(position, action, face, seconds) {
+    const block = this.client.world().getBlockState(position)?.kind ?? null;
+    if (action === 'break') {
+      await this.client.mine(position, { seconds });
+      return { block, action, done: true };
+    }
+    if (action === 'pick') {
+      this.client.pickBlock(position);
+      return { block, action, done: true };
+    }
+    await this.client.blockInteract(position, face);
+    await this.client.waitTicks(4);
+    const [dx, dy, dz] = FACE_STEPS[face];
+    const beside = position.offset(dx, dy, dz);
+    return { block, action, done: true, now: this.client.world().getBlockState(position)?.kind ?? null, beside: this.client.world().getBlockState(beside)?.kind ?? null };
+  }
+
   async clickEntity(button, entity) {
     const name = entity.username ?? entity.kind ?? 'an entity';
     if (button === 'left') {
-      this.client.attack(entity);
-      return 'hit ' + name;
+      return this.client.attack(entity) === false ? 'entity out of reach' : 'hit ' + name;
     }
-    this.client.entityInteract(entity);
-    return 'used ' + name;
+    return this.client.entityInteract(entity) === false ? 'entity out of reach' : 'used ' + name;
   }
 
   // Clicks like click() and resolves { result, window }: the container the server opened for it (a chest, a menu)
@@ -407,8 +462,8 @@ export class DrivenPlayer extends Player {
   }
 
   // Escape on the open dialog; returns what that did, or null when none was open.
-  escapeDialog() {
-    return this.dialogs.escape(this.client);
+  escapeDialog(busy = false) {
+    return this.dialogs.escape(this.client, busy);
   }
 
   nearMet(near) {

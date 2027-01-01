@@ -67,9 +67,10 @@ func Play(addr, name string, calls <-chan Call) error {
 			r.reply <- Reply{Error: err.Error(), Failed: true}
 			return nil
 		}
-		data, err := json.Marshal(result)
+		data, err := encode(result)
 		if err != nil {
-			return err
+			r.reply <- Reply{Error: err.Error(), Failed: true}
+			return nil
 		}
 		r.reply <- Reply{Result: data}
 		return nil

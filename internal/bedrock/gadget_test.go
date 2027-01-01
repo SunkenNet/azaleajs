@@ -507,11 +507,11 @@ func TestAnimationEventsAndEasedBlend(t *testing.T) {
 		}
 		// pre_effect_script wrote the emitter's variable, not the actor's,
 		// and the particle's size expression reads it.
-		em := &s.active[0]
+		em := s.active[0]
 		if em.vars["size"].n != .2 || a.animator.vars["size"].n != 0 {
 			t.Fatal(v.name, "pre_effect_script scope", em.vars, a.animator.vars)
 		}
-		if size := em.program.Billboard.Size[0].number(em.scope(em.seeds[0])); size != .2 {
+		if size := em.program.billboard.size[0].number(em.particles[0].scope(s, em)); size != .2 {
 			t.Fatal(v.name, "particle reads emitter variable", size)
 		}
 		// Bound in local space: the emitter follows the locator as the actor moves.
@@ -575,7 +575,11 @@ func TestAnimationEventsAndEasedBlend(t *testing.T) {
 		emitters := func(s *session) []string {
 			var out []string
 			for _, e := range s.active {
-				out = append(out, fmt.Sprint(e.name, e.start, e.origin, e.seeds))
+				row := fmt.Sprint(e.name, e.start, e.origin, e.vars)
+				for _, x := range e.particles {
+					row += fmt.Sprint(x.position, x.velocity, x.vars)
+				}
+				out = append(out, row)
 			}
 			return out
 		}

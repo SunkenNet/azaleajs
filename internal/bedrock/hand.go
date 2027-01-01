@@ -7,6 +7,7 @@ import (
 	"math"
 
 	"github.com/go-gl/mathgl/mgl64"
+	"github.com/sandertv/gophertunnel/minecraft/protocol"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/login"
 )
 
@@ -18,21 +19,24 @@ const handFOV = 70
 
 const handEye = 1.62 / .9375 * 16
 
-// The dialer logs in with an opaque black 64x32 skin unless given one, so a
-// replay without login data draws the same arm.
-var defaultSkin = func() *image.NRGBA {
-	im := image.NewNRGBA(image.Rect(0, 0, 64, 32))
-	for i := 3; i < len(im.Pix); i += 4 {
-		im.Pix[i] = 255
-	}
-	return im
-}()
+// The pose of the right arm, in the space of a file mirrored on X.
+var (
+	handTurn = flipAngles([3]float64{95, -45, 115})
+	handMove = mgl64.Vec3{-13.5, -10, 12}
+)
 
+// plainLogin gives the player a skin to log in with. The dialer's own is black.
+func plainLogin() login.ClientData {
+	size := plainSkin.Rect.Size()
+	return login.ClientData{SkinData: base64.StdEncoding.EncodeToString(plainSkin.Pix), SkinImageWidth: size.X, SkinImageHeight: size.Y}
+}
+
+// loginSkin is the skin that the player logged in with.
 func loginSkin(data login.ClientData) *image.NRGBA {
 	raw, err := base64.StdEncoding.DecodeString(data.SkinData)
 	w, h := data.SkinImageWidth, data.SkinImageHeight
 	if err != nil || w < 64 || h < 32 || w > 512 || h > 512 || len(raw) != w*h*4 {
-		return defaultSkin
+		return plainSkin
 	}
 	im := image.NewNRGBA(image.Rect(0, 0, w, h))
 	copy(im.Pix, raw)
@@ -42,7 +46,7 @@ func loginSkin(data login.ClientData) *image.NRGBA {
 func handModel(skin *image.NRGBA) posedModel {
 	arm, _ := buildCube(rawCube{Origin: [3]float64{-8, 12, -2}, Size: [3]float64{4, 12, 4}, UV: json.RawMessage("[40, 16]")}, false, 0)
 	pivot := flipPoint([3]float64{-5, 22, 0})
-	bone := mgl64.Translate3D(-13.5, -10, 12).Mul4(around(pivot, rotation(flipAngles([3]float64{95, -45, 115}))))
+	bone := mgl64.Translate3D(handMove[0], handMove[1], handMove[2]).Mul4(around(pivot, rotation(handTurn)))
 	scale := float32(skin.Rect.Dx()) / 64
 	out := posedModel{textures: []*image.NRGBA{skin}}
 	// The camera looks along the model's +Z with the model's -X to its right.
@@ -70,24 +74,63 @@ func handModel(skin *image.NRGBA) posedModel {
 	return out
 }
 
-var defaultHand = handModel(defaultSkin)
+var defaultHand = handModel(plainSkin)
 
-func drawHand(im *image.RGBA, mask []uint32, hand *posedModel) {
+// drawFirstPerson draws the empty hand, or what the player holds, over the world.
+func (s *session) drawFirstPerson(f *frame, light *lighting, params tuning) {
+	hand := s.hand
 	if hand == nil {
 		hand = &defaultHand
 	}
-	w, h := im.Rect.Dx(), im.Rect.Dy()
 	cam := camera{forward: vec{0, 0, 1}, right: vec{1, 0, 0}, up: vec{0, 1, 0},
-		focal: float32(float64(h) / 2 / math.Tan(handFOV*math.Pi/360)), width: float32(w), height: float32(h)}
-	depth := make([]float32, w*h)
-	for i := range depth {
-		depth[i] = math.MaxFloat32
+		focal: float32(float64(f.h) / 2 / math.Tan(handFOV*math.Pi/360)), width: float32(f.w), height: float32(f.h)}
+	over := &frame{im: f.im, depth: make([]float32, f.w*f.h), mask: make([]uint32, f.w*f.h), cam: cam, w: f.w, h: f.h, heads: f.heads}
+	for i := range over.depth {
+		over.depth[i] = math.MaxFloat32
 	}
-	covered := make([]uint32, w*h)
-	drawQuads(im, depth, covered, 1, cam, *hand)
-	for i, c := range covered {
+	level := light.near(f.cam.eye)
+	held := s.heldModels()
+	if s.worn(s.self(), slotMainHand).Count == 0 && !s.self().flag(protocol.EntityDataFlagInvisible) {
+		m := *hand
+		m.quads = append([]quad(nil), hand.quads...)
+		for i := range m.quads {
+			m.quads[i].shade *= float32(level)
+		}
+		over.model(1, m)
+	}
+	for _, m := range held {
+		over.model(1, blockLit(m, params, level))
+	}
+	over.composite()
+	for i, c := range over.mask {
 		if c != 0 {
-			mask[i] = 0
+			f.mask[i] = 0
 		}
 	}
+}
+
+// heldModels are the items in both hands as the player itself sees them: the
+// body stands around the eyes, which look along the model's +Z.
+func (s *session) heldModels() []posedModel {
+	own := s.self()
+	any := false
+	for _, w := range own.items {
+		any = any || w != nil
+	}
+	if !any || s.assets == nil {
+		return nil
+	}
+	world := mgl64.Scale3D(-1./16, 1./16, 1./16).Mul4(mgl64.Translate3D(0, -handEye, 0))
+	// Attachables hang on the arm in the pose that the empty hand has too.
+	pose := identityPose(humanoid)
+	arm := &pose[humanoid.index["rightarm"]]
+	arm.rotation, arm.position = handTurn, handMove
+	h := holderOf(humanoid, pose)
+	var out []posedModel
+	for _, m := range s.wornModels(own, world, h, true) {
+		if len(m.quads) > 0 {
+			out = append(out, m)
+		}
+	}
+	return out
 }

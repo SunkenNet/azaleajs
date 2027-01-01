@@ -11,7 +11,7 @@ const protocolVersion = "2024-11-05"
 // runSecondsMax is bots_run's and bots_play's longest run, in seconds.
 const runSecondsMax = 3600.0
 
-const instructions = "JavaScript bots for Java and local offline Bedrock. Use edition bedrock on mc_launch, bots_run or bots_play for a headless player. Use mc_particles and mc_screenshot for resource pack tests. Use mc_entities and right-click with mc_mouse for behavior pack tests. Bedrock supports basic actions and direct movement only. Java supports two uses. (1) Capacity stress tests: crowds of broad archetypes whose goals the gamemode defines; the default, survival, plays from nothing on a stock server (home, wood, stone and iron tools, food, a furnace, a shelter and a bed, the night under cover, with reflexes and a small weight on every other goal) (bots_list, then bots_run or bots_play with a crowd or mix such as survival:200). (2) Feature tests and A/B tests: write a script for exactly what you changed, run it against each build and compare the reports. Read the bundled scripts (script_bundled, script_read) as worked examples, copy one (script_copy) or write your own (script_write) into your scripts folder, start bots with bots_run (or bots_play to wait for the result), watch with bots_status/bots_logs, stop with bots_stop, read bots_report. Drive a single player by hand with the mc_* tools."
+const instructions = "JavaScript bots for Java and local offline Bedrock. Use edition bedrock on mc_launch, bots_run or bots_play for a headless player. Use mc_particles and mc_screenshot for resource pack tests, mc_entities, mc_use_entity and mc_use_block for behavior pack tests, mc_dialog for forms and NPCs, and mc_bedrock_state for everything else a server can show (camera, sky, shapes, sounds, HUD, packets). Bedrock walks straight and plays no crowds. Java supports two uses. (1) Capacity stress tests: crowds of broad archetypes whose goals the gamemode defines; the default, survival, plays from nothing on a stock server (home, wood, stone and iron tools, food, a furnace, a shelter and a bed, the night under cover, with reflexes and a small weight on every other goal) (bots_list, then bots_run or bots_play with a crowd or mix such as survival:200). (2) Feature tests and A/B tests: write a script for exactly what you changed, run it against each build and compare the reports. Read the bundled scripts (script_bundled, script_read) as worked examples, copy one (script_copy) or write your own (script_write) into your scripts folder, start bots with bots_run (or bots_play to wait for the result), watch with bots_status/bots_logs, stop with bots_stop, read bots_report. Drive a single player by hand with the mc_* tools."
 
 func strs(items ...string) []jsonv.Value {
 	out := make([]jsonv.Value, len(items))
@@ -84,6 +84,12 @@ func position() []any {
 	return []any{"x", kind("number"), "y", kind("number"), "z", kind("number")}
 }
 
+func slotSchema() *jsonv.Object {
+	return jsonv.Obj("type", "object", "properties", jsonv.Obj(
+		"container", jsonv.Obj("type", "string", "enum", strs("inventory", "hotbar", "armor", "offhand", "cursor", "window", "crafting")),
+		"slot", jsonv.Obj("type", "integer", "minimum", jsonv.Int(0))), "required", strs("container", "slot"))
+}
+
 func playerWith(pairs ...any) *jsonv.Object {
 	return jsonv.Obj(append([]any{"player", player()}, pairs...)...)
 }
@@ -116,10 +122,11 @@ func tools() []jsonv.Value {
 			playerWith("fps", intRange(1, 60)), "player"),
 		tool("mc_record_stop", "Finish recording and return the MP4 path.", playerWith(), "player"),
 		tool("mc_screenshot",
-			"Bedrock returns the CPU-rendered PNG of blocks, client entity models from the server's resource packs (geometry, textures, animation controllers; the collision box when a model does not resolve) and pack particles, and a line listing each actor's drawn pixels and visible bones. Java is drawn from the blocks and entities its client knows (block models and textures, --resource-packs laid over vanilla; no GUI or HUD: mc_window reads an open menu, mc_hud the HUD): a PNG, plus where it stands and what it looks at.",
+			"Bedrock returns the CPU-rendered PNG of the world and the screen: blocks with the textures and models of the server's resource packs, client entity models (geometry, animation controllers; the collision box when a model does not resolve), players, particles, shapes, sky and fog, and over it the HUD and the open form (overlay: false leaves these out), and a line listing each actor's drawn pixels and visible bones. Java is drawn from the blocks and entities its client knows (block models and textures, --resource-packs laid over vanilla; no GUI or HUD: mc_window reads an open menu, mc_hud the HUD): a PNG, plus where it stands and what it looks at.",
 			playerWith(
 				"width", jsonv.Obj("type", "integer", "minimum", jsonv.Int(64), "maximum", jsonv.Int(1280), "default", jsonv.Int(640)),
-				"height", jsonv.Obj("type", "integer", "minimum", jsonv.Int(64), "maximum", jsonv.Int(720), "default", jsonv.Int(360))),
+				"height", jsonv.Obj("type", "integer", "minimum", jsonv.Int(64), "maximum", jsonv.Int(720), "default", jsonv.Int(360)),
+				"overlay", jsonv.Obj("type", "boolean", "default", true)),
 			"player"),
 		tool("mc_goto", "Walk to a position with the path finder, until within a block of it or a minute passes.",
 			playerWith(position()...), "player", "x", "z"),
@@ -134,15 +141,24 @@ func tools() []jsonv.Value {
 				jsonv.Obj("type", "string", "enum", strs("press", "release", "tap"), "default", "tap")),
 			"player", "key"),
 		tool("mc_mouse",
-			"Right-click uses an entity, block or held item. Left-click swings on Bedrock and hits or breaks on Java. windowOpened gives the title of a window the click opened.",
-			playerWith("button", jsonv.Obj("type", "string", "enum", strs("left", "right"))), "player", "button"),
+			"Right-click uses an entity, block or held item. Left-click hits an entity or breaks a block. Middle-click picks (Bedrock only). windowOpened gives the title of a window the click opened.",
+			playerWith("button", jsonv.Obj("type", "string", "enum", strs("left", "right", "middle"))), "player", "button"),
+		tool("mc_use_entity", "Use, attack or pick (Bedrock only) an entity in reach by its id from mc_entities, without aiming.",
+			playerWith("id", kind("integer"), "action", jsonv.Obj("type", "string", "enum", strs("use", "attack", "pick"), "default", "use")),
+			"player", "id"),
+		tool("mc_use_block",
+			"Use a block in reach by its position: places the held block against its face or opens it. break mines it and waits until it is gone (on Bedrock give seconds where a bare hand is not what it takes); pick is Bedrock only. Returns the block before and after and the one beside the face.",
+			playerWith(append(position(), "action", jsonv.Obj("type", "string", "enum", strs("use", "break", "pick"), "default", "use"),
+				"face", jsonv.Obj("type", "string", "enum", strs("down", "up", "north", "south", "west", "east"), "default", "up"),
+				"seconds", jsonv.Obj("type", "number", "minimum", jsonv.Int(0), "maximum", jsonv.Int(30)))...),
+			"player", "x", "y", "z"),
 		tool("mc_look",
 			"Turn the view. Absolute by default (yaw 0 = south/+z, 90 = west/-x, 180 = north, -90 = east; pitch 90 = down, -90 = up); relative adds to the current angles.",
 			playerWith("yaw", kind("number"), "pitch", jsonv.Obj("type", "number", "default", jsonv.Int(0)), "relative",
 				jsonv.Obj("type", "boolean", "default", false)),
 			"player", "yaw"),
 		tool("mc_scroll", "Pick a hotbar slot (0 to 8).", playerWith("slot", intRange(0, 8)), "player", "slot"),
-		tool("mc_block", "The block state at a position as this player's client knows it.",
+		tool("mc_block", "The block state at a position as this player's client knows it. On Bedrock also its properties, boxes, light, biome, block entity (the texts of a sign) and the components of a custom block.",
 			playerWith(position()...), "player", "x", "y", "z"),
 		tool("mc_window",
 			"The open window: title, type, size and its filled slots (slot, name, label, lore, count), the cursor, or { open: false }. inventory: true adds the player's own slots.",
@@ -155,15 +171,29 @@ func tools() []jsonv.Value {
 				"shift", jsonv.Obj("type", "boolean", "default", false)),
 			"player", "slot"),
 		tool("mc_close_window", "Close the open window, as Escape does.", playerWith(), "player"),
-		tool("mc_hud", "The HUD as text: sidebar, tab list, last title/subtitle/action bar, boss bars.", playerWith(), "player"),
-		tool("mc_dialog", "The open dialog as text: title, body, inputs and buttons with what each does; or { open: false }.",
+		tool("mc_move_item",
+			"Bedrock only: move items between two slots, or drop them without to. Containers: inventory (0 to 8 the hotbar, 9 to 35 the rest), armor, offhand, cursor, window, crafting. Different items change places. Returns what the server answered and the slots afterwards.",
+			playerWith("from", slotSchema(), "to", slotSchema(), "count", jsonv.Obj("type", "integer", "minimum", jsonv.Int(1), "description", "default: the whole stack")),
+			"player", "from"),
+		tool("mc_map", "Bedrock only: the held map, or the one with this id, as a PNG file with its decorations.",
+			playerWith("id", kind("string")), "player"),
+		tool("mc_hud", "The HUD as text: sidebar, tab list, last title/subtitle/action bar, boss bars. On Bedrock also popups, toasts, effects, hidden elements, input locks and the locator bar.", playerWith(), "player"),
+		tool("mc_bedrock_state",
+			"What a Bedrock player knows, by topic: actors, audio, camera, chunks, data_screens, data_store, dialog, dialog_answers, form, frame, hud, inventory, latest (other packets by name), level_events, maps, messages, npc, packets (how many of each came, which this client ignores), particles, player, players, problems (what it could not show and why), registry, screens, session, settings_form, shapes, sign, sky, sounds, world. Without topics the parts that change every tick.",
+			playerWith("topics", jsonv.Obj("type", "array", "items", kind("string"))), "player"),
+		tool("mc_bedrock_registry",
+			"What a Bedrock server registered: the names of a kind, or with name one entry in full (a custom block's states, components and boxes; an item's components; an entity's properties). packets is what this client does with each packet.",
+			playerWith("kind", jsonv.Obj("type", "string", "enum", strs("blocks", "items", "biomes", "dimensions", "entities", "commands", "recipes", "trims", "rules", "shapes", "packets")),
+				"name", kind("string")), "player", "kind"),
+		tool("mc_dialog", "The open dialog as text: title, body, inputs (a dropdown with its options) and buttons with what each does; or { open: false }. On Bedrock a form, an NPC's dialogue, a data driven screen, a sign to write or the death screen; what is disabled says so.",
 			playerWith(), "player"),
 		tool("mc_dialog_click",
-			"Press a dialog button (number or label) after setting inputs by key. Returns what the click did, the dialog afterwards and new chat.",
+			"Press a dialog button (number or label) after setting inputs by key (on Bedrock also by label; any button submits a form of inputs, and a data driven screen takes values without a button). Refuses what the client would not let the player use, such as a disabled button. Returns what the click did, the dialog afterwards and new chat.",
 			playerWith("button", jsonv.Obj("type", strs("integer", "string")), "values",
 				jsonv.Obj("type", "object", "default", jsonv.NewObject())),
-			"player", "button"),
-		tool("mc_dialog_close", "Close the open dialog as Escape does.", playerWith(), "player"),
+			"player"),
+		tool("mc_dialog_close", "Close the open dialog as Escape does. busy answers a Bedrock form as a player who cannot see it now.",
+			playerWith("busy", jsonv.Obj("type", "boolean", "default", false)), "player"),
 		tool("mc_wait_for",
 			"Wait until a chat line matches chat (case-insensitive regex), a window opens, a dialog is shown, or the player comes near a point; at most seconds.",
 			playerWith(
@@ -175,7 +205,7 @@ func tools() []jsonv.Value {
 				"seconds", jsonv.Obj("type", "number", "minimum", jsonv.Int(1), "maximum", jsonv.Int(60), "default", jsonv.Int(10))),
 			"player"),
 		tool("mc_entities",
-			"Entities near the player, nearest first: id, type, name and position. On Bedrock also the synced variant and properties and the client model: animation controller states, landmarks (bone pivots in world coordinates) and resolution problems.",
+			"Entities near the player, nearest first: id, type, name and position. On Bedrock also flags, name tag, equipment, effects, rider and seat, animations the server played, recent events, the synced variant and properties, and the client model: animation controller states, landmarks (bone pivots in world coordinates) and resolution problems.",
 			playerWith("limit", jsonv.Obj("type", "integer", "minimum", jsonv.Int(1), "maximum", jsonv.Int(200), "default", jsonv.Int(20))),
 			"player"),
 		tool("bots_list",

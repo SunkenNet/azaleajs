@@ -199,8 +199,12 @@ func (c *Client) request(command jsonv.Value) (chan outcome, error) {
 }
 
 func (c *Client) Call(op string, args jsonv.Value) (js.OpResult, error) {
-	if op == "goto" {
-		result, err := c.request(jsonv.Obj("cmd", "goto", "goal", jsonv.Get(args, "goal")))
+	if op == "goto" || op == "mine" {
+		command := jsonv.Value(jsonv.Obj("cmd", "goto", "goal", jsonv.Get(args, "goal")))
+		if op == "mine" {
+			command, _, _ = c.command(op, args)
+		}
+		result, err := c.request(command)
 		if err != nil {
 			return nil, err
 		}
@@ -248,10 +252,30 @@ func (c *Client) call(op string, args jsonv.Value) (jsonv.Value, error) {
 		if !ok {
 			return nil, fmt.Errorf("Bedrock op %s did not answer: channel is empty and disconnected", op)
 		}
-		return answer.value, answer.err
+		return answered(op, answer)
 	case <-timer.C:
 		return nil, fmt.Errorf("Bedrock op %s did not answer: timed out waiting on channel", op)
 	}
+}
+
+// answered gives an answer the shape that scripts know from the op.
+func answered(op string, answer outcome) (jsonv.Value, error) {
+	if answer.err != nil {
+		return nil, answer.err
+	}
+	switch op {
+	case "dialog":
+		return jsonv.Get(answer.value, "dialog"), nil
+	case "blockInteract", "useItem":
+		// Bedrock numbers no clicks.
+		out, ok := jsonv.AsObject(answer.value)
+		if !ok {
+			out = jsonv.NewObject()
+		}
+		out.Set("seq", jsonv.Int(0))
+		return out, nil
+	}
+	return answer.value, nil
 }
 
 // command is the player request an op becomes, or query when the snapshot answers it.
@@ -292,7 +316,7 @@ func (c *Client) command(op string, args jsonv.Value) (jsonv.Value, bool, error)
 	case "entityInteract":
 		return jsonv.Obj("cmd", "entityInteract", "target", jsonv.Get(args, "id")), false, nil
 	case "swingArm":
-		return jsonv.Obj("cmd", "input", "press", []jsonv.Value{"MouseLeft"}), false, nil
+		return jsonv.Obj("cmd", "swing"), false, nil
 	case "startUseItem":
 		return jsonv.Obj("cmd", "input", "press", []jsonv.Value{"MouseRight"}), false, nil
 	case "jump":
@@ -347,6 +371,120 @@ func (c *Client) command(op string, args jsonv.Value) (jsonv.Value, bool, error)
 			"from", xyz("x", "y", "z")), false, nil
 	case "blockAt", "raycast":
 		return jsonv.Obj("cmd", op, "from", xyz("x", "y", "z"), "to", xyz("tx", "ty", "tz")), false, nil
+	case "bedrockState":
+		topics := jsonv.Get(args, "topics")
+		if topics == nil {
+			return nil, true, nil
+		}
+		return jsonv.Obj("cmd", op, "topics", topics), false, nil
+	case "bedrockRegistry":
+		return jsonv.Obj("cmd", "registry", "kind", jsonv.Get(args, "kind"), "name", textOr(args, "name")), false, nil
+	case "attack":
+		return jsonv.Obj("cmd", op, "target", jsonv.Get(args, "id")), false, nil
+	case "pickEntity":
+		return jsonv.Obj("cmd", op, "target", jsonv.Get(args, "id"), "data", jsonv.Get(args, "data") == true), false, nil
+	case "pickBlock", "blockEntity", "block":
+		return jsonv.Obj("cmd", op, "x", jsonv.Get(args, "x"), "y", jsonv.Get(args, "y"), "z", jsonv.Get(args, "z"),
+			"data", jsonv.Get(args, "data") == true), false, nil
+	case "blockEntities":
+		c.snapshot.RLock()
+		defer c.snapshot.RUnlock()
+		return jsonv.Obj("cmd", op, "kind", textOr(args, "kind"), "radius", jsonv.Float(f64Or(jsonv.Get(args, "radius"), 0)),
+			"limit", jsonv.Int(int64(f64Or(jsonv.Get(args, "limit"), 0)))), false, nil
+	case "findBlocks":
+		c.snapshot.RLock()
+		defer c.snapshot.RUnlock()
+		from := jsonv.Get(args, "point")
+		if from == nil {
+			from = jsonv.Get(c.snapshot.state, "position")
+		}
+		return jsonv.Obj("cmd", op, "names", jsonv.Get(args, "names"), "radius", jsonv.Float(f64Or(jsonv.Get(args, "maxDistance"), 16)),
+			"limit", jsonv.Int(int64(f64Or(jsonv.Get(args, "count"), 1))),
+			"from", []jsonv.Value{jsonv.Get(from, "x"), jsonv.Get(from, "y"), jsonv.Get(from, "z")}), false, nil
+	case "bedrockEntity":
+		id := jsonv.Get(args, "id")
+		if id == nil {
+			id = jsonv.Int(0)
+		}
+		return jsonv.Obj("cmd", "entity", "target", id), false, nil
+	case "biomesAt":
+		return jsonv.Obj("cmd", op, "targets", jsonv.Get(args, "positions")), false, nil
+	case "mine":
+		return jsonv.Obj("cmd", "dig", "x", whole(args, "x"), "y", whole(args, "y"), "z", whole(args, "z"),
+			"seconds", jsonv.Get(args, "seconds")), false, nil
+	case "stopMining":
+		return jsonv.Obj("cmd", "stopDigging"), false, nil
+	case "blockInteract":
+		return jsonv.Obj("cmd", "useBlock", "x", whole(args, "x"), "y", whole(args, "y"), "z", whole(args, "z"),
+			"face", textOr(args, "face")), false, nil
+	case "useItem":
+		if jsonv.Get(args, "hand") == "off" {
+			return nil, false, errors.New("Bedrock uses the item of the main hand only")
+		}
+		return jsonv.Obj("cmd", op), false, nil
+	case "releaseUseItem":
+		return jsonv.Obj("cmd", "releaseItem"), false, nil
+	case "moveItem":
+		return jsonv.Obj("cmd", op, "source", jsonv.Get(args, "from"), "dest", jsonv.Get(args, "to"),
+			"count", jsonv.Int(int64(f64Or(jsonv.Get(args, "count"), 0)))), false, nil
+	case "dropItem":
+		return jsonv.Obj("cmd", op, "source", jsonv.Get(args, "from"), "count", jsonv.Int(int64(f64Or(jsonv.Get(args, "count"), 0)))), false, nil
+	case "containerClick", "toss":
+		c.snapshot.RLock()
+		defer c.snapshot.RUnlock()
+		command, err := c.snapshot.click(op, args)
+		return command, false, err
+	case "dropHeld":
+		command, err := c.held("dropItem", "source")
+		if jsonv.Get(args, "all") != true {
+			command.Set("count", jsonv.Int(1))
+		}
+		return command, false, err
+	case "swapHands":
+		command, err := c.held("moveItem", "source")
+		command.Set("dest", jsonv.Obj("container", "offhand", "slot", jsonv.Int(0)))
+		return command, false, err
+	case "equip":
+		if hand, ok := jsonv.AsString(jsonv.Get(args, "destination")); ok && hand != "hand" {
+			return nil, false, errors.New("Bedrock equips the hand only; move other items with moveItem")
+		}
+		return jsonv.Obj("cmd", op, "name", textOr(args, "name")), false, nil
+	case "closeContainer":
+		return jsonv.Obj("cmd", "closeWindow"), false, nil
+	case "openInventory", "respawn", "dismount", "openSettings":
+		return jsonv.Obj("cmd", op), false, nil
+	case "dialog":
+		return jsonv.Obj("cmd", "bedrockState", "topics", []jsonv.Value{"dialog"}), false, nil
+	case "answerDialog":
+		return jsonv.Obj("cmd", "answer", "button", jsonv.Get(args, "button"), "values", jsonv.Get(args, "values")), false, nil
+	case "closeDialog":
+		return jsonv.Obj("cmd", op, "busy", jsonv.Get(args, "busy") == true), false, nil
+	case "setData":
+		return jsonv.Obj("cmd", op, "values", jsonv.Get(args, "values")), false, nil
+	case "signUpdate":
+		var lines []string
+		list, _ := jsonv.AsArray(jsonv.Get(args, "lines"))
+		for _, line := range list {
+			text, _ := jsonv.AsString(line)
+			lines = append(lines, text)
+		}
+		side := "front"
+		if jsonv.Get(args, "front") == false {
+			side = "back"
+		}
+		return jsonv.Obj("cmd", op, side, strings.Join(lines, "\n")), false, nil
+	case "editBook":
+		return jsonv.Obj("cmd", op, "slot", jsonv.Get(args, "slot"), "pages", jsonv.Get(args, "pages"), "title", textOr(args, "title")), false, nil
+	case "readMap":
+		var path jsonv.Value = ""
+		if jsonv.Get(args, "path") != nil {
+			target, err := outputPath(args, "a map needs a path", "expected a .png path", func(path string) bool { return extension(path) == "png" })
+			if err != nil {
+				return nil, false, err
+			}
+			path = target
+		}
+		return jsonv.Obj("cmd", "map", "map", textOr(args, "id"), "path", path), false, nil
 	case "bedrockInput":
 		input, ok := jsonv.AsObject(args)
 		if !ok {
@@ -357,6 +495,26 @@ func (c *Client) command(op string, args jsonv.Value) (jsonv.Value, bool, error)
 		return command, false, nil
 	}
 	return nil, true, nil
+}
+
+func textOr(args jsonv.Value, key string) string {
+	text, _ := jsonv.AsString(jsonv.Get(args, key))
+	return text
+}
+
+// whole is a block's coordinate, which scripts may give anywhere within the block.
+func whole(args jsonv.Value, key string) jsonv.Value {
+	if value, ok := jsonv.AsF64(jsonv.Get(args, key)); ok {
+		return jsonv.Int(int64(math.Floor(value)))
+	}
+	return nil
+}
+
+// held is a command for the slot in the hand.
+func (c *Client) held(cmd, field string) (*jsonv.Object, error) {
+	c.snapshot.RLock()
+	defer c.snapshot.RUnlock()
+	return jsonv.Obj("cmd", cmd, field, jsonv.Obj("container", "inventory", "slot", jsonv.Int(int64(f64Or(jsonv.Get(c.snapshot.state, "heldSlot"), 0))))), nil
 }
 
 // absolute is std::path::absolute: the working directory joined on a relative path, without resolving links (and
@@ -431,6 +589,8 @@ type session struct {
 	ticks     *atomic.Uint32
 	online    bool
 	goal      *goal
+	// mining waits for the end of a block that the player breaks.
+	mining chan outcome
 }
 
 type goal struct {
@@ -487,6 +647,15 @@ func (s *session) run(control endpoint, name string) error {
 			continue
 		}
 		if jsonv.Get(state, "in_world") != true {
+			if end := jsonv.Get(state, "disconnect"); end != nil {
+				s.snapshot.Lock()
+				s.snapshot.update(state, s.id)
+				s.snapshot.Unlock()
+				message := jsonv.Get(end, "message")
+				s.event("disconnect", jsonv.Obj("reason", message, "json", jsonv.Obj("text", message), "kicked", true,
+					"name", jsonv.Get(end, "reason"), "code", jsonv.Get(end, "code")))
+				return fmt.Errorf("disconnected (%s): %s", textOr(end, "reason"), textOr(end, "message"))
+			}
 			return fmt.Errorf("left BDS (%s)", jsonv.Display(jsonv.Path(state, "menu", "screen")))
 		}
 		s.snapshot.Lock()
@@ -510,6 +679,9 @@ func (s *session) run(control endpoint, name string) error {
 			s.event(e.name, e.data)
 		}
 		if err := s.stepGoal(control); err != nil {
+			return err
+		}
+		if err := s.stepMining(control); err != nil {
 			return err
 		}
 		s.lifecycle.Count("ticks", 1)
@@ -549,6 +721,12 @@ func (s *session) action(control endpoint, r request) {
 		if wait {
 			return
 		}
+	case "dig":
+		s.endMining(errors.New("another block is being mined"))
+		if value, err = control.call(r.command); err == nil {
+			s.mining = r.result
+			return
+		}
 	case "stopPathfinding":
 		s.endGoal(false)
 		stop, _ := movement("none", false)
@@ -572,6 +750,32 @@ func (s *session) endGoal(reached bool) {
 	if current.reply != nil {
 		current.reply <- outcome{value: jsonv.Obj("reached", reached, "position", position)}
 	}
+}
+
+func (s *session) endMining(err error) {
+	if s.mining != nil {
+		s.mining <- outcome{err: err}
+		s.mining = nil
+	}
+}
+
+// stepMining looks whether the block that the player breaks is broken.
+func (s *session) stepMining(control endpoint) error {
+	if s.mining == nil {
+		return nil
+	}
+	state, err := control.call(jsonv.Obj("cmd", "digging"))
+	if err != nil {
+		return err
+	}
+	switch result := textOr(state, "result"); result {
+	case "breaking":
+	case "broken":
+		s.endMining(nil)
+	default:
+		s.endMining(fmt.Errorf("mining ended: %s", result))
+	}
+	return nil
 }
 
 // stepGoal steers straight at the goal for follow scripts. The client applies collision and gravity.
@@ -608,6 +812,10 @@ func (s *session) abandon() {
 		close(s.goal.reply)
 	}
 	s.goal = nil
+	if s.mining != nil {
+		close(s.mining)
+		s.mining = nil
+	}
 	for {
 		select {
 		case r := <-s.rx:

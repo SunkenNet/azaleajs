@@ -2,12 +2,12 @@ package bedrock
 
 import (
 	"fmt"
+	"maps"
 	"math"
 	"slices"
 	"strings"
 
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
 )
 
 // Synced entity properties are sent by index. SyncActorProperty lists each
@@ -22,7 +22,7 @@ func parsePropertyDefs(data map[string]any) (string, []propertyDef) {
 	kind, _ := data["type"].(string)
 	list, _ := data["properties"].([]any)
 	var defs []propertyDef
-	for _, raw := range list {
+	for _, raw := range list[:min(len(list), 1024)] {
 		m, _ := raw.(map[string]any)
 		name, _ := m["name"].(string)
 		d := propertyDef{name: strings.ToLower(name)}
@@ -51,15 +51,7 @@ func (a *actor) properties(p protocol.EntityProperties, defs []propertyDef) {
 		if int(ip.Index) >= len(defs) {
 			continue
 		}
-		d := defs[ip.Index]
-		switch {
-		case d.kind == 2:
-			a.Properties[d.name] = ip.Value != 0
-		case d.kind == 3 && int(ip.Value) < len(d.enum) && ip.Value >= 0:
-			a.Properties[d.name] = d.enum[ip.Value]
-		default:
-			a.Properties[d.name] = float64(ip.Value)
-		}
+		a.Properties[defs[ip.Index].name] = defs[ip.Index].integer(ip.Value)
 	}
 	for _, fp := range p.FloatProperties {
 		if int(fp.Index) < len(defs) {
@@ -81,45 +73,6 @@ func propertyValues(props map[string]any) map[string]value {
 		}
 	}
 	return out
-}
-
-type cameraPose struct {
-	Position   vec
-	Yaw, Pitch float32
-}
-
-func (s *session) cameraInstruction(p *packet.CameraInstruction) {
-	if clear, ok := p.Clear.Value(); ok && clear {
-		s.freeCamera = nil
-	}
-	set, ok := p.Set.Value()
-	if !ok {
-		return
-	}
-	pose := cameraPose{Position: s.pos, Yaw: s.yaw, Pitch: s.pitch}
-	if s.freeCamera != nil {
-		pose = *s.freeCamera
-	}
-	if pos, ok := set.Position.Value(); ok {
-		pose.Position = pos
-	}
-	if r, ok := set.Rotation.Value(); ok {
-		pose.Pitch, pose.Yaw = r[0], r[1]
-	}
-	if f, ok := set.Facing.Value(); ok {
-		d := f.Sub(pose.Position)
-		pose.Yaw = float32(-math.Atan2(float64(d[0]), float64(d[2])) * 180 / math.Pi)
-		pose.Pitch = float32(-math.Atan2(float64(d[1]), math.Hypot(float64(d[0]), float64(d[2]))) * 180 / math.Pi)
-	}
-	s.freeCamera = &pose
-}
-
-// The view the renderer uses: a free camera set by the server, else the eyes.
-func (s *session) eye() (vec, float32, float32) {
-	if c := s.freeCamera; c != nil {
-		return c.Position, c.Yaw, c.Pitch
-	}
-	return s.pos, s.yaw, s.pitch
 }
 
 type modelInfo struct {
@@ -155,16 +108,56 @@ type animationInfo struct {
 func round3(f float64) float64 { return math.Round(f*1000) / 1000 }
 
 func (s *session) actorView(a *actor) *actorView {
-	v := &actorView{variant: a.Variant, markVariant: a.MarkVariant, skin: a.Skin, properties: propertyValues(a.Properties),
-		yaw: a.Yaw, position: a.Position, scale: a.scale(), time: float64(s.tick) / 20, day: float64(((s.dayTime%24000)+24000)%24000) / 24000,
+	v := &actorView{actor: a, s: s, variant: a.Variant, markVariant: a.MarkVariant, skin: a.Skin, properties: propertyValues(s.propertiesOf(a)),
+		yaw: a.Yaw, position: a.Position, scale: a.scale(), time: float64(s.tick) / 20, onGround: a.OnGround,
 		onFire: a.flags&(1<<protocol.EntityDataFlagOnFire) != 0}
+	if a == s.own {
+		v.yaw, v.position, v.onGround = s.yaw, s.feetOf(a), s.ground
+	}
 	if a.hurtUntil > s.tick {
 		v.hurt = int(a.hurtUntil - s.tick)
 	}
 	if a.Health != nil {
 		v.health, v.maxHealth = float64(*a.Health), float64(*a.Health)
+		if a.MaxHealth != nil && *a.MaxHealth > 0 {
+			v.maxHealth = float64(*a.MaxHealth)
+		}
 	}
 	return v
+}
+
+// propertiesOf are an entity's properties with what the server replaces for
+// this client alone.
+func (s *session) propertiesOf(a *actor) map[string]any {
+	if len(a.overrides) == 0 {
+		return a.Properties
+	}
+	out := maps.Clone(a.Properties)
+	if out == nil {
+		out = map[string]any{}
+	}
+	defs := s.propertyDefs[a.Kind]
+	for i, v := range a.overrides {
+		if int(i) >= len(defs) {
+			continue
+		}
+		if n, ok := v.(int32); ok {
+			out[defs[i].name] = defs[i].integer(n)
+		} else if f, ok := v.(float32); ok {
+			out[defs[i].name] = finite(float64(f))
+		}
+	}
+	return out
+}
+
+func (d propertyDef) integer(n int32) any {
+	switch {
+	case d.kind == 2:
+		return n != 0
+	case d.kind == 3 && n >= 0 && int(n) < len(d.enum):
+		return d.enum[n]
+	}
+	return float64(n)
 }
 
 func (a *actor) scale() float64 {
@@ -203,49 +196,92 @@ func (s *session) animateActors() {
 	// through get_nearby_entities and ->. Actors tick in id order.
 	world := &actorWorld{views: map[uint64]*actorView{}, animators: map[uint64]*animator{}}
 	ids := sortedActorIDs(s.actors)
+	own := s.self()
+	everyone := make([]*actor, 0, len(ids)+1)
 	for _, id := range ids {
-		a := s.actors[id]
+		everyone = append(everyone, s.actors[id])
+	}
+	everyone = append(everyone, own)
+	for _, a := range everyone {
 		a.posed = nil
 		def := s.assets.entities[a.Kind]
 		if def == nil {
-			if a.Kind != "minecraft:player" {
+			a.Model = nil
+			if !drawnWithoutPack[a.Kind] {
 				a.Model = &modelInfo{Fallback: "no client entity for " + a.Kind}
 			}
-			continue
+			if a.Kind == "minecraft:player" {
+				def = playerEntity
+			} else {
+				continue
+			}
 		}
-		if a.animator == nil {
+		if a.animator == nil || a.animator.entity != def {
 			a.animator = newAnimator(def, s.assets, uint64(a.unique))
 			a.animator.play = func(name string, f soundFile, def *soundDefinition) bool {
 				return s.playSound(a, name, f, def)
 			}
+			for i := range a.Played {
+				a.animator.view = s.actorView(a)
+				a.animator.playOn(&a.Played[i])
+			}
 		}
 		view := s.actorView(a)
-		view.id, view.kind, view.world = id, a.Kind, world
-		world.views[id], world.animators[id] = view, a.animator
-		world.order = append(world.order, id)
+		view.id, view.kind, view.world = a.ID, a.Kind, world
+		world.views[a.ID], world.animators[a.ID] = view, a.animator
+		if a != own || s.data.EntityRuntimeID != 0 {
+			world.order = append(world.order, a.ID)
+		}
 	}
-	for _, id := range world.order {
-		a := s.actors[id]
-		a.animator.tick(world.views[id])
-		position, yaw := a.smoothed()
+	for _, a := range everyone {
+		if a != own {
+			s.moveShown(a)
+		}
+	}
+	for _, a := range everyone {
+		view := world.views[a.ID]
+		if view == nil {
+			s.followEmitters(a, nil)
+			continue
+		}
+		if a.Kind == "minecraft:player" {
+			s.playerVariables(a)
+		}
+		a.animator.tick(view)
+		if a.Kind == "minecraft:player" {
+			s.standing(a)
+		}
+		a.Played = a.animator.playedView(a.Played)
+		if a == own && s.freeCamera == nil && a.animator.entity == playerEntity {
+			// Nobody sees the own body, and its hand is drawn another way.
+			a.animator.emits = nil
+			s.followEmitters(a, nil)
+			s.holdItems(a, view)
+			continue
+		}
+		position, yaw := s.feetOf(a), a.shownYaw
+		if a == own {
+			yaw = s.yaw
+		}
 		posed, err := a.animator.place(position, yaw, a.scale())
-		anchor := func(locator string) vec {
-			if origin, ok := posed.landmarks[locator]; ok && err == nil {
-				return origin
-			}
-			return position
-		}
-		for i := range s.active {
-			if e := &s.active[i]; e.bound && e.actor == id && e.program.Local.Position {
-				e.origin = anchor(e.locator)
-			}
-		}
+		s.followEmitters(a, posed.landmarks)
 		for _, e := range a.animator.emits {
-			if em := s.emit(e.effect, anchor(e.locator), s.tick); em != nil {
-				em.vars, em.bound, em.actor, em.locator = e.vars, e.bind, id, e.locator
+			at := position
+			if origin, ok := posed.landmarks[e.locator]; ok && err == nil {
+				at = origin
 			}
+			s.emitWith(e.effect, at, func(em *emitter) {
+				em.vars, em.bound, em.actor, em.locator = e.vars, e.bind, a.ID, e.locator
+			})
 		}
 		a.animator.emits = nil
+		if a.animator.entity == playerEntity {
+			if err == nil {
+				a.posed = &posed
+			}
+			s.holdItems(a, view)
+			continue
+		}
 		info := a.animator.info()
 		if err != nil {
 			info.Fallback = err.Error()
@@ -256,6 +292,61 @@ func (s *session) animateActors() {
 			info.Quads = len(posed.quads)
 		}
 		a.Model = info
+		s.holdItems(a, view)
+	}
+}
+
+// moveShown eases an entity toward where the server has it, or onto its seat.
+func (s *session) moveShown(a *actor) {
+	if at, yaw, ok := s.seat(a); ok {
+		seat := at
+		a.Seat = &seat
+		a.shown, a.target, a.placed, a.lerp = at, a.Position, true, 0
+		if a.meta[protocol.EntityDataKeySeatLockPassengerRotation] != nil || a.block != nil {
+			a.Yaw = yaw
+		}
+		a.shownYaw, a.targetYaw = a.Yaw, a.Yaw
+		return
+	}
+	a.Seat = nil
+	if taker := s.actorOrSelf(a.takenBy); a.takenBy != 0 && taker != nil {
+		// An item that is picked up flies to whoever takes it.
+		t := float32(min(3, s.tick-a.takenAt)) / 3
+		to := s.feetOf(taker).Add(vec{0, taker.Height / 2, 0})
+		a.shown = a.Position.Add(to.Sub(a.Position).Mul(t))
+		return
+	}
+	a.smoothed()
+}
+
+func (s *session) followEmitters(a *actor, landmarks map[string]vec) {
+	feet := s.feetOf(a)
+	for _, e := range s.active {
+		if !e.bound || e.actor != a.ID {
+			continue
+		}
+		at := feet.Add(e.offset)
+		if e.locator != "" {
+			if origin, ok := landmarks[e.locator]; ok {
+				at = origin
+			}
+			if a.posed != nil {
+				if d, ok := a.posed.facing[e.locator]; ok {
+					yaw, pitch := aimAt(vec{}, d)
+					e.turn = entityTurn(yaw, pitch)
+					e.turned = true
+				}
+			}
+		} else if e.program.local.Rotation {
+			yaw := a.shownYaw
+			if a == s.own {
+				yaw = s.yaw
+			}
+			e.turn, e.turned = entityTurn(yaw, 0), true
+		}
+		e.motion = at.Sub(e.origin).Mul(20)
+		// Without local space an emitter still starts new particles there.
+		e.origin = at
 	}
 }
 
@@ -270,9 +361,16 @@ func sortedActorIDs(actors map[uint64]*actor) []uint64 {
 
 func (m *animator) info() *modelInfo {
 	info := &modelInfo{Entity: m.entity.id, Controllers: map[string]controllerInfo{}, Variables: map[string]any{}}
+	for _, r := range m.played {
+		info.Animations = append(info.Animations, animationInfo{r.name, r.seconds(), round3(r.weight())})
+	}
 	for _, r := range m.pose {
 		info.Renderers = append(info.Renderers, r.renderer)
 		info.Geometry = append(info.Geometry, r.geometry.id)
+		if r.texture == skinResource {
+			info.Textures, info.Sources = append(info.Textures, "skin"), append(info.Sources, "the player")
+			continue
+		}
 		info.Textures = append(info.Textures, r.texture)
 		file, _ := m.assets.packFile(strings.ToLower(strings.TrimSuffix(r.texture, ".png")), ".png", ".tga")
 		info.Sources = append(info.Sources, m.assets.origin[file])
@@ -284,9 +382,12 @@ func (m *animator) info() *modelInfo {
 		}
 		info.Controllers[alias] = c
 	}
+	played := m.played
+	m.played = nil
 	for _, c := range m.contributions() {
 		info.Animations = append(info.Animations, animationInfo{c.an.id, round3(c.elapsed), round3(c.weight)})
 	}
+	m.played = played
 	for k, v := range m.vars {
 		if v.str {
 			info.Variables[k] = v.s
@@ -330,7 +431,8 @@ func (s *session) playSound(a *actor, name string, f soundFile, def *soundDefini
 		return false
 	}
 	eye, _, _ := s.eye()
-	position, _ := a.smoothed()
+	position := s.feetOf(a)
+	s.remember(name, "animation", position, object{"file": f.name, "actor": a.ID})
 	gain := f.volume * falloff(float64(eye.Sub(position).Len()), def.minDist, def.maxDist)
 	return s.audio.play(name, samples, f.pitch, gain)
 }

@@ -19,6 +19,8 @@ const (
 	molangMaxDepth  = 400
 	molangMaxLoop   = 1024
 	molangMaxSteps  = 1 << 16
+	// Loops can make no more names than a program has, but programs add up.
+	molangMaxVariables = 4096
 )
 
 type molangFlow int
@@ -38,6 +40,8 @@ type value struct {
 	str  bool
 	ref  any
 	list []value
+	// unset marks what was read from a variable without a value.
+	unset bool
 }
 
 func num(f float64) value { return value{n: f} }
@@ -65,7 +69,8 @@ type entityResolver interface {
 }
 
 // The host supplies queries, resources and per-entity variables. Temporaries
-// live for one program execution and are never visible to another actor.
+// live for one script, an expression or a list of them, and are never visible
+// to another actor.
 type molangHost interface {
 	query(name string, args []value) value
 	resource(kind, name string) value
@@ -75,6 +80,10 @@ type molangHost interface {
 type scope struct {
 	host      molangHost
 	variables map[string]value
+	// parent has the variables of an emitter, which its particles can read.
+	parent map[string]value
+	// this is the value that an animation has given a channel so far.
+	this      float64
 	context   map[string]value
 	temps     map[string]value
 	rng       *rand.Rand
@@ -101,6 +110,7 @@ type molang struct {
 
 // Supported queries and their arity, -1 for any. Unknown names are rejected
 // at load time so a typo shows up in the diagnostics instead of a silent zero.
+// The rest of the format's queries are in queries.go.
 var molangQueries = map[string]int{
 	"anim_time": 0, "life_time": 0, "delta_time": 0, "time_stamp": 0, "time_of_day": 0, "day": 0, "frame_alpha": 0,
 	"variant": 0, "mark_variant": 0, "skin_id": 0, "property": 1, "has_property": 1,
@@ -138,8 +148,19 @@ var (
 		"clamp":      func(x, lo, hi float64) float64 { return math.Max(lo, math.Min(hi, x)) },
 		"lerp":       func(a, b, t float64) float64 { return a + (b-a)*t },
 		"lerprotate": func(a, b, t float64) float64 { return a + wrapDegrees(b-a)*t },
+		"inverse_lerp": func(a, b, x float64) float64 {
+			if a == b {
+				return 0
+			}
+			return (x - a) / (b - a)
+		},
 	}
 	molangFunctions = func() map[string]int {
+		for name, f := range easingByName {
+			if name != "linear" && name != "spring" {
+				molangTernary["ease_"+name] = func(a, b, t float64) float64 { return a + (b-a)*finite(f(max(0, min(1, t)))) }
+			}
+		}
 		arity := map[string]int{"pi": 0, "random": 2, "random_integer": 2, "die_roll": 3, "die_roll_integer": 3}
 		for name := range molangUnary {
 			arity[name] = 1
@@ -185,7 +206,7 @@ func parseMolang(src string) (*molang, error) {
 		return nil, p.err
 	}
 	run := func(s *scope) value {
-		s.temps, s.flow, s.steps, s.exhausted = nil, flowNone, 0, false
+		s.flow, s.steps, s.exhausted = flowNone, 0, false
 		v := body(s)
 		if s.flow == flowReturn {
 			v = s.result
@@ -205,10 +226,25 @@ func mustMolang(src string) *molang {
 }
 
 func (m *molang) eval(s *scope) value {
+	s.temps = nil
+	return m.then(s)
+}
+
+// then goes on with the temporaries of the expression before.
+func (m *molang) then(s *scope) value {
 	if m == nil || m.run == nil {
 		return value{}
 	}
 	return m.run(s)
+}
+
+// evalList runs a list of expressions as one script: a temporary that one of
+// them sets is there for those after it, and gone at the end of the list.
+func evalList(list []*molang, s *scope) {
+	s.temps = nil
+	for _, m := range list {
+		m.then(s)
+	}
 }
 func (m *molang) number(s *scope) float64 { return m.eval(s).n }
 
@@ -441,7 +477,8 @@ func (p *molangParser) assignable(name string) func(*scope, value) {
 	}
 	temp := ns == "t" || ns == "temp"
 	return func(s *scope, v value) {
-		if table := s.table(temp); table != nil {
+		if table := s.table(temp); table != nil && len(table) < molangMaxVariables {
+			v.unset = false
 			table[field] = v
 		}
 	}
@@ -471,9 +508,7 @@ func (p *molangParser) coalesce(depth int) node {
 		right := p.binary(depth+1, 0)
 		l := left
 		left = func(s *scope) value {
-			// Uninitialised variables read as zero, which is how the
-			// default branch of ?? is observed.
-			if v := l(s); v.truth() {
+			if v := l(s); !v.unset {
 				return v
 			}
 			return right(s)
@@ -684,8 +719,10 @@ func (p *molangParser) name(t token, depth int) node {
 	switch t.text {
 	case "true":
 		return func(*scope) value { return num(1) }
-	case "false", "this":
+	case "false":
 		return zero
+	case "this":
+		return func(s *scope) value { return num(s.this) }
 	case "loop":
 		return p.loop(depth)
 	case "break", "continue":
@@ -737,11 +774,19 @@ func (p *molangParser) name(t token, depth int) node {
 		}
 	case "v", "variable":
 		p.reads = append(p.reads, "variable."+field)
-		return func(s *scope) value { return s.variables[field] }
+		return func(s *scope) value {
+			if v, ok := s.variables[field]; ok {
+				return v
+			}
+			if v, ok := s.parent[field]; ok {
+				return v
+			}
+			return value{unset: true}
+		}
 	case "t", "temp":
-		return func(s *scope) value { return s.temps[field] }
+		return func(s *scope) value { return known(s.temps, field) }
 	case "c", "context":
-		return func(s *scope) value { return s.context[field] }
+		return func(s *scope) value { return known(s.context, field) }
 	case "math":
 		return p.function(field, depth)
 	case "geometry", "texture", "material":
@@ -770,6 +815,13 @@ func (p *molangParser) name(t token, depth int) node {
 	p.pos--
 	p.fail("unsupported name " + t.text)
 	return zero
+}
+
+func known(table map[string]value, name string) value {
+	if v, ok := table[name]; ok {
+		return v
+	}
+	return value{unset: true}
 }
 
 // Struct members (v.a.b) are flattened into one variable name.

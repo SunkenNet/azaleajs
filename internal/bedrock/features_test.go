@@ -50,7 +50,7 @@ var variants = []variantCase{
 func stepTicks(s *session, n int) {
 	for range n {
 		s.tick++
-		s.expire(s.tick)
+		s.stepEffects()
 		s.animateActors()
 		s.audio.tick()
 	}

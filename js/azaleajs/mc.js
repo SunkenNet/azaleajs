@@ -8,6 +8,7 @@
 import { native, reply, replyError } from 'azaleajs:runtime';
 import { registry } from 'azaleajs:registry';
 import { DrivenPlayer } from 'azaleajs:driven';
+import { Vec3 } from 'azaleajs:vec3';
 
 const JOIN_TIMEOUT_MILLIS = 30000;
 const CHAT_KEPT = 200;
@@ -136,7 +137,12 @@ export class Players {
 
   state(name) {
     const bot = this.bot(name);
-    return { ...bot.status(), loadedChunks: bot.client.edition === 'bedrock' ? bot.client.bedrockState().chunks.loaded_columns : bot.loadedColumns().length, entities: bot.entityList().length };
+    const entities = bot.entityList().length;
+    if (bot.client.edition === 'bedrock') {
+      const { chunks, screens, session } = bot.client.bedrockState();
+      return { ...bot.status(), loadedChunks: chunks.loaded_columns, entities, screens, session };
+    }
+    return { ...bot.status(), loadedChunks: bot.loadedColumns().length, entities };
   }
 
   chatLog(name, limit) {
@@ -213,13 +219,16 @@ export class Players {
 
   async clickDialog(name, button, values) {
     const bot = this.bot(name);
+    if (button === undefined && bot.client.edition !== 'bedrock') {
+      throw new Error('give a button: its number or its label');
+    }
     const started = Date.now();
     const answer = await bot.clickDialog(button, values, CLICK_ANSWER_MILLIS);
     return { clicked: button, did: answer.did, shownAgain: answer.shownAgain, dialog: this.dialog(name), chat: bot.chatSince(started) };
   }
 
-  closeDialog(name) {
-    const did = this.bot(name).escapeDialog();
+  closeDialog(name, busy) {
+    const did = this.bot(name).escapeDialog(busy);
     if (did === null) {
       return { closed: false, note: 'no dialog was open' };
     }
@@ -256,11 +265,50 @@ export class Players {
     return answer;
   }
 
-  screenshot(name, width, height) {
+  // The block at a position: on Bedrock with its state, light, boxes and block entity.
+  block(name, x, y, z) {
+    const bot = this.bot(name);
+    const block = bot.blockStateAt(x, y, z) ?? 'not loaded';
+    if (bot.client.edition !== 'bedrock') {
+      return { block };
+    }
+    return { block, ...(bot.client.bedrockBlock({ x, y, z }) ?? {}) };
+  }
+
+  // A player of Bedrock, for the tools that only it has.
+  bedrock(name) {
+    const { client } = this.bot(name);
+    if (client.edition !== 'bedrock') {
+      throw new Error(`${name} is a Java player; this tool is for Bedrock`);
+    }
+    return client;
+  }
+
+  async moveItem(name, from, to, count) {
+    const client = this.bedrock(name);
+    const did = to ? client.moveItem(from, to, count) : client._op('dropItem', { from, count });
+    await client.waitTicks(5);
+    const { inventory } = client.bedrockState(['inventory']);
+    return { ...did, server: inventory.requests.find((answer) => answer.request === did.request) ?? null, inventory };
+  }
+
+  // The held map, or one by its id, as a picture.
+  async map(name, id) {
+    const client = this.bedrock(name);
+    const path = `.azaleajs/media/map-${name}-${Date.now()}.png`;
+    let map = client.readMap({ id, path });
+    for (let tick = 0; !map.known && tick < 40; tick++) {
+      await client.waitTicks(1);
+      map = client.readMap({ id, path });
+    }
+    return map;
+  }
+
+  screenshot(name, width, height, overlay) {
     const bot = this.bot(name);
     const started = Date.now();
     const pose = bot.pose();
-    const drawn = bot.client.screenshot({ width, height, fov: FIELD_OF_VIEW, reach: SCREENSHOT_REACH });
+    const drawn = bot.client.screenshot({ width, height, overlay, fov: FIELD_OF_VIEW, reach: SCREENSHOT_REACH });
     if (drawn.renderer === 'bedrock') {
       // Per actor: pixels drawn, whether the pack model (not the collision box) was used, and which landmarks show.
       const actors = (drawn.actors ?? []).map((a) => ({
@@ -288,8 +336,30 @@ export class Players {
     const entities = bot.entityList();
     const distance = (entity) => (entity.x - pose.x) ** 2 + (entity.y - pose.y) ** 2 + (entity.z - pose.z) ** 2;
     entities.sort((a, b) => distance(a) - distance(b));
-    return entities.slice(0, limit);
+    const nearest = entities.slice(0, limit);
+    if (bot.client.edition === 'bedrock') {
+      for (const entity of nearest) {
+        Object.assign(entity, entityDetails(bot.client.bedrockEntity(entity.id)));
+      }
+    }
+    return nearest;
   }
+}
+
+// What Bedrock knows of an entity beyond the list that both editions give, without what is empty.
+const DETAILS = { unique_id: 'uniqueId', on_ground: 'onGround', flags: 'flags', name_tag: 'nameTag', scale: 'scale', invisible: 'invisible', color: 'color',
+  equipment: 'equipment', item: 'item', painting: 'painting', effects: 'effects', riding: 'riding', passengers: 'passengers', played_animations: 'playedAnimations',
+  actor_events: 'events', emote: 'emote' };
+
+function entityDetails(entity) {
+  const out = {};
+  for (const [from, to] of Object.entries(DETAILS)) {
+    const value = entity?.[from];
+    if (value !== undefined && value !== null && value !== false && !(Array.isArray(value) && value.length === 0)) {
+      out[to] = value;
+    }
+  }
+  return out;
 }
 
 const players = new Players();
@@ -317,7 +387,7 @@ export async function runTool(tool, input) {
     case 'mc_record_stop':
       return players.bot(name).client.recordStop();
     case 'mc_screenshot':
-      return players.screenshot(name, number(input.width, DEFAULT_WIDTH), number(input.height, DEFAULT_HEIGHT));
+      return players.screenshot(name, number(input.width, DEFAULT_WIDTH), number(input.height, DEFAULT_HEIGHT), input.overlay ?? true);
     case 'mc_goto': {
       const bot = players.bot(name);
       // Without y it walks to the column (wherever the ground is); with y to within a block of the point.
@@ -344,7 +414,19 @@ export async function runTool(tool, input) {
       players.bot(name).client.setSelectedHotbarSlot(input.slot);
       return players.state(name);
     case 'mc_block':
-      return { block: players.bot(name).blockStateAt(input.x, input.y, input.z) ?? 'not loaded' };
+      return players.block(name, input.x, input.y, input.z);
+    case 'mc_use_entity':
+      return players.bot(name).actOnEntity(input.id, input.action ?? 'use');
+    case 'mc_use_block':
+      return players.bot(name).actOnBlock(new Vec3(Math.floor(input.x), Math.floor(input.y), Math.floor(input.z)), input.action ?? 'use', input.face ?? 'up', input.seconds);
+    case 'mc_move_item':
+      return players.moveItem(name, input.from, input.to, input.count);
+    case 'mc_map':
+      return players.map(name, input.id);
+    case 'mc_bedrock_state':
+      return players.bedrock(name).bedrockState(input.topics);
+    case 'mc_bedrock_registry':
+      return players.bedrock(name).bedrockRegistry(input.kind, input.name);
     case 'mc_window':
       return players.window(name, Boolean(input.inventory));
     case 'mc_click_slot':
@@ -358,7 +440,7 @@ export async function runTool(tool, input) {
     case 'mc_dialog_click':
       return players.clickDialog(name, input.button, input.values ?? {});
     case 'mc_dialog_close':
-      return players.closeDialog(name);
+      return players.closeDialog(name, Boolean(input.busy));
     case 'mc_wait_for': {
       const seconds = Math.min(WAIT_MAX_SECONDS, Math.max(1, number(input.seconds, WAIT_DEFAULT_SECONDS)));
       const near = input.near ? { ...input.near, distance: input.near.distance ?? NEAR_DEFAULT_BLOCKS } : undefined;

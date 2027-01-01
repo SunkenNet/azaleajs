@@ -20,7 +20,7 @@ client.once('spawn', async () => {
       client.setDirection(yaw, pitch);
       await client.waitTicks(Math.floor(scene.ticksPerView / 2));
       const path = '.azaleajs/media/view-' + views.length + '.png';
-      client.screenshot({ path, trace: true });
+      client.screenshot({ path, trace: true, overlay: false });
       views.push({ path, yaw, pitch, frame: client.bedrockState().frame });
       await client.waitTicks(Math.ceil(scene.ticksPerView / 2));
     }

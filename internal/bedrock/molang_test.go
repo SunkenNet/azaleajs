@@ -287,14 +287,20 @@ func TestMolangEntityReferencesForEachAndStructCopy(t *testing.T) {
 
 // Particles, render controllers and animations share one evaluator.
 func TestMolangSharedAcrossSystems(t *testing.T) {
-	var e effect
-	if err := json.Unmarshal([]byte(`{"minecraft:particle_motion_parametric":{"relative_position":["v.particle_age * 2", "math.sin(90)", 0]}}`), &e); err != nil {
+	parse := func(x string) (*effect, error) {
+		_, e, err := parseEffect([]byte(`{"particle_effect":{"description":{"identifier":"test:motion"},"components":{"minecraft:particle_appearance_billboard":{"size":[1,1]},
+			"minecraft:particle_motion_parametric":{"relative_position":["` + x + `", "math.sin(90)", 0]}}}}`))
+		return e, err
+	}
+	e, err := parse("v.particle_age * 2")
+	if err != nil {
 		t.Fatal(err)
 	}
-	if p := (variables{age: 1.5}).scope(); e.Motion.Position[0].number(p) != 3 || e.Motion.Position[1].number(p) != 1 {
-		t.Fatal("particle scope")
+	p := &scope{variables: map[string]value{"particle_age": num(1.5)}}
+	if at := evalTriple(e.parametric.position, p); at != [3]float64{3, 1, 0} {
+		t.Fatal("particle scope", at)
 	}
-	if err := json.Unmarshal([]byte(`{"minecraft:particle_motion_parametric":{"relative_position":["math.nope(1)", 0, 0]}}`), &e); err == nil {
+	if _, err := parse("math.nope(1)"); err == nil {
 		t.Fatal("particles accepted an unsupported function")
 	}
 	s := fixtureSession(t, "probe", "lantern")

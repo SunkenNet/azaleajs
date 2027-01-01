@@ -2,6 +2,7 @@ package backend
 
 import (
 	"errors"
+	"fmt"
 	"image"
 	"image/color"
 	"path/filepath"
@@ -91,6 +92,9 @@ type fakeEndpoint struct {
 	z        float64
 	frames   int
 	closed   bool
+	// end is the state once the player was in the world for a moment, and digging what comes of a block.
+	end     string
+	digging []string
 }
 
 func (f *fakeEndpoint) call(request jsonv.Value) (jsonv.Value, error) {
@@ -106,6 +110,9 @@ func (f *fakeEndpoint) call(request jsonv.Value) (jsonv.Value, error) {
 		if f.frames < 3 {
 			return jsonv.Obj("menu", jsonv.Obj("screen", "Connecting")), nil
 		}
+		if f.end != "" && f.frames > 5 {
+			return jsonv.Parse(f.end)
+		}
 		return jsonv.Parse(`{"in_world":true,"screens":["Gameplay"],"chunks":{"loaded_columns":4},` +
 			`"feet":[0,64,` + jsonv.FormatFloat(f.z) + `],"eye":[0,65.62,0],"health":{"current":20},"food":20,` +
 			`"game_seconds":0,"frame_count":` + jsonv.Marshal(jsonv.Int(int64(f.frames))) +
@@ -115,6 +122,10 @@ func (f *fakeEndpoint) call(request jsonv.Value) (jsonv.Value, error) {
 			f.z++
 		}
 		return nil, nil
+	case "digging":
+		result := f.digging[0]
+		f.digging = f.digging[1:]
+		return jsonv.Obj("result", result), nil
 	case "chat":
 		return nil, errors.New(`Bedrock: "unsupported command"`)
 	}
@@ -271,7 +282,7 @@ func TestOpsBecomeTheRustBridgeRequests(t *testing.T) {
 		{"setDirection", `{"yRot":10,"xRot":-5.5}`, `{"cmd":"input","look":{"yaw":10,"pitch":-5.5}}`},
 		{"lookAt", `{"x":0,"z":5}`, `{"cmd":"input","look":{"yaw":-0.0,"pitch":17.952324309360286}}`},
 		{"entityInteract", `{"id":12}`, `{"cmd":"entityInteract","target":12}`},
-		{"swingArm", `{}`, `{"cmd":"input","press":["MouseLeft"]}`},
+		{"swingArm", `{}`, `{"cmd":"swing"}`},
 		{"setJumping", `{"jumping":true}`, `{"cmd":"input","jump":true}`},
 		{"setSelectedHotbarSlot", `{"slot":2}`, `{"cmd":"input","hotbar":3}`},
 		{"loadedColumns", `{}`, `{"cmd":"loadedColumns","x":null,"z":null}`},
@@ -280,6 +291,16 @@ func TestOpsBecomeTheRustBridgeRequests(t *testing.T) {
 		{"raycast", `{"x":1,"y":2,"z":3,"tx":4,"ty":5,"tz":6}`, `{"cmd":"raycast","from":[1,2,3],"to":[4,5,6]}`},
 		{"bedrockInput", `{"press":["key.jump"],"cmd":"x"}`, `{"press":["key.jump"],"cmd":"input"}`},
 		{"screenshot", `{"width":64}`, `{"cmd":"screenshot","options":{"width":64}}`},
+		{"attack", `{"id":12}`, `{"cmd":"attack","target":12}`},
+		{"mine", `{"x":1.5,"y":-3,"z":-0.5}`, `{"cmd":"dig","x":1,"y":-3,"z":-1,"seconds":null}`},
+		{"blockInteract", `{"x":1,"y":2,"z":3,"face":"north"}`, `{"cmd":"useBlock","x":1,"y":2,"z":3,"face":"north"}`},
+		{"answerDialog", `{"button":"Yes","values":{"a":1}}`, `{"cmd":"answer","button":"Yes","values":{"a":1}}`},
+		{"closeDialog", `{"busy":true}`, `{"cmd":"closeDialog","busy":true}`},
+		{"moveItem", `{"from":{"container":"cursor","slot":0},"to":{"container":"armor","slot":1}}`,
+			`{"cmd":"moveItem","source":{"container":"cursor","slot":0},"dest":{"container":"armor","slot":1},"count":0}`},
+		{"signUpdate", `{"lines":["a","b"],"front":false}`, `{"cmd":"signUpdate","back":"a\nb"}`},
+		{"bedrockState", `{"topics":["sky"]}`, `{"cmd":"bedrockState","topics":["sky"]}`},
+		{"findBlocks", `{"names":["stone"],"maxDistance":8,"count":2}`, `{"cmd":"findBlocks","names":["stone"],"radius":8.0,"limit":2,"from":[0,64,0]}`},
 	} {
 		command, query, err := client.command(c.op, parse(t, c.args))
 		if err != nil || query || jsonv.Marshal(command) != c.want {
@@ -307,6 +328,62 @@ func TestOpsBecomeTheRustBridgeRequests(t *testing.T) {
 	if _, _, err := client.command("traceStart", jsonv.Obj("path", dir+"/a.gob")); err == nil ||
 		err.Error() != "expected a .gob.gz path" {
 		t.Fatalf("traceStart %v", err)
+	}
+}
+
+// The server ends the session: scripts are told why, and the last state says so too.
+func TestTheReasonOfADisconnectReachesScripts(t *testing.T) {
+	messages := make(chan js.BotMsg, 256)
+	fake := &fakeEndpoint{end: `{"in_world":false,"disconnect":{"reason":"kicked","code":55,"message":"go away"}}`}
+	client, err := spawn(9, js.BotSpec{Username: "bot_0", Address: "localhost", Auth: js.AuthOffline{}}, sink{messages}, newRecordingStats(),
+		func(string, string) (endpoint, error) { return fake, nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	told := ""
+	for {
+		select {
+		case message := <-messages:
+			if event, ok := message.(js.Event); ok && event.Name == "disconnect" {
+				told = jsonv.Marshal(event.Data)
+			}
+			if ended, ok := message.(js.Ended); ok {
+				if ended.Reason != "disconnected (kicked): go away" || told != `{"reason":"go away","json":{"text":"go away"},"kicked":true,"name":"kicked","code":55}` {
+					t.Fatal(ended.Reason, told)
+				}
+				state, err := client.Call("bedrockState", nil)
+				if err != nil || jsonv.Marshal(jsonv.Path(state.(js.Done).Value, "disconnect", "message")) != `"go away"` {
+					t.Fatal(state, err)
+				}
+				return
+			}
+		case <-time.After(5 * time.Second):
+			t.Fatal("never ended")
+		}
+	}
+}
+
+func TestMiningResolvesWhenTheBlockBreaks(t *testing.T) {
+	for result, want := range map[string]string{"broken": "", "stopped": "mining ended: stopped"} {
+		messages := make(chan js.BotMsg, 256)
+		fake := &fakeEndpoint{digging: []string{"breaking", "breaking", result}}
+		client, err := spawn(9, js.BotSpec{Username: "bot_0", Address: "localhost", Auth: js.AuthOffline{}}, sink{messages}, newRecordingStats(),
+			func(string, string) (endpoint, error) { return fake, nil })
+		if err != nil {
+			t.Fatal(err)
+		}
+		pending, err := client.Call("mine", parse(t, `{"x":1,"y":2,"z":3}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = poll(t, pending.(js.Pending))
+		if got := fmt.Sprint(err); want == "" && err != nil || want != "" && got != want {
+			t.Error(result, err)
+		}
+		if sent := fake.sent(); sent[0] != `{"cmd":"dig","x":1,"y":2,"z":3,"seconds":null}` || len(sent) != 4 {
+			t.Error(sent)
+		}
+		client.Disconnect()
 	}
 }
 
