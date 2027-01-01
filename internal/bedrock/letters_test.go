@@ -56,6 +56,16 @@ func TestPagesOfLettersAreDrawnAtHalfSize(t *testing.T) {
 	}
 }
 
+func TestCharactersOfChineseBlocksHaveACell(t *testing.T) {
+	ink := map[int]image.Rectangle{0x21: image.Rect(0, 0, 10, 14), 0x22: image.Rect(0, 0, 2, 14)}
+	a := loadAssets([]layer{{name: "font", files: map[string][]byte{"font/glyph_34.png": page(16, ink), "font/glyph_a1.png": page(16, ink)}}})
+	for r, want := range map[rune][2]float64{0x3421: {1.5, 8}, 0x3422: {3.5, 8}, 0xa121: {.5, 6}, 0xa122: {.5, 2}} {
+		if g := a.sign(r, true); g.x != want[0] || g.advance != want[1] {
+			t.Errorf("%U is at %g and %g wide, not %v", r, g.x, g.advance, want)
+		}
+	}
+}
+
 func TestIconsHaveTheirFullSizeInTheMiddleOfTheLine(t *testing.T) {
 	a := loadAssets([]layer{{name: "font", files: map[string][]byte{
 		"font/glyph_e2.png": page(32, map[int]image.Rectangle{1: image.Rect(3, 10, 13, 20), 2: image.Rect(0, 0, 32, 32)}),
