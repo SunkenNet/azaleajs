@@ -11,7 +11,7 @@ import (
 
 func TestInProcessEndpointAnswersWhileConnectingAndQuits(t *testing.T) {
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
-	c, err := launch("127.0.0.1:9", "probe")
+	c, err := launch("127.0.0.1:9", "probe", "")
 	if err != nil {
 		t.Fatal(err)
 	}

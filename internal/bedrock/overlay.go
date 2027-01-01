@@ -2,6 +2,7 @@ package bedrock
 
 import (
 	"image"
+	"maps"
 	"math"
 	"slices"
 	"strconv"
@@ -28,6 +29,9 @@ func (s *session) drawOverlay(im *image.RGBA) {
 	// The fade lies over the world and under what the player reads.
 	if color, alpha := s.fadeNow(); alpha > 0 {
 		c.rect(0, 0, c.w+1, c.h+1, uint32(color[0])<<16|uint32(color[1])<<8|uint32(color[2]), alpha)
+	}
+	if s.drawInterface(im) {
+		return
 	}
 	if s.freeCamera == nil && !x.hides(packet.HudElementCrosshair) {
 		c.rect(c.w/2-4, c.h/2, 9, 1, inkColor, .7)
@@ -131,22 +135,20 @@ func nameColor(name string) uint32 {
 	return (h&0x7f7f7f + 0x404040) & 0xffffff
 }
 
-func (s *session) drawLocator(c *canvas) {
+// A dot of the locator bar. at goes from -1 on the left to 1 on the right.
+type waypointDot struct {
+	at    float64
+	color uint32
+}
+
+// waypointDots are those of the directions that the player looks in.
+func (s *session) waypointDots() []waypointDot {
 	x := &s.screen
-	if len(x.waypoints) == 0 && len(x.locations) == 0 {
-		return
-	}
-	y, mid := c.h-26, c.w/2
-	shown := false
+	var out []waypointDot
 	dot := func(at vec, color uint32) {
-		if !shown {
-			c.rect(mid-91, y+1, 182, 2, 0x9a9a9a, .8)
-			shown = true
-		}
 		yaw, _ := aimAt(s.pos, at)
-		turn := wrapDegrees(float64(yaw - s.yaw))
-		if math.Abs(turn) <= 60 {
-			c.rect(mid+int(turn/60*88)-2, y-1, 5, 5, color, 1)
+		if turn := wrapDegrees(float64(yaw - s.yaw)); math.Abs(turn) <= 60 {
+			out = append(out, waypointDot{turn / 60, color})
 		}
 	}
 	ids := make([]string, 0, len(x.waypoints))
@@ -170,8 +172,22 @@ func (s *session) drawLocator(c *canvas) {
 			dot(*w.Position, w.color)
 		}
 	}
-	for unique, at := range x.locations {
-		dot(at, nameColor(formatID(unique)))
+	for _, unique := range slices.Sorted(maps.Keys(x.locations)) {
+		dot(x.locations[unique], nameColor(formatID(unique)))
+	}
+	return out
+}
+
+func (s *session) drawLocator(c *canvas) {
+	if len(s.screen.waypoints) == 0 && len(s.screen.locations) == 0 {
+		return
+	}
+	y, mid := c.h-26, c.w/2
+	for i, d := range s.waypointDots() {
+		if i == 0 {
+			c.rect(mid-91, y+1, 182, 2, 0x9a9a9a, .8)
+		}
+		c.rect(mid+int(d.at*88)-2, y-1, 5, 5, d.color, 1)
 	}
 }
 
@@ -232,7 +248,7 @@ func (s *session) drawChat(c *canvas) {
 			text = "<" + source + "> " + text
 		}
 		alpha := min(1, float64(chatTicks-(s.tick-since))/20)
-		lines := c.a.wrap(styledLines(text), width)
+		lines := c.a.wrap(styledLines(text), float64(width+1), false)
 		for _, line := range slices.Backward(lines) {
 			if y -= lineHeight; y < c.h/2 {
 				return
@@ -298,13 +314,13 @@ func (c *canvas) panel(title string, w, h int) (x, y int) {
 }
 
 func (c *canvas) button(label string, x, y, w int, color uint32) int {
-	lines := c.a.wrap(styledLines(label), w-8)
+	lines := c.a.wrap(styledLines(label), float64(w-7), false)
 	lines = lines[:min(len(lines), 2)]
 	h := len(lines)*lineHeight + 4
 	c.rect(x, y, w, h, color, 1)
 	c.frame(x, y, w, h, 0x8d9199, 1)
 	for i, line := range lines {
-		c.line(line, x+(w-c.a.lineWidth(line))/2, y+3+i*lineHeight, 1, inkColor, 1, false)
+		c.line(line, x+(w-c.lineWidth(line))/2, y+3+i*lineHeight, 1, inkColor, 1, false)
 	}
 	return h
 }

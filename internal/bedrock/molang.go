@@ -1,9 +1,11 @@
 package bedrock
 
 import (
+	"encoding/json"
 	"fmt"
 	"math"
 	"math/rand/v2"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -14,8 +16,8 @@ import (
 // The node budget bounds a program's size and a shared iteration budget
 // bounds its loops, so every evaluation terminates.
 const (
-	molangMaxSource = 4096
-	molangMaxNodes  = 1024
+	molangMaxSource = 1 << 15
+	molangMaxNodes  = 1 << 13
 	molangMaxDepth  = 400
 	molangMaxLoop   = 1024
 	molangMaxSteps  = 1 << 16
@@ -251,6 +253,13 @@ func (m *molang) number(s *scope) float64 { return m.eval(s).n }
 // JSON fields accept numbers, booleans and strings, as Bedrock packs do.
 func (m *molang) UnmarshalJSON(b []byte) error {
 	src := strings.TrimSpace(string(b))
+	// A script may say which version of the language it is written in.
+	if strings.HasPrefix(src, "{") {
+		var versioned struct{ Expression json.RawMessage }
+		if json.Unmarshal(b, &versioned) == nil && len(versioned.Expression) > 0 && versioned.Expression[0] != '{' {
+			return m.UnmarshalJSON(versioned.Expression)
+		}
+	}
 	if len(src) > molangMaxSource {
 		return &molangError{src[:80], 0, "expression too long"}
 	}
@@ -306,6 +315,8 @@ func (p *molangParser) fail(reason string) {
 	}
 }
 
+var exponentPart = regexp.MustCompile(`^[eE][+-]?[0-9]+`)
+
 func (p *molangParser) lex() {
 	src := p.src
 	for i := 0; i < len(src); {
@@ -317,6 +328,9 @@ func (p *molangParser) lex() {
 			j := i
 			for j < len(src) && (src[j] >= '0' && src[j] <= '9' || src[j] == '.') {
 				j++
+			}
+			if exponent := exponentPart.FindString(src[j:min(len(src), j+8)]); exponent != "" {
+				j += len(exponent)
 			}
 			f, err := strconv.ParseFloat(src[i:j], 64)
 			if err != nil {

@@ -211,6 +211,7 @@ func connectArgs(m *clap.Matches) common.ConnectArgs {
 		connect.Edition = common.EditionBedrock
 	}
 	connect.Server = optional(m, "server")
+	connect.BedrockAssets = optional(m, "bedrock_assets")
 	if auth, _ := m.Value("auth"); auth == "microsoft" {
 		connect.Auth = common.AuthMicrosoft
 	}

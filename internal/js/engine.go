@@ -39,6 +39,8 @@ type BotSpec struct {
 	Simulated bool
 	// The host the handshake names instead of the address's (nil: the address's).
 	HandshakeHost *string
+	// A folder or zip with Bedrock's vanilla resource pack (empty: none).
+	BedrockAssets string
 }
 
 // ScanParams is the world scan's box and limits (azaleajs_engine::classes).

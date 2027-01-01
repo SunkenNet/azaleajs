@@ -1,6 +1,7 @@
 package bedrock
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"image"
@@ -70,18 +71,37 @@ func parseTriple(raw json.RawMessage) ([3]*molang, error) {
 	var out [3]*molang
 	var list []json.RawMessage
 	if json.Unmarshal(raw, &list) == nil {
-		if len(list) == 1 {
+		turns := len(list) > 0 && len(list) <= 3 && list[0][0] == '{' && !bytes.Contains(list[0], []byte("expression"))
+		if len(list) == 1 && !turns {
 			list = []json.RawMessage{list[0], list[0], list[0]}
 		}
-		if len(list) != 3 {
+		if len(list) != 3 && !turns {
 			return out, fmt.Errorf("expected three values, got %d", len(list))
 		}
 		for i, r := range list {
+			axis := i
+			// Old files turn about one named axis after the other.
+			var named map[string]json.RawMessage
+			if json.Unmarshal(r, &named) == nil && len(named) == 1 {
+				for name, turn := range named {
+					if at := strings.Index("xyz", name); at >= 0 && len(name) == 1 {
+						axis, r = at, turn
+					}
+				}
+			}
 			m, err := compileField(r)
 			if err != nil {
 				return out, err
 			}
-			out[i] = m
+			if out[axis] != nil {
+				m = mustMolang("(" + out[axis].source + ") + (" + m.source + ")")
+			}
+			out[axis] = m
+		}
+		for i := range out {
+			if out[i] == nil {
+				out[i] = mustMolang("0")
+			}
 		}
 		return out, nil
 	}
@@ -591,6 +611,8 @@ type renderedModel struct {
 	// layers are more textures over the first, for blended materials.
 	layers []string
 	lit    bool
+	// dyed tells that the colour of the item belongs on the texture.
+	dyed bool
 }
 
 // uv_anim moves and scales texture coordinates in units of the whole texture.
@@ -874,7 +896,10 @@ func (h *actorHost) array(name string, index value) value {
 }
 
 // attached tells the animator of an item from that of an entity.
-func (h *actorHost) attached() bool { return h.m.context != nil }
+func (h *actorHost) attached() bool {
+	_, ok := h.m.context["item_slot"]
+	return ok
+}
 
 func (h *actorHost) scope() *scope {
 	return &scope{host: h, variables: h.m.vars, rng: h.m.rng, context: h.m.context}
@@ -1411,6 +1436,10 @@ func (m *animator) move(pose []boneTransform, g *geometry, h *actorHost) {
 	}
 }
 
+// plainRenderer draws an entity whose render controller is missing, as the
+// game's own iron golem's is.
+var plainRenderer = &renderController{id: "plain", geometry: mustMolang("geometry.default"), textures: []*molang{mustMolang("texture.default")}}
+
 func (m *animator) render(h *actorHost) []renderedModel {
 	var out []renderedModel
 	scale := mgl64.Vec3{1, 1, 1}
@@ -1428,8 +1457,8 @@ func (m *animator) render(h *actorHost) []renderedModel {
 		}
 		rc := m.assets.renderers[w.name]
 		if rc == nil {
-			m.problem("render controller %s not found", w.name)
-			continue
+			m.problem("render controller %s not found, so the plain one draws it", w.name)
+			rc = plainRenderer
 		}
 		h.renderer = rc
 		geoID := rc.geometry.eval(h.scope())
@@ -1446,10 +1475,17 @@ func (m *animator) render(h *actorHost) []renderedModel {
 		materials := make([]material, len(g.bones))
 		pose := m.posed(g, h)
 		h.renderer = rc
+		plain := materialOpaque
+		if len(rc.materials) == 0 {
+			plain = materialOf(h.resource("material", "default").s)
+		}
+		dyed := false
 		for i, b := range g.bones {
+			materials[i] = plain
 			for _, p := range rc.materials {
 				if globMatch(p.glob, b.name) {
-					materials[i] = materialOf(p.expr.eval(h.scope()).s)
+					name := p.expr.eval(h.scope()).s
+					materials[i], dyed = materialOf(name), strings.HasPrefix(strings.ToLower(name), "armor_leather")
 				}
 			}
 			for _, p := range rc.visibility {
@@ -1501,7 +1537,7 @@ func (m *animator) render(h *actorHost) []renderedModel {
 				uv.scale[k], uv.set = rc.uvScale[k].number(h.scope()), true
 			}
 		}
-		out = append(out, renderedModel{renderer: rc.id, geometry: g, texture: texture, pose: pose, materials: materials, scale: scale, tint: t, uvAnim: uv, layers: layers2, lit: !rc.unlit})
+		out = append(out, renderedModel{renderer: rc.id, geometry: g, texture: texture, pose: pose, materials: materials, scale: scale, tint: t, uvAnim: uv, layers: layers2, lit: !rc.unlit, dyed: dyed})
 	}
 	h.renderer = nil
 	return out
@@ -1525,7 +1561,9 @@ func (m *animator) place(position vec, yaw float32, scale float64) (posedModel, 
 		world := entityMatrix(position, float64(yaw), scale).Mul4(mgl64.Scale3D(r.scale[0], r.scale[1], r.scale[2]))
 		tex := len(out.textures)
 		out.textures = append(out.textures, im)
-		p := r.geometry.pose(world, r.pose, tex, im, r.materials, .4)
+		bones := r.geometry.boneMatrices(r.pose)
+		p := r.geometry.poseBones(world, bones, r.pose, tex, im, r.materials, .4)
+		m.standUp(&p, r, world, bones, tex, im)
 		if r.uvAnim.set {
 			size := [2]float64{float64(im.Rect.Dx()), float64(im.Rect.Dy())}
 			for i := range p.quads {

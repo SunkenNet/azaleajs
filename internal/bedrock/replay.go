@@ -431,7 +431,7 @@ func layersFromDirs(dirs []string) ([]layer, error) {
 // Terrain views are compared at the size of an area-filtered recording.
 const areaSamples = 4
 
-func replayMovie(path string, packs []string, width, height int) error {
+func replayMovie(path string, vanilla *vanillaPack, packs []string, width, height int) error {
 	if width < 16 || height < 16 || width > 1920 || height > 1080 {
 		return fmt.Errorf("unsupported size %dx%d", width, height)
 	}
@@ -471,7 +471,7 @@ func replayMovie(path string, packs []string, width, height int) error {
 		} else if err != nil {
 			return err
 		}
-		s := newReplaySession(layers)
+		s := newReplaySessionOver(vanilla, layers)
 		for _, f := range frames {
 			s.applyFrame(f)
 			im := s.renderArea(width, height, areaSamples, p)
@@ -488,9 +488,11 @@ func replayMovie(path string, packs []string, width, height int) error {
 	}
 }
 
-func newReplaySession(layers []layer) *session {
+func newReplaySession(layers []layer) *session { return newReplaySessionOver(nil, layers) }
+
+func newReplaySessionOver(vanilla *vanillaPack, layers []layer) *session {
 	s := &session{terrain: newTerrain(false), actors: map[uint64]*actor{}, propertyDefs: map[string][]propertyDef{}}
-	s.usePacks(loadAssets(layers))
+	s.usePacks(loadAssetsOver(vanilla, layers))
 	return s
 }
 

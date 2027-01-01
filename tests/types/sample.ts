@@ -145,6 +145,12 @@ export async function bedrock(client: Client): Promise<string[]> {
   const open = client.dialog();
   if (open !== null && open.kind === 'form') {
     names.push(client.answerDialog({ button: open.buttons[0]?.label ?? 0, values: { Name: 'Ada' } }).did);
+    const layout = client.screenLayout({ name: 'button' });
+    const { x, y, shown } = layout.parts[0];
+    const over: string | undefined = client.pointAt(x, y).over?.button ?? shown;
+    client.clickAt(x, y, { button: 'right', text: over });
+    const stuck: boolean = !client.scrollAt(x, y, 20).scrolled;
+    names.push(String(stuck), ...client.bedrockState(['asserts']).asserts.map((one) => one.reason));
   }
   client.closeDialog({ busy: true });
   const self = client.bedrockEntity();

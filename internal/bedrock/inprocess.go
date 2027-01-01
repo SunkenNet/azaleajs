@@ -28,9 +28,13 @@ var fit = sync.OnceValue(func() error {
 })
 
 // Play runs one headless player in process, as the endpoint would, taking its requests from calls. It returns when
-// calls closes, a quit is answered or the connection fails.
-func Play(addr, name string, calls <-chan Call) error {
+// calls closes, a quit is answered or the connection fails. assets names a copy of the vanilla resource pack, or is empty.
+func Play(addr, name, assets string, calls <-chan Call) error {
 	if err := fit(); err != nil {
+		return err
+	}
+	vanilla, err := openVanilla(assets)
+	if err != nil {
 		return err
 	}
 	requests := make(chan request)
@@ -62,7 +66,7 @@ func Play(addr, name string, calls <-chan Call) error {
 			}
 		}
 	}()
-	return play(addr, name, requests, func(r request, result any, err error) error {
+	return play(addr, name, vanilla, requests, func(r request, result any, err error) error {
 		if err != nil {
 			r.reply <- Reply{Error: err.Error(), Failed: true}
 			return nil

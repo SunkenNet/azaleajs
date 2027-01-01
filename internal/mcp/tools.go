@@ -11,7 +11,7 @@ const protocolVersion = "2024-11-05"
 // runSecondsMax is bots_run's and bots_play's longest run, in seconds.
 const runSecondsMax = 3600.0
 
-const instructions = "JavaScript bots for Java and local offline Bedrock. Use edition bedrock on mc_launch, bots_run or bots_play for a headless player. Use mc_particles and mc_screenshot for resource pack tests, mc_entities, mc_use_entity and mc_use_block for behavior pack tests, mc_dialog for forms and NPCs, and mc_bedrock_state for everything else a server can show (camera, sky, shapes, sounds, HUD, packets). Bedrock walks straight and plays no crowds. Java supports two uses. (1) Capacity stress tests: crowds of broad archetypes whose goals the gamemode defines; the default, survival, plays from nothing on a stock server (home, wood, stone and iron tools, food, a furnace, a shelter and a bed, the night under cover, with reflexes and a small weight on every other goal) (bots_list, then bots_run or bots_play with a crowd or mix such as survival:200). (2) Feature tests and A/B tests: write a script for exactly what you changed, run it against each build and compare the reports. Read the bundled scripts (script_bundled, script_read) as worked examples, copy one (script_copy) or write your own (script_write) into your scripts folder, start bots with bots_run (or bots_play to wait for the result), watch with bots_status/bots_logs, stop with bots_stop, read bots_report. Drive a single player by hand with the mc_* tools."
+const instructions = "JavaScript bots for Java and local offline Bedrock. Use edition bedrock on mc_launch, bots_run or bots_play for a headless player. Use mc_particles and mc_screenshot for resource pack tests, mc_entities, mc_use_entity and mc_use_block for behavior pack tests, mc_dialog for forms and NPCs, mc_ui for where the packs' UI files put things, and mc_bedrock_state for everything else a server can show (camera, sky, shapes, sounds, HUD, packets). Bedrock walks straight and plays no crowds. Java supports two uses. (1) Capacity stress tests: crowds of broad archetypes whose goals the gamemode defines; the default, survival, plays from nothing on a stock server (home, wood, stone and iron tools, food, a furnace, a shelter and a bed, the night under cover, with reflexes and a small weight on every other goal) (bots_list, then bots_run or bots_play with a crowd or mix such as survival:200). (2) Feature tests and A/B tests: write a script for exactly what you changed, run it against each build and compare the reports. Read the bundled scripts (script_bundled, script_read) as worked examples, copy one (script_copy) or write your own (script_write) into your scripts folder, start bots with bots_run (or bots_play to wait for the result), watch with bots_status/bots_logs, stop with bots_stop, read bots_report. Drive a single player by hand with the mc_* tools."
 
 func strs(items ...string) []jsonv.Value {
 	out := make([]jsonv.Value, len(items))
@@ -27,6 +27,11 @@ func kind(name string) *jsonv.Object {
 
 func intRange(minimum, maximum int64) *jsonv.Object {
 	return jsonv.Obj("type", "integer", "minimum", jsonv.Int(minimum), "maximum", jsonv.Int(maximum))
+}
+
+func assetsSchema() *jsonv.Object {
+	return jsonv.Obj("type", "string", "description",
+		"Bedrock only: a folder or zip with the game's vanilla resource pack (an unpacked bedrock-samples) to put under the server's packs. Pictures then have the textures, models and screens of the client. Defaults to the MCP server's --bedrock-assets.")
 }
 
 func editionSchema() *jsonv.Object {
@@ -49,6 +54,7 @@ func tool(name, description string, properties *jsonv.Object, required ...string
 // withRamp adds bots_run's and bots_play's ramp: `ramp`, `hold_seconds`, and what `seconds` means with one.
 func withRamp(properties *jsonv.Object) *jsonv.Object {
 	properties.Set("edition", editionSchema())
+	properties.Set("bedrock_assets", assetsSchema())
 	properties.Set("seconds", jsonv.Obj("type", "number", "minimum", jsonv.Int(1), "maximum", jsonv.Float(runSecondsMax),
 		"description", fmt.Sprintf("how long the bots play once the last one started joining (default: the scenario's, else 60); with a ramp (ramp, or the scenario's), the longest the whole run may take from the first join (default: the scenario's, else %s). Never more than %s.",
 			displaySeconds(runSecondsMax), displaySeconds(runSecondsMax))))
@@ -109,7 +115,7 @@ func tools() []jsonv.Value {
 	return []jsonv.Value{
 		tool("mc_launch",
 			"Join as a Java or Bedrock test player. Returns once it has spawned. server (host:port) picks the server, else the one the MCP was started for.",
-			jsonv.Obj("player", player(), "edition", editionSchema(), "server", kind("string"), "handshake_host",
+			jsonv.Obj("player", player(), "edition", editionSchema(), "server", kind("string"), "bedrock_assets", assetsSchema(), "handshake_host",
 				jsonv.Obj("type", "string", "description", "the host the handshake names instead of the server's, for a proxy that reads a login ticket from it")),
 			"player"),
 		tool("mc_close", "Disconnect a player.", playerWith(), "player"),
@@ -122,7 +128,7 @@ func tools() []jsonv.Value {
 			playerWith("fps", intRange(1, 60)), "player"),
 		tool("mc_record_stop", "Finish recording and return the MP4 path.", playerWith(), "player"),
 		tool("mc_screenshot",
-			"Bedrock returns the CPU-rendered PNG of the world and the screen: blocks with the textures and models of the server's resource packs, client entity models (geometry, animation controllers; the collision box when a model does not resolve), players, particles, shapes, sky and fog, and over it the HUD and the open form (overlay: false leaves these out), and a line listing each actor's drawn pixels and visible bones. Java is drawn from the blocks and entities its client knows (block models and textures, --resource-packs laid over vanilla; no GUI or HUD: mc_window reads an open menu, mc_hud the HUD): a PNG, plus where it stands and what it looks at.",
+			"Bedrock returns the CPU-rendered PNG of the world and the screen: blocks with the textures and models of the server's resource packs, client entity models (geometry, animation controllers; the collision box when a model does not resolve), players, particles, shapes, sky and fog, and over it the HUD and the open form (overlay: false leaves these out; with bedrock_assets both are laid out as the client does from its UI files and the packs'), and a line listing each actor's drawn pixels and visible bones. Java is drawn from the blocks and entities its client knows (block models and textures, --resource-packs laid over vanilla; no GUI or HUD: mc_window reads an open menu, mc_hud the HUD): a PNG, plus where it stands and what it looks at.",
 			playerWith(
 				"width", jsonv.Obj("type", "integer", "minimum", jsonv.Int(64), "maximum", jsonv.Int(1280), "default", jsonv.Int(640)),
 				"height", jsonv.Obj("type", "integer", "minimum", jsonv.Int(64), "maximum", jsonv.Int(720), "default", jsonv.Int(360)),
@@ -179,8 +185,16 @@ func tools() []jsonv.Value {
 			playerWith("id", kind("string")), "player"),
 		tool("mc_hud", "The HUD as text: sidebar, tab list, last title/subtitle/action bar, boss bars. On Bedrock also popups, toasts, effects, hidden elements, input locks and the locator bar.", playerWith(), "player"),
 		tool("mc_bedrock_state",
-			"What a Bedrock player knows, by topic: actors, audio, camera, chunks, data_screens, data_store, dialog, dialog_answers, form, frame, hud, inventory, latest (other packets by name), level_events, maps, messages, npc, packets (how many of each came, which this client ignores), particles, player, players, problems (what it could not show and why), registry, screens, session, settings_form, shapes, sign, sky, sounds, world. Without topics the parts that change every tick.",
+			"What a Bedrock player knows, by topic: actors, asserts (what a debug build of the client would stop at, with the packet and why), audio, camera, chunks, data_screens, data_store, dialog, dialog_answers, form, frame, hud, inventory, latest (other packets by name), level_events, maps, messages, npc, packets (how many of each came, which this client ignores), particles, player, players, problems (what it could not show and why), registry, screens, session, settings_form, shapes, sign, sky, sounds, world. Without topics the parts that change every tick.",
 			playerWith("topics", jsonv.Obj("type", "array", "items", kind("string"))), "player"),
+		tool("mc_ui",
+			"Bedrock only, with bedrock_assets: the screen in front (a form, chest, NPC) or the HUD as the client lays out its JSON UI files and those of the server's packs. Without x and y every part that shows, with its name, text or texture, and its place in pixels of the interface (size tells how many there are; a picture shows the same layout, larger); name leaves only the parts with it. With x and y it moves the mouse there (point), clicks or scrolls, and returns what was under the mouse, its hover text and what the click did.",
+			playerWith("name", jsonv.Obj("type", "string", "description", "part of a name, type, text, texture or button"),
+				"x", kind("number"), "y", kind("number"), "action", jsonv.Obj("type", "string", "enum", strs("point", "click", "scroll"), "default", "point"),
+				"button", jsonv.Obj("type", "string", "enum", strs("left", "right"), "default", "left"), "shift", jsonv.Obj("type", "boolean", "default", false),
+				"text", jsonv.Obj("type", "string", "description", "typed into the field that is clicked"),
+				"by", jsonv.Obj("type", "number", "description", "how many pixels to scroll, down when positive", "default", jsonv.Int(20))),
+			"player"),
 		tool("mc_bedrock_registry",
 			"What a Bedrock server registered: the names of a kind, or with name one entry in full (a custom block's states, components and boxes; an item's components; an entity's properties). packets is what this client does with each packet.",
 			playerWith("kind", jsonv.Obj("type", "string", "enum", strs("blocks", "items", "biomes", "dimensions", "entities", "commands", "recipes", "trims", "rules", "shapes", "packets")),

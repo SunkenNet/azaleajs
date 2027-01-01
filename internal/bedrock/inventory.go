@@ -211,6 +211,7 @@ func (s *session) receiveInventory(pk packet.Packet) (bool, error) {
 		}
 	case *packet.UpdateAbilities:
 		s.setAbilities(p.AbilityData)
+		s.checkAbilities("UpdateAbilities", p.AbilityData, s.playerName(p.AbilityData.EntityUniqueID))
 	case *packet.ClientCheatAbility:
 		s.setAbilities(p.AbilityData)
 	case *packet.UpdateAdventureSettings:

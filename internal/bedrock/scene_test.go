@@ -1,6 +1,7 @@
 package bedrock
 
 import (
+	"encoding/json"
 	"fmt"
 	"image"
 	"image/color"
@@ -43,12 +44,12 @@ func opaque(c uint32) color.NRGBA { return color.NRGBA{uint8(c >> 16), uint8(c >
 
 // lettered is a tile with a letter on it and a white mark at its top left.
 func lettered(letter string, back uint32) []byte {
-	ink := loadAssets(nil).textImage(letter, 0xffffff, 0, 0)
+	ink := loadAssets(nil).textImage(letter, 0xffffff, 0, 0).im
 	return pngBytes(drawn(16, 16, func(x, y int) color.NRGBA {
 		if x < 3 && y < 3 {
 			return opaque(0xffffff)
 		}
-		if p := image.Pt(x-5, y-4); p.In(ink.Rect) && ink.NRGBAAt(p.X, p.Y).A > 0 {
+		if p := image.Pt(x-4, y-3); p.In(ink.Rect) && ink.NRGBAAt(p.X, p.Y).A > 0 {
 			return opaque(0x101010)
 		}
 		if x == 0 || y == 0 || x == 15 || y == 15 {
@@ -147,4 +148,12 @@ func (s *session) maskOf(w, h int) []uint32 {
 	s.drawTerrain(f, light, defaults)
 	s.drawActors(f, light, defaults, sortedActorIDs(s.actors))
 	return f.mask
+}
+
+func rawStrings(list ...string) []json.RawMessage {
+	out := make([]json.RawMessage, len(list))
+	for i, text := range list {
+		out[i], _ = json.Marshal(text)
+	}
+	return out
 }

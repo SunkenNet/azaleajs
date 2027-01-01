@@ -1,10 +1,13 @@
 package bedrock
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"image"
+	"maps"
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/go-gl/mathgl/mgl64"
@@ -27,6 +30,7 @@ type bone struct {
 	rotation     mgl64.Vec3
 	cubes        []cube
 	polys        []poly
+	meshes       []textureMesh
 	locators     map[string]locator
 	// binding names the bone of a holder that this one hangs on.
 	binding *molang
@@ -34,6 +38,14 @@ type bone struct {
 
 type locator struct {
 	offset, rotation mgl64.Vec3
+}
+
+// A textureMesh stands the pixels of a texture up as boxes, as on the game's own
+// bows. place leads from the texture, whose rows run along X and lie on top of
+// each other along Z, into the model.
+type textureMesh struct {
+	texture string
+	place   mgl64.Mat4
 }
 
 // One poly_mesh face. Triangles repeat their last corner, which the
@@ -55,13 +67,23 @@ const (
 func materialOf(name string) material {
 	name = strings.ToLower(name)
 	switch {
-	case strings.Contains(name, "blend"):
+	case strings.Contains(name, "blend") || seeThrough[name]:
 		return materialBlend
 	case strings.Contains(name, "alpha") || strings.Contains(name, "cutout"):
 		return materialCutout
+	case name == "" || maskedAlpha[name] || strings.HasPrefix(name, "entity"):
+		return materialOpaque
 	}
-	return materialOpaque
+	// The others are materials of one mob each. Most have clear pixels.
+	return materialCutout
 }
+
+// maskedAlpha are materials whose alpha says something else: which parts the
+// wool's colour tints, or which glow.
+var maskedAlpha = map[string]bool{"enderman": true, "phantom": true, "sheep": true, "spider": true}
+
+var seeThrough = map[string]bool{"allay": true, "charged_creeper": true, "ghost": true, "phantom_invisible": true, "player_spectator": true, "slime_outer": true,
+	"sulfur_cube_outer": true, "vex": true, "wither_boss_armor": true}
 
 type faceUV struct {
 	u, v, w, h float64
@@ -102,12 +124,27 @@ type rawBone struct {
 	Parent   string
 	Pivot    [3]float64
 	Rotation [3]float64
-	Mirror   bool
-	Inflate  float64
-	Cubes    []rawCube
-	PolyMesh *rawPolyMesh `json:"poly_mesh"`
-	Locators map[string]json.RawMessage
-	Binding  json.RawMessage
+	// Old files turn the cubes of a bone without what hangs on it.
+	BindPose [3]float64 `json:"bind_pose_rotation"`
+	// Reset drops the cubes that a bone has from a base, and NeverRender hides
+	// its own.
+	Reset       bool
+	NeverRender bool
+	Mirror      bool
+	Inflate     float64
+	Cubes       []rawCube
+	PolyMesh    *rawPolyMesh `json:"poly_mesh"`
+	Meshes      []rawMesh    `json:"texture_meshes"`
+	Locators    map[string]json.RawMessage
+	Binding     json.RawMessage
+}
+
+type rawMesh struct {
+	Texture    string
+	Position   [3]float64
+	LocalPivot [3]float64 `json:"local_pivot"`
+	Rotation   [3]float64
+	Scale      *[3]float64
 }
 
 type rawPolyMesh struct {
@@ -119,6 +156,7 @@ type rawPolyMesh struct {
 }
 
 const (
+	maxBones        = 512
 	maxPolyVertices = 1 << 16
 	maxPolys        = 1 << 14
 )
@@ -154,26 +192,123 @@ func (a *assets) parseGeometry(data []byte) error {
 	if err := decodeJSON(data, &legacy); err != nil {
 		return err
 	}
-	for key, raw := range legacy {
+	for _, key := range sortedKeys(legacy) {
 		if !strings.HasPrefix(key, "geometry.") {
 			continue
 		}
-		var g struct {
-			TextureWidth  float64 `json:"texturewidth"`
-			TextureHeight float64 `json:"textureheight"`
-			Bones         []rawBone
-		}
-		if err := json.Unmarshal(raw, &g); err != nil {
+		g := oldModel{}
+		if err := json.Unmarshal(legacy[key], &g); err != nil {
 			return fmt.Errorf("%s: %w", key, err)
 		}
-		id, _, _ := strings.Cut(key, ":")
-		geo, err := buildGeometry(id, g.TextureWidth, g.TextureHeight, g.Bones)
+		id, base, _ := strings.Cut(key, ":")
+		g.base = base
+		if a.oldModels == nil {
+			a.oldModels = map[string]*oldModel{}
+		}
+		a.oldModels[id] = &g
+		if base != "" {
+			a.based = append(a.based, id)
+			continue
+		}
+		geo, err := buildOld(id, []*oldModel{&g})
 		if err != nil {
 			return err
 		}
 		a.geometries[geo.id] = geo
 	}
 	return nil
+}
+
+// An oldModel is a geometry of the first format, where one can build on another:
+// geometry.own:geometry.base.
+type oldModel struct {
+	base          string
+	TextureWidth  float64 `json:"texturewidth"`
+	TextureHeight float64 `json:"textureheight"`
+	Bones         []json.RawMessage
+}
+
+const (
+	maxModelBases = 16
+	maxBasedBytes = 32 << 20
+)
+
+// based models wait for all files, as their bases can be in any.
+func (a *assets) buildBased() error {
+	var failed error
+	left := maxBasedBytes
+	for _, id := range a.based {
+		chain := a.oldModels[id].chain(a.oldModels)
+		for _, g := range chain {
+			for _, b := range g.Bones {
+				left -= len(b)
+			}
+		}
+		if left < 0 {
+			failed = fmt.Errorf("%s: too much is built on other geometries", id)
+			break
+		}
+		geo, err := buildOld(id, chain)
+		if err != nil {
+			failed = cmp.Or(failed, err)
+			continue
+		}
+		a.geometries[geo.id] = geo
+	}
+	a.based = nil
+	return failed
+}
+
+// chain is a geometry with its bases, the lowest first.
+func (g *oldModel) chain(all map[string]*oldModel) []*oldModel {
+	chain := []*oldModel{g}
+	for at := all[g.base]; at != nil && len(chain) < maxModelBases; at = all[at.base] {
+		chain = append(chain, at)
+	}
+	slices.Reverse(chain)
+	return chain
+}
+
+func buildOld(id string, chain []*oldModel) (*geometry, error) {
+	w, h := 0., 0.
+	var bones []rawBone
+	index := map[string]int{}
+	for _, layer := range chain {
+		w, h = cmp.Or(layer.TextureWidth, w), cmp.Or(layer.TextureHeight, h)
+		if len(layer.Bones) > maxBones {
+			return nil, fmt.Errorf("%s: too many bones", id)
+		}
+		own := map[string]bool{}
+		for _, raw := range layer.Bones {
+			var named struct{ Name string }
+			if err := json.Unmarshal(raw, &named); err != nil {
+				return nil, fmt.Errorf("%s: %w", id, err)
+			}
+			name := strings.ToLower(named.Name)
+			at, known := index[name]
+			b := rawBone{}
+			// What a bone does not say it has from that of the base. Its cubes come to
+			// those of the base.
+			if known && !own[name] {
+				b = bones[at]
+			}
+			cubes := b.Cubes
+			b.Cubes, b.Locators, b.PolyMesh, b.Reset = nil, maps.Clone(b.Locators), nil, false
+			if err := json.Unmarshal(raw, &b); err != nil {
+				return nil, fmt.Errorf("%s bone %s: %w", id, clip(named.Name, 64), err)
+			}
+			if !b.Reset {
+				b.Cubes = slices.Concat(cubes, b.Cubes)
+			}
+			if own[name] = true; known {
+				bones[at] = b
+				continue
+			}
+			index[name] = len(bones)
+			bones = append(bones, b)
+		}
+	}
+	return buildGeometry(id, w, h, bones)
 }
 
 func buildGeometry(id string, w, h float64, raw []rawBone) (*geometry, error) {
@@ -186,14 +321,14 @@ func buildGeometry(id string, w, h float64, raw []rawBone) (*geometry, error) {
 	if h <= 0 {
 		h = 64
 	}
-	if len(raw) > 512 {
+	if len(raw) > maxBones {
 		return nil, fmt.Errorf("%s: too many bones", id)
 	}
 	g := &geometry{id: id, texW: w, texH: h, index: map[string]int{}}
 	for _, rb := range raw {
 		name := strings.ToLower(rb.Name)
-		if _, dup := g.index[name]; dup || name == "" {
-			return nil, fmt.Errorf("%s: missing or duplicate bone %q", id, rb.Name)
+		if name == "" {
+			return nil, fmt.Errorf("%s: a bone without a name", id)
 		}
 		b := &bone{name: name, parent: strings.ToLower(rb.Parent), parentIndex: -1, pivot: flipPoint(rb.Pivot), rotation: flipAngles(rb.Rotation)}
 		if len(rb.Binding) > 0 {
@@ -203,7 +338,13 @@ func buildGeometry(id string, w, h float64, raw []rawBone) (*geometry, error) {
 			}
 			b.binding = binding
 		}
+		if rb.NeverRender {
+			rb.Cubes = nil
+		}
 		for _, rc := range rb.Cubes {
+			if rb.BindPose != [3]float64{} {
+				rc.Pivot, rc.Rotation = &rb.Pivot, rb.BindPose
+			}
 			c, err := buildCube(rc, rb.Mirror, rb.Inflate)
 			if err != nil {
 				return nil, fmt.Errorf("%s bone %s: %w", id, rb.Name, err)
@@ -217,6 +358,12 @@ func buildGeometry(id string, w, h float64, raw []rawBone) (*geometry, error) {
 			}
 			b.polys = polys
 		}
+		if len(rb.Meshes) > 16 {
+			return nil, fmt.Errorf("%s bone %s: too many texture_meshes", id, rb.Name)
+		}
+		for _, rm := range rb.Meshes {
+			b.meshes = append(b.meshes, rm.build())
+		}
 		if len(rb.Locators) > 0 {
 			b.locators = map[string]locator{}
 			for name, raw := range rb.Locators {
@@ -226,6 +373,14 @@ func buildGeometry(id string, w, h float64, raw []rawBone) (*geometry, error) {
 				}
 				b.locators[strings.ToLower(name)] = l
 			}
+		}
+		if b.parent == name {
+			b.parent = ""
+		}
+		// Of two bones with one name the later one counts, as in the game's own zombie villager.
+		if at, twice := g.index[name]; twice {
+			g.bones[at] = b
+			continue
 		}
 		g.index[name] = len(g.bones)
 		g.bones = append(g.bones, b)
@@ -269,6 +424,16 @@ func buildGeometry(id string, w, h float64, raw []rawBone) (*geometry, error) {
 		}
 	}
 	return g, nil
+}
+
+func (r rawMesh) build() textureMesh {
+	at, pivot := flipPoint(r.Position), flipPoint(r.LocalPivot)
+	scale := [3]float64{1, 1, 1}
+	if r.Scale != nil {
+		scale = *r.Scale
+	}
+	return textureMesh{strings.ToLower(r.Texture), mgl64.Translate3D(at[0], at[1], at[2]).Mul4(rotation(flipAngles(r.Rotation))).Mul4(mgl64.Scale3D(scale[0], scale[1], scale[2])).
+		Mul4(mgl64.Translate3D(-pivot[0], -pivot[1], -pivot[2])).Mul4(mgl64.Scale3D(-1, 1, 1))}
 }
 
 // A binding is an expression for a bone's name, or the name itself.
@@ -482,6 +647,20 @@ func entityMatrix(position vec, yaw, scale float64) mgl64.Mat4 {
 		Mul4(mgl64.Scale3D(s, s, s))
 }
 
+// above finds a bone that another one hangs on, or nil.
+func (g *geometry) above(name, holder string) *bone {
+	i, ok := g.index[name]
+	for range g.bones {
+		if !ok || i < 0 || g.bones[i].parentIndex < 0 {
+			return nil
+		}
+		if i = g.bones[i].parentIndex; g.bones[i].name == holder {
+			return g.bones[i]
+		}
+	}
+	return nil
+}
+
 func (g *geometry) boneMatrices(pose []boneTransform) []mgl64.Mat4 {
 	out := make([]mgl64.Mat4, len(g.bones))
 	for i, b := range g.bones {
@@ -549,17 +728,18 @@ func (g *geometry) poseBones(world mgl64.Mat4, bones []mgl64.Mat4, pose []boneTr
 	if im != nil {
 		scaleU, scaleV = float64(im.Rect.Dx())/g.texW, float64(im.Rect.Dy())/g.texH
 	}
-	hidden := make([]bool, len(g.bones))
 	for i, b := range g.bones {
-		hidden[i] = pose[i].hidden || b.parentIndex >= 0 && hidden[b.parentIndex]
 		m := world.Mul4(bones[i])
+		// A space that is mirrored turns the sides inside out.
+		mirrored := m.Mat3().Det() < 0
 		out.landmarks[b.name] = transform(m, b.pivot)
 		for name, l := range b.locators {
 			out.landmarks[name] = transform(m, l.offset)
 			d := m.Mul4(rotation(l.rotation)).Mul4x1(mgl64.Vec4{0, 0, -1, 0}).Vec3().Normalize()
 			out.facing[name] = vec{float32(d[0]), float32(d[1]), float32(d[2])}
 		}
-		if hidden[i] {
+		// A bone hides alone: the game's own player shows an arm of a hidden body.
+		if pose[i].hidden {
 			continue
 		}
 		base := quad{texture: tex}
@@ -575,6 +755,9 @@ func (g *geometry) poseBones(world mgl64.Mat4, bones []mgl64.Mat4, pose []boneTr
 			geometric := q.corners[2].Sub(q.corners[0]).Cross(q.corners[1].Sub(q.corners[0]))
 			if geometric.Len() == 0 {
 				continue
+			}
+			if mirrored {
+				geometric = geometric.Mul(-1)
 			}
 			n := mgl64.Vec3{float64(geometric[0]), float64(geometric[1]), float64(geometric[2])}.Normalize()
 			if p.normal.Len() > 0 {
@@ -610,6 +793,9 @@ func (g *geometry) poseBones(world mgl64.Mat4, bones []mgl64.Mat4, pose []boneTr
 				n := e2.Cross(e1)
 				if n.Len() == 0 {
 					continue
+				}
+				if mirrored {
+					n = n.Mul(-1)
 				}
 				q.shade = shading(mgl64.Vec3{float64(n[0]), float64(n[1]), float64(n[2])}.Normalize(), ambient)
 				q.normal = n.Normalize()

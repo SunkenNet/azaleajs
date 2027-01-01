@@ -55,11 +55,11 @@ var silentQueries = []string{"above_top_solid", "anger_level", "average_frame_ti
 	"eye_target_y_rotation", "fuse_time", "get_actor_info_id", "get_animation_frame", "get_level_seed_based_fraction", "get_locator_offset", "get_pack_setting",
 	"get_root_locator_offset", "had_component_group", "has_all_biome_tags", "has_any_biome_tags", "has_any_family", "has_any_leashed_entity_of_type", "has_biome_tag",
 	"head_roll_angle", "heartbeat_interval", "heartbeat_phase", "heightmap", "hurt_direction", "invulnerable_ticks", "is_attached_to_entity", "is_ghost", "is_grazing",
-	"is_pack_setting_enabled", "is_pack_setting_selected", "is_shaking_wetness", "is_shield_powered", "item_is_charged", "kinetic_weapon_damage_duration",
+	"is_pack_setting_enabled", "is_pack_setting_selected", "is_shaking_wetness", "is_shield_powered", "kinetic_weapon_damage_duration",
 	"kinetic_weapon_delay", "kinetic_weapon_dismount_duration", "kinetic_weapon_knockback_duration", "last_frame_time", "last_hit_by_player", "leashed_entity_count",
 	"lie_amount", "life_span", "lod_index", "maximum_frame_time", "minimum_frame_time", "modified_swing_duration", "noise", "overlay_alpha", "previous_squish_value",
 	"relative_block_has_all_tags", "relative_block_has_any_tag", "ride_body_x_rotation", "rider_body_x_rotation", "roll_counter", "server_memory_tier",
-	"shake_angle", "shake_time", "shield_blocking_bob", "sit_amount", "sleep_rotation", "sneeze_counter", "spellcolor", "standing_scale", "swell_amount",
+	"shake_angle", "shake_time", "shield_blocking_bob", "sit_amount", "sleep_rotation", "sneeze_counter", "spellcolor", "spellcolor.r", "spellcolor.g", "spellcolor.b", "spellcolor.a", "standing_scale", "swell_amount",
 	"swelling_dir", "tail_angle", "texture_frame_index", "ticks_since_last_kinetic_weapon_hit", "time_since_last_vibration_detection", "touch_only_affects_hotbar",
 	"unhappy_counter", "wing_flap_position", "wing_flap_speed", "yaw_speed", "get_relative_block_state"}
 
@@ -81,7 +81,7 @@ func init() {
 		"is_item_name_any": -1, "is_item_equipped": -1, "get_equipped_item_name": -1, "equipped_item_any_tag": -1, "equipped_item_all_tags": -1,
 		"equipped_item_is_attachable": -1, "item_slot_to_bone_name": 1, "equipment_count": 0, "has_armor_slot": 1, "armor_material_slot": 1,
 		"armor_color_slot": -1, "armor_texture_slot": 1, "armor_damage_slot": 1, "has_head_gear": 0, "is_selected_item": 0,
-		"main_hand_item_use_duration": 0, "main_hand_item_max_duration": 0, "item_remaining_use_duration": -1, "item_in_use_duration": 0, "item_max_use_duration": 0,
+		"main_hand_item_use_duration": 0, "main_hand_item_max_duration": 0, "item_remaining_use_duration": -1, "item_is_charged": -1, "item_in_use_duration": 0, "item_max_use_duration": 0,
 		"cooldown_time": -1, "cooldown_time_remaining": -1, "is_cooldown_category": -1, "max_durability": 0, "remaining_durability": 0,
 		"all_tags": -1, "any_tag": -1, "is_attached": 0, "owner_identifier": 0, "is_owner_identifier_any": -1, "is_name_any": -1, "get_name": 0,
 		"has_rider": 0, "has_player_rider": 0, "is_riding_any_entity_of_type": -1, "has_owner": 0, "has_target": 0, "has_cape": 0, "is_persona_or_premium_skin": 0,
@@ -248,6 +248,12 @@ func (h *actorHost) itemQuery(name string, args []value) (value, bool) {
 	case "equipped_item_any_tag", "equipped_item_all_tags":
 		stack, _ := h.slotStack(arg(args, 0).s, 0)
 		return hasTags(stack, args[min(1, len(args)):], name == "equipped_item_all_tags"), true
+	case "item_is_charged":
+		stack := h.m.item
+		if !h.attached() || len(args) > 0 {
+			stack = s.worn(a, handSlot(arg(args, 0)))
+		}
+		return boolean(stack.Count > 0 && stack.NBTData["chargedItem"] != nil), true
 	case "all_tags", "any_tag":
 		return hasTags(h.m.item, args, name == "all_tags"), true
 	case "equipped_item_is_attachable":
@@ -287,7 +293,11 @@ func (h *actorHost) itemQuery(name string, args []value) (value, bool) {
 		return value{}, true
 	case "armor_color_slot":
 		stack := a.equipment[max(slotHead, min(slotBody, slotHead+int(arg(args, 0).n)))].Stack
-		c := uint32(nbtInt(stack.NBTData["customColor"], 0xffffff))
+		undyed := 0xffffff
+		if stack.Count > 0 && strings.Contains(stackName(stack), "leather") {
+			undyed = 0xa06540
+		}
+		c := uint32(nbtInt(stack.NBTData["customColor"], undyed))
 		if len(args) > 1 {
 			return num(float64(c>>(16-8*min(3, uint(max(0, args[1].n))))&255) / 255), true
 		}

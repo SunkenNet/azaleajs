@@ -423,6 +423,7 @@ func (s *session) receiveScreen(pk packet.Packet) (bool, error) {
 			read = s.rawText
 		}
 		x.setTitle(p, s.tick, func(text string) string { return read(clip(text, maxFormText)) })
+		s.ui.stale = true
 	case *packet.ToastRequest:
 		if len(x.toasts) == maxToasts {
 			x.toasts = x.toasts[1:]
@@ -528,6 +529,8 @@ func (s *session) stepScreen() {
 	if x.totemOn && s.tick-x.totemAt > totemTicks {
 		x.totemOn = false
 	}
+	s.watchHand()
+	s.watchScreens()
 	s.stepShapes()
 	s.stepCracks()
 	s.checkScreens()

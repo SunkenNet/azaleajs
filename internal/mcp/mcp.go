@@ -84,6 +84,9 @@ func toolConnection(defaults common.ConnectArgs, input jsonv.Value) (common.Conn
 	if server, ok := stringField(input, "server"); ok {
 		connect.Server = &server
 	}
+	if path, ok := stringField(input, "bedrock_assets"); ok {
+		connect.BedrockAssets = &path
+	}
 	return connect, nil
 }
 

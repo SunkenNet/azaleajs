@@ -28,7 +28,7 @@ func decodeTGA(data []byte) (*image.NRGBA, error) {
 	case mapped && (colorMap != 1 || mapLength == 0 || mapBits != 15 && mapBits != 16 && mapBits != 24 && mapBits != 32):
 		return nil, fmt.Errorf("tga: bad colour map")
 	}
-	if w == 0 || h == 0 || w > 2048 || h > 2048 {
+	if w == 0 || h == 0 || w > maxTextureSide || h > maxTextureSide {
 		return nil, fmt.Errorf("tga: size %dx%d out of range", w, h)
 	}
 	size := bits / 8

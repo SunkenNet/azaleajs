@@ -57,7 +57,7 @@ type control struct {
 
 // launch starts the player's event loop; it connects in the background and answers `state` with the Connecting
 // screen until it is in the world.
-func launch(address, name string) (*control, error) {
+func launch(address, name, assets string) (*control, error) {
 	root, err := cache()
 	if err != nil {
 		return nil, err
@@ -74,7 +74,7 @@ func launch(address, name string) (*control, error) {
 	}
 	c := &control{calls: make(chan bedrock.Call), ended: make(chan struct{}), profile: profile}
 	go func() {
-		c.err = bedrock.Play(address, name, c.calls)
+		c.err = bedrock.Play(address, name, assets, c.calls)
 		close(c.ended)
 	}()
 	return c, nil

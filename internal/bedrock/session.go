@@ -25,7 +25,7 @@ import (
 type object = map[string]any
 type vec = mgl32.Vec3
 
-func serve(addr, name, path string) error {
+func serve(addr, name, path string, vanilla *vanillaPack) error {
 	l, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {
 		return err
@@ -62,7 +62,7 @@ func serve(addr, name, path string) error {
 			}
 		}
 	}()
-	return play(addr, name, requests, func(r request, result any, err error) error {
+	return play(addr, name, vanilla, requests, func(r request, result any, err error) error {
 		reply := object{"id": r.ID, "ok": err == nil, "result": result}
 		if err != nil {
 			reply["error"] = err.Error()
@@ -80,6 +80,8 @@ type joined struct {
 	c     *minecraft.Conn
 	order map[string]int
 	tap   *tap
+	// vanilla is the game's own pack, when the user has a copy.
+	vanilla *vanillaPack
 }
 
 // A link is one connection, from the first packet to the last. Following a
@@ -114,7 +116,7 @@ func dial(addr, name string) *link {
 			return
 		}
 		select {
-		case l.ready <- joined{c, order, t}:
+		case l.ready <- joined{c: c, order: order, tap: t}:
 		case <-l.done:
 			c.Close()
 			return
@@ -146,7 +148,7 @@ func (t *tap) explain(err error) error {
 const lastStateWait = 3 * time.Second
 
 // play runs the session's event loop until requests closes, a quit is answered or the connection fails.
-func play(addr, name string, requests <-chan request, answer func(r request, result any, err error) error) error {
+func play(addr, name string, vanilla *vanillaPack, requests <-chan request, answer func(r request, result any, err error) error) error {
 	l := dial(addr, name)
 	defer func() { close(l.done) }()
 	var s *session
@@ -213,6 +215,7 @@ func play(addr, name string, requests <-chan request, answer func(r request, res
 		case j := <-l.ready:
 			conn = j.c
 			before := s
+			j.vanilla = vanilla
 			s = newSession(j)
 			if before != nil {
 				s.takeOver(before)
@@ -274,6 +277,8 @@ type session struct {
 	rig        cameraRig
 	sky        skyState
 	screen     screenState
+	ui         interfaceState
+	icons      map[iconKey]*image.NRGBA
 	sounds     soundState
 	shapes     map[uint64]*shape
 	markers    []marker
@@ -324,12 +329,12 @@ type session struct {
 	packets     map[string]int
 	problems    map[string]bool
 	problemList []string
+	asserts     []assertion
 
 	movie      *recording
 	audio      mixer
 	assets     *assets
 	freeCamera *cameraPose
-	hand       *posedModel
 	skin       *image.NRGBA
 	hideBody   bool
 	dayTime    int32
@@ -347,7 +352,7 @@ func newSession(j joined) *session {
 	c := j.c
 	d := c.GameData()
 	log.Printf("spawn %v dimension=%d hashed=%t packs=%d", d.PlayerPosition, d.Dimension, d.UseBlockNetworkIDHashes, len(c.ResourcePacks()))
-	s := startSession(d, loadAssets(networkLayers(c.ResourcePacks(), j.order, j.tap.chosenSubPacks())), loginSkin(c.ClientData()))
+	s := startSession(d, loadAssetsOver(j.vanilla, networkLayers(c.ResourcePacks(), j.order, j.tap.chosenSubPacks())), loginSkin(c.ClientData()))
 	s.c, s.tap = c, j.tap
 	return s
 }
@@ -356,8 +361,6 @@ func newSession(j joined) *session {
 func startSession(d minecraft.GameData, a *assets, skin *image.NRGBA) *session {
 	s := &session{skin: skin, terrain: newTerrain(d.UseBlockNetworkIDHashes), actors: map[uint64]*actor{}, items: map[int32]string{},
 		propertyDefs: map[string][]propertyDef{}}
-	hand := handModel(skin)
-	s.hand = &hand
 	s.usePacks(a)
 	s.start(d)
 	return s
@@ -380,7 +383,7 @@ func (s *session) takeOver(before *session) {
 // usePacks loads what the server's packs say.
 func (s *session) usePacks(a *assets) {
 	s.assets = a
-	s.effects = loadEffects(a.files, a.problem)
+	s.effects = a.loadEffects()
 	log.Printf("loaded %d client entities, %d geometries, %d animations, %d controllers, %d attachables, %d fogs", len(a.entities), len(a.geometries), len(a.animations), len(a.controllers), len(a.attachables), len(a.fogs))
 	for _, p := range a.problems {
 		log.Print(p)
@@ -430,7 +433,7 @@ func (s *session) state() object {
 		"actors": actors, "messages": s.messages, "time": object{"time": s.sky.time, "rain": s.sky.rain, "thunder": s.sky.thunder},
 		"chunks":    object{"loaded_columns": len(s.columns), "render_distance_blocks": s.data.ChunkRadius * 16},
 		"particles": s.particleState(), "audio": s.audio.state(), "game_seconds": float64(s.tick) / 20, "frame_count": s.tick,
-		"packets": s.packetState(), "session": s.lifeState()}
+		"packets": s.packetState(), "session": s.lifeState(), "asserts": s.assertList()}
 	if s.life.ended != nil {
 		out["disconnect"] = s.life.ended
 	}

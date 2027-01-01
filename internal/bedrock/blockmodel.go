@@ -196,7 +196,10 @@ func (s *session) buildModel(state blockState) *blockModel {
 		m.quads = crossQuads(faces[sideNorth], !textured)
 		return m
 	}
-	if m.quads = decorQuads(name, state.props); m.quads != nil {
+	if m.quads = decorQuads(name, state.props); m.quads == nil {
+		m.quads = slimQuads(name, state.props, faces)
+	}
+	if m.quads != nil {
 		m.filter = 0
 		return m
 	}

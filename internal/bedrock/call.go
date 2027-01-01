@@ -43,6 +43,10 @@ type request struct {
 	Button json.RawMessage
 	Values map[string]any
 	Busy   bool
+	// The mouse on a screen: a place, how far to scroll, and what to type.
+	At    [2]float64
+	By    float64
+	Typed *string
 	// Slots and items.
 	Source, Dest slotName
 	Slot, Count  int
@@ -94,6 +98,7 @@ var topicStates = map[string]func(*session) any{
 		return out
 	},
 	"level_events": func(s *session) any { return append([]object{}, s.worldEvents...) },
+	"asserts":      func(s *session) any { return s.assertList() },
 	"latest":       func(s *session) any { return s.notes },
 	"problems":     func(s *session) any { return s.allProblems() },
 	"screens":      func(s *session) any { return s.screensOpen() },
@@ -205,9 +210,15 @@ func init() {
 		"openInventory": func(s *session, _ request) (any, error) {
 			return nil, s.send(&packet.Interact{ActionType: packet.InteractActionOpenInventory, TargetEntityRuntimeID: s.data.EntityRuntimeID})
 		},
-		"closeWindow": func(s *session, _ request) (any, error) { return s.closeWindow() },
-		"answer":      (*session).answer,
-		"closeDialog": func(s *session, r request) (any, error) { return s.closeDialog(r.Busy) },
+		"closeWindow":  func(s *session, _ request) (any, error) { return s.closeWindow() },
+		"answer":       (*session).answer,
+		"closeDialog":  func(s *session, r request) (any, error) { return s.closeDialog(r.Busy) },
+		"screenLayout": func(s *session, r request) (any, error) { return s.screenLayout(r.Name) },
+		"pointAt":      func(s *session, r request) (any, error) { return s.pointAt(r.At[0], r.At[1]) },
+		"scrollAt":     func(s *session, r request) (any, error) { return s.scrollAt(r.At[0], r.At[1], r.By) },
+		"clickAt": func(s *session, r request) (any, error) {
+			return s.clickAt(r.At[0], r.At[1], r.Kind == "right", r.Shift, r.Typed)
+		},
 		"openSettings": func(s *session, _ request) (any, error) {
 			return nil, s.send(&packet.ServerSettingsRequest{})
 		},

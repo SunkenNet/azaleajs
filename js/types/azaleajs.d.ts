@@ -426,6 +426,40 @@ declare module 'azaleajs:client' {
     }[];
   }
 
+  /** A part of a screen as the client lays it out. Places and sizes are in pixels of the interface. */
+  export interface BedrockPart {
+    /** As the UI files call it. */
+    name: string;
+    type: string;
+    x: number; y: number; width: number; height: number;
+    layer?: number; alpha?: number;
+    /** Of a label. shown is what is left of a text that is cut. */
+    text?: string; shown?: string;
+    texture?: string;
+    /** Which part of the client draws it. */
+    renderer?: string;
+    /** What a click on it does. */
+    button?: string;
+    /** Its places in collections, such as { form_buttons: 2 } or { container_items: 10 }. */
+    index?: Record<string, number>;
+  }
+  export interface BedrockLayout {
+    /** namespace.name of the screen. */
+    screen: string; size: [number, number]; cursor: [number, number]; parts: BedrockPart[];
+    /** Bindings of the server's packs that this program has no value for. */
+    unknown_bindings: string[];
+  }
+  /** hover_text is the text that shows beside the mouse. */
+  export interface BedrockPointed { screen: string; cursor: [number, number]; over: BedrockPart | null; hover_text?: string }
+
+  /** What a debug build of the client would stop at, while the released one goes on. */
+  export interface BedrockAssert {
+    /** The packet that brought it. */
+    packet: string;
+    /** The player, entity or control it is about. */
+    subject: string; reason: string; tick: number;
+  }
+
   export interface BedrockSlot {
     /** 'inventory' has 0-8 for the hotbar and 9-35 for the rest. */
     container: 'inventory' | 'hotbar' | 'armor' | 'offhand' | 'cursor' | 'window' | 'crafting';
@@ -457,6 +491,7 @@ declare module 'azaleajs:client' {
   export interface BedrockTopics {
     /** Every entity in full. */
     actors: BedrockEntity[];
+    asserts: BedrockAssert[];
     audio: { playing: string[]; played: number; peak: number };
     camera: {
       detached: boolean; preset: string; kind: string; position: [number, number, number]; yaw: number; pitch: number; roll?: number; fov: number; fov_set: boolean;
@@ -653,6 +688,8 @@ declare module 'azaleajs:client' {
     viewDistance?: number;
     /** The host the handshake names instead of the server's, for a proxy that reads a login ticket from it. */
     handshakeHost?: string;
+    /** Bedrock: a folder or zip with the game's vanilla resource pack, instead of the one of --bedrock-assets. */
+    bedrockAssets?: string;
   }
 
   export interface ClientEvents {
@@ -847,7 +884,7 @@ declare module 'azaleajs:client' {
       hud: BedrockHud; chunks: { loaded_columns: number; render_distance_blocks: number };
       /** The software mixer: sounds playing now, sounds played since joining and the last tick's peak sample. */
       audio: { playing: string[]; played: number; peak: number };
-      packets: BedrockPackets; session: BedrockTopics['session']; time: { time: number; rain: number; thunder: number };
+      packets: BedrockPackets; asserts: BedrockAssert[]; session: BedrockTopics['session']; time: { time: number; rain: number; thunder: number };
       disconnect: { reason: string; code: number; message: string; filtered_message?: string; screen_hidden?: boolean } | null;
     };
     /** Bedrock only. These parts of what the player knows, as of now. */
@@ -870,6 +907,17 @@ declare module 'azaleajs:client' {
     answerDialog(answer?: { button?: number | string | boolean | null; values?: Record<string, unknown> }): { kind: string; did: string; [more: string]: any };
     /** Bedrock only. Closes it as Escape does, or answers a form as a busy player. Null when nothing was open. */
     closeDialog(options?: { busy?: boolean }): { kind: string; did: string } | null;
+    /**
+     * Bedrock only, as are the next three, and only with bedrockAssets: what shows on the screen in front, or on the HUD,
+     * and where, as the client lays out its UI files and those of the server's packs.
+     */
+    screenLayout(options?: { name?: string }): BedrockLayout;
+    /** Moves the mouse to a place of the layout. */
+    pointAt(x: number, y: number): BedrockPointed;
+    /** Clicks there; text is typed into a field. Throws for what the client would not let the player use. */
+    clickAt(x: number, y: number, options?: { button?: 'left' | 'right'; shift?: boolean; text?: string }): BedrockPointed & { did: any };
+    /** Turns the mouse wheel there, down when by is positive. */
+    scrollAt(x: number, y: number, by: number): BedrockPointed & { scrolled: boolean };
     /** Bedrock only. Changes variables of the data store behind a data driven screen by their full names, unchecked. */
     setData(values: Record<string, string | number | boolean>): void;
     /** Bedrock only. Moves a stack, or part of it, between slots. */

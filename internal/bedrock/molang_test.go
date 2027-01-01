@@ -157,7 +157,7 @@ func TestMolangMalformedAndUnsupported(t *testing.T) {
 		"'open":                    "unterminated string",
 		"geometry.default = 2":     "cannot assign",
 		strings.Repeat("(", 60) + "1" + strings.Repeat(")", 60): "nested too deeply",
-		strings.Repeat("1+", 3000) + "1":                        "too long",
+		strings.Repeat("1+", 20000) + "1":                       "too long",
 	}
 	for src, want := range cases {
 		_, err := parseMolang(src)
@@ -169,7 +169,7 @@ func TestMolangMalformedAndUnsupported(t *testing.T) {
 		}
 	}
 	var complexity []string
-	for range 600 {
+	for range 5000 {
 		complexity = append(complexity, "1")
 	}
 	if _, err := parseMolang(strings.Join(complexity, "+")); err == nil || !strings.Contains(err.Error(), "too complex") {

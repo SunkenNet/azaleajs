@@ -197,6 +197,7 @@ func (s *session) animateActors() {
 	world := &actorWorld{views: map[uint64]*actorView{}, animators: map[uint64]*animator{}}
 	ids := sortedActorIDs(s.actors)
 	own := s.self()
+	own.Pitch = s.pitch
 	everyone := make([]*actor, 0, len(ids)+1)
 	for _, id := range ids {
 		everyone = append(everyone, s.actors[id])

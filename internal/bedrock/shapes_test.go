@@ -87,7 +87,7 @@ func TestTextShapes(t *testing.T) {
 	}
 	plate := func(im [3]int, p vec) bool { return im[0] < wall[0]-20 }
 	// The plate's rim, between the letters and its edge.
-	if c := sample(im, vec{2, 7.6 + .135, 8}, cam); !plate(c, vec{}) {
+	if c := sample(im, vec{2, 7.6 + shapePixel/2, 8}, cam); !plate(c, vec{}) {
 		t.Error("without a depth test the text shows through the wall", c, wall)
 	}
 	red := 0
@@ -126,5 +126,139 @@ func TestTextShapes(t *testing.T) {
 	receive(t, s, &packet.PrimitiveShapes{Shapes: []protocol.PrimitiveShape{{NetworkID: 7, Type: some(uint8(protocol.PrimitiveShapeText)), Location: some(mgl32.Vec3{1, 5, 4}), ExtraShapeData: &protocol.LastShape{}}}})
 	if x := s.shapes[7]; x.scale != 2 || x.location != (vec{1, 5, 4}) || x.data.(*protocol.TextShape).Text != "twice as large" {
 		t.Error("the moved text", x)
+	}
+}
+
+// A text with a rotation has a front, which a text that is not turned shows to
+// who looks along +Z. Its back shows the plate and the letters as far as they have
+// one, in the mirror. One that turns to the camera shows the back through its front.
+func TestTheSidesOfATextShape(t *testing.T) {
+	s, _ := plainsSession(t, nil, nil)
+	s.hideBody = true
+	// seen tells how an F looks, whose stem is on the left when it can be read.
+	seen := func(from vec, yaw float32, d protocol.TextShape) string {
+		d.Text, d.BackgroundColour = "F", some(color.RGBA{0, 0, 255, 255})
+		x := shapeOf(1, protocol.PrimitiveShapeText, mgl32.Vec3{0, 20.9, 4}, color.RGBA{255, 0, 0, 255}, &d)
+		x.Scale = some(float32(8))
+		x.Rotation = some(mgl32.Vec3{0, yaw, 0})
+		receive(t, s, &packet.PrimitiveShapes{Shapes: []protocol.PrimitiveShape{{NetworkID: 1}, x}})
+		s.freeCamera = lookAt(from, vec{0, 20, 4})
+		im := s.shot(320, 180)
+		left, right, plate := 0, 0, 0
+		for y := range 180 {
+			for x := range 320 {
+				switch c := im.RGBAAt(x, y); {
+				case c.R > 200 && c.G < 90 && c.B < 90 && x < 160:
+					left++
+				case c.R > 200 && c.G < 90 && c.B < 90:
+					right++
+				case c.B > 200 && c.R < 60 && c.G < 60:
+					plate++
+				}
+			}
+		}
+		out := "both"
+		switch {
+		case left+right < 100:
+			out = "no letters"
+		case left > right+right/4:
+			out = "readable"
+		case right > left+left/4:
+			out = "mirrored"
+		}
+		if plate > 100 {
+			out += " on a plate"
+		}
+		return out
+	}
+	low, high := vec{0, 20, 0}, vec{0, 20, 8}
+	fixed := protocol.TextShape{UseRotation: true}
+	twoSided := protocol.TextShape{UseRotation: true, ShowBackface: true, ShowBackfaceText: true}
+	for _, c := range []struct {
+		name string
+		from vec
+		yaw  float32
+		d    protocol.TextShape
+		want string
+	}{
+		{"not turned, from the smaller z", low, 0, fixed, "readable on a plate"},
+		{"not turned, from the larger z", high, 0, fixed, "no letters"},
+		{"turned around, from the larger z", high, 180, fixed, "readable on a plate"},
+		{"turned around, from the smaller z", low, 180, fixed, "no letters"},
+		{"two-sided, from the front", high, 180, twoSided, "readable on a plate"},
+		{"two-sided, from behind", low, 180, twoSided, "mirrored on a plate"},
+		{"with the back of its plate", low, 180, protocol.TextShape{UseRotation: true, ShowBackface: true}, "no letters on a plate"},
+		{"with the back of its letters", low, 180, protocol.TextShape{UseRotation: true, ShowBackfaceText: true}, "mirrored"},
+		{"to the camera", low, 0, protocol.TextShape{}, "readable on a plate"},
+		{"to the camera, from the other side", high, 0, protocol.TextShape{}, "readable on a plate"},
+		{"to the camera, with the back of its letters", high, 0, protocol.TextShape{ShowBackfaceText: true}, "both on a plate"},
+	} {
+		if got := seen(c.from, c.yaw, c.d); got != c.want {
+			t.Errorf("%s: %s, not %s", c.name, got, c.want)
+		}
+	}
+}
+
+// The letters hang from the place of the shape, and every line after the first
+// lifts them by an eighth of a block.
+func TestWhereATextShapeHangs(t *testing.T) {
+	s, _ := plainsSession(t, nil, nil)
+	s.hideBody = true
+	rows := func(text string, scale float32) (float64, float64) {
+		x := shapeOf(1, protocol.PrimitiveShapeText, mgl32.Vec3{0, 20, 4}, color.RGBA{255, 0, 0, 255}, &protocol.TextShape{Text: text, BackgroundColour: some(color.RGBA{})})
+		x.Scale = some(scale)
+		receive(t, s, &packet.PrimitiveShapes{Shapes: []protocol.PrimitiveShape{{NetworkID: 1}, x}})
+		s.freeCamera = lookAt(vec{0, 20, 0}, vec{0, 20, 4})
+		im, first, last := s.shot(640, 360), -1, 0
+		for y := range 360 {
+			for x := range 640 {
+				if c := im.RGBAAt(x, y); c.R > 200 && c.G < 90 && c.B < 90 {
+					if first < 0 {
+						first = y
+					}
+					last = y + 1
+				}
+			}
+		}
+		// A block is as many pixels high at the distance of the text.
+		block := float64(s.viewFor(640, 360, defaults).focal) / 4
+		return (180 - float64(first)) / block, (180 - float64(last)) / block
+	}
+	for _, c := range []struct {
+		text        string
+		scale       float32
+		top, bottom float64
+	}{{"H", 4, 0, -7 * 4 * shapePixel}, {"H", 8, 0, -7 * 8 * shapePixel}, {"H\nH", 4, .125, .125 - 17*4*shapePixel}, {"H\nH\nH", 2, .25, .25 - 27*2*shapePixel}} {
+		if top, bottom := rows(c.text, c.scale); math.Abs(top-c.top) > .03 || math.Abs(bottom-c.bottom) > .03 {
+			t.Errorf("%q at scale %g is between %.3f and %.3f, not %.3f and %.3f", c.text, c.scale, top, bottom, c.top, c.bottom)
+		}
+	}
+}
+
+func TestTheGapBetweenLinesOfATextShape(t *testing.T) {
+	s, _ := plainsSession(t, nil, nil)
+	s.hideBody = true
+	rows := func(gap float32) int {
+		d := protocol.TextShape{Text: "HHH\nHHH", BackgroundColour: some(color.RGBA{}), LineGapHeight: gap}
+		x := shapeOf(1, protocol.PrimitiveShapeText, mgl32.Vec3{0, 21.8, 4}, color.RGBA{255, 0, 0, 255}, &d)
+		x.Scale = some(float32(4))
+		receive(t, s, &packet.PrimitiveShapes{Shapes: []protocol.PrimitiveShape{{NetworkID: 1}, x}})
+		s.freeCamera = lookAt(vec{0, 20, 0}, vec{0, 20, 4})
+		im, first, last := s.shot(320, 180), -1, 0
+		for y := range 180 {
+			for x := range 320 {
+				if c := im.RGBAAt(x, y); c.R > 200 && c.G < 90 {
+					if first < 0 {
+						first = y
+					}
+					last = y
+				}
+			}
+		}
+		return last - first
+	}
+	// Two lines are seventeen pixels of the letters high, and a gap adds to that.
+	if plain, wide := rows(0), rows(17*shapePixel); plain < 20 || math.Abs(float64(wide)/float64(plain)-2) > .1 {
+		t.Errorf("without a gap the lines take %d pixels, with one %d", plain, wide)
 	}
 }

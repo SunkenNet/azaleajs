@@ -33,7 +33,7 @@ type control struct {
 
 func startPlay(t *testing.T, addr string) *control {
 	c := &control{t, make(chan Call), make(chan error, 1)}
-	go func() { c.ended <- Play(addr, "Tester", c.calls) }()
+	go func() { c.ended <- Play(addr, "Tester", "", c.calls) }()
 	return c
 }
 

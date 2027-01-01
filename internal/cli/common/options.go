@@ -33,6 +33,8 @@ type ConnectArgs struct {
 	Auth         AuthKind
 	Email        *string
 	ViewDistance uint8
+	// BedrockAssets is a folder or zip with Bedrock's vanilla resource pack.
+	BedrockAssets *string
 }
 
 func DefaultConnectArgs() ConnectArgs {

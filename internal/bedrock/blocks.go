@@ -47,6 +47,27 @@ func blockKey(name string) string {
 	return strings.TrimPrefix(strings.ToLower(name), "minecraft:")
 }
 
+// The game's blocks.json still has some blocks by older names.
+var olderNames = map[string]string{"grass_block": "grass", "sea_lantern": "sealantern", "trip_wire": "tripwire", "invisible_bedrock": "invisiblebedrock", "iron_chain": "chain",
+	"moving_block": "movingblock", "piston_arm_collision": "pistonarmcollision", "sticky_piston_arm_collision": "stickypistonarmcollision", "underwater_torch": "torch",
+	"underwater_tnt": "tnt", "colored_torch_red": "torch", "colored_torch_green": "torch", "colored_torch_blue": "torch", "colored_torch_purple": "torch", "hard_glass": "glass",
+	"hard_glass_pane": "glass_pane"}
+
+// key is the name by which the packs know a block.
+func (t *blockTextures) key(name string) string {
+	key := blockKey(name)
+	if t.blocks[key] != "" {
+		return key
+	}
+	if older := olderNames[key]; older != "" && t.blocks[older] != "" {
+		return older
+	}
+	if plain, ok := strings.CutPrefix(key, "hard_"); ok && t.blocks[plain] != "" {
+		return plain
+	}
+	return key
+}
+
 func (a *assets) parseBlocks(data []byte) error {
 	var doc map[string]json.RawMessage
 	if err := json.Unmarshal(stripComments(data), &doc); err != nil {
@@ -228,7 +249,7 @@ func (a *assets) blockColor(name string, tick uint64) (uint32, bool) {
 	if a == nil {
 		return 0, false
 	}
-	alias, ok := a.blockTex.blocks[blockKey(name)]
+	alias, ok := a.blockTex.blocks[a.blockTex.key(name)]
 	if !ok {
 		return 0, false
 	}
@@ -283,7 +304,7 @@ func (a *assets) blockFace(name string, side int, tick uint64) (*mipTexture, pai
 	if a == nil {
 		return nil, paintOpaque, false
 	}
-	key := blockKey(name)
+	key := a.blockTex.key(name)
 	alias := a.blockTex.blocks[key]
 	if sides, ok := a.blockTex.sides[key]; ok && sides[side] != "" {
 		alias = sides[side]

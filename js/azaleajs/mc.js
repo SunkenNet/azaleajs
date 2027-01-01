@@ -18,6 +18,8 @@ const DEFAULT_HEIGHT = 360;
 const FIELD_OF_VIEW = 70;
 const TAP_MILLIS = 100;
 const CLICK_ANSWER_MILLIS = 1000;
+// How far the wheel turns a list by itself, in pixels of the interface.
+const UI_SCROLL = 20;
 const MOUSE_WINDOW_MILLIS = 750;
 const BUTTONS = { left: 0, right: 1 };
 const CLICK_MODE = 0;
@@ -284,6 +286,26 @@ export class Players {
     return client;
   }
 
+  // The mouse on a screen of the client. A click is answered a moment later, so that new windows, dialogs and chat are
+  // in the answer.
+  async ui(name, { name: part, x, y, action = 'point', button, shift, text, by = UI_SCROLL }) {
+    const client = this.bedrock(name);
+    if (x === undefined || y === undefined) {
+      return client.screenLayout({ name: part });
+    }
+    if (action === 'scroll') {
+      return client.scrollAt(x, y, by);
+    }
+    if (action !== 'click') {
+      return client.pointAt(x, y);
+    }
+    const started = Date.now();
+    const clicked = client.clickAt(x, y, { button, shift: Boolean(shift), text });
+    await client.waitTicks(5);
+    const { dialog, screens } = client.bedrockState(['dialog', 'screens']);
+    return { ...clicked, dialog, screens, chat: this.bot(name).chatSince(started) };
+  }
+
   async moveItem(name, from, to, count) {
     const client = this.bedrock(name);
     const did = to ? client.moveItem(from, to, count) : client._op('dropItem', { from, count });
@@ -425,6 +447,8 @@ export async function runTool(tool, input) {
       return players.map(name, input.id);
     case 'mc_bedrock_state':
       return players.bedrock(name).bedrockState(input.topics);
+    case 'mc_ui':
+      return players.ui(name, input);
     case 'mc_bedrock_registry':
       return players.bedrock(name).bedrockRegistry(input.kind, input.name);
     case 'mc_window':

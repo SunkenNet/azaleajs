@@ -30,14 +30,7 @@ func (s *session) drawActors(f *frame, light *lighting, params tuning, ids []uin
 		}
 		switch {
 		case a.posed != nil && a.animator.entity != playerEntity:
-			m := *a.posed
-			m.quads = append([]quad(nil), m.quads...)
-			if h := a.animator.holder(); h != nil {
-				size := a.animator.pose[0].scale
-				world := entityMatrix(at, float64(a.shownYaw), a.scale()).Mul4(mgl64.Scale3D(size[0], size[1], size[2]))
-				m.join(s.wornModels(a, world, h, false)...)
-			}
-			f.model(owner, blockLit(m, params, level))
+			f.model(owner, blockLit(s.dressed(a), params, level))
 			if a.onFire() {
 				s.drawFire(f, a, owner)
 			}
@@ -62,6 +55,18 @@ func (s *session) drawActors(f *frame, light *lighting, params tuning, ids []uin
 	}
 }
 
+// dressed is the model of an entity with what it holds and wears.
+func (s *session) dressed(a *actor) posedModel {
+	m := *a.posed
+	m.quads = append([]quad(nil), m.quads...)
+	if h := a.animator.holder(); h != nil {
+		size := a.animator.pose[0].scale
+		world := entityMatrix(s.feetOf(a), float64(a.shownYaw), a.scale()).Mul4(mgl64.Scale3D(size[0], size[1], size[2]))
+		m.join(s.wornModels(a, world, h, nil)...)
+	}
+	return m
+}
+
 func (a *actor) onFire() bool { return a.flag(protocol.EntityDataFlagOnFire) }
 
 // drawWornOnly draws what an invisible player still shows.
@@ -74,7 +79,7 @@ func (s *session) drawWornOnly(f *frame, a *actor, owner uint32, params tuning, 
 	pose := humanPose(g, p)
 	world := s.personMatrix(a, p)
 	m := posedModel{}
-	m.join(s.wornModels(a, world, holderOf(g, pose), false)...)
+	m.join(s.wornModels(a, world, holderOf(g, pose), nil)...)
 	s.armour(a, &m, g, pose, world)
 	f.model(owner, blockLit(m, params, level))
 }
