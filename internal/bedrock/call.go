@@ -98,6 +98,7 @@ var topicStates = map[string]func(*session) any{
 		return out
 	},
 	"level_events": func(s *session) any { return append([]object{}, s.worldEvents...) },
+	"asserts":      func(s *session) any { return s.assertList() },
 	"latest":       func(s *session) any { return s.notes },
 	"problems":     func(s *session) any { return s.allProblems() },
 	"screens":      func(s *session) any { return s.screensOpen() },

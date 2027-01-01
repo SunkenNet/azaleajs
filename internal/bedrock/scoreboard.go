@@ -111,6 +111,17 @@ func (b *scoreboards) identify(p *packet.SetScoreboardIdentity) {
 	}
 }
 
+// playerName finds a player by the number that the server gives it.
+func (s *session) playerName(unique int64) string {
+	if unique == s.data.EntityUniqueID {
+		return s.ownName()
+	}
+	if a := s.byUnique(unique); a != nil {
+		return a.Name
+	}
+	return ""
+}
+
 // scoreName is how an entry is shown: a text, or the name of a player or entity.
 func (s *session) scoreName(id int64, r *score) string {
 	if r.kind == protocol.ScoreboardIdentityFakePlayer && r.text != "" {

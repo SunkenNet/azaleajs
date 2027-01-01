@@ -463,7 +463,7 @@ func (s *snapshot) query(op string, args jsonv.Value) (jsonv.Value, error) {
 			"screens", jsonv.Get(s.frame, "screens"), "form", jsonv.Get(s.frame, "form"),
 			"hud", jsonv.Get(s.frame, "hud"), "chunks", jsonv.Get(s.frame, "chunks"),
 			"audio", jsonv.Get(s.frame, "audio"), "frame", jsonv.Get(s.frame, "frame_count"),
-			"packets", jsonv.Get(s.frame, "packets"), "session", jsonv.Get(s.frame, "session"),
+			"packets", jsonv.Get(s.frame, "packets"), "session", jsonv.Get(s.frame, "session"), "asserts", jsonv.Get(s.frame, "asserts"),
 			"time", jsonv.Get(s.frame, "time"), "disconnect", jsonv.Get(s.frame, "disconnect"))), nil
 	case "pathState":
 		return jsonv.Obj("calculating", false, "hasGoal", s.walking, "partial", false, "path", []jsonv.Value{}), nil

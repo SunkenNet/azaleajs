@@ -267,6 +267,7 @@ func (s *session) receiveActors(pk packet.Packet) (bool, error) {
 			a.player = l.look
 		}
 		s.addActor(a)
+		s.checkAbilities("AddPlayer", p.AbilityData, a.Name)
 		s.addLinks(p.EntityLinks)
 		if data, ok := p.PassengerOfBlock.Value(); ok {
 			s.sitOnBlock(a, &data)

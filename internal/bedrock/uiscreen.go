@@ -20,6 +20,8 @@ type interfaceState struct {
 	size [2]float64
 	// stale tells that the HUD has not seen the latest texts.
 	stale bool
+	// watched is what the front screen was last checked for.
+	watched any
 	// failed are the screens that no pack here describes.
 	failed map[string]bool
 }
@@ -183,6 +185,7 @@ func (o *openScreen) update(s *session) {
 	o.model.products, o.model.collections, o.model.globals = nil, nil, nil
 	o.fill(o.model)
 	o.Update(s.seconds(), s.ui.size[0], s.ui.size[1])
+	s.checkScreen(o)
 	for _, p := range o.Problems() {
 		if !strings.Contains(p, "no binding gives it") {
 			s.assets.problem("%s: %s", o.name, p)
@@ -295,19 +298,13 @@ func (s *session) coveredPlainly() bool {
 // touchHUD lets the HUD see texts that the next picture would miss, as packs
 // keep some of them.
 func (s *session) touchHUD() {
-	if !s.ui.stale || s.assets.library() == nil {
+	if !s.ui.stale {
 		return
 	}
 	s.ui.stale = false
-	if s.ui.size == [2]float64{} {
-		s.ui.size = [2]float64{480, 270}
+	if hud := s.hudUI(); hud != nil {
+		hud.update(s)
 	}
-	_ = s.guard("the HUD", func() error {
-		if hud := s.hudUI(); hud != nil {
-			hud.update(s)
-		}
-		return nil
-	})
 }
 
 func pair(a, b float64) []any { return []any{a, b} }

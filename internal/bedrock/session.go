@@ -329,6 +329,7 @@ type session struct {
 	packets     map[string]int
 	problems    map[string]bool
 	problemList []string
+	asserts     []assertion
 
 	movie      *recording
 	audio      mixer
@@ -435,7 +436,7 @@ func (s *session) state() object {
 		"actors": actors, "messages": s.messages, "time": object{"time": s.sky.time, "rain": s.sky.rain, "thunder": s.sky.thunder},
 		"chunks":    object{"loaded_columns": len(s.columns), "render_distance_blocks": s.data.ChunkRadius * 16},
 		"particles": s.particleState(), "audio": s.audio.state(), "game_seconds": float64(s.tick) / 20, "frame_count": s.tick,
-		"packets": s.packetState(), "session": s.lifeState()}
+		"packets": s.packetState(), "session": s.lifeState(), "asserts": s.assertList()}
 	if s.life.ended != nil {
 		out["disconnect"] = s.life.ended
 	}
