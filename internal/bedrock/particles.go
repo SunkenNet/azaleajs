@@ -31,8 +31,10 @@ type effects struct {
 	next    uint64
 	live    int
 	dropped int
-	budget  int
-	sounds  []effectSound
+	// budget is how many events may still run, and nested tells that one runs.
+	budget int
+	nested int
+	sounds []effectSound
 }
 
 type effectSound struct {
@@ -246,7 +248,9 @@ func (e *emitter) begin(s *session) {
 	}
 	e.program.start.eval(e.scope(s))
 	e.startLoop(s)
-	s.budget = maxEventsPerRun
+	if s.nested == 0 {
+		s.budget = maxEventsPerRun
+	}
 	s.runEvents(e, nil, e.program.emitterEvents.create, e.origin)
 	e.advance(s, 0)
 }
@@ -767,6 +771,8 @@ func (s *session) runEvent(e *emitter, x *particle, ev *effectEvent, at vec) {
 		return
 	}
 	s.budget--
+	s.nested++
+	defer func() { s.nested-- }()
 	for _, next := range ev.sequence {
 		s.runEvent(e, x, next, at)
 	}

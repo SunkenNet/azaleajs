@@ -308,8 +308,9 @@ func (e *emitter) axes(s *session, x *particle, cam *camera) (right, up vec) {
 		_, u := face(heading, world)
 		return heading, u
 	case "direction_y":
-		r := heading.Cross(world)
-		if r.Len() < 1e-5 {
+		// Here it is the width that aims upwards.
+		r := world.Sub(heading.Mul(heading[1]))
+		if r.Len() < 1e-3 {
 			r = vec{1, 0, 0}
 		}
 		return r.Normalize(), heading
