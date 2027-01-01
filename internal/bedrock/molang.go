@@ -69,7 +69,8 @@ type entityResolver interface {
 }
 
 // The host supplies queries, resources and per-entity variables. Temporaries
-// live for one program execution and are never visible to another actor.
+// live for one script, an expression or a list of them, and are never visible
+// to another actor.
 type molangHost interface {
 	query(name string, args []value) value
 	resource(kind, name string) value
@@ -205,7 +206,7 @@ func parseMolang(src string) (*molang, error) {
 		return nil, p.err
 	}
 	run := func(s *scope) value {
-		s.temps, s.flow, s.steps, s.exhausted = nil, flowNone, 0, false
+		s.flow, s.steps, s.exhausted = flowNone, 0, false
 		v := body(s)
 		if s.flow == flowReturn {
 			v = s.result
@@ -225,10 +226,25 @@ func mustMolang(src string) *molang {
 }
 
 func (m *molang) eval(s *scope) value {
+	s.temps = nil
+	return m.then(s)
+}
+
+// then goes on with the temporaries of the expression before.
+func (m *molang) then(s *scope) value {
 	if m == nil || m.run == nil {
 		return value{}
 	}
 	return m.run(s)
+}
+
+// evalList runs a list of expressions as one script: a temporary that one of
+// them sets is there for those after it, and gone at the end of the list.
+func evalList(list []*molang, s *scope) {
+	s.temps = nil
+	for _, m := range list {
+		m.then(s)
+	}
 }
 func (m *molang) number(s *scope) float64 { return m.eval(s).n }
 

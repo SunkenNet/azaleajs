@@ -979,9 +979,7 @@ func (m *animator) trigger(an *animation, e *animEvent, at float64, h *actorHost
 	name := e.effect
 	switch e.kind {
 	case "timeline":
-		for _, s := range e.scripts {
-			s.eval(h.scope())
-		}
+		evalList(e.scripts, h.scope())
 	case "particle":
 		id, ok := m.entity.particles[e.effect]
 		if !ok {
@@ -991,9 +989,7 @@ func (m *animator) trigger(an *animation, e *animEvent, at float64, h *actorHost
 		// pre_effect_script sets the emitter's own variables; queries still
 		// read the actor that fired it.
 		vars := map[string]value{}
-		for _, s := range e.scripts {
-			s.eval(&scope{host: h, variables: vars, rng: m.rng})
-		}
+		evalList(e.scripts, &scope{host: h, variables: vars, rng: m.rng})
 		m.emits = append(m.emits, pendingEmit{id, e.locator, vars, e.bind})
 		name = id
 	case "sound":
@@ -1061,9 +1057,7 @@ func (m *animator) runController(run *controllerRun, h *actorHost) {
 		if t.weight == nil || !t.weight.eval(h.scope()).truth() {
 			continue
 		}
-		for _, exit := range state.onExit {
-			exit.eval(h.scope())
-		}
+		evalList(state.onExit, h.scope())
 		if state.blend > 0 {
 			run.previous = &blendOut{state: run.state, times: run.times, duration: state.blend, curve: state.blendCurve}
 		} else {
@@ -1072,9 +1066,7 @@ func (m *animator) runController(run *controllerRun, h *actorHost) {
 		run.state, run.time, run.times = t.name, 0, map[string]*playing{}
 		run.entered++
 		state = run.def.states[t.name]
-		for _, entry := range state.onEntry {
-			entry.eval(h.scope())
-		}
+		evalList(state.onEntry, h.scope())
 		break
 	}
 	for _, w := range state.animations {
@@ -1133,9 +1125,7 @@ func (m *animator) runNested(run *controllerRun, w weighted, c *animController, 
 
 func (m *animator) startController(c *animController, h *actorHost) *controllerRun {
 	run := &controllerRun{def: c, state: c.initial, times: map[string]*playing{}}
-	for _, entry := range c.states[c.initial].onEntry {
-		entry.eval(h.scope())
-	}
+	evalList(c.states[c.initial].onEntry, h.scope())
 	return run
 }
 
@@ -1226,14 +1216,10 @@ func (m *animator) playNext(r *playedRun, h *actorHost) {
 	}
 	for alias, run := range m.controllers {
 		if state := run.def.states[r.next]; state != nil && (alias == r.controller || run.def.id == r.controller) {
-			for _, exit := range run.def.states[run.state].onExit {
-				exit.eval(h.scope())
-			}
+			evalList(run.def.states[run.state].onExit, h.scope())
 			run.state, run.time, run.times, run.previous = r.next, 0, map[string]*playing{}, nil
 			run.entered++
-			for _, entry := range state.onEntry {
-				entry.eval(h.scope())
-			}
+			evalList(state.onEntry, h.scope())
 			return
 		}
 	}
@@ -1267,13 +1253,9 @@ func (m *animator) tick(a *actorView) {
 	m.last, m.hasLast = a.position, true
 	if !m.initialized {
 		m.initialized = true
-		for _, s := range m.entity.initialize {
-			s.eval(h.scope())
-		}
+		evalList(m.entity.initialize, h.scope())
 	}
-	for _, s := range m.entity.preAnimate {
-		s.eval(h.scope())
-	}
+	evalList(m.entity.preAnimate, h.scope())
 	for _, w := range m.entity.animate {
 		an, c := m.resolveAnimation(w.name)
 		switch {
