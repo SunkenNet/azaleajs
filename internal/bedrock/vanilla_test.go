@@ -2,6 +2,7 @@ package bedrock
 
 import (
 	"archive/zip"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -56,19 +57,32 @@ func gameFiles(t testing.TB, files map[string][]byte) *vanillaPack {
 func TestTheGamesOwnPackLiesBelowTheServers(t *testing.T) {
 	dir := t.TempDir()
 	writeFiles(t, filepath.Join(dir, "samples", "resource_pack"), gamePack())
-	packed := filepath.Join(dir, "samples.zip")
-	f, err := os.Create(packed)
-	if err != nil {
-		t.Fatal(err)
+	zipOf := func(name string, files map[string][]byte) string {
+		t.Helper()
+		f, err := os.Create(filepath.Join(dir, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		z := zip.NewWriter(f)
+		for name, data := range files {
+			w, _ := z.Create("samples-main/resource_pack/" + name)
+			w.Write(data)
+		}
+		if z.Close() != nil || f.Close() != nil {
+			t.Fatal("the zip")
+		}
+		return f.Name()
 	}
-	z := zip.NewWriter(f)
-	for name, data := range gamePack() {
-		w, _ := z.Create("samples-main/resource_pack/" + name)
-		w.Write(data)
-	}
-	if z.Close() != nil || f.Close() != nil {
-		t.Fatal("the zip")
-	}
+	packed := zipOf("samples.zip", gamePack())
+	// Windows deletes no file that is open.
+	t.Cleanup(func() {
+		vanillaPacks.Lock()
+		defer vanillaPacks.Unlock()
+		if v := vanillaPacks.open[packed]; v != nil {
+			v.files.(io.Closer).Close()
+			delete(vanillaPacks.open, packed)
+		}
+	})
 	server := []layer{{name: "server", files: map[string][]byte{"blocks.json": []byte(`{"stone":{"textures":"red"}}`), "textures/terrain_texture.json": []byte(`{"texture_data":{"red":{"textures":"textures/blocks/red"}}}`),
 		"textures/blocks/red.png": grain(0xd02020, 2), "textures/blocks/lawn.png": grain(0x2020d0, 2)}}}
 	for _, from := range []string{filepath.Join(dir, "samples"), filepath.Join(dir, "samples", "resource_pack"), packed} {
@@ -125,7 +139,7 @@ func TestTheGamesOwnPackLiesBelowTheServers(t *testing.T) {
 	if mine.entities["minecraft:pig"] != nil || mine.entities["test:other"] == nil {
 		t.Error("the game's file is still there")
 	}
-	for _, wrong := range []string{filepath.Join(dir, "nowhere"), t.TempDir()} {
+	for _, wrong := range []string{filepath.Join(dir, "nowhere"), t.TempDir(), zipOf("other.zip", map[string][]byte{"pack.png": {1}})} {
 		if err := CheckVanilla(wrong); err == nil || !strings.Contains(err.Error(), "the vanilla pack") {
 			t.Error(wrong, err)
 		}

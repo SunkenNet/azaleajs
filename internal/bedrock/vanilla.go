@@ -116,6 +116,7 @@ func readVanilla(full string) (*vanillaPack, error) {
 			}
 		}
 		if mark == "" {
+			z.Close()
 			return nil, errors.New("no " + vanillaMark + " in it, so it is no resource pack of the game")
 		}
 		v.root = path.Dir(mark)
