@@ -307,6 +307,8 @@ type session struct {
 	items        map[int32]string
 	actors       map[uint64]*actor
 	own          *actor
+	pointed      *actor
+	pointedAt    uint64
 	links        map[int64]protocol.EntityLink
 	players      map[uuid.UUID]*listedPlayer
 	propertyDefs map[string][]propertyDef

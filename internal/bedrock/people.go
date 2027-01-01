@@ -342,8 +342,7 @@ func (s *session) tagOf(a *actor) *nameTag {
 	t.Visible = show && distance <= reach && !a.flag(protocol.EntityDataFlagInvisible) && !(s.hideNames && a.Kind == "minecraft:player")
 	if t.Visible && !always && a.Kind != "minecraft:player" {
 		// Without the flag for always, a name shows while one looks at it.
-		target := s.pointedActor()
-		t.Visible = target == a
+		t.Visible = s.pointedNow() == a
 	}
 	if o := s.screen.board.slots[packet.ScoreboardSlotBelowName]; o != nil && a.Kind == "minecraft:player" {
 		for id, r := range s.screen.board.scores[o.name] {

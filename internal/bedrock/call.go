@@ -160,6 +160,7 @@ func init() {
 		"chat":           (*session).say,
 		"input":          (*session).input,
 		"entityInteract": func(s *session, r request) (any, error) { return s.interact(r.Target) },
+		"swing":          func(s *session, _ request) (any, error) { return nil, s.swingArm(packet.AnimateSwingSourceNone) },
 		"attack":         func(s *session, r request) (any, error) { return s.attack(r.Target) },
 		"pickEntity":     func(s *session, r request) (any, error) { return s.pickActor(r.Target, r.Data) },
 		"pickBlock":      func(s *session, r request) (any, error) { return nil, s.pickBlock(r.block(), r.Data) },

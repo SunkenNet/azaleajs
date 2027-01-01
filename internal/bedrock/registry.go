@@ -360,63 +360,81 @@ func (s *session) customBlocks() map[string]*customBlock {
 	return s.registered.blocks
 }
 
-// registryList answers one registry's contents, or one entry of it by name.
+// registryList answers one registry's contents. With a name it answers that
+// entry alone, or nothing where the server has none of that name.
 func (s *session) registryList(kind, name string) (any, error) {
 	r := &s.registry
 	switch kind {
 	case "blocks":
-		blocks := s.customBlocks()
-		if name != "" {
-			b := blocks[name]
-			if b == nil {
-				return nil, nil
-			}
+		if name == "" {
+			return slices.Sorted(maps.Keys(s.customBlocks())), nil
+		}
+		if b := s.customBlocks()[name]; b != nil {
 			return b.describe(0), nil
 		}
-		return slices.Sorted(maps.Keys(blocks)), nil
+		return nil, nil
 	case "items":
-		if name != "" {
-			if d := r.items[name]; d != nil {
+		if name == "" {
+			out := []string{}
+			for _, id := range slices.Sorted(maps.Keys(r.items)) {
+				if r.items[id].Custom {
+					out = append(out, id)
+				}
+			}
+			return out, nil
+		}
+		if d := r.items[name]; d != nil {
+			return d, nil
+		}
+		return nil, nil
+	case "biomes":
+		out := map[string]object{}
+		for id, b := range r.biomes {
+			row := object{"id": id, "name": b.Name, "temperature": b.Temperature, "downfall": b.Downfall, "water_color": hexColor(b.Water), "rain": b.Rain, "tags": b.Tags}
+			if name != "" && b.Name == shortName(name) {
+				return row, nil
+			}
+			out[strconv.Itoa(id)] = row
+		}
+		return unlessNamed(out, name), nil
+	case "dimensions":
+		all := maps.Clone(vanillaDimensions)
+		maps.Copy(all, r.dimensions)
+		out := map[string]dimension{}
+		for id, d := range all {
+			if name != "" && d.Name == name {
 				return d, nil
 			}
+			out[strconv.Itoa(int(id))] = d
+		}
+		return unlessNamed(out, name), nil
+	case "entities":
+		if name == "" {
+			return r.actorKinds, nil
+		}
+		k, ok := r.actorKinds[name]
+		defs := s.propertyDefs[name]
+		if !ok && defs == nil {
 			return nil, nil
 		}
-		out := []string{}
-		for _, id := range slices.Sorted(maps.Keys(r.items)) {
-			if r.items[id].Custom {
-				out = append(out, id)
+		properties := []object{}
+		for _, d := range defs {
+			row := object{"name": d.name, "type": named([]string{"int", "float", "bool", "enum"}, int(d.kind))}
+			if d.enum != nil {
+				row["values"] = d.enum
 			}
+			properties = append(properties, row)
 		}
-		return out, nil
-	case "biomes":
-		out := map[string]biomeDef{}
-		for id, b := range r.biomes {
-			if name == "" || b.Name == shortName(name) {
-				out[strconv.Itoa(id)] = b
-			}
-		}
-		return out, nil
-	case "dimensions":
-		out := map[string]dimension{}
-		for id, d := range vanillaDimensions {
-			out[strconv.Itoa(int(id))] = d
-		}
-		for id, d := range r.dimensions {
-			out[strconv.Itoa(int(id))] = d
-		}
-		return out, nil
-	case "entities":
-		return r.actorKinds, nil
-	case "entity_properties":
-		out := map[string][]string{}
-		for kind, defs := range s.propertyDefs {
-			for _, d := range defs {
-				out[kind] = append(out[kind], d.name)
-			}
-		}
-		return out, nil
+		return object{"id": k.ID, "base": k.Base, "has_spawn_egg": k.SpawnEgg, "summonable": k.Summon, "registered": ok, "properties": properties}, nil
 	case "commands":
-		return object{"names": r.commands.names, "aliases": r.commands.aliases, "descriptions": r.commands.about, "enums": r.commands.enums}, nil
+		c := &r.commands
+		if name == "" {
+			return object{"names": c.names, "aliases": c.aliases, "descriptions": c.about, "enums": c.enums}, nil
+		}
+		if !slices.Contains(c.names, name) {
+			return nil, nil
+		}
+		return object{"name": name, "aliases": c.aliases[name], "description": c.about[name]}, nil
 	case "recipes":
 		return object{"counts": r.recipes, "ids": r.recipeIDs, "unlocked": slices.Sorted(maps.Keys(r.unlocked))}, nil
 	case "trims":
@@ -428,5 +446,12 @@ func (s *session) registryList(kind, name string) (any, error) {
 	case "packets":
 		return coverageTable(), nil
 	}
-	return nil, unknownName("registry", kind, "blocks", "items", "biomes", "dimensions", "entities", "entity_properties", "commands", "recipes", "trims", "rules", "shapes", "packets")
+	return nil, unknownName("registry", kind, "blocks", "items", "biomes", "dimensions", "entities", "commands", "recipes", "trims", "rules", "shapes", "packets")
+}
+
+func unlessNamed(all any, name string) any {
+	if name != "" {
+		return nil
+	}
+	return all
 }

@@ -63,6 +63,14 @@ func (s *session) attack(id uint64) (bool, error) {
 	return s.useOnActor(id, protocol.UseItemOnEntityActionAttack)
 }
 
+// pointedNow is pointedActor once a tick, for every name tag that asks.
+func (s *session) pointedNow() *actor {
+	if s.pointedAt != s.tick+1 {
+		s.pointed, s.pointedAt = s.pointedActor(), s.tick+1
+	}
+	return s.pointed
+}
+
 // pointedActor is the entity under the crosshair, unless a block is before it.
 func (s *session) pointedActor() *actor {
 	ray := direction(s.yaw, s.pitch)
