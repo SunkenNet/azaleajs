@@ -248,17 +248,21 @@ func implementations(t reflect.Type) []reflect.Type {
 	return out
 }
 
+// BEDROCK_FUZZ is how many rounds to play, and after a comma the first one.
+func fuzzRounds(usual int) (first, rounds int) {
+	many, from, _ := strings.Cut(os.Getenv("BEDROCK_FUZZ"), ",")
+	if many == "" {
+		return 0, usual
+	}
+	rounds, _ = strconv.Atoi(many)
+	first, _ = strconv.Atoi(from)
+	return first, rounds
+}
+
 // Any server packet with any content leaves the client able to go on: to
 // take a tick, to tell its state and to draw a frame.
 func TestHostilePackets(t *testing.T) {
-	// BEDROCK_FUZZ is how many rounds to play, and the first one.
-	first, rounds := 0, 40
-	if many, from, ok := strings.Cut(os.Getenv("BEDROCK_FUZZ"), ","); many != "" {
-		rounds, _ = strconv.Atoi(many)
-		if ok {
-			first, _ = strconv.Atoi(from)
-		}
-	}
+	first, rounds := fuzzRounds(40)
 	pool := packet.NewServerPool()
 	var ids []uint32
 	for id, c := range packetCoverage {

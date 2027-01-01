@@ -342,7 +342,7 @@ func newSession(j joined) *session {
 	c := j.c
 	d := c.GameData()
 	log.Printf("spawn %v dimension=%d hashed=%t packs=%d", d.PlayerPosition, d.Dimension, d.UseBlockNetworkIDHashes, len(c.ResourcePacks()))
-	s := startSession(d, loadAssets(networkLayers(c.ResourcePacks(), j.order)), loginSkin(c.ClientData()))
+	s := startSession(d, loadAssets(networkLayers(c.ResourcePacks(), j.order, j.tap.chosenSubPacks())), loginSkin(c.ClientData()))
 	s.c, s.tap = c, j.tap
 	return s
 }

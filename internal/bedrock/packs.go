@@ -26,6 +26,32 @@ import (
 type layer struct {
 	name  string
 	files map[string][]byte
+	// problems say what of the pack could not be read.
+	problems []string
+}
+
+// without notes a file that is left out.
+func (l *layer) without(name, why string) {
+	if len(l.problems) < 64 {
+		l.problems = append(l.problems, l.name+": "+name+": "+why)
+	}
+}
+
+// useSubPack lays the files of a folder below subpacks over the pack's own.
+func (l *layer) useSubPack(folder string) {
+	if folder == "" {
+		return
+	}
+	prefix := "subpacks/" + strings.ToLower(folder) + "/"
+	found := false
+	for _, name := range slices.Sorted(maps.Keys(l.files)) {
+		if rest, ok := strings.CutPrefix(name, prefix); ok {
+			l.files[rest], found = l.files[name], true
+		}
+	}
+	if !found {
+		l.without(prefix, "the sub pack that the server chose is empty")
+	}
 }
 
 const (
@@ -48,7 +74,11 @@ func readZipLayer(name string, r io.ReaderAt, size int64) (layer, error) {
 	l := layer{name: name, files: map[string][]byte{}}
 	total := 0
 	for _, f := range z.File {
-		if f.FileInfo().IsDir() || !strings.HasPrefix(f.Name, root) || f.UncompressedSize64 > maxPackFile {
+		if f.FileInfo().IsDir() || !strings.HasPrefix(f.Name, root) {
+			continue
+		}
+		if f.UncompressedSize64 > maxPackFile {
+			l.without(f.Name, "larger than 4 MiB")
 			continue
 		}
 		rc, err := f.Open()
@@ -87,7 +117,7 @@ func readDirLayer(dir string) (layer, error) {
 
 // Packs arrive in stack order: index 0 is the top of the stack, as in
 // world_resource_packs.json, and wins both file paths and identifiers.
-func networkLayers(packs []*resource.Pack, order map[string]int) []layer {
+func networkLayers(packs []*resource.Pack, order map[string]int, subPacks map[string]string) []layer {
 	sorted := slices.Clone(packs)
 	sort.SliceStable(sorted, func(i, j int) bool {
 		a, okA := order[sorted[i].UUID().String()]
@@ -103,9 +133,14 @@ func networkLayers(packs []*resource.Pack, order map[string]int) []layer {
 		if err != nil {
 			log.Print(err)
 		}
-		if l.files != nil {
-			layers = append(layers, l)
+		if l.files == nil {
+			continue
 		}
+		l.useSubPack(subPacks[p.UUID().String()])
+		if p.Encrypted() {
+			l.without("the whole pack", "it is encrypted, which this client does not undo")
+		}
+		layers = append(layers, l)
 	}
 	return layers
 }
@@ -200,6 +235,9 @@ func loadAssets(layers []layer) *assets {
 		}
 	}
 	for i := len(layers) - 1; i >= 0; i-- {
+		for _, p := range layers[i].problems {
+			a.problem("%s", p)
+		}
 		for _, name := range slices.Sorted(maps.Keys(layers[i].files)) {
 			if name == languageFile {
 				a.parseLanguage(layers[i].files[name])

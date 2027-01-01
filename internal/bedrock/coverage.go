@@ -313,6 +313,8 @@ type tap struct {
 	counts     map[uint32]int
 	errors     []string
 	disconnect *packet.Disconnect
+	// subPacks are the sub packs that the server chose, by the pack's id.
+	subPacks map[string]string
 }
 
 func newTap() *tap { return &tap{counts: map[uint32]int{}} }
@@ -326,13 +328,27 @@ func (t *tap) packet(h packet.Header, payload []byte, _, _ net.Addr) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	t.counts[h.PacketID]++
-	if h.PacketID != packet.IDDisconnect {
-		return
-	}
 	defer func() { _ = recover() }()
-	pk := &packet.Disconnect{}
-	pk.Marshal(protocol.NewReader(bytes.NewBuffer(payload), 0, true))
-	t.disconnect = pk
+	r := protocol.NewReader(bytes.NewBuffer(payload), 0, true)
+	switch h.PacketID {
+	case packet.IDDisconnect:
+		pk := &packet.Disconnect{}
+		pk.Marshal(r)
+		t.disconnect = pk
+	case packet.IDResourcePackStack:
+		pk := &packet.ResourcePackStack{}
+		pk.Marshal(r)
+		t.subPacks = map[string]string{}
+		for _, p := range pk.TexturePacks[:min(len(pk.TexturePacks), 1024)] {
+			t.subPacks[p.UUID] = clip(p.SubPackName, 256)
+		}
+	}
+}
+
+func (t *tap) chosenSubPacks() map[string]string {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.subPacks
 }
 
 func (t *tap) reason() *packet.Disconnect {
