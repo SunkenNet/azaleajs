@@ -141,6 +141,10 @@ func (s *session) useBlock(at protocol.BlockPos, face string) (object, error) {
 	if err != nil {
 		return nil, err
 	}
+	id := s.block(int(at[0]), int(at[1]), int(at[2]))
+	if id == 0 {
+		return nil, fmt.Errorf("there is no block at %v", at)
+	}
 	step := faceSteps[side]
 	local := vec{.5 + float32(step[0])/2, .5 + float32(step[1])/2, .5 + float32(step[2])/2}
 	point := vec{float32(at[0]), float32(at[1]), float32(at[2])}.Add(local)
@@ -153,7 +157,7 @@ func (s *session) useBlock(at protocol.BlockPos, face string) (object, error) {
 		return nil, err
 	}
 	placed := protocol.BlockPos{at[0] + step[0], at[1] + step[1], at[2] + step[2]}
-	return object{"block": s.names[s.block(int(at[0]), int(at[1]), int(at[2]))], "item": s.itemName(use.HeldItem.Stack.NetworkID), "beside": placed},
+	return object{"block": s.names[id], "item": s.itemName(use.HeldItem.Stack.NetworkID), "beside": placed},
 		s.send(&packet.InventoryTransaction{TransactionData: use})
 }
 

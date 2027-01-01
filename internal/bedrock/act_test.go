@@ -86,8 +86,11 @@ func TestBreakingAndPlacingBlocks(t *testing.T) {
 	if _, err := s.call(request{Cmd: "useBlock", X: 2, Y: 4, Z: 2, Face: "left"}); err == nil || !strings.Contains(err.Error(), "north") {
 		t.Error("an unknown face names those there are", err)
 	}
-	if _, err := s.call(request{Cmd: "useBlock", X: 20, Y: 4, Z: 2}); err == nil || !strings.Contains(err.Error(), "out of reach") {
+	if _, err := s.call(request{Cmd: "useBlock", X: 15, Y: 3, Z: 2}); err == nil || !strings.Contains(err.Error(), "out of reach") {
 		t.Error(err)
+	}
+	if _, err := s.call(request{Cmd: "useBlock", X: 2, Y: 5, Z: 2}); err == nil || !strings.Contains(err.Error(), "there is no block") {
+		t.Error("nobody clicks on air", err)
 	}
 	// Breaking takes its time, tick by tick.
 	half := .5

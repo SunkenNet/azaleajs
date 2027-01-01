@@ -417,7 +417,12 @@ func (s *session) receiveScreen(pk packet.Packet) (bool, error) {
 			s.message("", s.commandText(m), "System")
 		}
 	case *packet.SetTitle:
-		x.setTitle(p, s.tick, s.readText)
+		read := s.keys
+		switch p.ActionType {
+		case packet.TitleActionTitleTextObject, packet.TitleActionSubtitleTextObject, packet.TitleActionActionbarTextObject:
+			read = s.rawText
+		}
+		x.setTitle(p, s.tick, func(text string) string { return read(clip(text, maxFormText)) })
 	case *packet.ToastRequest:
 		if len(x.toasts) == maxToasts {
 			x.toasts = x.toasts[1:]
