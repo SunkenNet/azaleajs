@@ -25,7 +25,8 @@ const ownID = 900
 // connection. What it would send is collected.
 func joinedSession(t testing.TB, files map[string][]byte, setup func(*minecraft.GameData)) (*session, *[]packet.Packet) {
 	t.Helper()
-	d := minecraft.GameData{EntityRuntimeID: ownID, EntityUniqueID: -ownID, PlayerPosition: vec{.5, 1.62, .5}, ChunkRadius: 4}
+	d := minecraft.GameData{EntityRuntimeID: ownID, EntityUniqueID: -ownID, PlayerPosition: vec{.5, 1.62, .5}, ChunkRadius: 4,
+		VoxelShapes: protocol.VoxelShapes{NameMap: []protocol.VoxelShapeNameEntry{{Name: "minecraft:empty"}, {Name: "minecraft:unit_cube", ID: 1}}}}
 	if setup != nil {
 		setup(&d)
 	}

@@ -243,6 +243,7 @@ func (s *session) receiveRegistry(pk packet.Packet) (bool, error) {
 		r.setDimensions(p.Definitions)
 	case *packet.VoxelShapes:
 		r.setVoxels(protocol.VoxelShapes{Shapes: p.Shapes, NameMap: p.NameMap, CustomShapeCount: p.CustomShapeCount})
+		s.checkShapes("VoxelShapes")
 	case *packet.BiomeDefinitionList:
 		r.setBiomes(p)
 	case *packet.AvailableActorIdentifiers:
@@ -276,6 +277,7 @@ func (s *session) receiveRegistry(pk packet.Packet) (bool, error) {
 		r.trims = object{"patterns": patterns, "materials": materials}
 	case *packet.AvailableCommands:
 		r.commands = newCommandList(p)
+		s.checkCommands(p)
 	case *packet.UpdateSoftEnum:
 		r.commands.soft(p)
 	case *packet.SetCommandsEnabled:

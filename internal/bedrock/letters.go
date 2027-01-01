@@ -95,15 +95,25 @@ func (a *assets) sign(r rune, pages bool) sign {
 		return unknownSign
 	}
 	if a == nil {
-		return findSign(nil, r, pages)
+		return inCell(findSign(nil, r, pages), r)
 	}
 	key := signKey{r, pages}
 	out, ok := a.signs[key]
 	if !ok {
-		out = findSign(a, r, pages)
+		out = inCell(findSign(a, r, pages), r)
 		a.signs[key] = out
 	}
 	return out
+}
+
+// inCell gives a character of the Chinese, Japanese and Korean blocks its cell.
+// The client has eight pixels for each, however wide its picture is, and draws
+// it in the middle of them.
+func inCell(g sign, r rune) sign {
+	if g.tex != nil && (r >= 0x2e80 && r < 0xa000 || r >= 0xac00 && r < 0xd7b0 || r >= 0xf900 && r < 0xfb00 || r >= 0xff00 && r < 0xfff0) {
+		g.x, g.advance = (glyphHeight-float64(g.ink.Dx())*g.unit)/2, glyphHeight
+	}
+	return g
 }
 
 func findSign(a *assets, r rune, pages bool) sign {

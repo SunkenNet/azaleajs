@@ -404,6 +404,7 @@ func (s *session) start(d minecraft.GameData) {
 	s.setItems(d.Items)
 	s.registry.setDimensions(d.Dimensions)
 	s.registry.setVoxels(d.VoxelShapes)
+	s.checkShapes("StartGame")
 	s.registry.setRules(d.GameRules)
 	if d.Time != 0 {
 		s.setTime(int32(d.Time % (1 << 31)))

@@ -53,7 +53,13 @@ const Ground = 48
 
 // Game is the world that a player joins, on the middle of the field.
 func Game() minecraft.GameData {
-	return minecraft.GameData{WorldName: "test", EntityRuntimeID: 5, EntityUniqueID: 5, PlayerPosition: mgl32.Vec3{.5, Ground + 1.62, .5},
+	edge, side := []float32{0}, []float32{0, 1}
+	shapes := protocol.VoxelShapes{
+		NameMap: []protocol.VoxelShapeNameEntry{{Name: "minecraft:empty"}, {Name: "minecraft:unit_cube", ID: 1}},
+		Shapes: []protocol.VoxelShape{{XCoordinates: edge, YCoordinates: edge, ZCoordinates: edge},
+			{Cells: protocol.VoxelCells{XSize: 1, YSize: 1, ZSize: 1, Storage: []byte{1}}, XCoordinates: side, YCoordinates: side, ZCoordinates: side}},
+	}
+	return minecraft.GameData{VoxelShapes: shapes, WorldName: "test", EntityRuntimeID: 5, EntityUniqueID: 5, PlayerPosition: mgl32.Vec3{.5, Ground + 1.62, .5},
 		PlayerGameMode: packet.GameTypeSurvival, ChunkRadius: 4, Time: 6000}
 }
 

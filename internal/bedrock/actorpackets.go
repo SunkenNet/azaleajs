@@ -495,6 +495,9 @@ func (s *session) equip(p *packet.MobEquipment) {
 		slot = slotOffHand
 	}
 	a.equipment[slot] = p.NewItem
+	if p.HotBarSlot > 8 && (a == s.own || a.Kind == "minecraft:player") {
+		s.assert("hotbar", "MobEquipment", "player "+a.Name+" ("+a.Unique+")", "hotbar slot %d is selected, and there are 0 to 8", p.HotBarSlot)
+	}
 	if a == s.own && slot == slotMainHand && p.HotBarSlot < 9 {
 		s.held = int(p.HotBarSlot)
 		if slots := s.inventory[protocol.WindowIDInventory]; s.held < len(slots) {
