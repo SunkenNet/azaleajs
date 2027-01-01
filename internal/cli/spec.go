@@ -112,6 +112,8 @@ func connectSpec() []*clap.Arg {
 			Values: []clap.PossibleValue{{Name: "java"}, {Name: "bedrock"}}},
 		{ID: "server", Long: "server", TakesValue: true, ValueName: "HOST[:PORT]", Env: "AZALEAJS_SERVER",
 			Help: "Server address. Java defaults to localhost:25565. Bedrock defaults to 127.0.0.1:19132"},
+		{ID: "bedrock_assets", Long: "bedrock-assets", TakesValue: true, ValueName: "DIR|ZIP", Env: "AZALEAJS_BEDROCK_ASSETS",
+			Help: "A copy of Bedrock's vanilla resource pack (an unpacked bedrock-samples, its resource_pack folder, or a zip of one) to put under the server's packs: textures, models, names of sounds, and the client's own screens"},
 		{ID: "auth", Long: "auth", TakesValue: true, Default: "offline", HasDefault: true,
 			Help:   "How the bots log in: offline (any name, on an offline-mode server) or microsoft (--email)",
 			Values: []clap.PossibleValue{{Name: "offline"}, {Name: "microsoft"}}},

@@ -94,13 +94,14 @@ type particle struct {
 	touching bool
 }
 
-func loadEffects(files map[string][]byte, problem func(string, ...any)) effects {
+func (a *assets) loadEffects() effects {
 	e := effects{programs: map[string]*effect{}, broken: map[string]string{}}
-	for _, name := range slices.Sorted(maps.Keys(files)) {
-		if !strings.HasPrefix(name, "particles/") || !strings.HasSuffix(name, ".json") {
-			continue
+	maps.Copy(e.programs, a.effects.programs)
+	maps.Copy(e.broken, a.effects.broken)
+	for _, name := range slices.Sorted(maps.Keys(a.files)) {
+		if strings.HasPrefix(name, "particles/") && strings.HasSuffix(name, ".json") {
+			e.load(name, a.files[name], a.problem)
 		}
-		e.load(name, files[name], problem)
 	}
 	log.Printf("loaded %d effects, %d cannot be read", len(e.programs), len(e.broken))
 	return e
@@ -119,6 +120,9 @@ func (e *effects) load(name string, data []byte, problem func(string, ...any)) {
 	case len(e.programs) < maxEffects:
 		e.programs[id] = program
 		delete(e.broken, id)
+		if len(program.missing) > 0 {
+			problem("%s: uses events that it does not define: %s", name, strings.Join(clipAll(program.missing, 8, 64), ", "))
+		}
 	}
 }
 

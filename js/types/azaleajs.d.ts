@@ -653,6 +653,8 @@ declare module 'azaleajs:client' {
     viewDistance?: number;
     /** The host the handshake names instead of the server's, for a proxy that reads a login ticket from it. */
     handshakeHost?: string;
+    /** Bedrock: a folder or zip with the game's vanilla resource pack, instead of the one of --bedrock-assets. */
+    bedrockAssets?: string;
   }
 
   export interface ClientEvents {

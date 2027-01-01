@@ -2034,7 +2034,7 @@ function spawnOptions(options) {
   if (options.port) {
     out.port = options.port;
   }
-  for (const key of ['auth', 'viewDistance', 'email', 'simulated', 'handshakeHost']) {
+  for (const key of ['auth', 'viewDistance', 'email', 'simulated', 'handshakeHost', 'bedrockAssets']) {
     if (options[key] !== undefined) {
       out[key] = options[key];
     }

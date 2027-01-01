@@ -59,7 +59,7 @@ var silentQueries = []string{"above_top_solid", "anger_level", "average_frame_ti
 	"kinetic_weapon_delay", "kinetic_weapon_dismount_duration", "kinetic_weapon_knockback_duration", "last_frame_time", "last_hit_by_player", "leashed_entity_count",
 	"lie_amount", "life_span", "lod_index", "maximum_frame_time", "minimum_frame_time", "modified_swing_duration", "noise", "overlay_alpha", "previous_squish_value",
 	"relative_block_has_all_tags", "relative_block_has_any_tag", "ride_body_x_rotation", "rider_body_x_rotation", "roll_counter", "server_memory_tier",
-	"shake_angle", "shake_time", "shield_blocking_bob", "sit_amount", "sleep_rotation", "sneeze_counter", "spellcolor", "standing_scale", "swell_amount",
+	"shake_angle", "shake_time", "shield_blocking_bob", "sit_amount", "sleep_rotation", "sneeze_counter", "spellcolor", "spellcolor.r", "spellcolor.g", "spellcolor.b", "spellcolor.a", "standing_scale", "swell_amount",
 	"swelling_dir", "tail_angle", "texture_frame_index", "ticks_since_last_kinetic_weapon_hit", "time_since_last_vibration_detection", "touch_only_affects_hotbar",
 	"unhappy_counter", "wing_flap_position", "wing_flap_speed", "yaw_speed", "get_relative_block_state"}
 

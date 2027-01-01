@@ -17,6 +17,8 @@ import (
 // something else in it says so instead of being drawn wrong.
 type effect struct {
 	id, material, texture string
+	// missing are events that it uses and does not define. Nothing happens for them.
+	missing               []string
 	curves                []curve
 	events                map[string]*effectEvent
 	start, update         *molang
@@ -791,7 +793,7 @@ func (e *effect) checkEvents(r *effectReader) {
 	check := func(names []string) {
 		for _, name := range names {
 			if e.events[name] == nil {
-				r.fail("events", "%q is used but not defined", name)
+				e.missing = append(e.missing, name)
 			}
 		}
 	}

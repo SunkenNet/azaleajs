@@ -1,6 +1,7 @@
 package bedrock
 
 import (
+	"encoding/json"
 	"fmt"
 	"image"
 	"image/color"
@@ -147,4 +148,12 @@ func (s *session) maskOf(w, h int) []uint32 {
 	s.drawTerrain(f, light, defaults)
 	s.drawActors(f, light, defaults, sortedActorIDs(s.actors))
 	return f.mask
+}
+
+func rawStrings(list ...string) []json.RawMessage {
+	out := make([]json.RawMessage, len(list))
+	for i, text := range list {
+		out[i], _ = json.Marshal(text)
+	}
+	return out
 }

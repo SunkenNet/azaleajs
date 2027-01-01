@@ -13,6 +13,7 @@ import (
 	"io/fs"
 	"log"
 	"maps"
+	"math"
 	"os"
 	"path"
 	"path/filepath"
@@ -233,6 +234,8 @@ type pattern struct {
 }
 
 type assets struct {
+	// vanilla is the game's own pack below all others, or nil.
+	vanilla     *vanillaPack
 	files       map[string][]byte
 	origin      map[string]string
 	rank        map[string]int
@@ -258,6 +261,8 @@ type assets struct {
 	engine engineVersion
 	// packs are the numbers and names of all packs.
 	packs map[string]bool
+	// effects are those of the vanilla pack.
+	effects effects
 	// unread says why a texture cannot be had.
 	unread   map[string]error
 	problems []string
@@ -269,13 +274,24 @@ func (a *assets) problem(format string, args ...any) {
 	}
 }
 
-func loadAssets(layers []layer) *assets {
-	a := &assets{files: map[string][]byte{}, origin: map[string]string{}, rank: map[string]int{}, entities: map[string]*clientEntity{},
+func emptyAssets() *assets {
+	return &assets{files: map[string][]byte{}, origin: map[string]string{}, rank: map[string]int{}, entities: map[string]*clientEntity{},
 		geometries: map[string]*geometry{}, animations: map[string]*animation{}, controllers: map[string]*animController{},
 		renderers: map[string]*renderController{}, images: map[string]*image.NRGBA{}, sounds: map[string]*soundDefinition{}, blockTex: newBlockTextures(),
 		attachables: map[string][]*attachable{}, fogs: map[string]fogDef{}, biomes: map[string]*biomeLook{}, itemTex: map[string][]string{},
 		soundEvents: map[string]eventSound{}, lang: map[string]string{}, fonts: map[int]*image.NRGBA{}, texts: map[textKey]*image.NRGBA{}, rims: map[*image.NRGBA][]rim{},
 		packs: map[string]bool{}, unread: map[string]error{}}
+}
+
+func loadAssets(layers []layer) *assets { return loadAssetsOver(nil, layers) }
+
+// loadAssetsOver lays packs over the game's own, if there is a copy of it.
+func loadAssetsOver(v *vanillaPack, layers []layer) *assets {
+	a := emptyAssets()
+	if v != nil {
+		a = v.definitions(layers).over()
+		a.packs["vanilla"] = true
+	}
 	for _, l := range layers {
 		a.packs[strings.ToLower(l.id)], a.packs[strings.ToLower(l.name)] = true, true
 	}
@@ -306,6 +322,27 @@ func loadAssets(layers []layer) *assets {
 		}
 	}
 	return a
+}
+
+// has tells whether any pack has a file, and read gives what the highest has.
+func (a *assets) has(name string) bool {
+	_, ok := a.files[name]
+	return ok || a.vanilla.has(name)
+}
+
+func (a *assets) read(name string) []byte {
+	if b, ok := a.files[name]; ok {
+		return b
+	}
+	return a.vanilla.read(name)
+}
+
+// above is the place of a file's pack in the stack. The game's own is last.
+func (a *assets) above(name string) int {
+	if i, ok := a.rank[name]; ok {
+		return i
+	}
+	return math.MaxInt
 }
 
 // The client speaks the language that it tells the server at login.
@@ -460,16 +497,35 @@ func parseWeighted(raw []json.RawMessage) ([]weighted, error) {
 	return list, nil
 }
 
+// compileList reads a list of strings, which are one script together: a block
+// may open in one string and close in another.
 func compileList(raw []json.RawMessage) ([]*molang, error) {
 	var list []*molang
+	var wrong error
 	for _, r := range raw {
 		m, err := compileField(r)
 		if err != nil {
-			return nil, err
+			wrong = err
+			break
 		}
 		list = append(list, m)
 	}
-	return list, nil
+	if wrong == nil {
+		return list, nil
+	}
+	var joined strings.Builder
+	for _, r := range raw {
+		var text string
+		if json.Unmarshal(r, &text) != nil {
+			return nil, wrong
+		}
+		joined.WriteString(text + "\n")
+	}
+	m, err := parseMolang(joined.String())
+	if err != nil {
+		return nil, wrong
+	}
+	return []*molang{m}, nil
 }
 
 func (a *assets) parseEntity(name string, data []byte) error {
@@ -559,6 +615,10 @@ func (a *assets) readEntity(name string, raw json.RawMessage) (*clientEntity, er
 	if e.renderers, err = parseWeighted(d.RenderControllers); err != nil {
 		return nil, fmt.Errorf("render_controllers: %w", err)
 	}
+	if len(e.animate) > 0 {
+		// The newer way to say the same.
+		d.Controllers = nil
+	}
 	for _, raw := range d.Controllers {
 		var byName map[string]string
 		var id string
@@ -566,8 +626,13 @@ func (a *assets) readEntity(name string, raw json.RawMessage) (*clientEntity, er
 			byName = map[string]string{id: id}
 		}
 		for _, alias := range sortedKeys(byName) {
-			e.animations[strings.ToLower(alias)] = byName[alias]
-			e.animate = append(e.animate, weighted{name: alias})
+			// These names may be those of animations too, which their states play.
+			name := alias
+			if _, taken := e.animations[strings.ToLower(alias)]; taken {
+				name = "controller " + alias
+			}
+			e.animations[strings.ToLower(name)] = byName[alias]
+			e.animate = append(e.animate, weighted{name: name})
 		}
 	}
 	return e, nil
@@ -700,7 +765,7 @@ func (a *assets) readTexture(key string) (*image.NRGBA, error) {
 	if !ok {
 		return nil, errors.New("not found")
 	}
-	data := a.files[file]
+	data := a.read(file)
 	if strings.HasSuffix(file, ".tga") {
 		im, err := decodeTGA(data)
 		if err != nil {
@@ -733,7 +798,7 @@ func (a *assets) packFile(key string, exts ...string) (string, bool) {
 	best, found := "", false
 	for _, ext := range exts {
 		name := key + ext
-		if _, ok := a.files[name]; ok && (!found || a.rank[name] < a.rank[best]) {
+		if a.has(name) && (!found || a.above(name) < a.above(best)) {
 			best, found = name, true
 		}
 	}
@@ -800,6 +865,9 @@ events:
 		}
 		if def.MaxDistance != nil {
 			d.maxDist = *def.MaxDistance
+		}
+		if def.MaxDistance == nil {
+			d.maxDist = max(d.maxDist, 2*d.minDist)
 		}
 		if d.minDist < 0 || d.maxDist <= d.minDist {
 			a.problem("%s: %s: expected 0 <= min_distance < max_distance", name, event)

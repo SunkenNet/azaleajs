@@ -48,6 +48,8 @@ type Connection struct {
 	DefaultAddress bool
 	Auth           Auth
 	ViewDistance   uint8
+	// BedrockAssets is a folder or zip with Bedrock's vanilla resource pack, or empty.
+	BedrockAssets string
 }
 
 func DefaultConnection() Connection {

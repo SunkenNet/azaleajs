@@ -29,6 +29,11 @@ func intRange(minimum, maximum int64) *jsonv.Object {
 	return jsonv.Obj("type", "integer", "minimum", jsonv.Int(minimum), "maximum", jsonv.Int(maximum))
 }
 
+func assetsSchema() *jsonv.Object {
+	return jsonv.Obj("type", "string", "description",
+		"Bedrock only: a folder or zip with the game's vanilla resource pack (an unpacked bedrock-samples) to put under the server's packs. Pictures then have the textures, models and screens of the client. Defaults to the MCP server's --bedrock-assets.")
+}
+
 func editionSchema() *jsonv.Object {
 	return jsonv.Obj("type", "string", "enum", strs("java", "bedrock"), "description",
 		"Bedrock uses a headless client for local offline BDS. Defaults to the MCP server's edition.")
@@ -49,6 +54,7 @@ func tool(name, description string, properties *jsonv.Object, required ...string
 // withRamp adds bots_run's and bots_play's ramp: `ramp`, `hold_seconds`, and what `seconds` means with one.
 func withRamp(properties *jsonv.Object) *jsonv.Object {
 	properties.Set("edition", editionSchema())
+	properties.Set("bedrock_assets", assetsSchema())
 	properties.Set("seconds", jsonv.Obj("type", "number", "minimum", jsonv.Int(1), "maximum", jsonv.Float(runSecondsMax),
 		"description", fmt.Sprintf("how long the bots play once the last one started joining (default: the scenario's, else 60); with a ramp (ramp, or the scenario's), the longest the whole run may take from the first join (default: the scenario's, else %s). Never more than %s.",
 			displaySeconds(runSecondsMax), displaySeconds(runSecondsMax))))
@@ -109,7 +115,7 @@ func tools() []jsonv.Value {
 	return []jsonv.Value{
 		tool("mc_launch",
 			"Join as a Java or Bedrock test player. Returns once it has spawned. server (host:port) picks the server, else the one the MCP was started for.",
-			jsonv.Obj("player", player(), "edition", editionSchema(), "server", kind("string"), "handshake_host",
+			jsonv.Obj("player", player(), "edition", editionSchema(), "server", kind("string"), "bedrock_assets", assetsSchema(), "handshake_host",
 				jsonv.Obj("type", "string", "description", "the host the handshake names instead of the server's, for a proxy that reads a login ticket from it")),
 			"player"),
 		tool("mc_close", "Disconnect a player.", playerWith(), "player"),

@@ -101,7 +101,7 @@ func TestFixtureOrbit(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := &session{terrain: newTerrain(false), actors: map[uint64]*actor{}}
-	s.effects = loadEffects(map[string][]byte{"particles/orbit.particle.json": b}, s.problem)
+	s.usePacks(loadAssets([]layer{{name: "orbit", files: map[string][]byte{"particles/orbit.particle.json": b}}}))
 	a := s.emit("azaleajs:orbit", vec{})
 	if len(s.problemList) != 0 || len(s.active) != 1 || len(a.particles) != 48 {
 		t.Fatal("wrong number of particles", s.problemList)

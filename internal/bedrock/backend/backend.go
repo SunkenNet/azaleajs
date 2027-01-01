@@ -15,6 +15,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"azaleajs/internal/bedrock"
 	"azaleajs/internal/js"
 	"azaleajs/internal/js/jsonv"
 )
@@ -118,10 +119,16 @@ type sharedSnapshot struct {
 }
 
 func Spawn(id js.BotID, spec js.BotSpec, sink js.BotSink, stats js.Stats) (*Client, error) {
+	if err := CheckAssets(spec.BedrockAssets); err != nil {
+		return nil, err
+	}
 	return spawn(id, spec, sink, stats, func(address, name string) (endpoint, error) {
-		return launch(address, name)
+		return launch(address, name, spec.BedrockAssets)
 	})
 }
+
+// CheckAssets tells whether a folder or zip has Bedrock's vanilla resource pack. None is fine too.
+func CheckAssets(path string) error { return bedrock.CheckVanilla(path) }
 
 func spawn(id js.BotID, spec js.BotSpec, sink js.BotSink, stats js.Stats,
 	open func(address, name string) (endpoint, error)) (*Client, error) {

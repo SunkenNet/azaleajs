@@ -159,7 +159,12 @@ func specFrom(shared *Shared, options jsonv.Value) (BotSpec, error) {
 	if host, ok := jsonv.AsString(jsonv.Get(options, "handshakeHost")); ok {
 		handshakeHost = &host
 	}
+	assets := connection.BedrockAssets
+	if path, ok := jsonv.AsString(jsonv.Get(options, "bedrockAssets")); ok {
+		assets = path
+	}
 	return BotSpec{
+		BedrockAssets: assets,
 		Username:      username,
 		Address:       address,
 		Auth:          auth,

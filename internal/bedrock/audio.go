@@ -156,9 +156,9 @@ func (a *assets) soundPCM(name string) ([]float32, error) {
 	case !ok:
 		err = fmt.Errorf("no pack provides %s", name)
 	case strings.HasSuffix(file, ".wav"):
-		samples, err = decodeWAV(a.files[file])
+		samples, err = decodeWAV(a.read(file))
 	case strings.HasSuffix(file, ".ogg"):
-		samples, err = decodeWithFFmpeg(a.files[file])
+		samples, err = decodeWithFFmpeg(a.read(file))
 	default:
 		err = fmt.Errorf("%s: FSB sound banks are not decoded", file)
 	}

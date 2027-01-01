@@ -55,13 +55,23 @@ const (
 func materialOf(name string) material {
 	name = strings.ToLower(name)
 	switch {
-	case strings.Contains(name, "blend"):
+	case strings.Contains(name, "blend") || seeThrough[name]:
 		return materialBlend
 	case strings.Contains(name, "alpha") || strings.Contains(name, "cutout"):
 		return materialCutout
+	case name == "" || maskedAlpha[name] || strings.HasPrefix(name, "entity"):
+		return materialOpaque
 	}
-	return materialOpaque
+	// The others are materials of one mob each. Most have clear pixels.
+	return materialCutout
 }
+
+// maskedAlpha are materials whose alpha says something else: which parts the
+// wool's colour tints, or which glow.
+var maskedAlpha = map[string]bool{"enderman": true, "phantom": true, "sheep": true, "spider": true}
+
+var seeThrough = map[string]bool{"allay": true, "charged_creeper": true, "ghost": true, "phantom_invisible": true, "player_spectator": true, "slime_outer": true,
+	"sulfur_cube_outer": true, "vex": true, "wither_boss_armor": true}
 
 type faceUV struct {
 	u, v, w, h float64
@@ -192,8 +202,8 @@ func buildGeometry(id string, w, h float64, raw []rawBone) (*geometry, error) {
 	g := &geometry{id: id, texW: w, texH: h, index: map[string]int{}}
 	for _, rb := range raw {
 		name := strings.ToLower(rb.Name)
-		if _, dup := g.index[name]; dup || name == "" {
-			return nil, fmt.Errorf("%s: missing or duplicate bone %q", id, rb.Name)
+		if name == "" {
+			return nil, fmt.Errorf("%s: a bone without a name", id)
 		}
 		b := &bone{name: name, parent: strings.ToLower(rb.Parent), parentIndex: -1, pivot: flipPoint(rb.Pivot), rotation: flipAngles(rb.Rotation)}
 		if len(rb.Binding) > 0 {
@@ -226,6 +236,14 @@ func buildGeometry(id string, w, h float64, raw []rawBone) (*geometry, error) {
 				}
 				b.locators[strings.ToLower(name)] = l
 			}
+		}
+		if b.parent == name {
+			b.parent = ""
+		}
+		// Of two bones with one name the later one counts, as in the game's own zombie villager.
+		if at, twice := g.index[name]; twice {
+			g.bones[at] = b
+			continue
 		}
 		g.index[name] = len(g.bones)
 		g.bones = append(g.bones, b)

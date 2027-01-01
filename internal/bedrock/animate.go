@@ -1,6 +1,7 @@
 package bedrock
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"image"
@@ -70,18 +71,37 @@ func parseTriple(raw json.RawMessage) ([3]*molang, error) {
 	var out [3]*molang
 	var list []json.RawMessage
 	if json.Unmarshal(raw, &list) == nil {
-		if len(list) == 1 {
+		turns := len(list) > 0 && len(list) <= 3 && list[0][0] == '{' && !bytes.Contains(list[0], []byte("expression"))
+		if len(list) == 1 && !turns {
 			list = []json.RawMessage{list[0], list[0], list[0]}
 		}
-		if len(list) != 3 {
+		if len(list) != 3 && !turns {
 			return out, fmt.Errorf("expected three values, got %d", len(list))
 		}
 		for i, r := range list {
+			axis := i
+			// Old files turn about one named axis after the other.
+			var named map[string]json.RawMessage
+			if json.Unmarshal(r, &named) == nil && len(named) == 1 {
+				for name, turn := range named {
+					if at := strings.Index("xyz", name); at >= 0 && len(name) == 1 {
+						axis, r = at, turn
+					}
+				}
+			}
 			m, err := compileField(r)
 			if err != nil {
 				return out, err
 			}
-			out[i] = m
+			if out[axis] != nil {
+				m = mustMolang("(" + out[axis].source + ") + (" + m.source + ")")
+			}
+			out[axis] = m
+		}
+		for i := range out {
+			if out[i] == nil {
+				out[i] = mustMolang("0")
+			}
 		}
 		return out, nil
 	}
@@ -1411,6 +1431,10 @@ func (m *animator) move(pose []boneTransform, g *geometry, h *actorHost) {
 	}
 }
 
+// plainRenderer draws an entity whose render controller is missing, as the
+// game's own iron golem's is.
+var plainRenderer = &renderController{id: "plain", geometry: mustMolang("geometry.default"), textures: []*molang{mustMolang("texture.default")}}
+
 func (m *animator) render(h *actorHost) []renderedModel {
 	var out []renderedModel
 	scale := mgl64.Vec3{1, 1, 1}
@@ -1428,8 +1452,8 @@ func (m *animator) render(h *actorHost) []renderedModel {
 		}
 		rc := m.assets.renderers[w.name]
 		if rc == nil {
-			m.problem("render controller %s not found", w.name)
-			continue
+			m.problem("render controller %s not found, so the plain one draws it", w.name)
+			rc = plainRenderer
 		}
 		h.renderer = rc
 		geoID := rc.geometry.eval(h.scope())
@@ -1446,7 +1470,12 @@ func (m *animator) render(h *actorHost) []renderedModel {
 		materials := make([]material, len(g.bones))
 		pose := m.posed(g, h)
 		h.renderer = rc
+		plain := materialOpaque
+		if len(rc.materials) == 0 {
+			plain = materialOf(h.resource("material", "default").s)
+		}
 		for i, b := range g.bones {
+			materials[i] = plain
 			for _, p := range rc.materials {
 				if globMatch(p.glob, b.name) {
 					materials[i] = materialOf(p.expr.eval(h.scope()).s)

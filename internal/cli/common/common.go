@@ -71,8 +71,15 @@ func Connection(connect ConnectArgs) (js.Connection, error) {
 			address = DefaultServer
 		}
 	}
+	assets := ""
+	if bedrock && connect.BedrockAssets != nil {
+		assets = *connect.BedrockAssets
+		if err := backend.CheckAssets(assets); err != nil {
+			return js.Connection{}, UsageError("%v", err)
+		}
+	}
 	return js.Connection{Bedrock: bedrock, Address: address, DefaultAddress: server == "", Auth: auth,
-		ViewDistance: connect.ViewDistance}, nil
+		ViewDistance: connect.ViewDistance, BedrockAssets: assets}, nil
 }
 
 const (
