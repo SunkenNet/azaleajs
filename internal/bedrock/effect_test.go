@@ -192,11 +192,15 @@ func TestEmitterRatesAndLifetimes(t *testing.T) {
 		"loop":   effectFile("test:loop", `"minecraft:emitter_rate_instant":{"num_particles":3},"minecraft:emitter_lifetime_looping":{"active_time":0.5,"sleep_time":0.5}`+short),
 		"gate": effectFile("test:gate", `"minecraft:emitter_rate_steady":{"spawn_rate":20,"max_particles":100},"minecraft:emitter_lifetime_expression":{"activation_expression":"v.emitter_age < 0.45","expiration_expression":"v.emitter_age > 2"}`+
 			`,"minecraft:particle_lifetime_expression":{"max_lifetime":10}`),
-		"flag": effectFile("test:flag", `"minecraft:emitter_rate_instant":{"num_particles":1},"minecraft:emitter_lifetime_once":{"active_time":9},"minecraft:particle_lifetime_expression":{"expiration_expression":"v.particle_age > 0.3"}`),
+		"brief": effectFile("test:brief", `"minecraft:emitter_rate_instant":{"num_particles":2},"minecraft:emitter_lifetime_expression":{"expiration_expression":1}`+short),
+		"flag":  effectFile("test:flag", `"minecraft:emitter_rate_instant":{"num_particles":1},"minecraft:emitter_lifetime_once":{"active_time":9},"minecraft:particle_lifetime_expression":{"expiration_expression":"v.particle_age > 0.3"}`),
 	})
 	e := map[string]*emitter{}
-	for _, name := range []string{"steady", "capped", "loop", "gate", "flag"} {
+	for _, name := range []string{"steady", "capped", "loop", "gate", "brief", "flag"} {
 		e[name] = s.emit("test:"+name, vec{0, 5, 0})
+	}
+	if !e["brief"].finished || len(e["brief"].particles) != 2 {
+		t.Error("an emitter that is over at once has its burst", len(e["brief"].particles))
 	}
 	stepTicks(s, 9)
 	if n := len(e["steady"].particles); n != 18 {
