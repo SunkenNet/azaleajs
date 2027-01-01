@@ -10,6 +10,9 @@ import (
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
 )
 
+// Servers scale an entity to nothing when it only carries another or a name.
+const noScale = 1e-6
+
 type actor struct {
 	ID          uint64         `json:"runtime_id"`
 	Unique      string         `json:"unique_id"`
@@ -33,7 +36,7 @@ type actor struct {
 	Color2      byte           `json:"color_2"`
 	Properties  map[string]any `json:"properties,omitempty"`
 	Model       *modelInfo     `json:"model,omitempty"`
-	// Scale from the server's minecraft:scale component; zero means unset.
+	// Scale from the server's minecraft:scale component; zero means unset, and noScale that the server sent a zero.
 	Scale     float32            `json:"scale,omitempty"`
 	Flags     []string           `json:"flags"`
 	NameTag   *nameTag           `json:"name_tag,omitempty"`
@@ -165,8 +168,8 @@ func (a *actor) metadata(m protocol.EntityMetadata) {
 			*size = v
 		}
 	}
-	if v, ok := m[protocol.EntityDataKeyScale].(float32); ok && v > 0 && v <= 64 {
-		a.Scale = v
+	if v, ok := m[protocol.EntityDataKeyScale].(float32); ok && v >= 0 && v <= 64 {
+		a.Scale = max(v, noScale)
 	}
 	setMetadata(m, protocol.EntityDataKeyVariant, &a.Variant)
 	setMetadata(m, protocol.EntityDataKeyMarkVariant, &a.MarkVariant)

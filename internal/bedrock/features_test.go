@@ -391,4 +391,11 @@ func TestServerScaleResizesModel(t *testing.T) {
 	if got := host.query("scale", nil).n; got != 2 {
 		t.Fatalf("query.scale = %v", got)
 	}
+	big.metadata(protocol.EntityMetadata{protocol.EntityDataKeyScale: float32(0)})
+	stepTicks(s, 1)
+	for bone, q := range big.posed.landmarks {
+		if q.Sub(vec{10, 64, 0}).Len() > 1e-3 {
+			t.Fatalf("%s of an entity of no size at %v", bone, q)
+		}
+	}
 }

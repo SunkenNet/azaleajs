@@ -330,6 +330,10 @@ func (e *emitter) advance(s *session, dt float64) {
 	case lifetimeExpression:
 		e.emitting = orNumber(p.while, sc, 1) != 0
 		if orNumber(p.until, sc, 0) != 0 {
+			// Over at once, like the dust of a sculk sensor: its one burst comes all the same.
+			if e.emitting && p.rate == rateInstant {
+				e.spawnDue(s, dt)
+			}
 			e.stop(s)
 			return
 		}
