@@ -478,6 +478,31 @@ func TestWhatAFactoryGives(t *testing.T) {
 	}
 }
 
+// A value in a property bag can be a variable, also one that the client gives,
+// and the bag a variable as a whole.
+func TestVariablesInAPropertyBag(t *testing.T) {
+	long := strings.Repeat("x", 111) + "#rest"
+	s := open(t, nil, map[string]any{"$title": long}, one(`
+		"rest": {"type": "label", "text": "#text", "bindings": [{"binding_type": "view", "source_property_name": "(#own - ('%.111s' * #own))", "target_property_name": "#text"}]},
+		"main": {"type": "panel", "$word": "word", "$bag": {"#own": "$title", "#list": ["$word", 2]}, "controls": [
+			{"given@t.rest": {"property_bag": {"#own": "$title"}}},
+			{"whole@t.rest": {"property_bag": "$bag"}},
+			{"short@t.rest": {"property_bag": {"#own": "$word"}}},
+			{"direct": {"type": "label", "text": "#own", "property_bag": {"#own": "$title"}}},
+			{"file": {"type": "label", "text": "#own", "property_bag": {"#own": "$word"}}},
+			{"sum": {"type": "label", "text": "#own", "property_bag": {"#own": "($word + '!')"}}},
+			{"name": {"type": "label", "text": "#own", "property_bag": {"#own": "#else"}}}]}`))
+	for name, want := range map[string]string{"given": "#rest", "whole": "#rest", "short": "", "direct": long, "file": "word", "sum": "word!", "name": "#else"} {
+		if got := s.Find(name).Text("text"); got != want {
+			t.Errorf("%s says %q, not %q", name, got, want)
+		}
+	}
+	if got := s.Find("whole").Prop("list"); !sameValue(got, []any{"word", 2.}) {
+		t.Errorf("the list is %v", got)
+	}
+	quiet(t, s)
+}
+
 func TestLengths(t *testing.T) {
 	s := open(t, nil, nil, one(`
 		"p": {"type": "panel", "anchor_from": "top_left", "anchor_to": "top_left"},

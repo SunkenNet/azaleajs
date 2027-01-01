@@ -90,6 +90,21 @@ type scope struct {
 // starts with.
 type verbatim string
 
+// plain is a value as bindings have it, where a text is only a text.
+func plain(v any) any {
+	switch v := v.(type) {
+	case verbatim:
+		return string(v)
+	case []any:
+		out := make([]any, len(v))
+		for i := range v {
+			out[i] = plain(v[i])
+		}
+		return out
+	}
+	return v
+}
+
 func (s *scope) get(name string) any {
 	for at := s; at != nil; at = at.parent {
 		if raw, ok := at.vars[name]; ok && !at.busy[name] {
@@ -273,7 +288,9 @@ func (s *Screen) build(name string, f *flattened, over map[string]any, parent *C
 		}
 	}
 	if bag, ok := c.props["property_bag"].(map[string]any); ok {
-		maps.Copy(c.bag, bag)
+		for name, v := range bag {
+			c.bag[name] = plain(v)
+		}
 	}
 	if c.Type == "toggle" || c.Type == "dropdown" {
 		c.bag["#toggle_state"] = false

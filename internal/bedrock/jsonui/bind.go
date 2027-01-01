@@ -198,7 +198,7 @@ func (c *Control) run(b *binding) {
 		case *expr:
 			v = p.eval(from.property)
 		default:
-			v = p
+			v = plain(p)
 		}
 		c.set(b.target, v, b.text)
 	case bindDetails:
@@ -266,14 +266,14 @@ func (c *Control) property(name string) any {
 	if v, ok := c.held(name); ok {
 		return v
 	}
-	plain := strings.TrimPrefix(name, "#")
-	switch plain {
+	bare := strings.TrimPrefix(name, "#")
+	switch bare {
 	case "visible":
 		return c.Flag("visible", true)
 	case "enabled":
 		return c.Flag("enabled", true)
 	}
-	if v, ok := c.props[plain]; ok {
+	if v, ok := c.props[bare]; ok {
 		return c.value(v)
 	}
 	return nil
