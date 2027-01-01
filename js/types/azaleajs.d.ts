@@ -339,6 +339,145 @@ declare module 'azaleajs:client' {
     problems?: string[];
   }
 
+  /** An animation that the server started on a Bedrock entity (AnimateEntity). */
+  export interface BedrockPlayedAnimation {
+    animation: string; controller: string; next_state: string; stop_expression: string; stop_version: number; blend_out: number;
+    /** The client tick it came at, and how long it has played. */
+    tick: number; seconds: number;
+    state: 'waiting' | 'playing' | 'fading' | 'ended' | 'no model' | 'unknown animation';
+  }
+
+  /** An item as Bedrock has it. */
+  export interface BedrockItem {
+    identifier: string; count: number; damage?: number; custom_name?: string; display_name?: string; lore?: string[]; enchanted?: boolean;
+    /** The id of a map, for readMap. */
+    map?: string; can_break?: string[]; can_place_on?: string[];
+    /** For an item in a hand or worn: whether an attachable of a pack draws it, and its model. */
+    attachable?: boolean; model?: BedrockModel; problem?: string;
+  }
+
+  /** Everything a Bedrock client knows of an entity. Unique ids are strings: they use all 64 bits. */
+  export interface BedrockEntity {
+    runtime_id: number; unique_id: string; type: string; name: string;
+    position: [number, number, number]; velocity: [number, number, number]; yaw: number; pitch: number; head_yaw: number; on_ground: boolean;
+    width: number; height: number; scale?: number; health?: number; max_health?: number;
+    variant: number; mark_variant: number; skin_id: number; color: number; color_2: number;
+    custom_name?: string;
+    /** Names of the flags that are set: 'on_fire', 'sneaking', 'baby'... */
+    flags: string[]; invisible: boolean;
+    name_tag?: { text: string; below?: string; visible: boolean; always: boolean; sneaking: boolean };
+    equipment?: Partial<Record<'main_hand' | 'off_hand' | 'head' | 'chest' | 'legs' | 'feet' | 'body', BedrockItem>>;
+    item?: BedrockItem; painting?: string;
+    effects?: BedrockEffect[];
+    riding?: string; passengers?: string[]; seat?: [number, number, number]; passenger_of_block?: [number, number, number];
+    played_animations?: BedrockPlayedAnimation[];
+    /** What lately happened to it: 'hurt', 'swing', 'love_hearts'..., oldest first. */
+    actor_events?: { event: string; data: number; tick: number }[];
+    emote?: string; attributes?: Record<string, number>;
+    properties?: Record<string, number | boolean | string>; model?: BedrockModel;
+  }
+  /** ticks is -1 for an effect without an end. */
+  export interface BedrockEffect { id: number; name: string; amplifier: number; ticks: number; particles: boolean; ambient: boolean }
+
+  /** What is open in front of a Bedrock player, in the words of the mc_dialog tool. */
+  export interface BedrockDialog {
+    kind: 'form' | 'npc' | 'screen' | 'sign' | 'death';
+    title: string; body: string[];
+    /** Of a form: 'form' (buttons), 'modal' (two buttons) or 'custom_form' (inputs). */
+    type?: string; form_id?: number; settings?: boolean; scene?: string; screen?: string;
+    inputs: { key: string; type: string; label: string; value: unknown; options?: string[]; min?: number; max?: number; step?: number; placeholder?: string; variable?: string }[];
+    buttons: { button: number; label: string; image?: { type: string; data: string } | null; action?: string; part?: string }[];
+  }
+
+  export interface BedrockSlot {
+    /** 'inventory' has 0-8 for the hotbar and 9-35 for the rest. */
+    container: 'inventory' | 'hotbar' | 'armor' | 'offhand' | 'cursor' | 'window' | 'crafting';
+    slot: number;
+  }
+
+  /** How often each packet came, which of them this client ignores or does not know, and those it could not decode. */
+  export interface BedrockPackets { received: Record<string, number>; ignored: string[]; errors: string[] }
+
+  export interface BedrockHud {
+    health: number; food: number; saturation: number; absorption: number; held_slot: number;
+    experience: { level: number; progress: number };
+    /** Times in ticks; alpha is how much of it shows now. */
+    title: { text: string; subtitle: string; fade_in: number; stay: number; fade_out: number; visible: boolean; alpha: number; age?: number };
+    action_bar: { text: string; visible: boolean }; popup: { text: string; visible: boolean }; jukebox: { text: string; visible: boolean };
+    tip: { text: string; visible: boolean }; item_text: { name: string; effects: string; visible: boolean };
+    toasts: { title: string; message: string; age: number }[];
+    boss_bars: { id: string; title: string; progress: number; color: string; overlay: string }[];
+    /** By display slot: 'sidebar', 'list', 'belowname'. */
+    scoreboard: Record<string, { objective: string; title: string; criteria: string; order: 'ascending' | 'descending'; lines: { name: string; score: number; kind: string }[] }>;
+    effects: BedrockEffect[];
+    /** HUD elements the server hides, and inputs it locks. */
+    hidden: string[]; input_locks: string[]; input_lock_bits: number;
+    locator_bar: { waypoints: Record<string, { visible: boolean; position?: [number, number, number]; dimension: number; texture?: string; color: string; entity?: string }>; players: Record<string, [number, number, number]> };
+    forms_open: number; dialogs_opened: number;
+  }
+
+  /** What bedrockState(topics) answers. Topics without a shape here are described by what they hold. */
+  export interface BedrockTopics {
+    /** Every entity in full. */
+    actors: BedrockEntity[];
+    audio: { playing: string[]; played: number; peak: number };
+    camera: {
+      detached: boolean; preset: string; kind: string; position: [number, number, number]; yaw: number; pitch: number; roll?: number; fov: number; fov_set: boolean;
+      easing: boolean; ease?: { type: string; progress: number }; instructions: number; presets: string[]; shakes: number;
+      fade: { alpha: number; color: [number, number, number] }; target?: string; attached_to?: string; spline?: { name: string; seconds: number; total: number; points: number };
+      aim_assist: Record<string, any> | null; aim_assist_registry: Record<string, any> | null; control_scheme: string; player_effects: boolean; listener: string; splines: number;
+    };
+    chunks: { loaded_columns: number; render_distance_blocks: number };
+    data_screens: { screen: string; form_id: number; title: string; data_instance?: number; elements: { part: string; type: string; text?: string; visible: boolean; fields: Record<string, unknown> }[] }[];
+    data_store: Record<string, string | number | boolean>;
+    dialog: BedrockDialog | null;
+    /** How the last dialogs were answered or closed. */
+    dialog_answers: Record<string, any>[];
+    form: {
+      id: number; type: string; title: string; content?: string; data: string; problem?: string; submit?: string; buttons?: { text: string; image?: { type: string; data: string } }[];
+      elements?: { type: string; text?: string; value: unknown; options?: string[]; min?: number; max?: number; step?: number; placeholder?: string; tooltip?: string; button?: number }[];
+    } | null;
+    frame: number;
+    hud: BedrockHud;
+    inventory: {
+      inventory: (BedrockItem | null)[]; armor: (BedrockItem | null)[]; offhand: BedrockItem | null; cursor: BedrockItem | null; held_slot: number;
+      window: { id: number; type: string; title: string; position: [number, number, number]; slots: (BedrockItem | null)[]; data: Record<string, number>; [more: string]: any } | null;
+      /** What the server answered to moved items. */
+      requests: { request: number; ok: boolean; status: number; tick: number }[];
+      cooldowns: Record<string, number>; bundles: number; lodestones: Record<string, any> | null;
+    };
+    /** The latest of each packet that only matters to a script, by its name, with the tick it came at. */
+    latest: Record<string, Record<string, any>> | null;
+    level_events: Record<string, any>[];
+    maps: { id: string; filled: number; decorations: any[]; [more: string]: any }[];
+    messages: { sequence: number; message: string; source: string; kind: string; tick: number }[] | null;
+    npc: { name: string; text: string; scene: string; buttons: string[]; actions: { name: string; text?: string; mode: string; type: number }[]; npc: string } | null;
+    packets: BedrockPackets;
+    particles: ParticleFrame;
+    player: Record<string, any>;
+    players: { uuid: string; name: string; unique_id: string; platform: number; color: string; skin: { id: string; slim: boolean; cape: boolean; size?: [number, number]; geometry?: string; problem?: string }; [more: string]: any }[];
+    /** What a pack or the server sent that this client could not show, and why. */
+    problems: string[];
+    /** How many entries each registry has: read them with bedrockRegistry. */
+    registry: Record<string, any>;
+    screens: string[];
+    session: { dead: boolean; deaths: number; cause?: string; messages?: string[]; respawning: boolean; changing_dimension: boolean; latency_answers: number; transfer?: { address: string; port: number; followed: boolean } };
+    settings_form: BedrockTopics['form'];
+    shapes: { id: string; type: string; location: [number, number, number]; position?: [number, number, number]; scale: number; rotation: [number, number, number]; text?: string; seconds_left?: number; attached_to?: string; [more: string]: any }[];
+    sign: { position: [number, number, number]; front: boolean } | null;
+    sky: {
+      time: number; time_of_day: number; day: number; daylight: number; rain: number; thunder: number; zenith_color: string; horizon_color: string;
+      fog: { stack: string[] | null; using: string; near: number; far: number; known: string[] | null }; clocks: Record<string, any>;
+      attribute_layers: any[] | null; attributes: Record<string, unknown>; graphics_overrides: any[]; texture_shifts: Record<string, any> | null;
+    };
+    sounds: {
+      active: { name: string; position: [number, number, number]; volume: number; pitch: number; loops: number; playing: boolean; paused: boolean; handle?: string; seconds?: number; problem?: string; [more: string]: any }[];
+      recent: { name: string; source: string; position: [number, number, number]; tick: number; played?: boolean; problem?: string; [more: string]: any }[];
+      heard: Record<string, number> | null;
+    };
+    world: Record<string, any>;
+  }
+
   /** What a Bedrock screenshot showed of each actor. */
   export interface ActorShot {
     runtime_id: number; type: string; pixels: number; model: boolean;
@@ -486,7 +625,10 @@ declare module 'azaleajs:client' {
     tick: () => void;
     chat: (packet: ChatPacket) => void;
     death: (data: { message: string }) => void;
-    disconnect: (data: { reason: string; json: unknown; kicked: boolean }) => void;
+    /** On Bedrock also the name and number of the server's reason. */
+    disconnect: (data: { reason: string; json: unknown; kicked: boolean; name?: string; code?: number }) => void;
+    /** Bedrock: a form, dialogue, screen or sign opened (Client.dialog reads it); opened counts them. */
+    bedrockDialog: (data: { screen: string; opened: number }) => void;
     /** The client is gone (quit, kicked, connection lost); 'kicked: ...' when the server kicked it. */
     ended: (reason: string) => void;
     error: (error: Error) => void;
@@ -528,7 +670,16 @@ declare module 'azaleajs:client' {
     emitters: Array<{
       id: number; effect: string; age: number; count: number;
       position: [number, number, number]; sample: Array<[number, number, number]>;
+      /** The entity it follows. */
+      actor?: number; emitting: boolean; loops: number; material: string; texture: string; facing: string; variables: Record<string, unknown>;
+      /** The first few of its particles. */
+      particles: Array<{
+        position: [number, number, number]; velocity: [number, number, number]; age: number; lifetime?: number; rotation: number;
+        size: [number, number]; color: [number, number, number, number]; uv: [number, number]; uv_size: [number, number]; touching: boolean;
+      }>;
     }>;
+    /** How many effects the packs have, and why each of the others cannot be read. */
+    effects: number; broken: Record<string, string>;
   }
 
   export class Client extends EventEmitter {
@@ -647,17 +798,49 @@ declare module 'azaleajs:client' {
     respawn(): void;
     disconnect(): void;
     waitTicks(ticks?: number): Promise<void>;
-    screenshot(options?: { width?: number; height?: number; fov?: number; reach?: number; trace?: boolean; path?: string }): { png: string; renderer?: string; path?: string; actors?: ActorShot[] };
+    /** overlay: false leaves the HUD and the open form out of a Bedrock picture. */
+    screenshot(options?: { width?: number; height?: number; fov?: number; reach?: number; trace?: boolean; path?: string; overlay?: boolean }): { png: string; renderer?: string; path?: string; actors?: ActorShot[] };
     /** Bedrock only. Log every client tick to a .gob.gz movie trace that bedrock/client -movie replays. */
     traceStart(path: string): { path: string };
     traceStop(): { path: string; frames: number };
-    /** Bedrock only. Read the most recent rendered player snapshot. */
+    /** Bedrock only. Read the most recent rendered player snapshot. It stays readable after the end, when `disconnect` says why. */
     bedrockState(): {
-      particles: ParticleFrame; frame: number; screens: string[]; form: unknown;
-      hud: unknown; chunks: { loaded_columns: number; render_distance_blocks: number };
+      particles: ParticleFrame; frame: number; screens: string[]; form: BedrockTopics['form'];
+      hud: BedrockHud; chunks: { loaded_columns: number; render_distance_blocks: number };
       /** The software mixer: sounds playing now, sounds played since joining and the last tick's peak sample. */
       audio: { playing: string[]; played: number; peak: number };
+      packets: BedrockPackets; session: BedrockTopics['session']; time: { time: number; rain: number; thunder: number };
+      disconnect: { reason: string; code: number; message: string; filtered_message?: string; screen_hidden?: boolean } | null;
     };
+    /** Bedrock only. These parts of what the player knows, as of now. */
+    bedrockState<K extends keyof BedrockTopics>(topics: K | readonly K[]): Pick<BedrockTopics, K>;
+    /** Bedrock only. What the server registered: names, or one entry in full (null when there is none). */
+    bedrockRegistry(kind: 'blocks' | 'items' | 'biomes' | 'dimensions' | 'entities' | 'commands' | 'recipes' | 'trims' | 'rules' | 'shapes' | 'packets', name?: string): any;
+    /** Bedrock only. Everything known of an entity, or of this player. */
+    bedrockEntity(entity?: Entity | number): BedrockEntity | null;
+    /** Bedrock only. Everything known of a block: state, boxes, light, block entity, a custom block's components. */
+    bedrockBlock(position: Point): Record<string, any> | null;
+    /** Bedrock only. Signs, chests, banners and the like near the player, nearest first. */
+    blockEntities(options?: { kind?: string; radius?: number; limit?: number }): { position: [number, number, number]; id: string; data: any; sign?: { front: string; back: string; waxed: boolean }; open?: number }[];
+    /** Bedrock only. The form, NPC dialogue, data driven screen, sign or death screen in front, or null. */
+    dialog(): BedrockDialog | null;
+    /** Bedrock only. Presses a button (number or label; true or false for a question) after setting inputs by key or label. */
+    answerDialog(answer?: { button?: number | string | boolean | null; values?: Record<string, unknown> }): { kind: string; did: string; [more: string]: any };
+    /** Bedrock only. Closes it as Escape does, or answers a form as a busy player. Null when nothing was open. */
+    closeDialog(options?: { busy?: boolean }): { kind: string; did: string } | null;
+    /** Bedrock only. Changes variables of the data store behind a data driven screen. */
+    setData(values: Record<string, string | number | boolean>): void;
+    /** Bedrock only. Moves a stack, or part of it, between slots. */
+    moveItem(from: BedrockSlot, to: BedrockSlot, count?: number): { request: number; moved: number; swapped: boolean };
+    /** Bedrock only. What the middle mouse button does. */
+    pickBlock(position: Point, withData?: boolean): void;
+    pickEntity(entity: Entity | number, withData?: boolean): boolean;
+    /** Bedrock only. */
+    dismount(): void;
+    openInventory(): void;
+    openSettings(): void;
+    /** Bedrock only. The held map or the one with this id; known is false until the server sent it. */
+    readMap(options?: { id?: string | number; path?: string }): { id: string; known: boolean; path?: string; [more: string]: any };
     bedrockInput(input: Record<string, unknown>): unknown;
     /** Bedrock: records the view to a video; with audio (the default) the sounds played while recording become its sound track. */
     recordStart(path: string, fps?: number, audio?: boolean): unknown;

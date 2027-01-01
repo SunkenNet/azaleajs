@@ -393,9 +393,9 @@ func (s *session) start(d minecraft.GameData) {
 
 func (s *session) state() object {
 	slots := func(id uint32) []object { return s.itemList(id) }
-	actors := make([]*actor, 0, len(s.actors))
+	actors := make([]actorSummary, 0, len(s.actors))
 	for _, id := range sortedActorIDs(s.actors) {
-		actors = append(actors, s.viewActor(s.actors[id]))
+		actors = append(actors, s.summary(s.actors[id]))
 	}
 	offhand := object(nil)
 	if list := slots(protocol.WindowIDOffHand); len(list) > 0 {

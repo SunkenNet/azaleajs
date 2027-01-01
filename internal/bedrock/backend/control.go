@@ -143,7 +143,8 @@ func (c *control) close() {
 
 func (c *control) screenshot(args jsonv.Value) (jsonv.Value, error) {
 	raw := filepath.Join(c.profile, "frame.png")
-	shot, err := c.call(jsonv.Obj("cmd", "screenshot", "path", raw, "trace", jsonv.Get(args, "trace") == true))
+	shot, err := c.call(jsonv.Obj("cmd", "screenshot", "path", raw, "trace", jsonv.Get(args, "trace") == true,
+		"overlay", jsonv.Get(args, "overlay") != false))
 	if err != nil {
 		return nil, err
 	}

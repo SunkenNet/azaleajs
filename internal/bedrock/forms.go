@@ -390,6 +390,7 @@ func (s *session) openDialogue(p *packet.NPCDialogue) error {
 		}
 	}
 	s.screen.dialogue = d
+	s.screen.opened++
 	if slices.ContainsFunc(d.Actions, func(a dialogAction) bool { return a.Mode == "on_open" }) {
 		return s.npcRequest(d, packet.NPCRequestActionExecuteOpeningCommands, 0)
 	}
@@ -498,6 +499,7 @@ func (s *session) showScreen(p *packet.ClientBoundDataDrivenUIShowScreen) {
 	x.screens = slices.DeleteFunc(x.screens, func(o dataScreen) bool { return o.form == d.form })
 	if len(x.screens) < maxScreens {
 		x.screens = append(x.screens, d)
+		x.opened++
 	}
 }
 
@@ -689,6 +691,19 @@ func (s *session) answerDialog(button any, values map[string]any) (object, error
 		s.answered(object{"kind": "form", "form_id": f.ID, "did": did, "data": string(data)})
 		return object{"kind": "form", "did": did, "form_id": f.ID, "sent": string(data)},
 			s.send(&packet.ModalFormResponse{FormID: f.ID, ResponseData: protocol.Option(data)})
+	case x.sign != nil:
+		side := func(key string) *string {
+			if text, ok := values[key].(string); ok {
+				return &text
+			}
+			return nil
+		}
+		for key := range values {
+			if key != "front" && key != "back" {
+				return nil, fmt.Errorf("a sign has the sides front and back, not %q", key)
+			}
+		}
+		return object{"kind": "sign", "did": "written"}, s.writeSign(side("front"), side("back"))
 	case x.dialogue != nil:
 		did, err := s.pressDialogue(button)
 		if err != nil {
@@ -807,6 +822,11 @@ func (s *session) dialogView() any {
 			buttons = append(buttons, object{"button": 0, "label": cmpOr(f.Submit, "Submit"), "action": "submit"})
 		}
 		return object{"kind": "form", "type": f.Type, "form_id": f.ID, "settings": f == x.settings, "title": f.Title, "body": body, "inputs": inputs, "buttons": buttons}
+	case x.sign != nil:
+		front, back, _ := signTexts(s.blockEntity(x.sign.position))
+		return object{"kind": "sign", "title": "Edit sign", "position": x.sign.position, "front": x.sign.front, "body": []string{},
+			"inputs":  []object{{"key": "front", "type": "input", "label": "front", "value": front.Text}, {"key": "back", "type": "input", "label": "back", "value": back.Text}},
+			"buttons": []object{{"button": 0, "label": "Done", "action": "write"}}}
 	case x.dialogue != nil:
 		buttons := []object{}
 		for i, b := range x.dialogue.Buttons {

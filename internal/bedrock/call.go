@@ -1,10 +1,12 @@
 package bedrock
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"image/png"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -34,6 +36,7 @@ type request struct {
 	// Topics of the state, a registry's kind and the name of an entry.
 	Topics     []string
 	Kind, Name string
+	Names      []string
 	Radius     float32
 	Limit      int
 	// An answer to a dialog.
@@ -83,11 +86,18 @@ var topicStates = map[string]func(*session) any{
 	"players":        func(s *session) any { return s.playersState() },
 	"inventory":      func(s *session) any { return s.inventoryState() },
 	"player":         func(s *session) any { return s.playerState() },
-	"level_events":   func(s *session) any { return append([]object{}, s.worldEvents...) },
-	"latest":         func(s *session) any { return s.notes },
-	"problems":       func(s *session) any { return s.allProblems() },
-	"screens":        func(s *session) any { return s.screensOpen() },
-	"messages":       func(s *session) any { return s.messages },
+	"actors": func(s *session) any {
+		out := []*actor{}
+		for _, id := range sortedActorIDs(s.actors) {
+			out = append(out, s.viewActor(s.actors[id]))
+		}
+		return out
+	},
+	"level_events": func(s *session) any { return append([]object{}, s.worldEvents...) },
+	"latest":       func(s *session) any { return s.notes },
+	"problems":     func(s *session) any { return s.allProblems() },
+	"screens":      func(s *session) any { return s.screensOpen() },
+	"messages":     func(s *session) any { return s.messages },
 	"chunks": func(s *session) any {
 		return object{"loaded_columns": len(s.columns), "render_distance_blocks": s.data.ChunkRadius * 16}
 	},
@@ -156,7 +166,19 @@ func init() {
 			}
 			return out, nil
 		},
+		// The own player without a target.
+		"entity": func(s *session, r request) (any, error) {
+			if r.Target == 0 || r.Target == s.data.EntityRuntimeID {
+				return s.viewSelf(), nil
+			}
+			if a := s.actors[r.Target]; a != nil {
+				return s.viewActor(a), nil
+			}
+			return nil, nil
+		},
 		"block":          func(s *session, r request) (any, error) { return s.describeBlock(r.block()), nil },
+		"findBlocks":     (*session).findBlocks,
+		"biomesAt":       (*session).biomesAt,
 		"chat":           (*session).say,
 		"input":          (*session).input,
 		"entityInteract": func(s *session, r request) (any, error) { return s.interact(r.Target) },
@@ -177,6 +199,7 @@ func init() {
 		"releaseItem": func(s *session, _ request) (any, error) { return nil, s.releaseItem() },
 		"selectSlot":  func(s *session, r request) (any, error) { return nil, s.selectSlot(r.Slot) },
 		"moveItem":    func(s *session, r request) (any, error) { return s.moveItem(r.Source, r.Dest, r.Count) },
+		"equip":       func(s *session, r request) (any, error) { return s.equipItem(r.Name) },
 		"dropItem":    func(s *session, r request) (any, error) { return s.dropItem(r.Source, r.Count) },
 		"clickSlot":   func(s *session, r request) (any, error) { return s.clickSlot(r.Source, r.Kind == "right", r.Shift) },
 		"openInventory": func(s *session, _ request) (any, error) {
@@ -404,6 +427,60 @@ func (s *session) otherSide(at slotName, item protocol.ItemInstance) (slotName, 
 		return slotName{}, false
 	}
 	return order[empty], true
+}
+
+const (
+	findReach = 64
+	findLimit = 1024
+)
+
+// findBlocks lists the blocks of these names around a point, nearest first.
+func (s *session) findBlocks(r request) (any, error) {
+	wanted := make([]bool, len(s.names))
+	for id, name := range s.names {
+		for _, n := range r.Names {
+			wanted[id] = wanted[id] || shortName(n) == name
+		}
+	}
+	reach := float32(max(1, min(findReach, r.Radius)))
+	type hit struct {
+		at       protocol.BlockPos
+		distance float32
+	}
+	var hits []hit
+	for x := floor(r.From[0] - reach); x <= floor(r.From[0]+reach); x++ {
+		for z := floor(r.From[2] - reach); z <= floor(r.From[2]+reach); z++ {
+			if s.columns[protocol.ChunkPos{int32(x >> 4), int32(z >> 4)}] == nil {
+				continue
+			}
+			for y := floor(r.From[1] - reach); y <= floor(r.From[1]+reach); y++ {
+				id := s.block(x, y, z)
+				if id == 0 || int(id) >= len(wanted) || !wanted[id] {
+					continue
+				}
+				at := protocol.BlockPos{int32(x), int32(y), int32(z)}
+				if d := blockCenter(at).Sub(r.From).Len(); d <= reach {
+					hits = append(hits, hit{at, d})
+				}
+			}
+		}
+	}
+	slices.SortStableFunc(hits, func(a, b hit) int { return cmp.Compare(a.distance, b.distance) })
+	out := []object{}
+	for _, h := range hits[:min(len(hits), max(1, min(findLimit, r.Limit)))] {
+		out = append(out, object{"x": h.at[0], "y": h.at[1], "z": h.at[2]})
+	}
+	return out, nil
+}
+
+func (s *session) biomesAt(r request) (any, error) {
+	out := make([]any, len(r.Targets))
+	for i, p := range r.Targets {
+		if id := s.biomeAt(floor(p.X), floor(p.Y), floor(p.Z)); id >= 0 {
+			out[i] = shortName(biomeName(id, s.registry.biomes))
+		}
+	}
+	return out, nil
 }
 
 // describeBlock is everything known of a block: its state, and for a custom one

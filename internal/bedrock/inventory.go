@@ -490,6 +490,29 @@ func (s *session) moveItem(from, to slotName, count int) (object, error) {
 	return object{"request": id, "moved": count, "swapped": false}, err
 }
 
+// equipItem puts a stack of this item in the hand, from wherever it is.
+func (s *session) equipItem(name string) (object, error) {
+	slots := s.slots(protocol.WindowIDInventory)
+	found := -1
+	for i, it := range slots {
+		if it.Stack.Count > 0 && shortName(s.itemName(it.Stack.NetworkID)) == shortName(name) && (found < 0 || i == s.held) {
+			found = i
+		}
+	}
+	switch {
+	case found < 0:
+		return nil, fmt.Errorf("no %s in the inventory", name)
+	case found < 9:
+		return object{"slot": found}, s.selectSlot(found)
+	}
+	out, err := s.moveItem(slotName{"inventory", found}, slotName{"inventory", s.held}, 0)
+	if err != nil {
+		return nil, err
+	}
+	out["slot"] = s.held
+	return out, nil
+}
+
 // dropItem throws items out of a slot.
 func (s *session) dropItem(from slotName, count int) (object, error) {
 	a, err := s.place(from)

@@ -136,3 +136,20 @@ export async function graceOnTheWall(): Promise<number> {
   await wallSleep(20);
   return machineNow() - started;
 }
+
+// What a Bedrock player knows, and how it answers.
+export async function bedrock(client: Client): Promise<string[]> {
+  const { camera, sky, shapes } = client.bedrockState(['camera', 'sky', 'shapes']);
+  const { packets, hud, disconnect } = client.bedrockState();
+  const names: string[] = [camera.preset, sky.fog.using, hud.title.text, ...packets.ignored, ...shapes.map((shape) => shape.type)];
+  const open = client.dialog();
+  if (open !== null && open.kind === 'form') {
+    names.push(client.answerDialog({ button: open.buttons[0]?.label ?? 0, values: { Name: 'Ada' } }).did);
+  }
+  client.closeDialog({ busy: true });
+  const self = client.bedrockEntity();
+  names.push(...(self?.flags ?? []), ...(client.bedrockEntity(7)?.equipment?.main_hand?.lore ?? []));
+  client.moveItem({ container: 'inventory', slot: 0 }, { container: 'window', slot: 3 }, 2);
+  const map = client.readMap({ id: '9', path: 'map.png' });
+  return disconnect === null && map.known ? names : [disconnect?.message ?? ''];
+}

@@ -2,51 +2,24 @@ package bedrock
 
 import (
 	"encoding/json"
-	"io"
-	"log/slog"
 	"net"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"azaleajs/internal/bedrock/bedrocktest"
+
 	"github.com/sandertv/gophertunnel/minecraft"
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
 )
 
-// localServer is a small server on this machine that hands each player who
-// joins to a function.
-func localServer(t *testing.T, serve func(l *minecraft.Listener, c *minecraft.Conn)) string {
-	t.Helper()
-	free, err := net.Listen("tcp4", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	addr := free.Addr().String()
-	free.Close()
-	l, err := minecraft.ListenConfig{AuthenticationDisabled: true, StatusProvider: minecraft.NewStatusProvider("test", "test"), MaximumPlayers: 4,
-		ErrorLog: slog.New(slog.NewTextHandler(io.Discard, nil))}.Listen("nethernet", addr)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { l.Close() })
-	go func() {
-		for {
-			c, err := l.Accept()
-			if err != nil {
-				return
-			}
-			go serve(l, c.(*minecraft.Conn))
-		}
-	}()
-	return addr
-}
-
 func testGame() minecraft.GameData {
-	return minecraft.GameData{WorldName: "test", EntityRuntimeID: 5, EntityUniqueID: 5, PlayerPosition: vec{.5, 70, .5}, PlayerGameMode: packet.GameTypeSurvival, ChunkRadius: 4, Time: 1000,
-		CustomBlocks: []protocol.BlockEntry{{Name: "test:block", Properties: map[string]any{"components": map[string]any{}}}},
-		Items:        []protocol.ItemEntry{{Name: "test:item", RuntimeID: 4000, Data: map[string]any{}}}}
+	d := bedrocktest.Game()
+	d.CustomBlocks = []protocol.BlockEntry{{Name: "test:block", Properties: map[string]any{"components": map[string]any{}}}}
+	d.Items = []protocol.ItemEntry{{Name: "test:item", RuntimeID: 4000, Data: map[string]any{}}}
+	return d
 }
 
 // control asks a running session, as a script does.
@@ -103,7 +76,7 @@ func (c *control) until(what string, ok func(state map[string]any) bool) map[str
 
 func TestPlayOverALocalConnection(t *testing.T) {
 	received := make(chan packet.Packet, 1024)
-	second := localServer(t, func(l *minecraft.Listener, c *minecraft.Conn) {
+	second := bedrocktest.Serve(t, func(l *minecraft.Listener, c *minecraft.Conn) {
 		d := testGame()
 		d.WorldName, d.Dimension = "second", 1
 		if c.StartGame(d) != nil {
@@ -113,7 +86,7 @@ func TestPlayOverALocalConnection(t *testing.T) {
 		_ = l.Disconnect(c, "the second server closes")
 	})
 	host, port, _ := net.SplitHostPort(second)
-	first := localServer(t, func(_ *minecraft.Listener, c *minecraft.Conn) {
+	first := bedrocktest.Serve(t, func(_ *minecraft.Listener, c *minecraft.Conn) {
 		if c.StartGame(testGame()) != nil {
 			return
 		}
@@ -186,7 +159,7 @@ func TestPlayOverALocalConnection(t *testing.T) {
 }
 
 func TestPlayTellsWhyItCannotJoin(t *testing.T) {
-	addr := localServer(t, func(l *minecraft.Listener, c *minecraft.Conn) { _ = l.Disconnect(c, "the server is full") })
+	addr := bedrocktest.Serve(t, func(l *minecraft.Listener, c *minecraft.Conn) { _ = l.Disconnect(c, "the server is full") })
 	c := startPlay(t, addr)
 	select {
 	case err := <-c.ended:

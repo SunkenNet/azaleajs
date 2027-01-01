@@ -29,6 +29,8 @@ type screenState struct {
 	waypoints map[uuid.UUID]*waypoint
 	locations map[int64]vec
 	form      *form
+	// opened counts every form, dialogue, screen and sign the server showed.
+	opened int
 	// under are the forms that the one in front covers.
 	under     []*form
 	settings  *form
@@ -449,8 +451,10 @@ func (s *session) receiveScreen(pk packet.Packet) (bool, error) {
 			x.under = append(x.under, x.form)
 		}
 		x.form = s.newForm(p.FormID, p.FormData)
+		x.opened++
 	case *packet.ServerSettingsResponse:
 		x.settings = s.newForm(p.FormID, p.FormData)
+		x.opened++
 	case *packet.ClientBoundCloseForm:
 		// The client closes all of them, and tells the server so for each.
 		for x.form != nil {
@@ -473,6 +477,7 @@ func (s *session) receiveScreen(pk packet.Packet) (bool, error) {
 		x.updateStore(p.Updates)
 	case *packet.OpenSign:
 		x.sign = &openSign{p.Position, p.FrontSide}
+		x.opened++
 	case *packet.ClientBoundMapItemData:
 		if why := x.mapData(p); why != "" {
 			s.problem("map %d: %s", p.MapID, why)
@@ -549,6 +554,7 @@ func (s *session) hudState() object {
 	}
 	hud["toasts"] = toasts
 	hud["forms_open"] = len(x.under) + boolInt(x.form != nil)
+	hud["dialogs_opened"] = x.opened
 	bosses := []object{}
 	for _, id := range x.sortedBosses() {
 		b := x.bosses[id]

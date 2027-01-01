@@ -386,7 +386,35 @@ func (a *actor) flagList() []string {
 	return out
 }
 
-// view fills what scripts read of an entity.
+// An actorSummary is what the state has of each entity at every poll. The rest
+// of it comes for the asking.
+type actorSummary struct {
+	ID          uint64         `json:"runtime_id"`
+	Kind        string         `json:"type"`
+	Name        string         `json:"name"`
+	Position    vec            `json:"position"`
+	Velocity    vec            `json:"velocity"`
+	Yaw         float32        `json:"yaw"`
+	Pitch       float32        `json:"pitch"`
+	OnGround    bool           `json:"on_ground"`
+	Width       float32        `json:"width"`
+	Height      float32        `json:"height"`
+	CustomName  string         `json:"custom_name,omitempty"`
+	Health      *float32       `json:"health,omitempty"`
+	Variant     int32          `json:"variant"`
+	MarkVariant int32          `json:"mark_variant"`
+	Flags       []string       `json:"flags"`
+	Properties  map[string]any `json:"properties,omitempty"`
+	Model       *modelInfo     `json:"model,omitempty"`
+	Item        object         `json:"item,omitempty"`
+}
+
+func (s *session) summary(a *actor) actorSummary {
+	return actorSummary{a.ID, a.Kind, a.Name, a.Position, a.Velocity, a.Yaw, a.Pitch, a.OnGround, a.Width, a.Height, a.CustomName, a.Health,
+		a.Variant, a.MarkVariant, a.flagList(), s.propertiesOf(a), a.Model, s.itemView(a.stack)}
+}
+
+// viewActor fills what scripts read of an entity.
 func (s *session) viewActor(a *actor) *actor {
 	a.Flags = a.flagList()
 	a.NameTag = s.tagOf(a)
@@ -415,4 +443,12 @@ func (s *session) viewActor(a *actor) *actor {
 		a.Emote = ""
 	}
 	return a
+}
+
+// viewSelf is the local player in the same words, with what moves it here.
+func (s *session) viewSelf() *actor {
+	a := *s.viewActor(s.self())
+	a.Name, a.Position, a.Velocity = s.ownName(), s.feetOf(s.own), s.velocity
+	a.Yaw, a.HeadYaw, a.Pitch, a.OnGround, a.Health = s.yaw, s.yaw, s.pitch, s.ground, &s.health
+	return &a
 }

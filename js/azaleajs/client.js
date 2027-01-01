@@ -1398,6 +1398,9 @@ export class Client extends EventEmitter {
     const offsets = { down: [0, -1, 0], up: [0, 1, 0], north: [0, 0, -1], south: [0, 0, 1], west: [-1, 0, 0], east: [1, 0, 0] };
     const [dx, dy, dz] = offsets[face];
     const destination = vec(against).floored().offset(dx, dy, dz);
+    if (this.edition === 'bedrock') {
+      return this._placeOnBedrock(vec(against).floored(), face, destination);
+    }
     const placed = new Promise((resolve) => {
       const onUpdate = (update) => {
         if (update.position.equals(destination)) {
@@ -1422,6 +1425,22 @@ export class Client extends EventEmitter {
     native.addStat('place_attempts', 1);
     await this.blockInteract(against, face);
     return placed;
+  }
+
+  // Bedrock tells of no block update: the new block is looked for.
+  async _placeOnBedrock(against, face, destination) {
+    const before = this._world.getBlockState(destination)?.kind;
+    native.addStat('place_attempts', 1);
+    await this.blockInteract(against, face);
+    for (let tick = 0; tick < 100 && !this._ended; tick++) {
+      await this.waitTicks(1);
+      const now = this._world.getBlockState(destination);
+      if (now && now.kind !== 'air' && now.kind !== before) {
+        native.addStat('places', 1);
+        return now;
+      }
+    }
+    return null;
   }
 
   // Right-clicks (azalea's `start_use_item`): the block or entity in front within reach, else the held item (eating,
@@ -1547,9 +1566,94 @@ export class Client extends EventEmitter {
     });
   }
 
-  // The latest Bedrock snapshot, including the particle simulation and submitted draw count.
-  bedrockState() {
-    return this._op('bedrockState');
+  // The latest Bedrock snapshot, including the particle simulation and submitted draw count. With `topics` (an array of
+  // names: 'camera', 'sky', 'shapes', 'inventory'..., see BedrockTopics in the types) these parts of what the player
+  // knows, as of now: the snapshot leaves out what is large or seldom asked for.
+  bedrockState(topics) {
+    return this._op('bedrockState', topics === undefined ? undefined : { topics: [].concat(topics) });
+  }
+
+  // Bedrock only, from here to `readMap`. What the server registered: 'blocks', 'items', 'biomes', 'dimensions',
+  // 'entities', 'commands', 'recipes', 'trims', 'rules', 'shapes', or 'packets' (what this client does with each
+  // packet). With a name one entry, or null.
+  bedrockRegistry(kind, name) {
+    return this._op('bedrockRegistry', { kind, name });
+  }
+
+  // Everything known of an entity (or its id): flags, name tag, equipment, effects, seat, animations the server played.
+  // Without one, of this player.
+  bedrockEntity(entity) {
+    return this._op('bedrockEntity', { id: typeof entity === 'object' ? entity?.id : entity });
+  }
+
+  // Everything known of a block: its state, boxes, light, block entity, and a custom block's components.
+  bedrockBlock(position) {
+    const at = vec(position).floored();
+    return this._op('block', { x: at.x, y: at.y, z: at.z });
+  }
+
+  // The block entities (signs, chests, banners) near the player, nearest first: { kind: 'Sign', radius, limit }.
+  blockEntities(options = {}) {
+    return this._op('blockEntities', options);
+  }
+
+  // What is open in front of the player, or null: a form, an NPC's dialogue, a data driven screen, a sign to write, or
+  // the death screen, all in the words of the mc_dialog tool (title, body, inputs by key, buttons by number).
+  dialog() {
+    return this._op('dialog');
+  }
+
+  // Presses a button (its number or label; true or false for a question) after setting inputs by key or label.
+  answerDialog({ button = null, values = {} } = {}) {
+    return this._op('answerDialog', { button, values });
+  }
+
+  // Closes it as Escape does; with `busy` a form is answered as if the player could not see it at all. Null when
+  // nothing was open.
+  closeDialog({ busy = false } = {}) {
+    return this._op('closeDialog', { busy });
+  }
+
+  // Changes variables of the data store that a data driven screen shows.
+  setData(values) {
+    return this._op('setData', { values });
+  }
+
+  // Moves `count` items (the whole stack by default) between slots: { container, slot } with the container 'inventory'
+  // (0-8 the hotbar, 9-35 the rest), 'armor', 'offhand', 'cursor', 'window' or 'crafting'. Different items change
+  // places. bedrockState('inventory').requests tells what the server answered.
+  moveItem(from, to, count) {
+    return this._op('moveItem', { from, to, count });
+  }
+
+  // Picks the block or entity as the middle mouse button does.
+  pickBlock(position, withData = false) {
+    const at = vec(position).floored();
+    this._op('pickBlock', { x: at.x, y: at.y, z: at.z, data: withData });
+  }
+
+  pickEntity(entity, withData = false) {
+    return this._op('pickEntity', { id: typeof entity === 'number' ? entity : entity.id, data: withData });
+  }
+
+  // Gets off what the player rides.
+  dismount() {
+    this._op('dismount');
+  }
+
+  // Asks the server to open the player's inventory, or its settings form.
+  openInventory() {
+    this._op('openInventory');
+  }
+
+  openSettings() {
+    this._op('openSettings');
+  }
+
+  // A map's pixels and decorations: the held map, or the one with this id. Asks the server for one that is not known
+  // yet ({ known: false }); writes a PNG with `path`.
+  readMap({ id, path } = {}) {
+    return this._op('readMap', { id: id === undefined ? undefined : String(id), path });
   }
 
   bedrockInput(input) {
