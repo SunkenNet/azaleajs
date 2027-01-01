@@ -310,12 +310,12 @@ func shapeWidth(f *frame) float64 { return max(1, math.Round(float64(f.h)/540*sh
 func (s *session) drawTextShape(f *frame, x *shape, t *protocol.TextShape, origin vec) {
 	back := color.RGBA{0, 0, 0, 64}
 	setOptional(&back, t.BackgroundColour)
-	gap := 2
+	gap := lineHeight - glyphHeight
 	if t.LineGapHeight > 0 {
-		gap = int(max(0, min(64, math.Round(float64(t.LineGapHeight)/textPixel))))
+		// The gap is in blocks and comes to the usual one.
+		gap += int(max(0, min(256, math.Round(float64(t.LineGapHeight)/textPixel))))
 	}
 	right, up := f.cam.right, f.cam.up
-	front := true
 	if t.UseRotation {
 		turn := rotation(mgl64.Vec3{float64(x.rotation[0]), float64(x.rotation[1]), float64(x.rotation[2])})
 		to := func(v mgl64.Vec3) vec {
@@ -323,14 +323,15 @@ func (s *session) drawTextShape(f *frame, x *shape, t *protocol.TextShape, origi
 			return vec{float32(v[0]), float32(v[1]), float32(v[2])}
 		}
 		right, up = to(mgl64.Vec3{1, 0, 0}), to(mgl64.Vec3{0, 1, 0})
-		front = right.Cross(up).Dot(f.cam.eye.Sub(origin)) >= 0
 	}
 	ink := uint32(x.color.R)<<16 | uint32(x.color.G)<<8 | uint32(x.color.B)
-	// DepthTest is off for texts that show through walls.
+	// Without the depth test a text shows through walls.
 	s.drawPlate(f, plate{text: t.Text, at: origin, right: right, up: up, size: textPixel * x.scale, color: ink, alpha: float64(x.color.A) / 255, gap: gap,
-		back: back, through: !t.DepthTest, backPlate: front || t.ShowBackface, backText: front || t.ShowBackfaceText, flipped: !front})
+		back: back, through: !t.DepthTest, behindPlate: t.ShowBackface, behindText: t.ShowBackfaceText})
 }
 
+// A plate is a text that stands in the world. Both of its sides can be seen, so
+// from behind it is mirrored.
 type plate struct {
 	text      string
 	at        vec
@@ -341,32 +342,35 @@ type plate struct {
 	gap       int
 	back      color.RGBA
 	through   bool
-	backPlate bool
-	backText  bool
-	flipped   bool
-	owner     uint32
+	// The client can add plate and text once more, turned around for who stands
+	// behind. Each of them still shows from both sides, so that the letters are
+	// seen twice, once mirrored.
+	behindPlate, behindText bool
 }
 
 func (s *session) drawPlate(f *frame, p plate) {
 	t := s.assets.textImage(p.text, p.color, p.gap, s.tick)
-	// corners are those of a part of the text, from its top left in its pixels.
-	corners := func(x0, y0, x1, y1 float64, lift float32) [4]vec {
-		n := p.right.Cross(p.up).Mul(lift)
-		if p.flipped {
-			n = n.Mul(-1)
+	side := func(right vec, plate, text bool) {
+		// corners are those of a part of the text, from its top left in its pixels.
+		corners := func(x0, y0, x1, y1 float64, lift float32) [4]vec {
+			at := func(x, y float64) vec {
+				return p.at.Add(right.Cross(p.up).Mul(lift)).Add(right.Mul(float32(x-t.w/2) * p.size)).Sub(p.up.Mul(float32(y-t.h/2) * p.size))
+			}
+			return [4]vec{at(x0, y0), at(x1, y0), at(x1, y1), at(x0, y1)}
 		}
-		at := func(x, y float64) vec {
-			return p.at.Add(n).Add(p.right.Mul(float32(x-t.w/2) * p.size)).Sub(p.up.Mul(float32(y-t.h/2) * p.size))
+		if plate && p.back.A > 0 {
+			f.quad(corners(-1, -1, t.w+1, t.h+1, 0), [4][2]float32{}, paint{mode: paintBlend, through: p.through,
+				color: [4]float64{float64(p.back.R) / 255, float64(p.back.G) / 255, float64(p.back.B) / 255, float64(p.back.A) / 255}})
 		}
-		return [4]vec{at(x0, y0), at(x1, y0), at(x1, y1), at(x0, y1)}
+		if text {
+			tw, th := float32(t.im.Rect.Dx()), float32(t.im.Rect.Dy())
+			f.quad(corners(t.x, t.y, t.x+float64(tw)/t.k, t.y+float64(th)/t.k, .004), [4][2]float32{{0, 0}, {tw, 0}, {tw, th}, {0, th}},
+				paint{tex: t.im, mode: paintBlend, through: p.through, color: [4]float64{1, 1, 1, p.alpha}})
+		}
 	}
-	if p.backPlate && p.back.A > 0 {
-		f.quad(corners(-1, -1, t.w+1, t.h+1, 0), [4][2]float32{}, paint{mode: paintBlend, through: p.through,
-			color: [4]float64{float64(p.back.R) / 255, float64(p.back.G) / 255, float64(p.back.B) / 255, float64(p.back.A) / 255}})
-	}
-	if p.backText {
-		tw, th := float32(t.im.Rect.Dx()), float32(t.im.Rect.Dy())
-		f.quad(corners(t.x, t.y, t.x+float64(tw)/t.k, t.y+float64(th)/t.k, .004), [4][2]float32{{0, 0}, {tw, 0}, {tw, th}, {0, th}}, paint{tex: t.im, mode: paintBlend, through: p.through, color: [4]float64{1, 1, 1, p.alpha}})
+	side(p.right, true, true)
+	if p.behindPlate || p.behindText {
+		side(p.right.Mul(-1), p.behindPlate, p.behindText)
 	}
 }
 
@@ -400,7 +404,7 @@ func (s *session) drawMarkers(f *frame) {
 			f.line(to(l[0]), to(l[1]), shapeWidth(f), p)
 		}
 		s.drawPlate(f, plate{text: m.text, at: m.at.Add(vec{0, .9, 0}), right: f.cam.right, up: f.cam.up, size: textPixel, color: 0xffffff, alpha: 1, gap: 2,
-			back: color.RGBA{0, 0, 0, 64}, backPlate: true, backText: true})
+			back: color.RGBA{0, 0, 0, 64}})
 	}
 }
 

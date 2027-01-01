@@ -169,7 +169,7 @@ func (s *session) drawSign(f *frame, at protocol.BlockPos, state blockState, dat
 		}
 		ink := toRGB(t.Color)
 		color := uint32(channel(ink[0]*shade))<<16 | uint32(channel(ink[1]*shade))<<8 | uint32(channel(ink[2]*shade))
-		s.drawPlate(f, plate{text: s.readText(t.Text), at: center.Add(out.Mul(depth)), right: right, up: vec{0, 1, 0}, size: 1. / 96, color: color, alpha: 1, gap: 2, backText: true})
+		s.drawPlate(f, plate{text: s.readText(t.Text), at: center.Add(out.Mul(depth)), right: right, up: vec{0, 1, 0}, size: 1. / 96, color: color, alpha: 1, gap: 2})
 	}
 	side(front, out, right)
 	if !wall || strings.Contains(state.name, "hanging") {

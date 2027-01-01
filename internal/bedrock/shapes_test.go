@@ -128,3 +128,86 @@ func TestTextShapes(t *testing.T) {
 		t.Error("the moved text", x)
 	}
 }
+
+// The client draws a text on both of its sides, mirrored from behind. With the
+// backface it adds the text once more, turned around, and both are seen at once.
+func TestTheBackOfATextShape(t *testing.T) {
+	s, _ := plainsSession(t, nil, nil)
+	s.hideBody = true
+	// ink counts bright pixels left and right of the middle.
+	ink := func(from vec, turned bool, d protocol.TextShape) (int, int) {
+		d.Text, d.BackgroundColour = "F", some(color.RGBA{})
+		x := shapeOf(1, protocol.PrimitiveShapeText, mgl32.Vec3{0, 20, 4}, color.RGBA{255, 0, 0, 255}, &d)
+		x.Scale = some(float32(8))
+		if d.UseRotation && turned {
+			x.Rotation = some(mgl32.Vec3{0, 180, 0})
+		}
+		receive(t, s, &packet.PrimitiveShapes{Shapes: []protocol.PrimitiveShape{{NetworkID: 1}, x}})
+		s.freeCamera = lookAt(from, vec{0, 20, 4})
+		im := s.shot(320, 180)
+		left, right := 0, 0
+		for y := range 180 {
+			for x := range 320 {
+				if c := im.RGBAAt(x, y); c.R > 200 && c.G < 90 && c.B < 90 {
+					if x < 160 {
+						left++
+					} else {
+						right++
+					}
+				}
+			}
+		}
+		return left, right
+	}
+	before, behind := vec{0, 20, 0}, vec{0, 20, 8}
+	check := func(name string, left, right int, want string) {
+		t.Helper()
+		got := "both"
+		if left > right+right/4 {
+			got = "readable"
+		} else if right > left+left/4 {
+			got = "mirrored"
+		}
+		if left+right < 100 || got != want {
+			t.Errorf("%s: %d pixels left and %d right, so it is %s and not %s", name, left, right, got, want)
+		}
+	}
+	l, r := ink(before, false, protocol.TextShape{})
+	check("one that turns to the camera", l, r, "readable")
+	l, r = ink(before, false, protocol.TextShape{ShowBackface: true, ShowBackfaceText: true})
+	check("one that turns to the camera, with a back", l, r, "both")
+	l, r = ink(before, true, protocol.TextShape{UseRotation: true})
+	check("one with a rotation, from the front", l, r, "readable")
+	l, r = ink(behind, true, protocol.TextShape{UseRotation: true})
+	check("one with a rotation, from behind", l, r, "mirrored")
+	l, r = ink(behind, true, protocol.TextShape{UseRotation: true, ShowBackfaceText: true})
+	check("one with a rotation and a back, from behind", l, r, "both")
+}
+
+func TestTheGapBetweenLinesOfATextShape(t *testing.T) {
+	s, _ := plainsSession(t, nil, nil)
+	s.hideBody = true
+	rows := func(gap float32) int {
+		d := protocol.TextShape{Text: "HHH\nHHH", BackgroundColour: some(color.RGBA{}), LineGapHeight: gap}
+		x := shapeOf(1, protocol.PrimitiveShapeText, mgl32.Vec3{0, 20, 4}, color.RGBA{255, 0, 0, 255}, &d)
+		x.Scale = some(float32(4))
+		receive(t, s, &packet.PrimitiveShapes{Shapes: []protocol.PrimitiveShape{{NetworkID: 1}, x}})
+		s.freeCamera = lookAt(vec{0, 20, 0}, vec{0, 20, 4})
+		im, first, last := s.shot(320, 180), -1, 0
+		for y := range 180 {
+			for x := range 320 {
+				if c := im.RGBAAt(x, y); c.R > 200 && c.G < 90 {
+					if first < 0 {
+						first = y
+					}
+					last = y
+				}
+			}
+		}
+		return last - first
+	}
+	// Two lines are seventeen pixels of the letters high, and a gap adds to that.
+	if plain, wide := rows(0), rows(17*textPixel); plain < 20 || math.Abs(float64(wide)/float64(plain)-2) > .1 {
+		t.Errorf("without a gap the lines take %d pixels, with one %d", plain, wide)
+	}
+}

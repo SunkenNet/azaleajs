@@ -367,7 +367,7 @@ func (s *session) drawNameTag(f *frame, a *actor) {
 	if t.Below != "" {
 		text += "\n" + t.Below
 	}
-	p := plate{text: text, at: at, right: f.cam.right, up: f.cam.up, size: size, color: 0xffffff, alpha: 1, gap: 2, back: color.RGBA{0, 0, 0, 90}, backPlate: true, backText: true}
+	p := plate{text: text, at: at, right: f.cam.right, up: f.cam.up, size: size, color: 0xffffff, alpha: 1, gap: 2, back: color.RGBA{0, 0, 0, 90}}
 	if behind {
 		faint := p
 		faint.through, faint.alpha, faint.back.A = true, .25, 30

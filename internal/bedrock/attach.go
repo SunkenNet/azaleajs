@@ -516,7 +516,7 @@ func (s *session) drawPainting(f *frame, a *actor, owner uint32, light float64) 
 	// Without its picture a painting is one colour and its name.
 	c := rgb(nameColor(a.painting))
 	f.quad(front, [4][2]float32{}, paint{color: [4]float64{float64(c[0]) * light, float64(c[1]) * light, float64(c[2]) * light, 1}, owner: owner})
-	s.drawPlate(f, plate{text: a.painting, at: center.Add(out.Mul(.05)), right: right, up: vec{0, 1, 0}, size: min(.02, 2*w/80), color: 0xffffff, alpha: 1, gap: 2, backText: true})
+	s.drawPlate(f, plate{text: a.painting, at: center.Add(out.Mul(.05)), right: right, up: vec{0, 1, 0}, size: min(.02, 2*w/80), color: 0xffffff, alpha: 1, gap: 2})
 }
 
 // playedAnimation is an animation that the server started on an entity.
