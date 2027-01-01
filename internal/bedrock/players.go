@@ -103,6 +103,12 @@ func (s *session) changeSkin(p *packet.PlayerSkin) {
 			a.player, a.animator = look, nil
 		}
 	}
+	if l := s.players[p.UUID]; l != nil && l.unique == s.data.EntityUniqueID {
+		own := s.self()
+		own.player, own.animator = look, nil
+		hand := handModel(look.texture())
+		s.hand = &hand
+	}
 }
 
 // looks are those of a player entity, from the list unless it changed since.

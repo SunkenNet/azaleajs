@@ -219,6 +219,9 @@ export class Players {
 
   async clickDialog(name, button, values) {
     const bot = this.bot(name);
+    if (button === undefined && bot.client.edition !== 'bedrock') {
+      throw new Error('give a button: its number or its label');
+    }
     const started = Date.now();
     const answer = await bot.clickDialog(button, values, CLICK_ANSWER_MILLIS);
     return { clicked: button, did: answer.did, shownAgain: answer.shownAgain, dialog: this.dialog(name), chat: bot.chatSince(started) };

@@ -25,21 +25,18 @@ var (
 	handMove = mgl64.Vec3{-13.5, -10, 12}
 )
 
-// The dialer logs in with an opaque black 64x32 skin unless given one, so a
-// replay without login data draws the same arm.
-var defaultSkin = func() *image.NRGBA {
-	im := image.NewNRGBA(image.Rect(0, 0, 64, 32))
-	for i := 3; i < len(im.Pix); i += 4 {
-		im.Pix[i] = 255
-	}
-	return im
-}()
+// plainLogin gives the player a skin to log in with. The dialer's own is black.
+func plainLogin() login.ClientData {
+	size := plainSkin.Rect.Size()
+	return login.ClientData{SkinData: base64.StdEncoding.EncodeToString(plainSkin.Pix), SkinImageWidth: size.X, SkinImageHeight: size.Y}
+}
 
+// loginSkin is the skin that the player logged in with.
 func loginSkin(data login.ClientData) *image.NRGBA {
 	raw, err := base64.StdEncoding.DecodeString(data.SkinData)
 	w, h := data.SkinImageWidth, data.SkinImageHeight
 	if err != nil || w < 64 || h < 32 || w > 512 || h > 512 || len(raw) != w*h*4 {
-		return defaultSkin
+		return plainSkin
 	}
 	im := image.NewNRGBA(image.Rect(0, 0, w, h))
 	copy(im.Pix, raw)
@@ -77,7 +74,7 @@ func handModel(skin *image.NRGBA) posedModel {
 	return out
 }
 
-var defaultHand = handModel(defaultSkin)
+var defaultHand = handModel(plainSkin)
 
 // drawFirstPerson draws the empty hand, or what the player holds, over the world.
 func (s *session) drawFirstPerson(f *frame, light *lighting, params tuning) {

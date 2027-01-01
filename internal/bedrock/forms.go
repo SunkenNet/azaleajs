@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"maps"
 	"math"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -434,246 +433,6 @@ func (s *session) closeDialogue() error {
 	return s.npcRequest(d, packet.NPCRequestActionExecuteClosingCommands, 0)
 }
 
-// dataScreen is a screen that the client draws from variables of the server,
-// the data store, and that answers by changing some of them.
-type dataScreen struct {
-	id       string
-	form     uint32
-	instance *uint32
-}
-
-type storedValue struct {
-	value any
-	count uint32
-}
-
-const (
-	maxStored  = 1 << 14
-	maxScreens = 64
-)
-
-func storeValue(v protocol.DataStoreValue) any {
-	switch v.ControlType {
-	case protocol.DataStoreControlDouble:
-		return finite(v.DoubleValue)
-	case protocol.DataStoreControlBoolean:
-		return v.BoolValue
-	}
-	return clip(v.StringValue, maxFormText)
-}
-
-func (x *screenState) updateStore(list []protocol.DataStoreChangeEntry) {
-	if x.store == nil {
-		x.store = map[string]storedValue{}
-	}
-	set := func(name string, v protocol.DataStoreValue, count uint32) {
-		name = clip(name, 1024)
-		if _, known := x.store[name]; known || len(x.store) < maxStored {
-			x.store[name] = storedValue{storeValue(v), count}
-		}
-	}
-	for _, e := range list {
-		switch e.ChangeType {
-		case protocol.DataStoreChangeTypeUpdate:
-			set(e.Update.VariableName, e.Update.Value, e.Update.UpdateCount)
-		case protocol.DataStoreChangeTypeChange:
-			set(e.Change.VariableName, e.Change.NewValue, e.Change.UpdateCount)
-		case protocol.DataStoreChangeTypeRemoval:
-			// Removing a variable removes what is inside it too.
-			name := clip(e.Removal.VariableName, 1024)
-			for key := range x.store {
-				if key == name || strings.HasPrefix(key, name+".") || strings.HasPrefix(key, name+"[") {
-					delete(x.store, key)
-				}
-			}
-		}
-	}
-}
-
-func (s *session) showScreen(p *packet.ClientBoundDataDrivenUIShowScreen) {
-	d := dataScreen{id: clip(p.ScreenID, 256), form: p.FormID}
-	if v, ok := p.DataInstanceID.Value(); ok {
-		d.instance = &v
-	}
-	x := &s.screen
-	x.screens = slices.DeleteFunc(x.screens, func(o dataScreen) bool { return o.form == d.form })
-	if len(x.screens) < maxScreens {
-		x.screens = append(x.screens, d)
-		x.opened++
-	}
-}
-
-func (s *session) closeScreens(id protocol.Optional[uint32]) error {
-	form, one := id.Value()
-	reason := packet.DataDrivenScreenCloseReasonProgrammaticCloseAll
-	if one {
-		reason = packet.DataDrivenScreenCloseReasonProgrammaticClose
-	}
-	x := &s.screen
-	closing := slices.Clone(x.screens)
-	for _, d := range closing {
-		if one && d.form != form {
-			continue
-		}
-		if err := s.closeScreen(d, reason); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func (s *session) closeScreen(d dataScreen, reason string) error {
-	x := &s.screen
-	x.screens = slices.DeleteFunc(x.screens, func(o dataScreen) bool { return o.form == d.form })
-	s.answered(object{"kind": "screen", "screen": d.id, "form_id": d.form, "reason": reason})
-	return s.send(&packet.ServerBoundDataDrivenScreenClosed{FormID: d.form, CloseReason: reason})
-}
-
-// setStored changes a variable from the client's side.
-func (s *session) setStored(name string, value any) error {
-	old, ok := s.screen.store[name]
-	if !ok {
-		return fmt.Errorf("the data store has no %q", name)
-	}
-	v := protocol.DataStoreValue{}
-	switch x := value.(type) {
-	case float64:
-		v.ControlType, v.DoubleValue = protocol.DataStoreControlDouble, x
-	case bool:
-		v.ControlType, v.BoolValue = protocol.DataStoreControlBoolean, x
-	case string:
-		v.ControlType, v.StringValue = protocol.DataStoreControlString, x
-	default:
-		return fmt.Errorf("%q takes a number, a text, true or false", name)
-	}
-	s.screen.store[name] = storedValue{storeValue(v), old.count + 1}
-	return s.send(&packet.ServerBoundDataStore{Update: protocol.DataStoreUpdate{VariableName: name, Value: v, UpdateCount: old.count + 1}})
-}
-
-// Parts of a data driven screen by the names of its variables: the list of its
-// elements, and the buttons outside of it.
-var screenPart = regexp.MustCompile(`^(.*?)((?:layout|elements|buttons)\[(\d+)\]|closeButton|submitButton|button\d+|title|header|body)(?:\.(.+))?$`)
-
-type dataElement struct {
-	Part    string         `json:"part"`
-	Type    string         `json:"type"`
-	Text    string         `json:"text,omitempty"`
-	Visible bool           `json:"visible"`
-	Fields  map[string]any `json:"fields"`
-	// press is the variable that counts the clicks.
-	press string
-	set   string
-	order int
-}
-
-// dataElements reads the elements of the screens from the data store. The store
-// says nothing of its layout, so the names of its variables have to.
-func (s *session) dataElements() (string, []dataElement) {
-	parts := map[string]*dataElement{}
-	title := ""
-	for _, name := range slices.Sorted(maps.Keys(s.screen.store)) {
-		m := screenPart.FindStringSubmatch(name)
-		if m == nil {
-			continue
-		}
-		value := s.screen.store[name].value
-		if m[2] == "title" || m[2] == "header" {
-			if text, ok := value.(string); ok && (m[4] == "" || m[4] == "text" || m[4] == "value") {
-				title = s.readText(text)
-			}
-			continue
-		}
-		e := parts[m[2]]
-		if e == nil {
-			e = &dataElement{Part: m[2], Visible: true, Fields: map[string]any{}, order: 1 << 20}
-			if m[3] != "" {
-				e.order, _ = strconv.Atoi(m[3])
-			}
-			parts[m[2]] = e
-		}
-		field := m[4]
-		e.Fields[field] = value
-		lower := strings.ToLower(field)
-		switch {
-		case strings.HasSuffix(lower, "_visible"):
-			if on, ok := value.(bool); ok && on {
-				e.Type = strings.TrimSuffix(lower, "_visible")
-			}
-		case lower == "visible":
-			e.Visible, _ = value.(bool)
-		case lower == "label" || lower == "text" || lower == "title" || lower == "" && e.Text == "":
-			if text, ok := value.(string); ok {
-				e.Text = s.readText(text)
-			}
-		case strings.HasSuffix(lower, "onclick"):
-			e.press = name
-		case strings.HasSuffix(lower, "value") || lower == "toggled" || lower == "selected" || lower == "selectedindex":
-			e.set = name
-		}
-	}
-	list := make([]dataElement, 0, len(parts))
-	for _, e := range parts {
-		if e.Type == "" {
-			switch {
-			case e.press != "":
-				e.Type = "button"
-			case e.set != "":
-				e.Type = "input"
-			default:
-				e.Type = "label"
-			}
-		}
-		list = append(list, *e)
-	}
-	slices.SortFunc(list, func(a, b dataElement) int {
-		if a.order != b.order {
-			return a.order - b.order
-		}
-		return strings.Compare(a.Part, b.Part)
-	})
-	return title, list
-}
-
-func (s *session) pressScreen(button any, values map[string]any) (string, error) {
-	_, elements := s.dataElements()
-	for _, key := range slices.Sorted(maps.Keys(values)) {
-		name := key
-		for _, e := range elements {
-			if e.set != "" && (e.Part == key || strings.EqualFold(trimColor(e.Text), key)) {
-				name = e.set
-			}
-		}
-		if err := s.setStored(name, values[key]); err != nil {
-			return "", err
-		}
-	}
-	if button == nil {
-		if len(values) == 0 {
-			return "", fmt.Errorf("give a button, or values by variable")
-		}
-		return "set values", nil
-	}
-	var labels []string
-	var presses []dataElement
-	for _, e := range elements {
-		if e.press != "" && e.Visible {
-			labels = append(labels, e.Text)
-			presses = append(presses, e)
-		}
-	}
-	name, isText := button.(string)
-	at := slices.IndexFunc(presses, func(e dataElement) bool { return isText && (e.Part == name || e.press == name) })
-	if at < 0 {
-		var err error
-		if at, err = buttonIndex(labels, button); err != nil {
-			return "", err
-		}
-	}
-	e := presses[at]
-	clicks, _ := s.screen.store[e.press].value.(float64)
-	return "pressed " + e.Part, s.setStored(e.press, clicks+1)
-}
-
 // answerDialog presses a button of, or submits, whatever is in front.
 func (s *session) answerDialog(button any, values map[string]any) (object, error) {
 	x := &s.screen
@@ -770,19 +529,6 @@ func (s *session) closeDialog(busy bool) (object, error) {
 	return nil, nil
 }
 
-func (s *session) screensState() []object {
-	out := []object{}
-	title, elements := s.dataElements()
-	for _, d := range s.screen.screens {
-		row := object{"screen": d.id, "form_id": d.form, "title": title, "elements": elements}
-		if d.instance != nil {
-			row["data_instance"] = *d.instance
-		}
-		out = append(out, row)
-	}
-	return out
-}
-
 // dialogView is what is in front in the words of the Java tools: a title, a
 // body, inputs by key and buttons by number.
 func (s *session) dialogView() any {
@@ -802,6 +548,9 @@ func (s *session) dialogView() any {
 				row := object{"key": strconv.Itoa(i), "type": e.Type, "label": e.Text, "value": e.Value}
 				if len(e.Options) > 0 {
 					row["options"] = e.Options
+					if at, ok := e.Value.(int); ok && at >= 0 && at < len(e.Options) {
+						row["selected"] = e.Options[at]
+					}
 				}
 				if e.Type == "slider" {
 					row["min"], row["max"], row["step"] = e.Min, e.Max, e.Step
@@ -834,21 +583,7 @@ func (s *session) dialogView() any {
 		}
 		return object{"kind": "npc", "title": x.dialogue.Name, "body": []string{x.dialogue.Text}, "scene": x.dialogue.Scene, "inputs": []object{}, "buttons": buttons}
 	case len(x.screens) > 0:
-		d := x.screens[len(x.screens)-1]
-		title, elements := s.dataElements()
-		body, inputs, buttons := []string{}, []object{}, []object{}
-		for _, e := range elements {
-			switch {
-			case !e.Visible:
-			case e.press != "":
-				buttons = append(buttons, object{"button": len(buttons), "label": e.Text, "part": e.Part, "action": e.press})
-			case e.set != "":
-				inputs = append(inputs, object{"key": e.Part, "type": e.Type, "label": e.Text, "value": x.store[e.set].value, "variable": e.set})
-			default:
-				body = append(body, e.Text)
-			}
-		}
-		return object{"kind": "screen", "screen": d.id, "form_id": d.form, "title": title, "body": body, "inputs": inputs, "buttons": buttons}
+		return s.readScreen(x.screens[len(x.screens)-1]).dialog()
 	case s.life.dead:
 		return object{"kind": "death", "title": "You died", "body": append([]string{}, s.life.deathText...), "inputs": []object{},
 			"buttons": []object{{"button": 0, "label": "Respawn", "action": "respawn"}}}

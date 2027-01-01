@@ -32,19 +32,21 @@ type screenState struct {
 	// opened counts every form, dialogue, screen and sign the server showed.
 	opened int
 	// under are the forms that the one in front covers.
-	under     []*form
-	settings  *form
-	dialogue  *dialogue
-	screens   []dataScreen
-	store     map[string]storedValue
-	sign      *openSign
-	maps      map[int64]*mapPicture
-	mapAsked  map[int64]bool
-	totemAt   uint64
-	totemOn   bool
-	cracks    map[protocol.BlockPos]*crack
-	answers   []object
-	animation object
+	under    []*form
+	settings *form
+	dialogue *dialogue
+	screens  []dataScreen
+	store    map[string]storedValue
+	// storeBytes is the size of all names and texts in it.
+	storeBytes int
+	sign       *openSign
+	maps       map[int64]*mapPicture
+	mapAsked   map[int64]bool
+	totemAt    uint64
+	totemOn    bool
+	cracks     map[protocol.BlockPos]*crack
+	answers    []object
+	animation  object
 }
 
 type timedText struct {
@@ -474,7 +476,7 @@ func (s *session) receiveScreen(pk packet.Packet) (bool, error) {
 	case *packet.ClientBoundDataDrivenUIReload:
 		s.note("ClientBoundDataDrivenUIReload", object{})
 	case *packet.ClientBoundDataStore:
-		x.updateStore(p.Updates)
+		s.updateStore(p.Updates)
 	case *packet.OpenSign:
 		x.sign = &openSign{p.Position, p.FrontSide}
 		x.opened++
@@ -523,6 +525,7 @@ func (s *session) stepScreen() {
 	}
 	s.stepShapes()
 	s.stepCracks()
+	s.checkScreens()
 }
 
 // answered keeps how the last dialogs were closed, for scripts that check it.

@@ -58,6 +58,9 @@ func featureServer(t *testing.T, received chan<- packet.Packet) string {
 				case "form":
 					_ = c.WritePacket(&packet.ModalFormRequest{FormID: forms, FormData: []byte(`{"type":"custom_form","title":"Details","content":[{"type":"input","text":"Name"},{"type":"toggle","text":"Loud","default":false}]}`)})
 					forms++
+				case "screen":
+					_ = c.WritePacket(dataScreen())
+					_ = c.WritePacket(&packet.ClientBoundDataDrivenUIShowScreen{ScreenID: "minecraft:custom_form", FormID: 8, DataInstanceID: protocol.Option(uint32(8))})
 				case "chest":
 					_ = c.WritePacket(&packet.ContainerOpen{WindowID: 3, ContainerType: protocol.ContainerTypeContainer, ContainerPosition: protocol.BlockPos{1, bedrocktest.Ground, 1}, ContainerEntityUniqueID: -1})
 					_ = c.WritePacket(&packet.InventoryContent{WindowID: 3, Content: make([]protocol.ItemInstance, 27)})
@@ -66,6 +69,12 @@ func featureServer(t *testing.T, received chan<- packet.Packet) string {
 				}
 			case *packet.ModalFormResponse:
 				_ = c.WritePacket(&packet.Text{TextType: packet.TextTypeSystem, Message: "form said " + string(optional(p.ResponseData))})
+			case *packet.ServerBoundDataStore:
+				value := p.Update.Value.StringValue
+				if p.Update.Value.ControlType == protocol.DataStoreControlDouble {
+					value = fmt.Sprint(p.Update.Value.DoubleValue)
+				}
+				_ = c.WritePacket(&packet.Text{TextType: packet.TextTypeSystem, Message: strings.TrimPrefix(p.Update.VariableName, screenRoot) + " is " + value})
 			case *packet.ItemStackRequest:
 				_ = c.WritePacket(&packet.ItemStackResponse{Responses: []protocol.ItemStackResponse{{Status: protocol.ItemStackResponseStatusOK, RequestID: p.Requests[0].RequestID}}})
 			case *packet.MapInfoRequest:
@@ -78,6 +87,46 @@ func featureServer(t *testing.T, received chan<- packet.Packet) string {
 			}
 		}
 	})
+}
+
+const screenRoot = "minecraft.custom_form_data_8."
+
+// dataScreen has a dropdown, a text and two buttons, of which one is disabled.
+func dataScreen() packet.Packet {
+	pk := &packet.ClientBoundDataStore{}
+	set := func(name string, v protocol.DataStoreValue) {
+		pk.Updates = append(pk.Updates, protocol.DataStoreChangeEntry{ChangeType: protocol.DataStoreChangeTypeChange, Change: protocol.DataStoreChange{VariableName: screenRoot + name, NewValue: v, UpdateCount: 1}})
+	}
+	text := func(name, v string) {
+		set(name, protocol.DataStoreValue{ControlType: protocol.DataStoreControlString, StringValue: v})
+	}
+	number := func(name string, v float64) {
+		set(name, protocol.DataStoreValue{ControlType: protocol.DataStoreControlDouble, DoubleValue: v})
+	}
+	on := func(names ...string) {
+		for _, name := range names {
+			set(name, protocol.DataStoreValue{ControlType: protocol.DataStoreControlBoolean, BoolValue: true})
+		}
+	}
+	text("title", "Shop")
+	number("layout.length", 4)
+	on("layout[0].dropdown_visible", "layout[0].visible", "layout[0].items.__is_array")
+	text("layout[0].label", "Colour")
+	text("layout[0].items", `[{"value":0,"label":"Red"},{"value":5,"label":"Blue"}]`)
+	number("layout[0].value", 0)
+	on("layout[1].textfield_visible", "layout[1].visible")
+	text("layout[1].label", "Name")
+	text("layout[1].text", "")
+	on("layout[2].button_visible", "layout[2].visible")
+	text("layout[2].label", "Buy")
+	number("layout[2].onClick", 0)
+	on("layout[3].button_visible", "layout[3].visible", "layout[3].disabled")
+	text("layout[3].label", "Sell")
+	number("layout[3].onClick", 0)
+	on("closeButton.button_visible", "closeButton.visible")
+	text("closeButton.label", "Close")
+	number("closeButton.onClick", 0)
+	return pk
 }
 
 func optional[T any](v protocol.Optional[T]) T {
@@ -158,6 +207,23 @@ func TestBedrockToolsOverALocalConnection(t *testing.T) {
 	expect("the server got it", at(clicked, "chat"), `[form said ["Ada",true]]`)
 	expect("nothing is open", at(call("mc_dialog", ""), "open"), false)
 	expect("closing nothing", at(call("mc_dialog_close", ""), "closed"), false)
+
+	// A data driven screen: its inputs change the server's variables, and what is disabled is refused.
+	call("mc_chat", `,"message":"screen"`)
+	met = call("mc_wait_for", `,"dialog":true,"seconds":5`)
+	expect("a screen opened", at(met, "by", "dialog", "title"), "Shop")
+	shop := call("mc_dialog", "")
+	expect("the choices", at(shop, "inputs", 0, "options"), "[Red Blue]")
+	expect("the chosen one", at(shop, "inputs", 0, "selected"), "Red")
+	expect("a text field is an input", at(shop, "inputs", 1, "type"), "input")
+	expect("the disabled button", at(shop, "buttons", 1, "disabled"), true)
+	clicked = call("mc_dialog_click", `,"button":"Buy","values":{"Name":"Ada","Colour":"Blue"}`)
+	expect("the press", at(clicked, "did"), "pressed Buy")
+	expect("the server's variables", at(clicked, "chat"), "[layout[0].value is 5 layout[1].text is Ada layout[2].onClick is 1]")
+	expect("values alone", at(call("mc_dialog_click", `,"values":{"Colour":0}`), "dialog", "inputs", 0, "selected"), "Red")
+	refused := rpc(t, stdio, "mc_dialog_click", `{"player":"Tester","button":"Sell"}`)
+	expect("a disabled button", strings.Contains(textOf(refused), "is disabled, so a player cannot use it"), true)
+	expect("closed by its button", at(call("mc_dialog_click", `,"button":"Close"`), "dialog", "open"), false)
 
 	// A container, with Java's numbers for its slots.
 	call("mc_chat", `,"message":"chest"`)

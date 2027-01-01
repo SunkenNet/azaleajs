@@ -269,57 +269,6 @@ func TestNPCDialogue(t *testing.T) {
 	}
 }
 
-func TestDataDrivenScreens(t *testing.T) {
-	s, sent := plainsSession(t, nil, nil)
-	value := func(v any) protocol.DataStoreValue {
-		switch x := v.(type) {
-		case string:
-			return protocol.DataStoreValue{ControlType: protocol.DataStoreControlString, StringValue: x}
-		case bool:
-			return protocol.DataStoreValue{ControlType: protocol.DataStoreControlBoolean, BoolValue: x}
-		}
-		return protocol.DataStoreValue{ControlType: protocol.DataStoreControlDouble, DoubleValue: v.(float64)}
-	}
-	set := func(name string, v any) protocol.DataStoreChangeEntry {
-		return protocol.DataStoreChangeEntry{ChangeType: protocol.DataStoreChangeTypeUpdate, Update: protocol.DataStoreUpdate{VariableName: name, Value: value(v), UpdateCount: 1}}
-	}
-	receive(t, s, &packet.ClientBoundDataStore{Updates: []protocol.DataStoreChangeEntry{
-		set("custom_form_data.title", "Shop"), set("custom_form_data.layout[0].label_visible", true), set("custom_form_data.layout[0].text", "Welcome"),
-		set("custom_form_data.layout[1].toggle_visible", true), set("custom_form_data.layout[1].label", "Gift"), set("custom_form_data.layout[1].toggled", false),
-		set("custom_form_data.layout[2].button_visible", true), set("custom_form_data.layout[2].label", "Buy"), set("custom_form_data.layout[2].onClick", 0.),
-		set("custom_form_data.closeButton.label", "Close"), set("custom_form_data.closeButton.onClick", 0.)}},
-		&packet.ClientBoundDataDrivenUIShowScreen{ScreenID: "minecraft:custom_form", FormID: 3, DataInstanceID: protocol.Option(uint32(1))})
-	picture(t, "screen-data-driven", s.shot(960, 540))
-	screens := s.topic(t, "data_screens")
-	if at(t, screens, 0, "screen") != "minecraft:custom_form" || at(t, screens, 0, "title") != "Shop" || at(t, screens, 0, "elements", 2, "text") != "Buy" {
-		t.Error(screens)
-	}
-	if got := s.state()["screens"].([]string); got[len(got)-1] != "minecraft:custom_form" {
-		t.Error(got)
-	}
-	if _, err := s.call(request{Cmd: "answer", Values: map[string]any{"Gift": true}, Button: json.RawMessage(`"Buy"`)}); err != nil {
-		t.Fatal(err)
-	}
-	var updates []protocol.DataStoreUpdate
-	for _, pk := range *sent {
-		if p, ok := pk.(*packet.ServerBoundDataStore); ok {
-			updates = append(updates, p.Update)
-		}
-	}
-	if len(updates) != 2 || updates[0].VariableName != "custom_form_data.layout[1].toggled" || !updates[0].Value.BoolValue ||
-		updates[1].VariableName != "custom_form_data.layout[2].onClick" || updates[1].Value.DoubleValue != 1 {
-		t.Error(updates)
-	}
-	receive(t, s, &packet.ClientBoundDataDrivenUICloseScreen{FormID: protocol.Option(uint32(3))})
-	if r := lastSent[*packet.ServerBoundDataDrivenScreenClosed](t, sent); r.FormID != 3 || r.CloseReason != packet.DataDrivenScreenCloseReasonProgrammaticClose {
-		t.Error(r)
-	}
-	receive(t, s, &packet.ClientBoundDataStore{Updates: []protocol.DataStoreChangeEntry{{ChangeType: protocol.DataStoreChangeTypeRemoval, Removal: protocol.DataStoreRemoval{VariableName: "custom_form_data"}}}})
-	if n := len(s.screen.store); n != 0 {
-		t.Error("the store still has", n)
-	}
-}
-
 func TestInputLocksStopThePlayer(t *testing.T) {
 	s, _ := plainsSession(t, nil, nil)
 	for range 10 {

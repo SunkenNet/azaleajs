@@ -97,7 +97,7 @@ func dial(addr, name string) *link {
 		world.DefaultBlockRegistry.Finalize()
 		order := map[string]int{}
 		t := newTap()
-		d := minecraft.Dialer{IdentityData: login.IdentityData{DisplayName: name}, DisablePortFollowing: true,
+		d := minecraft.Dialer{IdentityData: login.IdentityData{DisplayName: name}, ClientData: plainLogin(), DisablePortFollowing: true,
 			ErrorLog: slog.New(t), PacketFunc: t.packet,
 			DownloadResourcePack: func(id uuid.UUID, _ string, current, _ int) bool {
 				order[id.String()] = current

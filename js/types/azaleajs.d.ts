@@ -385,8 +385,45 @@ declare module 'azaleajs:client' {
     title: string; body: string[];
     /** Of a form: 'form' (buttons), 'modal' (two buttons) or 'custom_form' (inputs). */
     type?: string; form_id?: number; settings?: boolean; scene?: string; screen?: string;
-    inputs: { key: string; type: string; label: string; value: unknown; options?: string[]; min?: number; max?: number; step?: number; placeholder?: string; variable?: string }[];
-    buttons: { button: number; label: string; image?: { type: string; data: string } | null; action?: string; part?: string }[];
+    /**
+     * type is 'input' (a text), 'toggle', 'slider', 'dropdown' or 'step_slider'. A dropdown's value is the number of an
+     * option in a form, and the value of one of its items in a data driven screen; selected is what it shows.
+     */
+    inputs: {
+      key: string; type: string; label: string; value: unknown; options?: string[]; selected?: string; items?: BedrockScreenItem[];
+      min?: number; max?: number; step?: number; placeholder?: string; description?: string; tooltip?: string;
+      /** A client does not let the player use it, and answerDialog refuses it. */
+      disabled?: boolean;
+      part?: string; variable?: string;
+    }[];
+    buttons: { button: number; label: string; image?: { type: string; data: string } | BedrockScreenImage | null; action?: string; part?: string; description?: string; tooltip?: string; disabled?: boolean }[];
+    /** The pictures of a data driven screen. */
+    images?: BedrockScreenImage[];
+  }
+  export interface BedrockScreenItem { value: number; label: string; description?: string }
+  /** width is the share of the form's width; found is false when no pack of the server has the picture. */
+  export interface BedrockScreenImage { type: 'path'; data: string; pack: string; width: number; found: boolean }
+
+  /** A data driven screen as the variables of the data store make it. */
+  export interface BedrockScreen {
+    screen: string; form_id: number; data_instance?: number; title: string;
+    /** The X in the corner. */
+    top_close_button: boolean;
+    /** How the names of its variables start. */
+    variables: string;
+    /** What cannot be read, or not as a client would expect it. Empty for a good screen. */
+    problems: string[];
+    elements: {
+      /** 'layout[3]', 'closeButton', 'body' or 'button1'. */
+      part: string;
+      /** From the variable that ends in _visible: header, label, divider, spacer, button, toggle, slider, dropdown, textfield, image. */
+      type: string;
+      visible: boolean; disabled: boolean; text?: string; description?: string; tooltip?: string;
+      value?: string | number | boolean; items?: BedrockScreenItem[]; range?: { min: number; max: number; step: number }; image?: BedrockScreenImage;
+      /** The variable that counts its clicks, and the one that holds its value. */
+      press?: string; set?: string;
+      problem?: string; fields: Record<string, string | number | boolean>;
+    }[];
   }
 
   export interface BedrockSlot {
@@ -428,7 +465,7 @@ declare module 'azaleajs:client' {
       aim_assist: Record<string, any> | null; aim_assist_registry: Record<string, any> | null; control_scheme: string; player_effects: boolean; listener: string; splines: number;
     };
     chunks: { loaded_columns: number; render_distance_blocks: number };
-    data_screens: { screen: string; form_id: number; title: string; data_instance?: number; elements: { part: string; type: string; text?: string; visible: boolean; fields: Record<string, unknown> }[] }[];
+    data_screens: BedrockScreen[];
     data_store: Record<string, string | number | boolean>;
     dialog: BedrockDialog | null;
     /** How the last dialogs were answered or closed. */
@@ -825,11 +862,15 @@ declare module 'azaleajs:client' {
     blockEntities(options?: { kind?: string; radius?: number; limit?: number }): { position: [number, number, number]; id: string; data: any; sign?: { front: string; back: string; waxed: boolean }; open?: number }[];
     /** Bedrock only. The form, NPC dialogue, data driven screen, sign or death screen in front, or null. */
     dialog(): BedrockDialog | null;
-    /** Bedrock only. Presses a button (number or label; true or false for a question) after setting inputs by key or label. */
+    /**
+     * Bedrock only. Presses a button (number or label; true or false for a question) after setting inputs by key or label.
+     * A data driven screen also takes values alone. Throws for what a client would not let the player do: a control that
+     * is disabled or not visible, a number out of range, an item that is not there.
+     */
     answerDialog(answer?: { button?: number | string | boolean | null; values?: Record<string, unknown> }): { kind: string; did: string; [more: string]: any };
     /** Bedrock only. Closes it as Escape does, or answers a form as a busy player. Null when nothing was open. */
     closeDialog(options?: { busy?: boolean }): { kind: string; did: string } | null;
-    /** Bedrock only. Changes variables of the data store behind a data driven screen. */
+    /** Bedrock only. Changes variables of the data store behind a data driven screen by their full names, unchecked. */
     setData(values: Record<string, string | number | boolean>): void;
     /** Bedrock only. Moves a stack, or part of it, between slots. */
     moveItem(from: BedrockSlot, to: BedrockSlot, count?: number): { request: number; moved: number; swapped: boolean };

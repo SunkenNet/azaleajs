@@ -466,3 +466,42 @@ func TestSkinsOutliveTheList(t *testing.T) {
 		t.Error("beyond the limit")
 	}
 }
+
+// The body that a camera outside of the player sees wears the skin of the login,
+// until the server gives the player another one.
+func TestTheOwnBodyWearsItsSkin(t *testing.T) {
+	s, _ := plainsSession(t, nil, nil)
+	s.freeCamera = &cameraPose{Position: vec{.5, 5.2, 4}, Yaw: 180}
+	colours := func() (dark, red, shown int) {
+		s.hideBody = true
+		without := s.render(320, 180, defaults)
+		s.hideBody = false
+		with := s.render(320, 180, defaults)
+		for y := range 180 {
+			for x := range 320 {
+				c := with.RGBAAt(x, y)
+				if c == without.RGBAAt(x, y) {
+					continue
+				}
+				shown++
+				dark += boolInt(c.R < 24 && c.G < 24 && c.B < 24)
+				red += boolInt(c.R > 2*c.G && c.R > 2*c.B)
+			}
+		}
+		return dark, red, shown
+	}
+	s.skin = loginSkin(plainLogin())
+	stepTicks(s, 1)
+	picture(t, "own-body", s.render(640, 360, defaults))
+	if dark, red, shown := colours(); shown < 1000 || dark*10 > shown || red*2 > shown {
+		t.Errorf("of %d pixels %d are black and %d red", shown, dark, red)
+	}
+	id := uuid.New()
+	receive(t, s, &packet.PlayerList{Entries: []protocol.PlayerListEntry{{UUID: id, EntityUniqueID: s.data.EntityUniqueID, Username: "Tester", Skin: skinOf(s.skin, nil)}}})
+	changed := drawn(64, 64, func(int, int) color.NRGBA { return color.NRGBA{220, 30, 30, 255} })
+	receive(t, s, &packet.PlayerSkin{UUID: id, Skin: skinOf(changed, nil)})
+	stepTicks(s, 1)
+	if _, red, shown := colours(); red*10 < shown*8 {
+		t.Errorf("of %d pixels %d are red after the change", shown, red)
+	}
+}

@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"image"
 	"image/draw"
@@ -24,6 +25,8 @@ import (
 
 // A layer is one pack's files keyed by lower-case slash path from the pack root.
 type layer struct {
+	// id is the number that the pack gives itself.
+	id    string
 	name  string
 	files map[string][]byte
 	// problems say what of the pack could not be read.
@@ -136,6 +139,7 @@ func networkLayers(packs []*resource.Pack, order map[string]int, subPacks map[st
 		if l.files == nil {
 			continue
 		}
+		l.id = p.UUID().String()
 		l.useSubPack(subPacks[p.UUID().String()])
 		if p.Encrypted() {
 			l.without("the whole pack", "it is encrypted, which this client does not undo")
@@ -210,7 +214,11 @@ type assets struct {
 	fonts       map[int]*image.NRGBA
 	texts       map[textKey]*image.NRGBA
 	rims        map[*image.NRGBA][]rim
-	problems    []string
+	// packs are the numbers and names of all packs.
+	packs map[string]bool
+	// unread says why a texture cannot be had.
+	unread   map[string]error
+	problems []string
 }
 
 func (a *assets) problem(format string, args ...any) {
@@ -224,7 +232,12 @@ func loadAssets(layers []layer) *assets {
 		geometries: map[string]*geometry{}, animations: map[string]*animation{}, controllers: map[string]*animController{},
 		renderers: map[string]*renderController{}, images: map[string]*image.NRGBA{}, sounds: map[string]*soundDefinition{}, blockTex: newBlockTextures(),
 		attachables: map[string][]*attachable{}, fogs: map[string]fogDef{}, biomes: map[string]*biomeLook{}, itemTex: map[string][]string{},
-		soundEvents: map[string]eventSound{}, lang: map[string]string{}, fonts: map[int]*image.NRGBA{}, texts: map[textKey]*image.NRGBA{}, rims: map[*image.NRGBA][]rim{}}
+		soundEvents: map[string]eventSound{}, lang: map[string]string{}, fonts: map[int]*image.NRGBA{}, texts: map[textKey]*image.NRGBA{}, rims: map[*image.NRGBA][]rim{},
+		packs: map[string]bool{}, unread: map[string]error{}}
+	for _, l := range layers {
+		a.packs[strings.ToLower(l.id)], a.packs[strings.ToLower(l.name)] = true, true
+	}
+	delete(a.packs, "")
 	// Lowest precedence first, so a higher pack replaces both its files and
 	// any definitions with the same identifier.
 	for i := len(layers) - 1; i >= 0; i-- {
@@ -599,43 +612,53 @@ func parseColor(raw map[string]json.RawMessage) (*[4]*molang, error) {
 
 func (a *assets) texture(ref string) (*image.NRGBA, error) {
 	key := strings.ToLower(strings.TrimSuffix(strings.TrimSuffix(ref, ".png"), ".tga"))
-	if im, ok := a.images[key]; ok {
-		if im == nil {
-			return nil, fmt.Errorf("texture %s unavailable", ref)
-		}
+	if im := a.images[key]; im != nil {
 		return im, nil
 	}
-	a.images[key] = nil
+	if err := a.unread[key]; err != nil {
+		return nil, err
+	}
+	im, err := a.readTexture(key)
+	if err != nil {
+		err = fmt.Errorf("texture %s %w", clip(ref, 256), err)
+		if len(a.unread) < 1<<12 {
+			a.unread[key] = err
+		}
+		return nil, err
+	}
+	a.images[key] = im
+	return im, nil
+}
+
+func (a *assets) readTexture(key string) (*image.NRGBA, error) {
 	file, ok := a.packFile(key, ".png", ".tga")
 	if !ok {
-		return nil, fmt.Errorf("texture %s not found", ref)
+		return nil, errors.New("not found")
 	}
 	data := a.files[file]
 	if strings.HasSuffix(file, ".tga") {
 		im, err := decodeTGA(data)
 		if err != nil {
-			return nil, fmt.Errorf("texture %s: %w", ref, err)
+			return nil, fmt.Errorf("cannot be read: %w", err)
 		}
-		a.images[key] = im
 		return im, nil
 	}
 	cfg, err := png.DecodeConfig(bytes.NewReader(data))
 	if err != nil {
-		return nil, fmt.Errorf("texture %s: %w", ref, err)
+		return nil, fmt.Errorf("cannot be read: %w", err)
 	}
 	if cfg.Width > 2048 || cfg.Height > 2048 {
-		return nil, fmt.Errorf("texture %s larger than 2048 pixels", ref)
+		return nil, errors.New("larger than 2048 pixels")
 	}
 	decoded, err := png.Decode(bytes.NewReader(data))
 	if err != nil {
-		return nil, fmt.Errorf("texture %s: %w", ref, err)
+		return nil, fmt.Errorf("cannot be read: %w", err)
 	}
 	im, ok := decoded.(*image.NRGBA)
 	if !ok {
 		im = image.NewNRGBA(decoded.Bounds())
 		draw.Draw(im, im.Bounds(), decoded, decoded.Bounds().Min, draw.Src)
 	}
-	a.images[key] = im
 	return im, nil
 }
 

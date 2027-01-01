@@ -1,7 +1,9 @@
 package bedrock
 
 import (
+	"bytes"
 	"encoding/json"
+	"image"
 	"net"
 	"slices"
 	"strings"
@@ -76,6 +78,7 @@ func (c *control) until(what string, ok func(state map[string]any) bool) map[str
 
 func TestPlayOverALocalConnection(t *testing.T) {
 	received := make(chan packet.Packet, 1024)
+	skins := make(chan *image.NRGBA, 1)
 	second := bedrocktest.Serve(t, func(l *minecraft.Listener, c *minecraft.Conn) {
 		d := testGame()
 		d.WorldName, d.Dimension = "second", 1
@@ -87,6 +90,7 @@ func TestPlayOverALocalConnection(t *testing.T) {
 	})
 	host, port, _ := net.SplitHostPort(second)
 	first := bedrocktest.Serve(t, func(_ *minecraft.Listener, c *minecraft.Conn) {
+		skins <- loginSkin(c.ClientData())
 		if c.StartGame(testGame()) != nil {
 			return
 		}
@@ -117,6 +121,9 @@ func TestPlayOverALocalConnection(t *testing.T) {
 	state := c.until("title", func(s map[string]any) bool {
 		return s["in_world"] == true && at(t, s, "hud", "title", "text") == "hello" && s["frame_count"].(float64) > 5
 	})
+	if skin := <-skins; !bytes.Equal(skin.Pix, plainSkin.Pix) {
+		t.Error("the player joins with a skin of", skin.Rect, "that is not the plain one")
+	}
 	if at(t, state, "packets", "received", "StartGame") != 1. || !slices.Contains(at(t, state, "packets", "ignored").([]any), any("LabTable")) || at(t, state, "session", "latency_answers") != 1. {
 		t.Error("the packets of the join count too", state["packets"], state["session"])
 	}

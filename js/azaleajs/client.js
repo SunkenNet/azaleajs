@@ -1604,7 +1604,8 @@ export class Client extends EventEmitter {
     return this._op('dialog');
   }
 
-  // Presses a button (its number or label; true or false for a question) after setting inputs by key or label.
+  // Presses a button (its number or label; true or false for a question) after setting inputs by key or label. A data
+  // driven screen also takes values alone. What a client would not let the player do throws.
   answerDialog({ button = null, values = {} } = {}) {
     return this._op('answerDialog', { button, values });
   }
@@ -1615,7 +1616,7 @@ export class Client extends EventEmitter {
     return this._op('closeDialog', { busy });
   }
 
-  // Changes variables of the data store that a data driven screen shows.
+  // Changes variables of the data store that a data driven screen shows, by their full names and unchecked.
   setData(values) {
     return this._op('setData', { values });
   }

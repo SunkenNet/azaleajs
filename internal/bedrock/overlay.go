@@ -290,7 +290,7 @@ func (s *session) drawToasts(c *canvas) {
 func (c *canvas) panel(title string, w, h int) (x, y int) {
 	c.rect(0, 0, c.w+1, c.h+1, plateColor, .45)
 	x, y = (c.w-w)/2, (c.h-h)/2
-	c.rect(x, y, w, h, panelColor, .97)
+	c.rect(x, y, w, h, panelColor, 1)
 	c.frame(x, y, w, h, panelEdge, 1)
 	c.rect(x+1, y+1, w-2, 13, 0x45484f, 1)
 	c.text(title, x+w/2, y+4, 1, inkColor, 1, .5, false)
@@ -347,33 +347,35 @@ func (s *session) drawScreens(c *canvas) {
 	}
 }
 
+const panelWidth = 250
+
 func (s *session) drawForm(c *canvas, f *form) {
-	w, h := min(c.w-20, 250), c.h-24
-	if f.Type == "modal" {
-		h = min(h, 110)
-	}
-	px, py := c.panel(f.Title, w, h)
-	y, bottom := py+18, py+h-4
-	if f.Content != "" {
-		y += c.paragraph(f.Content, px+8, y, w-16, max(1, (bottom-y)/lineHeight/2), inkColor, 1) + 3
-	}
-	if f.Problem != "" {
-		c.paragraph(f.Problem, px+8, y, w-16, 3, 0xff6060, 1)
-		return
-	}
-	if f.Type == "custom_form" {
-		bottom -= 18
-	}
-	for i, e := range f.Elements {
-		if y+12 > bottom {
-			c.text("... "+strconv.Itoa(len(f.Elements)-i)+" more", px+w/2, bottom-8, 1, 0xb0b0b0, 1, .5, false)
-			break
+	height := func(c *canvas) int {
+		if f.Type == "modal" {
+			return min(c.h-24, 110)
 		}
-		y += s.drawElement(c, &f.Elements[i], f, e.Type, px+8, y, w-16) + 3
+		return c.h - 24
 	}
-	if f.Type == "custom_form" {
-		c.button(cmpOr(f.Submit, "Submit"), px+8, py+h-18, w-16, focusColor)
+	draw := func(c *canvas) int {
+		w, h := min(c.w-20, panelWidth), height(c)
+		px, py := c.panel(f.Title, w, h)
+		y, bottom := py+18, py+h-4
+		if f.Content != "" {
+			y += c.paragraph(f.Content, px+8, y, w-16, max(1, (bottom-y)/lineHeight/2), inkColor, 1) + 3
+		}
+		if f.Problem != "" {
+			return y + c.paragraph(f.Problem, px+8, y, w-16, 3, 0xff6060, 1)
+		}
+		if f.Type == "custom_form" {
+			bottom -= 18
+			c.button(cmpOr(f.Submit, "Submit"), px+8, bottom+4, w-16, focusColor)
+		}
+		end := c.stack(len(f.Elements), px+8, y, w-16, bottom, func(c *canvas, i, y int) int {
+			return s.drawElement(c, &f.Elements[i], f, f.Elements[i].Type, px+8, y, w-16)
+		})
+		return end - bottom + c.h
 	}
+	draw(c.roomFor(draw))
 }
 
 func (s *session) drawElement(c *canvas, e *formElement, f *form, kind string, x, y, w int) int {
@@ -461,48 +463,5 @@ func (s *session) drawWindow(c *canvas) {
 			y += (i/9 - 1) * 19
 		}
 		cell(px+7+i%9*19, y, it.Stack)
-	}
-}
-
-func (s *session) drawDataScreen(c *canvas) {
-	title, elements := s.dataElements()
-	if title == "" {
-		title = s.screen.screens[len(s.screen.screens)-1].id
-	}
-	w, h := min(c.w-20, 250), c.h-24
-	px, py := c.panel(title, w, h)
-	y := py + 18
-	for _, e := range elements {
-		if !e.Visible || e.Part == "closeButton" {
-			continue
-		}
-		if y+14 > py+h {
-			return
-		}
-		switch {
-		case e.press != "":
-			y += c.button(e.Text, px+8, y, w-16, 0x555a63) + 3
-		case e.set != "":
-			kind := "input"
-			value := s.screen.store[e.set].value
-			element := formElement{Text: e.Text, Value: value}
-			switch v := value.(type) {
-			case bool:
-				kind = "toggle"
-			case float64:
-				kind = "slider"
-				element.Max = max(1, v)
-				for field, n := range e.Fields {
-					if f, ok := n.(float64); ok && strings.HasPrefix(strings.ToLower(field), "max") {
-						element.Max = f
-					} else if ok && strings.HasPrefix(strings.ToLower(field), "min") {
-						element.Min = f
-					}
-				}
-			}
-			y += s.drawElement(c, &element, nil, kind, px+8, y, w-16) + 3
-		default:
-			y += c.paragraph(e.Text, px+8, y, w-16, 6, inkColor, 1) + 3
-		}
 	}
 }

@@ -3,6 +3,7 @@ package bedrock
 import (
 	"fmt"
 	"image"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 )
@@ -275,6 +276,39 @@ type canvas struct {
 	a     *assets
 	tick  uint64
 	alpha float64
+	// idle is for measuring: nothing is drawn.
+	idle bool
+}
+
+func (c canvas) blank() *canvas { c.idle = true; return &c }
+
+// roomFor is a canvas with smaller letters when something is too tall for this
+// one, as nothing scrolls here.
+func (c *canvas) roomFor(tall func(*canvas) int) *canvas {
+	for c.scale > 1 && tall(c.blank()) > c.h {
+		next := *c
+		next.scale--
+		next.w, next.h = c.im.Rect.Dx()/next.scale, c.im.Rect.Dy()/next.scale
+		c = &next
+	}
+	return c
+}
+
+// stack draws n things below each other as far as there is room, says how many
+// are left, and gives where it ended.
+func (c *canvas) stack(n, x, y, w, bottom int, draw func(c *canvas, i, y int) int) int {
+	for i := range n {
+		rest := 0
+		if i+1 < n {
+			rest = lineHeight
+		}
+		if !c.idle && y+draw(c.blank(), i, y)+rest > bottom {
+			c.text("... "+strconv.Itoa(n-i)+" more", x+w/2, min(y, bottom-lineHeight), 1, 0xb0b0b0, 1, .5, false)
+			return bottom
+		}
+		y += draw(c, i, y) + 3
+	}
+	return y
 }
 
 func newCanvas(im *image.RGBA, a *assets, tick uint64) *canvas {
@@ -295,6 +329,9 @@ func (c *canvas) pixel(x, y int, color [3]uint8, alpha float64) {
 func rgb8(c uint32) [3]uint8 { return [3]uint8{uint8(c >> 16), uint8(c >> 8), uint8(c)} }
 
 func (c *canvas) rect(x, y, w, h int, color uint32, alpha float64) {
+	if c.idle {
+		return
+	}
 	k := c.scale
 	for py := max(0, y*k); py < min(c.im.Rect.Dy(), (y+h)*k); py++ {
 		for px := max(0, x*k); px < min(c.im.Rect.Dx(), (x+w)*k); px++ {
@@ -320,6 +357,9 @@ func (c *canvas) width(text string) int {
 
 // line draws one line with its top left at a place, size times as large.
 func (c *canvas) line(line []styled, x, y, size int, color uint32, alpha float64, shadow bool) {
+	if c.idle {
+		return
+	}
 	k := c.scale * size
 	px0, py0 := x*c.scale, y*c.scale
 	for i, s := range line {
@@ -403,7 +443,7 @@ func (c *canvas) paragraph(text string, x, y, width, lines int, color uint32, al
 
 // picture draws part of a texture, in shares of its size.
 func (c *canvas) picture(im *image.NRGBA, u0, v0, u1, v1 float64, x, y, w, h int, tint uint32, alpha float64) {
-	if im == nil {
+	if im == nil || c.idle {
 		return
 	}
 	k := c.scale
