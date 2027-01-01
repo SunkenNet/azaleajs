@@ -1616,6 +1616,33 @@ export class Client extends EventEmitter {
     return this._op('closeDialog', { busy });
   }
 
+  // With a copy of the game's own pack (bedrockAssets) its screens are laid out as the client does it, with what the
+  // server's packs change in them. These four work on the screen in front, or on the HUD when there is none. Places are
+  // in pixels of the interface from the top left, for a picture as large as the last one (960x540 before the first):
+  // `size` has how many there are.
+  //
+  // Every part that shows: { screen, size, cursor, parts: [{ name, type, x, y, width, height, text, texture, button }] }.
+  // `name` leaves only those whose name, type, text, texture or button has it.
+  screenLayout({ name } = {}) {
+    return this._op('screenLayout', { name });
+  }
+
+  // Moves the mouse there. Answers what is under it, and the text that it brings up beside it.
+  pointAt(x, y) {
+    return this._op('pointAt', { x, y });
+  }
+
+  // Clicks there: a button, a switch, a list, a slot (`button` 'right' and `shift` count as in clickSlot). `text` is
+  // typed into a field. Throws for what the client would not let the player use.
+  clickAt(x, y, { button = 'left', shift = false, text } = {}) {
+    return this._op('clickAt', { x, y, button, shift, text });
+  }
+
+  // Turns the mouse wheel there by so many pixels, down when positive.
+  scrollAt(x, y, by) {
+    return this._op('scrollAt', { x, y, by });
+  }
+
   // Changes variables of the data store that a data driven screen shows, by their full names and unchecked.
   setData(values) {
     return this._op('setData', { values });

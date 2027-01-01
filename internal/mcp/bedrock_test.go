@@ -2,8 +2,10 @@ package mcp
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -195,6 +197,7 @@ func TestBedrockToolsOverALocalConnection(t *testing.T) {
 	expect("the shape", at(state, "shapes", 0, "text"), "a shape")
 	expect("the sound", at(state, "sounds", "recent", 0, "name"), "test.ding")
 	expect("what an unknown topic is told", strings.Contains(jsonv.Marshal(rpc(t, stdio, "mc_bedrock_state", `{"player":"Tester","topics":["nothing"]}`)), "expected one of actors"), true)
+	expect("a layout without a copy of the game's pack", strings.Contains(jsonv.Marshal(rpc(t, stdio, "mc_ui", `{"player":"Tester"}`)), "only with a copy of the game's own resource pack"), true)
 	expect("the registry", at(call("mc_bedrock_registry", `,"kind":"items","name":"minecraft:stick"`), "name"), "minecraft:stick")
 
 	// A form: it is announced, shown, filled in and answered.
@@ -258,6 +261,86 @@ func TestBedrockToolsOverALocalConnection(t *testing.T) {
 		}
 	}
 	expect("left", at(call("mc_close", "")), "Tester left the server")
+}
+
+// With a copy of the game's pack the screens are laid out from its UI files, and
+// the mouse works on them.
+func TestTheMouseOnABedrockScreen(t *testing.T) {
+	address := featureServer(t, make(chan packet.Packet, 1024))
+	folder := scriptsFolder(t, "bedrock-ui")
+	pack := t.TempDir()
+	for name, data := range map[string]string{
+		"blocks.json": `{}`, "ui/_ui_defs.json": `{"ui_defs": ["ui/hud_screen.json", "ui/server_form.json"]}`,
+		"ui/hud_screen.json": `{"namespace": "hud", "hud_screen": {"type": "screen", "controls": [{"title": {"type": "label", "text": "#hud_title_text_string", "bindings": [{"binding_name": "#hud_title_text_string"}]}}]}}`,
+		"ui/server_form.json": `{"namespace": "server_form",
+			"third_party_server_screen": {"type": "screen", "controls": [{"forms": {"type": "panel", "factory": {"name": "server_form_factory", "control_ids": {"custom_form": "server_form.custom_form"}}}}]},
+			"custom_form": {"type": "stack_panel", "orientation": "vertical", "size": [200, "100%c"], "controls": [
+				{"inputs": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "collection_name": "custom_form", "factory": {"name": "inputs", "control_ids": {"toggle": "@server_form.switch", "input": "@server_form.field"}},
+					"bindings": [{"binding_name": "#custom_form_length", "binding_name_override": "#collection_length"}]}},
+				{"submit": {"type": "button", "size": ["100%", 20], "button_mappings": [{"from_button_id": "button.menu_select", "to_button_id": "button.submit_custom_form", "mapping_type": "pressed"}]}}]},
+			"switch": {"type": "toggle", "size": ["100%", 20], "toggle_name": "x"},
+			"field": {"type": "edit_box", "size": ["100%", 20], "controls": [{"typed": {"type": "label", "text": "#custom_input_text", "bindings": [{"binding_name": "#custom_input_text", "binding_type": "collection", "binding_collection_name": "custom_form"}]}}]}}`,
+	} {
+		file := filepath.Join(pack, filepath.FromSlash(name))
+		if err := errors.Join(os.MkdirAll(filepath.Dir(file), 0o755), os.WriteFile(file, []byte(data), 0o644)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Chdir(t.TempDir())
+	connect := common.DefaultConnectArgs()
+	connect.Edition = common.EditionBedrock
+	connect.Server, connect.BedrockAssets = &address, &pack
+	stdio := newServer(connect, folder, 1)
+	defer stdio.close()
+	call := func(name, args string) jsonv.Value {
+		t.Helper()
+		answer := rpc(t, stdio, name, fmt.Sprintf(`{"player":"Tester"%s}`, args))
+		if isErrorOf(answer) != false {
+			t.Fatalf("%s: %s", name, jsonv.Marshal(answer))
+		}
+		if text := textOf(answer); strings.HasPrefix(text, "{") {
+			return mustParse(t, text)
+		}
+		return nil
+	}
+	at := func(v jsonv.Value, path ...string) string { return jsonv.Marshal(jsonv.Path(v, path...)) }
+	part := func(layout jsonv.Value, name string) jsonv.Value {
+		t.Helper()
+		list, _ := jsonv.AsArray(jsonv.Get(layout, "parts"))
+		for _, p := range list {
+			if at(p, "name") == `"`+name+`"` {
+				return p
+			}
+		}
+		t.Fatalf("no %s in %s", name, jsonv.Marshal(layout))
+		return nil
+	}
+	call("mc_launch", "")
+	call("mc_wait_for", `,"near":{"x":0.5,"y":48,"z":0.5},"seconds":5`)
+	if hud := call("mc_ui", ""); at(hud, "screen") != `"hud.hud_screen"` || at(part(hud, "title"), "text") != `"Hello"` {
+		t.Error("the HUD", jsonv.Marshal(hud))
+	}
+	call("mc_chat", `,"message":"form"`)
+	call("mc_wait_for", `,"dialog":true,"seconds":5`)
+	click := func(name, more string) jsonv.Value {
+		t.Helper()
+		p := part(call("mc_ui", ""), name)
+		x, _ := jsonv.AsF64(jsonv.Get(p, "x"))
+		y, _ := jsonv.AsF64(jsonv.Get(p, "y"))
+		return call("mc_ui", fmt.Sprintf(`,"action":"click","x":%g,"y":%g%s`, x+5, y+5, more))
+	}
+	// Parts that a factory made have the names of their definitions.
+	click("field", `,"text":"Ada"`)
+	click("switch", "")
+	if typed := part(call("mc_ui", `,"name":"label"`), "typed"); at(typed, "text") != `"Ada"` {
+		t.Error("the field", jsonv.Marshal(typed))
+	}
+	if sent := click("submit", ""); at(sent, "chat") != `["form said [\"Ada\",true]"]` || at(sent, "dialog") != "null" {
+		t.Error("the form", jsonv.Marshal(sent))
+	}
+	if state := call("mc_bedrock_state", `,"topics":["asserts"]`); at(state, "asserts") != "[]" {
+		t.Error("asserts", jsonv.Marshal(state))
+	}
 }
 
 func TestBedrockFeatureReport(t *testing.T) {
