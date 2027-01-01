@@ -257,6 +257,7 @@ func (a *assets) over() *assets {
 	b.files, b.origin, b.rank = map[string][]byte{}, map[string]string{}, map[string]int{}
 	b.images, b.pcm, b.unread = map[string]*image.NRGBA{}, nil, map[string]error{}
 	b.fonts, b.signs, b.texts, b.rims = map[int]*image.NRGBA{}, map[signKey]sign{}, map[textKey]textPicture{}, map[*image.NRGBA][]rim{}
+	b.uiTextures = map[string]*uiTexture{}
 	// What cannot be read of the game's own pack is no fault of the server.
 	b.packs, b.problems = map[string]bool{}, nil
 	return &b

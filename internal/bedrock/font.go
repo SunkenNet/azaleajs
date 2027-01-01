@@ -45,11 +45,21 @@ const (
 	lineHeight  = 10
 )
 
-var builtinRows = func() [95][7]uint8 {
-	var out [95][7]uint8
+// Letters that reach below the line, two rows of them as far as the eighth.
+var lowRows = map[rune][8]uint8{
+	'g': {0, 0, 0x0e, 0x11, 0x11, 0x0f, 0x01, 0x1e}, 'j': {1, 0, 1, 1, 1, 1, 0x11, 0x0e}, 'p': {0, 0, 0x1e, 0x11, 0x11, 0x1e, 0x10, 0x10},
+	'q': {0, 0, 0x0f, 0x11, 0x11, 0x0f, 0x01, 0x01}, 'y': {0, 0, 0x11, 0x11, 0x11, 0x0f, 0x01, 0x1e}, ',': {0, 0, 0, 0, 0, 0, 0x10, 0x10}, ';': {0, 0, 0x10, 0, 0, 0, 0x10, 0x10},
+}
+
+// builtinRows are the eight rows of every letter.
+var builtinRows = func() [95][8]uint8 {
+	var out [95][8]uint8
 	for i := range out {
 		for row := range 7 {
 			fmt.Sscanf(fontRows[i*14+row*2:i*14+row*2+2], "%02x", &out[i][row])
+		}
+		if low, ok := lowRows[rune(' '+i)]; ok {
+			out[i] = low
 		}
 	}
 	return out

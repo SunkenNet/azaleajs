@@ -3,6 +3,8 @@ package bedrock
 import (
 	"fmt"
 	"image"
+	"math"
+	"math/bits"
 	"slices"
 	"strings"
 )
@@ -37,10 +39,11 @@ var sheetIndex = func() map[rune]int {
 
 // pageInk is how wide the letters from ! on are on the client's page of Latin
 // letters, whose pixels are half as large.
-const pageInk = "146776133772426" + "6566666666" + "2256566" + "66666666576666667667676767" + "363673" + "66666566556576666665676666" + "4147"
+const pageInk = "15677713377242665666666662256566666666665766666" +
+	"67667676676363673666665665565766666656676664147"
 
 // capitalInk is the same for its small capitals, from A on.
-const capitalInk = "56665566555656666656676677"
+const capitalInk = "56665566555656666667666676"
 
 // A sign is a character as the client draws it, in pixels of the interface at
 // the normal size of a text.
@@ -255,25 +258,70 @@ var ownSheet = func() *image.NRGBA {
 	return im
 }()
 
-// ownRows are the seven rows of a letter, or of the one most like it.
-func ownRows(r rune) ([7]uint8, bool) {
+// ownRows are the eight rows of a letter, or of the one most like it.
+func ownRows(r rune) ([8]uint8, bool) {
 	if p, ok := plainRunes[r]; ok {
 		r = p
 	}
 	i := int(r - ' ')
 	if i < 0 || i >= len(builtinRows) {
-		return [7]uint8{}, false
+		return [8]uint8{}, false
 	}
 	return builtinRows[i], true
 }
 
 const smallCapitals = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘꞯʀꜱᴛᴜᴠᴡxʏᴢ"
 
+// stretch makes more rows of a letter by repeating those with the least ink, so
+// that its lines stay thin.
+func stretch(rows []uint8, n int) []uint8 {
+	times := make([]int, len(rows))
+	for i := range times {
+		times[i] = 1
+	}
+	for have := len(rows); have < n; have++ {
+		least, best := math.MaxInt, 0
+		for i, row := range rows {
+			ink := bits.OnesCount8(row)
+			if ink == 0 {
+				ink = 6
+			}
+			if cost := 8*times[i] + ink; cost < least {
+				least, best = cost, i
+			}
+		}
+		times[best]++
+	}
+	var out []uint8
+	for i, bits := range rows {
+		for range times[i] {
+			out = append(out, bits)
+		}
+	}
+	return out
+}
+
+// pageRows tells which of its rows a letter has, how many they become on a page
+// and where they begin there.
+func pageRows(r rune) (from, to, rows, top int) {
+	switch {
+	case strings.ContainsRune("acemnorsuvwxz", r):
+		return 2, 7, 8, 6
+	case strings.ContainsRune("bdfhiklt", r):
+		return 0, 7, 11, 3
+	case strings.ContainsRune("gpqy,", r):
+		return 2, 8, 10, 6
+	case strings.ContainsRune("j;", r):
+		return 0, 8, 13, 3
+	}
+	return 0, 7, 10, 4
+}
+
 // ownPages are the same letters thinner and taller, as the pages have them: the
 // printable ones, and after them the small capitals.
 var ownPages = func() *image.NRGBA {
 	im := image.NewNRGBA(image.Rect(0, 0, 256, 256))
-	draw := func(cell int, r rune, width, top int, rows []int) {
+	draw := func(cell int, r rune, width, from, to, rows, top int) {
 		shape, _ := ownRows(r)
 		used := uint8(0)
 		for _, bits := range shape {
@@ -284,23 +332,24 @@ var ownPages = func() *image.NRGBA {
 			used >>= 1
 			own--
 		}
-		for y, from := range rows {
+		for y, bits := range stretch(shape[from:to], rows) {
 			for x := range width {
 				at := x
 				if width > 1 {
 					at = (2*x*(own-1) + width - 1) / (2 * (width - 1))
 				}
-				if shape[from]&(0x10>>at) != 0 {
+				if bits&(0x10>>at) != 0 {
 					setInk(im, cell%16*16+x, cell/16*16+top+y)
 				}
 			}
 		}
 	}
 	for i := range pageInk {
-		draw(i+1, rune('!'+i), int(pageInk[i]-'0'), 4, []int{0, 1, 1, 2, 3, 4, 4, 5, 5, 6})
+		from, to, rows, top := pageRows(rune('!' + i))
+		draw(i+1, rune('!'+i), int(pageInk[i]-'0'), from, to, rows, top)
 	}
 	for i := range capitalInk {
-		draw(len(pageInk)+1+i, rune('A'+i), int(capitalInk[i]-'0'), 6, []int{0, 1, 2, 3, 4, 4, 5, 6})
+		draw(len(pageInk)+1+i, rune('A'+i), int(capitalInk[i]-'0'), 0, 7, 8, 6)
 	}
 	return im
 }()

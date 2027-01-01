@@ -33,16 +33,20 @@ func (f *fixed) Item(collection string, i int, name string) (any, bool) {
 }
 func (f *fixed) Products(name string) []Product { return f.products[name] }
 
-// square letters are 5 wide and 10 high, and break nowhere.
+// square letters are 5 wide and 10 high, and break wherever they must.
 type square struct{}
 
 func (square) Set(text string, style Style, width, height float64) Block {
-	w, h := float64(5*len(text)), 10.
-	cut := width >= 0 && w > width
-	if cut {
-		w = width
+	each := len(text)
+	if width >= 0 {
+		each = max(1, min(each, int(width/5)))
 	}
-	return Block{W: w, H: h, Cut: cut, Data: text}
+	lines := max(1, (len(text)+each-1)/max(1, each))
+	cut := height >= 0 && float64(lines*10) > max(10, height)
+	if cut {
+		lines = max(1, int(height/10))
+	}
+	return Block{W: float64(5 * each), H: float64(10 * lines), Cut: cut, Data: text}
 }
 func (square) Localize(text string) string { return strings.TrimPrefix(text, "translated.") }
 
@@ -442,12 +446,13 @@ func TestLengths(t *testing.T) {
 			{"narrow@t.p": {"type": "label", "text": "abcd", "max_size": [15, "default"]}},
 			{"empty@t.p": {}},
 			{"filled@t.p": {"size": ["fill", 3]}},
-			{"wrapped@t.p": {"size": ["100%c + 10px", "100%c + 10px"], "controls": [{"inner@t.p": {"type": "label", "text": "abc", "max_size": ["100%", "default"]}}]}}
+			{"wrapped@t.p": {"size": ["100%c + 10px", "100%c + 10px"], "controls": [{"inner@t.p": {"type": "label", "text": "abc", "max_size": ["100%", "default"]}}]}},
+			{"tall@t.p": {"size": ["30%", "100%c + 1px"], "controls": [{"between@t.p": {"size": ["100%", "100%c"], "controls": [{"lines@t.p": {"type": "label", "text": "0123456789abcdefghij", "size": ["100% - 10px", "default"]}}]}}]}}
 		]}`))
 	quiet(t, s)
 	at(t, s, map[string]string{
 		"pixels": "0,0 12x13", "share": "0,0 100x28", "less": "0,0 180x85", "square": "0,0 100x100", "square2": "0,0 61x30", "sum": "0,0 32x10", "most": "0,0 20x7", "o": "0,0 20x7",
-		"left": "0,0 33x5", "limits": "0,0 20x50", "text": "0,0 20x10", "both": "0,0 20x4", "narrow": "0,0 15x10", "empty": "0,0 200x100", "filled": "0,0 200x3", "wrapped": "0,0 25x20", "inner": "0,0 15x10",
+		"left": "0,0 33x5", "limits": "0,0 20x50", "text": "0,0 20x10", "both": "0,0 20x4", "narrow": "0,0 15x20", "empty": "0,0 200x100", "filled": "0,0 200x3", "wrapped": "0,0 25x20", "inner": "0,0 15x10", "tall": "0,0 60x21", "lines": "0,0 50x20",
 	})
 }
 
@@ -648,6 +653,23 @@ func TestAnimations(t *testing.T) {
 		if got := ease(tc.name, tc.t); math.Abs(got-tc.v) > 1e-6 {
 			t.Errorf("%s at %g is %g, not %g", tc.name, tc.t, got, tc.v)
 		}
+	}
+}
+
+// What a factory made a while ago is that far into its animations, with all that
+// is in it.
+func TestAnimationsOfWhatWasMadeBefore(t *testing.T) {
+	m := &fixed{products: map[string][]Product{"titles": {{Key: "1", Since: 8}}}}
+	l := Load([]Pack{one(`"fade": {"anim_type": "alpha", "duration": 4, "from": 0, "to": 1},
+		"title": {"type": "panel", "controls": [{"back": {"type": "image", "alpha": "@t.fade"}}]},
+		"main": {"type": "panel", "factory": {"name": "titles", "control_name": "t.title"}}`)})
+	s, err := l.Open("t.main", nil, m, square{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.Update(10, 200, 100)
+	if got := s.Find("back").Number("alpha", 9); got != .5 {
+		t.Errorf("the alpha is %g", got)
 	}
 }
 

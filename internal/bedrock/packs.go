@@ -22,6 +22,7 @@ import (
 	"strconv"
 	"strings"
 
+	"azaleajs/internal/bedrock/jsonui"
 	"github.com/sandertv/gophertunnel/minecraft/resource"
 )
 
@@ -257,7 +258,12 @@ type assets struct {
 	fonts       map[int]*image.NRGBA
 	signs       map[signKey]sign
 	texts       map[textKey]textPicture
-	rims        map[*image.NRGBA][]rim
+	uiTextures  map[string]*uiTexture
+	// uiPacks are the packs with files of the interface, the top one first, and
+	// ui is what they make with the game's own.
+	uiPacks []jsonui.Pack
+	ui      *jsonui.Library
+	rims    map[*image.NRGBA][]rim
 	// engine is the version that the top pack is made for.
 	engine engineVersion
 	// packs are the numbers and names of all packs.
@@ -280,7 +286,7 @@ func emptyAssets() *assets {
 		geometries: map[string]*geometry{}, animations: map[string]*animation{}, controllers: map[string]*animController{},
 		renderers: map[string]*renderController{}, images: map[string]*image.NRGBA{}, sounds: map[string]*soundDefinition{}, blockTex: newBlockTextures(),
 		attachables: map[string][]*attachable{}, fogs: map[string]fogDef{}, biomes: map[string]*biomeLook{}, itemTex: map[string][]string{},
-		soundEvents: map[string]eventSound{}, lang: map[string]string{}, fonts: map[int]*image.NRGBA{}, signs: map[signKey]sign{}, texts: map[textKey]textPicture{}, rims: map[*image.NRGBA][]rim{},
+		soundEvents: map[string]eventSound{}, lang: map[string]string{}, fonts: map[int]*image.NRGBA{}, signs: map[signKey]sign{}, texts: map[textKey]textPicture{}, uiTextures: map[string]*uiTexture{}, rims: map[*image.NRGBA][]rim{},
 		packs: map[string]bool{}, unread: map[string]error{}}
 }
 
@@ -300,6 +306,7 @@ func loadAssetsOver(v *vanillaPack, layers []layer) *assets {
 	if len(layers) > 0 {
 		a.engine = engineOf(layers[0])
 	}
+	a.uiPacks = uiFiles(layers)
 	// Lowest precedence first, so a higher pack replaces both its files and
 	// any definitions with the same identifier.
 	for i := len(layers) - 1; i >= 0; i-- {

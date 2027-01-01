@@ -277,6 +277,8 @@ type session struct {
 	rig        cameraRig
 	sky        skyState
 	screen     screenState
+	ui         interfaceState
+	icons      map[iconKey]*image.NRGBA
 	sounds     soundState
 	shapes     map[uint64]*shape
 	markers    []marker

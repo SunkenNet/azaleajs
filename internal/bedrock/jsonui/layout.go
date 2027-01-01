@@ -167,7 +167,8 @@ type measured struct {
 	// is as large as its children.
 	looseKnown, looseBusy [2]bool
 	loose                 [2]float64
-	text, looseText       *Block
+	// text is the label's text, by the axes that were measured loosely.
+	text [4]*Block
 }
 
 func (c *Control) measure() *measured {
@@ -378,7 +379,8 @@ func (c *Control) rest(axis int, loose bool) float64 {
 func (c *Control) usual(axis int, loose bool) float64 {
 	switch c.Type {
 	case "label":
-		b := c.block(loose)
+		// How high a text is depends on its width, which may be known by then.
+		b := c.block([2]bool{loose && (axis == 0 || !c.wide(0)), loose})
 		return [2]float64{b.W, b.H}[axis]
 	case "grid":
 		return c.gridExtent(axis)
@@ -437,34 +439,43 @@ func (c *Control) Written() string {
 	return text
 }
 
-// block breaks a label's text into lines. loose leaves limits out that the
-// parent sets, for a parent that is as large as the label.
-func (c *Control) block(loose bool) *Block {
-	m := c.measure()
-	if loose && m.looseText != nil {
-		return m.looseText
+// wide tells whether a control's width can be known, which is not so while
+// something around it asks for the widths of what is in it.
+func (c *Control) wide(depth int) bool {
+	if c.measure().busy[0] || depth > maxDepth {
+		return false
 	}
-	if !loose && m.text != nil {
-		return m.text
+	need := c.sizes.size[0].needsParent() || c.sizes.most[0].needsParent() || c.sizes.size[0].auto && c.Type != "label" && c.Type != "grid" && !(c.stacked() && c.mainAxis() == 0)
+	return !need || c.Parent == nil || c.Parent.wide(depth+1)
+}
+
+// block breaks a label's text into lines. loose leaves limits of an axis out
+// that the parent sets, for a parent that is as large as the label.
+func (c *Control) block(loose [2]bool) *Block {
+	m := c.measure()
+	which := 0
+	for axis := range loose {
+		if loose[axis] && (c.sizes.size[axis].needsParent() || c.sizes.most[axis].needsParent()) {
+			which |= 1 << axis
+		}
+	}
+	if m.text[which] != nil {
+		return m.text[which]
 	}
 	limits := [2]float64{-1, -1}
 	for axis := range limits {
-		if l := c.sizes.size[axis]; !l.auto && !(loose && l.needsParent()) {
+		if l := c.sizes.size[axis]; !l.auto && !(loose[axis] && l.needsParent()) {
 			limits[axis] = c.extent(axis)
 		}
-		if l := c.sizes.most[axis]; !l.auto && !(loose && l.needsParent()) {
-			if most := c.work(l, axis, loose); limits[axis] < 0 || most < limits[axis] {
+		if l := c.sizes.most[axis]; !l.auto && !(loose[axis] && l.needsParent()) {
+			if most := c.work(l, axis, loose[axis]); limits[axis] < 0 || most < limits[axis] {
 				limits[axis] = most
 			}
 		}
 	}
 	b := c.screen.letters.Set(c.Written(), c.Style(), limits[0], limits[1])
-	if loose {
-		m.looseText = &b
-		return &b
-	}
-	m.text = &b
-	if c.cut != b.Cut {
+	m.text[which] = &b
+	if which == 0 && c.cut != b.Cut {
 		c.cut = b.Cut
 		c.bag["#using_ellipses"] = b.Cut
 		c.screen.cutSeen = true
@@ -473,7 +484,7 @@ func (c *Control) block(loose bool) *Block {
 }
 
 // Lines is the text of a label as it was laid out.
-func (c *Control) Lines() *Block { return c.block(false) }
+func (c *Control) Lines() *Block { return c.block([2]bool{}) }
 
 var anchorNames = map[string][2]float64{"top_left": {0, 0}, "top_middle": {.5, 0}, "top_right": {1, 0}, "left_middle": {0, .5}, "center": {.5, .5}, "right_middle": {1, .5},
 	"bottom_left": {0, 1}, "bottom_middle": {.5, 1}, "bottom_right": {1, 1}}

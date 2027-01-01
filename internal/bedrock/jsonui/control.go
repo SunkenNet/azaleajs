@@ -23,8 +23,10 @@ type Product struct {
 	Key string
 	// ID is one of the factory's control_ids. Empty is its control_name.
 	ID string
-	// Vars and Bag are what the client gives the new control.
+	// Vars and Bag are what the client gives the new control, and Index its
+	// places in collections.
 	Vars, Bag map[string]any
+	Index     map[string]int
 	// Since is when it was made, in seconds of the screen's clock.
 	Since float64
 }
@@ -491,10 +493,14 @@ func (c *Control) replace(wanted []Product, depth int, ref func(Product) string)
 			if collection != "" {
 				holder.index(collection, i)
 			}
+			for name, at := range p.Index {
+				holder.index(name, at)
+			}
 			if child = c.screen.build(label, f, nil, &holder, inner, depth+1); child == nil {
 				continue
 			}
-			child.Parent, child.key, child.dynamic, child.since = c, p.Key, true, p.Since
+			child.Parent, child.key, child.dynamic = c, p.Key, true
+			child.begin(p.Since)
 			maps.Copy(child.bag, p.Bag)
 		}
 		delete(old, p.Key)
@@ -502,6 +508,14 @@ func (c *Control) replace(wanted []Product, depth int, ref func(Product) string)
 	}
 	c.Children = kept
 	c.screen.forget()
+}
+
+// begin sets when a control and all in it came to be, for their animations.
+func (c *Control) begin(at float64) {
+	c.since = at
+	for _, child := range c.Children {
+		child.begin(at)
+	}
 }
 
 // total is how many controls it is, with all in it.
