@@ -1,0 +1,612 @@
+package jsonui
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+)
+
+// Model is where a screen gets what it shows.
+type Model interface {
+	// Global is the value of a binding, or false when there is no such binding.
+	Global(name string) (any, bool)
+	// Item is the value of a binding of an entry of a collection.
+	Item(collection string, index int, name string) (any, bool)
+	// Products are what a factory of the client has made, by the factory's name.
+	Products(factory string) []Product
+}
+
+// Product is a control that the client asks a factory for.
+type Product struct {
+	// Key tells products apart. One with the same key stays the same control.
+	Key string
+	// ID is one of the factory's control_ids. Empty is its control_name.
+	ID string
+	// Vars and Bag are what the client gives the new control.
+	Vars, Bag map[string]any
+	// Since is when it was made, in seconds of the screen's clock.
+	Since float64
+}
+
+// flattened is a definition with everything of its bases.
+type flattened struct {
+	props map[string]any
+	// space is where the names in its controls are looked for.
+	space string
+}
+
+const (
+	maxControls = 60000
+	maxDepth    = 96
+	maxBases    = 48
+)
+
+func (l *Library) flatten(d *definition, depth int) *flattened {
+	if f := l.flat[d]; f != nil {
+		return f
+	}
+	f := &flattened{props: map[string]any{}, space: d.space}
+	if d.base != "" {
+		if depth > maxBases {
+			l.problem("%s.%s: its bases form a ring", d.space, d.name)
+		} else if base := l.find(d.space, d.base); base != nil && base != d {
+			below := l.flatten(base, depth+1)
+			maps.Copy(f.props, below.props)
+			if _, own := d.props["controls"]; !own {
+				f.space = below.space
+			}
+		} else {
+			l.problem("%s.%s: there is no %s", d.space, d.name, d.base)
+		}
+	}
+	overlay(f.props, d.props)
+	l.flat[d] = f
+	return f
+}
+
+func overlay(props, over map[string]any) {
+	for k, v := range over {
+		props[k] = v
+	}
+}
+
+// A scope has the variables that a control and its children see.
+type scope struct {
+	parent *scope
+	vars   map[string]any
+	busy   map[string]bool
+	// given tells that the client gave the values, in which nothing stands for
+	// something else.
+	given bool
+}
+
+// verbatim is a text that is no variable, binding or expression, whatever it
+// starts with.
+type verbatim string
+
+func (s *scope) get(name string) any {
+	for at := s; at != nil; at = at.parent {
+		if raw, ok := at.vars[name]; ok && !at.busy[name] {
+			if text, ok := raw.(string); ok && at.given {
+				return verbatim(text)
+			}
+			switch v := raw.(type) {
+			case string, []any, map[string]any:
+				if at.busy == nil {
+					at.busy = map[string]bool{}
+				}
+				at.busy[name] = true
+				out := at.resolve(v)
+				delete(at.busy, name)
+				return out
+			}
+			return raw
+		}
+	}
+	return nil
+}
+
+func (s *scope) has(name string) bool {
+	for at := s; at != nil; at = at.parent {
+		if _, ok := at.vars[name]; ok {
+			return true
+		}
+	}
+	return false
+}
+
+// resolve puts the variables into a value. Bindings stay in it as names, and
+// expressions with bindings as expressions.
+func (s *scope) resolve(raw any) any {
+	switch v := raw.(type) {
+	case string:
+		switch {
+		case len(v) > 1 && v[0] == '$':
+			return s.get(v)
+		case len(v) > 1 && v[0] == '(':
+			e, err := parseExpr(v)
+			if err != nil {
+				return v
+			}
+			if e = e.with(s.get); e.constant() {
+				return e.eval(nil)
+			}
+			return e
+		}
+	case []any:
+		out := make([]any, len(v))
+		for i := range v {
+			out[i] = s.resolve(v[i])
+		}
+		return out
+	case map[string]any:
+		out := make(map[string]any, len(v))
+		for k := range v {
+			out[k] = s.resolve(v[k])
+		}
+		return out
+	}
+	return raw
+}
+
+// Control is an element of a screen.
+type Control struct {
+	Name, Type string
+	Parent     *Control
+	Children   []*Control
+	screen     *Screen
+	space      string
+	scope      *scope
+	props      map[string]any
+	bag        map[string]any
+	bindings   []binding
+	indices    map[string]int
+	factory    *factory
+	grid       *gridState
+	key        string
+	since      float64
+	// dynamic children come from a factory or a grid, which asked for those with
+	// the keys in asked.
+	dynamic bool
+	asked   []string
+	sizes   sizing
+	box     box
+	scroll  float64
+	hovered bool
+	pressed bool
+	open    bool
+	// off is the child of a button for another state, and gone one that ended.
+	off, gone bool
+	cut       bool
+	sources   map[string]*Control
+	sourcesAt int
+	ran       bool
+	ranOnce   bool
+	shown     bool
+	anims     []*animation
+
+	buttonMappings any
+}
+
+type factory struct {
+	name    string
+	control string
+	ids     map[string]any
+	most    int
+}
+
+// What a control's properties mean by themselves is not resolved as text.
+var structural = map[string]bool{"controls": true, "variables": true, "factory": true, "control_ids": true, "bindings": true, "button_mappings": true, "modifications": true}
+
+func (s *Screen) build(name string, f *flattened, over map[string]any, parent *Control, outer *scope, depth int) *Control {
+	if s.count >= maxControls || depth > maxDepth {
+		s.Problem("the screen has too many controls, or they nest too deeply")
+		return nil
+	}
+	s.count++
+	props := f.props
+	if len(over) > 0 {
+		props = maps.Clone(f.props)
+		overlay(props, over)
+	}
+	c := &Control{Name: name, Parent: parent, screen: s, space: f.space, props: map[string]any{}, bag: map[string]any{}, since: s.now}
+	c.scope = &scope{parent: outer, vars: map[string]any{}}
+	for key, v := range props {
+		if key[0] != '$' {
+			continue
+		}
+		if plain, ok := strings.CutSuffix(key, "|default"); ok {
+			if _, set := props[plain]; !set && !outer.has(plain) {
+				c.scope.vars[plain] = v
+			}
+			continue
+		}
+		c.scope.vars[key] = v
+	}
+	for _, item := range asList(props["variables"]) {
+		cond, ok := item.(map[string]any)
+		if !ok {
+			continue
+		}
+		if requires, ok := cond["requires"]; ok && !truth(c.scope.resolve(requires)) {
+			continue
+		}
+		// The values are those of before this entry.
+		set := map[string]any{}
+		for key, v := range cond {
+			if key[0] == '$' {
+				plain, isDefault := strings.CutSuffix(key, "|default")
+				if !isDefault || !c.scope.has(plain) {
+					set[plain] = c.scope.resolve(v)
+				}
+			}
+		}
+		maps.Copy(c.scope.vars, set)
+	}
+	if v, ok := props["ignored"]; ok && truth(c.scope.resolve(v)) {
+		s.count--
+		return nil
+	}
+	for key, v := range props {
+		if key[0] != '$' && !structural[key] {
+			c.props[key] = c.scope.resolve(v)
+		}
+	}
+	c.Type, _ = c.props["type"].(string)
+	if parent != nil {
+		c.indices = parent.indices
+	}
+	if at, ok := number(c.props["collection_index"]); ok && c.props["collection_index"] != nil && parent != nil {
+		if collection := parent.collection(); collection != "" {
+			c.index(collection, int(at))
+		}
+	}
+	if bag, ok := c.props["property_bag"].(map[string]any); ok {
+		maps.Copy(c.bag, bag)
+	}
+	c.buttonMappings = props["button_mappings"]
+	c.readBindings(props["bindings"])
+	c.readAnimations()
+	c.sizes = c.readSizes()
+	c.readFactory(props)
+	if c.Type == "grid" {
+		c.grid = &gridState{}
+	}
+	list, _ := c.scope.resolveControls(props["controls"])
+	for _, item := range list {
+		entry, _ := item.(map[string]any)
+		for key, body := range entry {
+			own, _ := body.(map[string]any)
+			if child := c.add(key, own, c.scope, depth+1); child != nil {
+				c.Children = append(c.Children, child)
+			}
+		}
+	}
+	return c
+}
+
+// resolveControls gives a list of controls, which may be in a variable. What is
+// in it stays as it is for the children to read.
+func (s *scope) resolveControls(raw any) ([]any, bool) {
+	for range 8 {
+		switch v := raw.(type) {
+		case []any:
+			return v, true
+		case string:
+			if len(v) < 2 || v[0] != '$' {
+				return nil, false
+			}
+			next := any(nil)
+			for at := s; at != nil && next == nil; at = at.parent {
+				next = at.vars[v]
+			}
+			raw = next
+		default:
+			return nil, false
+		}
+	}
+	return nil, false
+}
+
+func (c *Control) index(collection string, i int) {
+	c.indices = maps.Clone(c.indices)
+	if c.indices == nil {
+		c.indices = map[string]int{}
+	}
+	c.indices[collection] = i
+}
+
+// collection is the name of the collection that the children are entries of.
+func (c *Control) collection() string {
+	for at := c; at != nil; at = at.Parent {
+		if name, ok := at.props["collection_name"].(string); ok && name != "" {
+			return name
+		}
+	}
+	return ""
+}
+
+// add makes a child from its key, name@base, and its own properties.
+func (c *Control) add(key string, own map[string]any, outer *scope, depth int) *Control {
+	name, base := splitKey(key)
+	if strings.HasPrefix(name, "$") {
+		name = asText(outer.get(name))
+	}
+	if base == "" {
+		f := &flattened{props: own, space: c.space}
+		if own == nil {
+			f.props = map[string]any{}
+		}
+		return c.screen.build(name, f, nil, c, outer, depth)
+	}
+	// The variable that names the base may be one of the control's own.
+	if strings.HasPrefix(base, "$") || strings.HasPrefix(base, "(") {
+		v := any(nil)
+		inner := &scope{parent: outer, vars: own}
+		if v = inner.resolve(base); v == nil {
+			if d, ok := own[base+"|default"]; ok {
+				v = outer.resolve(d)
+			}
+		}
+		ref := asText(v)
+		if ref == "" {
+			c.screen.Problem("%s: %s has no value, so there is no %s", c.Path(), base, name)
+			return nil
+		}
+		base = strings.TrimPrefix(ref, "@")
+	}
+	f := c.screen.reference(base, c.space)
+	if f == nil {
+		c.screen.Problem("%s: there is no %s for %s", c.Path(), base, name)
+		return nil
+	}
+	// Names in its own controls belong to where its base is from, which packs
+	// often overlook.
+	if _, ownControls := own["controls"]; ownControls {
+		if space, _, ok := cutSpace(base); ok {
+			f = &flattened{props: f.props, space: space}
+		} else {
+			f = &flattened{props: f.props, space: c.space}
+		}
+	}
+	return c.screen.build(name, f, own, c, outer, depth)
+}
+
+// reference finds a definition by a name, name@base or @base.
+func (s *Screen) reference(ref, space string) *flattened {
+	if i := strings.LastIndexByte(ref, '@'); i >= 0 {
+		ref = ref[i+1:]
+	}
+	if d := s.library.find(space, ref); d != nil {
+		return s.library.flatten(d, 0)
+	}
+	return nil
+}
+
+// Path is where a control is, from the top.
+func (c *Control) Path() string {
+	var parts []string
+	for at := c; at != nil && len(parts) < maxDepth; at = at.Parent {
+		parts = append(parts, at.Name)
+	}
+	slices.Reverse(parts)
+	return strings.Join(parts, "/")
+}
+
+func (c *Control) readFactory(props map[string]any) {
+	read := func(m map[string]any, name string) {
+		f := &factory{name: name}
+		if own, ok := c.scope.resolve(m["name"]).(string); ok && own != "" {
+			f.name = own
+		}
+		f.control, _ = c.scope.resolve(m["control_name"]).(string)
+		f.ids, _ = c.scope.resolve(m["control_ids"]).(map[string]any)
+		if n, ok := number(c.scope.resolve(m["max_children_size"])); ok {
+			f.most = int(n)
+		}
+		c.factory = f
+	}
+	if m, ok := c.scope.resolve(props["factory"]).(map[string]any); ok && len(m) > 0 {
+		read(m, c.Name)
+	} else if c.Type == "factory" {
+		read(props, c.Name)
+	}
+}
+
+// made brings the children that a factory makes up to date.
+func (c *Control) made(depth int) {
+	if c.factory == nil {
+		return
+	}
+	var wanted []Product
+	length, counted := c.bag["#collection_length"]
+	if list, ok := length.([]any); ok {
+		for i, id := range list {
+			name, _ := id.(string)
+			wanted = append(wanted, Product{Key: fmt.Sprint(i, name), ID: name, Since: c.since})
+		}
+	} else if n, ok := number(length); counted && length != nil && ok {
+		for i := range int(max(0, min(maxControls/4, n))) {
+			wanted = append(wanted, Product{Key: fmt.Sprint(i), Since: c.since})
+		}
+	} else {
+		wanted = c.screen.model.Products(c.factory.name)
+	}
+	if most := c.factory.most; most > 0 && len(wanted) > most {
+		wanted = wanted[len(wanted)-most:]
+	}
+	c.replace(wanted, depth, func(p Product) string {
+		if p.ID != "" && c.factory.ids != nil {
+			ref, _ := c.factory.ids[p.ID].(string)
+			if ref == "" {
+				c.screen.Problem("%s: the factory %s has no control for %q", c.Path(), c.factory.name, p.ID)
+			}
+			return ref
+		}
+		return c.factory.control
+	})
+}
+
+// replace keeps the children whose keys stay and makes the others.
+func (c *Control) replace(wanted []Product, depth int, ref func(Product) string) {
+	if slices.EqualFunc(wanted, c.asked, func(p Product, key string) bool { return p.Key == key }) {
+		return
+	}
+	c.asked = c.asked[:0]
+	for _, p := range wanted {
+		c.asked = append(c.asked, p.Key)
+	}
+	collection := c.collection()
+	old := map[string]*Control{}
+	for _, child := range c.Children {
+		if child.dynamic {
+			old[child.key] = child
+		}
+	}
+	kept := slices.DeleteFunc(slices.Clone(c.Children), func(x *Control) bool { return x.dynamic })
+	defer func() {
+		for _, child := range old {
+			c.screen.count -= child.total()
+		}
+	}()
+	for i, p := range wanted {
+		child := old[p.Key]
+		if child == nil {
+			name := ref(p)
+			if name == "" {
+				continue
+			}
+			f := c.screen.reference(name, c.space)
+			if f == nil {
+				c.screen.Problem("%s: there is no %s", c.Path(), name)
+				continue
+			}
+			label, _, _ := strings.Cut(name, "@")
+			if label == "" || label == name {
+				_, label, _ = cutSpace(name[strings.LastIndexByte(name, '@')+1:])
+			}
+			inner := &scope{parent: c.scope, vars: p.Vars, given: true}
+			holder := *c
+			if collection != "" {
+				holder.index(collection, i)
+			}
+			if child = c.screen.build(label, f, nil, &holder, inner, depth+1); child == nil {
+				continue
+			}
+			child.Parent, child.key, child.dynamic, child.since = c, p.Key, true, p.Since
+			maps.Copy(child.bag, p.Bag)
+		}
+		delete(old, p.Key)
+		kept = append(kept, child)
+	}
+	c.Children = kept
+	c.screen.forget()
+}
+
+// total is how many controls it is, with all in it.
+func (c *Control) total() int {
+	n := 1
+	for _, child := range c.Children {
+		n += child.total()
+	}
+	return n
+}
+
+// Prop is a property as it is now: one that names a binding has its value.
+func (c *Control) Prop(name string) any {
+	if v, ok := c.bag["#"+name]; ok && v != nil {
+		return v
+	}
+	return c.value(c.props[name])
+}
+
+func (c *Control) value(raw any) any {
+	switch v := raw.(type) {
+	case verbatim:
+		return string(v)
+	case string:
+		if len(v) > 1 && v[0] == '#' {
+			return c.lookup(v)
+		}
+	case *expr:
+		return v.eval(c.lookup)
+	case []any:
+		for i := range v {
+			switch v[i].(type) {
+			case string, *expr:
+				out := slices.Clone(v)
+				for k := range out {
+					out[k] = c.value(out[k])
+				}
+				return out
+			}
+		}
+	}
+	return raw
+}
+
+// lookup finds what a binding's name stands for in this control.
+func (c *Control) lookup(name string) any {
+	v, ok := c.bag[name]
+	if !ok {
+		c.screen.Problem("%s: no binding gives it %s", c.Path(), name)
+	}
+	return v
+}
+
+func (c *Control) Text(name string) string {
+	switch v := c.Prop(name).(type) {
+	case string:
+		return v
+	case float64, bool:
+		return asText(v)
+	}
+	return ""
+}
+
+func (c *Control) Number(name string, fallback float64) float64 {
+	v := c.Prop(name)
+	if v == nil {
+		return fallback
+	}
+	if n, ok := number(v); ok {
+		return n
+	}
+	return fallback
+}
+
+func (c *Control) Flag(name string, fallback bool) bool {
+	v := c.Prop(name)
+	if v == nil {
+		return fallback
+	}
+	return truth(v)
+}
+
+// Numbers reads a list of numbers, or nil.
+func (c *Control) Numbers(name string) []float64 { return numbers(c.Prop(name)) }
+
+func numbers(v any) []float64 {
+	list, ok := v.([]any)
+	if !ok {
+		if n, ok := number(v); ok && v != nil {
+			return []float64{n}
+		}
+		return nil
+	}
+	out := make([]float64, 0, len(list))
+	for _, item := range list {
+		n, _ := number(item)
+		out = append(out, n)
+	}
+	return out
+}
+
+// Index is the control's place in a collection, or -1.
+func (c *Control) Index(collection string) int {
+	if i, ok := c.indices[collection]; ok {
+		return i
+	}
+	return -1
+}
