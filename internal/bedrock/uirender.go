@@ -4,6 +4,7 @@ import (
 	"image"
 	"maps"
 	"math"
+	"slices"
 	"strings"
 
 	"azaleajs/internal/bedrock/jsonui"
@@ -28,10 +29,11 @@ func init() {
 		"progress_bar_renderer":   drawProgress,
 		"gradient_renderer":       drawGradient,
 		"locator_bar":             drawLocatorBar,
+		"actor_portrait_renderer": drawPortrait,
 	}
 	for _, name := range []string{"vignette_renderer", "cursor_renderer", "hud_player_renderer", "horse_jump_renderer", "dash_renderer", "horse_heart_renderer", "hotbar_cooldown_renderer",
 		"flying_item_renderer", "camera_renderer", "progress_indicator_renderer", "debug_screen_renderer", "panorama_renderer", "paper_doll_renderer", "live_player_renderer",
-		"actor_portrait_renderer", "name_tag_renderer", "bundle_tooltip_renderer", "editor_gizmo_renderer", "editor_compass_renderer", "editor_volume_highlight_renderer"} {
+		"name_tag_renderer", "bundle_tooltip_renderer", "editor_gizmo_renderer", "editor_compass_renderer", "editor_volume_highlight_renderer"} {
 		renderers[name] = func(*painter, jsonui.Item) {}
 	}
 }
@@ -247,6 +249,36 @@ func (s *session) newSlotIcon(stack itemStack, size int) *image.NRGBA {
 	return im
 }
 
+// drawPortrait shows who speaks in a dialogue, from the front and down to the
+// waist. Where the client has it exactly is not known.
+func drawPortrait(p *painter, it jsonui.Item) {
+	d := p.s.screen.dialogue
+	if d == nil || it.Alpha <= 0 {
+		return
+	}
+	a := p.s.byUnique(d.unique)
+	if a == nil || a.posed == nil && a.Kind != "minecraft:player" {
+		return
+	}
+	var m posedModel
+	if a.posed != nil && a.animator != nil && a.animator.entity != playerEntity {
+		m = p.s.dressed(a)
+	} else {
+		m = p.s.person(a)
+	}
+	area := p.area(it.Box)
+	w, h := min(area.Dx(), p.im.Rect.Dx()), min(area.Dy(), p.im.Rect.Dy())
+	if w < 1 || h < 1 {
+		return
+	}
+	const far = 64
+	height := max(.1, a.Height)
+	cam := newCamera(vec{}, a.shownYaw+180, 0, w, h, 70)
+	cam.eye = p.s.feetOf(a).Add(vec{0, height * .72, 0}).Sub(cam.forward.Mul(far))
+	cam.focal = far * float32(min(float64(h)/(float64(height)*.64), float64(w)/(float64(height)*.56)))
+	p.put(cutOut(blockLit(m, iconTuning, 1), cam, w, h), 0, 0, float64(w), float64(h), it.Box, stamp{tint: [3]float64{1, 1, 1}, alpha: it.Alpha, clip: p.area(it.Clip)})
+}
+
 // How the client lights the sides of a block in a slot.
 var iconTuning = tuning{Side: .8, Front: .6, Brightness: 1}
 
@@ -274,22 +306,40 @@ func (s *session) blockIcon(stack itemStack, size int) *image.NRGBA {
 	forward := vec{float32(-cos * half), float32(-sin), float32(cos * half)}
 	cam := camera{eye: forward.Mul(-far), forward: forward, right: vec{float32(-half), 0, float32(-half)}, up: vec{float32(-sin * half), float32(cos), float32(sin * half)},
 		focal: float32(float64(size) * edge / 16 * far), width: float32(size), height: float32(size)}
-	lit := blockLit(m, iconTuning, 1)
-	// What is see-through is drawn on black and on white, to know how much.
+	// Glass shows none of its sides from within.
+	middle := vec{}
+	for _, q := range m.quads {
+		middle = middle.Add(q.corners[0]).Add(q.corners[2])
+	}
+	middle = middle.Mul(1 / float32(2*max(1, len(m.quads))))
+	m.quads = slices.DeleteFunc(m.quads, func(q quad) bool {
+		out := q.corners[0].Add(q.corners[2]).Mul(.5).Sub(middle)
+		n := q.normal
+		if n.Dot(out) < 0 {
+			n = n.Mul(-1)
+		}
+		return q.blend && n.Dot(forward) > 0
+	})
+	return cutOut(blockLit(m, iconTuning, 1), cam, size, size)
+}
+
+// cutOut draws a model alone. What is see-through is drawn on black and on white,
+// to know how much.
+func cutOut(m posedModel, cam camera, w, h int) *image.NRGBA {
 	on := func(ground uint8) *image.RGBA {
-		f := newFrame(size, size, cam, nil)
+		f := newFrame(w, h, cam, nil)
 		for i := range f.depth {
 			f.depth[i] = math.MaxFloat32
 		}
 		for i := range f.im.Pix {
 			f.im.Pix[i] = ground
 		}
-		f.model(1, lit)
+		f.model(1, m)
 		f.composite()
 		return f.im
 	}
 	black, white := on(0), on(255)
-	out := image.NewNRGBA(image.Rect(0, 0, size, size))
+	out := image.NewNRGBA(image.Rect(0, 0, w, h))
 	for i := 0; i < len(out.Pix); i += 4 {
 		alpha := 255 - (int(white.Pix[i+1]) - int(black.Pix[i+1]))
 		if alpha <= 0 {
@@ -308,7 +358,12 @@ func (s *session) blockIcon(stack itemStack, size int) *image.NRGBA {
 func (s *session) facingViewer(id uint16) uint16 {
 	state := s.stateOf(id)
 	props, turned := maps.Clone(state.props), false
-	for name, value := range map[string]any{"minecraft:cardinal_direction": "north", "minecraft:facing_direction": "north", "facing_direction": int32(2), "direction": int32(2)} {
+	front := int32(2)
+	if strings.HasSuffix(state.name, "_rod") {
+		// A rod stands.
+		front = 1
+	}
+	for name, value := range map[string]any{"minecraft:cardinal_direction": "north", "minecraft:facing_direction": "north", "facing_direction": front, "direction": int32(2)} {
 		if _, ok := props[name]; ok {
 			props[name], turned = value, true
 		}
@@ -329,7 +384,14 @@ func (s *session) paneModel(id uint16) (posedModel, bool) {
 	if len(from.boxes) == 0 {
 		return posedModel{}, false
 	}
-	b := newDrawBox(box{Min: [3]float64{7. / 16, 0, 0}, Max: [3]float64{9. / 16, 1, 1}}, from.boxes[0].faces)
+	// Its glass is that of the north side, and its rim that of the east one.
+	faces := from.boxes[0].faces
+	glass, rim := faces[sideNorth], faces[sideEast]
+	for side := range faces {
+		faces[side] = rim
+	}
+	faces[sideEast], faces[sideWest] = glass, glass
+	b := newDrawBox(box{Min: [3]float64{7. / 16, 0, 0}, Max: [3]float64{9. / 16, 1, 1}}, faces)
 	return posedBlock(&blockModel{boxes: []drawBox{b}}, mgl64.Scale3D(1./16, 1./16, 1./16)), true
 }
 
@@ -337,7 +399,7 @@ func (s *session) paneModel(id uint16) (posedModel, bool) {
 // far from the cursor.
 const (
 	hoverRim  = 5
-	hoverLeft = 11
+	hoverLeft = 10
 	hoverUp   = 10
 )
 
@@ -364,7 +426,7 @@ func drawHoverText(p *painter, it jsonui.Item) {
 	st := stamp{tint: [3]float64{1, 1, 1}, alpha: it.Alpha, clip: p.im.Rect}
 	p.icon("textures/ui/purpleBorder", jsonui.Box{X: x, Y: y, W: w, H: h}, st)
 	for i, line := range set.lines {
-		p.a.write(line, math.Floor((x+hoverRim)*p.scale+.5), math.Floor((y+hoverRim+float64(i)*set.step)*p.scale+.5), p.scale, inkColor, p.tick, true, func(px, py int, c [3]uint8, share float64) {
+		p.a.write(line, math.Floor((x+hoverRim)*p.scale+.5), math.Floor((y+hoverRim+float64(i)*set.step)*p.scale+.5), p.scale, inkColor, p.tick, false, func(px, py int, c [3]uint8, share float64) {
 			if image.Pt(px, py).In(p.im.Rect) {
 				mix(p.im.Pix[p.im.PixOffset(px, py):], c, share*it.Alpha, false)
 			}

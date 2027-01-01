@@ -152,9 +152,15 @@ func (f *form) optionBinding(in map[string]int, i int, name string) (any, bool) 
 	return nil, false
 }
 
+// npcColumns is how many of its buttons fit beside each other, as each takes a
+// third of the width.
+const npcColumns = 3
+
 func (s *session) npcScreen(d *dialogue) *openScreen {
 	return s.openUI("npc_interact.npc_screen", d, nil, func(m *uiModel) {
-		m.globals = map[string]any{"#student_view_visible": true, "#teacher_view_visible": false, "#title_text": d.Name, "#dialogtext": d.Text}
+		rows := (len(d.Buttons) + npcColumns - 1) / npcColumns
+		m.globals = map[string]any{"#student_view_visible": true, "#teacher_view_visible": false, "#title_text": d.Name, "#dialogtext": d.Text,
+			"#student_button_grid_dimensions": pair(npcColumns, float64(rows))}
 		m.collections = map[string]func(int, string) (any, bool){"student_buttons_collection": func(i int, name string) (any, bool) {
 			switch name {
 			case "#student_button_visible", "#is_command_button":

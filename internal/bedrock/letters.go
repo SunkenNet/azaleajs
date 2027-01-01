@@ -247,10 +247,20 @@ var ownSheet = func() *image.NRGBA {
 			continue
 		}
 		rows, ok := ownRows(r)
-		for y, bits := range rows {
+		used := uint8(0)
+		for _, row := range rows {
+			used |= row
+		}
+		if !ok || used == 0 {
+			continue
+		}
+		// A letter stands in the middle of the width that the client gives it.
+		lead, ink := bits.LeadingZeros8(used<<3), bits.Len8(used)-bits.TrailingZeros8(used)
+		shift := max(0, int(sheetAdvance[i]-'1')-ink)/2 - lead
+		for y, row := range rows {
 			for x := range 5 {
-				if ok && bits&(0x10>>x) != 0 {
-					setInk(im, x0+x, y0+y)
+				if row&(0x10>>x) != 0 {
+					setInk(im, x0+x+shift, y0+y)
 				}
 			}
 		}

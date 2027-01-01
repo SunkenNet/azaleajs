@@ -22,8 +22,9 @@ const (
 	popupDark     = .6
 	actionBarDark = .6
 	titleAlpha    = .6
-	// The offset of the item's name from the hotbar.
-	itemNameUp = -3.5
+	// The offset of the item's name from the hotbar, and with the row of armour.
+	itemNameUp     = -3.5
+	itemNameHigher = -13.5
 )
 
 func (s *session) fillHUD(m *uiModel) {
@@ -45,6 +46,11 @@ func (s *session) fillHUD(m *uiModel) {
 		lines, title = s.scoreLines(sidebar, sidebarLines), sidebar.display
 	}
 	bosses := x.sortedBosses()
+	armour := survival && !x.hides(packet.HudElementArmour) && s.armorValue() > 0
+	nameUp := itemNameUp
+	if armour {
+		nameUp = itemNameHigher
+	}
 	position := fmt.Sprintf("Position: %d, %d, %d", floor(s.pos[0]), floor(s.pos[1]-eyeHeight), floor(s.pos[2]))
 	m.globals = map[string]any{
 		"#hud_visible": true, "#hud_alpha": 1., "#hud_propagate_alpha": true, "#hud_visible_centered": true, "#hud_visible_centered_gui_elements": true,
@@ -52,12 +58,12 @@ func (s *session) fillHUD(m *uiModel) {
 		"#reset_modal_visible": false, "#close_without_saving_modal_visible": false, "#is_spectator_mode": spectator, "#on_new_death_screen": false,
 		"#hotbar_visible": hotbar, "#hotbar_grid_dimensions": pair(9, 1),
 		"#hotbar_with_xp_bar": bar && !locator, "#hotbar_with_locator_bar": locator, "#hotbar_no_xp_bar": !bar && !locator,
-		"#show_survival_ui": survival && !x.hides(packet.HudElementHealth), "#is_armor_visible": survival && !x.hides(packet.HudElementArmour) && s.armorValue() > 0,
+		"#show_survival_ui": survival && !x.hides(packet.HudElementHealth), "#is_armor_visible": armour,
 		// What is drawn of these bars is what is not clipped.
 		"#exp_progress": 1 - max(0, min(1, float64(own.Attribute["minecraft:player.experience"]))), "#level_number": strconv.Itoa(level), "#level_number_visible": bar && level > 0,
 		"#creative_horse_hearts": false, "#survival_horse_hearts": false, "#horse_hearts_touch": false,
 		"#is_not_riding_bubbles": survival && left < most && !riding, "#is_riding_bubbles": survival && left < most && riding,
-		"#item_name_text_offset": pair(0, itemNameUp), "#item_text": x.itemText.text, "#jukebox_text": x.jukebox.text, "#tip_text": x.tip.text, "#interact_visible": false,
+		"#item_name_text_offset": pair(0, nameUp), "#item_text": x.itemText.text, "#jukebox_text": x.jukebox.text, "#tip_text": x.tip.text, "#interact_visible": false,
 		"#hud_title_text_string": x.title.title, "#hud_subtitle_text_string": x.title.subtitle,
 		"#scoreboard_sidebar_visible": sidebar != nil, "#objective_sidebar_name": title, "#scoreboard_sidebar_size": float64(len(lines)),
 		"#objective_background_opacity": sidebarDark, "#scoreboard_objective_background_opacity": titleDark,
@@ -188,6 +194,10 @@ func (s *session) fillToasts(m *uiModel) {
 	t := toasts[0]
 	m.globals = map[string]any{"#toast_title": t.title, "#toast_subtitle": t.message, "#toast_subtitle_visible": t.message != "", "#toast_font_type": "default",
 		"#is_achievement": false, "#button_visible": false, "#text_padding_visible": false, "#button_text": ""}
-	m.products = map[string][]jsonui.Product{"toast_factory": {{Key: fmt.Sprint(t.since, t.title), ID: "popup", Since: float64(t.since) * tickSeconds, Vars: map[string]any{
-		"$popup_size": []any{"100% - 50px", 32.}, "$popup_distance_from": pair(0, 0), "$popup_distance_to": pair(0, 32), "$transition_time": toastSlide, "$hide_xbox_live_icon": true}}}}
+	vars := map[string]any{"$popup_size": []any{"100% - 50px", 32.}, "$popup_distance_from": pair(0, 0), "$popup_distance_to": pair(0, 32), "$transition_time": toastSlide, "$hide_xbox_live_icon": true}
+	if t.message != "" {
+		// A title alone is moved to the middle.
+		vars["$toast_label_offset"] = pair(0, 0)
+	}
+	m.products = map[string][]jsonui.Product{"toast_factory": {{Key: fmt.Sprint(t.since, t.title), ID: "popup", Since: float64(t.since) * tickSeconds, Vars: vars}}}
 }

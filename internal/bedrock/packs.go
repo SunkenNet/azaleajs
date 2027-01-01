@@ -270,12 +270,15 @@ type assets struct {
 	ui      *jsonui.Library
 	// extruded are pictures made into models.
 	extruded map[*image.NRGBA][]extrusion
+	dyes     map[dyedKey]*image.NRGBA
 	// engine is the version that the top pack is made for.
 	engine engineVersion
 	// packs are the numbers and names of all packs.
 	packs map[string]bool
 	// effects are those of the vanilla pack.
 	effects effects
+	// pixels is the size of all images.
+	pixels int
 	// unread says why a texture cannot be had.
 	unread   map[string]error
 	problems []string
@@ -797,9 +800,22 @@ func (a *assets) texture(ref string) (*image.NRGBA, error) {
 		}
 		return nil, err
 	}
+	if a.pixels += len(im.Pix); a.pixels > maxTextureBytes {
+		a.pixels -= len(im.Pix)
+		return nil, errTooManyPixels
+	}
 	a.images[key] = im
 	return im, nil
 }
+
+// A font's page has 256 pictures, so it may be larger.
+const (
+	maxTextureSide  = 2048
+	maxFontSide     = 4096
+	maxTextureBytes = 1 << 30
+)
+
+var errTooManyPixels = errors.New("does not fit: all textures in use may take 1 GiB")
 
 func (a *assets) readTexture(key string) (*image.NRGBA, error) {
 	file, ok := a.packFile(key, ".png", ".tga")
@@ -818,8 +834,15 @@ func (a *assets) readTexture(key string) (*image.NRGBA, error) {
 	if err != nil {
 		return nil, fmt.Errorf("cannot be read: %w", err)
 	}
-	if cfg.Width > 2048 || cfg.Height > 2048 {
-		return nil, errors.New("larger than 2048 pixels")
+	most := maxTextureSide
+	if strings.HasPrefix(key, "font/") {
+		most = maxFontSide
+	}
+	if cfg.Width > most || cfg.Height > most {
+		return nil, fmt.Errorf("larger than %d pixels", most)
+	}
+	if a.pixels+4*cfg.Width*cfg.Height > maxTextureBytes {
+		return nil, errTooManyPixels
 	}
 	decoded, err := png.Decode(bytes.NewReader(data))
 	if err != nil {

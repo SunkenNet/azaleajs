@@ -199,6 +199,9 @@ func (w *wornItem) model(world mgl64.Mat4, h *holder) (posedModel, error) {
 			m.problem("%v", err)
 			return out, err
 		}
+		if r.dyed {
+			im = m.assets.dyed(im, uint32(nbtInt(w.stack.NBTData["customColor"], leatherColor)))
+		}
 		tex := len(out.textures)
 		out.textures = append(out.textures, r.tint.apply(im))
 		host.geometry = r.geometry
@@ -209,6 +212,41 @@ func (w *wornItem) model(world mgl64.Mat4, h *holder) (posedModel, error) {
 		out.quads = append(out.quads, p.quads...)
 	}
 	return out, nil
+}
+
+// leatherColor is that of leather without a dye.
+const leatherColor = 0xa06540
+
+type dyedKey struct {
+	im    *image.NRGBA
+	color uint32
+}
+
+// dyed gives the texture of leather armour its colour. Pixels that are nearly
+// clear are buckles, which keep their own.
+func (a *assets) dyed(im *image.NRGBA, color uint32) *image.NRGBA {
+	key := dyedKey{im, color & 0xffffff}
+	if out := a.dyes[key]; out != nil {
+		return out
+	}
+	tone := rgb8(color)
+	out := image.NewNRGBA(im.Rect)
+	for o := 0; o+3 < len(im.Pix); o += 4 {
+		copy(out.Pix[o:o+4], im.Pix[o:o+4])
+		switch {
+		case im.Pix[o+3] >= 128:
+			for k := range 3 {
+				out.Pix[o+k] = uint8(int(im.Pix[o+k]) * int(tone[k]) / 255)
+			}
+		case im.Pix[o+3] > 0:
+			out.Pix[o+3] = 255
+		}
+	}
+	if a.dyes == nil || len(a.dyes) >= 256 {
+		a.dyes = map[dyedKey]*image.NRGBA{}
+	}
+	a.dyes[key] = out
+	return out
 }
 
 // standUp adds the texture_meshes of a model.

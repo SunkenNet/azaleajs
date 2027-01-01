@@ -611,6 +611,8 @@ type renderedModel struct {
 	// layers are more textures over the first, for blended materials.
 	layers []string
 	lit    bool
+	// dyed tells that the colour of the item belongs on the texture.
+	dyed bool
 }
 
 // uv_anim moves and scales texture coordinates in units of the whole texture.
@@ -1477,11 +1479,13 @@ func (m *animator) render(h *actorHost) []renderedModel {
 		if len(rc.materials) == 0 {
 			plain = materialOf(h.resource("material", "default").s)
 		}
+		dyed := false
 		for i, b := range g.bones {
 			materials[i] = plain
 			for _, p := range rc.materials {
 				if globMatch(p.glob, b.name) {
-					materials[i] = materialOf(p.expr.eval(h.scope()).s)
+					name := p.expr.eval(h.scope()).s
+					materials[i], dyed = materialOf(name), strings.HasPrefix(strings.ToLower(name), "armor_leather")
 				}
 			}
 			for _, p := range rc.visibility {
@@ -1533,7 +1537,7 @@ func (m *animator) render(h *actorHost) []renderedModel {
 				uv.scale[k], uv.set = rc.uvScale[k].number(h.scope()), true
 			}
 		}
-		out = append(out, renderedModel{renderer: rc.id, geometry: g, texture: texture, pose: pose, materials: materials, scale: scale, tint: t, uvAnim: uv, layers: layers2, lit: !rc.unlit})
+		out = append(out, renderedModel{renderer: rc.id, geometry: g, texture: texture, pose: pose, materials: materials, scale: scale, tint: t, uvAnim: uv, layers: layers2, lit: !rc.unlit, dyed: dyed})
 	}
 	h.renderer = nil
 	return out

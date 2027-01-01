@@ -259,6 +259,7 @@ func (a *assets) over() *assets {
 		b.attachables[item] = slices.Clip(list)
 	}
 	b.files, b.origin, b.rank = map[string][]byte{}, map[string]string{}, map[string]int{}
+	b.pixels, b.dyes = 0, nil
 	b.images, b.pcm, b.unread = map[string]*image.NRGBA{}, nil, map[string]error{}
 	b.fonts, b.signs, b.texts, b.extruded = map[int]*image.NRGBA{}, map[signKey]sign{}, map[textKey]textPicture{}, map[*image.NRGBA][]extrusion{}
 	b.uiTextures, b.icons = map[string]*uiTexture{}, nil

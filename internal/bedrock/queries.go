@@ -293,7 +293,11 @@ func (h *actorHost) itemQuery(name string, args []value) (value, bool) {
 		return value{}, true
 	case "armor_color_slot":
 		stack := a.equipment[max(slotHead, min(slotBody, slotHead+int(arg(args, 0).n)))].Stack
-		c := uint32(nbtInt(stack.NBTData["customColor"], 0xffffff))
+		undyed := 0xffffff
+		if stack.Count > 0 && strings.Contains(stackName(stack), "leather") {
+			undyed = 0xa06540
+		}
+		c := uint32(nbtInt(stack.NBTData["customColor"], undyed))
 		if len(args) > 1 {
 			return num(float64(c>>(16-8*min(3, uint(max(0, args[1].n))))&255) / 255), true
 		}
