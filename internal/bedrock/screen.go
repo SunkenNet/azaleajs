@@ -29,6 +29,8 @@ type screenState struct {
 	waypoints map[uuid.UUID]*waypoint
 	locations map[int64]vec
 	form      *form
+	// under are the forms that the one in front covers.
+	under     []*form
 	settings  *form
 	dialogue  *dialogue
 	screens   []dataScreen
@@ -69,6 +71,7 @@ const (
 	totemTicks  = 40
 	maxToasts   = 16
 	maxBosses   = 64
+	maxForms    = 64
 )
 
 type toast struct {
@@ -442,14 +445,24 @@ func (s *session) receiveScreen(pk packet.Packet) (bool, error) {
 	case *packet.LocatorBar:
 		x.locator(p.Waypoints)
 	case *packet.ModalFormRequest:
+		if x.form != nil && len(x.under) < maxForms {
+			x.under = append(x.under, x.form)
+		}
 		x.form = s.newForm(p.FormID, p.FormData)
 	case *packet.ServerSettingsResponse:
 		x.settings = s.newForm(p.FormID, p.FormData)
 	case *packet.ClientBoundCloseForm:
-		x.form = nil
-		s.answered(object{"kind": "form", "closed_by": "server"})
+		// The client closes all of them, and tells the server so for each.
+		for x.form != nil {
+			f := x.form
+			s.forgetForm(f)
+			s.answered(object{"kind": "form", "form_id": f.ID, "closed_by": "server"})
+			if err := s.send(&packet.ModalFormResponse{FormID: f.ID, CancelReason: protocol.Option(uint8(packet.ModalFormCancelReasonUserClosed))}); err != nil {
+				return true, err
+			}
+		}
 	case *packet.NPCDialogue:
-		s.openDialogue(p)
+		return true, s.openDialogue(p)
 	case *packet.ClientBoundDataDrivenUIShowScreen:
 		s.showScreen(p)
 	case *packet.ClientBoundDataDrivenUICloseScreen:
@@ -535,6 +548,7 @@ func (s *session) hudState() object {
 		toasts = append(toasts, object{"title": t.title, "message": t.message, "age": s.tick - t.since})
 	}
 	hud["toasts"] = toasts
+	hud["forms_open"] = len(x.under) + boolInt(x.form != nil)
 	bosses := []object{}
 	for _, id := range x.sortedBosses() {
 		b := x.bosses[id]

@@ -356,11 +356,11 @@ type dialogAction struct {
 	Type int    `json:"type"`
 }
 
-func (s *session) openDialogue(p *packet.NPCDialogue) {
+func (s *session) openDialogue(p *packet.NPCDialogue) error {
 	if p.ActionType == packet.NPCDialogueActionClose {
 		s.screen.dialogue = nil
 		s.answered(object{"kind": "npc", "closed_by": "server"})
-		return
+		return nil
 	}
 	d := &dialogue{unique: int64(p.EntityUniqueID), Name: s.readText(p.NPCName), Text: clip(s.readText(p.Dialogue), maxFormText), Scene: clip(p.SceneName, 512),
 		NPC: formatID(int64(p.EntityUniqueID)), Buttons: []string{}, Actions: []dialogAction{}}
@@ -390,6 +390,10 @@ func (s *session) openDialogue(p *packet.NPCDialogue) {
 		}
 	}
 	s.screen.dialogue = d
+	if slices.ContainsFunc(d.Actions, func(a dialogAction) bool { return a.Mode == "on_open" }) {
+		return s.npcRequest(d, packet.NPCRequestActionExecuteOpeningCommands, 0)
+	}
+	return nil
 }
 
 func (s *session) npcRequest(d *dialogue, kind byte, action int) error {
@@ -706,10 +710,14 @@ func (s *session) answerDialog(button any, values map[string]any) (object, error
 }
 
 func (s *session) forgetForm(f *form) {
-	if s.screen.form == f {
-		s.screen.form = nil
-	} else {
-		s.screen.settings = nil
+	x := &s.screen
+	if x.form != f {
+		x.settings = nil
+		return
+	}
+	x.form = nil
+	if n := len(x.under); n > 0 {
+		x.form, x.under = x.under[n-1], x.under[:n-1]
 	}
 }
 

@@ -25,6 +25,10 @@ const (
 func (s *session) drawOverlay(im *image.RGBA) {
 	c := newCanvas(im, s.assets, s.tick)
 	x := &s.screen
+	// The fade lies over the world and under what the player reads.
+	if color, alpha := s.fadeNow(); alpha > 0 {
+		c.rect(0, 0, c.w+1, c.h+1, uint32(color[0])<<16|uint32(color[1])<<8|uint32(color[2]), alpha)
+	}
 	if s.freeCamera == nil && !x.hides(packet.HudElementCrosshair) {
 		c.rect(c.w/2-4, c.h/2, 9, 1, inkColor, .7)
 		c.rect(c.w/2, c.h/2-4, 1, 4, inkColor, .7)
@@ -37,9 +41,6 @@ func (s *session) drawOverlay(im *image.RGBA) {
 	s.drawChat(c)
 	s.drawTitles(c)
 	s.drawToasts(c)
-	if color, alpha := s.fadeNow(); alpha > 0 {
-		c.rect(0, 0, c.w+1, c.h+1, uint32(color[0])<<16|uint32(color[1])<<8|uint32(color[2]), alpha)
-	}
 	s.drawScreens(c)
 }
 
@@ -277,7 +278,8 @@ func (s *session) drawToasts(c *canvas) {
 	toasts := s.screen.toasts
 	for i, t := range toasts[:min(len(toasts), 3)] {
 		w := min(c.w-8, max(120, max(c.width(t.title), c.width(t.message))+16))
-		x, y := (c.w-w)/2, 4+i*30
+		// Below the boss bars, which the game lets them cover.
+		x, y := (c.w-w)/2, 4+i*30+min(c.h/3, 19*len(s.screen.bosses))
 		c.rect(x, y, w, 27, panelColor, .95)
 		c.frame(x, y, w, 27, panelEdge, 1)
 		c.text(t.title, x+8, y+4, 1, 0xffff55, 1, 0, false)

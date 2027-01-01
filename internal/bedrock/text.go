@@ -19,7 +19,7 @@ func (a *assets) parseLanguage(data []byte) {
 			continue
 		}
 		// A comment follows after a tab.
-		value, _, _ = strings.Cut(strings.TrimRight(value, "\r\n"), "\t##")
+		value, _, _ = strings.Cut(strings.TrimRight(value, "\r\n"), "\t#")
 		if len(a.lang) < 1<<17 {
 			a.lang[strings.TrimSpace(key)] = strings.TrimRight(value, "\t ")
 		}
