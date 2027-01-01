@@ -78,9 +78,13 @@ func (s *session) windowScreen(w *window) *openScreen {
 		m.globals = map[string]any{"#close_button_visible": true, "#show_persistent_bundle_hover_text": true, "#is_container_screen": true, "#tts_enabled": false,
 			"#furnace_arrow_ratio": 1 - data(0, 200), "#furnace_flame_ratio": 1 - data(1, max(1, float64(w.data[2]))),
 			"#brewing_arrow_ratio": 1 - data(0, 400), "#brewing_bubbles_ratio": 1 - data(0, 400), "#brewing_fuel_ratio": 1 - data(1, max(1, float64(w.data[2])))}
-		m.collections = map[string]func(int, string) (any, bool){"inventory_items": s.slotReader(protocol.WindowIDInventory, 9), "hotbar_items": s.slotReader(protocol.WindowIDInventory, 0)}
+		m.slots = map[string]slotItem{"inventory_items": {protocol.WindowIDInventory, 9}, "hotbar_items": {protocol.WindowIDInventory, 0}}
 		for name, first := range c.slots {
-			m.collections[name] = s.slotReader(w.id, first)
+			m.slots[name] = slotItem{w.id, first}
+		}
+		m.collections = map[string]func(int, string) (any, bool){}
+		for name, first := range m.slots {
+			m.collections[name] = s.slotReader(first.window, first.index)
 		}
 	})
 }

@@ -466,6 +466,17 @@ func (c *Client) command(op string, args jsonv.Value) (jsonv.Value, bool, error)
 		return jsonv.Obj("cmd", "answer", "button", jsonv.Get(args, "button"), "values", jsonv.Get(args, "values")), false, nil
 	case "closeDialog":
 		return jsonv.Obj("cmd", op, "busy", jsonv.Get(args, "busy") == true), false, nil
+	case "screenLayout":
+		return jsonv.Obj("cmd", op, "name", textOr(args, "name")), false, nil
+	case "pointAt", "scrollAt", "clickAt":
+		at := []jsonv.Value{jsonv.Get(args, "x"), jsonv.Get(args, "y")}
+		for _, v := range at {
+			if _, ok := jsonv.AsF64(v); !ok {
+				return nil, false, errors.New("x and y must be numbers, in pixels of the interface")
+			}
+		}
+		return jsonv.Obj("cmd", op, "at", at, "by", jsonv.Float(f64Or(jsonv.Get(args, "by"), 0)), "kind", textOr(args, "button"),
+			"shift", jsonv.Get(args, "shift") == true, "typed", jsonv.Get(args, "text")), false, nil
 	case "setData":
 		return jsonv.Obj("cmd", op, "values", jsonv.Get(args, "values")), false, nil
 	case "signUpdate":

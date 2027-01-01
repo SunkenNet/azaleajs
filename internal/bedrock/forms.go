@@ -26,6 +26,8 @@ type form struct {
 	Icon     *formImage    `json:"icon,omitempty"`
 	Data     string        `json:"data"`
 	Problem  string        `json:"problem,omitempty"`
+	// open is the part whose list is open, counted from one.
+	open int
 }
 
 type formImage struct {

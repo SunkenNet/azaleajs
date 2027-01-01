@@ -649,6 +649,9 @@ func numbers(v any) []float64 {
 	return out
 }
 
+// Indices are the control's places in all collections around it.
+func (c *Control) Indices() map[string]int { return c.indices }
+
 // Index is the control's place in a collection, or -1.
 func (c *Control) Index(collection string) int {
 	if i, ok := c.indices[collection]; ok {

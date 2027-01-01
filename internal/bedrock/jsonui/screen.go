@@ -280,6 +280,9 @@ func (c *Control) childNamed(name string) *Control {
 
 var takesInput = map[string]bool{"button": true, "toggle": true, "dropdown": true, "slider": true, "slider_box": true, "edit_box": true, "scrollbar_box": true}
 
+// Interactive tells whether a control takes the mouse.
+func (c *Control) Interactive() bool { return takesInput[c.Type] }
+
 // At is the control that a click at a point would reach.
 func (s *Screen) At(x, y float64) *Control {
 	var best *Control

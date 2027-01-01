@@ -3,6 +3,7 @@ package bedrock
 import (
 	"fmt"
 	"math"
+	"strings"
 
 	"azaleajs/internal/bedrock/jsonui"
 )
@@ -129,6 +130,9 @@ func (f *form) inputBinding(i int, name string) (any, bool) {
 		return e.Placeholder, true
 	case "#custom_dropdown_length":
 		return float64(len(e.Options)), true
+	case "#custom_dropdown":
+		// Whether its list is open.
+		return f.open == i+1, true
 	}
 	return nil, false
 }
@@ -150,13 +154,14 @@ func (f *form) optionBinding(in map[string]int, i int, name string) (any, bool) 
 
 func (s *session) npcScreen(d *dialogue) *openScreen {
 	return s.openUI("npc_interact.npc_screen", d, nil, func(m *uiModel) {
-		m.globals = map[string]any{"#student_view_visible": true, "#teacher_view_visible": false, "#title_text": d.Name, "#dialogtext": d.Text, "#dialog_text": d.Text,
-			"#student_button_grid_dimensions": pair(3, 2), "#tts_enabled": false}
+		m.globals = map[string]any{"#student_view_visible": true, "#teacher_view_visible": false, "#title_text": d.Name, "#dialogtext": d.Text}
 		m.collections = map[string]func(int, string) (any, bool){"student_buttons_collection": func(i int, name string) (any, bool) {
 			switch name {
-			case "#student_button_visible":
+			case "#student_button_visible", "#is_command_button":
 				return i < len(d.Buttons), true
-			case "#student_button_text", "#button_text":
+			case "#is_url_button":
+				return false, true
+			case "#student_button_text":
 				if i < len(d.Buttons) {
 					return d.Buttons[i], true
 				}
@@ -164,5 +169,12 @@ func (s *session) npcScreen(d *dialogue) *openScreen {
 			}
 			return nil, false
 		}}
+	})
+}
+
+func (s *session) deathScreen() *openScreen {
+	return s.openUI("death.death_screen", &s.life, nil, func(m *uiModel) {
+		m.globals = map[string]any{"#buttons_and_deathmessage_visible": true, "#loading_message_visible": false, "#death_reason_text": strings.Join(s.life.deathText, "\n"),
+			"#respawn_enabled": true, "#respawn_visible": true, "#main_menu_button_visible": true}
 	})
 }

@@ -161,5 +161,33 @@ func (s *session) hudProducts() map[string][]jsonui.Product {
 	return out
 }
 
-// drawPopups draws the toasts of the server over everything else.
-func (s *session) drawPopups(p *painter) {}
+// How long a toast takes to slide in, in seconds.
+const toastSlide = .3
+
+// drawPopups draws the toast of the server over everything else. More of them
+// wait for their turn.
+func (s *session) drawPopups(p *painter) {
+	if len(s.screen.toasts) == 0 {
+		s.ui.toasts = nil
+		return
+	}
+	if s.ui.toasts == nil {
+		s.ui.toasts = s.openUI("toast_screen.toast_screen", nil, nil, s.fillToasts)
+	}
+	if s.ui.toasts != nil {
+		s.ui.toasts.update(s)
+		p.draw(s.ui.toasts.Screen)
+	}
+}
+
+func (s *session) fillToasts(m *uiModel) {
+	toasts := s.screen.toasts
+	if len(toasts) == 0 {
+		return
+	}
+	t := toasts[0]
+	m.globals = map[string]any{"#toast_title": t.title, "#toast_subtitle": t.message, "#toast_subtitle_visible": t.message != "", "#toast_font_type": "default",
+		"#is_achievement": false, "#button_visible": false, "#text_padding_visible": false, "#button_text": ""}
+	m.products = map[string][]jsonui.Product{"toast_factory": {{Key: fmt.Sprint(t.since, t.title), ID: "popup", Since: float64(t.since) * tickSeconds, Vars: map[string]any{
+		"$popup_size": []any{"100% - 50px", 32.}, "$popup_distance_from": pair(0, 0), "$popup_distance_to": pair(0, 32), "$transition_time": toastSlide, "$hide_xbox_live_icon": true}}}}
+}

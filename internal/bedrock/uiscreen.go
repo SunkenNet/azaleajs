@@ -13,14 +13,14 @@ import (
 // far as they describe it and with what the server's packs change in them.
 // Without one there is the plain overlay.
 type interfaceState struct {
-	hud, front *openScreen
+	hud, front, toasts *openScreen
 	// cursor is where the mouse is, in pixels of the interface.
 	cursor [2]float64
 	// size is that of the last picture, in pixels of the interface.
 	size [2]float64
 	// stale tells that the HUD has not seen the latest texts.
 	stale bool
-	// scrolled and typed changes of the front screen live in the screen itself.
+	// failed are the screens that no pack here describes.
 	failed map[string]bool
 }
 
@@ -43,6 +43,8 @@ type uiModel struct {
 	// within are the collections whose entries are those of an entry of another.
 	within   map[string]func(in map[string]int, i int, name string) (any, bool)
 	products map[string][]jsonui.Product
+	// slots tells for collections of items where their first one is.
+	slots map[string]slotItem
 }
 
 func (m *uiModel) Global(name string) (any, bool) {
@@ -216,7 +218,9 @@ func (s *session) frontScreen() (any, func() *openScreen) {
 	switch {
 	case f != nil:
 		return f, func() *openScreen { return s.formScreen(f) }
-	case x.sign != nil || s.life.dead && f == nil:
+	case s.life.dead:
+		return &s.life, s.deathScreen
+	case x.sign != nil:
 		return nil, nil
 	case x.dialogue != nil:
 		return x.dialogue, func() *openScreen { return s.npcScreen(x.dialogue) }
@@ -285,7 +289,7 @@ func (p *painter) crosshair() {
 // describe.
 func (s *session) coveredPlainly() bool {
 	x := &s.screen
-	return s.life.dead && x.form == nil || x.sign != nil || len(x.screens) > 0 && x.form == nil && x.settings == nil && x.dialogue == nil && s.window == nil
+	return x.sign != nil && !s.life.dead && x.form == nil && x.settings == nil || len(x.screens) > 0 && x.form == nil && x.settings == nil && x.dialogue == nil && s.window == nil && !s.life.dead
 }
 
 // touchHUD lets the HUD see texts that the next picture would miss, as packs
