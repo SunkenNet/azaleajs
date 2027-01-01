@@ -5,6 +5,7 @@ import (
 	"maps"
 	"math"
 	"slices"
+	"strings"
 
 	"github.com/go-gl/mathgl/mgl64"
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
@@ -31,8 +32,12 @@ const (
 	maxShapes      = 1 << 14
 	maxShapeSides  = 64
 	shapeLineWidth = 2
-	// The size of a text's pixel in the world at scale 1, as a name tag has it.
-	textPixel = .025
+	// The size of a name tag's pixel in the world, and that of a text shape at
+	// scale 1, where a line of ten pixels is 0.26607 blocks high.
+	textPixel  = .025
+	shapePixel = .0266071
+	// shapeRise is how far every line after the first lifts a text shape.
+	shapeRise = .125
 )
 
 var shapeNames = [...]string{"line", "box", "sphere", "circle", "text", "arrow", "cylinder", "pyramid", "ellipsoid", "cone"}
@@ -313,21 +318,35 @@ func (s *session) drawTextShape(f *frame, x *shape, t *protocol.TextShape, origi
 	gap := lineHeight - glyphHeight
 	if t.LineGapHeight > 0 {
 		// The gap is in blocks and comes to the usual one.
-		gap += int(max(0, min(256, math.Round(float64(t.LineGapHeight)/textPixel))))
+		gap += int(max(0, min(256, math.Round(float64(t.LineGapHeight)/shapePixel))))
 	}
-	right, up := f.cam.right, f.cam.up
-	if t.UseRotation {
-		turn := rotation(mgl64.Vec3{float64(x.rotation[0]), float64(x.rotation[1]), float64(x.rotation[2])})
-		to := func(v mgl64.Vec3) vec {
-			v = turn.Mul4x1(v.Vec4(0)).Vec3()
-			return vec{float32(v[0]), float32(v[1]), float32(v[2])}
-		}
-		right, up = to(mgl64.Vec3{1, 0, 0}), to(mgl64.Vec3{0, 1, 0})
-	}
-	ink := uint32(x.color.R)<<16 | uint32(x.color.G)<<8 | uint32(x.color.B)
+	p := plate{text: t.Text, at: origin, right: f.cam.right, up: f.cam.up, size: shapePixel * x.scale, alpha: float64(x.color.A) / 255, gap: gap,
+		color: uint32(x.color.R)<<16 | uint32(x.color.G)<<8 | uint32(x.color.B), back: back, hangs: true}
 	// Without the depth test a text shows through walls.
-	s.drawPlate(f, plate{text: t.Text, at: origin, right: right, up: up, size: textPixel * x.scale, color: ink, alpha: float64(x.color.A) / 255, gap: gap,
-		back: back, through: !t.DepthTest, behindPlate: t.ShowBackface, behindText: t.ShowBackfaceText})
+	p.through = !t.DepthTest
+	// Every line after the first lifts the text, whatever its size and rotation.
+	p.at[1] += float32(min(strings.Count(t.Text, "\n"), 64)) * shapeRise
+	if !t.UseRotation {
+		// A back turns to the camera as well, so its letters are seen in the mirror
+		// behind those of the front.
+		s.drawPlate(f, p)
+		if t.ShowBackface || t.ShowBackfaceText {
+			p.right, p.noPlate, p.noText = p.right.Mul(-1), !t.ShowBackface, !t.ShowBackfaceText
+			s.drawPlate(f, p)
+		}
+		return
+	}
+	turn := rotation(mgl64.Vec3{float64(x.rotation[0]), float64(x.rotation[1]), float64(x.rotation[2])})
+	to := func(v mgl64.Vec3) vec {
+		v = turn.Mul4x1(v.Vec4(0)).Vec3()
+		return vec{float32(v[0]), float32(v[1]), float32(v[2])}
+	}
+	// A text that is not turned is read by who looks along +Z.
+	p.right, p.up = to(mgl64.Vec3{-1, 0, 0}), to(mgl64.Vec3{0, 1, 0})
+	if p.right.Cross(p.up).Dot(f.cam.eye.Sub(p.at)) < 0 {
+		p.noPlate, p.noText = !t.ShowBackface, !t.ShowBackfaceText
+	}
+	s.drawPlate(f, p)
 }
 
 // A plate is a text that stands in the world. Both of its sides can be seen, so
@@ -342,35 +361,33 @@ type plate struct {
 	gap       int
 	back      color.RGBA
 	through   bool
-	// The client can add plate and text once more, turned around for who stands
-	// behind. Each of them still shows from both sides, so that the letters are
-	// seen twice, once mirrored.
-	behindPlate, behindText bool
+	// hangs puts the top of the letters at the place, and not their middle.
+	hangs bool
+	// noPlate and noText leave a part out.
+	noPlate, noText bool
 }
 
 func (s *session) drawPlate(f *frame, p plate) {
 	t := s.assets.textImage(p.text, p.color, p.gap, s.tick)
-	side := func(right vec, plate, text bool) {
-		// corners are those of a part of the text, from its top left in its pixels.
-		corners := func(x0, y0, x1, y1 float64, lift float32) [4]vec {
-			at := func(x, y float64) vec {
-				return p.at.Add(right.Cross(p.up).Mul(lift)).Add(right.Mul(float32(x-t.w/2) * p.size)).Sub(p.up.Mul(float32(y-t.h/2) * p.size))
-			}
-			return [4]vec{at(x0, y0), at(x1, y0), at(x1, y1), at(x0, y1)}
-		}
-		if plate && p.back.A > 0 {
-			f.quad(corners(-1, -1, t.w+1, t.h+1, 0), [4][2]float32{}, paint{mode: paintBlend, through: p.through,
-				color: [4]float64{float64(p.back.R) / 255, float64(p.back.G) / 255, float64(p.back.B) / 255, float64(p.back.A) / 255}})
-		}
-		if text {
-			tw, th := float32(t.im.Rect.Dx()), float32(t.im.Rect.Dy())
-			f.quad(corners(t.x, t.y, t.x+float64(tw)/t.k, t.y+float64(th)/t.k, .004), [4][2]float32{{0, 0}, {tw, 0}, {tw, th}, {0, th}},
-				paint{tex: t.im, mode: paintBlend, through: p.through, color: [4]float64{1, 1, 1, p.alpha}})
-		}
+	middle := t.h / 2
+	if p.hangs {
+		middle = 0
 	}
-	side(p.right, true, true)
-	if p.behindPlate || p.behindText {
-		side(p.right.Mul(-1), p.behindPlate, p.behindText)
+	// corners are those of a part of the text, from its top left in its pixels.
+	corners := func(x0, y0, x1, y1 float64, lift float32) [4]vec {
+		at := func(x, y float64) vec {
+			return p.at.Add(p.right.Cross(p.up).Mul(lift)).Add(p.right.Mul(float32(x-t.w/2) * p.size)).Sub(p.up.Mul(float32(y-middle) * p.size))
+		}
+		return [4]vec{at(x0, y0), at(x1, y0), at(x1, y1), at(x0, y1)}
+	}
+	if !p.noPlate && p.back.A > 0 {
+		f.quad(corners(-1, -1, t.w+1, t.h+1, 0), [4][2]float32{}, paint{mode: paintBlend, through: p.through,
+			color: [4]float64{float64(p.back.R) / 255, float64(p.back.G) / 255, float64(p.back.B) / 255, float64(p.back.A) / 255}})
+	}
+	if !p.noText {
+		tw, th := float32(t.im.Rect.Dx()), float32(t.im.Rect.Dy())
+		f.quad(corners(t.x, t.y, t.x+float64(tw)/t.k, t.y+float64(th)/t.k, .004), [4][2]float32{{0, 0}, {tw, 0}, {tw, th}, {0, th}},
+			paint{tex: t.im, mode: paintBlend, through: p.through, color: [4]float64{1, 1, 1, p.alpha}})
 	}
 }
 
