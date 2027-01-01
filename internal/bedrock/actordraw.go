@@ -35,7 +35,7 @@ func (s *session) drawActors(f *frame, light *lighting, params tuning, ids []uin
 			if h := a.animator.holder(); h != nil {
 				size := a.animator.pose[0].scale
 				world := entityMatrix(at, float64(a.shownYaw), a.scale()).Mul4(mgl64.Scale3D(size[0], size[1], size[2]))
-				m.join(s.wornModels(a, world, h, false)...)
+				m.join(s.wornModels(a, world, h, nil)...)
 			}
 			f.model(owner, blockLit(m, params, level))
 			if a.onFire() {
@@ -74,7 +74,7 @@ func (s *session) drawWornOnly(f *frame, a *actor, owner uint32, params tuning, 
 	pose := humanPose(g, p)
 	world := s.personMatrix(a, p)
 	m := posedModel{}
-	m.join(s.wornModels(a, world, holderOf(g, pose), false)...)
+	m.join(s.wornModels(a, world, holderOf(g, pose), nil)...)
 	s.armour(a, &m, g, pose, world)
 	f.model(owner, blockLit(m, params, level))
 }

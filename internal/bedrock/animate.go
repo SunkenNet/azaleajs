@@ -894,7 +894,10 @@ func (h *actorHost) array(name string, index value) value {
 }
 
 // attached tells the animator of an item from that of an entity.
-func (h *actorHost) attached() bool { return h.m.context != nil }
+func (h *actorHost) attached() bool {
+	_, ok := h.m.context["item_slot"]
+	return ok
+}
 
 func (h *actorHost) scope() *scope {
 	return &scope{host: h, variables: h.m.vars, rng: h.m.rng, context: h.m.context}
@@ -1554,7 +1557,9 @@ func (m *animator) place(position vec, yaw float32, scale float64) (posedModel, 
 		world := entityMatrix(position, float64(yaw), scale).Mul4(mgl64.Scale3D(r.scale[0], r.scale[1], r.scale[2]))
 		tex := len(out.textures)
 		out.textures = append(out.textures, im)
-		p := r.geometry.pose(world, r.pose, tex, im, r.materials, .4)
+		bones := r.geometry.boneMatrices(r.pose)
+		p := r.geometry.poseBones(world, bones, r.pose, tex, im, r.materials, .4)
+		m.standUp(&p, r, world, bones, tex, im)
 		if r.uvAnim.set {
 			size := [2]float64{float64(im.Rect.Dx()), float64(im.Rect.Dy())}
 			for i := range p.quads {

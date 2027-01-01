@@ -165,11 +165,16 @@ func (g *geometry) attach(h *holder, pose []boneTransform, sc *scope) []mgl64.Ma
 		if b.binding != nil {
 			bound = strings.ToLower(b.binding.eval(sc).s)
 		}
-		if m, ok := h.bones[bound]; ok && bound != "" {
+		// The game's own crossbow is bound to the bone that it is named after. Its
+		// numbers are those of a bound bone only before the eyes.
+		named := bound == b.name && !known(sc.context, "is_first_person").truth()
+		if m, ok := h.bones[bound]; ok && bound != "" && !named {
 			at := h.pivots[bound]
 			base = m.Mul4(mgl64.Translate3D(at[0], at[1]-boundDrop, at[2]))
 		} else if m, ok := h.bones[b.name]; ok {
-			base = m
+			// Its pivot is the holder's, as the bow's lies at the feet.
+			off := h.pivots[b.name].Sub(b.pivot)
+			base = m.Mul4(mgl64.Translate3D(off[0], off[1], off[2]))
 		} else if b.parentIndex >= 0 {
 			base = out[b.parentIndex]
 		} else if m, ok := h.bones[b.parent]; ok {
@@ -197,11 +202,34 @@ func (w *wornItem) model(world mgl64.Mat4, h *holder) (posedModel, error) {
 		tex := len(out.textures)
 		out.textures = append(out.textures, r.tint.apply(im))
 		host.geometry = r.geometry
-		p := r.geometry.poseBones(world, r.geometry.attach(h, r.pose, host.scope()), r.pose, tex, im, r.materials, .4)
+		bones := r.geometry.attach(h, r.pose, host.scope())
+		p := r.geometry.poseBones(world, bones, r.pose, tex, im, r.materials, .4)
+		m.standUp(&p, r, world, bones, tex, im)
 		r.uvAnim.apply(p.quads, im)
 		out.quads = append(out.quads, p.quads...)
 	}
 	return out, nil
+}
+
+// standUp adds the texture_meshes of a model.
+func (m *animator) standUp(p *posedModel, r renderedModel, world mgl64.Mat4, bones []mgl64.Mat4, tex int, im *image.NRGBA) {
+	for i, b := range r.geometry.bones {
+		if r.pose[i].hidden {
+			continue
+		}
+		for _, mesh := range b.meshes {
+			shape := im
+			if name, ok := m.entity.textures[mesh.texture]; ok {
+				if own, err := m.assets.texture(name); err == nil {
+					shape = own
+				}
+			}
+			place := world.Mul4(bones[i]).Mul4(mesh.place)
+			for _, side := range m.assets.extrude(shape) {
+				p.side(place, side.corners, side.uv, tex, [4]float32{}, paintCutout)
+			}
+		}
+	}
 }
 
 func (u uvAnim) apply(quads []quad, im *image.NRGBA) {
@@ -218,8 +246,9 @@ func (u uvAnim) apply(quads []quad, im *image.NRGBA) {
 	}
 }
 
-// wornModels are the models of everything an entity holds and wears.
-func (s *session) wornModels(a *actor, world mgl64.Mat4, h *holder, first bool) []posedModel {
+// wornModels are the models of everything an entity holds and wears. eyes is how
+// the own player sees itself, or nil.
+func (s *session) wornModels(a *actor, world mgl64.Mat4, h *holder, eyes *firstPerson) []posedModel {
 	var out []posedModel
 	lit := a.animator != nil && a.animator.entity.litItems
 	defer func() {
@@ -244,7 +273,13 @@ func (s *session) wornModels(a *actor, world mgl64.Mat4, h *holder, first bool) 
 			s.problem("attachable of %s: %v", w.name, err)
 		}
 		if slot == slotMainHand || slot == slotOffHand {
-			if m, ok := s.flatItem(w.stack, world, h, boneOfSlot[slot], first); ok {
+			m, ok := posedModel{}, false
+			if eyes != nil {
+				m, ok = s.itemBeforeEyes(w.stack, eyes, boneOfSlot[slot])
+			} else {
+				m, ok = s.flatItem(w.stack, world, h, boneOfSlot[slot])
+			}
+			if ok {
 				out = append(out, m)
 			}
 		}
@@ -254,25 +289,12 @@ func (s *session) wornModels(a *actor, world mgl64.Mat4, h *holder, first bool) 
 
 // flatItem is an item without a model of its own in a hand: its icon, or the
 // block it places.
-func (s *session) flatItem(stack itemStack, world mgl64.Mat4, h *holder, bone string, first bool) (posedModel, bool) {
+func (s *session) flatItem(stack itemStack, world mgl64.Mat4, h *holder, bone string) (posedModel, bool) {
 	m, ok := h.bones[bone]
 	if !ok {
 		return posedModel{}, false
 	}
 	at := h.pivots[bone]
-	side := 1.0
-	if bone == "leftitem" {
-		side = -1
-	}
-	if first {
-		// Before the eyes, to the side of the hand.
-		at, turn, size := mgl64.Vec3{-side * 10, 21.5, 11}, side*55, .68
-		if _, block := s.blockOfItem(stack); block {
-			at, turn, size = mgl64.Vec3{-side * 9, 19.3, 11.5}, side*45, .4
-		}
-		base := world.Mul4(mgl64.Translate3D(at[0], at[1], at[2])).Mul4(mgl64.HomogRotate3DY(turn * math.Pi / 180))
-		return s.itemModel(stack, base.Mul4(mgl64.Scale3D(size, size, size)), false)
-	}
 	def := s.registry.items[s.itemName(stack.NetworkID)]
 	base := world.Mul4(m).Mul4(mgl64.Translate3D(at[0], at[1], at[2]))
 	if def != nil && def.HandEquipped || isTool(s.itemName(stack.NetworkID)) {
@@ -341,19 +363,27 @@ func (s *session) blockOfItem(stack itemStack) (uint16, bool) {
 	return id, id != 0 && s.names[id] != "unknown"
 }
 
-// add puts a side into a model that is made of corners in a space of its own.
+// add puts a side with a texture into a model that is made of corners in a space
+// of its own.
 func (m *posedModel) add(world mgl64.Mat4, c [4]mgl64.Vec3, uv [4][2]float32, tex *image.NRGBA, color [4]float32, mode paintMode) {
-	q := quad{texture: len(m.textures), cutout: mode == paintCutout, blend: mode == paintBlend, color: color, uv: uv}
+	if m.side(world, c, uv, len(m.textures), color, mode) {
+		m.textures = append(m.textures, tex)
+	}
+}
+
+func (m *posedModel) side(world mgl64.Mat4, c [4]mgl64.Vec3, uv [4][2]float32, tex int, color [4]float32, mode paintMode) bool {
+	q := quad{texture: tex, cutout: mode == paintCutout, blend: mode == paintBlend, color: color, uv: uv}
 	for k := range 4 {
 		q.corners[k] = transform(world, c[k])
 	}
 	n := q.corners[3].Sub(q.corners[0]).Cross(q.corners[1].Sub(q.corners[0]))
 	if n.Len() == 0 {
-		return
+		return false
 	}
 	q.normal = n.Normalize()
 	q.shade = 1
-	m.quads, m.textures = append(m.quads, q), append(m.textures, tex)
+	m.quads = append(m.quads, q)
+	return true
 }
 
 // posedBlock is a block around the origin, 16 units wide.
@@ -410,22 +440,48 @@ func (s *session) itemModel(stack itemStack, world mgl64.Mat4, flat bool) (posed
 		c := rgb(nameColor(shortName(s.itemName(stack.NetworkID))))
 		color = [4]float32{c[0], c[1], c[2], 1}
 	}
-	w, h := float32(tex.Rect.Dx()), float32(tex.Rect.Dy())
+	w, h := float64(tex.Rect.Dx()), float64(tex.Rect.Dy())
 	half := 8.0
 	if tex == whitePixel {
 		half = 5
 	}
-	// Two sides, a unit apart, and the rim between them.
-	for _, z := range []float64{-.5, .5} {
-		out.add(world, [4]mgl64.Vec3{{-half, half, z}, {half, half, z}, {half, -half, z}, {-half, -half, z}}, [4][2]float32{{0, 0}, {w, 0}, {w, h}, {0, h}}, tex, color, paintCutout)
+	place := world.Mul4(mgl64.Translate3D(-half, half, -.5)).Mul4(mgl64.Scale3D(2*half/w, -2*half/h, 1)).
+		Mul4(mgl64.Mat4FromCols(mgl64.Vec4{1, 0, 0, 0}, mgl64.Vec4{0, 0, 1, 0}, mgl64.Vec4{0, 1, 0, 0}, mgl64.Vec4{0, 0, 0, 1}))
+	for _, side := range s.assets.extrude(tex) {
+		out.side(place, side.corners, side.uv, 0, color, paintCutout)
 	}
-	for _, r := range s.assets.rimOf(tex) {
-		x0, y0 := -half+2*half*float64(r.x0)/float64(w), half-2*half*float64(r.y0)/float64(h)
-		x1, y1 := -half+2*half*float64(r.x1)/float64(w), half-2*half*float64(r.y1)/float64(h)
-		a, b := [2]float32{float32(r.x0) + r.u, float32(r.y0) + r.v}, [2]float32{float32(r.x1) + r.u, float32(r.y1) + r.v}
-		out.add(world, [4]mgl64.Vec3{{x0, y0, -.5}, {x1, y1, -.5}, {x1, y1, .5}, {x0, y0, .5}}, [4][2]float32{a, b, b, a}, tex, color, paintCutout)
-	}
+	out.textures = []*image.NRGBA{tex}
 	return out, true
+}
+
+// An extrusion is a side of a picture that is made a pixel thick: X and Z are
+// its columns and rows, and Y its depth.
+type extrusion struct {
+	corners [4]mgl64.Vec3
+	uv      [4][2]float32
+}
+
+// extrude gives a picture its two sides and the rim between them.
+func (a *assets) extrude(im *image.NRGBA) []extrusion {
+	if a != nil && a.extruded[im] != nil {
+		return a.extruded[im]
+	}
+	w, h := float64(im.Rect.Dx()), float64(im.Rect.Dy())
+	u, v := float32(w), float32(h)
+	out := []extrusion{}
+	for y := range 2 {
+		y := float64(y)
+		out = append(out, extrusion{[4]mgl64.Vec3{{0, y, 0}, {w, y, 0}, {w, y, h}, {0, y, h}}, [4][2]float32{{0, 0}, {u, 0}, {u, v}, {0, v}}})
+	}
+	for _, r := range rimOf(im) {
+		x0, y0, x1, y1 := float64(r.x0), float64(r.y0), float64(r.x1), float64(r.y1)
+		from, to := [2]float32{float32(r.x0) + r.u, float32(r.y0) + r.v}, [2]float32{float32(r.x1) + r.u, float32(r.y1) + r.v}
+		out = append(out, extrusion{[4]mgl64.Vec3{{x0, 0, y0}, {x1, 0, y1}, {x1, 1, y1}, {x0, 1, y0}}, [4][2]float32{from, to, to, from}})
+	}
+	if a != nil {
+		a.extruded[im] = out
+	}
+	return out
 }
 
 // A rim is a run of pixels' edges where a picture ends. u and v lead from the
@@ -437,13 +493,10 @@ type rim struct {
 
 const maxRimSide = 64
 
-func (a *assets) rimOf(im *image.NRGBA) []rim {
+func rimOf(im *image.NRGBA) []rim {
 	w, h := im.Rect.Dx(), im.Rect.Dy()
-	if a == nil || w > maxRimSide || h > maxRimSide {
+	if w > maxRimSide || h > maxRimSide {
 		return nil
-	}
-	if r, ok := a.rims[im]; ok {
-		return r
 	}
 	full := func(x, y int) bool {
 		return x >= 0 && y >= 0 && x < w && y < h && im.Pix[im.PixOffset(im.Rect.Min.X+x, im.Rect.Min.Y+y)+3] >= 128
@@ -469,7 +522,6 @@ func (a *assets) rimOf(im *image.NRGBA) []rim {
 		run(h, func(y int) bool { return full(x, y) && !full(x-1, y) }, func(from, to int) { out = append(out, rim{x, from, x, to, .5, 0}) })
 		run(h, func(y int) bool { return full(x, y) && !full(x+1, y) }, func(from, to int) { out = append(out, rim{x + 1, from, x + 1, to, -.5, 0}) })
 	}
-	a.rims[im] = out
 	return out
 }
 

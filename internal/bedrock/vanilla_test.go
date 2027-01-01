@@ -28,7 +28,7 @@ func gamePack() map[string][]byte {
 	}
 }
 
-func writeFiles(t *testing.T, dir string, files map[string][]byte) {
+func writeFiles(t testing.TB, dir string, files map[string][]byte) {
 	t.Helper()
 	for name, data := range files {
 		full := filepath.Join(dir, filepath.FromSlash(name))
@@ -39,6 +39,18 @@ func writeFiles(t *testing.T, dir string, files map[string][]byte) {
 			t.Fatal(err)
 		}
 	}
+}
+
+// gameFiles opens a game's pack with these files.
+func gameFiles(t testing.TB, files map[string][]byte) *vanillaPack {
+	t.Helper()
+	dir := t.TempDir()
+	writeFiles(t, dir, files)
+	v, err := openVanilla(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return v
 }
 
 func TestTheGamesOwnPackLiesBelowTheServers(t *testing.T) {

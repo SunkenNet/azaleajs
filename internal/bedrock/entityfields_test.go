@@ -51,7 +51,7 @@ func TestWhatAClientEntitySaysOfItsItems(t *testing.T) {
 			t.Error(name, a.animator.info().Problems)
 		}
 		lit, all := 0, 0
-		for _, m := range s.wornModels(a, entityMatrix(a.Position, 0, 1), a.animator.holder(), false) {
+		for _, m := range s.wornModels(a, entityMatrix(a.Position, 0, 1), a.animator.holder(), nil) {
 			for _, q := range m.quads {
 				all++
 				lit += boolInt(q.bright)

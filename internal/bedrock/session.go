@@ -335,7 +335,6 @@ type session struct {
 	audio      mixer
 	assets     *assets
 	freeCamera *cameraPose
-	hand       *posedModel
 	skin       *image.NRGBA
 	hideBody   bool
 	dayTime    int32
@@ -362,8 +361,6 @@ func newSession(j joined) *session {
 func startSession(d minecraft.GameData, a *assets, skin *image.NRGBA) *session {
 	s := &session{skin: skin, terrain: newTerrain(d.UseBlockNetworkIDHashes), actors: map[uint64]*actor{}, items: map[int32]string{},
 		propertyDefs: map[string][]propertyDef{}}
-	hand := handModel(skin)
-	s.hand = &hand
 	s.usePacks(a)
 	s.start(d)
 	return s

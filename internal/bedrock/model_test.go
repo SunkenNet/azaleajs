@@ -1,11 +1,15 @@
 package bedrock
 
 import (
+	"fmt"
 	"image/png"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 
+	"github.com/go-gl/mathgl/mgl64"
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
 )
 
@@ -144,5 +148,102 @@ func TestOwnBodyOnlyWithDetachedCamera(t *testing.T) {
 	}
 	if changed < 300 || minX < 50 || maxX > 110 {
 		t.Fatalf("body covers %d pixels between x %d and %d", changed, minX, maxX)
+	}
+}
+
+// Geometries of the first format build on others, whichever file has them: a bone
+// has of the base's what it does not say, and its cubes come to the base's unless
+// it resets them.
+func TestGeometriesThatBuildOnOthers(t *testing.T) {
+	a := emptyAssets()
+	for _, file := range []string{
+		`{"geometry.helmet:geometry.armour":{"bones":[{"name":"arm","reset":true},{"name":"plume","pivot":[0,30,0],"cubes":[{"origin":[0,30,0],"size":[1,2,1],"uv":[0,0]}]}]},
+		  "geometry.wool:geometry.body":{"bones":[{"name":"Head","cubes":[{"origin":[-4,24,-4],"size":[8,8,8],"uv":[0,32],"inflate":0.5}]}]},
+		  "geometry.armour:geometry.body":{"bones":[{"name":"head","inflate":1},{"name":"arm","inflate":0.5},{"name":"hat","neverRender":false}]}}`,
+		`{"geometry.body":{"texturewidth":64,"textureheight":32,"bones":[{"name":"head","pivot":[0,24,0],"cubes":[{"origin":[-4,24,-4],"size":[8,8,8],"uv":[0,0]}]},
+			{"name":"arm","pivot":[-5,22,0],"cubes":[{"origin":[-8,12,-2],"size":[4,12,4],"uv":[40,16]}]},{"name":"hat","parent":"head","neverRender":true,"cubes":[{"origin":[-4,24,-4],"size":[8,8,8],"uv":[32,0]}]}]},
+		  "geometry.ring:geometry.chain":{"bones":[{"name":"a"}]},"geometry.chain:geometry.ring":{"bones":[{"name":"b"}]},"geometry.orphan:geometry.nowhere":{"bones":[{"name":"alone"}]}}`,
+	} {
+		if err := a.parseGeometry([]byte(file)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := a.buildBased(); err != nil {
+		t.Fatal(err)
+	}
+	cubes := func(id, name string) []cube {
+		g := a.geometries[id]
+		if g == nil {
+			t.Fatal("no", id)
+		}
+		if i, ok := g.index[name]; ok {
+			return g.bones[i].cubes
+		}
+		return nil
+	}
+	helmet := a.geometries["geometry.helmet"]
+	if helmet.texH != 32 || helmet.bones[helmet.index["arm"]].pivot != (mgl64.Vec3{5, 22, 0}) || helmet.bones[helmet.index["hat"]].parent != "head" {
+		t.Error("the helmet has not what its bases say")
+	}
+	if c := cubes("geometry.helmet", "head"); len(c) != 1 || c[0].from != (mgl64.Vec3{-5, 23, -5}) {
+		t.Error("the helmet's head", c)
+	}
+	if len(cubes("geometry.helmet", "arm")) != 0 || len(cubes("geometry.helmet", "hat")) != 1 || len(cubes("geometry.helmet", "plume")) != 1 || len(cubes("geometry.body", "hat")) != 0 {
+		t.Error("the helmet's other bones")
+	}
+	if c := cubes("geometry.wool", "head"); len(c) != 2 || c[0].from != (mgl64.Vec3{-4, 24, -4}) || c[1].from != (mgl64.Vec3{-4.5, 23.5, -4.5}) {
+		t.Error("wool lies over the head", c)
+	}
+	if a.geometries["geometry.orphan"] == nil || a.geometries["geometry.ring"] == nil {
+		t.Error("a base that is missing, or a ring of them")
+	}
+}
+
+// A server cannot fill the memory with models on a large base.
+func TestManyGeometriesOnALargeBase(t *testing.T) {
+	var file strings.Builder
+	file.WriteString(`{"geometry.base":{"bones":[{"name":"b","cubes":[{"origin":[0,0,0],"size":[1,1,1],"uv":[0,0]}`)
+	for range 20000 {
+		file.WriteString(`,{"origin":[0,0,0],"size":[1,1,1],"uv":[0,0]}`)
+	}
+	file.WriteString("]}]}")
+	for i := range 5000 {
+		fmt.Fprintf(&file, `,"geometry.g%d:geometry.base":{"bones":[]}`, i)
+	}
+	file.WriteString("}")
+	a := emptyAssets()
+	if err := a.parseGeometry([]byte(file.String())); err != nil {
+		t.Fatal(err)
+	}
+	start := time.Now()
+	if err := a.buildBased(); err == nil || len(a.geometries) > 200 {
+		t.Errorf("%d geometries of 20000 cubes: %v", len(a.geometries), err)
+	}
+	if took := time.Since(start); took > 10*time.Second {
+		t.Error("it took", took)
+	}
+}
+
+func TestPatternsOfBones(t *testing.T) {
+	for _, c := range []struct {
+		glob, name string
+		want       bool
+	}{{"*", "", true}, {"*", "arm", true}, {"arm", "arm", true}, {"arm", "arms", false}, {"arm*", "arm", true}, {"arm*", "armour", true}, {"arm*", "leg", false},
+		{"*saddle*", "leftsaddlebag", true}, {"*saddle*", "sad", false}, {"*bag", "leftbag", true}, {"*bag", "bags", false}, {"a*b*c", "aXbYc", true}, {"a*b*c", "acb", false}, {"", "x", false}, {"ab*ba", "aba", false}} {
+		if got := globMatch(c.glob, c.name); got != c.want {
+			t.Errorf("%q and %q: %v", c.glob, c.name, got)
+		}
+	}
+	// Later patterns win, also those of one entry.
+	a := emptyAssets()
+	if err := a.parseRenderers([]byte(`{"render_controllers":{"controller.render.x":{"geometry":"geometry.default","textures":[],"materials":[],"part_visibility":[{"*":false,"Arm":true,"arm_*":false,"arm_left":true}]}}}`)); err != nil {
+		t.Fatal(err)
+	}
+	got := []string{}
+	for _, p := range a.renderers["controller.render.x"].visibility {
+		got = append(got, p.glob)
+	}
+	if strings.Join(got, " ") != "* arm arm_* arm_left" {
+		t.Error("the patterns come as", got)
 	}
 }

@@ -236,12 +236,16 @@ type pattern struct {
 
 type assets struct {
 	// vanilla is the game's own pack below all others, or nil.
-	vanilla     *vanillaPack
-	files       map[string][]byte
-	origin      map[string]string
-	rank        map[string]int
-	entities    map[string]*clientEntity
-	geometries  map[string]*geometry
+	vanilla    *vanillaPack
+	files      map[string][]byte
+	origin     map[string]string
+	rank       map[string]int
+	entities   map[string]*clientEntity
+	geometries map[string]*geometry
+	// oldModels are those of the first format, and based the ones that wait for
+	// the base that they name.
+	oldModels   map[string]*oldModel
+	based       []string
 	animations  map[string]*animation
 	controllers map[string]*animController
 	renderers   map[string]*renderController
@@ -264,7 +268,8 @@ type assets struct {
 	// ui is what they make with the game's own.
 	uiPacks []jsonui.Pack
 	ui      *jsonui.Library
-	rims    map[*image.NRGBA][]rim
+	// extruded are pictures made into models.
+	extruded map[*image.NRGBA][]extrusion
 	// engine is the version that the top pack is made for.
 	engine engineVersion
 	// packs are the numbers and names of all packs.
@@ -287,7 +292,7 @@ func emptyAssets() *assets {
 		geometries: map[string]*geometry{}, animations: map[string]*animation{}, controllers: map[string]*animController{},
 		renderers: map[string]*renderController{}, images: map[string]*image.NRGBA{}, sounds: map[string]*soundDefinition{}, blockTex: newBlockTextures(),
 		attachables: map[string][]*attachable{}, fogs: map[string]fogDef{}, biomes: map[string]*biomeLook{}, itemTex: map[string][]string{},
-		soundEvents: map[string]eventSound{}, lang: map[string]string{}, fonts: map[int]*image.NRGBA{}, signs: map[signKey]sign{}, texts: map[textKey]textPicture{}, uiTextures: map[string]*uiTexture{}, rims: map[*image.NRGBA][]rim{},
+		soundEvents: map[string]eventSound{}, lang: map[string]string{}, fonts: map[int]*image.NRGBA{}, signs: map[signKey]sign{}, texts: map[textKey]textPicture{}, uiTextures: map[string]*uiTexture{}, extruded: map[*image.NRGBA][]extrusion{},
 		packs: map[string]bool{}, unread: map[string]error{}}
 }
 
@@ -329,6 +334,9 @@ func loadAssetsOver(v *vanillaPack, layers []layer) *assets {
 				a.parse(name, layers[i].files[name])
 			}
 		}
+	}
+	if err := a.buildBased(); err != nil {
+		a.problem("%v", err)
 	}
 	return a
 }
@@ -460,6 +468,28 @@ func stripComments(b []byte) []byte {
 func decodeJSON(data []byte, v any) error {
 	data = bytes.TrimPrefix(data, []byte("\xef\xbb\xbf"))
 	return json.Unmarshal(stripComments(data), v)
+}
+
+// eachField goes through an object in the order of its file.
+func eachField(raw json.RawMessage, do func(name string, value json.RawMessage) error) error {
+	d := json.NewDecoder(bytes.NewReader(raw))
+	if t, err := d.Token(); err != nil || t != json.Delim('{') {
+		return fmt.Errorf("expected an object")
+	}
+	for d.More() {
+		name, err := d.Token()
+		if err != nil {
+			return err
+		}
+		var value json.RawMessage
+		if err := d.Decode(&value); err != nil {
+			return err
+		}
+		if err := do(name.(string), value); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // A MoLang field may be a number, boolean or string.
@@ -652,8 +682,8 @@ func (a *assets) parseRenderers(data []byte) error {
 		RenderControllers map[string]struct {
 			Geometry       json.RawMessage
 			Textures       []json.RawMessage
-			Materials      []map[string]json.RawMessage
-			PartVisibility []map[string]json.RawMessage `json:"part_visibility"`
+			Materials      []json.RawMessage
+			PartVisibility []json.RawMessage `json:"part_visibility"`
 			Arrays         map[string]map[string][]json.RawMessage
 			Color          map[string]json.RawMessage
 			OverlayColor   map[string]json.RawMessage `json:"overlay_color"`
@@ -679,16 +709,18 @@ func (a *assets) parseRenderers(data []byte) error {
 		}
 		for _, f := range []struct {
 			kind   string
-			source []map[string]json.RawMessage
+			source []json.RawMessage
 			list   *[]pattern
 		}{{"materials", def.Materials, &r.materials}, {"part_visibility", def.PartVisibility, &r.visibility}} {
 			for _, entry := range f.source {
-				for glob, raw := range entry {
+				// A later pattern wins, also within one entry.
+				err := eachField(entry, func(glob string, raw json.RawMessage) error {
 					m, err := compileField(raw)
-					if err != nil {
-						return fmt.Errorf("%s %s: %w", id, f.kind, err)
-					}
 					*f.list = append(*f.list, pattern{strings.ToLower(glob), m})
+					return err
+				})
+				if err != nil {
+					return fmt.Errorf("%s %s: %w", id, f.kind, err)
 				}
 			}
 		}
@@ -815,13 +847,17 @@ func (a *assets) packFile(key string, exts ...string) (string, bool) {
 }
 
 func globMatch(glob, name string) bool {
-	if glob == "*" {
-		return true
+	parts := strings.Split(glob, "*")
+	name, ok := strings.CutPrefix(name, parts[0])
+	if last := len(parts) - 1; ok && last > 0 {
+		for _, part := range parts[1:last] {
+			if _, name, ok = strings.Cut(name, part); !ok {
+				return false
+			}
+		}
+		return strings.HasSuffix(name, parts[last])
 	}
-	if prefix, ok := strings.CutSuffix(glob, "*"); ok {
-		return strings.HasPrefix(name, prefix)
-	}
-	return glob == name
+	return ok && name == ""
 }
 
 // A sound event's files from sound_definitions.json. The headless client has

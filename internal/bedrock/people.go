@@ -42,6 +42,9 @@ func (s *session) playerVariables(a *actor) {
 	v["is_sneaking"] = boolean(a.flag(protocol.EntityDataFlagSneaking) || a == s.own && s.sneak)
 	v["has_target"], v["charge_amount"] = num(0), num(0)
 	v["head_position_y"] = num(24)
+	// Hands that took their item long ago, and a game that moves with the view.
+	v["player_arm_height"], v["bob_animation"] = num(1), num(1)
+	a.animator.context = map[string]value{"player_offhand_arm_height": num(1)}
 }
 
 type peoplePose struct {
@@ -205,7 +208,7 @@ func (s *session) person(a *actor) posedModel {
 		m.textures = append(m.textures, looks.cape)
 		m.quads = append(m.quads, c.quads...)
 	}
-	m.join(s.wornModels(a, world, h, false)...)
+	m.join(s.wornModels(a, world, h, nil)...)
 	s.armour(a, &m, g, pose, world)
 	return m
 }

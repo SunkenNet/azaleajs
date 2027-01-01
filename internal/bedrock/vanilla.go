@@ -223,6 +223,9 @@ func (v *vanillaPack) definitions(above []layer) *assets {
 			a.parse(name, data)
 		}
 	}
+	if err := a.buildBased(); err != nil {
+		a.problem("%v", err)
+	}
 	for _, an := range a.animations {
 		an.boneNames()
 	}
@@ -238,6 +241,7 @@ func (v *vanillaPack) definitions(above []layer) *assets {
 func (a *assets) over() *assets {
 	b := *a
 	b.entities, b.geometries, b.animations, b.controllers = maps.Clone(a.entities), maps.Clone(a.geometries), maps.Clone(a.animations), maps.Clone(a.controllers)
+	b.oldModels = maps.Clone(a.oldModels)
 	b.renderers, b.sounds, b.attachables, b.fogs = maps.Clone(a.renderers), maps.Clone(a.sounds), maps.Clone(a.attachables), maps.Clone(a.fogs)
 	b.biomes, b.itemTex, b.soundEvents, b.lang = maps.Clone(a.biomes), maps.Clone(a.itemTex), maps.Clone(a.soundEvents), maps.Clone(a.lang)
 	for name, look := range b.biomes {
@@ -256,7 +260,7 @@ func (a *assets) over() *assets {
 	}
 	b.files, b.origin, b.rank = map[string][]byte{}, map[string]string{}, map[string]int{}
 	b.images, b.pcm, b.unread = map[string]*image.NRGBA{}, nil, map[string]error{}
-	b.fonts, b.signs, b.texts, b.rims = map[int]*image.NRGBA{}, map[signKey]sign{}, map[textKey]textPicture{}, map[*image.NRGBA][]rim{}
+	b.fonts, b.signs, b.texts, b.extruded = map[int]*image.NRGBA{}, map[signKey]sign{}, map[textKey]textPicture{}, map[*image.NRGBA][]extrusion{}
 	b.uiTextures, b.icons = map[string]*uiTexture{}, nil
 	// What cannot be read of the game's own pack is no fault of the server.
 	b.packs, b.problems = map[string]bool{}, nil

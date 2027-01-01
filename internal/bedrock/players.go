@@ -106,8 +106,6 @@ func (s *session) changeSkin(p *packet.PlayerSkin) {
 	if l := s.players[p.UUID]; l != nil && l.unique == s.data.EntityUniqueID {
 		own := s.self()
 		own.player, own.animator = look, nil
-		hand := handModel(look.texture())
-		s.hand = &hand
 	}
 }
 
@@ -160,7 +158,7 @@ func newPlayerLook(skin protocol.Skin) *playerLook {
 		return l
 	}
 	a := &assets{geometries: map[string]*geometry{}}
-	if err := a.parseGeometry(skin.SkinGeometry); err != nil {
+	if err := cmp.Or(a.parseGeometry(skin.SkinGeometry), a.buildBased()); err != nil {
 		l.problem = "skin geometry: " + clip(err.Error(), 200)
 		return l
 	}
