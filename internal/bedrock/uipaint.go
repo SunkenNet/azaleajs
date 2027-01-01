@@ -17,6 +17,17 @@ type painter struct {
 	a     *assets
 	s     *session
 	tick  uint64
+	// spent counts the pixels that were painted, as a pack can lay any number of
+	// pictures over each other.
+	spent int
+}
+
+// maxPaints is how many times a screen may paint the whole picture.
+const maxPaints = 150
+
+func (p *painter) spend(r image.Rectangle) bool {
+	p.spent += r.Dx() * r.Dy()
+	return p.spent <= maxPaints*p.im.Rect.Dx()*p.im.Rect.Dy()
 }
 
 func (p *painter) area(b jsonui.Box) image.Rectangle {
@@ -142,7 +153,7 @@ type stamp struct {
 func (p *painter) put(im *image.NRGBA, x0, y0, x1, y1 float64, to jsonui.Box, s stamp) {
 	r := p.area(to)
 	in := r.Intersect(s.clip).Intersect(p.im.Rect)
-	if in.Empty() || s.alpha <= 0 {
+	if in.Empty() || s.alpha <= 0 || !p.spend(in) {
 		return
 	}
 	pick := func(at, from, size int, low, high, tile float64, limit int) int {

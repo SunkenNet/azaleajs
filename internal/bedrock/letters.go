@@ -549,11 +549,20 @@ func (a *assets) wrap(lines [][]styled, width float64, hyphen bool) [][]styled {
 	return out
 }
 
-// write draws a line with its letters' top left at a place. k is how many
-// pixels of the picture one of the interface has, and ink sets one.
-func (a *assets) write(line []styled, x, y, k float64, color uint32, tick uint64, shadow bool, ink func(x, y int, c [3]uint8, alpha float64)) {
+// write draws a line with its letters' top left at a place, as far as it is in
+// clip. k is how many pixels of the picture one of the interface has, and ink
+// sets one.
+func (a *assets) write(line []styled, x, y, k float64, color uint32, tick uint64, shadow bool, clip image.Rectangle, ink func(x, y int, c [3]uint8, alpha float64)) {
 	pen := x
 	for i, s := range line {
+		if pen > float64(clip.Max.X)+overhang*k {
+			break
+		}
+		step := a.advance(s) * k
+		if pen+step < float64(clip.Min.X)-overhang*k {
+			pen += step
+			continue
+		}
 		g := a.sign(s.r, s.pages)
 		if s.scramble && g.tex != nil && !privateRune(s.r) {
 			g = a.scrambled(s, g, uint64(i)*31+tick/2*17+uint64(s.r))
@@ -565,13 +574,17 @@ func (a *assets) write(line []styled, x, y, k float64, color uint32, tick uint64
 		if g.tex != nil {
 			if shadow {
 				// Shadows are as far away as a pixel of the letter.
-				a.writeSign(g, s, pen+g.unit*k, y+g.unit*k, k, paint>>2&0x3f3f3f, ink)
+				a.writeSign(g, s, pen+g.unit*k, y+g.unit*k, k, paint>>2&0x3f3f3f, clip, ink)
 			}
-			a.writeSign(g, s, pen, y, k, paint, ink)
+			a.writeSign(g, s, pen, y, k, paint, clip, ink)
 		}
-		pen += a.advance(s) * k
+		pen += step
 	}
 }
+
+// overhang is how far a letter can reach out of its place, by leaning, its
+// shadow or as an icon.
+const overhang = 4
 
 // scrambled is another letter that is as wide.
 func (a *assets) scrambled(s styled, like sign, seed uint64) sign {
@@ -583,7 +596,7 @@ func (a *assets) scrambled(s styled, like sign, seed uint64) sign {
 	return like
 }
 
-func (a *assets) writeSign(g sign, s styled, x, y, k float64, color uint32, ink func(x, y int, c [3]uint8, alpha float64)) {
+func (a *assets) writeSign(g sign, s styled, x, y, k float64, color uint32, clip image.Rectangle, ink func(x, y int, c [3]uint8, alpha float64)) {
 	unit := g.unit * k
 	x, y = x+g.x*k, y+g.y*k
 	w, h := g.ink.Dx(), g.ink.Dy()
@@ -592,7 +605,7 @@ func (a *assets) writeSign(g sign, s styled, x, y, k float64, color uint32, ink 
 	if s.bold {
 		again = 2
 	}
-	for py := pixelAt(y); py < pixelAt(y+float64(h)*unit); py++ {
+	for py := max(clip.Min.Y, pixelAt(y)); py < min(clip.Max.Y, pixelAt(y+float64(h)*unit)); py++ {
 		ty := min(h-1, max(0, int((float64(py)+.5-y)/unit)))
 		lean := 0.
 		if s.slant {
@@ -601,7 +614,7 @@ func (a *assets) writeSign(g sign, s styled, x, y, k float64, color uint32, ink 
 		row := g.tex.Pix[g.tex.PixOffset(g.ink.Min.X, g.ink.Min.Y+ty):]
 		for twice := range again {
 			from := x + lean + float64(twice)*unit
-			for px := pixelAt(from); px < pixelAt(from+float64(w)*unit); px++ {
+			for px := max(clip.Min.X, pixelAt(from)); px < min(clip.Max.X, pixelAt(from+float64(w)*unit)); px++ {
 				t := row[4*min(w-1, max(0, int((float64(px)+.5-from)/unit))):]
 				if t[3] > 0 {
 					ink(px, py, [3]uint8{uint8(int(t[0]) * int(tint[0]) / 255), uint8(int(t[1]) * int(tint[1]) / 255), uint8(int(t[2]) * int(tint[2]) / 255)}, float64(t[3])/255)

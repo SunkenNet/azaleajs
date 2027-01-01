@@ -241,10 +241,8 @@ func (s *session) newSlotIcon(stack itemStack, size int) *image.NRGBA {
 		}
 	}
 	line := splitLines(strings.ToUpper(name[:min(2, len(name))]))[0]
-	s.assets.write(line, 16-s.assets.lineWidth(line), 8, 2, inkColor, 0, false, func(x, y int, c [3]uint8, _ float64) {
-		if image.Pt(x, y).In(im.Rect) {
-			copy(im.Pix[im.PixOffset(x, y):], []uint8{c[0], c[1], c[2], 255})
-		}
+	s.assets.write(line, 16-s.assets.lineWidth(line), 8, 2, inkColor, 0, false, im.Rect, func(x, y int, c [3]uint8, _ float64) {
+		copy(im.Pix[im.PixOffset(x, y):], []uint8{c[0], c[1], c[2], 255})
 	})
 	return im
 }
@@ -426,10 +424,8 @@ func drawHoverText(p *painter, it jsonui.Item) {
 	st := stamp{tint: [3]float64{1, 1, 1}, alpha: it.Alpha, clip: p.im.Rect}
 	p.icon("textures/ui/purpleBorder", jsonui.Box{X: x, Y: y, W: w, H: h}, st)
 	for i, line := range set.lines {
-		p.a.write(line, math.Floor((x+hoverRim)*p.scale+.5), math.Floor((y+hoverRim+float64(i)*set.step)*p.scale+.5), p.scale, inkColor, p.tick, false, func(px, py int, c [3]uint8, share float64) {
-			if image.Pt(px, py).In(p.im.Rect) {
-				mix(p.im.Pix[p.im.PixOffset(px, py):], c, share*it.Alpha, false)
-			}
+		p.a.write(line, math.Floor((x+hoverRim)*p.scale+.5), math.Floor((y+hoverRim+float64(i)*set.step)*p.scale+.5), p.scale, inkColor, p.tick, false, p.im.Rect, func(px, py int, c [3]uint8, share float64) {
+			mix(p.im.Pix[p.im.PixOffset(px, py):], c, share*it.Alpha, false)
 		})
 	}
 }

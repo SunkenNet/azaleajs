@@ -246,7 +246,7 @@ func (c *canvas) line(line []styled, x, y, size int, color uint32, alpha float64
 	if c.idle {
 		return
 	}
-	c.a.write(line, float64(x*c.scale), float64(y*c.scale), float64(c.scale*size), color, c.tick, shadow, func(px, py int, ink [3]uint8, share float64) {
+	c.a.write(line, float64(x*c.scale), float64(y*c.scale), float64(c.scale*size), color, c.tick, shadow, c.im.Rect, func(px, py int, ink [3]uint8, share float64) {
 		c.pixel(px, py, ink, alpha*share)
 	})
 }
@@ -337,10 +337,7 @@ func (a *assets) textImage(text string, color uint32, gap int, tick uint64) text
 	im := image.NewNRGBA(image.Rect(0, 0, int(math.Ceil(out.w+2)*out.k), int((out.h-out.y+math.Ceil(below)+1)*out.k)))
 	for i, line := range lines {
 		x, y := (out.w-a.lineWidth(line))/2-out.x, float64(i*(glyphHeight+gap))-out.y
-		a.write(line, x*out.k, y*out.k, out.k, color, tick, false, func(px, py int, ink [3]uint8, share float64) {
-			if !image.Pt(px, py).In(im.Rect) {
-				return
-			}
+		a.write(line, x*out.k, y*out.k, out.k, color, tick, false, im.Rect, func(px, py int, ink [3]uint8, share float64) {
 			p := im.Pix[im.PixOffset(px, py):]
 			// Ink on ink, for letters that overlap.
 			under := float64(p[3]) / 255 * (1 - share)

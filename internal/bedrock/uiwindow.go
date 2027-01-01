@@ -147,14 +147,19 @@ func (s *session) stackIn(at slotItem) itemStack {
 	return itemStack{}
 }
 
-// hoverText is what the client writes beside the cursor for an item: its name
-// and its lore, a line each.
+// hoverText is what the client writes beside the cursor for an item: its name,
+// its enchantments and its lore, a line each.
 func (s *session) hoverText(stack itemStack) string {
 	if stack.Count == 0 {
 		return ""
 	}
 	display := nbtMap(stack.NBTData["display"])
 	lines := []string{s.itemTitle(stack)}
+	for _, line := range s.enchantmentLines(stack) {
+		if line != "" {
+			lines = append(lines, line)
+		}
+	}
 	for _, line := range nbtStrings(display["Lore"], 64) {
 		lines = append(lines, "§5§o"+s.readText(line))
 	}

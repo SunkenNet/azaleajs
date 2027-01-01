@@ -1,9 +1,9 @@
 package bedrock
 
 import (
-	"image"
 	"math"
 	"slices"
+	"strings"
 
 	"azaleajs/internal/bedrock/jsonui"
 )
@@ -17,6 +17,19 @@ type letterer struct{ s *session }
 type setText struct {
 	lines           [][]styled
 	size, step, top float64
+}
+
+func (t setText) String() string {
+	var out strings.Builder
+	for i, line := range t.lines {
+		if i > 0 {
+			out.WriteByte('\n')
+		}
+		for _, s := range line {
+			out.WriteRune(s.r)
+		}
+	}
+	return out.String()
 }
 
 var fontSizes = map[string]float64{"small": .5, "normal": 1, "medium": 1, "large": 2, "extra_large": 4}
@@ -106,13 +119,17 @@ func (p *painter) label(it jsonui.Item) {
 	ink := uint32(channel(color[0]*255+.5))<<16 | uint32(channel(color[1]*255+.5))<<8 | uint32(channel(color[2]*255+.5))
 	shadow := it.Flag("shadow", false)
 	clip := p.area(it.Clip).Intersect(p.im.Rect)
+	if !p.spend(clip.Intersect(p.area(it.Box))) {
+		return
+	}
 	for i, line := range text.lines {
+		if at := (it.Box.Y + float64(i)*text.step) * p.scale; text.step > 0 && (at > float64(clip.Max.Y) || at+2*lineHeight*text.size*p.scale < float64(clip.Min.Y)) {
+			continue
+		}
 		x := it.Box.X + (it.Box.W-p.a.lineWidth(line)*text.size)*align
 		top := it.Box.Y + text.top + float64(i)*text.step
-		p.a.write(line, math.Floor(x*p.scale+.5), math.Floor(top*p.scale+.5), p.scale*text.size, ink, p.tick, shadow, func(px, py int, c [3]uint8, share float64) {
-			if image.Pt(px, py).In(clip) {
-				mix(p.im.Pix[p.im.PixOffset(px, py):], c, share*alpha, false)
-			}
+		p.a.write(line, math.Floor(x*p.scale+.5), math.Floor(top*p.scale+.5), p.scale*text.size, ink, p.tick, shadow, clip, func(px, py int, c [3]uint8, share float64) {
+			mix(p.im.Pix[p.im.PixOffset(px, py):], c, share*alpha, false)
 		})
 	}
 }

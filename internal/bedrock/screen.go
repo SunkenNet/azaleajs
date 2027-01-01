@@ -529,6 +529,7 @@ func (s *session) stepScreen() {
 	if x.totemOn && s.tick-x.totemAt > totemTicks {
 		x.totemOn = false
 	}
+	s.watchHand()
 	s.watchScreens()
 	s.stepShapes()
 	s.stepCracks()

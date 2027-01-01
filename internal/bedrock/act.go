@@ -351,7 +351,9 @@ func (s *session) selectSlot(slot int) error {
 		return fmt.Errorf("a hotbar slot is 0 to 8, not %d", slot)
 	}
 	s.held, s.using = slot, false
-	s.screen.itemText = timedText{}
+	if s.assets.library() == nil {
+		s.screen.itemText = timedText{}
+	}
 	return s.send(&packet.MobEquipment{EntityRuntimeID: s.data.EntityRuntimeID, NewItem: s.heldStack(), InventorySlot: byte(slot), HotBarSlot: byte(slot)})
 }
 

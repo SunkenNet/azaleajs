@@ -48,8 +48,8 @@ func partView(c *jsonui.Control) object {
 	switch c.Type {
 	case "label":
 		out["text"] = c.Written()
-		if c.Lines().Cut {
-			out["cut"] = true
+		if text, ok := c.Lines().Data.(setText); ok && c.Lines().Cut {
+			out["shown"] = text.String()
 		}
 	case "image":
 		out["texture"] = c.Text("texture")

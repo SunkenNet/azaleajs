@@ -22,6 +22,8 @@ type interfaceState struct {
 	stale bool
 	// watched is what the front screen was last checked for.
 	watched any
+	// held is the item whose name was shown last.
+	held heldItem
 	// failed are the screens that no pack here describes.
 	failed map[string]bool
 }
