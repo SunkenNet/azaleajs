@@ -29,6 +29,11 @@ type voice struct {
 	pos     float64
 	step    float64
 	gain    float64
+	paused  bool
+	stopped bool
+	done    bool
+	// quiet voices keep their place even when nobody can hear them.
+	quiet bool
 }
 
 type mixer struct {
@@ -53,10 +58,40 @@ func (m *mixer) play(name string, samples []float32, pitch, gain float64) bool {
 	return true
 }
 
+// start adds a voice that its owner steers from tick to tick.
+func (m *mixer) start(name string, samples []float32, pitch float64) *voice {
+	v := &voice{name: name, samples: samples, step: pitch, quiet: true}
+	if len(samples) < 2 || pitch <= 0 {
+		v.done = true
+		return v
+	}
+	if len(m.voices) == maxVoices {
+		m.voices[0].done = true
+		m.voices = m.voices[1:]
+	}
+	m.voices = append(m.voices, v)
+	m.played++
+	return v
+}
+
+func (m *mixer) silence() {
+	for _, v := range m.voices {
+		v.stopped = true
+	}
+}
+
 func (m *mixer) tick() []float32 {
 	out := make([]float32, tickSamples)
 	live := m.voices[:0]
 	for _, v := range m.voices {
+		if v.stopped {
+			v.done = true
+			continue
+		}
+		if v.paused {
+			live = append(live, v)
+			continue
+		}
 		for i := range out {
 			k := int(v.pos)
 			if k+1 >= len(v.samples) {
@@ -69,6 +104,8 @@ func (m *mixer) tick() []float32 {
 		}
 		if int(v.pos)+1 < len(v.samples) {
 			live = append(live, v)
+		} else {
+			v.done = true
 		}
 	}
 	m.voices = live

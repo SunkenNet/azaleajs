@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"image"
 	"math"
-	"sort"
 	"strings"
 
 	"github.com/go-gl/mathgl/mgl64"
@@ -29,6 +28,8 @@ type bone struct {
 	cubes        []cube
 	polys        []poly
 	locators     map[string]locator
+	// binding names the bone of a holder that this one hangs on.
+	binding *molang
 }
 
 type locator struct {
@@ -81,6 +82,9 @@ type cube struct {
 	from, to        mgl64.Vec3
 	pivot, rotation mgl64.Vec3
 	faces           [6]*faceUV
+	// The material of each face, for blocks, and its texture's quarter turns.
+	instances [6]string
+	turns     [6]int
 }
 
 type rawCube struct {
@@ -103,6 +107,7 @@ type rawBone struct {
 	Cubes    []rawCube
 	PolyMesh *rawPolyMesh `json:"poly_mesh"`
 	Locators map[string]json.RawMessage
+	Binding  json.RawMessage
 }
 
 type rawPolyMesh struct {
@@ -191,6 +196,13 @@ func buildGeometry(id string, w, h float64, raw []rawBone) (*geometry, error) {
 			return nil, fmt.Errorf("%s: missing or duplicate bone %q", id, rb.Name)
 		}
 		b := &bone{name: name, parent: strings.ToLower(rb.Parent), parentIndex: -1, pivot: flipPoint(rb.Pivot), rotation: flipAngles(rb.Rotation)}
+		if len(rb.Binding) > 0 {
+			binding, err := bindingOf(rb.Binding)
+			if err != nil {
+				return nil, fmt.Errorf("%s bone %s binding: %w", id, rb.Name, err)
+			}
+			b.binding = binding
+		}
 		for _, rc := range rb.Cubes {
 			c, err := buildCube(rc, rb.Mirror, rb.Inflate)
 			if err != nil {
@@ -257,6 +269,16 @@ func buildGeometry(id string, w, h float64, raw []rawBone) (*geometry, error) {
 		}
 	}
 	return g, nil
+}
+
+// A binding is an expression for a bone's name, or the name itself.
+func bindingOf(raw json.RawMessage) (*molang, error) {
+	var name string
+	if json.Unmarshal(raw, &name) == nil && !strings.ContainsAny(name, ".('") {
+		v := text(strings.ToLower(name))
+		return &molang{source: name, run: func(*scope) value { return v }}, nil
+	}
+	return compileField(raw)
 }
 
 // A locator is an offset, or an object with an offset and a rotation that
@@ -377,8 +399,10 @@ func buildCube(rc rawCube, boneMirror bool, boneInflate float64) (cube, error) {
 		return c, nil
 	}
 	var faces map[string]struct {
-		UV     [2]float64
-		UVSize *[2]float64 `json:"uv_size"`
+		UV       [2]float64
+		UVSize   *[2]float64 `json:"uv_size"`
+		Instance string      `json:"material_instance"`
+		Rotation float64     `json:"uv_rotation"`
 	}
 	if err := json.Unmarshal(rc.UV, &faces); err != nil {
 		return c, fmt.Errorf("uv: %w", err)
@@ -393,6 +417,7 @@ func buildCube(rc rawCube, boneMirror bool, boneInflate float64) (cube, error) {
 			size = *f.UVSize
 		}
 		c.faces[i] = &faceUV{f.UV[0], f.UV[1], size[0], size[1]}
+		c.instances[i], c.turns[i] = f.Instance, int(math.Round(finite(f.Rotation)/90))&3
 	}
 	return c, nil
 }
@@ -435,6 +460,8 @@ type boneTransform struct {
 	rotation, position mgl64.Vec3
 	scale              mgl64.Vec3
 	hidden             bool
+	// free turns against the entity instead of the parent bone.
+	free bool
 }
 
 func identityPose(g *geometry) []boneTransform {
@@ -463,6 +490,11 @@ func (g *geometry) boneMatrices(pose []boneTransform) []mgl64.Mat4 {
 			parent = out[b.parentIndex]
 		}
 		p := pose[i]
+		if p.free {
+			// Keep where the parent puts the pivot, and drop how it turns.
+			at := parent.Mul4x1(b.pivot.Vec4(1)).Vec3()
+			parent = mgl64.Translate3D(at[0]-b.pivot[0], at[1]-b.pivot[1], at[2]-b.pivot[2])
+		}
 		local := rotation(b.rotation.Add(p.rotation)).Mul4(mgl64.Scale3D(p.scale[0], p.scale[1], p.scale[2]))
 		out[i] = parent.Mul4(mgl64.Translate3D(p.position[0], p.position[1], p.position[2])).Mul4(around(b.pivot, local))
 	}
@@ -478,6 +510,9 @@ type quad struct {
 	cutout  bool
 	normal  vec
 	blend   bool
+	// color multiplies the texture when set. bright quads ignore the light.
+	color  [4]float32
+	bright bool
 }
 
 type posedModel struct {
@@ -505,7 +540,10 @@ func shading(normal mgl64.Vec3, ambient float64) float32 {
 }
 
 func (g *geometry) pose(world mgl64.Mat4, pose []boneTransform, tex int, im *image.NRGBA, materials []material, ambient float64) posedModel {
-	bones := g.boneMatrices(pose)
+	return g.poseBones(world, g.boneMatrices(pose), pose, tex, im, materials, ambient)
+}
+
+func (g *geometry) poseBones(world mgl64.Mat4, bones []mgl64.Mat4, pose []boneTransform, tex int, im *image.NRGBA, materials []material, ambient float64) posedModel {
 	out := posedModel{landmarks: map[string]vec{}, facing: map[string]vec{}}
 	scaleU, scaleV := 1.0, 1.0
 	if im != nil {
@@ -565,6 +603,9 @@ func (g *geometry) pose(world mgl64.Mat4, pose []boneTransform, tex int, im *ima
 					{float32((f.u + f.w) * scaleU), float32((f.v + f.h) * scaleV)},
 					{float32(f.u * scaleU), float32((f.v + f.h) * scaleV)},
 				}
+				if c.turns[face] != 0 {
+					q.uv = turnUV(q.uv, c.turns[face])
+				}
 				e1, e2 := q.corners[1].Sub(q.corners[0]), q.corners[3].Sub(q.corners[0])
 				n := e2.Cross(e1)
 				if n.Len() == 0 {
@@ -607,160 +648,5 @@ func (c camera) screen(v vec) (float32, float32) {
 }
 
 const nearPlane = .05
-
-type vertex struct {
-	x, y, z float32
-	u, v    float32
-}
-
-func clipNear(in []vertex) []vertex {
-	var out []vertex
-	for i := range in {
-		a, b := in[i], in[(i+1)%len(in)]
-		if a.z >= nearPlane {
-			out = append(out, a)
-		}
-		if (a.z >= nearPlane) != (b.z >= nearPlane) {
-			t := (nearPlane - a.z) / (b.z - a.z)
-			out = append(out, vertex{a.x + t*(b.x-a.x), a.y + t*(b.y-a.y), nearPlane, a.u + t*(b.u-a.u), a.v + t*(b.v-a.v)})
-		}
-	}
-	return out
-}
-
-// Rasterise with perspective-correct UVs and the shared depth buffer, so
-// terrain occludes models and models occlude particles. mask, when set,
-// records which actor drew each pixel.
-func drawQuads(im *image.RGBA, depth []float32, mask []uint32, owner uint32, cam camera, m posedModel) int {
-	drawn := 0
-	for _, q := range m.quads {
-		if !q.blend {
-			drawn += rasterQuad(im, depth, mask, owner, cam, q, m.textures[q.texture])
-		}
-	}
-	return drawn
-}
-
-type ownedModel struct {
-	owner uint32
-	model posedModel
-}
-
-// Translucent quads of every model draw after all opaque surfaces, farthest
-// first across models, test depth without writing it and mix by texel alpha.
-func drawBlended(im *image.RGBA, depth []float32, mask []uint32, cam camera, models []ownedModel) int {
-	type item struct {
-		q     quad
-		tex   *image.NRGBA
-		owner uint32
-		far   float32
-	}
-	var list []item
-	for _, om := range models {
-		for _, q := range om.model.quads {
-			if !q.blend {
-				continue
-			}
-			var z float32
-			for _, c := range q.corners {
-				z += cam.view(c)[2]
-			}
-			list = append(list, item{q, om.model.textures[q.texture], om.owner, z})
-		}
-	}
-	sort.SliceStable(list, func(i, j int) bool { return list[i].far > list[j].far })
-	drawn := 0
-	for _, it := range list {
-		drawn += rasterQuad(im, depth, mask, it.owner, cam, it.q, it.tex)
-	}
-	return drawn
-}
-
-func rasterQuad(im *image.RGBA, depth []float32, mask []uint32, owner uint32, cam camera, q quad, tex *image.NRGBA) int {
-	w, h := im.Rect.Dx(), im.Rect.Dy()
-	if tex == nil {
-		return 0
-	}
-	drawn := 0
-	poly := make([]vertex, 4)
-	for k := range 4 {
-		v := cam.view(q.corners[k])
-		poly[k] = vertex{v[0], v[1], v[2], q.uv[k][0], q.uv[k][1]}
-	}
-	poly = clipNear(poly)
-	if len(poly) < 3 {
-		return 0
-	}
-	type screenVertex struct{ x, y, iz, uz, vz float32 }
-	sv := make([]screenVertex, len(poly))
-	for k, p := range poly {
-		x, y := cam.screen(vec{p.x, p.y, p.z})
-		sv[k] = screenVertex{x, y, 1 / p.z, p.u / p.z, p.v / p.z}
-	}
-	tw, th := tex.Rect.Dx(), tex.Rect.Dy()
-	for k := 1; k+1 < len(sv); k++ {
-		a, b, c := sv[0], sv[k], sv[k+1]
-		area := (b.x-a.x)*(c.y-a.y) - (b.y-a.y)*(c.x-a.x)
-		if area == 0 {
-			continue
-		}
-		minX := max(0, int(math.Floor(float64(min(a.x, b.x, c.x)))))
-		maxX := min(w-1, int(math.Ceil(float64(max(a.x, b.x, c.x)))))
-		minY := max(0, int(math.Floor(float64(min(a.y, b.y, c.y)))))
-		maxY := min(h-1, int(math.Ceil(float64(max(a.y, b.y, c.y)))))
-		for y := minY; y <= maxY; y++ {
-			py := float32(y)
-			for x := minX; x <= maxX; x++ {
-				px := float32(x)
-				w0 := ((b.x-px)*(c.y-py) - (b.y-py)*(c.x-px)) / area
-				w1 := ((c.x-px)*(a.y-py) - (c.y-py)*(a.x-px)) / area
-				w2 := 1 - w0 - w1
-				if w0 < 0 || w1 < 0 || w2 < 0 {
-					continue
-				}
-				iz := w0*a.iz + w1*b.iz + w2*c.iz
-				z := 1 / iz
-				idx := y*w + x
-				if z >= depth[idx] {
-					continue
-				}
-				u := (w0*a.uz + w1*b.uz + w2*c.uz) * z
-				v := (w0*a.vz + w1*b.vz + w2*c.vz) * z
-				tx := min(tw-1, max(0, int(math.Floor(float64(u)))))
-				ty := min(th-1, max(0, int(math.Floor(float64(v)))))
-				o := tex.PixOffset(tex.Rect.Min.X+tx, tex.Rect.Min.Y+ty)
-				alpha := tex.Pix[o+3]
-				if q.blend {
-					if alpha == 0 {
-						continue
-					}
-					a := float64(alpha) / 255
-					px4 := im.Pix[4*idx:]
-					for j := range 3 {
-						px4[j] = channel(float64(px4[j])*(1-a) + float64(tex.Pix[o+j])*float64(q.shade)*a)
-					}
-					if mask != nil && alpha >= 128 {
-						mask[idx] = owner
-					}
-					drawn++
-					continue
-				}
-				if q.cutout && alpha < 128 {
-					continue
-				}
-				depth[idx] = z
-				if mask != nil {
-					mask[idx] = owner
-				}
-				px4 := im.Pix[4*idx:]
-				for j := range 3 {
-					px4[j] = channel(float64(tex.Pix[o+j]) * float64(q.shade))
-				}
-				drawn++
-			}
-		}
-	}
-	return drawn
-}
 
 func (g *geometry) String() string { return fmt.Sprintf("%s (%d bones)", g.id, len(g.bones)) }

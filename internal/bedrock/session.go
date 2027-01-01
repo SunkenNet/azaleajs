@@ -4,12 +4,13 @@ package bedrock
 import (
 	"crypto/rand"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"image"
 	"log"
+	"log/slog"
 	"net"
 	"os"
-	"strings"
 	"time"
 
 	"github.com/df-mc/dragonfly/server/world"
@@ -23,22 +24,6 @@ import (
 
 type object = map[string]any
 type vec = mgl32.Vec3
-type request struct {
-	Trace                  bool
-	ID, Target             uint64
-	From, To               vec
-	X, Z                   int32
-	Pairs                  [][6]float32
-	Targets                []struct{ X, Y, Z float32 }
-	Token, Cmd, Text, Path string
-	Look                   *struct{ Yaw, Pitch float32 }
-	Move                   *struct{ Forward, Strafe float32 }
-	Jump, Sprint, Sneak    *bool
-	Audio                  *bool
-	Press                  []string
-	Hotbar, FPS            int
-	reply                  chan<- Reply
-}
 
 func serve(addr, name, path string) error {
 	l, err := net.Listen("tcp4", "127.0.0.1:0")
@@ -87,55 +72,81 @@ func serve(addr, name, path string) error {
 	})
 }
 
-// play runs the session's event loop until requests closes, a quit is answered or the connection fails.
-func play(addr, name string, requests <-chan request, answer func(r request, result any, err error) error) error {
-	done := make(chan struct{})
-	defer close(done)
-	type joined struct {
-		c     *minecraft.Conn
-		order map[string]int
-	}
-	ready := make(chan joined)
-	failed := make(chan error, 1)
-	incoming := make(chan packet.Packet, 128)
+type joined struct {
+	c     *minecraft.Conn
+	order map[string]int
+	tap   *tap
+}
+
+// A link is one connection, from the first packet to the last. Following a
+// transfer makes a new one.
+type link struct {
+	ready    chan joined
+	failed   chan error
+	incoming chan packet.Packet
+	done     chan struct{}
+}
+
+func dial(addr, name string) *link {
+	l := &link{ready: make(chan joined), failed: make(chan error, 1), incoming: make(chan packet.Packet, 128), done: make(chan struct{})}
 	go func() {
 		world.DefaultBlockRegistry.Finalize()
 		order := map[string]int{}
+		t := newTap()
 		d := minecraft.Dialer{IdentityData: login.IdentityData{DisplayName: name}, DisablePortFollowing: true,
+			ErrorLog: slog.New(t), PacketFunc: t.packet,
 			DownloadResourcePack: func(id uuid.UUID, _ string, current, _ int) bool {
 				order[id.String()] = current
 				return true
 			}}
 		c, e := d.DialTimeout("nethernet", "http://"+addr, 25*time.Second)
 		if e != nil {
-			failed <- e
+			l.failed <- t.explain(e)
 			return
 		}
 		if e = c.DoSpawnTimeout(45 * time.Second); e != nil {
 			c.Close()
-			failed <- e
+			l.failed <- t.explain(e)
 			return
 		}
 		select {
-		case ready <- joined{c, order}:
-		case <-done:
+		case l.ready <- joined{c, order, t}:
+		case <-l.done:
 			c.Close()
 			return
 		}
 		for {
 			p, e := c.ReadPacket()
 			if e != nil {
-				failed <- e
+				l.failed <- e
 				return
 			}
 			select {
-			case incoming <- p:
-			case <-done:
+			case l.incoming <- p:
+			case <-l.done:
 				return
 			}
 		}
 	}()
+	return l
+}
+
+// explain adds the server's reason to an error while joining.
+func (t *tap) explain(err error) error {
+	if d := t.reason(); d != nil {
+		return fmt.Errorf("disconnected by the server while joining: %s (%d): %s", reasonName(d.Reason), d.Reason, clip(d.Message, 1024))
+	}
+	return err
+}
+
+const lastStateWait = 3 * time.Second
+
+// play runs the session's event loop until requests closes, a quit is answered or the connection fails.
+func play(addr, name string, requests <-chan request, answer func(r request, result any, err error) error) error {
+	l := dial(addr, name)
+	defer func() { close(l.done) }()
 	var s *session
+	var conn *minecraft.Conn
 	tick := time.NewTicker(time.Second / 20)
 	defer tick.Stop()
 	var capture <-chan time.Time
@@ -143,26 +154,74 @@ func play(addr, name string, requests <-chan request, answer func(r request, res
 		if s != nil && s.movie != nil {
 			s.movie.stop()
 		}
+		if conn != nil {
+			conn.Close()
+		}
 	}()
+	// Once the session is over, one more state tells the script why.
+	over := func(err error) error {
+		if s == nil {
+			return err
+		}
+		err = s.end(err)
+		log.Print(err)
+		wait := time.NewTimer(lastStateWait)
+		defer wait.Stop()
+		for {
+			select {
+			case r, ok := <-requests:
+				if !ok {
+					return err
+				}
+				if r.Cmd != "state" {
+					if e := answer(r, nil, err); e != nil || r.Cmd == "quit" {
+						return err
+					}
+					continue
+				}
+				_ = answer(r, s.state(), nil)
+				return err
+			case <-wait.C:
+				return err
+			}
+		}
+	}
+	transfers := 0
+	follow := func(err error) error {
+		if !errors.Is(err, errTransfer) {
+			return over(err)
+		}
+		if transfers++; transfers > 16 {
+			return over(fmt.Errorf("more than 16 transfers"))
+		}
+		to := s.life.transfer.address()
+		log.Printf("following a transfer to %s", to)
+		close(l.done)
+		conn.Close()
+		l = dial(to, name)
+		s.leaving = true
+		return nil
+	}
 	for {
 		select {
-		case err := <-failed:
-			return err
-		case j := <-ready:
-			c := j.c
-			defer c.Close()
-			s = newSession(c, j.order)
-			if err := c.WritePacket(&packet.ServerBoundLoadingScreen{Type: packet.LoadingScreenTypeEnd}); err != nil {
-				return err
+		case err := <-l.failed:
+			return over(err)
+		case j := <-l.ready:
+			conn = j.c
+			s = newSession(j)
+			if err := conn.WritePacket(&packet.ServerBoundLoadingScreen{Type: packet.LoadingScreenTypeEnd}); err != nil {
+				return over(err)
 			}
-		case p := <-incoming:
-			if err := s.receive(p); err != nil {
-				return err
+		case p := <-l.incoming:
+			if err := s.guard(packetName(p), func() error { return s.receive(p) }); err != nil {
+				if err = follow(err); err != nil {
+					return err
+				}
 			}
 		case <-tick.C:
-			if s != nil {
-				if err := s.step(); err != nil {
-					return err
+			if s != nil && !s.leaving {
+				if err := s.guard("a tick", s.step); err != nil {
+					return over(err)
 				}
 			}
 		case <-capture:
@@ -198,410 +257,153 @@ func play(addr, name string, requests <-chan request, answer func(r request, res
 type session struct {
 	views int
 	c     *minecraft.Conn
+	tap   *tap
 	data  minecraft.GameData
 	terrain
 	effects
-	pos, velocity                              vec
-	yaw, pitch, forward, strafe                float32
-	ground, jump, tap, sprint, sneak, teleport bool
-	tick, sequence                             uint64
-	health, food                               float32
-	held                                       int
-	inventory                                  map[uint32][]protocol.ItemInstance
-	items                                      map[int32]string
-	actors                                     map[uint64]*actor
-	messages                                   []object
-	form                                       any
-	movie                                      *recording
-	audio                                      mixer
-	assets                                     *assets
-	freeCamera                                 *cameraPose
-	hand                                       *posedModel
-	skin                                       *image.NRGBA
-	hideBody                                   bool
-	dayTime                                    int32
-	propertyDefs                               map[string][]propertyDef
-	tracer                                     *movieTrace
-}
-type actor struct {
-	ID          uint64         `json:"runtime_id"`
-	Kind        string         `json:"type"`
-	Name        string         `json:"name"`
-	Position    vec            `json:"position"`
-	Velocity    vec            `json:"velocity"`
-	Yaw         float32        `json:"yaw"`
-	Pitch       float32        `json:"pitch"`
-	Width       float32        `json:"width"`
-	Height      float32        `json:"height"`
-	CustomName  string         `json:"custom_name,omitempty"`
-	Health      *float32       `json:"health,omitempty"`
-	Variant     int32          `json:"variant"`
-	MarkVariant int32          `json:"mark_variant"`
-	Skin        int32          `json:"skin_id"`
-	Properties  map[string]any `json:"properties,omitempty"`
-	Model       *modelInfo     `json:"model,omitempty"`
-	unique      int64
-	flags       int64
-	hurtUntil   uint64
-	animator    *animator
-	posed       *posedModel
-	// Scale from the server's minecraft:scale component; zero means unset.
-	Scale     float32 `json:"scale,omitempty"`
-	shown     vec
-	shownYaw  float32
-	targetYaw float32
-	target    vec
-	lerp      int
-	placed    bool
+	registry   registry
+	life       life
+	rig        cameraRig
+	sky        skyState
+	screen     screenState
+	sounds     soundState
+	shapes     map[uint64]*shape
+	markers    []marker
+	openBlocks map[protocol.BlockPos]int32
+	leaving    bool
+
+	pos, velocity                                 vec
+	yaw, pitch, forward, strafe                   float32
+	ground, jump, tapped, sprint, sneak, teleport bool
+	wasSprinting, wasSneaking                     bool
+	tick, sequence                                uint64
+	health, food                                  float32
+	held                                          int
+	teleports, corrections                        int
+	serverPos                                     *vec
+	structure                                     string
+	publisher                                     object
+
+	inventory    map[uint32][]protocol.ItemInstance
+	dynamic      map[uint32][]protocol.ItemInstance
+	window       *window
+	requests     map[int32]*stackRequest
+	requestID    int32
+	stackAnswers []object
+	cooldowns    map[string]cooldown
+	lodestones   map[int32]object
+	abilities    object
+	adventure    object
+	hideNames    bool
+	using        bool
+	useSince     uint64
+	digs         *digging
+	lastDig      object
+
+	items        map[int32]string
+	actors       map[uint64]*actor
+	own          *actor
+	links        map[int64]protocol.EntityLink
+	players      map[uuid.UUID]*listedPlayer
+	propertyDefs map[string][]propertyDef
+
+	messages    []object
+	worldEvents []object
+	notes       object
+	packets     map[string]int
+	problems    map[string]bool
+	problemList []string
+
+	movie      *recording
+	audio      mixer
+	assets     *assets
+	freeCamera *cameraPose
+	hand       *posedModel
+	skin       *image.NRGBA
+	hideBody   bool
+	dayTime    int32
+	tracer     *movieTrace
+	// cells are the blocks with quads in each section, as of a version of the world.
+	cells      map[[3]int32][]modelCell
+	cellsAt    uint64
+	cellStates int
+	// sent takes what a session without a connection would send.
+	sent func(packet.Packet)
 }
 
-// Metadata updates are partial. Missing keys retain their previous values.
-func (a *actor) metadata(m protocol.EntityMetadata) {
-	setMetadata(m, protocol.EntityDataKeyName, &a.CustomName)
-	setMetadata(m, protocol.EntityDataKeyWidth, &a.Width)
-	setMetadata(m, protocol.EntityDataKeyHeight, &a.Height)
-	if v, ok := m[protocol.EntityDataKeyScale].(float32); ok && v > 0 && v <= 64 {
-		a.Scale = v
-	}
-	setMetadata(m, protocol.EntityDataKeyVariant, &a.Variant)
-	setMetadata(m, protocol.EntityDataKeyMarkVariant, &a.MarkVariant)
-	setMetadata(m, protocol.EntityDataKeySkinID, &a.Skin)
-	setMetadata(m, protocol.EntityDataKeyFlags, &a.flags)
-}
-
-func setMetadata[T any](m protocol.EntityMetadata, key uint32, dst *T) {
-	if v, ok := m[key].(T); ok {
-		*dst = v
-	}
-}
-
-func newSession(c *minecraft.Conn, order map[string]int) *session {
+func newSession(j joined) *session {
+	c := j.c
 	d := c.GameData()
 	log.Printf("spawn %v dimension=%d hashed=%t packs=%d", d.PlayerPosition, d.Dimension, d.UseBlockNetworkIDHashes, len(c.ResourcePacks()))
-	s := &session{
-		c: c, data: d, pos: d.PlayerPosition, yaw: d.Yaw, pitch: d.Pitch, health: 20, food: 20,
-		actors: map[uint64]*actor{}, items: map[int32]string{}, propertyDefs: map[string][]propertyDef{},
-		inventory: map[uint32][]protocol.ItemInstance{
-			protocol.WindowIDInventory: make([]protocol.ItemInstance, 36),
-			protocol.WindowIDOffHand:   make([]protocol.ItemInstance, 1),
-			protocol.WindowIDArmour:    make([]protocol.ItemInstance, 4),
-		},
-	}
-	for _, it := range d.Items {
-		s.items[int32(it.RuntimeID)] = it.Name
-	}
+	s := &session{c: c, tap: j.tap, actors: map[uint64]*actor{}, items: map[int32]string{}, propertyDefs: map[string][]propertyDef{}}
 	s.terrain = newTerrain(d.UseBlockNetworkIDHashes)
 	s.skin = loginSkin(c.ClientData())
 	hand := handModel(s.skin)
 	s.hand = &hand
-	s.assets = loadAssets(networkLayers(c.ResourcePacks(), order))
-	s.effects = loadEffects(s.assets.files)
-	log.Printf("loaded %d client entities, %d geometries, %d animations, %d controllers", len(s.assets.entities), len(s.assets.geometries), len(s.assets.animations), len(s.assets.controllers))
-	for _, p := range s.assets.problems {
-		log.Print(p)
-	}
+	s.usePacks(loadAssets(networkLayers(c.ResourcePacks(), j.order)))
+	s.start(d)
 	return s
 }
-func (s *session) call(r request) (any, error) {
-	switch r.Cmd {
-	case "loadedColumns":
-		cols := make([]object, 0, len(s.columns))
-		for pos := range s.columns {
-			cols = append(cols, object{"x": pos[0], "z": pos[1]})
-		}
-		return cols, nil
-	case "column":
-		return s.exportColumn(r.X, r.Z)
-	case "lineOfSight":
-		visible := make([]bool, 0, len(r.Pairs)+len(r.Targets))
-		for _, pair := range r.Pairs {
-			visible = append(visible, s.visible(vec(pair[:3]), vec(pair[3:])))
-		}
-		for _, target := range r.Targets {
-			visible = append(visible, s.visible(r.From, vec{target.X, target.Y, target.Z}))
-		}
-		return visible, nil
-	case "blockAt":
-		return s.blockAt(r.From), nil
-	case "raycast":
-		return s.raycast(r.From, r.To), nil
-	case "state":
-		return s.state(), nil
-	case "entityInteract":
-		return s.interact(r.Target)
-	case "chat":
-		if strings.HasPrefix(r.Text, "/") {
-			return nil, s.c.WritePacket(&packet.CommandRequest{CommandLine: r.Text, CommandOrigin: protocol.CommandOrigin{Origin: protocol.CommandOriginPlayer, UUID: uuid.New()}, Version: "latest"})
-		}
-		return nil, s.c.WritePacket(&packet.Text{TextType: packet.TextTypeChat, Message: r.Text, SourceName: s.c.IdentityData().DisplayName})
-	case "input":
-		for _, key := range r.Press {
-			if key != "key.jump" && key != "MouseRight" && key != "MouseLeft" {
-				return nil, fmt.Errorf("unsupported Bedrock key %q", key)
-			}
-		}
-		if r.Look != nil {
-			s.yaw, s.pitch = r.Look.Yaw, max(-90, min(90, r.Look.Pitch))
-		}
-		if r.Move != nil {
-			s.forward, s.strafe = r.Move.Forward, r.Move.Strafe
-		}
-		if r.Jump != nil {
-			s.jump = *r.Jump
-		}
-		if r.Sneak != nil {
-			s.sneak = *r.Sneak
-		}
-		if r.Sprint != nil {
-			s.sprint = *r.Sprint
-		}
-		for _, key := range r.Press {
-			switch key {
-			case "key.jump":
-				s.tap = true
-			case "MouseRight":
-				if err := s.click(); err != nil {
-					return nil, err
-				}
-			case "MouseLeft":
-				swing := &packet.Animate{ActionType: packet.AnimateActionSwingArm, EntityRuntimeID: s.data.EntityRuntimeID, SwingSource: packet.AnimateSwingSourceNone}
-				if err := s.c.WritePacket(swing); err != nil {
-					return nil, err
-				}
-			}
-		}
-		if r.Hotbar != 0 {
-			if r.Hotbar < 1 || r.Hotbar > 9 {
-				return nil, fmt.Errorf("hotbar must be 1..9")
-			}
-			s.held = r.Hotbar - 1
-			return nil, s.c.WritePacket(&packet.MobEquipment{EntityRuntimeID: s.data.EntityRuntimeID, NewItem: s.inventory[0][s.held], InventorySlot: byte(s.held), HotBarSlot: byte(s.held)})
-		}
-		return nil, nil
-	case "screenshot":
-		if dir := os.Getenv("AZALEAJS_BEDROCK_TRACE"); r.Trace && dir != "" {
-			if err := s.saveView(dir); err != nil {
-				return nil, err
-			}
-		}
-		return s.screenshot(r.Path)
-	case "record_start":
-		if s.movie != nil {
-			return nil, fmt.Errorf("already recording")
-		}
-		m, err := startRecording(r.Path, r.FPS)
-		if err != nil {
-			return nil, err
-		}
-		s.movie = m
-		m.playedBefore = s.audio.played
-		s.audio.record, s.audio.capture = r.Audio == nil || *r.Audio, nil
-		m.frame(s)
-		return object{"path": r.Path, "fps": r.FPS, "audio": s.audio.record}, nil
-	case "trace_start":
-		if s.tracer != nil {
-			return nil, fmt.Errorf("already tracing")
-		}
-		m, err := startMovie(r.Path, s)
-		if err != nil {
-			return nil, err
-		}
-		s.tracer = m
-		return object{"path": r.Path}, nil
-	case "trace_stop":
-		if s.tracer == nil {
-			return nil, fmt.Errorf("no active trace")
-		}
-		m := s.tracer
-		s.tracer = nil
-		return m.stop(s)
-	case "record_stop":
-		if s.movie == nil {
-			return nil, fmt.Errorf("no active recording")
-		}
-		m := s.movie
-		s.movie = nil
-		samples, recorded := s.audio.capture, s.audio.record
-		s.audio.record, s.audio.capture = false, nil
-		out, err := m.stop()
-		if err == nil && recorded && s.audio.played > m.playedBefore {
-			if err := muxAudio(m.path, samples); err != nil {
-				return nil, fmt.Errorf("adding the sound track: %w", err)
-			}
-			out["audio_seconds"] = round3(float64(len(samples)) / mixRate)
-		}
-		return out, err
+
+// usePacks loads what the server's packs say.
+func (s *session) usePacks(a *assets) {
+	s.assets = a
+	s.effects = loadEffects(a.files, a.problem)
+	log.Printf("loaded %d client entities, %d geometries, %d animations, %d controllers, %d attachables, %d fogs", len(a.entities), len(a.geometries), len(a.animations), len(a.controllers), len(a.attachables), len(a.fogs))
+	for _, p := range a.problems {
+		log.Print(p)
 	}
-	return nil, fmt.Errorf("unsupported command %q", r.Cmd)
 }
 
-func (s *session) message(source, msg, kind string) {
-	s.sequence++
-	s.messages = append(s.messages, object{"sequence": s.sequence, "message": msg, "source": source, "kind": kind})
-	if len(s.messages) > 64 {
-		s.messages = s.messages[1:]
+// start takes over what the server says of the game when the player joins.
+func (s *session) start(d minecraft.GameData) {
+	s.data = d
+	s.pos, s.yaw, s.pitch, s.health, s.food = finiteVec(d.PlayerPosition), d.Yaw, d.Pitch, 20, 20
+	s.hashed = d.UseBlockNetworkIDHashes
+	s.inventory = map[uint32][]protocol.ItemInstance{
+		protocol.WindowIDInventory: make([]protocol.ItemInstance, 36),
+		protocol.WindowIDOffHand:   make([]protocol.ItemInstance, 1),
+		protocol.WindowIDArmour:    make([]protocol.ItemInstance, 5),
+	}
+	s.registered = newBlockPalette(d.CustomBlocks, s.problem)
+	s.setItems(d.Items)
+	s.registry.setDimensions(d.Dimensions)
+	s.registry.setVoxels(d.VoxelShapes)
+	s.registry.setRules(d.GameRules)
+	if d.Time != 0 {
+		s.setTime(int32(d.Time % (1 << 31)))
+	}
+	if kind, defs := parsePropertyDefs(d.PropertyData); kind != "" || len(defs) > 0 {
+		s.propertyDefs["minecraft:player"] = defs
 	}
 }
-func (s *session) receive(pk packet.Packet) error {
-	switch p := pk.(type) {
-	case *packet.LevelChunk:
-		return s.column(p)
-	case *packet.SubChunk:
-		return s.sections(p)
-	case *packet.UpdateSubChunkBlocks:
-		for _, b := range p.Blocks {
-			s.update(b.BlockPos, b.BlockRuntimeID)
-		}
-	case *packet.UpdateBlock:
-		if p.Layer == 0 {
-			s.update(p.Position, p.NewBlockRuntimeID)
-		}
-	case *packet.MovePlayer:
-		if p.EntityRuntimeID == s.data.EntityRuntimeID {
-			s.pos, s.yaw, s.pitch, s.ground = p.Position, p.Yaw, p.Pitch, p.OnGround
-			s.velocity = vec{}
-			if p.Mode == packet.MoveModeTeleport {
-				s.teleport = true
-			}
-		} else if a := s.actors[p.EntityRuntimeID]; a != nil {
-			a.Position, a.Yaw, a.Pitch = p.Position.Sub(vec{0, eyeHeight, 0}), p.Yaw, p.Pitch
-		}
-	case *packet.CorrectPlayerMovePrediction:
-		s.pos, s.velocity, s.ground = p.Position, p.Delta, p.OnGround
-	case *packet.AddActor:
-		a := &actor{ID: p.EntityRuntimeID, unique: p.EntityUniqueID, Kind: p.EntityType,
-			Position: p.Position, Velocity: p.Velocity, Pitch: p.Pitch, Yaw: p.Yaw, Width: .6, Height: 1.8}
-		a.metadata(p.EntityMetadata)
-		a.properties(p.EntityProperties, s.propertyDefs[a.Kind])
-		for _, attr := range p.Attributes {
-			if attr.Name == "minecraft:health" {
-				a.Health = &attr.Value
-			}
-		}
-		s.actors[a.ID] = a
-	case *packet.AddPlayer:
-		a := &actor{ID: p.EntityRuntimeID, unique: p.AbilityData.EntityUniqueID, Kind: "minecraft:player", Name: p.Username,
-			Position: p.Position.Sub(vec{0, eyeHeight, 0}), Velocity: p.Velocity, Pitch: p.Pitch, Yaw: p.Yaw, Width: .6, Height: 1.8}
-		a.metadata(p.EntityMetadata)
-		s.actors[a.ID] = a
-	case *packet.SetActorData:
-		if a := s.actors[p.EntityRuntimeID]; a != nil {
-			a.metadata(p.EntityMetadata)
-			a.properties(p.EntityProperties, s.propertyDefs[a.Kind])
-		}
-	case *packet.SyncActorProperty:
-		if kind, defs := parsePropertyDefs(p.PropertyData); kind != "" {
-			s.propertyDefs[kind] = defs
-		}
-	case *packet.CameraInstruction:
-		s.cameraInstruction(p)
-	case *packet.SetTime:
-		s.dayTime = p.Time
-	case *packet.SetActorMotion:
-		if a := s.actors[p.EntityRuntimeID]; a != nil {
-			a.Velocity = p.Velocity
-		}
-	case *packet.RemoveActor:
-		for id, a := range s.actors {
-			if a.unique == p.EntityUniqueID {
-				delete(s.actors, id)
-			}
-		}
-	case *packet.MoveActorAbsolute:
-		if a := s.actors[p.EntityRuntimeID]; a != nil {
-			a.Position, a.Pitch, a.Yaw = p.Position, p.Rotation[0], p.Rotation[1]
-		}
-	case *packet.MoveActorDelta:
-		if a := s.actors[p.EntityRuntimeID]; a != nil {
-			if v, ok := p.RotationX.Value(); ok {
-				a.Pitch = v
-			}
-			if v, ok := p.RotationY.Value(); ok {
-				a.Yaw = v
-			}
-			for i, v := range []protocol.Optional[float32]{p.PositionX, p.PositionY, p.PositionZ} {
-				if n, ok := v.Value(); ok {
-					a.Position[i] = n
-				}
-			}
-		}
-	case *packet.UpdateAttributes:
-		if p.EntityRuntimeID == s.data.EntityRuntimeID {
-			for _, a := range p.Attributes {
-				switch a.Name {
-				case "minecraft:health":
-					s.health = a.Value
-				case "minecraft:player.hunger":
-					s.food = a.Value
-				}
-			}
-		} else if a := s.actors[p.EntityRuntimeID]; a != nil {
-			for _, attr := range p.Attributes {
-				if attr.Name == "minecraft:health" {
-					a.Health = &attr.Value
-				}
-			}
-		}
-	case *packet.InventoryContent:
-		if slots := s.inventory[p.WindowID]; slots != nil {
-			clear(slots)
-			copy(slots, p.Content)
-		}
-	case *packet.InventorySlot:
-		if slots := s.inventory[p.WindowID]; int(p.Slot) < len(slots) {
-			slots[p.Slot] = p.NewItem
-		}
-	case *packet.SetPlayerGameType:
-		s.data.PlayerGameMode = p.GameType
-	case *packet.ModalFormRequest:
-		s.form = object{"id": p.FormID, "data": string(p.FormData)}
-	case *packet.Text:
-		kind := "Chat"
-		if p.TextType == packet.TextTypeWhisper {
-			kind = "Whisper"
-		}
-		s.message(p.SourceName, p.Message, kind)
-	case *packet.CommandOutput:
-		for _, m := range p.OutputMessages {
-			s.message("", m.Message+" "+strings.Join(m.Parameters, " "), "System")
-		}
-	case *packet.ActorEvent:
-		if a := s.actors[p.EntityRuntimeID]; a != nil && p.EventType == packet.ActorEventHurt {
-			a.hurtUntil = s.tick + hurtTicks
-		}
-	case *packet.SpawnParticleEffect:
-		if int32(p.Dimension) == s.data.Dimension {
-			s.emit(p.ParticleName, p.Position, s.tick)
-			if s.tracer != nil {
-				s.tracer.emits = append(s.tracer.emits, emitInput{p.ParticleName, p.Position, s.tick})
-			}
-		}
-	}
-	return nil
-}
+
 func (s *session) state() object {
-	slots := func(id uint32) []object {
-		result := make([]object, len(s.inventory[id]))
-		for i, it := range s.inventory[id] {
-			if it.Stack.Count > 0 {
-				result[i] = object{"identifier": s.items[it.Stack.NetworkID], "count": it.Stack.Count}
-			}
-		}
-		return result
-	}
+	slots := func(id uint32) []object { return s.itemList(id) }
 	actors := make([]*actor, 0, len(s.actors))
-	for _, a := range s.actors {
-		actors = append(actors, a)
+	for _, id := range sortedActorIDs(s.actors) {
+		actors = append(actors, s.viewActor(s.actors[id]))
 	}
-	screens := []string{"Loading"}
-	if s.loaded() {
-		screens = []string{"Gameplay"}
+	offhand := object(nil)
+	if list := slots(protocol.WindowIDOffHand); len(list) > 0 {
+		offhand = list[0]
 	}
-	return object{"in_world": true, "screens": screens, "form": s.form, "hud": object{"health": s.health, "food": s.food, "held_slot": s.held},
+	armor := slots(protocol.WindowIDArmour)
+	out := object{"in_world": s.life.ended == nil, "screens": s.screensOpen(), "form": s.screen.form, "hud": s.hudState(),
 		"feet": s.pos.Sub(vec{0, eyeHeight, 0}), "eye": s.pos, "player_id": s.data.EntityRuntimeID, "dimension": s.data.Dimension,
 		"rotation": object{"yaw": s.yaw, "pitch": s.pitch}, "player_motion": object{"velocity": s.velocity, "on_ground": s.ground},
-		"food": s.food, "health": object{"current": s.health}, "game_mode": map[int32]string{0: "survival", 1: "creative", 2: "adventure", 6: "spectator"}[s.data.PlayerGameMode], "held_slot": s.held,
-		"inventory": object{"inventory": slots(0), "armor": slots(120), "offhand": slots(119)[0]}, "actors": actors, "messages": s.messages,
+		"food": s.food, "health": object{"current": s.health}, "game_mode": gameModeName(s.data.PlayerGameMode), "held_slot": s.held,
+		"inventory": object{"inventory": slots(protocol.WindowIDInventory), "armor": armor[:min(len(armor), 4)], "offhand": offhand, "window": s.windowState(),
+			"cursor": s.itemView(s.itemAt(slotPlace{window: protocol.WindowIDUI, index: cursorSlot}).Stack)},
+		"actors": actors, "messages": s.messages, "time": object{"time": s.sky.time, "rain": s.sky.rain, "thunder": s.sky.thunder},
 		"chunks":    object{"loaded_columns": len(s.columns), "render_distance_blocks": s.data.ChunkRadius * 16},
-		"particles": s.particles(s.tick), "audio": s.audio.state(), "game_seconds": float64(s.tick) / 20, "frame_count": s.tick}
+		"particles": s.particleState(), "audio": s.audio.state(), "game_seconds": float64(s.tick) / 20, "frame_count": s.tick,
+		"packets": s.packetState(), "session": s.lifeState()}
+	if s.life.ended != nil {
+		out["disconnect"] = s.life.ended
+	}
+	if s.leaving {
+		out["screens"] = []string{"Loading", "Transfer"}
+	}
+	return out
 }

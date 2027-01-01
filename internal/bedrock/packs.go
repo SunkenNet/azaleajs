@@ -142,8 +142,10 @@ type renderController struct {
 	overlay    *[4]*molang
 	hurt, fire *[4]*molang
 	noHurt     bool
-	uvOffset   [2]*molang
-	uvScale    [2]*molang
+	// unlit models ignore the light of their place.
+	unlit    bool
+	uvOffset [2]*molang
+	uvScale  [2]*molang
 }
 
 type pattern struct {
@@ -164,6 +166,14 @@ type assets struct {
 	images      map[string]*image.NRGBA
 	blockTex    blockTextures
 	pcm         map[string]pcmResult
+	attachables map[string][]*attachable
+	fogs        map[string]fogDef
+	biomes      map[string]*biomeLook
+	itemTex     map[string][]string
+	soundEvents map[string]eventSound
+	lang        map[string]string
+	fonts       map[int]*image.NRGBA
+	texts       map[textKey]*image.NRGBA
 	problems    []string
 }
 
@@ -176,7 +186,9 @@ func (a *assets) problem(format string, args ...any) {
 func loadAssets(layers []layer) *assets {
 	a := &assets{files: map[string][]byte{}, origin: map[string]string{}, rank: map[string]int{}, entities: map[string]*clientEntity{},
 		geometries: map[string]*geometry{}, animations: map[string]*animation{}, controllers: map[string]*animController{},
-		renderers: map[string]*renderController{}, images: map[string]*image.NRGBA{}, sounds: map[string]*soundDefinition{}, blockTex: newBlockTextures()}
+		renderers: map[string]*renderController{}, images: map[string]*image.NRGBA{}, sounds: map[string]*soundDefinition{}, blockTex: newBlockTextures(),
+		attachables: map[string][]*attachable{}, fogs: map[string]fogDef{}, biomes: map[string]*biomeLook{}, itemTex: map[string][]string{},
+		soundEvents: map[string]eventSound{}, lang: map[string]string{}, fonts: map[int]*image.NRGBA{}, texts: map[textKey]*image.NRGBA{}}
 	// Lowest precedence first, so a higher pack replaces both its files and
 	// any definitions with the same identifier.
 	for i := len(layers) - 1; i >= 0; i-- {
@@ -188,14 +200,34 @@ func loadAssets(layers []layer) *assets {
 	}
 	for i := len(layers) - 1; i >= 0; i-- {
 		for _, name := range slices.Sorted(maps.Keys(layers[i].files)) {
-			// Block and terrain texture lists merge across packs.
-			merged := name == "blocks.json" || name == "textures/terrain_texture.json" || name == "textures/flipbook_textures.json"
-			if (a.rank[name] == i || merged) && strings.HasSuffix(name, ".json") {
+			if name == languageFile {
+				a.parseLanguage(layers[i].files[name])
+			}
+			if (a.rank[name] == i || mergedFiles[name]) && strings.HasSuffix(name, ".json") {
 				a.parse(name, layers[i].files[name])
 			}
 		}
 	}
 	return a
+}
+
+// The client speaks the language that it tells the server at login.
+const languageFile = "texts/en_us.lang"
+
+// These files merge across packs instead of replacing each other.
+var mergedFiles = map[string]bool{"blocks.json": true, "textures/terrain_texture.json": true, "textures/flipbook_textures.json": true,
+	"textures/item_texture.json": true, "sounds.json": true, "biomes_client.json": true, "sounds/sound_definitions.json": true}
+
+// geometry finds a block's or entity's geometry by its identifier.
+func (a *assets) geometry(id string) *geometry {
+	if a == nil {
+		return nil
+	}
+	if g := a.geometries[id]; g != nil {
+		return g
+	}
+	id, _, _ = strings.Cut(id, ":geometry.full")
+	return a.geometries[strings.TrimPrefix(id, "minecraft:")]
 }
 
 func (a *assets) parse(name string, data []byte) {
@@ -211,6 +243,16 @@ func (a *assets) parse(name string, data []byte) {
 		err = a.parseControllers(data)
 	case "render_controllers":
 		err = a.parseRenderers(data)
+	case "attachables":
+		err = a.parseAttachable(name, data)
+	case "fogs":
+		err = a.parseFog(data)
+	case "biomes":
+		err = a.parseClientBiome(data)
+	case "biomes_client.json":
+		err = a.parseBiomes(data)
+	case "sounds.json":
+		err = a.parseSoundEvents(data)
 	case "blocks.json":
 		err = a.parseBlocks(data)
 	case "textures":
@@ -219,6 +261,8 @@ func (a *assets) parse(name string, data []byte) {
 			err = a.parseTerrainTextures(data)
 		case "textures/flipbook_textures.json":
 			err = a.parseFlipbooks(data)
+		case "textures/item_texture.json":
+			err = a.parseItemTextures(data)
 		default:
 			return
 		}
@@ -334,22 +378,7 @@ func compileList(raw []json.RawMessage) ([]*molang, error) {
 func (a *assets) parseEntity(name string, data []byte) error {
 	var file struct {
 		Entity *struct {
-			Description struct {
-				Identifier string
-				Materials  map[string]string
-				Textures   map[string]string
-				Geometry   map[string]string
-				Animations map[string]string
-				Particles  map[string]string `json:"particle_effects"`
-				Sounds     map[string]string `json:"sound_effects"`
-				Scripts    struct {
-					Initialize   []json.RawMessage
-					PreAnimation []json.RawMessage `json:"pre_animation"`
-					Animate      []json.RawMessage
-					Scale        json.RawMessage
-				}
-				RenderControllers []json.RawMessage `json:"render_controllers"`
-			}
+			Description json.RawMessage
 		} `json:"minecraft:client_entity"`
 	}
 	if err := decodeJSON(data, &file); err != nil {
@@ -358,31 +387,73 @@ func (a *assets) parseEntity(name string, data []byte) error {
 	if file.Entity == nil {
 		return nil
 	}
-	d := file.Entity.Description
+	e, err := a.readEntity(name, file.Entity.Description)
+	if err == nil {
+		a.entities[e.id] = e
+	}
+	return err
+}
+
+// readEntity reads the description of a client entity or an attachable.
+func (a *assets) readEntity(name string, raw json.RawMessage) (*clientEntity, error) {
+	var d struct {
+		Identifier string
+		Materials  map[string]string
+		Textures   map[string]string
+		Geometry   map[string]string
+		Animations map[string]string
+		Particles  map[string]string `json:"particle_effects"`
+		Sounds     map[string]string `json:"sound_effects"`
+		Scripts    struct {
+			Initialize   []json.RawMessage
+			PreAnimation []json.RawMessage `json:"pre_animation"`
+			Animate      []json.RawMessage
+			Scale        json.RawMessage
+			ScaleX       json.RawMessage
+			ScaleY       json.RawMessage
+			ScaleZ       json.RawMessage
+		}
+		RenderControllers []json.RawMessage `json:"render_controllers"`
+		// Older files list their controllers by name, apart from the animations.
+		Controllers []json.RawMessage `json:"animation_controllers"`
+	}
+	if err := json.Unmarshal(raw, &d); err != nil {
+		return nil, err
+	}
 	if d.Identifier == "" {
-		return fmt.Errorf("client entity without identifier")
+		return nil, fmt.Errorf("client entity without identifier")
 	}
 	e := &clientEntity{id: d.Identifier, materials: lowerKeys(d.Materials), textures: lowerKeys(d.Textures),
 		geometry: lowerKeys(d.Geometry), animations: lowerKeys(d.Animations), particles: lowerKeys(d.Particles),
 		sounds: lowerKeys(d.Sounds), pack: a.origin[name]}
 	var err error
 	if e.initialize, err = compileList(d.Scripts.Initialize); err != nil {
-		return fmt.Errorf("initialize: %w", err)
+		return nil, fmt.Errorf("initialize: %w", err)
 	}
 	if e.preAnimate, err = compileList(d.Scripts.PreAnimation); err != nil {
-		return fmt.Errorf("pre_animation: %w", err)
+		return nil, fmt.Errorf("pre_animation: %w", err)
 	}
 	if e.animate, err = parseWeighted(d.Scripts.Animate); err != nil {
-		return fmt.Errorf("animate: %w", err)
+		return nil, fmt.Errorf("animate: %w", err)
 	}
 	if e.scale, err = compileField(d.Scripts.Scale); err != nil {
-		return fmt.Errorf("scale: %w", err)
+		return nil, fmt.Errorf("scale: %w", err)
 	}
 	if e.renderers, err = parseWeighted(d.RenderControllers); err != nil {
-		return fmt.Errorf("render_controllers: %w", err)
+		return nil, fmt.Errorf("render_controllers: %w", err)
 	}
-	a.entities[e.id] = e
-	return nil
+	for _, raw := range d.Controllers {
+		var byName map[string]string
+		var id string
+		if json.Unmarshal(raw, &byName) != nil && json.Unmarshal(raw, &id) == nil {
+			byName = map[string]string{id: id}
+		}
+		for _, alias := range sortedKeys(byName) {
+			e.animations[strings.ToLower(alias)] = byName[alias]
+			e.animate = append(e.animate, weighted{name: alias})
+		}
+	}
+	return e, nil
 }
 
 func (a *assets) parseRenderers(data []byte) error {
@@ -397,6 +468,7 @@ func (a *assets) parseRenderers(data []byte) error {
 			OverlayColor   map[string]json.RawMessage `json:"overlay_color"`
 			IsHurtColor    map[string]json.RawMessage `json:"is_hurt_color"`
 			OnFireColor    map[string]json.RawMessage `json:"on_fire_color"`
+			IgnoreLighting bool                       `json:"ignore_lighting"`
 			UVAnim         *struct {
 				Offset, Scale []json.RawMessage
 			} `json:"uv_anim"`
@@ -449,6 +521,7 @@ func (a *assets) parseRenderers(data []byte) error {
 			}
 		}
 		r.noHurt = def.IsHurtColor != nil && len(def.IsHurtColor) == 0
+		r.unlit = def.IgnoreLighting
 		if anim := def.UVAnim; anim != nil {
 			for target, source := range map[*[2]*molang][]json.RawMessage{&r.uvOffset: anim.Offset, &r.uvScale: anim.Scale} {
 				if source == nil {

@@ -7,11 +7,8 @@ import (
 	"io"
 	"log"
 	"math"
-	"slices"
 	"strings"
 
-	"github.com/df-mc/dragonfly/server/world"
-	"github.com/go-gl/mathgl/mgl32"
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
 )
@@ -19,112 +16,225 @@ import (
 const eyeHeight = 1.62
 
 type section [4096]uint16
-type column [24]*section
+
+// A column has the blocks of each section, what fills the same space (the
+// water in a fence), the biomes, and the data of chests, signs and the like.
+type column struct {
+	sub    [worldSections]*section
+	extra  [worldSections]*section
+	biomes [worldSections]*section
+	// A biome section that is one biome all over.
+	biome    [worldSections]uint16
+	entities map[protocol.BlockPos]map[string]any
+}
+
+func (c *column) empty() bool {
+	for _, sub := range c.sub {
+		if sub != nil {
+			return false
+		}
+	}
+	return true
+}
+
 type terrain struct {
-	columns    map[protocol.ChunkPos]*column
-	hashed     bool
+	columns map[protocol.ChunkPos]*column
+	hashed  bool
+	// Every distinct state gets a small number. names are short, states full.
 	names      []string
+	states     []blockState
 	networkIDs []uint32
 	palette    map[uint32]uint16
+	registered *blockPalette
 	dirty      map[[3]int32]bool
+	// version counts changes, for what is derived from the blocks.
+	version uint64
+	models  []*blockModel
+	light   *lightMap
 }
 
 func newTerrain(hashed bool) terrain {
-	return terrain{columns: map[protocol.ChunkPos]*column{}, hashed: hashed, names: []string{"air"}, networkIDs: []uint32{0}, palette: map[uint32]uint16{}}
+	return terrain{columns: map[protocol.ChunkPos]*column{}, hashed: hashed, names: []string{"air"}, states: []blockState{{name: "minecraft:air"}},
+		networkIDs: []uint32{0}, palette: map[uint32]uint16{}}
 }
+
 func (t *terrain) material(raw uint32) uint16 {
 	if id, ok := t.palette[raw]; ok {
 		return id
 	}
-	br := world.DefaultBlockRegistry
-	rid, ok := raw, true
-	if t.hashed {
-		rid, ok = br.HashToRuntimeID(raw)
+	state, ok := t.registered.state(raw, t.hashed)
+	if !ok {
+		state.name = "unknown"
 	}
-	name := "unknown"
-	if ok {
-		if n, _, found := br.RuntimeIDToState(rid); found {
-			name = strings.TrimPrefix(n, "minecraft:")
-		}
-	}
+	name := strings.TrimPrefix(state.name, "minecraft:")
 	// Preserve distinct runtime states of the same block for use-item packets.
 	var id uint16
 	if name != "air" && len(t.names) < 1<<16 {
 		id = uint16(len(t.names))
 		t.names = append(t.names, name)
+		for len(t.states) < len(t.names)-1 {
+			t.states = append(t.states, blockState{})
+		}
+		t.states = append(t.states, state)
+		for len(t.networkIDs) < len(t.names)-1 {
+			t.networkIDs = append(t.networkIDs, 0)
+		}
 		t.networkIDs = append(t.networkIDs, raw)
 	}
-	t.palette[raw] = id
+	if len(t.palette) < 1<<20 {
+		t.palette[raw] = id
+	}
 	return id
 }
 
-// Network palettes use little-endian words. Entries never span two words.
-// Consume secondary layers too, even though the renderer only draws layer zero.
+// state is what a small number stands for. Replays only know the names.
+func (t *terrain) stateOf(id uint16) blockState {
+	if int(id) < len(t.states) && t.states[id].name != "" {
+		return t.states[id]
+	}
+	if int(id) < len(t.names) {
+		return blockState{name: t.names[id]}
+	}
+	return blockState{name: "air"}
+}
+
+func (t *terrain) networkID(id uint16) uint32 {
+	if int(id) < len(t.networkIDs) {
+		return t.networkIDs[id]
+	}
+	return 0
+}
+
+// paletted reads one storage of a section: words that index a palette. Entries
+// never span two words. A nil section is all of the first palette entry, and
+// copied tells that the storage is the one before it again.
+func paletted(b *bytes.Buffer, entry func(int32) uint16) (blocks *section, first uint16, copied bool, err error) {
+	v, err := b.ReadByte()
+	if err != nil {
+		return nil, 0, false, err
+	}
+	bits := int(v >> 1)
+	if bits == 0x7f {
+		return nil, 0, true, nil
+	}
+	if bits > 16 || v&1 == 0 {
+		return nil, 0, false, fmt.Errorf("unsupported network palette %d", v)
+	}
+	count := int32(1)
+	var words []byte
+	per := 0
+	if bits > 0 {
+		per = 32 / bits
+		size := 4 * ((4096 + per - 1) / per)
+		words = b.Next(size)
+		if len(words) != size {
+			return nil, 0, false, io.ErrUnexpectedEOF
+		}
+		if err = protocol.Varint32(b, &count); err != nil || count < 1 || count > 4096 {
+			return nil, 0, false, fmt.Errorf("bad palette length %d", count)
+		}
+	}
+	palette := make([]uint16, count)
+	for i := range palette {
+		var raw int32
+		if err = protocol.Varint32(b, &raw); err != nil {
+			return nil, 0, false, err
+		}
+		palette[i] = entry(raw)
+	}
+	if count == 1 && bits == 0 {
+		return nil, palette[0], false, nil
+	}
+	blocks = new(section)
+	for i := range blocks {
+		n := int(binary.LittleEndian.Uint32(words[i/per*4:])>>(i%per*bits)) & ((1 << bits) - 1)
+		if n >= len(palette) {
+			return nil, 0, false, fmt.Errorf("palette index out of range")
+		}
+		blocks[i] = palette[n]
+	}
+	return blocks, palette[0], false, nil
+}
+
+func filled(id uint16) *section {
+	if id == 0 {
+		return nil
+	}
+	s := new(section)
+	for i := range s {
+		s[i] = id
+	}
+	return s
+}
+
 func (t *terrain) decode(b *bytes.Buffer, y int) (int, *section, error) {
-	header := b.Next(2)
-	if len(header) != 2 {
-		return 0, nil, io.ErrUnexpectedEOF
+	y, layers, err := t.decodeLayers(b, y)
+	return y, layers[0], err
+}
+
+// decodeLayers reads a section's layers. The second holds what the first
+// stands in, such as water.
+func (t *terrain) decodeLayers(b *bytes.Buffer, y int) (int, [2]*section, error) {
+	var out [2]*section
+	header := b.Next(1)
+	if len(header) != 1 {
+		return 0, out, io.ErrUnexpectedEOF
 	}
+	layers := 1
 	switch header[0] {
-	case 9:
-		v, e := b.ReadByte()
-		if e != nil {
-			return 0, nil, e
-		}
-		y = int(int8(v))
-	case 8:
-	default:
-		return 0, nil, fmt.Errorf("unknown subchunk version %d", header[0])
-	}
-	var blocks *section
-	for layer := 0; layer < int(header[1]); layer++ {
-		v, err := b.ReadByte()
+	case 1:
+	case 8, 9:
+		n, err := b.ReadByte()
 		if err != nil {
-			return 0, nil, err
+			return 0, out, err
 		}
-		bits := int(v >> 1)
-		if bits > 16 || v&1 == 0 {
-			return 0, nil, fmt.Errorf("unsupported network palette %d", v)
-		}
-		count := int32(1)
-		var words []byte
-		per := 0
-		if bits > 0 {
-			per = 32 / bits
-			size := 4 * ((4096 + per - 1) / per)
-			words = b.Next(size)
-			if len(words) != size {
-				return 0, nil, io.ErrUnexpectedEOF
+		layers = int(n)
+		if header[0] == 9 {
+			v, err := b.ReadByte()
+			if err != nil {
+				return 0, out, err
 			}
-			if err = protocol.Varint32(b, &count); err != nil || count < 1 || count > 4096 {
-				return 0, nil, fmt.Errorf("bad palette length %d", count)
-			}
+			y = int(int8(v))
 		}
-		palette := make([]uint16, count)
-		for i := range palette {
-			var raw int32
-			if err = protocol.Varint32(b, &raw); err != nil {
-				return 0, nil, err
-			}
-			palette[i] = t.material(uint32(raw))
+	default:
+		return 0, out, fmt.Errorf("unknown subchunk version %d", header[0])
+	}
+	for layer := range layers {
+		blocks, first, copied, err := paletted(b, func(raw int32) uint16 { return t.material(uint32(raw)) })
+		if err != nil {
+			return 0, out, err
 		}
-		if layer > 0 || count == 1 && palette[0] == 0 {
+		if copied {
+			return 0, out, fmt.Errorf("a block layer without blocks")
+		}
+		if layer >= len(out) {
 			continue
 		}
-		blocks = new(section)
-		for i := range blocks {
-			n := 0
-			if bits != 0 {
-				n = int(binary.LittleEndian.Uint32(words[i/per*4:])>>(i%per*bits)) & ((1 << bits) - 1)
-			}
-			if n >= len(palette) {
-				return 0, nil, fmt.Errorf("palette index out of range")
-			}
-			blocks[i] = palette[n]
+		if blocks == nil {
+			blocks = filled(first)
 		}
+		out[layer] = blocks
 	}
-	return y, blocks, nil
+	return y, out, nil
 }
+
+func sectionIndex(y int) int { return y - worldBottom>>4 }
+
+// sectionRange are the sections that a dimension has.
+func (s *session) sectionRange() (int, int) {
+	d := s.registry.dimension(s.data.Dimension)
+	return d.Min >> 4, d.Max >> 4
+}
+
+func (t *terrain) touch(x int32, i int, z int32) {
+	t.version++
+	if t.dirty != nil {
+		t.dirty[[3]int32{x, int32(i), z}] = true
+	}
+}
+
+const maxColumns = 1 << 14
+
 func (s *session) column(p *packet.LevelChunk) error {
 	if p.Dimension != s.data.Dimension {
 		return nil
@@ -132,328 +242,285 @@ func (s *session) column(p *packet.LevelChunk) error {
 	if len(s.columns) == 0 {
 		log.Printf("first column %v count=%d limit=%v", p.Position, p.SubChunkCount, p.SubChunkLimit)
 	}
+	if p.CacheEnabled {
+		return fmt.Errorf("the server sent a cached chunk, and this client has no cache")
+	}
 	col := new(column)
+	if _, known := s.columns[p.Position]; !known && len(s.columns) >= maxColumns {
+		return nil
+	}
 	s.columns[p.Position] = col
-	if s.dirty != nil {
-		for i := range col {
-			s.dirty[[3]int32{p.Position[0], int32(i), p.Position[1]}] = true
-		}
+	for i := range col.sub {
+		s.touch(p.Position[0], i, p.Position[1])
 	}
-	minY := -4
-	if p.Dimension != 0 {
-		minY = 0
-	}
+	low, high := s.sectionRange()
 	b := bytes.NewBuffer(p.RawPayload)
-	for i := 0; i < int(p.SubChunkCount); i++ {
-		y, blocks, err := s.decode(b, minY+i)
+	count := min(int(p.SubChunkCount), worldSections)
+	for i := 0; i < count; i++ {
+		y, layers, err := s.decodeLayers(b, low+i)
 		if err != nil {
-			return err
+			s.problem("chunk %v: %v", p.Position, err)
+			return nil
 		}
-		if y >= -4 && y < 20 {
-			col[y+4] = blocks
+		if k := sectionIndex(y); k >= 0 && k < worldSections {
+			col.sub[k], col.extra[k] = layers[0], layers[1]
 		}
+	}
+	if err := s.columnTail(col, b, low, high); err != nil {
+		s.problem("chunk %v: %v", p.Position, err)
 	}
 	if limit, ok := p.SubChunkLimit.Value(); ok {
 		req := &packet.SubChunkRequest{Dimension: p.Dimension, Position: protocol.SubChunkPos{p.Position[0], 0, p.Position[1]}}
-		for y := minY + int(p.SubChunkCount); y < 20 && (limit < 0 || y <= int(limit)); y++ {
+		for y := low + count; y < high && (limit < 0 || y-low <= int(limit)); y++ {
 			req.Offsets = append(req.Offsets, protocol.SubChunkOffset{0, int8(y), 0})
 		}
 		if len(req.Offsets) > 0 {
-			return s.c.WritePacket(req)
+			return s.send(req)
 		}
 	}
 	return nil
 }
+
+// columnTail reads what follows the blocks: the biomes of each section, a count
+// of border blocks, and the block entities.
+func (s *session) columnTail(col *column, b *bytes.Buffer, low, high int) error {
+	if b.Len() == 0 {
+		return nil
+	}
+	var last *section
+	var one uint16
+	for y := low; y < high; y++ {
+		if b.Len() == 0 {
+			return nil
+		}
+		biomes, first, copied, err := paletted(b, func(raw int32) uint16 { return uint16(raw) })
+		if err != nil {
+			return fmt.Errorf("biomes: %w", err)
+		}
+		if !copied {
+			last, one = biomes, first
+		}
+		if k := sectionIndex(y); k >= 0 && k < worldSections {
+			col.biomes[k], col.biome[k] = last, one
+		}
+	}
+	if b.Len() > 0 {
+		borders, _ := b.ReadByte()
+		b.Next(int(borders))
+	}
+	s.readBlockEntities(col, b)
+	return nil
+}
+
 func (s *session) sections(p *packet.SubChunk) error {
 	if p.Dimension != s.data.Dimension {
 		return nil
 	}
 	for _, e := range p.SubChunkEntries {
-		x, y, z := p.Position[0]+int32(e.Offset[0]), p.Position[1]+int32(e.Offset[1]), p.Position[2]+int32(e.Offset[2])
+		x, y, z := p.Position[0]+int32(e.Offset[0]), int(p.Position[1])+int(e.Offset[1]), p.Position[2]+int32(e.Offset[2])
 		col := s.columns[protocol.ChunkPos{x, z}]
-		if col == nil || y < -4 || y >= 20 {
+		k := sectionIndex(y)
+		if col == nil || k < 0 || k >= worldSections {
 			continue
 		}
-		if s.dirty != nil {
-			s.dirty[[3]int32{x, y + 4, z}] = true
-		}
+		s.touch(x, k, z)
 		if e.Result == protocol.SubChunkResultSuccessAllAir {
-			col[y+4] = nil
+			col.sub[k], col.extra[k] = nil, nil
 			continue
 		}
 		if payload, ok := e.RawPayload.Value(); ok && e.Result == protocol.SubChunkResultSuccess {
-			_, blocks, err := s.decode(bytes.NewBuffer(payload), int(y))
+			b := bytes.NewBuffer(payload)
+			_, layers, err := s.decodeLayers(b, y)
 			if err != nil {
-				return err
+				s.problem("section %d,%d,%d: %v", x, y, z, err)
+				continue
 			}
-			col[y+4] = blocks
+			col.sub[k], col.extra[k] = layers[0], layers[1]
+			s.readBlockEntities(col, b)
 		}
 	}
 	return nil
 }
-func (t *terrain) update(p protocol.BlockPos, raw uint32) {
-	x, y, z := p[0], p[1], p[2]
+
+func blockIndex(x, y, z int) int { return (x&15)<<8 | (z&15)<<4 | y&15 }
+
+func (t *terrain) update(p protocol.BlockPos, raw uint32) { t.updateLayer(p, raw, 0) }
+
+func (t *terrain) updateLayer(p protocol.BlockPos, raw uint32, layer int) {
+	x, y, z := p[0], int(p[1]), p[2]
 	col := t.columns[protocol.ChunkPos{x >> 4, z >> 4}]
-	if col == nil || y < -64 || y >= 320 {
+	if col == nil || y < worldBottom || y >= worldTop || layer > 1 {
 		return
 	}
-	i := (y + 64) >> 4
-	if t.dirty != nil {
-		t.dirty[[3]int32{x >> 4, i, z >> 4}] = true
+	i := (y - worldBottom) >> 4
+	t.touch(x>>4, i, z>>4)
+	sub := &col.sub[i]
+	if layer == 1 {
+		sub = &col.extra[i]
 	}
-	if col[i] == nil {
-		col[i] = new(section)
+	if *sub == nil {
+		*sub = new(section)
 	}
-	col[i][(x&15)<<8|(z&15)<<4|y&15] = t.material(raw)
+	id := t.material(raw)
+	if layer == 0 && (*sub)[blockIndex(int(x), y, int(z))] != id {
+		t.forgetEntity(col, p, id)
+	}
+	(*sub)[blockIndex(int(x), y, int(z))] = id
 }
-func (t *terrain) block(x, y, z int) uint16 {
-	if y < -64 || y >= 320 {
+
+func (t *terrain) at(x, y, z, layer int) uint16 {
+	if y < worldBottom || y >= worldTop {
 		return 0
 	}
 	col := t.columns[protocol.ChunkPos{int32(x >> 4), int32(z >> 4)}]
 	if col == nil {
 		return 0
 	}
-	sub := col[(y+64)>>4]
+	sub := col.sub[(y-worldBottom)>>4]
+	if layer == 1 {
+		sub = col.extra[(y-worldBottom)>>4]
+	}
 	if sub == nil {
 		return 0
 	}
-	return sub[(x&15)<<8|(z&15)<<4|y&15]
+	return sub[blockIndex(x, y, z)]
 }
+
+func (t *terrain) block(x, y, z int) uint16 { return t.at(x, y, z, 0) }
+
+// liquidAt is the liquid in a block, by itself or around another block.
+func (t *terrain) liquidAt(x, y, z int) string {
+	for layer := range 2 {
+		switch name := t.names[t.at(x, y, z, layer)]; name {
+		case "water", "flowing_water":
+			return "water"
+		case "lava", "flowing_lava":
+			return "lava"
+		}
+	}
+	return ""
+}
+
+func (s *session) biomeAt(x, y, z int) int {
+	col := s.columns[protocol.ChunkPos{int32(x >> 4), int32(z >> 4)}]
+	if col == nil {
+		return -1
+	}
+	d := s.registry.dimension(s.data.Dimension)
+	k := (max(d.Min, min(d.Max-1, y)) - worldBottom) >> 4
+	if sub := col.biomes[k]; sub != nil {
+		return int(sub[blockIndex(x, y, z)])
+	}
+	return int(col.biome[k])
+}
+
 func floor(n float32) int { return int(math.Floor(float64(n))) }
+
 func (s *session) loaded() bool {
 	// A new BDS player starts at the sentinel height 32768 until the spawn teleport.
-	if s.pos[1] > 320+eyeHeight || s.pos[1] < -64 {
+	if s.pos[1] > worldTop+eyeHeight || s.pos[1] < worldBottom {
 		return false
 	}
 	col := s.columns[protocol.ChunkPos{int32(floor(s.pos[0]) >> 4), int32(floor(s.pos[2]) >> 4)}]
-	return col != nil && slices.ContainsFunc(col[:], func(sub *section) bool { return sub != nil })
+	return col != nil && !col.empty()
 }
-func (s *session) collides(p vec) bool {
-	for x := floor(p[0] - .299); x <= floor(p[0]+.299); x++ {
-		for z := floor(p[2] - .299); z <= floor(p[2]+.299); z++ {
-			for y := floor(p[1] - eyeHeight + .001); y <= floor(p[1]+.179); y++ {
-				switch s.names[s.block(x, y, z)] {
-				case "air", "water", "flowing_water", "short_grass", "tall_grass", "snow_layer", "fern":
-				default:
-					return true
-				}
+
+// clearWorld forgets a dimension that the player left.
+func (s *session) clearWorld() {
+	if s.dirty != nil {
+		for pos, col := range s.columns {
+			for i := range col.sub {
+				s.dirty[[3]int32{pos[0], int32(i), pos[1]}] = true
 			}
 		}
 	}
-	return false
-}
-func (s *session) step() error {
-	s.tick++
-	s.expire(s.tick)
-	s.animateActors()
-	s.audio.tick()
-	if s.tracer != nil {
-		s.tracer.record(s)
-	}
-	flags := protocol.NewInputFlags(packet.InputFlagCount)
-	if s.teleport {
-		flags.Set(packet.InputFlagHandledTeleport)
-		s.teleport = false
-	}
-	speed := float32(.215)
-	if s.sprint {
-		speed = .28
-		flags.Set(packet.InputFlagSprinting)
-	}
-	if s.sneak {
-		speed = .065
-		flags.Set(packet.InputFlagSneaking)
-	}
-	if s.forward > 0 {
-		flags.Set(packet.InputFlagUp)
-	} else if s.forward < 0 {
-		flags.Set(packet.InputFlagDown)
-	}
-	if s.strafe > 0 {
-		flags.Set(packet.InputFlagRight)
-	} else if s.strafe < 0 {
-		flags.Set(packet.InputFlagLeft)
-	}
-	move := mgl32.Vec2{-s.strafe, s.forward}
-	if move.Len() > 1 {
-		move = move.Normalize()
-	}
-	sn, cs := math.Sincos(float64(s.yaw) * math.Pi / 180)
-	s.velocity[0] = speed * (move[0]*float32(cs) - move[1]*float32(sn))
-	s.velocity[2] = speed * (move[1]*float32(cs) + move[0]*float32(sn))
-	if s.jump || s.tap {
-		flags.Set(packet.InputFlagJumping)
-		if s.ground {
-			s.velocity[1] = .42
-			flags.Set(packet.InputFlagStartJumping)
-		}
-	}
-	s.tap = false
-	if s.loaded() {
-		s.ground = false
-		for _, i := range []int{1, 0, 2} {
-			delta := s.velocity[i]
-			steps := int(math.Abs(float64(delta))/.05) + 1
-			for range steps {
-				next := s.pos
-				next[i] += delta / float32(steps)
-				if s.collides(next) {
-					if i == 1 {
-						s.ground = delta < 0
-						flags.Set(packet.InputFlagVerticalCollision)
-					} else {
-						flags.Set(packet.InputFlagHorizontalCollision)
-					}
-					s.velocity[i] = 0
-					break
-				}
-				s.pos = next
-			}
-		}
-		s.velocity[1] = max(-3.92, (s.velocity[1]-.08)*.98)
-	}
-	return s.c.WritePacket(&packet.PlayerAuthInput{Tick: s.tick, Position: s.pos, Delta: s.velocity, Pitch: s.pitch, Yaw: s.yaw, HeadYaw: s.yaw, InputMode: packet.InputModeMouse, InteractionModel: packet.InteractionModelCrosshair, InputData: flags, MoveVector: move, AnalogueMoveVector: move, RawMoveVector: move})
+	clear(s.columns)
+	clear(s.actors)
+	s.links = nil
+	s.version++
+	s.light = nil
+	s.effects.clear()
+	s.screen.cracks = nil
 }
 
-func (t *terrain) blockAt(p vec) object {
-	x, y, z := floor(p[0]), floor(p[1]), floor(p[2])
-	if y < -64 || y >= 320 || t.columns[protocol.ChunkPos{int32(x >> 4), int32(z >> 4)}] == nil {
-		return nil
-	}
-	id := t.block(x, y, z)
-	name := t.names[id]
-	liquid := name == "water" || name == "flowing_water" || name == "lava" || name == "flowing_lava"
-	solid := materialColor(name) != 0 && !liquid
-	shape := "empty"
-	if solid {
-		shape = "block"
-	}
-	return object{"position": object{"x": x, "y": y, "z": z}, "name": name, "stateId": id, "boundingBox": shape, "fullCube": solid, "liquid": liquid}
-}
-
-type hitResult struct {
-	block protocol.BlockPos
-	point vec
-	face  int32
-}
-
-var faces = [...]string{"down", "up", "north", "south", "west", "east"}
-
-func (s *session) pick(from, to vec) *hitResult {
-	ray := to.Sub(from)
-	if ray.Len() == 0 {
-		return nil
-	}
-	colors := make([]uint32, len(s.names))
-	for i, n := range s.names {
-		colors[i] = materialColor(n)
-	}
-	t, c, axis := s.cast(from, ray, colors, min(1, 64/ray.Len()), 320)
-	if c == 0 {
-		return nil
-	}
-	hit := from.Add(ray.Mul(t))
-	inside := hit
-	face := [3]int32{4, 0, 2}[axis]
-	inside[axis] += .001
-	if ray[axis] < 0 {
-		inside[axis] -= .002
-		face++
-	}
-	return &hitResult{protocol.BlockPos{int32(floor(inside[0])), int32(floor(inside[1])), int32(floor(inside[2]))}, hit, face}
-}
-
-func (s *session) raycast(from, to vec) object {
-	hit := s.pick(from, to)
-	if hit == nil {
-		return nil
-	}
-	p := hit.block
-	block := s.blockAt(vec{float32(p[0]), float32(p[1]), float32(p[2])})
-	if block != nil {
-		block["face"] = faces[hit.face]
-		block["intersect"] = object{"x": hit.point[0], "y": hit.point[1], "z": hit.point[2]}
-	}
-	return block
-}
-
-// Use a point on the nearest face of the actor in the player's line of sight.
-// The actor may have moved or despawned since the last script snapshot.
-func (s *session) interact(id uint64) (bool, error) {
-	a := s.actors[id]
-	if a == nil || a.Height <= 0 || a.Width <= 0 {
-		return false, nil
-	}
-	d := s.pos.Sub(a.Position)
-	half := a.Width / 2
-	point := vec{max(-half, min(d[0], half)), max(0, min(d[1], a.Height)), max(-half, min(d[2], half))}
-	if d.Sub(point).Len() > 5 || !s.visible(s.pos, a.Position.Add(point)) {
-		return false, nil
-	}
-	use := &protocol.UseItemOnEntityTransactionData{
-		TargetEntityRuntimeID: id, ActionType: protocol.UseItemOnEntityActionInteract,
-		HotBarSlot: int32(s.held), HeldItem: s.inventory[0][s.held], Position: s.pos, ClickedPosition: point,
-	}
-	err := s.c.WritePacket(&packet.InventoryTransaction{TransactionData: use})
-	return err == nil, err
-}
-
-func (s *session) click() error {
-	sy, cy := math.Sincos(float64(s.yaw) * math.Pi / 180)
-	sp, cp := math.Sincos(float64(s.pitch) * math.Pi / 180)
-	direction := vec{float32(-sy * cp), float32(-sp), float32(cy * cp)}
-	use := &protocol.UseItemTransactionData{
-		ActionType: protocol.UseItemActionClickAir, TriggerType: protocol.TriggerTypePlayerInput,
-		Position: s.pos, HotBarSlot: int32(s.held), HeldItem: s.inventory[0][s.held], BlockFace: -1,
-	}
-	if hit := s.pick(s.pos, s.pos.Add(direction.Mul(5))); hit != nil {
-		p := hit.block
-		use.BlockPosition = p
-		use.BlockFace = hit.face
-		use.BlockRuntimeID = s.networkIDs[s.block(int(p[0]), int(p[1]), int(p[2]))]
-		use.ClickedPosition = hit.point.Sub(vec{float32(p[0]), float32(p[1]), float32(p[2])})
-		use.ActionType = protocol.UseItemActionClickBlock
-	}
-	return s.c.WritePacket(&packet.InventoryTransaction{TransactionData: use})
-}
-
-func (s *session) visible(from, to vec) bool {
-	ray := to.Sub(from)
-	length := ray.Len()
-	if length <= .1 {
-		return true
-	}
-	return length <= 64 && s.pick(from, to.Sub(ray.Mul(.1/length))) == nil
-}
-
-// The shared JS API orders indices by Y, Z, X. Bedrock stores them as X, Z, Y.
-func (t *terrain) exportColumn(x, z int32) (object, error) {
-	col := t.columns[protocol.ChunkPos{x, z}]
-	if col == nil {
-		return nil, fmt.Errorf("column not loaded")
-	}
-	sections := []object{}
-	for i, sub := range col {
-		if sub == nil {
+// publish drops the columns that the server no longer keeps up to date.
+func (s *session) publish(p *packet.NetworkChunkPublisherUpdate) {
+	s.publisher = object{"position": p.Position, "radius": p.Radius}
+	reach := int64(min(p.Radius, 1<<20)>>4) + 2
+	cx, cz := int64(p.Position[0]>>4), int64(p.Position[2]>>4)
+	for pos, col := range s.columns {
+		dx, dz := int64(pos[0])-cx, int64(pos[1])-cz
+		if max(dx, -dx) <= reach && max(dz, -dz) <= reach {
 			continue
 		}
-		lookup := map[uint16]uint16{}
-		palette := []string{}
-		indices := make([]uint16, len(sub))
-		for j, id := range sub {
-			idx, exists := lookup[id]
-			if !exists {
-				idx = uint16(len(palette))
-				lookup[id] = idx
-				palette = append(palette, "minecraft:"+t.names[id])
+		for i := range col.sub {
+			if col.sub[i] != nil {
+				s.touch(pos[0], i, pos[1])
 			}
-			indices[(j&15)<<8|j&240|j>>8] = idx
 		}
-		if len(palette) == 1 && palette[0] == "minecraft:air" {
-			continue
-		}
-		sections = append(sections, object{"y": i*16 - 64, "palette": palette, "indices": indices})
+		delete(s.columns, pos)
 	}
-	return object{"x": x, "z": z, "sections": sections}, nil
+}
+
+func (s *session) receiveWorld(pk packet.Packet) (bool, error) {
+	switch p := pk.(type) {
+	case *packet.LevelChunk:
+		return true, s.column(p)
+	case *packet.SubChunk:
+		return true, s.sections(p)
+	case *packet.UpdateSubChunkBlocks:
+		for _, b := range p.Blocks {
+			s.update(b.BlockPos, b.BlockRuntimeID)
+			s.transition(int64(b.SyncedUpdateEntityUniqueID), uint64(b.SyncedUpdateType))
+		}
+		for _, b := range p.Extra {
+			s.updateLayer(b.BlockPos, b.BlockRuntimeID, 1)
+		}
+	case *packet.UpdateBlock:
+		s.updateLayer(p.Position, p.NewBlockRuntimeID, int(min(p.Layer, 2)))
+	case *packet.UpdateBlockSynced:
+		s.updateLayer(p.Position, p.NewBlockRuntimeID, int(min(p.Layer, 2)))
+		s.transition(int64(p.EntityUniqueID), p.TransitionType)
+	case *packet.BlockActorData:
+		s.setBlockEntity(p.Position, p.NBTData)
+	case *packet.BlockEvent:
+		s.blockEvent(p)
+	case *packet.NetworkChunkPublisherUpdate:
+		s.publish(p)
+	case *packet.ChunkRadiusUpdated:
+		s.data.ChunkRadius = p.ChunkRadius
+	case *packet.TickingAreasLoadStatus:
+		s.note("TickingAreasLoadStatus", object{"waiting": p.Preload})
+	case *packet.SetSpawnPosition:
+		s.data.WorldSpawn = p.SpawnPosition
+		s.note("SetSpawnPosition", object{"type": p.SpawnType, "position": p.Position, "dimension": p.Dimension, "spawn": p.SpawnPosition})
+	case *packet.SetDifficulty:
+		s.data.Difficulty = int32(p.Difficulty)
+	case *packet.SetDefaultGameType:
+		s.data.WorldGameMode = p.GameType
+	case *packet.CurrentStructureFeature:
+		s.structure = clip(p.CurrentFeature, 256)
+	default:
+		return false, nil
+	}
+	return true, nil
+}
+
+// transition hides a falling block that has become a block again.
+func (s *session) transition(unique int64, kind uint64) {
+	if kind != packet.EntityToBlockTransition {
+		return
+	}
+	if a := s.byUnique(unique); a != nil {
+		a.landed = true
+	}
+}
+
+func (s *session) worldState() object {
+	d := s.registry.dimension(s.data.Dimension)
+	x, y, z := floor(s.pos[0]), floor(s.pos[1]), floor(s.pos[2])
+	return object{"name": clip(s.data.WorldName, 1024), "dimension": s.data.Dimension, "dimension_name": d.Name, "min_y": d.Min, "max_y": d.Max,
+		"biome": strings.TrimPrefix(biomeName(s.biomeAt(x, y, z), s.registry.biomes), "minecraft:"), "difficulty": s.data.Difficulty,
+		"default_game_mode": gameModeName(s.data.WorldGameMode), "spawn": s.data.WorldSpawn, "structure": s.structure, "publisher": s.publisher,
+		"columns": len(s.columns), "block_entities": s.countBlockEntities(), "rules": s.registry.rules, "hashed_block_ids": s.hashed}
 }

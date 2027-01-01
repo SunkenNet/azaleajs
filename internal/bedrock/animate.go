@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/go-gl/mathgl/mgl64"
+	"github.com/sandertv/gophertunnel/minecraft/protocol"
 )
 
 const (
@@ -27,6 +28,13 @@ type animation struct {
 	timeUpdate *molang
 	bones      map[string]*boneAnim
 	events     []animEvent
+	// An animation waits before it starts and before each repeat.
+	startDelay, loopDelay *molang
+	// weight scales the animation on top of who plays it.
+	weight *molang
+	// override resets the bones that it moves before it moves them.
+	override bool
+	order    []string
 }
 
 // Timeline scripts, particle effects and sound effects keyed to an
@@ -42,6 +50,8 @@ type animEvent struct {
 
 type boneAnim struct {
 	rotation, position, scale *animChannel
+	// free turns a bone against the entity instead of its parent.
+	free bool
 }
 
 type animChannel struct {
@@ -60,6 +70,9 @@ func parseTriple(raw json.RawMessage) ([3]*molang, error) {
 	var out [3]*molang
 	var list []json.RawMessage
 	if json.Unmarshal(raw, &list) == nil {
+		if len(list) == 1 {
+			list = []json.RawMessage{list[0], list[0], list[0]}
+		}
 		if len(list) != 3 {
 			return out, fmt.Errorf("expected three values, got %d", len(list))
 		}
@@ -135,8 +148,13 @@ func (a *assets) parseAnimations(data []byte) error {
 			Loop            json.RawMessage
 			AnimationLength float64         `json:"animation_length"`
 			AnimTimeUpdate  json.RawMessage `json:"anim_time_update"`
+			StartDelay      json.RawMessage `json:"start_delay"`
+			LoopDelay       json.RawMessage `json:"loop_delay"`
+			BlendWeight     json.RawMessage `json:"blend_weight"`
+			Override        bool            `json:"override_previous_animation"`
 			Bones           map[string]struct {
 				Rotation, Position, Scale json.RawMessage
+				RelativeTo                struct{ Rotation string } `json:"relative_to"`
 			}
 			Timeline        map[string]json.RawMessage
 			ParticleEffects map[string]json.RawMessage `json:"particle_effects"`
@@ -147,7 +165,7 @@ func (a *assets) parseAnimations(data []byte) error {
 		return err
 	}
 	for id, def := range file.Animations {
-		an := &animation{id: id, length: def.AnimationLength, bones: map[string]*boneAnim{}}
+		an := &animation{id: id, length: def.AnimationLength, bones: map[string]*boneAnim{}, override: def.Override}
 		switch strings.Trim(string(def.Loop), `"`) {
 		case "true":
 			an.loop = loopRepeat
@@ -158,9 +176,17 @@ func (a *assets) parseAnimations(data []byte) error {
 		if an.timeUpdate, err = compileField(def.AnimTimeUpdate); err != nil {
 			return fmt.Errorf("%s anim_time_update: %w", id, err)
 		}
+		for name, f := range map[string]struct {
+			raw json.RawMessage
+			to  **molang
+		}{"start_delay": {def.StartDelay, &an.startDelay}, "loop_delay": {def.LoopDelay, &an.loopDelay}, "blend_weight": {def.BlendWeight, &an.weight}} {
+			if *f.to, err = compileField(f.raw); err != nil {
+				return fmt.Errorf("%s %s: %w", id, name, err)
+			}
+		}
 		longest := 0.0
 		for name, b := range def.Bones {
-			ba := &boneAnim{}
+			ba := &boneAnim{free: b.RelativeTo.Rotation == "entity"}
 			for target, raw := range map[**animChannel]json.RawMessage{&ba.rotation: b.Rotation, &ba.position: b.Position, &ba.scale: b.Scale} {
 				ch, err := parseChannel(raw)
 				if err != nil {
@@ -374,9 +400,14 @@ func (a *assets) parseControllers(data []byte) error {
 	return nil
 }
 
-func (an *animation) sample(ch *animChannel, t float64, s *scope) mgl64.Vec3 {
+func (an *animation) sample(ch *animChannel, t float64, s *scope, now mgl64.Vec3) mgl64.Vec3 {
 	eval := func(m [3]*molang) mgl64.Vec3 {
-		return mgl64.Vec3{m[0].number(s), m[1].number(s), m[2].number(s)}
+		var out mgl64.Vec3
+		for i := range out {
+			s.this = now[i]
+			out[i] = finite(m[i].number(s))
+		}
+		return out
 	}
 	if len(ch.keys) == 0 {
 		return eval(ch.constant)
@@ -419,13 +450,20 @@ func catmullRom(p0, p1, p2, p3, t float64) float64 {
 
 // The animation-local time after looping, and whether a non-looping
 // animation still contributes.
-func (an *animation) localTime(elapsed float64) (float64, bool) {
+func (an *animation) localTime(elapsed float64) (float64, bool) { return an.timeOf(elapsed, 0) }
+
+// timeOf is localTime with a pause before each repeat, in which the last frame
+// stays.
+func (an *animation) timeOf(elapsed, pause float64) (float64, bool) {
+	if elapsed < 0 {
+		return 0, false
+	}
 	if an.length <= 0 {
 		return elapsed, true
 	}
 	switch an.loop {
 	case loopRepeat:
-		return math.Mod(elapsed, an.length), true
+		return min(an.length, math.Mod(elapsed, an.length+pause)), true
 	case loopHold:
 		return min(elapsed, an.length), true
 	}
@@ -454,7 +492,32 @@ type animator struct {
 	view        *actorView
 	// play starts a sound for this actor and reports whether it is audible.
 	play func(name string, f soundFile, def *soundDefinition) bool
+	// context is what an attachable knows of the slot it is in.
+	context map[string]value
+	// played are the animations that the server started on top.
+	played []*playedRun
+	moved  vec
+	rise   float64
+	// burning and useTime count the seconds of fire and of using an item.
+	burning, useTime float64
 }
+
+// playedRun is an animation or a controller that AnimateEntity started.
+type playedRun struct {
+	name       string
+	an         *animation
+	clock      *playing
+	run        *controllerRun
+	stop       *molang
+	next       string
+	controller string
+	blendOut   float64
+	// ending counts the seconds since it began to fade out.
+	ending float64
+	fading bool
+}
+
+const maxPlayed = 32
 
 const firedLog = 16
 
@@ -482,9 +545,14 @@ type playing struct {
 	weight  float64
 	fired   float64
 	begun   bool
+	// wait is what is left of a start delay, and pause the one between repeats.
+	wait, pause float64
+	// nested is the run of a controller that a state plays as an animation.
+	nested *controllerRun
 }
 
 type controllerRun struct {
+	depth    int
 	def      *animController
 	state    string
 	time     float64
@@ -518,6 +586,9 @@ type renderedModel struct {
 	scale     float64
 	tint      tint
 	uvAnim    uvAnim
+	// layers are more textures over the first, for blended materials.
+	layers []string
+	lit    bool
 }
 
 // uv_anim moves and scales texture coordinates in units of the whole texture.
@@ -573,6 +644,8 @@ func (m *animator) problem(format string, args ...any) {
 
 // The actor-side values that queries read.
 type actorView struct {
+	actor                      *actor
+	s                          *session
 	variant, markVariant, skin int32
 	properties                 map[string]value
 	health, maxHealth          float64
@@ -648,6 +721,9 @@ func (h *actorHost) nearby(args []value, exceptSelf bool) value {
 type actorHost struct {
 	m         *animator
 	a         *actorView
+	item      itemStack
+	attached  bool
+	geometry  *geometry
 	animTime  float64
 	stateTime float64
 	finishAll bool
@@ -665,11 +741,9 @@ func (h *actorHost) query(name string, args []value) value {
 	case "delta_time":
 		return num(.05)
 	case "time_stamp":
-		return num(math.Floor(a.time * 20))
-	case "time_of_day":
-		return num(a.day)
-	case "day":
-		return num(math.Floor(a.time / 1200))
+		if a.s == nil || !a.s.sky.known {
+			return num(math.Floor(a.time * 20))
+		}
 	case "frame_alpha":
 		return num(0)
 	case "variant":
@@ -701,8 +775,18 @@ func (h *actorHost) query(name string, args []value) value {
 		return num(h.m.speed)
 	case "modified_distance_moved":
 		return num(h.m.distance)
-	case "body_y_rotation", "head_y_rotation":
+	case "body_y_rotation":
 		return num(float64(a.yaw))
+	case "head_y_rotation":
+		if a.actor != nil {
+			return num(float64(a.actor.HeadYaw))
+		}
+		return num(float64(a.yaw))
+	case "target_y_rotation":
+		// What the head turns against the body.
+		if a.actor != nil {
+			return num(wrapDegrees(float64(a.actor.HeadYaw) - float64(a.yaw)))
+		}
 	case "all_animations_finished":
 		return boolean(h.finishAll)
 	case "any_animation_finished":
@@ -720,8 +804,39 @@ func (h *actorHost) query(name string, args []value) value {
 		return h.nearby(args, name == "get_nearby_entities_except_self")
 	case "hurt_time":
 		return num(float64(a.hurt))
+	case "state_time":
+		return num(h.stateTime)
+	case "actor_count":
+		if a.world != nil {
+			return num(float64(len(a.world.order)))
+		}
 	}
-	return value{}
+	return h.more(name, args)
+}
+
+// skinResource stands for what a player brings of its own, in place of the
+// texture and the geometry that a pack names for all players.
+const skinResource = "\x00skin"
+
+func (m *animator) looks() *playerLook {
+	if m.view == nil || m.view.s == nil || m.view.actor == nil {
+		return &playerLook{}
+	}
+	return m.view.s.looks(m.view.actor)
+}
+
+func (m *animator) geometryOf(id string) *geometry {
+	if id == skinResource {
+		return m.looks().model()
+	}
+	return m.assets.geometries[id]
+}
+
+func (m *animator) textureOf(name string) (*image.NRGBA, error) {
+	if name == skinResource {
+		return m.looks().texture(), nil
+	}
+	return m.assets.texture(name)
 }
 
 func (h *actorHost) resource(kind, name string) value {
@@ -734,6 +849,9 @@ func (h *actorHost) resource(kind, name string) value {
 		table = e.textures
 	case "material":
 		table = e.materials
+	}
+	if name == "default" && kind != "material" && h.a.kind == "minecraft:player" && !h.attached {
+		return text(skinResource)
 	}
 	if v, ok := table[name]; ok {
 		return text(v)
@@ -756,7 +874,7 @@ func (h *actorHost) array(name string, index value) value {
 }
 
 func (h *actorHost) scope() *scope {
-	return &scope{host: h, variables: h.m.vars, rng: h.m.rng}
+	return &scope{host: h, variables: h.m.vars, rng: h.m.rng, context: h.m.context}
 }
 
 func (m *animator) resolveAnimation(alias string) (*animation, *animController) {
@@ -786,6 +904,12 @@ func clock(times map[string]*playing, name string, an *animation, h *actorHost) 
 	p := times[name]
 	if p == nil {
 		p = &playing{}
+		if an.startDelay != nil {
+			p.wait = max(0, finite(an.startDelay.number(h.scope())))
+		}
+		if an.loopDelay != nil {
+			p.pause = max(0, finite(an.loopDelay.number(h.scope())))
+		}
 		times[name] = p
 	} else {
 		advance(p, an, h)
@@ -794,9 +918,13 @@ func clock(times map[string]*playing, name string, an *animation, h *actorHost) 
 }
 
 func advance(p *playing, an *animation, h *actorHost) {
+	if p.wait > 0 {
+		p.wait = max(0, p.wait-.05)
+		return
+	}
 	if an.timeUpdate != nil {
 		h.animTime = p.elapsed
-		p.elapsed = an.timeUpdate.number(h.scope())
+		p.elapsed = finite(an.timeUpdate.number(h.scope()))
 		return
 	}
 	p.elapsed += .05
@@ -805,7 +933,7 @@ func advance(p *playing, an *animation, h *actorHost) {
 // Fire every event whose time the animation passed since the last tick,
 // including events at time zero when it starts and once per loop.
 func (m *animator) fire(an *animation, p *playing, h *actorHost) {
-	if len(an.events) == 0 {
+	if len(an.events) == 0 || p.wait > 0 {
 		return
 	}
 	from, to, first := p.fired, p.elapsed, !p.begun
@@ -826,7 +954,7 @@ func (m *animator) fire(an *animation, p *playing, h *actorHost) {
 				if an.loop != loopRepeat || an.length <= 0 {
 					break
 				}
-				at += float64(k) * an.length
+				at += float64(k) * (an.length + p.pause)
 			}
 			if at > to+1e-9 {
 				break
@@ -914,7 +1042,7 @@ func (m *animator) finished(state *controllerState, times map[string]*playing) (
 	for _, w := range state.animations {
 		an, _ := m.resolveAnimation(w.name)
 		p := times[w.name]
-		done := an == nil || p != nil && p.elapsed >= an.length-1e-9
+		done := an == nil || p != nil && p.wait <= 0 && p.elapsed >= an.length-1e-9
 		all = all && done
 		any = any || done
 	}
@@ -947,7 +1075,11 @@ func (m *animator) runController(run *controllerRun, h *actorHost) {
 		break
 	}
 	for _, w := range state.animations {
-		an, _ := m.resolveAnimation(w.name)
+		an, c := m.resolveAnimation(w.name)
+		if c != nil {
+			m.runNested(run, w, c, h)
+			continue
+		}
 		if an == nil {
 			continue
 		}
@@ -975,6 +1107,145 @@ func (m *animator) runController(run *controllerRun, h *actorHost) {
 	}
 }
 
+const maxNesting = 8
+
+// runNested runs a controller that a state lists among its animations.
+func (m *animator) runNested(run *controllerRun, w weighted, c *animController, h *actorHost) {
+	p := run.times[w.name]
+	if p == nil {
+		if run.depth >= maxNesting {
+			m.problem("animation controllers nest more than %d deep", maxNesting)
+			return
+		}
+		p = &playing{nested: m.startController(c, h)}
+		p.nested.depth = run.depth + 1
+		run.times[w.name] = p
+	}
+	p.weight = weightOf(w, h)
+	p.nested.weight = p.weight
+	stateTime, all, any := h.stateTime, h.finishAll, h.finishAny
+	m.runController(p.nested, h)
+	h.stateTime, h.finishAll, h.finishAny = stateTime, all, any
+}
+
+func (m *animator) startController(c *animController, h *actorHost) *controllerRun {
+	run := &controllerRun{def: c, state: c.initial, times: map[string]*playing{}}
+	for _, entry := range c.states[c.initial].onEntry {
+		entry.eval(h.scope())
+	}
+	return run
+}
+
+// playOn starts an animation that the server asks for, in place of one that
+// runs under the same controller name.
+func (m *animator) playOn(p *playedAnimation) {
+	r := &playedRun{name: p.Animation, next: p.Next, controller: p.Controller, blendOut: max(0, min(60, finite(float64(p.BlendOut))))}
+	if p.Stop != "" {
+		stop, err := parseMolang(p.Stop)
+		if err != nil {
+			m.problem("the stop expression of %s: %v", p.Animation, err)
+		}
+		r.stop = stop
+	}
+	h := &actorHost{m: m, a: m.view}
+	an, c := m.resolveAnimation(p.Animation)
+	switch {
+	case c != nil:
+		r.run = m.startController(c, h)
+		r.run.weight = 1
+		if p.Next != "" && c.states[p.Next] != nil {
+			r.run.state = p.Next
+		}
+	case an != nil:
+		r.an, r.clock = an, nil
+	default:
+		p.State = "unknown animation"
+		return
+	}
+	for _, old := range m.played {
+		if old.controller == r.controller {
+			old.fading = true
+		}
+	}
+	if len(m.played) == maxPlayed {
+		m.played = m.played[1:]
+	}
+	m.played = append(m.played, r)
+}
+
+// stepPlayed moves the server's animations on, and ends them when their stop
+// expression holds or when one that does not repeat is over.
+func (m *animator) stepPlayed(h *actorHost) {
+	kept := m.played[:0]
+	var ended []*playedRun
+	for _, r := range m.played {
+		over := false
+		if r.run != nil {
+			m.runController(r.run, h)
+		} else {
+			times := map[string]*playing{}
+			if r.clock != nil {
+				times[r.name] = r.clock
+			}
+			r.clock = clock(times, r.name, r.an, h)
+			r.clock.weight = 1
+			m.fire(r.an, r.clock, h)
+			h.animTime, _ = r.an.timeOf(r.clock.elapsed, r.clock.pause)
+			over = r.an.loop == loopOnce && r.an.length > 0 && r.clock.wait <= 0 && r.clock.elapsed >= r.an.length
+			// Expressions ask for the animation as if it were a state.
+			h.finishAll = r.an.length > 0 && r.clock.elapsed >= r.an.length-1e-9
+			h.finishAny = h.finishAll
+		}
+		if r.stop != nil && r.stop.eval(h.scope()).truth() || over {
+			r.fading = true
+		}
+		h.finishAll, h.finishAny = false, false
+		if r.fading {
+			if r.ending += .05; r.blendOut <= 0 || r.ending >= r.blendOut+1e-9 {
+				ended = append(ended, r)
+				continue
+			}
+		}
+		kept = append(kept, r)
+	}
+	clear(m.played[len(kept):])
+	m.played = kept
+	for _, r := range ended {
+		m.playNext(r, h)
+	}
+}
+
+// playNext follows an animation that ended: with the next state of the entity's
+// own controller that it ran under, or with another animation of the entity.
+func (m *animator) playNext(r *playedRun, h *actorHost) {
+	if r.next == "" || r.next == "default" || r.run != nil {
+		return
+	}
+	for alias, run := range m.controllers {
+		if state := run.def.states[r.next]; state != nil && (alias == r.controller || run.def.id == r.controller) {
+			for _, exit := range run.def.states[run.state].onExit {
+				exit.eval(h.scope())
+			}
+			run.state, run.time, run.times, run.previous = r.next, 0, map[string]*playing{}, nil
+			run.entered++
+			for _, entry := range state.onEntry {
+				entry.eval(h.scope())
+			}
+			return
+		}
+	}
+	if _, known := m.entity.animations[strings.ToLower(r.next)]; known {
+		m.playOn(&playedAnimation{Animation: r.next, Controller: r.controller, BlendOut: float32(r.blendOut)})
+	}
+}
+
+func (r *playedRun) weight() float64 {
+	if !r.fading || r.blendOut <= 0 {
+		return 1
+	}
+	return max(0, 1-r.ending/r.blendOut)
+}
+
 // One client tick: scripts, controller transitions and animation clocks.
 func (m *animator) tick(a *actorView) {
 	m.view = a
@@ -984,6 +1255,11 @@ func (m *animator) tick(a *actorView) {
 		step := math.Hypot(float64(d[0]), float64(d[2]))
 		m.speed = step * 20
 		m.distance += step
+		m.moved, m.rise = d, float64(d[1])*20
+	}
+	m.burning = boolFloat(a.onFire) * (m.burning + .05)
+	if a.actor != nil {
+		m.useTime = boolFloat(a.actor.flag(protocol.EntityDataFlagUsingItem)) * (m.useTime + .05)
 	}
 	m.last, m.hasLast = a.position, true
 	if !m.initialized {
@@ -1001,11 +1277,8 @@ func (m *animator) tick(a *actorView) {
 		case c != nil:
 			run := m.controllers[w.name]
 			if run == nil {
-				run = &controllerRun{def: c, state: c.initial, times: map[string]*playing{}}
+				run = m.startController(c, h)
 				m.controllers[w.name] = run
-				for _, entry := range c.states[c.initial].onEntry {
-					entry.eval(h.scope())
-				}
 			}
 			run.weight = weightOf(w, h)
 			m.runController(run, h)
@@ -1018,6 +1291,7 @@ func (m *animator) tick(a *actorView) {
 			}
 		}
 	}
+	m.stepPlayed(h)
 	m.life += .05
 	m.pose = m.render(h)
 }
@@ -1026,6 +1300,15 @@ type contribution struct {
 	an      *animation
 	elapsed float64
 	weight  float64
+	pause   float64
+}
+
+func (p *playing) adds(an *animation, weight float64) contribution {
+	elapsed := p.elapsed
+	if p.wait > 0 {
+		elapsed = -1
+	}
+	return contribution{an, elapsed, p.weight * weight, p.pause}
 }
 
 func (m *animator) contributions() []contribution {
@@ -1033,63 +1316,102 @@ func (m *animator) contributions() []contribution {
 	for _, w := range m.entity.animate {
 		if p := m.loose[w.name]; p != nil {
 			if an, _ := m.resolveAnimation(w.name); an != nil {
-				list = append(list, contribution{an, p.elapsed, p.weight})
+				list = append(list, p.adds(an, 1))
 			}
 		}
-		run := m.controllers[w.name]
-		if run == nil {
-			continue
+		if run := m.controllers[w.name]; run != nil {
+			list = m.runContributions(list, run, run.weight)
 		}
-		add := func(state string, times map[string]*playing, weight float64) {
-			for _, aw := range run.def.states[state].animations {
-				if an, _ := m.resolveAnimation(aw.name); an != nil && times[aw.name] != nil {
-					p := times[aw.name]
-					list = append(list, contribution{an, p.elapsed, p.weight * weight * run.weight})
-				}
-			}
+	}
+	for _, r := range m.played {
+		if r.run != nil {
+			list = m.runContributions(list, r.run, r.weight())
+		} else if r.clock != nil {
+			list = append(list, r.clock.adds(r.an, r.weight()))
 		}
-		in := 1.0
-		if b := run.previous; b != nil {
-			in = b.incoming()
-			add(b.state, b.times, 1-in)
-		}
-		add(run.state, run.times, in)
 	}
 	return list
 }
 
+func (m *animator) runContributions(list []contribution, run *controllerRun, scale float64) []contribution {
+	add := func(state string, times map[string]*playing, weight float64) {
+		for _, aw := range run.def.states[state].animations {
+			p := times[aw.name]
+			if p == nil {
+				continue
+			}
+			if p.nested != nil {
+				list = m.runContributions(list, p.nested, p.weight*weight*scale)
+			} else if an, _ := m.resolveAnimation(aw.name); an != nil {
+				list = append(list, p.adds(an, weight*scale))
+			}
+		}
+	}
+	in := 1.0
+	if b := run.previous; b != nil {
+		in = b.incoming()
+		add(b.state, b.times, 1-in)
+	}
+	add(run.state, run.times, in)
+	return list
+}
+
+func (an *animation) boneNames() []string {
+	if an.order == nil {
+		an.order = sortedKeys(an.bones)
+	}
+	return an.order
+}
+
 func (m *animator) posed(g *geometry, h *actorHost) []boneTransform {
 	pose := identityPose(g)
+	m.move(pose, g, h)
+	return pose
+}
+
+// move adds the animations that play to a pose.
+func (m *animator) move(pose []boneTransform, g *geometry, h *actorHost) {
+	h.geometry = g
 	for _, c := range m.contributions() {
-		t, active := c.an.localTime(c.elapsed)
+		t, active := c.an.timeOf(c.elapsed, c.pause)
 		if !active || c.weight == 0 {
 			continue
 		}
 		h.animTime = t
 		s := h.scope()
-		for name, ba := range c.an.bones {
+		if c.an.weight != nil {
+			if c.weight *= finite(c.an.weight.number(s)); c.weight == 0 {
+				continue
+			}
+		}
+		// Bones in a fixed order, as expressions may draw random numbers.
+		for _, name := range c.an.boneNames() {
+			ba := c.an.bones[name]
 			i, ok := g.index[name]
 			if !ok {
 				continue
 			}
 			p := &pose[i]
+			if c.an.override {
+				*p = boneTransform{scale: mgl64.Vec3{1, 1, 1}}
+			}
+			p.free = p.free || ba.free
 			if ba.rotation != nil {
-				r := c.an.sample(ba.rotation, t, s)
+				r := c.an.sample(ba.rotation, t, s, mgl64.Vec3{-p.rotation[0], -p.rotation[1], p.rotation[2]})
 				p.rotation = p.rotation.Add(mgl64.Vec3{-r[0], -r[1], r[2]}.Mul(c.weight))
 			}
 			if ba.position != nil {
-				v := c.an.sample(ba.position, t, s)
+				v := c.an.sample(ba.position, t, s, mgl64.Vec3{-p.position[0], p.position[1], p.position[2]})
 				p.position = p.position.Add(mgl64.Vec3{-v[0], v[1], v[2]}.Mul(c.weight))
 			}
 			if ba.scale != nil {
-				v := c.an.sample(ba.scale, t, s)
+				v := c.an.sample(ba.scale, t, s, p.scale)
 				for k := range 3 {
 					p.scale[k] *= 1 + (v[k]-1)*c.weight
 				}
 			}
 		}
 	}
-	return pose
 }
 
 func (m *animator) render(h *actorHost) []renderedModel {
@@ -1109,7 +1431,7 @@ func (m *animator) render(h *actorHost) []renderedModel {
 		}
 		h.renderer = rc
 		geoID := rc.geometry.eval(h.scope())
-		g := m.assets.geometries[geoID.s]
+		g := m.geometryOf(geoID.s)
 		if g == nil {
 			m.problem("geometry %q from %s not found", geoID.s, rc.id)
 			continue
@@ -1118,6 +1440,7 @@ func (m *animator) render(h *actorHost) []renderedModel {
 		if len(rc.textures) > 0 {
 			texture = rc.textures[0].eval(h.scope()).s
 		}
+		var layers2 []string
 		materials := make([]material, len(g.bones))
 		pose := m.posed(g, h)
 		h.renderer = rc
@@ -1130,6 +1453,13 @@ func (m *animator) render(h *actorHost) []renderedModel {
 			for _, p := range rc.visibility {
 				if globMatch(p.glob, b.name) {
 					pose[i].hidden = !p.expr.eval(h.scope()).truth()
+				}
+			}
+		}
+		if len(rc.textures) > 1 {
+			for _, more := range rc.textures[1:] {
+				if layer := more.eval(h.scope()).s; layer != "" && len(layers2) < 4 {
+					layers2 = append(layers2, layer)
 				}
 			}
 		}
@@ -1169,7 +1499,7 @@ func (m *animator) render(h *actorHost) []renderedModel {
 				uv.scale[k], uv.set = rc.uvScale[k].number(h.scope()), true
 			}
 		}
-		out = append(out, renderedModel{renderer: rc.id, geometry: g, texture: texture, pose: pose, materials: materials, scale: scale, tint: t, uvAnim: uv})
+		out = append(out, renderedModel{renderer: rc.id, geometry: g, texture: texture, pose: pose, materials: materials, scale: scale, tint: t, uvAnim: uv, layers: layers2, lit: !rc.unlit})
 	}
 	h.renderer = nil
 	return out
@@ -1184,7 +1514,7 @@ func (m *animator) place(position vec, yaw float32, scale float64) (posedModel, 
 		return out, fmt.Errorf("no render controller produced a model for %s", m.entity.id)
 	}
 	for _, r := range m.pose {
-		im, err := m.assets.texture(r.texture)
+		im, err := m.textureOf(r.texture)
 		if err != nil {
 			m.problem("%v", err)
 			return out, err
@@ -1205,7 +1535,28 @@ func (m *animator) place(position vec, yaw float32, scale float64) (posedModel, 
 				}
 			}
 		}
+		if !r.lit {
+			for i := range p.quads {
+				p.quads[i].bright = true
+			}
+		}
 		out.quads = append(out.quads, p.quads...)
+		for _, layer := range r.layers {
+			over, err := m.assets.texture(layer)
+			if err != nil {
+				m.problem("%v", err)
+				continue
+			}
+			out.textures = append(out.textures, over)
+			for _, q := range p.quads {
+				q.texture, q.cutout, q.blend = len(out.textures)-1, false, true
+				// Just in front of the texture below.
+				for k := range q.corners {
+					q.corners[k] = q.corners[k].Add(q.normal.Mul(.002))
+				}
+				out.quads = append(out.quads, q)
+			}
+		}
 		maps.Copy(out.landmarks, p.landmarks)
 		if len(p.facing) > 0 && out.facing == nil {
 			out.facing = map[string]vec{}

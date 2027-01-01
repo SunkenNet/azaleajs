@@ -232,7 +232,7 @@ func TestMovieReplayParity(t *testing.T) {
 			p = spawnActor(live, 3, "azaleajs:probe", vec{0, 0, .5}, 90)
 		}
 		live.tick++
-		live.expire(live.tick)
+		live.stepEffects()
 		live.animateActors()
 		live.tracer.record(live)
 		frames = append(frames, live.render(160, 90, defaults).Pix)

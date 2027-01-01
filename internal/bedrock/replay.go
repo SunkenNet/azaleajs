@@ -9,6 +9,7 @@ import (
 	"image"
 	"io"
 	"log"
+	"maps"
 	"math"
 	"os"
 	"path/filepath"
@@ -59,7 +60,7 @@ func saveModel(p *posedModel) savedModel {
 func (m savedModel) posed() *posedModel {
 	p := &posedModel{landmarks: m.Landmarks}
 	for _, q := range m.Quads {
-		p.quads = append(p.quads, quad{q.Corners, q.UV, q.Texture, q.Shade, q.Cutout, q.Normal, q.Blend})
+		p.quads = append(p.quads, quad{corners: q.Corners, uv: q.UV, texture: q.Texture, shade: q.Shade, cutout: q.Cutout, normal: q.Normal, blend: q.Blend})
 	}
 	for _, t := range m.Textures {
 		p.textures = append(p.textures, &image.NRGBA{Pix: t.Pix, Stride: 4 * t.Width, Rect: image.Rect(0, 0, t.Width, t.Height)})
@@ -89,9 +90,9 @@ func (s *session) saveView(dir string) error {
 		}
 	}
 	for pos, col := range s.columns {
-		for i, sub := range col {
+		for i, sub := range col.sub {
 			if sub != nil {
-				v.Sections[[3]int32{pos[0], int32(i), pos[1]}] = sub
+				v.Sections[traceKey([3]int32{pos[0], int32(i), pos[1]})] = sub
 			}
 		}
 	}
@@ -130,7 +131,7 @@ func loadView(path string) (*session, error) {
 	if err := readGob(path, func(dec *gob.Decoder) error { return dec.Decode(&v) }); err != nil {
 		return nil, err
 	}
-	s := &session{pos: v.Position, yaw: v.Yaw, pitch: v.Pitch, terrain: newTerrain(false), actors: map[uint64]*actor{}}
+	s := &session{pos: v.Position, yaw: v.Yaw, pitch: v.Pitch, terrain: newTerrain(false), actors: map[uint64]*actor{}, assets: loadAssets(nil)}
 	s.names = v.Names
 	for id, b := range v.Actors {
 		a := &actor{ID: id, Position: b.Position, Width: b.Width, Height: b.Height}
@@ -139,6 +140,7 @@ func loadView(path string) (*session, error) {
 		}
 		if m, ok := v.Models[id]; ok {
 			a.posed = m.posed()
+			a.animator = newAnimator(&clientEntity{}, s.assets, id)
 		}
 		s.actors[id] = a
 	}
@@ -232,6 +234,11 @@ type emitInput struct {
 	Name   string
 	Origin vec
 	Tick   uint64
+	// Variables, and the actor that the effect is attached to.
+	Variables []byte
+	Bound     bool
+	Actor     uint64
+	Offset    vec
 }
 
 type movieFrame struct {
@@ -270,7 +277,7 @@ func startMovie(path string, s *session) (*movieTrace, error) {
 	m := &movieTrace{file: f, zip: w, enc: gob.NewEncoder(w), path: path, names: 1}
 	s.dirty = map[[3]int32]bool{}
 	for pos, col := range s.columns {
-		for i := range col {
+		for i := range col.sub {
 			s.dirty[[3]int32{pos[0], int32(i), pos[1]}] = true
 		}
 	}
@@ -279,15 +286,15 @@ func startMovie(path string, s *session) (*movieTrace, error) {
 
 func (m *movieTrace) record(s *session) {
 	eye, yaw, pitch := s.eye()
-	frame := movieFrame{Tick: s.tick, Detached: s.freeCamera != nil, Camera: cameraPose{eye, yaw, pitch}, Player: cameraPose{s.pos, s.yaw, s.pitch}, Body: !s.hideBody, Names: s.names[m.names:], Sections: map[[3]int32]*section{}, Emits: m.emits}
+	frame := movieFrame{Tick: s.tick, Detached: s.freeCamera != nil, Camera: cameraPose{Position: eye, Yaw: yaw, Pitch: pitch}, Player: cameraPose{Position: s.pos, Yaw: s.yaw, Pitch: s.pitch}, Body: !s.hideBody, Names: s.names[m.names:], Sections: map[[3]int32]*section{}, Emits: m.emits}
 	m.names = len(s.names)
 	m.emits = nil
 	for key := range s.dirty {
 		col := s.columns[protocol.ChunkPos{key[0], key[2]}]
-		if col != nil && col[key[1]] != nil {
-			frame.Sections[key] = col[key[1]]
+		if col != nil && col.sub[key[1]] != nil {
+			frame.Sections[traceKey(key)] = col.sub[key[1]]
 		} else {
-			frame.Cleared = append(frame.Cleared, key)
+			frame.Cleared = append(frame.Cleared, traceKey(key))
 		}
 	}
 	clear(s.dirty)
@@ -323,12 +330,14 @@ func (s *session) applyFrame(f movieFrame) {
 		s.setSection(key, sub)
 	}
 	for _, key := range f.Cleared {
-		if col := s.columns[protocol.ChunkPos{key[0], key[2]}]; col != nil {
-			col[key[1]] = nil
-		}
+		s.setSection(key, nil)
 	}
 	for _, e := range f.Emits {
-		s.emit(e.Name, e.Origin, e.Tick)
+		vars, _ := readVariables(e.Variables)
+		s.emitWith(e.Name, e.Origin, func(em *emitter) {
+			maps.Copy(em.vars, vars)
+			em.start, em.bound, em.actor, em.offset = e.Tick, e.Bound, e.Actor, e.Offset
+		})
 	}
 	s.pos, s.yaw, s.pitch = f.Camera.Position, f.Camera.Yaw, f.Camera.Pitch
 	s.freeCamera = nil
@@ -365,18 +374,29 @@ func (s *session) applyFrame(f movieFrame) {
 			delete(s.actors, id)
 		}
 	}
-	s.expire(s.tick)
+	s.stepEffects()
 	s.animateActors()
 	s.audio.tick()
 }
 
-// A section key is chunk X, section index from the bottom, chunk Z.
+// Traces count sections from height -64, as they did before columns could be
+// deeper.
+const traceBottom = (-64 - worldBottom) / 16
+
+func traceKey(key [3]int32) [3]int32 { return [3]int32{key[0], key[1] - traceBottom, key[2]} }
+
+// A section key of a trace is chunk X, section index, chunk Z.
 func (t *terrain) setSection(key [3]int32, sub *section) {
 	pos := protocol.ChunkPos{key[0], key[2]}
+	i := key[1] + traceBottom
+	if i < 0 || i >= worldSections {
+		return
+	}
 	if t.columns[pos] == nil {
 		t.columns[pos] = new(column)
 	}
-	t.columns[pos][key[1]] = sub
+	t.columns[pos].sub[i] = sub
+	t.version++
 }
 
 func layersFromDirs(dirs []string) ([]layer, error) {
@@ -458,8 +478,7 @@ func replayMovie(path string, packs []string, width, height int) error {
 
 func newReplaySession(layers []layer) *session {
 	s := &session{terrain: newTerrain(false), actors: map[uint64]*actor{}, propertyDefs: map[string][]propertyDef{}}
-	s.assets = loadAssets(layers)
-	s.effects = loadEffects(s.assets.files)
+	s.usePacks(loadAssets(layers))
 	return s
 }
 

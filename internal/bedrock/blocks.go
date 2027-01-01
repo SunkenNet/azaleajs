@@ -20,14 +20,27 @@ type flipbook struct {
 }
 
 type blockTextures struct {
-	blocks    map[string]string
+	blocks map[string]string
+	// sides has the alias of each side, where a block names them.
+	sides     map[string][6]string
 	terrain   map[string]string
 	flipbooks map[string]*flipbook
 	means     map[string][]uint32
+	// paths has every variation of an alias, in the order of the block's states.
+	paths  map[string][]string
+	mips   map[*image.NRGBA]*mipTexture
+	frames map[*image.NRGBA][]*image.NRGBA
+	mixed  map[mixKey]*mipTexture
+}
+
+type mixKey struct {
+	a, b *image.NRGBA
+	part int
 }
 
 func newBlockTextures() blockTextures {
-	return blockTextures{blocks: map[string]string{}, terrain: map[string]string{}, flipbooks: map[string]*flipbook{}, means: map[string][]uint32{}}
+	return blockTextures{blocks: map[string]string{}, terrain: map[string]string{}, flipbooks: map[string]*flipbook{}, means: map[string][]uint32{},
+		sides: map[string][6]string{}, paths: map[string][]string{}, mips: map[*image.NRGBA]*mipTexture{}, frames: map[*image.NRGBA][]*image.NRGBA{}, mixed: map[mixKey]*mipTexture{}}
 }
 
 func blockKey(name string) string {
@@ -58,6 +71,7 @@ func (a *assets) parseBlocks(data []byte) error {
 			if err := json.Unmarshal(def.Textures, &faces); err != nil {
 				return fmt.Errorf("block %s: textures must be an alias or a map of faces", name)
 			}
+			a.blockTex.sides[blockKey(name)] = sideAliases(faces)
 			// Terrain shows mostly walls at walking height.
 			for _, face := range []string{"side", "north", "south", "east", "west", "up", "down"} {
 				if alias = faces[face]; alias != "" {
@@ -87,6 +101,9 @@ func (a *assets) parseTerrainTextures(data []byte) error {
 			return fmt.Errorf("texture %s: %w", alias, err)
 		}
 		a.blockTex.terrain[alias] = path
+		if paths, err := texturePaths(def.Textures); err == nil {
+			a.blockTex.paths[alias] = paths
+		}
 	}
 	return nil
 }
@@ -244,6 +261,144 @@ func (a *assets) blockColor(name string, tick uint64) (uint32, bool) {
 		return 0, false
 	}
 	return means[0], true
+}
+
+func sideAliases(faces map[string]string) [6]string {
+	var out [6]string
+	for side, name := range sideNames {
+		out[side] = faces[name]
+		if out[side] == "" && side != sideUp && side != sideDown {
+			out[side] = faces["side"]
+		}
+		if out[side] == "" {
+			out[side] = faces["*"]
+		}
+	}
+	return out
+}
+
+// blockFace is the texture of one side of a block of the game, from the packs'
+// blocks.json, with how its clear pixels are drawn.
+func (a *assets) blockFace(name string, side int, tick uint64) (*mipTexture, paintMode, bool) {
+	if a == nil {
+		return nil, paintOpaque, false
+	}
+	key := blockKey(name)
+	alias := a.blockTex.blocks[key]
+	if sides, ok := a.blockTex.sides[key]; ok && sides[side] != "" {
+		alias = sides[side]
+	}
+	if alias == "" {
+		return nil, paintOpaque, false
+	}
+	tex, animated := a.terrainTexture(alias, tick)
+	if tex == nil {
+		return nil, paintOpaque, false
+	}
+	return tex, modeOf(tex.levels[0], name), animated
+}
+
+// modeOf reads from a texture how it is meant: packs say nothing of it.
+func modeOf(im *image.NRGBA, name string) paintMode {
+	clear, part := 0, 0
+	for o := 3; o < len(im.Pix); o += 4 {
+		switch v := im.Pix[o]; {
+		case v == 0:
+			clear++
+		case v < 250:
+			part++
+		}
+	}
+	switch {
+	case strings.Contains(name, "grass_block") || strings.Contains(name, "leaves") && clear == 0:
+		return paintOpaque
+	case part > clear && part > 0:
+		return paintBlend
+	case clear > 0:
+		return paintCutout
+	}
+	return paintOpaque
+}
+
+// terrainTexture is the texture of a name of terrain_texture.json at a tick, and
+// whether it is animated.
+func (a *assets) terrainTexture(alias string, tick uint64) (*mipTexture, bool) {
+	if a == nil || alias == "" {
+		return nil, false
+	}
+	fb := a.blockTex.flipbooks[alias]
+	path, ok := a.blockTex.terrain[alias]
+	if fb != nil {
+		path, ok = fb.texture, true
+	}
+	if !ok {
+		return nil, false
+	}
+	im, err := a.texture(path)
+	if err != nil {
+		a.problem("block texture %s: %v", alias, err)
+		return nil, false
+	}
+	if fb == nil {
+		return a.mips(im), false
+	}
+	frames := a.stack(im)
+	order := fb.frames
+	at := func(step uint64) *image.NRGBA {
+		if len(order) > 0 {
+			return frames[order[step%uint64(len(order))]%len(frames)]
+		}
+		return frames[step%uint64(len(frames))]
+	}
+	step := tick / fb.ticks
+	now := at(step)
+	if !fb.blend || fb.ticks < 2 || tick%fb.ticks == 0 {
+		return a.mips(now), true
+	}
+	// Frames fade into each other in at most eight steps.
+	part := int(tick % fb.ticks * 8 / fb.ticks)
+	key := mixKey{now, at(step + 1), part}
+	if m := a.blockTex.mixed[key]; m != nil {
+		return m, true
+	}
+	if len(a.blockTex.mixed) > 2048 {
+		clear(a.blockTex.mixed)
+	}
+	out := image.NewNRGBA(now.Rect)
+	for o := range out.Pix {
+		out.Pix[o] = uint8((int(key.a.Pix[o])*(8-part) + int(key.b.Pix[o])*part) / 8)
+	}
+	a.blockTex.mixed[key] = newMips(out)
+	return a.blockTex.mixed[key], true
+}
+
+func (a *assets) mips(im *image.NRGBA) *mipTexture {
+	m := a.blockTex.mips[im]
+	if m == nil {
+		m = newMips(im)
+		a.blockTex.mips[im] = m
+	}
+	return m
+}
+
+// stack splits a texture into its square frames, top to bottom.
+func (a *assets) stack(im *image.NRGBA) []*image.NRGBA {
+	if f := a.blockTex.frames[im]; f != nil {
+		return f
+	}
+	w, h := im.Rect.Dx(), im.Rect.Dy()
+	n := max(1, h/w)
+	side := h / n
+	out := make([]*image.NRGBA, n)
+	for i := range out {
+		out[i] = image.NewNRGBA(image.Rect(0, 0, w, side))
+		for y := range side {
+			o := im.PixOffset(im.Rect.Min.X, im.Rect.Min.Y+i*side+y)
+			copy(out[i].Pix[y*out[i].Stride:], im.Pix[o:o+4*w])
+		}
+	}
+	a.blockTex.frames[im] = out
+	return out
 }
 
 // blockColors gives each palette entry its colour. Pack textures recolour
