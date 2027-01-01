@@ -95,10 +95,14 @@ func (s *session) attachableFor(name string, h *actorHost) *attachable {
 
 // holdItems animates what an entity holds and wears.
 func (s *session) holdItems(a *actor, view *actorView) {
+	def := a.animator.entity
 	for slot := range a.items {
 		stack := s.worn(a, slot)
 		first := a == s.own && s.freeCamera == nil
-		if stack.Count == 0 {
+		if stack.Count == 0 || !def.wears || def.bare && slot >= slotHead {
+			if stack.Count > 0 && !def.wears {
+				a.animator.problem("%s has items that no client shows, as its client entity does not enable_attachables", def.id)
+			}
 			a.items[slot] = nil
 			continue
 		}
@@ -217,6 +221,14 @@ func (u uvAnim) apply(quads []quad, im *image.NRGBA) {
 // wornModels are the models of everything an entity holds and wears.
 func (s *session) wornModels(a *actor, world mgl64.Mat4, h *holder, first bool) []posedModel {
 	var out []posedModel
+	lit := a.animator != nil && a.animator.entity.litItems
+	defer func() {
+		for _, m := range out {
+			for i := range m.quads {
+				m.quads[i].bright = m.quads[i].bright || lit
+			}
+		}
+	}()
 	for slot, w := range a.items {
 		if w == nil {
 			continue

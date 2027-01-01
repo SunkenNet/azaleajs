@@ -18,6 +18,7 @@ import (
 	"path/filepath"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/sandertv/gophertunnel/minecraft/resource"
@@ -161,8 +162,47 @@ type clientEntity struct {
 	preAnimate []*molang
 	animate    []weighted
 	scale      *molang
+	stretch    [3]*molang
 	renderers  []weighted
 	pack       string
+	// engine is the version of the game that the definition is made for.
+	engine engineVersion
+	// wears is whether it shows what it holds and wears, and bare leaves the
+	// armour out of that.
+	wears, bare bool
+	litItems    bool
+	// parentSetup is a script of an attachable that runs on who wears it.
+	parentSetup *molang
+}
+
+type engineVersion [3]int
+
+func (v engineVersion) String() string { return fmt.Sprintf("%d.%d.%d", v[0], v[1], v[2]) }
+
+func (v engineVersion) newer(w engineVersion) bool { return slices.Compare(v[:], w[:]) > 0 }
+
+// parseEngine reads "1.21.0" or [1, 21, 0].
+func parseEngine(raw json.RawMessage) (v engineVersion) {
+	var text string
+	if json.Unmarshal(raw, &text) != nil {
+		_ = json.Unmarshal(raw, &v)
+		return v
+	}
+	for i, part := range strings.SplitN(text, ".", 4)[:min(3, strings.Count(text, ".")+1)] {
+		v[i], _ = strconv.Atoi(part)
+	}
+	return v
+}
+
+// engineOf is the version of the game that a pack is made for.
+func engineOf(l layer) engineVersion {
+	var manifest struct {
+		Header struct {
+			Engine json.RawMessage `json:"min_engine_version"`
+		}
+	}
+	_ = decodeJSON(l.files["manifest.json"], &manifest)
+	return parseEngine(manifest.Header.Engine)
 }
 
 type weighted struct {
@@ -214,6 +254,8 @@ type assets struct {
 	fonts       map[int]*image.NRGBA
 	texts       map[textKey]*image.NRGBA
 	rims        map[*image.NRGBA][]rim
+	// engine is the version that the top pack is made for.
+	engine engineVersion
 	// packs are the numbers and names of all packs.
 	packs map[string]bool
 	// unread says why a texture cannot be had.
@@ -238,6 +280,9 @@ func loadAssets(layers []layer) *assets {
 		a.packs[strings.ToLower(l.id)], a.packs[strings.ToLower(l.name)] = true, true
 	}
 	delete(a.packs, "")
+	if len(layers) > 0 {
+		a.engine = engineOf(layers[0])
+	}
 	// Lowest precedence first, so a higher pack replaces both its files and
 	// any definitions with the same identifier.
 	for i := len(layers) - 1; i >= 0; i-- {
@@ -440,10 +485,14 @@ func (a *assets) parseEntity(name string, data []byte) error {
 		return nil
 	}
 	e, err := a.readEntity(name, file.Entity.Description)
-	if err == nil {
+	if err != nil {
+		return err
+	}
+	// Of two in one pack a client takes the one for the newer game.
+	if old := a.entities[e.id]; old == nil || old.pack != e.pack || !old.engine.newer(e.engine) {
 		a.entities[e.id] = e
 	}
-	return err
+	return nil
 }
 
 // readEntity reads the description of a client entity or an attachable.
@@ -464,7 +513,12 @@ func (a *assets) readEntity(name string, raw json.RawMessage) (*clientEntity, er
 			ScaleX       json.RawMessage
 			ScaleY       json.RawMessage
 			ScaleZ       json.RawMessage
+			ParentSetup  json.RawMessage `json:"parent_setup"`
 		}
+		Engine            json.RawMessage   `json:"min_engine_version"`
+		Wears             bool              `json:"enable_attachables"`
+		Bare              bool              `json:"hide_armor"`
+		LitItems          bool              `json:"held_item_ignores_lighting"`
 		RenderControllers []json.RawMessage `json:"render_controllers"`
 		// Older files list their controllers by name, apart from the animations.
 		Controllers []json.RawMessage `json:"animation_controllers"`
@@ -477,7 +531,10 @@ func (a *assets) readEntity(name string, raw json.RawMessage) (*clientEntity, er
 	}
 	e := &clientEntity{id: d.Identifier, materials: lowerKeys(d.Materials), textures: lowerKeys(d.Textures),
 		geometry: lowerKeys(d.Geometry), animations: lowerKeys(d.Animations), particles: lowerKeys(d.Particles),
-		sounds: lowerKeys(d.Sounds), pack: a.origin[name]}
+		sounds: lowerKeys(d.Sounds), pack: a.origin[name], engine: parseEngine(d.Engine), wears: d.Wears, bare: d.Bare, litItems: d.LitItems}
+	if e.engine.newer(a.engine) && a.engine != (engineVersion{}) {
+		return nil, fmt.Errorf("made for the game %v, which is newer than the top pack's %v, so a client leaves it out", e.engine, a.engine)
+	}
 	var err error
 	if e.initialize, err = compileList(d.Scripts.Initialize); err != nil {
 		return nil, fmt.Errorf("initialize: %w", err)
@@ -490,6 +547,14 @@ func (a *assets) readEntity(name string, raw json.RawMessage) (*clientEntity, er
 	}
 	if e.scale, err = compileField(d.Scripts.Scale); err != nil {
 		return nil, fmt.Errorf("scale: %w", err)
+	}
+	for i, raw := range []json.RawMessage{d.Scripts.ScaleX, d.Scripts.ScaleY, d.Scripts.ScaleZ} {
+		if e.stretch[i], err = compileField(raw); err != nil {
+			return nil, fmt.Errorf("scale%c: %w", 'x'+i, err)
+		}
+	}
+	if e.parentSetup, err = compileField(d.Scripts.ParentSetup); err != nil {
+		return nil, fmt.Errorf("parent_setup: %w", err)
 	}
 	if e.renderers, err = parseWeighted(d.RenderControllers); err != nil {
 		return nil, fmt.Errorf("render_controllers: %w", err)

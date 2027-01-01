@@ -33,7 +33,8 @@ func (s *session) drawActors(f *frame, light *lighting, params tuning, ids []uin
 			m := *a.posed
 			m.quads = append([]quad(nil), m.quads...)
 			if h := a.animator.holder(); h != nil {
-				world := entityMatrix(at, float64(a.shownYaw), a.scale()*a.animator.pose[0].scale)
+				size := a.animator.pose[0].scale
+				world := entityMatrix(at, float64(a.shownYaw), a.scale()).Mul4(mgl64.Scale3D(size[0], size[1], size[2]))
 				m.join(s.wornModels(a, world, h, false)...)
 			}
 			f.model(owner, blockLit(m, params, level))

@@ -585,7 +585,7 @@ type renderedModel struct {
 	texture   string
 	pose      []boneTransform
 	materials []material
-	scale     float64
+	scale     mgl64.Vec3
 	tint      tint
 	uvAnim    uvAnim
 	// layers are more textures over the first, for blended materials.
@@ -1256,6 +1256,13 @@ func (m *animator) tick(a *actorView) {
 		evalList(m.entity.initialize, h.scope())
 	}
 	evalList(m.entity.preAnimate, h.scope())
+	if a.actor != nil && !h.attached() {
+		for _, w := range a.actor.items {
+			if w != nil && w.animator != nil {
+				w.animator.entity.parentSetup.eval(h.scope())
+			}
+		}
+	}
 	for _, w := range m.entity.animate {
 		an, c := m.resolveAnimation(w.name)
 		switch {
@@ -1406,9 +1413,14 @@ func (m *animator) move(pose []boneTransform, g *geometry, h *actorHost) {
 
 func (m *animator) render(h *actorHost) []renderedModel {
 	var out []renderedModel
-	scale := 1.0
+	scale := mgl64.Vec3{1, 1, 1}
 	if m.entity.scale != nil {
-		scale = m.entity.scale.number(h.scope())
+		scale = scale.Mul(finite(m.entity.scale.number(h.scope())))
+	}
+	for k, along := range m.entity.stretch {
+		if along != nil {
+			scale[k] *= finite(along.number(h.scope()))
+		}
 	}
 	for _, w := range m.entity.renderers {
 		if w.weight != nil && !w.weight.eval(h.scope()).truth() {
@@ -1510,7 +1522,7 @@ func (m *animator) place(position vec, yaw float32, scale float64) (posedModel, 
 			return out, err
 		}
 		im = r.tint.apply(im)
-		world := entityMatrix(position, float64(yaw), r.scale*scale)
+		world := entityMatrix(position, float64(yaw), scale).Mul4(mgl64.Scale3D(r.scale[0], r.scale[1], r.scale[2]))
 		tex := len(out.textures)
 		out.textures = append(out.textures, im)
 		p := r.geometry.pose(world, r.pose, tex, im, r.materials, .4)

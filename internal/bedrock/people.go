@@ -17,7 +17,7 @@ var drawnWithoutPack = map[string]bool{"minecraft:player": true, "minecraft:item
 
 // playerEntity stands in for the player of the game's own pack.
 var playerEntity = &clientEntity{id: "minecraft:player", animations: map[string]string{}, textures: map[string]string{}, geometry: map[string]string{},
-	materials: map[string]string{}, particles: map[string]string{}, sounds: map[string]string{}}
+	materials: map[string]string{}, particles: map[string]string{}, sounds: map[string]string{}, wears: true}
 
 const (
 	playerScale     = .9375
