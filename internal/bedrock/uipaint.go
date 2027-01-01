@@ -26,11 +26,13 @@ func (p *painter) area(b jsonui.Box) image.Rectangle {
 
 // A uiTexture is a picture with what its side file says: how large the client
 // takes it for, and how much of each side keeps its size when it is stretched.
+// One with a slice fills its place, also when nothing is kept.
 type uiTexture struct {
-	im    *image.NRGBA
-	base  [2]float64
-	slice [4]float64
-	tiled any
+	im     *image.NRGBA
+	base   [2]float64
+	slice  [4]float64
+	sliced bool
+	tiled  any
 }
 
 var whitePicture = func() *image.NRGBA {
@@ -79,7 +81,7 @@ func (a *assets) uiTexture(name string) (*uiTexture, error) {
 				t.base = [2]float64{w, h}
 			}
 		}
-		t.slice, t.tiled = sliceOf(side.Slice), side.Tiled
+		t.slice, t.sliced, t.tiled = sliceOf(side.Slice), side.Slice != nil, side.Tiled
 	}
 	if len(a.uiTextures) > 4096 {
 		clear(a.uiTextures)
@@ -224,7 +226,7 @@ func (p *painter) picture(it jsonui.Item) {
 	base := t.base
 	if own := it.Numbers("base_size"); len(own) == 2 && own[0] > 0 && own[1] > 0 {
 		base = [2]float64{own[0], own[1]}
-		t = &uiTexture{im: t.im, base: base, slice: t.slice, tiled: t.tiled}
+		t = &uiTexture{im: t.im, base: base, slice: t.slice, sliced: t.sliced, tiled: t.tiled}
 	}
 	x0, y0, x1, y1 := 0., 0., base[0], base[1]
 	if uv := it.Numbers("uv"); len(uv) == 2 {
@@ -233,9 +235,9 @@ func (p *painter) picture(it jsonui.Item) {
 	if size := it.Numbers("uv_size"); len(size) == 2 {
 		x1, y1 = x0+size[0], y0+size[1]
 	}
-	slice := t.slice
+	slice, sliced := t.slice, t.sliced
 	if own := it.Prop("nineslice_size"); own != nil {
-		slice = sliceOf(own)
+		slice, sliced = sliceOf(own), true
 	}
 	to := it.Box
 	w, h := x1-x0, y1-y0
@@ -247,7 +249,7 @@ func (p *painter) picture(it jsonui.Item) {
 	switch {
 	case w == 0 || h == 0:
 		return
-	case slice != [4]float64{}:
+	case sliced:
 		if ratio, side := it.Number("clip_ratio", 0), it.Text("clip_direction"); ratio > 0 {
 			st.clip = st.clip.Intersect(p.area(clipped(to, side, ratio)))
 		}
@@ -304,7 +306,7 @@ func (p *painter) icon(name string, to jsonui.Box, st stamp) bool {
 		p.a.problem("%v", err)
 		return false
 	}
-	if t.slice != [4]float64{} {
+	if t.sliced {
 		p.sliced(t, t.slice, 0, 0, t.base[0], t.base[1], to, st)
 	} else {
 		p.put(t.im, 0, 0, float64(t.im.Rect.Dx()), float64(t.im.Rect.Dy()), to, st)

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strings"
 )
 
 // Screen is one screen of the client, built from a definition and kept up to
@@ -124,8 +125,14 @@ func (s *Screen) mismatch(m Mismatch) {
 
 // Problems are what is wrong with the screen, Unknowns the bindings that the
 // model does not have, and Mismatches values of the wrong type.
-func (s *Screen) Problems() []string     { return s.problems }
-func (s *Screen) Unknowns() []string     { return s.unknowns }
+func (s *Screen) Problems() []string { return s.problems }
+func (s *Screen) Unknowns() []string { return s.unknowns }
+
+// Strangers are those of the unknown bindings that the client has not either.
+func (s *Screen) Strangers() []string {
+	return slices.DeleteFunc(slices.Clone(s.unknowns), func(name string) bool { return s.library.client[name[strings.LastIndexByte(name, ' ')+1:]] })
+}
+
 func (s *Screen) Mismatches() []Mismatch { return s.mismatches }
 
 // Root is the screen's own control.
@@ -139,7 +146,7 @@ func (s *Screen) Find(name string) *Control {
 	if s.root.Name == name {
 		return s.root
 	}
-	return s.root.below(name, 0)
+	return s.root.below(name)
 }
 
 // All calls f for every control that shows.
@@ -227,10 +234,10 @@ func (c *Control) choose() {
 		if c.Text(state) == "" {
 			state = "default_control"
 		}
-		c.only(state, "default_control", "hover_control", "pressed_control", "locked_control")
+		c.only(state, "default_control", "hover_control", "pressed_control", "locked_control", "indent_control")
 	case "toggle", "dropdown":
 		on := "unchecked"
-		if truth(c.bag["#toggle_state"]) || c.open {
+		if truth(c.bag["#toggle_state"]) {
 			on = "checked"
 		}
 		state = on + "_control"
@@ -301,12 +308,13 @@ func (s *Screen) At(x, y float64) *Control {
 	return best
 }
 
-// Point moves the cursor. What is under it is hovered.
-func (s *Screen) Point(x, y float64) {
+// Point moves the cursor, and tells whether something else is hovered now, which
+// the next update shows.
+func (s *Screen) Point(x, y float64) bool {
 	s.cursor = [2]float64{x, y}
 	at := s.At(x, y)
 	if at == s.hover {
-		return
+		return false
 	}
 	if s.hover != nil {
 		s.hover.hovered, s.hover.pressed = false, false
@@ -314,6 +322,7 @@ func (s *Screen) Point(x, y float64) {
 	if s.hover = at; at != nil {
 		at.hovered = true
 	}
+	return true
 }
 
 // Hovered is what the cursor is over, or nil.

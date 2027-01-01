@@ -211,7 +211,7 @@ func (c *Control) run(b *binding) {
 			return
 		}
 		item := func(name string) any {
-			v, ok := s.model.Item(b.collection, i, name)
+			v, ok := s.model.Item(b.collection, i, name, c.indices)
 			if !ok {
 				s.unknown(b.collection + " " + name)
 			}
@@ -223,10 +223,10 @@ func (c *Control) run(b *binding) {
 			}
 			return
 		}
-		if v, ok := s.model.Item(b.collection, i, b.name); ok {
+		if v, ok := s.model.Item(b.collection, i, b.name, c.indices); ok {
 			c.set(b.target, v, b.collection+" "+b.name)
 		} else {
-			s.unknown(b.collection + " " + b.name)
+			c.without(b, b.collection+" "+b.name)
 		}
 	default:
 		if b.expression != nil {
@@ -247,14 +247,23 @@ func (c *Control) run(b *binding) {
 		if v, ok := s.model.Global(b.name); ok {
 			c.set(b.target, v, b.name)
 		} else {
-			s.unknown(b.name)
+			c.without(b, b.name)
 		}
+	}
+}
+
+// without handles a binding that the model has no value for. What the client
+// would show with one of its own stays hidden, and any other changes nothing.
+func (c *Control) without(b *binding, name string) {
+	c.screen.unknown(name)
+	if b.target == "#visible" && c.screen.library.client[b.name] {
+		c.set(b.target, false, name)
 	}
 }
 
 // property is what a view binding reads of a control.
 func (c *Control) property(name string) any {
-	if v, ok := c.bag[name]; ok {
+	if v, ok := c.held(name); ok {
 		return v
 	}
 	plain := strings.TrimPrefix(name, "#")
@@ -285,7 +294,7 @@ func (c *Control) source(name string, siblings bool) *Control {
 			found = at
 			break
 		}
-		found = at.below(name, 0)
+		found = at.below(name)
 		if siblings && at == c.Parent {
 			break
 		}
@@ -301,19 +310,21 @@ func (c *Control) source(name string, siblings bool) *Control {
 	return found
 }
 
-func (c *Control) below(name string, depth int) *Control {
-	if depth > maxDepth {
-		return nil
-	}
-	for _, child := range c.Children {
-		if child.Name == name {
-			return child
+// below finds the control with a name that is the fewest levels further in.
+func (c *Control) below(name string) *Control {
+	level := c.Children
+	for range maxDepth {
+		var next []*Control
+		for _, child := range level {
+			if child.Name == name {
+				return child
+			}
+			next = append(next, child.Children...)
 		}
-	}
-	for _, child := range c.Children {
-		if at := child.below(name, depth+1); at != nil {
-			return at
+		if len(next) == 0 {
+			break
 		}
+		level = next
 	}
 	return nil
 }

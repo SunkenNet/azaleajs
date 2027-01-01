@@ -2,6 +2,7 @@ package bedrock
 
 import (
 	"image"
+	"maps"
 	"math"
 	"strings"
 
@@ -252,45 +253,84 @@ var iconTuning = tuning{Side: .8, Front: .6, Brightness: 1}
 // blockIcon looks at a block's north and east sides from thirty degrees above.
 // An edge of it takes ten of the sixteen pixels of a slot.
 func (s *session) blockIcon(stack itemStack, size int) *image.NRGBA {
-	m, ok := s.itemModel(stack, mgl64.Scale3D(1./16, 1./16, 1./16), false)
+	name, edge := shortName(s.itemName(stack.NetworkID)), 10.
+	id, _ := s.blockOfItem(stack)
+	m, ok := posedModel{}, false
+	if thin := strings.HasSuffix(name, "_pane") || strings.HasSuffix(name, "_bars"); thin {
+		// These are shown as the piece between two blocks, and larger.
+		if m, ok = s.paneModel(id); ok {
+			edge = 12.5
+		}
+	}
 	if !ok {
-		return nil
+		stack.BlockRuntimeID = int32(s.networkID(s.facingViewer(id)))
+		if m, ok = s.itemModel(stack, mgl64.Scale3D(1./16, 1./16, 1./16), false); !ok {
+			return nil
+		}
 	}
 	const far = 64
 	sin, cos := math.Sincos(math.Pi / 6)
 	half := math.Sqrt2 / 2
 	forward := vec{float32(-cos * half), float32(-sin), float32(cos * half)}
 	cam := camera{eye: forward.Mul(-far), forward: forward, right: vec{float32(-half), 0, float32(-half)}, up: vec{float32(-sin * half), float32(cos), float32(sin * half)},
-		focal: float32(size) * 10 / 16 * far, width: float32(size), height: float32(size)}
-	f := newFrame(size, size, cam, nil)
-	for i := range f.depth {
-		f.depth[i] = math.MaxFloat32
-	}
+		focal: float32(float64(size) * edge / 16 * far), width: float32(size), height: float32(size)}
 	lit := blockLit(m, iconTuning, 1)
 	// What is see-through is drawn on black and on white, to know how much.
-	f.model(1, lit)
-	f.composite()
-	white := newFrame(size, size, cam, nil)
-	for i := range white.depth {
-		white.depth[i] = math.MaxFloat32
+	on := func(ground uint8) *image.RGBA {
+		f := newFrame(size, size, cam, nil)
+		for i := range f.depth {
+			f.depth[i] = math.MaxFloat32
+		}
+		for i := range f.im.Pix {
+			f.im.Pix[i] = ground
+		}
+		f.model(1, lit)
+		f.composite()
+		return f.im
 	}
-	for i := range white.im.Pix {
-		white.im.Pix[i] = 255
-	}
-	white.model(1, lit)
-	white.composite()
+	black, white := on(0), on(255)
 	out := image.NewNRGBA(image.Rect(0, 0, size, size))
 	for i := 0; i < len(out.Pix); i += 4 {
-		alpha := 255 - (int(white.im.Pix[i+1]) - int(f.im.Pix[i+1]))
+		alpha := 255 - (int(white.Pix[i+1]) - int(black.Pix[i+1]))
 		if alpha <= 0 {
 			continue
 		}
 		for k := range 3 {
-			out.Pix[i+k] = uint8(min(255, int(f.im.Pix[i+k])*255/alpha))
+			out.Pix[i+k] = uint8(min(255, int(black.Pix[i+k])*255/alpha))
 		}
 		out.Pix[i+3] = uint8(min(255, alpha))
 	}
 	return out
+}
+
+// facingViewer is the state of a block whose front looks north, which is the
+// right side of its icon.
+func (s *session) facingViewer(id uint16) uint16 {
+	state := s.stateOf(id)
+	props, turned := maps.Clone(state.props), false
+	for name, value := range map[string]any{"minecraft:cardinal_direction": "north", "minecraft:facing_direction": "north", "facing_direction": int32(2), "direction": int32(2)} {
+		if _, ok := props[name]; ok {
+			props[name], turned = value, true
+		}
+	}
+	if !turned || state.custom != nil {
+		return id
+	}
+	raw, ok := s.registered.network(fullName(state.name), props, s.hashed)
+	if !ok {
+		return id
+	}
+	return s.material(raw)
+}
+
+// paneModel is a pane or a bar as wide as its block.
+func (s *session) paneModel(id uint16) (posedModel, bool) {
+	from := s.model(id)
+	if len(from.boxes) == 0 {
+		return posedModel{}, false
+	}
+	b := newDrawBox(box{Min: [3]float64{7. / 16, 0, 0}, Max: [3]float64{9. / 16, 1, 1}}, from.boxes[0].faces)
+	return posedBlock(&blockModel{boxes: []drawBox{b}}, mgl64.Scale3D(1./16, 1./16, 1./16)), true
 }
 
 // Around the letters of a hover text are five pixels, and its box stands this

@@ -24,7 +24,7 @@ type fixed struct {
 }
 
 func (f *fixed) Global(name string) (any, bool) { v, ok := f.globals[name]; return v, ok }
-func (f *fixed) Item(collection string, i int, name string) (any, bool) {
+func (f *fixed) Item(collection string, i int, name string, _ map[string]int) (any, bool) {
 	if i >= len(f.items[collection]) {
 		return nil, false
 	}
@@ -287,6 +287,20 @@ func TestVariables(t *testing.T) {
 	at(t, s, map[string]string{"sized": "90,46.5 20x7"})
 }
 
+// A default further in replaces one around it, and gives way to a real value.
+func TestDefaultsWithinDefaults(t *testing.T) {
+	s := open(t, nil, nil, one(`
+		"label": {"type": "label", "text": "$text"},
+		"layout": {"type": "panel", "$text|default": "outer", "controls": [{"first@t.label": {}}, {"line": {"type": "panel", "$text|default": "inner", "controls": [{"second@t.label": {}}]}}]},
+		"main": {"type": "panel", "controls": [{"plain@t.layout": {}}, {"told@t.layout": {"$text": "told", "controls": [{"line": {"type": "panel", "$text|default": "inner", "controls": [{"third@t.label": {}}]}}]}}]}`))
+	quiet(t, s)
+	for name, want := range map[string]string{"first": "outer", "second": "inner", "third": "told"} {
+		if got := s.Find(name).Text("text"); got != want {
+			t.Errorf("%s says %q, not %q", name, got, want)
+		}
+	}
+}
+
 func TestNamesBelongToTheirFile(t *testing.T) {
 	p := filePack{
 		"ui/_ui_defs.json": `{"ui_defs": ["ui/t.json", "ui/u.json"]}`,
@@ -322,6 +336,20 @@ func TestGlobalBindings(t *testing.T) {
 	}
 	if u := s.Unknowns(); len(u) != 1 || u[0] != "#nothing" {
 		t.Errorf("unknown bindings %q", u)
+	}
+}
+
+// The game's own file is the lowest pack. What it binds and this program has no
+// value for stays hidden.
+func TestBindingsWithoutAValue(t *testing.T) {
+	below := one(`"main": {"type": "panel", "controls": [{"own": {"type": "panel", "bindings": [{"binding_name": "#of_the_game", "binding_name_override": "#visible"}]}}]}`)
+	above := filePack{"ui/t.json": `{"main": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": {"typo": {"type": "panel", "bindings": [{"binding_name": "#of_teh_game", "binding_name_override": "#visible"}]}}}]}}`}
+	s := open(t, nil, nil, above, below)
+	if got := outline(s.Root()); got != "main(typo)" {
+		t.Errorf("shown are %s", got)
+	}
+	if got := s.Strangers(); len(got) != 1 || got[0] != "#of_teh_game" {
+		t.Errorf("unknown to the client are %q", got)
 	}
 }
 
@@ -425,6 +453,28 @@ func TestCollectionsAndFactories(t *testing.T) {
 	}
 	if s.count != s.Root().total() {
 		t.Errorf("%d controls are counted, and %d are there", s.count, s.Root().total())
+	}
+}
+
+// What the client gives to a control that a factory makes is there for all that
+// is in it. A property bag in the files is only for the control that has it.
+func TestWhatAFactoryGives(t *testing.T) {
+	m := &fixed{products: map[string][]Product{"forms": {{Key: "1", Bag: map[string]any{"#title": "given"}}}}}
+	s := open(t, m, nil, one(`
+		"form": {"type": "panel", "property_bag": {"#own": "own"}, "controls": [{"deep": {"type": "panel", "controls": [
+			{"title": {"type": "label", "text": "#title"}},
+			{"copy": {"type": "label", "text": "#text", "bindings": [{"binding_type": "view", "source_property_name": "(#title + '!')", "target_property_name": "#text"}]}},
+			{"own": {"type": "label", "text": "#own"}}]}}]},
+		"main": {"type": "panel", "factory": {"name": "forms", "control_name": "t.form"}}`))
+	for name, want := range map[string]string{"title": "given", "copy": "given!", "own": ""} {
+		if got := s.Find(name).Text("text"); got != want {
+			t.Errorf("%s says %q, not %q", name, got, want)
+		}
+	}
+	m.products["forms"][0].Bag = map[string]any{"#title": "changed"}
+	s.Update(1, 200, 100)
+	if got := s.Find("title").Text("text"); got != "changed" {
+		t.Errorf("after a change it says %q", got)
 	}
 }
 
@@ -545,10 +595,10 @@ func TestScrolling(t *testing.T) {
 		"scroll_view_port": "port", "scroll_content": "content", "scrollbar_track": "track", "scrollbar_box": "knob", "controls": [
 			{"port": {"type": "panel", "size": ["100%", "100%"], "clips_children": true, "controls": [{"content": {"type": "stack_panel", "size": ["100%", "100%c"], "anchor_from": "top_left", "anchor_to": "top_left", "controls": [
 				{"first": {"type": "image", "size": [10, 80]}}, {"last": {"type": "image", "size": [10, 20]}}]}}]}},
-			{"track": {"type": "panel", "size": [6, "100%"], "anchor_from": "top_right", "anchor_to": "top_right", "controls": [{"knob": {"type": "scrollbar_box", "size": ["100%", 1], "anchor_from": "top_left", "anchor_to": "top_left"}}]}}
+			{"track": {"type": "panel", "size": [6, "100%"], "anchor_from": "top_right", "anchor_to": "top_right", "controls": [{"knob": {"type": "scrollbar_box", "size": ["100%", 1], "anchor_from": "top_left", "anchor_to": "top_left", "controls": [{"handle": {"type": "panel", "size": ["50%", "100%"]}}]}}]}}
 	]}}]}`))
 	quiet(t, s)
-	at(t, s, map[string]string{"first": "0,0 10x80", "last": "0,80 10x20", "knob": "94,0 6x25"})
+	at(t, s, map[string]string{"first": "0,0 10x80", "last": "0,80 10x20", "knob": "94,0 6x25", "handle": "95.5,0 3x25"})
 	if !s.Scroll(5, 5, 30) {
 		t.Error("nothing scrolled")
 	}
@@ -563,6 +613,15 @@ func TestScrolling(t *testing.T) {
 			t.Errorf("%s is cut to %v", item.Name, item.Clip)
 		}
 	}
+}
+
+func TestSliders(t *testing.T) {
+	m := &fixed{globals: map[string]any{"#value": .25}}
+	s := open(t, m, nil, one(`"main": {"type": "panel", "controls": [{"slider": {"type": "slider", "size": [100, 10], "anchor_from": "top_left", "anchor_to": "top_left",
+		"slider_box_control": "knob", "progress_control": "done", "bindings": [{"binding_name": "#value", "binding_name_override": "#slider_value"}], "controls": [
+			{"knob": {"type": "slider_box", "size": [10, 16]}}, {"bar": {"type": "panel", "controls": [{"done": {"type": "image", "anchor_from": "top_left", "anchor_to": "top_left"}}]}}]}}]}`))
+	quiet(t, s)
+	at(t, s, map[string]string{"knob": "20,-3 10x16", "done": "0,0 25x10"})
 }
 
 func TestWhatIsDrawn(t *testing.T) {

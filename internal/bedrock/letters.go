@@ -272,6 +272,21 @@ func ownRows(r rune) ([8]uint8, bool) {
 
 const smallCapitals = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘꞯʀꜱᴛᴜᴠᴡxʏᴢ"
 
+// thinShapes are the narrow ones, which cannot be had by stretching.
+var thinShapes = map[rune]struct {
+	top  int
+	rows string
+}{
+	'!': {4, "# # # # # # # . . #"}, '|': {2, "# # # # # # # # # # # # # #"}, '\'': {4, "# # #"}, '"': {4, "#..# #..# #..#"}, '-': {9, "####"},
+	'.': {12, "## ##"}, ',': {12, "## ## .# #."}, ':': {6, "## ## .. .. .. .. ## ##"}, ';': {6, "## ## .. .. .. .. ## ## .# #."},
+	'(': {4, "..# .#. .#. #.. #.. #.. #.. .#. .#. ..#"}, ')': {4, "#.. .#. .#. ..# ..# ..# ..# .#. .#. #.."},
+	'[': {4, "### #.. #.. #.. #.. #.. #.. #.. #.. ###"}, ']': {4, "### ..# ..# ..# ..# ..# ..# ..# ..# ###"},
+	'i': {3, "..#.. ..... ..... ###.. ..#.. ..#.. ..#.. ..#.. ..#.. ..#.. #####"}, 'l': {3, "###.. ..#.. ..#.. ..#.. ..#.. ..#.. ..#.. ..#.. ..#.. ..#.. #####"},
+	'I': {4, "##### ..#.. ..#.. ..#.. ..#.. ..#.. ..#.. ..#.. ..#.. #####"}, '1': {4, "..#.. .##.. #.#.. ..#.. ..#.. ..#.. ..#.. ..#.. ..#.. #####"},
+	't': {4, ".#... .#... ##### .#... .#... .#... .#... .#... .#..# ..##."}, 'f': {3, "..### .#... .#... ####. .#... .#... .#... .#... .#... .#... .#..."},
+	'j': {3, "...#. ..... ..... ..##. ...#. ...#. ...#. ...#. ...#. ...#. ...#. #..#. .##.."},
+}
+
 // stretch makes more rows of a letter by repeating those with the least ink, so
 // that its lines stay thin.
 func stretch(rows []uint8, n int) []uint8 {
@@ -345,8 +360,19 @@ var ownPages = func() *image.NRGBA {
 		}
 	}
 	for i := range pageInk {
-		from, to, rows, top := pageRows(rune('!' + i))
-		draw(i+1, rune('!'+i), int(pageInk[i]-'0'), from, to, rows, top)
+		r := rune('!' + i)
+		if shape, ok := thinShapes[r]; ok {
+			for y, row := range strings.Fields(shape.rows) {
+				for x := range row {
+					if row[x] == '#' {
+						setInk(im, (i+1)%16*16+x, (i+1)/16*16+shape.top+y)
+					}
+				}
+			}
+			continue
+		}
+		from, to, rows, top := pageRows(r)
+		draw(i+1, r, int(pageInk[i]-'0'), from, to, rows, top)
 	}
 	for i := range capitalInk {
 		draw(len(pageInk)+1+i, rune('A'+i), int(capitalInk[i]-'0'), 0, 7, 8, 6)

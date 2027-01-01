@@ -253,6 +253,7 @@ type assets struct {
 	fogs        map[string]fogDef
 	biomes      map[string]*biomeLook
 	itemTex     map[string][]string
+	icons       map[string]string
 	soundEvents map[string]eventSound
 	lang        map[string]string
 	fonts       map[int]*image.NRGBA

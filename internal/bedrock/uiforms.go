@@ -16,22 +16,20 @@ func (s *session) formScreen(f *form) *openScreen {
 	}
 	id := map[string]string{"form": "long_form", "custom_form": "custom_form"}[f.Type]
 	return s.openUI("server_form.third_party_server_screen", f, nil, func(m *uiModel) {
-		m.globals = map[string]any{"#title_text": f.Title, "#form_text": f.Content, "#submit_text": cmpOr(f.Submit, s.label("gui.submit")), "#submit_button_visible": true,
+		given := map[string]any{"#title_text": f.Title, "#form_text": f.Content, "#submit_text": cmpOr(f.Submit, s.label("gui.submit")), "#submit_button_visible": true,
 			"#custom_form_length": formKinds(f), "#form_button_contents": formKinds(f), "#modal_title_text": f.Title, "#modal_label_text": f.Content, "#tts_enabled": false}
+		m.globals = given
 		if f.Type == "modal" {
-			m.globals["#modal_left_button_text"], m.globals["#modal_rightcancel_button_text"] = f.Buttons[0].Text, f.Buttons[1].Text
-			bag := map[string]any{}
-			for name, v := range m.globals {
-				bag[name] = v
-			}
-			m.products = map[string][]jsonui.Product{"popup_dialog_factory": {{Key: "modal", ID: "modal_dialog_popup", Bag: bag, Vars: map[string]any{"$two_buttons_visible": true}}}}
+			given["#modal_left_button_text"], given["#modal_rightcancel_button_text"] = f.Buttons[0].Text, f.Buttons[1].Text
+			m.products = map[string][]jsonui.Product{"popup_dialog_factory": {{Key: "modal", ID: "modal_dialog_popup", Bag: given, Vars: map[string]any{"$two_buttons_visible": true}}}}
 			return
 		}
-		m.products = map[string][]jsonui.Product{"server_form_factory": {{Key: fmt.Sprint(f.ID), ID: id}}}
+		m.products = map[string][]jsonui.Product{"server_form_factory": {{Key: fmt.Sprint(f.ID), ID: id, Bag: given}}}
 		m.collections = map[string]func(int, string) (any, bool){
 			"form_buttons": func(i int, name string) (any, bool) { return f.buttonBinding(i, name) },
 			"custom_form":  func(i int, name string) (any, bool) { return f.inputBinding(i, name) },
 		}
+		m.within = map[string]func(map[string]int, int, string) (any, bool){"custom_dropdown": f.optionBinding}
 	})
 }
 
@@ -131,6 +129,21 @@ func (f *form) inputBinding(i int, name string) (any, bool) {
 		return e.Placeholder, true
 	case "#custom_dropdown_length":
 		return float64(len(e.Options)), true
+	}
+	return nil, false
+}
+
+// optionBinding is what a dropdown's list shows of an option.
+func (f *form) optionBinding(in map[string]int, i int, name string) (any, bool) {
+	at, ok := in["custom_form"]
+	if !ok || at < 0 || at >= len(f.Elements) || i >= len(f.Elements[at].Options) {
+		return nil, false
+	}
+	switch name {
+	case "#custom_radio_text":
+		return f.Elements[at].Options[i], true
+	case "#custom_radio_toggled":
+		return f.Elements[at].Value == i, true
 	}
 	return nil, false
 }

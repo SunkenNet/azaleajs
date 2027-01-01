@@ -539,8 +539,35 @@ func (c *Control) place(at box, depth int) {
 		}
 		child.place(place, depth+1)
 	}
-	if c.Type == "scroll_view" {
+	switch c.Type {
+	case "scroll_view":
 		c.scrollView(depth)
+	case "slider":
+		c.slider(depth)
+	}
+}
+
+// slider puts the handle where the value is, and ends the progress there. The
+// middle of the handle goes from one end to the other.
+func (c *Control) slider(depth int) {
+	value, _ := number(c.bag["#slider_value"])
+	share := math.Max(0, math.Min(1, value))
+	if knob := c.below(c.Text("slider_box_control")); knob != nil {
+		to := knob.box
+		if c.Text("slider_direction") == "vertical" {
+			to.Y = c.box.Y + share*c.box.H - to.H/2
+		} else {
+			to.X = c.box.X + share*c.box.W - to.W/2
+		}
+		knob.place(to, depth+1)
+	}
+	for _, name := range []string{"progress_control", "progress_hover_control"} {
+		if bar := c.below(c.Text(name)); bar != nil {
+			to := bar.box
+			to.W *= share
+			bar.resize(0, to.W, 0)
+			bar.place(to, depth+1)
+		}
 	}
 }
 
@@ -588,7 +615,7 @@ func (c *Control) move(dx, dy float64, depth int) {
 // scrollView puts the content where it is scrolled to, and the box of the bar
 // where that is.
 func (c *Control) scrollView(depth int) {
-	content, port := c.below(c.Text("scroll_content"), 0), c.below(c.Text("scroll_view_port"), 0)
+	content, port := c.below(c.Text("scroll_content")), c.below(c.Text("scroll_view_port"))
 	if content == nil || port == nil {
 		return
 	}
@@ -599,7 +626,7 @@ func (c *Control) scrollView(depth int) {
 	c.ranOnce = true
 	c.scroll = math.Max(0, math.Min(over, c.scroll))
 	content.move(0, -c.scroll, depth)
-	knob, track := c.below(c.Text("scrollbar_box"), 0), c.below(c.Text("scrollbar_track"), 0)
+	knob, track := c.below(c.Text("scrollbar_box")), c.below(c.Text("scrollbar_track"))
 	if knob == nil || track == nil {
 		return
 	}
@@ -614,5 +641,25 @@ func (c *Control) scrollView(depth int) {
 	if over > 0 {
 		at = (track.box.H - tall) * c.scroll / over
 	}
+	knob.resize(1, tall, 0)
 	knob.place(box{knob.box.X, track.box.Y + at, knob.box.W, tall}, depth)
+}
+
+// resize gives a control another length than it says itself, and lets what is in
+// it measure again.
+func (c *Control) resize(axis int, to float64, depth int) {
+	for _, child := range c.Children {
+		child.forgetSize(depth + 1)
+	}
+	m := c.measure()
+	m.value[axis], m.known[axis] = to, true
+}
+
+func (c *Control) forgetSize(depth int) {
+	delete(c.screen.measures, c)
+	if depth < maxDepth {
+		for _, child := range c.Children {
+			child.forgetSize(depth + 1)
+		}
+	}
 }

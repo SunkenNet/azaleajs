@@ -40,7 +40,9 @@ type openScreen struct {
 type uiModel struct {
 	globals     map[string]any
 	collections map[string]func(i int, name string) (any, bool)
-	products    map[string][]jsonui.Product
+	// within are the collections whose entries are those of an entry of another.
+	within   map[string]func(in map[string]int, i int, name string) (any, bool)
+	products map[string][]jsonui.Product
 }
 
 func (m *uiModel) Global(name string) (any, bool) {
@@ -56,7 +58,7 @@ func (m *uiModel) Global(name string) (any, bool) {
 // and bundles.
 var quietBindings = func() map[string]any {
 	out := map[string]any{"#layout_customization_main_panel_offset_y": 0., "#layout_customization_sub_panel_offset_y": 0., "#bundle_tooltip_grid_dimensions": pair(0, 0),
-		"#layout_customization_dimension": pair(0, 0), "#bundle_weight_bar_ratio": 1., "#toast_icon_section_content": []any{}}
+		"#layout_customization_dimension": pair(0, 0), "#bundle_weight_bar_ratio": 1., "#toast_icon_section_content": []any{}, "#not_data_bound": true}
 	for _, name := range strings.Fields(`safezone_outer_left safezone_outer_top safezone_outer_right safezone_outer_bottom safezone_inner_left safezone_inner_top
 		safezone_inner_right safezone_inner_bottom layout_customization_main_panel_visible layout_customization_sub_panel_visible wysiwyg_no_control_selected
 		wysiwyg_reset_button_enabled wysiwyg_control_selected hotbar_elipses_left_visible hotbar_elipses_right_visible auto_save_animation_visible is_container_screen
@@ -70,12 +72,14 @@ var quietBindings = func() map[string]any {
 	return out
 }()
 
-func (m *uiModel) Item(collection string, i int, name string) (any, bool) {
-	read := m.collections[collection]
-	if read == nil || i < 0 {
-		return nil, false
+func (m *uiModel) Item(collection string, i int, name string, in map[string]int) (any, bool) {
+	if read := m.collections[collection]; read != nil && i >= 0 {
+		return read(i, name)
 	}
-	return read(i, name)
+	if read := m.within[collection]; read != nil && i >= 0 {
+		return read(in, i, name)
+	}
+	return nil, false
 }
 
 func (m *uiModel) Products(factory string) []jsonui.Product { return m.products[factory] }
@@ -195,7 +199,10 @@ func (s *session) frontUI() *openScreen {
 	if f := s.ui.front; f != nil && f.of == of {
 		return f
 	}
-	s.ui.front = open()
+	if s.ui.front = open(); s.ui.front != nil {
+		// The client puts the mouse in the middle when a screen opens.
+		s.ui.cursor = [2]float64{s.ui.size[0] / 2, s.ui.size[1] / 2}
+	}
 	return s.ui.front
 }
 
@@ -239,8 +246,10 @@ func (s *session) drawInterface(im *image.RGBA) bool {
 		return false
 	}
 	if front := s.frontUI(); front != nil {
-		front.Point(s.ui.cursor[0], s.ui.cursor[1])
 		front.update(s)
+		if front.Point(s.ui.cursor[0], s.ui.cursor[1]) {
+			front.update(s)
+		}
 		p.draw(front.Screen)
 	} else if of, _ := s.frontScreen(); of != nil {
 		return false

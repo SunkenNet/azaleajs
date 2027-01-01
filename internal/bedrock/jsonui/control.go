@@ -11,8 +11,9 @@ import (
 type Model interface {
 	// Global is the value of a binding, or false when there is no such binding.
 	Global(name string) (any, bool)
-	// Item is the value of a binding of an entry of a collection.
-	Item(collection string, index int, name string) (any, bool)
+	// Item is the value of a binding of an entry of a collection. in has the
+	// places in the collections around it too.
+	Item(collection string, index int, name string, in map[string]int) (any, bool)
 	// Products are what a factory of the client has made, by the factory's name.
 	Products(factory string) []Product
 }
@@ -23,8 +24,8 @@ type Product struct {
 	Key string
 	// ID is one of the factory's control_ids. Empty is its control_name.
 	ID string
-	// Vars and Bag are what the client gives the new control, and Index its
-	// places in collections.
+	// Vars and Bag are what the client gives the new control, which everything in
+	// it can read, and Index its places in collections.
 	Vars, Bag map[string]any
 	Index     map[string]int
 	// Since is when it was made, in seconds of the screen's clock.
@@ -77,7 +78,9 @@ func overlay(props, over map[string]any) {
 type scope struct {
 	parent *scope
 	vars   map[string]any
-	busy   map[string]bool
+	// soft are those that only a |default gave, which one further in replaces.
+	soft map[string]bool
+	busy map[string]bool
 	// given tells that the client gave the values, in which nothing stands for
 	// something else.
 	given bool
@@ -109,10 +112,11 @@ func (s *scope) get(name string) any {
 	return nil
 }
 
+// has tells whether a variable has a value that is no default.
 func (s *scope) has(name string) bool {
 	for at := s; at != nil; at = at.parent {
 		if _, ok := at.vars[name]; ok {
-			return true
+			return !at.soft[name]
 		}
 	}
 	return false
@@ -162,12 +166,14 @@ type Control struct {
 	scope      *scope
 	props      map[string]any
 	bag        map[string]any
-	bindings   []binding
-	indices    map[string]int
-	factory    *factory
-	grid       *gridState
-	key        string
-	since      float64
+	// given is the Bag of a Product.
+	given    map[string]any
+	bindings []binding
+	indices  map[string]int
+	factory  *factory
+	grid     *gridState
+	key      string
+	since    float64
 	// dynamic children come from a factory or a grid, which asked for those with
 	// the keys in asked.
 	dynamic bool
@@ -177,7 +183,6 @@ type Control struct {
 	scroll  float64
 	hovered bool
 	pressed bool
-	open    bool
 	// off is the child of a button for another state, and gone one that ended.
 	off, gone bool
 	cut       bool
@@ -213,14 +218,14 @@ func (s *Screen) build(name string, f *flattened, over map[string]any, parent *C
 		overlay(props, over)
 	}
 	c := &Control{Name: name, Parent: parent, screen: s, space: f.space, props: map[string]any{}, bag: map[string]any{}, since: s.now}
-	c.scope = &scope{parent: outer, vars: map[string]any{}}
+	c.scope = &scope{parent: outer, vars: map[string]any{}, soft: map[string]bool{}}
 	for key, v := range props {
 		if key[0] != '$' {
 			continue
 		}
 		if plain, ok := strings.CutSuffix(key, "|default"); ok {
 			if _, set := props[plain]; !set && !outer.has(plain) {
-				c.scope.vars[plain] = v
+				c.scope.vars[plain], c.scope.soft[plain] = v, true
 			}
 			continue
 		}
@@ -244,7 +249,10 @@ func (s *Screen) build(name string, f *flattened, over map[string]any, parent *C
 				}
 			}
 		}
-		maps.Copy(c.scope.vars, set)
+		for name, v := range set {
+			c.scope.vars[name] = v
+			delete(c.scope.soft, name)
+		}
 	}
 	if v, ok := props["ignored"]; ok && truth(c.scope.resolve(v)) {
 		s.count--
@@ -266,6 +274,9 @@ func (s *Screen) build(name string, f *flattened, over map[string]any, parent *C
 	}
 	if bag, ok := c.props["property_bag"].(map[string]any); ok {
 		maps.Copy(c.bag, bag)
+	}
+	if c.Type == "toggle" || c.Type == "dropdown" {
+		c.bag["#toggle_state"] = false
 	}
 	c.buttonMappings = props["button_mappings"]
 	c.readBindings(props["bindings"])
@@ -453,6 +464,13 @@ func (c *Control) made(depth int) {
 // replace keeps the children whose keys stay and makes the others.
 func (c *Control) replace(wanted []Product, depth int, ref func(Product) string) {
 	if slices.EqualFunc(wanted, c.asked, func(p Product, key string) bool { return p.Key == key }) {
+		for _, child := range c.Children {
+			for _, p := range wanted {
+				if child.dynamic && child.key == p.Key {
+					child.given = p.Bag
+				}
+			}
+		}
 		return
 	}
 	c.asked = c.asked[:0]
@@ -501,8 +519,8 @@ func (c *Control) replace(wanted []Product, depth int, ref func(Product) string)
 			}
 			child.Parent, child.key, child.dynamic = c, p.Key, true
 			child.begin(p.Since)
-			maps.Copy(child.bag, p.Bag)
 		}
+		child.given = p.Bag
 		delete(old, p.Key)
 		kept = append(kept, child)
 	}
@@ -560,9 +578,23 @@ func (c *Control) value(raw any) any {
 	return raw
 }
 
+// held finds a value in the control's own bag, or in what the client gave it or
+// something around it.
+func (c *Control) held(name string) (any, bool) {
+	if v, ok := c.bag[name]; ok {
+		return v, true
+	}
+	for at := c; at != nil; at = at.Parent {
+		if v, ok := at.given[name]; ok {
+			return v, true
+		}
+	}
+	return nil, false
+}
+
 // lookup finds what a binding's name stands for in this control.
 func (c *Control) lookup(name string) any {
-	v, ok := c.bag[name]
+	v, ok := c.held(name)
 	if !ok {
 		c.screen.Problem("%s: no binding gives it %s", c.Path(), name)
 	}

@@ -304,7 +304,7 @@ func (s *session) itemIcon(stack itemStack) *image.NRGBA {
 	if def != nil && def.Icon != "" {
 		tries = append(tries, def.Icon)
 	}
-	tries = append(tries, name, shortName(name))
+	tries = append(tries, name, shortName(name), s.assets.iconAlias(shortName(name)))
 	for _, alias := range tries {
 		paths := s.assets.itemTex[strings.ToLower(alias)]
 		if len(paths) == 0 {
@@ -341,61 +341,68 @@ func (s *session) blockOfItem(stack itemStack) (uint16, bool) {
 	return id, id != 0 && s.names[id] != "unknown"
 }
 
+// add puts a side into a model that is made of corners in a space of its own.
+func (m *posedModel) add(world mgl64.Mat4, c [4]mgl64.Vec3, uv [4][2]float32, tex *image.NRGBA, color [4]float32, mode paintMode) {
+	q := quad{texture: len(m.textures), cutout: mode == paintCutout, blend: mode == paintBlend, color: color, uv: uv}
+	for k := range 4 {
+		q.corners[k] = transform(world, c[k])
+	}
+	n := q.corners[3].Sub(q.corners[0]).Cross(q.corners[1].Sub(q.corners[0]))
+	if n.Len() == 0 {
+		return
+	}
+	q.normal = n.Normalize()
+	q.shade = 1
+	m.quads, m.textures = append(m.quads, q), append(m.textures, tex)
+}
+
+// posedBlock is a block around the origin, 16 units wide.
+func posedBlock(m *blockModel, world mgl64.Mat4) posedModel {
+	out := posedModel{}
+	face := func(f *facePaint, c [4]mgl64.Vec3, uv [4][2]float32) {
+		color := [4]float32{f.color[0], f.color[1], f.color[2], 1}
+		tex := whitePixel
+		if f.tex != nil {
+			tex = f.tex.levels[0]
+		}
+		for k := range uv {
+			uv[k][0], uv[k][1] = uv[k][0]*float32(tex.Rect.Dx()), uv[k][1]*float32(tex.Rect.Dy())
+		}
+		for k := range c {
+			c[k] = c[k].Sub(mgl64.Vec3{.5, .5, .5}).Mul(16)
+		}
+		out.add(world, c, uv, tex, color, f.mode)
+	}
+	for i := range m.boxes {
+		b := &m.boxes[i]
+		for side := range 6 {
+			c := sideCorners(side)
+			var uv [4][2]float32
+			for k := range c {
+				for axis := range 3 {
+					c[k][axis] = float64(b.lo[axis]) + c[k][axis]*float64(b.hi[axis]-b.lo[axis])
+				}
+				uv[k][0], uv[k][1] = sideUV(side, vec{float32(c[k][0]), float32(c[k][1]), float32(c[k][2])})
+			}
+			face(&b.faces[side], c, uv)
+		}
+	}
+	for i := range m.quads {
+		q := &m.quads[i]
+		to := func(v vec) mgl64.Vec3 { return mgl64.Vec3{float64(v[0]), float64(v[1]), float64(v[2])} }
+		face(&q.face, [4]mgl64.Vec3{to(q.corner), to(q.corner.Add(q.u)), to(q.corner.Add(q.u).Add(q.v)), to(q.corner.Add(q.v))}, q.uv)
+	}
+	return out
+}
+
 // itemModel is an item around the origin, 16 units wide.
 func (s *session) itemModel(stack itemStack, world mgl64.Mat4, flat bool) (posedModel, bool) {
-	out := posedModel{}
-	add := func(c [4]mgl64.Vec3, uv [4][2]float32, tex *image.NRGBA, color [4]float32, mode paintMode) {
-		q := quad{texture: len(out.textures), cutout: mode == paintCutout, blend: mode == paintBlend, color: color, uv: uv}
-		for k := range 4 {
-			q.corners[k] = transform(world, c[k])
-		}
-		n := q.corners[3].Sub(q.corners[0]).Cross(q.corners[1].Sub(q.corners[0]))
-		if n.Len() == 0 {
-			return
-		}
-		q.normal = n.Normalize()
-		q.shade = 1
-		out.quads, out.textures = append(out.quads, q), append(out.textures, tex)
-	}
 	if id, ok := s.blockOfItem(stack); ok && !flat {
-		m := s.model(id)
-		face := func(f *facePaint, c [4]mgl64.Vec3, uv [4][2]float32) {
-			color := [4]float32{f.color[0], f.color[1], f.color[2], 1}
-			tex := whitePixel
-			if f.tex != nil {
-				tex = f.tex.levels[0]
-			}
-			for k := range uv {
-				uv[k][0], uv[k][1] = uv[k][0]*float32(tex.Rect.Dx()), uv[k][1]*float32(tex.Rect.Dy())
-			}
-			for k := range c {
-				c[k] = c[k].Sub(mgl64.Vec3{.5, .5, .5}).Mul(16)
-			}
-			add(c, uv, tex, color, f.mode)
-		}
-		for i := range m.boxes {
-			b := &m.boxes[i]
-			for side := range 6 {
-				c := sideCorners(side)
-				var uv [4][2]float32
-				for k := range c {
-					for axis := range 3 {
-						c[k][axis] = float64(b.lo[axis]) + c[k][axis]*float64(b.hi[axis]-b.lo[axis])
-					}
-					uv[k][0], uv[k][1] = sideUV(side, vec{float32(c[k][0]), float32(c[k][1]), float32(c[k][2])})
-				}
-				face(&b.faces[side], c, uv)
-			}
-		}
-		for i := range m.quads {
-			q := &m.quads[i]
-			to := func(v vec) mgl64.Vec3 { return mgl64.Vec3{float64(v[0]), float64(v[1]), float64(v[2])} }
-			face(&q.face, [4]mgl64.Vec3{to(q.corner), to(q.corner.Add(q.u)), to(q.corner.Add(q.u).Add(q.v)), to(q.corner.Add(q.v))}, q.uv)
-		}
-		if len(out.quads) > 0 {
+		if out := posedBlock(s.model(id), world); len(out.quads) > 0 {
 			return out, true
 		}
 	}
+	out := posedModel{}
 	tex := s.itemIcon(stack)
 	color := [4]float32{1, 1, 1, 1}
 	if tex == nil {
@@ -410,13 +417,13 @@ func (s *session) itemModel(stack itemStack, world mgl64.Mat4, flat bool) (posed
 	}
 	// Two sides, a unit apart, and the rim between them.
 	for _, z := range []float64{-.5, .5} {
-		add([4]mgl64.Vec3{{-half, half, z}, {half, half, z}, {half, -half, z}, {-half, -half, z}}, [4][2]float32{{0, 0}, {w, 0}, {w, h}, {0, h}}, tex, color, paintCutout)
+		out.add(world, [4]mgl64.Vec3{{-half, half, z}, {half, half, z}, {half, -half, z}, {-half, -half, z}}, [4][2]float32{{0, 0}, {w, 0}, {w, h}, {0, h}}, tex, color, paintCutout)
 	}
 	for _, r := range s.assets.rimOf(tex) {
 		x0, y0 := -half+2*half*float64(r.x0)/float64(w), half-2*half*float64(r.y0)/float64(h)
 		x1, y1 := -half+2*half*float64(r.x1)/float64(w), half-2*half*float64(r.y1)/float64(h)
 		a, b := [2]float32{float32(r.x0) + r.u, float32(r.y0) + r.v}, [2]float32{float32(r.x1) + r.u, float32(r.y1) + r.v}
-		add([4]mgl64.Vec3{{x0, y0, -.5}, {x1, y1, -.5}, {x1, y1, .5}, {x0, y0, .5}}, [4][2]float32{a, b, b, a}, tex, color, paintCutout)
+		out.add(world, [4]mgl64.Vec3{{x0, y0, -.5}, {x1, y1, -.5}, {x1, y1, .5}, {x0, y0, .5}}, [4][2]float32{a, b, b, a}, tex, color, paintCutout)
 	}
 	return out, true
 }

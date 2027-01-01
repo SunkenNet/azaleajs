@@ -26,6 +26,8 @@ type Library struct {
 	globals  map[string]any
 	flat     map[*definition]*flattened
 	problems []string
+	// client are the bindings that the lowest pack, the game's own, names.
+	client map[string]bool
 	// Count is how many files it was made of.
 	Count int
 }
@@ -53,7 +55,7 @@ func (l *Library) Problems() []string { return l.problems }
 
 // Load reads the UI of packs, the top of the stack first.
 func Load(packs []Pack) *Library {
-	l := &Library{spaces: map[string]map[string]*definition{}, globals: map[string]any{}, flat: map[*definition]*flattened{}}
+	l := &Library{spaces: map[string]map[string]*definition{}, globals: map[string]any{}, flat: map[*definition]*flattened{}, client: map[string]bool{}}
 	var files []string
 	seen := map[string]bool{}
 	for _, p := range slices.Backward(packs) {
@@ -81,12 +83,15 @@ func Load(packs []Pack) *Library {
 	}
 	for _, f := range files {
 		space := ""
-		for _, p := range slices.Backward(packs) {
+		for i, p := range slices.Backward(packs) {
 			data := p.Read(f)
 			if data == nil {
 				continue
 			}
 			l.Count++
+			if i == len(packs)-1 {
+				l.bindingsIn(data)
+			}
 			var file map[string]any
 			if err := decode(data, &file); err != nil {
 				l.problem("%s: %s: %v", p.Name(), f, err)
@@ -103,6 +108,25 @@ func Load(packs []Pack) *Library {
 		}
 	}
 	return l
+}
+
+// bindingsIn notes every name of a binding in a file.
+func (l *Library) bindingsIn(data []byte) {
+	for {
+		i := bytes.IndexByte(data, '#')
+		if i < 0 {
+			return
+		}
+		data = data[i:]
+		end := 1
+		for end < len(data) && nameByte(data[end]) {
+			end++
+		}
+		if end > 1 {
+			l.client[string(data[:end])] = true
+		}
+		data = data[end:]
+	}
 }
 
 // decode reads JSON with comments and commas too many, as the game's files have.
