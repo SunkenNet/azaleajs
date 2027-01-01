@@ -106,7 +106,7 @@ func (s *session) holdItems(a *actor, view *actorView) {
 		w := a.items[slot]
 		if w == nil || w.name != name || w.first != first {
 			w = &wornItem{name: name, first: first}
-			h := &actorHost{m: a.animator, a: view, item: stack, attached: true}
+			h := &actorHost{m: a.animator, a: view}
 			if at := s.attachableFor(name, h); at != nil {
 				w.animator = newAnimator(at.entity, s.assets, uint64(a.unique)+uint64(slot)*7919)
 				w.animator.context = map[string]value{"item_slot": text(slotContext[slot]), "is_first_person": boolean(first),
@@ -118,6 +118,7 @@ func (s *session) holdItems(a *actor, view *actorView) {
 		if w.animator == nil {
 			continue
 		}
+		w.animator.item = stack
 		w.animator.tick(view)
 		for _, e := range w.animator.emits {
 			s.emitWith(e.effect, s.feetOf(a).Add(vec{0, a.Height * .6, 0}), func(em *emitter) {
@@ -182,7 +183,7 @@ func (w *wornItem) model(world mgl64.Mat4, h *holder) (posedModel, error) {
 	if len(m.pose) == 0 {
 		return out, fmt.Errorf("no render controller produced a model for %s", m.entity.id)
 	}
-	host := &actorHost{m: m, a: m.view, item: w.stack, attached: true}
+	host := &actorHost{m: m, a: m.view}
 	for _, r := range m.pose {
 		im, err := m.assets.texture(r.texture)
 		if err != nil {
@@ -252,9 +253,13 @@ func (s *session) flatItem(stack itemStack, world mgl64.Mat4, h *holder, bone st
 		side = -1
 	}
 	if first {
-		// Before the eyes, to the side of the hand, with the picture upright.
-		base := world.Mul4(mgl64.Translate3D(-side*9, 18, 15)).Mul4(mgl64.HomogRotate3DY(side * 35 * math.Pi / 180))
-		return s.itemModel(stack, base.Mul4(mgl64.Scale3D(.65, .65, .65)), false)
+		// Before the eyes, to the side of the hand.
+		at, turn, size := mgl64.Vec3{-side * 10, 21.5, 11}, side*55, .68
+		if _, block := s.blockOfItem(stack); block {
+			at, turn, size = mgl64.Vec3{-side * 9, 19.3, 11.5}, side*45, .4
+		}
+		base := world.Mul4(mgl64.Translate3D(at[0], at[1], at[2])).Mul4(mgl64.HomogRotate3DY(turn * math.Pi / 180))
+		return s.itemModel(stack, base.Mul4(mgl64.Scale3D(size, size, size)), false)
 	}
 	def := s.registry.items[s.itemName(stack.NetworkID)]
 	base := world.Mul4(m).Mul4(mgl64.Translate3D(at[0], at[1], at[2]))
@@ -391,11 +396,62 @@ func (s *session) itemModel(stack itemStack, world mgl64.Mat4, flat bool) (posed
 	if tex == whitePixel {
 		half = 5
 	}
-	// Two sides, half a unit apart.
+	// Two sides, a unit apart, and the rim between them.
 	for _, z := range []float64{-.5, .5} {
 		add([4]mgl64.Vec3{{-half, half, z}, {half, half, z}, {half, -half, z}, {-half, -half, z}}, [4][2]float32{{0, 0}, {w, 0}, {w, h}, {0, h}}, tex, color, paintCutout)
 	}
+	for _, r := range s.assets.rimOf(tex) {
+		x0, y0 := -half+2*half*float64(r.x0)/float64(w), half-2*half*float64(r.y0)/float64(h)
+		x1, y1 := -half+2*half*float64(r.x1)/float64(w), half-2*half*float64(r.y1)/float64(h)
+		a, b := [2]float32{float32(r.x0) + r.u, float32(r.y0) + r.v}, [2]float32{float32(r.x1) + r.u, float32(r.y1) + r.v}
+		add([4]mgl64.Vec3{{x0, y0, -.5}, {x1, y1, -.5}, {x1, y1, .5}, {x0, y0, .5}}, [4][2]float32{a, b, b, a}, tex, color, paintCutout)
+	}
 	return out, true
+}
+
+// A rim is a run of pixels' edges where a picture ends. u and v lead from the
+// edge into the pixels beside it.
+type rim struct {
+	x0, y0, x1, y1 int
+	u, v           float32
+}
+
+const maxRimSide = 64
+
+func (a *assets) rimOf(im *image.NRGBA) []rim {
+	w, h := im.Rect.Dx(), im.Rect.Dy()
+	if a == nil || w > maxRimSide || h > maxRimSide {
+		return nil
+	}
+	if r, ok := a.rims[im]; ok {
+		return r
+	}
+	full := func(x, y int) bool {
+		return x >= 0 && y >= 0 && x < w && y < h && im.Pix[im.PixOffset(im.Rect.Min.X+x, im.Rect.Min.Y+y)+3] >= 128
+	}
+	out := []rim{}
+	run := func(length int, edge func(i int) bool, put func(from, to int)) {
+		from := -1
+		for i := 0; i <= length; i++ {
+			on := i < length && edge(i)
+			if on && from < 0 {
+				from = i
+			} else if !on && from >= 0 {
+				put(from, i)
+				from = -1
+			}
+		}
+	}
+	for y := range h {
+		run(w, func(x int) bool { return full(x, y) && !full(x, y-1) }, func(from, to int) { out = append(out, rim{from, y, to, y, 0, .5}) })
+		run(w, func(x int) bool { return full(x, y) && !full(x, y+1) }, func(from, to int) { out = append(out, rim{from, y + 1, to, y + 1, 0, -.5}) })
+	}
+	for x := range w {
+		run(h, func(y int) bool { return full(x, y) && !full(x-1, y) }, func(from, to int) { out = append(out, rim{x, from, x, to, .5, 0}) })
+		run(h, func(y int) bool { return full(x, y) && !full(x+1, y) }, func(from, to int) { out = append(out, rim{x + 1, from, x + 1, to, -.5, 0}) })
+	}
+	a.rims[im] = out
+	return out
 }
 
 var whitePixel = func() *image.NRGBA {
@@ -412,6 +468,11 @@ var paintingSizes = map[string][2]int{"Kebab": {1, 1}, "Aztec": {1, 1}, "Alban":
 	"Sunflowers": {3, 3}, "Tides": {3, 3}, "Backyard": {3, 4}, "Pond": {3, 4}, "Changing": {4, 2}, "Finding": {4, 2}, "Lowmist": {4, 2}, "Passage": {4, 2},
 	"Fighters": {4, 2}, "Skeleton": {4, 3}, "DonkeyKong": {4, 3}, "Pointer": {4, 4}, "Pigscene": {4, 4}, "BurningSkull": {4, 4}, "Orb": {4, 4}, "Unpacked": {4, 4}, "Dennis": {3, 3}}
 
+// paintingFront is where a picture looks.
+func paintingFront(direction int32) vec {
+	return [4]vec{{0, 0, 1}, {-1, 0, 0}, {0, 0, -1}, {1, 0, 0}}[direction&3]
+}
+
 // drawPainting draws a canvas with a picture of a pack, or a plain one with its name.
 func (s *session) drawPainting(f *frame, a *actor, owner uint32, light float64) {
 	size, known := paintingSizes[a.painting]
@@ -419,8 +480,7 @@ func (s *session) drawPainting(f *frame, a *actor, owner uint32, light float64) 
 		size = [2]int{1, 1}
 	}
 	w, h := float32(size[0])/2, float32(size[1])/2
-	// The direction is where the picture looks.
-	out := [4]vec{{0, 0, 1}, {-1, 0, 0}, {0, 0, -1}, {1, 0, 0}}[a.direction&3]
+	out := paintingFront(a.direction)
 	right := vec{0, 1, 0}.Cross(out)
 	center := a.Position.Add(out.Mul(.03))
 	corner := func(x, y, z float32) vec { return center.Add(right.Mul(x * w)).Add(vec{0, y * h, 0}).Add(out.Mul(z)) }
@@ -434,6 +494,7 @@ func (s *session) drawPainting(f *frame, a *actor, owner uint32, light float64) 
 			return
 		}
 	}
+	// Without its picture a painting is one colour and its name.
 	c := rgb(nameColor(a.painting))
 	f.quad(front, [4][2]float32{}, paint{color: [4]float64{float64(c[0]) * light, float64(c[1]) * light, float64(c[2]) * light, 1}, owner: owner})
 	s.drawPlate(f, plate{text: a.painting, at: center.Add(out.Mul(.05)), right: right, up: vec{0, 1, 0}, size: min(.02, 2*w/80), color: 0xffffff, alpha: 1, gap: 2, backText: true})

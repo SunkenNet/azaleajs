@@ -19,6 +19,9 @@ func (s *session) drawActors(f *frame, light *lighting, params tuning, ids []uin
 		owner := uint32(i + 1)
 		at := s.feetOf(a)
 		level := light.near(at.Add(vec{0, min(1, a.Height/2), 0}))
+		if a.Kind == "minecraft:painting" {
+			level = light.near(at.Add(paintingFront(a.direction).Mul(.5)))
+		}
 		if a.landed || a.flag(protocol.EntityDataFlagInvisible) && !a.flag(protocol.EntityDataFlagRenderWhenInvisible) {
 			if a.flag(protocol.EntityDataFlagInvisible) && a.Kind == "minecraft:player" {
 				s.drawWornOnly(f, a, owner, params, level)
@@ -109,11 +112,15 @@ func (s *session) drawDropped(f *frame, a *actor, owner uint32, params tuning, l
 func (s *session) drawFire(f *frame, a *actor, owner uint32) {
 	at := s.feetOf(a)
 	w, h := max(.3, a.Width), max(.5, a.Height)
+	toEye := f.cam.eye.Sub(at)
+	if toEye[1] = 0; toEye.Len() > 1e-3 {
+		toEye = toEye.Normalize()
+	}
 	for i := range 3 {
 		up := float32(i) * h * .33
 		flicker := float32(.85 + .15*math.Sin(float64(s.tick)*.9+float64(i)*2))
 		side := f.cam.right.Mul(w * .7 * flicker)
-		base := at.Add(vec{0, up, 0}).Sub(f.cam.forward.Mul(w * .5))
+		base := at.Add(vec{0, up, 0}).Add(toEye.Mul(w * .5))
 		top := base.Add(vec{0, h * .5 * flicker, 0})
 		f.quad([4]vec{top.Sub(side), top.Add(side), base.Add(side), base.Sub(side)}, [4][2]float32{{0, 0}, {16, 0}, {16, 16}, {0, 16}},
 			paint{tex: flamePicture, mode: paintBlend, color: [4]float64{1, 1, 1, .9}})

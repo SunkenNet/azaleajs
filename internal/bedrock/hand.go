@@ -19,6 +19,12 @@ const handFOV = 70
 
 const handEye = 1.62 / .9375 * 16
 
+// The pose of the right arm, in the space of a file mirrored on X.
+var (
+	handTurn = flipAngles([3]float64{95, -45, 115})
+	handMove = mgl64.Vec3{-13.5, -10, 12}
+)
+
 // The dialer logs in with an opaque black 64x32 skin unless given one, so a
 // replay without login data draws the same arm.
 var defaultSkin = func() *image.NRGBA {
@@ -43,7 +49,7 @@ func loginSkin(data login.ClientData) *image.NRGBA {
 func handModel(skin *image.NRGBA) posedModel {
 	arm, _ := buildCube(rawCube{Origin: [3]float64{-8, 12, -2}, Size: [3]float64{4, 12, 4}, UV: json.RawMessage("[40, 16]")}, false, 0)
 	pivot := flipPoint([3]float64{-5, 22, 0})
-	bone := mgl64.Translate3D(-13.5, -10, 12).Mul4(around(pivot, rotation(flipAngles([3]float64{95, -45, 115}))))
+	bone := mgl64.Translate3D(handMove[0], handMove[1], handMove[2]).Mul4(around(pivot, rotation(handTurn)))
 	scale := float32(skin.Rect.Dx()) / 64
 	out := posedModel{textures: []*image.NRGBA{skin}}
 	// The camera looks along the model's +Z with the model's -X to its right.
@@ -118,7 +124,11 @@ func (s *session) heldModels() []posedModel {
 		return nil
 	}
 	world := mgl64.Scale3D(-1./16, 1./16, 1./16).Mul4(mgl64.Translate3D(0, -handEye, 0))
-	h := holderOf(humanoid, identityPose(humanoid))
+	// Attachables hang on the arm in the pose that the empty hand has too.
+	pose := identityPose(humanoid)
+	arm := &pose[humanoid.index["rightarm"]]
+	arm.rotation, arm.position = handTurn, handMove
+	h := holderOf(humanoid, pose)
 	var out []posedModel
 	for _, m := range s.wornModels(own, world, h, true) {
 		if len(m.quads) > 0 {

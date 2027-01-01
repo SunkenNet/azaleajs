@@ -249,7 +249,7 @@ func (h *actorHost) itemQuery(name string, args []value) (value, bool) {
 		stack, _ := h.slotStack(arg(args, 0).s, 0)
 		return hasTags(stack, args[min(1, len(args)):], name == "equipped_item_all_tags"), true
 	case "all_tags", "any_tag":
-		return hasTags(h.item, args, name == "all_tags"), true
+		return hasTags(h.m.item, args, name == "all_tags"), true
 	case "equipped_item_is_attachable":
 		return boolean(s.assets != nil && s.assets.attachables[stackName(s.worn(a, handSlot(arg(args, 0))))] != nil), true
 	case "item_slot_to_bone_name":
@@ -307,7 +307,7 @@ func (h *actorHost) itemQuery(name string, args []value) (value, bool) {
 		}
 		return num(left), true
 	case "max_durability", "remaining_durability":
-		stack := h.item
+		stack := h.m.item
 		if stack.Count == 0 {
 			stack = s.worn(a, slotMainHand)
 		}
@@ -419,7 +419,7 @@ func (h *actorHost) more(name string, args []value) value {
 	}
 	switch name {
 	case "is_attached":
-		return boolean(h.attached)
+		return boolean(h.attached())
 	case "owner_identifier":
 		return text(a.Kind)
 	case "is_owner_identifier_any":
@@ -574,5 +574,3 @@ func (h *actorHost) more(name string, args []value) value {
 	}
 	return value{}
 }
-
-// The first three fields of a matrix's translation.

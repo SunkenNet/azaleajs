@@ -241,7 +241,7 @@ var (
 	humanoidOld  = builtGeometry(humanoidFile(false, false), "geometry.humanoid.custom")
 	capeModel    = builtGeometry(`{"format_version": "1.12.0", "minecraft:geometry": [{
 		"description": {"identifier": "geometry.cape", "texture_width": 64, "texture_height": 32},
-		"bones": [{"name": "cape", "pivot": [0, 24, 2], "cubes": [{"origin": [-5, 8, 2], "size": [10, 16, 1], "uv": [0, 0]}]}]}]}`, "geometry.cape")
+		"bones": [{"name": "cape", "pivot": [0, 24, 2], "cubes": [{"origin": [-5, 8, 1], "size": [10, 16, 1], "uv": [0, 0]}]}]}]}`, "geometry.cape")
 )
 
 // model is the geometry a skin is drawn with.

@@ -174,6 +174,7 @@ type assets struct {
 	lang        map[string]string
 	fonts       map[int]*image.NRGBA
 	texts       map[textKey]*image.NRGBA
+	rims        map[*image.NRGBA][]rim
 	problems    []string
 }
 
@@ -188,7 +189,7 @@ func loadAssets(layers []layer) *assets {
 		geometries: map[string]*geometry{}, animations: map[string]*animation{}, controllers: map[string]*animController{},
 		renderers: map[string]*renderController{}, images: map[string]*image.NRGBA{}, sounds: map[string]*soundDefinition{}, blockTex: newBlockTextures(),
 		attachables: map[string][]*attachable{}, fogs: map[string]fogDef{}, biomes: map[string]*biomeLook{}, itemTex: map[string][]string{},
-		soundEvents: map[string]eventSound{}, lang: map[string]string{}, fonts: map[int]*image.NRGBA{}, texts: map[textKey]*image.NRGBA{}}
+		soundEvents: map[string]eventSound{}, lang: map[string]string{}, fonts: map[int]*image.NRGBA{}, texts: map[textKey]*image.NRGBA{}, rims: map[*image.NRGBA][]rim{}}
 	// Lowest precedence first, so a higher pack replaces both its files and
 	// any definitions with the same identifier.
 	for i := len(layers) - 1; i >= 0; i-- {

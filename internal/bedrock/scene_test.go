@@ -138,3 +138,13 @@ func (s *session) renderAtSize(eye, target vec, w, h int) (*image.RGBA, camera) 
 	s.hideBody = true
 	return s.render(w, h, defaults), s.viewFor(w, h, defaults)
 }
+
+// maskOf is who owns each pixel of the same view.
+func (s *session) maskOf(w, h int) []uint32 {
+	cam := s.viewFor(w, h, defaults)
+	f := newFrame(w, h, cam, s.skyNow(cam.eye, defaults.Sky))
+	light := s.lightingNow(cam.eye)
+	s.drawTerrain(f, light, defaults)
+	s.drawActors(f, light, defaults, sortedActorIDs(s.actors))
+	return f.mask
+}

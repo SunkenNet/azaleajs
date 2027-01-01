@@ -492,8 +492,10 @@ type animator struct {
 	view        *actorView
 	// play starts a sound for this actor and reports whether it is audible.
 	play func(name string, f soundFile, def *soundDefinition) bool
-	// context is what an attachable knows of the slot it is in.
+	// context is what an attachable knows of the slot it is in, and item what
+	// it stands for.
 	context map[string]value
+	item    itemStack
 	// played are the animations that the server started on top.
 	played []*playedRun
 	moved  vec
@@ -721,8 +723,6 @@ func (h *actorHost) nearby(args []value, exceptSelf bool) value {
 type actorHost struct {
 	m         *animator
 	a         *actorView
-	item      itemStack
-	attached  bool
 	geometry  *geometry
 	animTime  float64
 	stateTime float64
@@ -850,7 +850,7 @@ func (h *actorHost) resource(kind, name string) value {
 	case "material":
 		table = e.materials
 	}
-	if name == "default" && kind != "material" && h.a.kind == "minecraft:player" && !h.attached {
+	if name == "default" && kind != "material" && h.a.kind == "minecraft:player" && !h.attached() {
 		return text(skinResource)
 	}
 	if v, ok := table[name]; ok {
@@ -872,6 +872,9 @@ func (h *actorHost) array(name string, index value) value {
 	i := min(len(items)-1, max(0, int(math.Floor(index.n))))
 	return items[i].eval(h.scope())
 }
+
+// attached tells the animator of an item from that of an entity.
+func (h *actorHost) attached() bool { return h.m.context != nil }
 
 func (h *actorHost) scope() *scope {
 	return &scope{host: h, variables: h.m.vars, rng: h.m.rng, context: h.m.context}
@@ -1327,7 +1330,12 @@ func (m *animator) contributions() []contribution {
 		if r.run != nil {
 			list = m.runContributions(list, r.run, r.weight())
 		} else if r.clock != nil {
-			list = append(list, r.clock.adds(r.an, r.weight()))
+			c := r.clock.adds(r.an, r.weight())
+			if r.fading && r.an.loop == loopOnce {
+				// What is over fades from its last frame.
+				c.elapsed = min(c.elapsed, r.an.length)
+			}
+			list = append(list, c)
 		}
 	}
 	return list

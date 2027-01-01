@@ -254,9 +254,13 @@ func (s *session) armour(a *actor, m *posedModel, g *geometry, pose []boneTransf
 			box := g.bones[i].cubes[0]
 			grow := mgl64.Vec3{.7, .5, .7}
 			lo, hi := box.from.Sub(grow), box.to.Add(grow)
-			if slot == slotFeet {
+			switch slot {
+			case slotHead:
+				// The face stays free.
+				lo[1] += 5
+			case slotFeet:
 				hi[1] = lo[1] + 5
-			} else if slot == slotLegs {
+			case slotLegs:
 				lo[1] += 4
 			}
 			cm := world.Mul4(bones[i])
