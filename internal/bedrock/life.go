@@ -229,7 +229,7 @@ func (s *session) die() {
 	}
 	s.life.dead, s.life.respawning = true, false
 	s.life.deaths++
-	log.Printf("died: %s", s.life.cause)
+	log.Printf("died: %s", printable(s.life.cause))
 }
 
 // respawn presses the button of the death screen.

@@ -196,6 +196,10 @@ func (s *session) buildModel(state blockState) *blockModel {
 		m.quads = crossQuads(faces[sideNorth], !textured)
 		return m
 	}
+	if m.quads = decorQuads(name, state.props); m.quads != nil {
+		m.filter = 0
+		return m
+	}
 	for _, b := range shape.draw {
 		m.boxes = append(m.boxes, newDrawBox(b, faces))
 	}

@@ -237,14 +237,14 @@ func (t *tracer) face(f *facePaint, p, ray vec, depth float32, cell [3]int, side
 	if f.dimming {
 		light *= [6]float64{t.params.Side, t.params.Side, .5, 1, t.params.Front, t.params.Front}[side]
 	}
-	front := cell
 	if smooth {
+		front := cell
 		front[axis] += 2*(side&1) - 1
-		if f.occlusion > 0 {
-			light *= t.occlusion(front, p, axis, float64(f.occlusion))
-		}
+		shadow, level := t.corners(front, p, axis, float64(f.occlusion))
+		light *= shadow * level
+	} else {
+		light *= t.light.at(cell[0], cell[1], cell[2])
 	}
-	light *= t.light.at(front[0], front[1], front[2])
 	for k := range 3 {
 		color[k] *= float64(f.color[k]) * light
 	}
@@ -258,40 +258,64 @@ func (t *tracer) face(f *facePaint, p, ray vec, depth float32, cell [3]int, side
 	return true
 }
 
-// occlusion is the contact shadow at a point of a full side. front is the open
-// cell before it.
-func (t *tracer) occlusion(front [3]int, p vec, axis int, exponent float64) float64 {
+// corners blends the contact shadow and the light over a full side from the
+// nine open or filled cells before it. front is the one in the middle.
+func (t *tracer) corners(front [3]int, p vec, axis int, exponent float64) (shadow, light float64) {
 	u, v := (axis+1)%3, (axis+2)%3
-	fu, fv := max(0, min(1, float64(p[u]))), max(0, min(1, float64(p[v])))
-	at := func(du, dv int) bool {
-		c := front
-		c[u] += du
-		c[v] += dv
-		return t.models[t.s.block(c[0], c[1], c[2])].full
-	}
-	corner := func(du, dv int) float64 {
-		a, b := at(du, 0), at(0, dv)
-		if a && b {
-			return occlusionLight[0]
+	var solid, dark [3][3]bool
+	var bright [3][3]float64
+	same := true
+	for i := range 3 {
+		for j := range 3 {
+			c := front
+			c[u] += i - 1
+			c[v] += j - 1
+			m := t.models[t.s.block(c[0], c[1], c[2])]
+			solid[i][j], dark[i][j] = m.full, m.full && m.filter >= 15
+			bright[i][j] = t.light.at(c[0], c[1], c[2])
+			same = same && (dark[i][j] || bright[i][j] == bright[1][1])
 		}
-		n := 0
-		for _, solid := range []bool{a, b, at(du, dv)} {
-			if solid {
-				n++
+	}
+	corner := func(i, j int) (float64, float64) {
+		n := 3 - boolInt(solid[i][1]) - boolInt(solid[1][j]) - boolInt(solid[i][j])
+		if solid[i][1] && solid[1][j] {
+			n = 0
+		}
+		sum, count := bright[1][1], 1.0
+		add := func(i, j int) {
+			if !dark[i][j] {
+				sum, count = sum+bright[i][j], count+1
 			}
 		}
-		return occlusionLight[3-n]
+		if !same {
+			add(i, 1)
+			add(1, j)
+			if !dark[i][1] || !dark[1][j] {
+				add(i, j)
+			}
+		}
+		return occlusionLight[n], sum / count
 	}
-	c00, c10, c01, c11 := corner(-1, -1), corner(1, -1), corner(-1, 1), corner(1, 1)
-	light := (c00*(1-fu)+c10*fu)*(1-fv) + (c01*(1-fu)+c11*fu)*fv
+	fu, fv := max(0, min(1, float64(p[u]))), max(0, min(1, float64(p[v])))
+	for _, c := range [4]struct {
+		i, j  int
+		share float64
+	}{{0, 0, (1 - fu) * (1 - fv)}, {2, 0, fu * (1 - fv)}, {0, 2, (1 - fu) * fv}, {2, 2, fu * fv}} {
+		s, l := corner(c.i, c.j)
+		shadow, light = shadow+s*c.share, light+l*c.share
+	}
 	if exponent != 1 {
-		light = math.Pow(light, exponent)
+		shadow = math.Pow(shadow, exponent)
 	}
-	return light
+	return shadow, light
 }
 
 // terrain draws the sky and the blocks.
 func (s *session) drawTerrain(f *frame, light *lighting, params tuning) {
+	if biome, _ := s.biomeHere(); biome != s.tintedFor {
+		// Grass, leaves and water take their colour from the biome.
+		s.models, s.tintedFor = nil, biome
+	}
 	base := s.newTracer(light, params, f.cam.focal)
 	pieces := make([][]tracePiece, f.h)
 	rows(f.h, func(y int) {
@@ -328,6 +352,14 @@ func (s *session) drawBlockQuads(f *frame, light *lighting, params tuning) {
 		m := s.models[at.id]
 		origin := vec{float32(at.x), float32(at.y), float32(at.z)}
 		level := light.at(at.x, at.y, at.z)
+		if m.filter > 0 {
+			// A block that keeps light out is lit from around it.
+			for side := range 6 {
+				c := [3]int{at.x, at.y, at.z}
+				c[side/2] += 2*(side&1) - 1
+				level = max(level, light.at(c[0], c[1], c[2]))
+			}
+		}
 		if m.emission > 0 {
 			level = max(level, brightness[min(15, m.emission)])
 		}

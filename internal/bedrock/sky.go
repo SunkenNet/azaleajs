@@ -553,6 +553,9 @@ func (k *skyLook) at(ray vec) [3]float64 {
 	return mixRGB(mixRGB(k.zenith, k.horizon, haze), k.horizon, k.cover)
 }
 
+// starCells is how many stars would fit side by side in one radian.
+const starCells = 180
+
 // celestial adds the sun, the moon and stars to the background along a ray.
 func (k *skyLook) celestial(ray vec, c [3]float64) [3]float64 {
 	if !k.celest || k.cover >= 1 || ray[1] < 0 {
@@ -578,12 +581,14 @@ func (k *skyLook) celestial(ray vec, c [3]float64) [3]float64 {
 		return mixRGB(c, [3]float64{214, 220, 232}, show*(1-k.day))
 	}
 	if k.stars > 0 {
-		// A star is a cell of a grid on the turning sky.
+		// A star is a cell of a grid on the turning sky, with fewer cells in
+		// the rings near its poles.
 		angle := math.Atan2(float64(d[0]), float64(d[1])) - math.Atan2(float64(k.sun[0]), float64(k.sun[1]))
-		u, v := int(math.Floor(angle*90)), int(math.Floor(float64(d[2])*90))
+		v := int(math.Floor(math.Asin(max(-1, min(1, float64(d[2])))) * starCells))
+		u := int(math.Floor((angle + 4*math.Pi) * starCells * math.Cos((float64(v)+.5)/starCells)))
 		h := uint32(u*73856093 ^ v*19349663)
 		h = (h ^ h>>13) * 1274126177
-		if h>>16&1023 < 4 {
+		if h>>16&1023 < 2 {
 			return mixRGB(c, [3]float64{230, 234, 255}, show*k.stars*.8)
 		}
 	}

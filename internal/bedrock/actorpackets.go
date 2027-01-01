@@ -212,6 +212,10 @@ func (s *session) byUnique(id int64) *actor {
 }
 
 func (s *session) addActor(a *actor) {
+	if a.ID == s.data.EntityRuntimeID && a.ID != 0 {
+		s.problem("an entity with the runtime id of the player")
+		return
+	}
 	if _, known := s.actors[a.ID]; !known && len(s.actors) >= maxActors {
 		s.problem("more than %d entities", maxActors)
 		return

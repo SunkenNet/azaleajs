@@ -795,7 +795,7 @@ func (s *session) runEvent(e *emitter, x *particle, ev *effectEvent, at vec) {
 		s.effects.sounds = append(s.effects.sounds, effectSound{ev.sound, at})
 	}
 	if ev.log != "" {
-		log.Printf("effect %s at %v: %s", clip(e.name, 128), at, clip(ev.log, 512))
+		log.Printf("effect %s at %v: %s", printable(clip(e.name, 128)), at, printable(clip(ev.log, 512)))
 	}
 	if ev.effect != "" {
 		s.childEffect(e, x, ev, at)

@@ -179,7 +179,7 @@ type assets struct {
 
 func (a *assets) problem(format string, args ...any) {
 	if len(a.problems) < 256 {
-		a.problems = append(a.problems, fmt.Sprintf(format, args...))
+		a.problems = append(a.problems, printable(clip(fmt.Sprintf(format, args...), 1024)))
 	}
 }
 

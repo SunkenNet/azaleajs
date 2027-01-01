@@ -62,13 +62,17 @@ func serve(addr, name, path string) error {
 			}
 		}
 	}()
-	enc := json.NewEncoder(rpc)
 	return play(addr, name, requests, func(r request, result any, err error) error {
 		reply := object{"id": r.ID, "ok": err == nil, "result": result}
 		if err != nil {
 			reply["error"] = err.Error()
 		}
-		return enc.Encode(reply)
+		data, err := encode(reply)
+		if err != nil {
+			return err
+		}
+		_, err = rpc.Write(append(data, '\n'))
+		return err
 	})
 }
 
@@ -327,6 +331,7 @@ type session struct {
 	cells      map[[3]int32][]modelCell
 	cellsAt    uint64
 	cellStates int
+	tintedFor  string
 	// sent takes what a session without a connection would send.
 	sent func(packet.Packet)
 }
@@ -335,12 +340,18 @@ func newSession(j joined) *session {
 	c := j.c
 	d := c.GameData()
 	log.Printf("spawn %v dimension=%d hashed=%t packs=%d", d.PlayerPosition, d.Dimension, d.UseBlockNetworkIDHashes, len(c.ResourcePacks()))
-	s := &session{c: c, tap: j.tap, actors: map[uint64]*actor{}, items: map[int32]string{}, propertyDefs: map[string][]propertyDef{}}
-	s.terrain = newTerrain(d.UseBlockNetworkIDHashes)
-	s.skin = loginSkin(c.ClientData())
-	hand := handModel(s.skin)
+	s := startSession(d, loadAssets(networkLayers(c.ResourcePacks(), j.order)), loginSkin(c.ClientData()))
+	s.c, s.tap = c, j.tap
+	return s
+}
+
+// startSession is a session from what the server sent while the player joined.
+func startSession(d minecraft.GameData, a *assets, skin *image.NRGBA) *session {
+	s := &session{skin: skin, terrain: newTerrain(d.UseBlockNetworkIDHashes), actors: map[uint64]*actor{}, items: map[int32]string{},
+		propertyDefs: map[string][]propertyDef{}}
+	hand := handModel(skin)
 	s.hand = &hand
-	s.usePacks(loadAssets(networkLayers(c.ResourcePacks(), j.order)))
+	s.usePacks(a)
 	s.start(d)
 	return s
 }

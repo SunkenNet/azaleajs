@@ -588,7 +588,7 @@ func (s *session) startSpline(p protocol.CameraSplineInstruction) {
 		line.points = append(line.points, finiteVec(at))
 	}
 	for _, k := range p.ProgressKeyFrames[:min(len(p.ProgressKeyFrames), maxPoints)] {
-		line.progress = append(line.progress, splineKey{finite(float64(k.Time)), vec{k.Value}, k.EaseType})
+		line.progress = append(line.progress, splineKey{finite(float64(k.Time)), finiteVec(vec{k.Value}), k.EaseType})
 	}
 	for _, k := range p.RotationOptions[:min(len(p.RotationOptions), maxPoints)] {
 		line.rotation = append(line.rotation, splineKey{finite(float64(k.Time)), finiteVec(k.Value), k.EaseType})
@@ -674,7 +674,7 @@ func (s *session) defineSplines(list []protocol.CameraSplineDefinition) {
 		}
 		for _, k := range d.ProgressKeyFrames[:min(len(d.ProgressKeyFrames), maxPoints)] {
 			kind, _ := k.EaseType.Value()
-			c.progress = append(c.progress, splineKey{finite(float64(k.Time)), vec{k.Value}, kind})
+			c.progress = append(c.progress, splineKey{finite(float64(k.Time)), finiteVec(vec{k.Value}), kind})
 		}
 		for _, k := range d.RotationKeyFrames[:min(len(d.RotationKeyFrames), maxPoints)] {
 			kind, _ := k.EaseType.Value()

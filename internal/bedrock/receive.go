@@ -62,7 +62,7 @@ const maxProblems = 256
 // A problem is something the server or a pack sent that this client could not
 // show. Each is told once.
 func (s *session) problem(format string, args ...any) {
-	text := clip(fmt.Sprintf(format, args...), 400)
+	text := printable(clip(fmt.Sprintf(format, args...), 400))
 	if s.problems == nil {
 		s.problems = map[string]bool{}
 	}

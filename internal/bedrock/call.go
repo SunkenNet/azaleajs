@@ -419,6 +419,9 @@ func (s *session) describeBlock(at protocol.BlockPos) any {
 	out["collision_boxes"], out["selection_boxes"] = m.collision, m.selection
 	out["light_emission"], out["light_dampening"] = m.emission, m.filter
 	out["drawn"] = object{"boxes": len(m.boxes), "quads": len(m.quads), "solid": m.solid}
+	if liquid := s.liquidAt(int(at[0]), int(at[1]), int(at[2])); liquid != "" {
+		out["liquid"] = liquid
+	}
 	sky, block := s.lightAround(s.pos).at(int(at[0]), int(at[1])+1, int(at[2]))
 	out["light_above"] = object{"sky": sky, "block": block}
 	if state.custom != nil {

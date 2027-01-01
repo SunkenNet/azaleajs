@@ -167,13 +167,25 @@ func vanillaShape(name string, props map[string]any) blockShape {
 		return open(turned(px(1, 0, 7, 15, 10, 9), dir))
 	case has("_sign") || has("standing_banner") || name == "standing_sign":
 		return open(px(4, 0, 4, 12, 16, 12))
-	case has("item_frame") || name == "frame":
-		return open()
-	case has("_head") || has("_skull") || name == "skull":
-		if dir == "up" || dir == "down" {
-			return same(px(4, 0, 4, 12, 8, 12))
+	case has("item_frame") || name == "frame" || name == "glow_frame":
+		// Drawn with the item in it.
+		flat := px(2, 2, 15, 14, 14, 16)
+		switch dir {
+		case "up":
+			flat = px(2, 0, 2, 14, 1, 14)
+		case "down":
+			flat = px(2, 15, 2, 14, 16, 14)
+		default:
+			flat = turned(flat, dir)
 		}
-		return same(turned(px(4, 4, 8, 12, 12, 16), dir))
+		return blockShape{selection: []box{flat}}
+	case has("_head") || has("_skull") || name == "skull":
+		// Drawn from the block's data, which says how it is turned.
+		at := px(4, 0, 4, 12, 8, 12)
+		if dir != "up" && dir != "down" {
+			at = turned(px(4, 4, 8, 12, 12, 16), dir)
+		}
+		return blockShape{collision: []box{at}, selection: []box{at}}
 	case name == "chest" || name == "trapped_chest" || name == "ender_chest" || has("copper_chest"):
 		return same(px(1, 0, 1, 15, 14, 15))
 	case name == "bed":

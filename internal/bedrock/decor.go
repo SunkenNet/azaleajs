@@ -44,11 +44,15 @@ func (s *session) drawBlockEntities(f *frame, light *lighting, params tuning) {
 
 // standing gives the direction that a block faces, as a yaw. Blocks on the
 // ground turn in sixteenths, blocks on a wall by sides.
-func standing(state blockState) (yaw float64, wall bool) {
-	if v, ok := state.props["ground_sign_direction"]; ok && !strings.Contains(state.name, "wall") {
+func standing(name string, props map[string]any) (yaw float64, wall bool) {
+	round := !strings.Contains(name, "wall")
+	if strings.Contains(name, "hanging") {
+		round = nbtBool(props["hanging"], false) && nbtBool(props["attached_bit"], false)
+	}
+	if v, ok := props["ground_sign_direction"]; ok && round {
 		return float64(nbtInt(v, 0)) * 22.5, false
 	}
-	switch facing(state.props) {
+	switch facing(props) {
 	case "south":
 		return 0, true
 	case "west":
@@ -66,27 +70,94 @@ func planeAxes(yaw float64) (out, right vec) {
 	return d, vec{0, 1, 0}.Cross(d)
 }
 
+var woodColors = []struct {
+	part  string
+	color uint32
+}{{"dark_oak", 0x4a3018}, {"darkoak", 0x4a3018}, {"pale_oak", 0xe3d9d2}, {"spruce", 0x775833}, {"birch", 0xc8b77a}, {"jungle", 0xa6754e}, {"acacia", 0xad5d32},
+	{"mangrove", 0x77342f}, {"cherry", 0xe2b3ac}, {"bamboo", 0xc9b350}, {"crimson", 0x6e3049}, {"warped", 0x2d6f6b}}
+
+func woodColor(name string) uint32 {
+	for _, c := range woodColors {
+		if strings.Contains(name, c.part) {
+			return c.color
+		}
+	}
+	return 0xa8834e
+}
+
+// Where the middle of a sign's board is over the middle of its block, and how
+// far it stands out from there.
+func signPlace(name string, wall bool) (height, out float64) {
+	switch {
+	case strings.Contains(name, "hanging"):
+		return -3. / 16, 0
+	case wall:
+		return .0208, -.4375
+	}
+	return 1. / 3, 0
+}
+
+const signDepth = .0417
+
+// decorQuads are the wooden parts of signs and banners, which stand in sixteen
+// directions. Nil for other blocks.
+func decorQuads(name string, props map[string]any) []drawQuad {
+	sign, banner := strings.HasSuffix(name, "_sign"), strings.HasSuffix(name, "_banner")
+	if !sign && !banner {
+		return nil
+	}
+	yaw, wall := standing(name, props)
+	turn := mgl64.HomogRotate3DY(-yaw * math.Pi / 180)
+	var out []drawQuad
+	part := func(lo, hi mgl64.Vec3, color uint32) {
+		f := facePaint{color: rgb(color), dimming: true}
+		for side := range 6 {
+			c := sideCorners(side)
+			for k := range c {
+				for axis := range 3 {
+					c[k][axis] = lo[axis] + c[k][axis]*(hi[axis]-lo[axis]) + .5
+				}
+			}
+			out = append(out, transformQuad(c, turn, unitUV, f, false))
+		}
+	}
+	wood := woodColor(name)
+	height, back := signPlace(name, wall)
+	switch {
+	case banner && wall:
+		part(mgl64.Vec3{-.4167, .31, -.5}, mgl64.Vec3{.4167, .354, -.455}, woodColor(""))
+	case banner:
+		part(mgl64.Vec3{-.0417, -.5, -.0417}, mgl64.Vec3{.0417, 1.25, .0417}, woodColor(""))
+		part(mgl64.Vec3{-.4167, 1.25, -.0417}, mgl64.Vec3{.4167, 1.3333, .0417}, woodColor(""))
+	case strings.Contains(name, "hanging"):
+		part(mgl64.Vec3{-.4375, -.5, -.0625}, mgl64.Vec3{.4375, .125, .0625}, wood)
+		for _, x := range []float64{-.34, .34} {
+			part(mgl64.Vec3{x - .02, .125, -.02}, mgl64.Vec3{x + .02, .5, .02}, 0x50545c)
+		}
+		if !nbtBool(props["hanging"], false) {
+			part(mgl64.Vec3{-.5, .375, -.125}, mgl64.Vec3{.5, .5, .125}, wood)
+		}
+	default:
+		part(mgl64.Vec3{-.5, height - .25, back - signDepth}, mgl64.Vec3{.5, height + .25, back + signDepth}, wood)
+		if !wall {
+			part(mgl64.Vec3{-.0417, -.5, -.0417}, mgl64.Vec3{.0417, height - .25, .0417}, wood)
+		}
+	}
+	return out
+}
+
 func (s *session) drawSign(f *frame, at protocol.BlockPos, state blockState, data map[string]any, level float64) {
 	front, back, ok := signTexts(data)
 	if !ok {
 		return
 	}
-	yaw, wall := standing(state)
+	yaw, wall := standing(state.name, state.props)
 	out, right := planeAxes(yaw)
-	center := blockCenter(at)
-	height, depth := float32(.28), float32(.06)
+	height, behind := signPlace(state.name, wall)
+	center := blockCenter(at).Add(vec{0, float32(height), 0}).Add(out.Mul(float32(behind)))
+	depth := float32(signDepth + .004)
 	if strings.Contains(state.name, "hanging") {
-		height, wall = -.18, false
-	} else if wall {
-		center = center.Sub(out.Mul(.44))
-		height = 0
-	}
-	if !wall {
-		board := [4]vec{}
-		for i, c := range [4][2]float32{{-.5, .25}, {.5, .25}, {.5, -.25}, {-.5, -.25}} {
-			board[i] = center.Add(right.Mul(c[0])).Add(vec{0, height + c[1], 0})
-		}
-		f.quad(board, [4][2]float32{}, paint{color: [4]float64{.62 * level, .48 * level, .29 * level, 1}})
+		depth = .0665
 	}
 	side := func(t signText, out, right vec) {
 		if t.Text == "" {
@@ -98,10 +169,10 @@ func (s *session) drawSign(f *frame, at protocol.BlockPos, state blockState, dat
 		}
 		ink := toRGB(t.Color)
 		color := uint32(channel(ink[0]*shade))<<16 | uint32(channel(ink[1]*shade))<<8 | uint32(channel(ink[2]*shade))
-		s.drawPlate(f, plate{text: s.readText(t.Text), at: center.Add(vec{0, height, 0}).Add(out.Mul(depth)), right: right, up: vec{0, 1, 0}, size: .0104, color: color, alpha: 1, gap: 2, backText: true})
+		s.drawPlate(f, plate{text: s.readText(t.Text), at: center.Add(out.Mul(depth)), right: right, up: vec{0, 1, 0}, size: 1. / 96, color: color, alpha: 1, gap: 2, backText: true})
 	}
 	side(front, out, right)
-	if !wall {
+	if !wall || strings.Contains(state.name, "hanging") {
 		side(back, out.Mul(-1), right.Mul(-1))
 	}
 }
@@ -251,11 +322,12 @@ func bannerPattern(code string, x, y float64) bool {
 }
 
 func (s *session) drawBanner(f *frame, at protocol.BlockPos, state blockState, data map[string]any, level float64) {
-	yaw, wall := standing(state)
+	yaw, wall := standing(state.name, state.props)
 	out, right := planeAxes(yaw)
-	center := blockCenter(at).Add(vec{0, .35, 0})
+	// The middle of the cloth, which is 20 by 40 and drawn at two thirds.
+	center := blockCenter(at).Add(vec{0, .5, 0})
 	if wall {
-		center = center.Sub(out.Mul(.42)).Sub(vec{0, 1, 0})
+		center = blockCenter(at).Add(vec{0, -.4792, 0}).Sub(out.Mul(.5))
 	}
 	im := newPicture(20, 40)
 	base := dyeColors[nbtInt(data["Base"], 15)&15]
@@ -275,8 +347,8 @@ func (s *session) drawBanner(f *frame, at protocol.BlockPos, state blockState, d
 	}
 	for _, lift := range []float32{.06, .05} {
 		c := center.Add(out.Mul(lift))
-		r := right.Mul(.42)
-		f.quad([4]vec{c.Sub(r).Add(vec{0, .85, 0}), c.Add(r).Add(vec{0, .85, 0}), c.Add(r).Sub(vec{0, .85, 0}), c.Sub(r).Sub(vec{0, .85, 0})},
+		r, down := right.Mul(.4167), vec{0, .8333, 0}
+		f.quad([4]vec{c.Sub(r).Add(down), c.Add(r).Add(down), c.Add(r).Sub(down), c.Sub(r).Sub(down)},
 			[4][2]float32{{0, 0}, {20, 0}, {20, 40}, {0, 40}}, paint{tex: im, color: [4]float64{level, level, level, 1}})
 	}
 }
