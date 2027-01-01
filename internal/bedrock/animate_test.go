@@ -226,6 +226,8 @@ func TestMovieReplayParity(t *testing.T) {
 			p.Position = p.Position.Add(vec{-.4, 0, 0})
 			live.update(protocol.BlockPos{0, 0, -1}, 1000+uint32(len(live.names)-1))
 		case 50:
+			live.setTime(13000)
+			live.sky.rain = .5
 			delete(live.actors, 1)
 			l.Properties = map[string]any{"labtest:phase": 2.0}
 		case 60:

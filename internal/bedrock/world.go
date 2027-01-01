@@ -243,7 +243,8 @@ func (s *session) column(p *packet.LevelChunk) error {
 		log.Printf("first column %v count=%d limit=%v", p.Position, p.SubChunkCount, p.SubChunkLimit)
 	}
 	if p.CacheEnabled {
-		return fmt.Errorf("the server sent a cached chunk, and this client has no cache")
+		s.problem("the server sends chunks by their hash, and this client has said that it keeps none")
+		return nil
 	}
 	col := new(column)
 	if _, known := s.columns[p.Position]; !known && len(s.columns) >= maxColumns {

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strings"
 
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
@@ -177,6 +178,8 @@ type digging struct {
 	begun  bool
 	stop   bool
 	result string
+	// broke is the tick at which the player broke it.
+	broke uint64
 }
 
 // dig starts to break a block. It takes the time that the block says, or that
@@ -205,8 +208,8 @@ func (s *session) dig(at protocol.BlockPos, seconds *float64) (object, error) {
 	return object{"block": s.names[id], "ticks": d.total, "face": faces[d.face]}, nil
 }
 
-// How long a hand takes for a block. Of the game's own blocks this client only
-// knows the order of size.
+// How long a hand takes for a block. A server with its own clock refuses a
+// block that breaks too early, and takes one that breaks late.
 func (s *session) breakSeconds(id uint16) float64 {
 	state := s.stateOf(id)
 	if state.custom != nil {
@@ -215,14 +218,32 @@ func (s *session) breakSeconds(id uint16) float64 {
 		}
 		return 0
 	}
-	m := s.model(id)
-	switch {
-	case len(m.collision) == 0:
+	if len(s.model(id).collision) == 0 && !strings.HasPrefix(shortName(state.name), "snow") {
 		return 0
-	case m.solid:
+	}
+	return handSeconds(shortName(state.name))
+}
+
+// The seconds for the more common kinds of the game's blocks, by a part of the
+// name. What is not here takes as long as stone.
+var breakTimes = []struct {
+	part    string
+	seconds float64
+}{{"obsidian", 250}, {"ancient_debris", 150}, {"netherite_block", 250}, {"deepslate", 22.5}, {"_ore", 15}, {"cobble", 10}, {"concrete_powder", .75}, {"concrete", 9}, {"terracotta", 6.25},
+	{"iron_block", 25}, {"gold_block", 15}, {"diamond_block", 25}, {"emerald_block", 25}, {"chest", 3.75}, {"crafting_table", 3.75}, {"bookshelf", 2.25}, {"door", 4.5}, {"planks", 3}, {"_log", 3}, {"_wood", 3}, {"_stem", 3},
+	{"fence", 3}, {"oak_", 3}, {"spruce_", 3}, {"birch_", 3}, {"jungle_", 3}, {"acacia_", 3}, {"cherry_", 3}, {"mangrove_", 3}, {"leaves", .3}, {"glass", .45}, {"wool", 1.2}, {"carpet", .15}, {"glowstone", .45},
+	{"grass", .9}, {"dirt", .75}, {"podzol", .75}, {"mycelium", .9}, {"farmland", .9}, {"sand", .75}, {"gravel", .9}, {"clay", .9}, {"mud", .75}, {"snow", .5}, {"ice", .75}, {"netherrack", 2}, {"slime", 0}, {"bed", .3}}
+
+func handSeconds(name string) float64 {
+	if strings.HasSuffix(name, "sandstone") || name == "bedrock" {
 		return 7.5
 	}
-	return 3
+	for _, b := range breakTimes {
+		if strings.Contains(name, b.part) {
+			return b.seconds
+		}
+	}
+	return 7.5
 }
 
 func (s *session) stopDigging() {
@@ -243,6 +264,16 @@ func (s *session) stepDigging(in *packet.PlayerAuthInput) {
 		actions = append(actions, protocol.PlayerBlockAction{Action: kind, BlockPos: d.at, Face: d.face})
 	}
 	gone := s.block(int(d.at[0]), int(d.at[1]), int(d.at[2])) == 0
+	if d.broke > 0 {
+		// The block is gone here at once, as on any client. A server that
+		// does not agree puts it back.
+		if !gone {
+			s.endDigging("refused")
+		} else if s.tick-d.broke >= agreeTicks {
+			s.endDigging("broken")
+		}
+		return
+	}
 	switch {
 	case d.stop || gone && d.begun:
 		act(protocol.PlayerActionAbortBreak)
@@ -274,11 +305,29 @@ func (s *session) stepDigging(in *packet.PlayerAuthInput) {
 		in.ItemInteractionData = protocol.Option(*use)
 		in.InputData.Set(packet.InputFlagPerformItemInteraction)
 	}
-	if d.result != "breaking" {
-		s.lastDig, s.digs = object{"position": d.at, "result": d.result, "ticks": d.ticks, "tick": s.tick}, nil
-	}
 	in.BlockActions = protocol.Option(actions)
 	in.InputData.Set(packet.InputFlagPerformBlockActions)
+	switch {
+	case d.result == "broken" && !gone:
+		d.broke, d.result = s.tick, "breaking"
+		s.clearBlock(d.at)
+	case d.result != "breaking":
+		s.endDigging(d.result)
+	}
+}
+
+// agreeTicks is how long a server has to put a block back.
+const agreeTicks = 10
+
+func (s *session) endDigging(result string) {
+	s.lastDig, s.digs = object{"position": s.digs.at, "result": result, "ticks": s.digs.ticks, "tick": s.tick}, nil
+}
+
+// clearBlock takes a block away, and leaves the water that it stood in.
+func (s *session) clearBlock(at protocol.BlockPos) {
+	if air, ok := s.registered.network("minecraft:air", nil, s.hashed); ok {
+		s.update(at, air)
+	}
 }
 
 func (s *session) pickBlock(at protocol.BlockPos, data bool) error {

@@ -252,6 +252,12 @@ type movieFrame struct {
 	Sections map[[3]int32]*section
 	Cleared  [][3]int32
 	Emits    []emitInput
+	// Self is the player's own runtime id, and Day the time if the server told one.
+	Self          uint64
+	Dimension     int32
+	Day           int32
+	DayKnown      bool
+	Rain, Thunder float32
 }
 
 type movieTrace struct {
@@ -286,7 +292,11 @@ func startMovie(path string, s *session) (*movieTrace, error) {
 
 func (m *movieTrace) record(s *session) {
 	eye, yaw, pitch := s.eye()
-	frame := movieFrame{Tick: s.tick, Detached: s.freeCamera != nil, Camera: cameraPose{Position: eye, Yaw: yaw, Pitch: pitch}, Player: cameraPose{Position: s.pos, Yaw: s.yaw, Pitch: s.pitch}, Body: !s.hideBody, Names: s.names[m.names:], Sections: map[[3]int32]*section{}, Emits: m.emits}
+	frame := movieFrame{Tick: s.tick, Detached: s.freeCamera != nil, Camera: cameraPose{Position: eye, Yaw: yaw, Pitch: pitch}, Player: cameraPose{Position: s.pos, Yaw: s.yaw, Pitch: s.pitch}, Body: !s.hideBody, Names: s.names[m.names:], Sections: map[[3]int32]*section{}, Emits: m.emits,
+		Self: s.data.EntityRuntimeID, Dimension: s.data.Dimension, Day: s.sky.time, DayKnown: s.sky.known, Rain: s.sky.rain, Thunder: s.sky.thunder}
+	if s.freeCamera != nil {
+		frame.Camera.Roll = s.freeCamera.Roll
+	}
 	m.names = len(s.names)
 	m.emits = nil
 	for key := range s.dirty {
@@ -326,6 +336,8 @@ func (m *movieTrace) stop(s *session) (object, error) {
 func (s *session) applyFrame(f movieFrame) {
 	s.tick = f.Tick
 	s.names = append(s.names, f.Names...)
+	s.data.EntityRuntimeID, s.data.Dimension = f.Self, f.Dimension
+	s.sky.time, s.sky.known, s.sky.rain, s.sky.thunder = f.Day, f.DayKnown, f.Rain, f.Thunder
 	for key, sub := range f.Sections {
 		s.setSection(key, sub)
 	}

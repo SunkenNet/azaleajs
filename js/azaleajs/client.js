@@ -1370,10 +1370,11 @@ export class Client extends EventEmitter {
   // --- mining, building and using things --------------------------------------------------------------------------
 
   // Mines the block at this position (looking at it first) and resolves once it broke; rejects if mining stopped
-  // first (the bot died, moved out of reach, or started mining something else). azalea's `mine`.
-  async mine(position) {
+  // first (the bot died, moved out of reach, or started mining something else). azalea's `mine`. Bedrock players only
+  // guess how long a hand takes for the game's own blocks: `seconds` says it, with a tool or an effect.
+  async mine(position, { seconds } = {}) {
     const target = vec(position);
-    await this._opAsync('mine', { x: target.x, y: target.y, z: target.z });
+    await this._opAsync('mine', { x: target.x, y: target.y, z: target.z, seconds });
   }
 
   // Stops mining (azalea's `left_click_mine(false)`).

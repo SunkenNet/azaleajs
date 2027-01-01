@@ -96,7 +96,7 @@ func TestBreakingAndPlacingBlocks(t *testing.T) {
 		t.Error(started)
 	}
 	*sent = nil
-	for range 14 {
+	for range 24 {
 		s.step()
 	}
 	var kinds []int32
@@ -122,10 +122,25 @@ func TestBreakingAndPlacingBlocks(t *testing.T) {
 	if kinds[0] != protocol.PlayerActionStartBreak || kinds[len(kinds)-1] != protocol.PlayerActionPredictDestroyBlock || len(kinds) != 11 || broke != 1 {
 		t.Error("start, go on and break", kinds, broke)
 	}
-	if got := call[object](t, s, request{Cmd: "digging"}); got["result"] != "broken" {
+	if got := call[object](t, s, request{Cmd: "digging"}); got["result"] != "broken" || s.block(2, 4, 2) != 0 {
 		t.Error(got)
 	}
-	call[object](t, s, request{Cmd: "dig", X: 2, Y: 4, Z: 2})
+	// A server that does not agree puts the block back.
+	put(t, s, 2, 4, 2, "minecraft:stone", nil)
+	none := 0.
+	call[object](t, s, request{Cmd: "dig", X: 2, Y: 4, Z: 2, Seconds: &none})
+	s.step()
+	if got := call[object](t, s, request{Cmd: "digging"}); got["result"] != "breaking" || s.block(2, 4, 2) != 0 {
+		t.Error("it is gone at once, and the server has a moment", got)
+	}
+	receive(t, s, &packet.UpdateBlock{Position: protocol.BlockPos{2, 4, 2}, NewBlockRuntimeID: stone})
+	s.step()
+	if got := call[object](t, s, request{Cmd: "digging"}); got["result"] != "refused" {
+		t.Error(got)
+	}
+	if got := call[object](t, s, request{Cmd: "dig", X: 2, Y: 4, Z: 2}); got["ticks"] != uint64(150) {
+		t.Error("stone by hand", got)
+	}
 	s.step()
 	s.step()
 	call[any](t, s, request{Cmd: "stopDigging"})

@@ -415,7 +415,7 @@ export async function runTool(tool, input) {
     case 'mc_use_entity':
       return players.bot(name).actOnEntity(input.id, input.action ?? 'use');
     case 'mc_use_block':
-      return players.bot(name).actOnBlock(new Vec3(Math.floor(input.x), Math.floor(input.y), Math.floor(input.z)), input.action ?? 'use', input.face ?? 'up');
+      return players.bot(name).actOnBlock(new Vec3(Math.floor(input.x), Math.floor(input.y), Math.floor(input.z)), input.action ?? 'use', input.face ?? 'up', input.seconds);
     case 'mc_move_item':
       return players.moveItem(name, input.from, input.to, input.count);
     case 'mc_map':

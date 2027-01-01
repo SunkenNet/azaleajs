@@ -770,7 +770,8 @@ declare module 'azaleajs:client' {
     startGoto(goal: Goal, options?: { allowMining?: boolean; retryOnNoPath?: boolean }): void;
     stopPathfinding(force?: boolean): void;
     pathfinderState(): { calculating: boolean; hasGoal: boolean; partial: boolean; path: [number, number, number][] };
-    mine(position: Point): Promise<void>;
+    /** seconds: on Bedrock, how long it takes, where the client's guess (a bare hand) is wrong. */
+    mine(position: Point, options?: { seconds?: number }): Promise<void>;
     stopMining(position?: Point): void;
     blockInteract(position: Point, face?: string): Promise<number>;
     placeBlock(against: Point, face?: string): Promise<BlockState | null>;

@@ -486,7 +486,7 @@ func (s *session) skyNow(eye vec, bright float64) *skyLook {
 	}
 	switch s.data.Dimension {
 	case 0:
-		look.celest = setting == "air" || setting == "weather"
+		look.celest = s.sky.known && (setting == "air" || setting == "weather")
 		look.sun = vec{float32(-math.Sin(angle * 2 * math.Pi)), float32(math.Cos(angle * 2 * math.Pi)), 0}
 		dim := look.day * (1 - .6*float64(s.sky.thunder))
 		look.stars = (1 - look.day) * (1 - float64(s.sky.rain))

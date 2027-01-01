@@ -244,10 +244,10 @@ export class DrivenPlayer extends Player {
   }
 
   // Uses (places the held block against), breaks or picks a block by its position.
-  async actOnBlock(position, action, face) {
+  async actOnBlock(position, action, face, seconds) {
     const block = this.client.world().getBlockState(position)?.kind ?? null;
     if (action === 'break') {
-      await this.client.mine(position);
+      await this.client.mine(position, { seconds });
       return { block, action, done: true };
     }
     if (action === 'pick') {
